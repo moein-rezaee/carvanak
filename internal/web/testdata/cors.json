@@ -1,0 +1,26 @@
+[
+  {
+    "method": "OPTIONS",
+    "status": 204,
+    "headers": {
+      "Access-Control-Allow-Headers": "authorization,content-type",
+      "Access-Control-Allow-Methods": "POST",
+      "Access-Control-Allow-Origin": "*"
+    }
+  },
+  {
+    "method": "GET",
+    "status": 401,
+    "headers": {
+      "Access-Control-Allow-Origin": "*"
+    }
+  },
+  {
+    "method": "PATCH",
+    "status": 405,
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Allow": "GET,POST"
+    }
+  }
+]

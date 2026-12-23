@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="ProductsWithoutImage">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="String">Product Name</Data></Cell>
+    <Cell><Data ss:Type="String">Product Code</Data></Cell>
+    <Cell><Data ss:Type="String">Stock Quantity</Data></Cell>
+    <Cell><Data ss:Type="String">Image Count</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">کتاب &lt;الف&gt; &amp; &quot;ب&quot; &apos;ج&apos;</Data></Cell>
+    <Cell><Data ss:Type="String">B-1</Data></Cell>
+    <Cell><Data ss:Type="String">12.3457</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+</Workbook>

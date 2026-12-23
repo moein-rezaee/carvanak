@@ -1,0 +1,1 @@
+export default {define:{"process.env.NODE_ENV":JSON.stringify("production")},build:{lib:{entry:'main.ts',formats:['es'],fileName:()=> 'admin.js'},outDir:'../../internal/web/assets',emptyOutDir:false,minify:'esbuild'}}

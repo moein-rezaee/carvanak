@@ -1,0 +1,392 @@
+# فروشگاه و آماده‌سازی — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-tenant · 67298e76fab9
+
+- TENANT-0001 · باز · `corevia-tenant/src/TenantService.Api/Configuration/ConfigurationContract.cs` · `d2ce18798fdcdb41f2e6a8a083babc3c619f7ea61d7208b4262f07d9ebc8b66b`
+- TENANT-0002 · باز · `corevia-tenant/src/TenantService.Api/Configuration/KitRegistrations.cs` · `ca9527fc01dab8f943ce710f4e5462f9c341218adf88f6e88b21e36f8c5dadd7`
+- TENANT-0003 · باز · `corevia-tenant/src/TenantService.Api/Program.cs` · `f7d270c787ddfca9d1af598e893a03c372b4e44c0645fd1ffc8c3574a0897a1e`
+- TENANT-0004 · باز · `corevia-tenant/src/TenantService.Application/Abstractions/Messaging/IDomainEventDispatcher.cs` · `190475367a755adf6e400233d0b7a57c60d1017c19a9dc86e0d68a854f0ae6ef`
+- TENANT-0005 · باز · `corevia-tenant/src/TenantService.Application/Abstractions/Onboarding/OnboardingPorts.cs` · `97fbd187ca07ea1b2f95694fd1b0f08237b6cf2ee1aafa8b0b8c7c7c197928f6`
+- TENANT-0006 · باز · `corevia-tenant/src/TenantService.Application/Abstractions/Persistence/IRepository.cs` · `ec5c45e057f3138e00034f863f057f886df3801bd79a5bdd2b392a477f6a02ee`
+- TENANT-0007 · باز · `corevia-tenant/src/TenantService.Application/Abstractions/Persistence/IUnitOfWork.cs` · `af64e773d20468e8c22ba13a908569d6931b7d32a7d9f20d0a7db255ea087b90`
+- TENANT-0008 · باز · `corevia-tenant/src/TenantService.Application/Abstractions/Provisioning/IRealmDirectory.cs` · `57cc0a485b7da332806a4cfef7196b442673d1e822f951d7ff65c95d3da18f0c`
+- TENANT-0009 · باز · `corevia-tenant/src/TenantService.Application/Abstractions/Provisioning/IRealmProvisioner.cs` · `e029af900c7c82845e0e499df5fbd9f9f6f0baf7de7ef29ea3f1bf4b1eec4272`
+- TENANT-0010 · باز · `corevia-tenant/src/TenantService.Application/AssemblyMarker.cs` · `34ea5148065ad7d160e88b8a50f61577e6c70a95b5e23f7105cc5ffd03bc46c0`
+- TENANT-0011 · باز · `corevia-tenant/src/TenantService.Application/Common/Behaviors/ValidationBehavior.cs` · `7519bdfe2fba6486e9c2c60cade7ddabbb1a7e3d47806577b36d610a97531bd7`
+- TENANT-0012 · باز · `corevia-tenant/src/TenantService.Application/Common/Exceptions/NotFoundException.cs` · `2494de5f4934fa24281e8f7dcad5b7ad0435625c0b1c8a0e4a2ec925e393c26b`
+- TENANT-0013 · باز · `corevia-tenant/src/TenantService.Application/Common/Notifications/DomainEventNotification.cs` · `41e0f8d2cd29c56815e10eac92af68fa5c78836448e21f15aef092e3bd6560af`
+- TENANT-0014 · باز · `corevia-tenant/src/TenantService.Application/Common/Pagination/PagedResult.cs` · `8b5138498d65c9251d798ed1eefd4771cd1b744dd7313f6e2631ce99e2aa3d04`
+- TENANT-0015 · باز · `corevia-tenant/src/TenantService.Application/DependencyInjection.cs` · `495fb5edbf0533a8ce5e8c9845f8967ef952636ecb21ef3163d6ad1bf7d0b7d7`
+- TENANT-0016 · باز · `corevia-tenant/src/TenantService.Application/Features/MyTenants/Actions/FindMyTenant/FindMyTenantQueryHandler.cs` · `e80d5e824407fda790f79e549b3e4689313e519b5754d6395ab0705e96da25d6`
+- TENANT-0017 · باز · `corevia-tenant/src/TenantService.Application/Features/MyTenants/Actions/FindMyTenant/FindMyTenantQueryValidator.cs` · `b0c05aa2719e28e90db7ad054215074c11f2a0eb10ee08d1bfa8ec565d49d3b5`
+- TENANT-0018 · باز · `corevia-tenant/src/TenantService.Application/Features/Onboarding/OnboardingHandlers.cs` · `beea2e3654ce818a7566b2f05e372a92d25726b7ad54b1ba287f3d272d59344f`
+- TENANT-0019 · باز · `corevia-tenant/src/TenantService.Application/Features/Onboarding/TenantOnboardingService.cs` · `3743d03757c82dd3099391fb2812a8ff158420967b18a893e1ce5099fc257333`
+  - L58 · `if (tenant is null)`
+  - L68 · `if (tenant.IsArchived)`
+  - L70 · `if (tenant.Name != spec.Name || tenant.Plan != spec.Plan || tenant.ContactEmail != spec.ContactEmail)`
+  - L76 · `if (tenant.AssignRealm(realm, now))`
+  - L84 · `if (!await RunAsync(steps, "realm", async () =>`
+  - L98 · `if (tenant.Provisioning != ProvisioningState.Provisioned)`
+  - L104 · `if (spec.Activate && tenant.Status == TenantStatus.Pending)`
+  - L118 · `if (differing.Count > 0)`
+  - L130 · `if (spec.Licenses is not { Count: > 0 })`
+  - L135 · `if (held.Any(l => l.Active && l.ProductId == wanted.ProductId && l.CustomerId == wanted.CustomerId))`
+  - L173 · `if (tenant is null)`
+  - L180 · `if (tenant.Name != spec.Name || tenant.Plan != spec.Plan || tenant.ContactEmail != spec.ContactEmail)`
+  - L182 · `if (tenant.RealmName != realm)`
+  - L195 · `if (tenant.Provisioning != ProvisioningState.Provisioned)`
+  - L197 · `if (spec.Activate && tenant.Status != TenantStatus.Active)`
+  - L222 · `if (spec.Licenses is not { Count: > 0 })`
+  - L249 · `if (ProtectedRealms.Contains(realm) || ProtectedRealms.Contains(spec.Slug) || spec.Slug == "corevia")`
+  - L256 · `if (snapshot is { Managed: false })`
+  - L265 · `if (!realmExists)`
+  - L274 · `if (!realmExists)`
+  - L277 · `if (await options.DeleteAsync(realm, spec.Slug, Address(setting), setting.Key, cancellationToken))`
+  - L288 · `if (tenant is null || tenant.IsArchived)`
+- TENANT-0020 · باز · `corevia-tenant/src/TenantService.Application/Features/Realms/Actions/RealmHandlers.cs` · `8474fe22aa83dc97f1f53e8c0789881f5b2b4bba382a29593f3fb3e1ef792d5f`
+  - L15 · `if (caller.IsOperator)`
+  - L17 · `if (caller.IsTenantAdmin && string.Equals(caller.TenantId, realm, StringComparison.Ordinal))`
+  - L19 · `throw new ManagementAccessDeniedException();`
+  - L136 · `if (request.Name is "tenant-admin" or "service")`
+  - L137 · `throw new ProvisioningException($"The role '{request.Name}' belongs to the realm template and cannot be deleted.");`
+- TENANT-0021 · باز · `corevia-tenant/src/TenantService.Application/Features/Realms/Services/RealmServices.cs` · `4fb249c5a78c9c0245f88f3ea463bc77a763b0e19a0c86303d70f47a9d7ff47e`
+- TENANT-0022 · باز · `corevia-tenant/src/TenantService.Application/Features/TenantEvents/Actions/SearchTenantEvent/SearchTenantEventQueryHandler.cs` · `5ed519254288da215f76e33500bcd4226c4b864bd4b9b9ac475fb097dc0099e2`
+- TENANT-0023 · باز · `corevia-tenant/src/TenantService.Application/Features/TenantEvents/Actions/SearchTenantEvent/SearchTenantEventQueryValidator.cs` · `29953ee847f2819c673e23801c5d1d519695f34691c3fd4964222d9a04a102e6`
+- TENANT-0024 · باز · `corevia-tenant/src/TenantService.Application/Features/TenantEvents/Mappings/TenantEventMappings.cs` · `fb7f35305b1ebdd82e47aacb7364ab6ef81faec62f89de750b09e1a2a4a991a5`
+- TENANT-0025 · باز · `corevia-tenant/src/TenantService.Application/Features/TenantEvents/Services/TenantAuditService.cs` · `2bc12d1c332c30d8add7f47e3f8154c13071e1413fa742f33e2ce3f66eee70e2`
+- TENANT-0026 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/ActivateTenant/ActivateTenantCommandHandler.cs` · `f91ba07452fd1d5c760bdb2f9bf0b62f4fdeeb837c1079eea0bd6770e1b806d6`
+- TENANT-0027 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/ActivateTenant/ActivateTenantCommandValidator.cs` · `ff4dbad6ceb507cc9ffd28b2042c4d0181605f0ebf1c4480671f7239e3d80124`
+- TENANT-0028 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/ArchiveTenant/ArchiveTenantCommandHandler.cs` · `c26a671654ed87181ed00ed72dd77c866fbc72e964de77fd825329607e209862`
+- TENANT-0029 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/ArchiveTenant/ArchiveTenantCommandValidator.cs` · `d2c8e8ec66f36a69fbf38e3217af77a4974162455504e848e7b7ddbd6372f797`
+- TENANT-0030 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/FindTenant/FindTenantQueryHandler.cs` · `6004c6e2ad825fc693b08e8efba0e9301988423f6977152091ee9600db7de1d3`
+- TENANT-0031 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/FindTenant/FindTenantQueryValidator.cs` · `f10e9683af73272a9f92c4b9618ffb94603a8816b238ccb2bcef2392f80ff99e`
+- TENANT-0032 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/ProvisionTenant/ProvisionTenantCommandHandler.cs` · `45944f58c3193e1e052524e505c7d33ae92c3e4fb1325a1a2830640e761903f2`
+- TENANT-0033 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/ProvisionTenant/ProvisionTenantCommandValidator.cs` · `dbd127cd09e72a513541907c6b236b34193905161b73752f3cc09add5d0f261c`
+- TENANT-0034 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/RegisterTenant/RegisterTenantCommandHandler.cs` · `40809b210aef9979112f7801435fe7b9be78899e157c155113e13173c668f9fa`
+  - L18 · `if (await unitOfWork.Repository<Tenant>().AnyAsync(existing => existing.Slug == tenant.Slug, cancellationToken))`
+  - L19 · `throw new DomainException($"The slug '{tenant.Slug}' is already registered.");`
+- TENANT-0035 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/RegisterTenant/RegisterTenantCommandValidator.cs` · `c85566b3b9a61dde84bf59869d93fe436a1baec8bce78f92cc5cd69eb483b33c`
+- TENANT-0036 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/SearchTenant/SearchTenantQueryHandler.cs` · `afb58249a2c3b9c4545796fa5ab8fac5bef4a2357ba0ad557d9a0e1156369c5c`
+- TENANT-0037 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/SearchTenant/SearchTenantQueryValidator.cs` · `bf3f446fdd12f88302e47796d38c4014e567a7499bb52d20a4f9ec992fc20c2e`
+- TENANT-0038 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/SuspendTenant/SuspendTenantCommandHandler.cs` · `9d470008526c3ebb4164d381860cfedc3919789cc14b17d9c4d9fdb6d4092255`
+- TENANT-0039 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/SuspendTenant/SuspendTenantCommandValidator.cs` · `2c26e707cb1c7949a720ec6491fb56189fac8f3df9ab84d54b061600e7a97a0e`
+- TENANT-0040 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/UpdateTenant/UpdateTenantCommandHandler.cs` · `85cb4946ef4658217b8344c990ab8c6e3fe37b8c5d386190e62703aa61d57015`
+- TENANT-0041 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Actions/UpdateTenant/UpdateTenantCommandValidator.cs` · `ae72ed5e2f86f1ce9172166bda3782edc5c7dee38c7f4dd80b5e63990cc1ac79`
+- TENANT-0042 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Mappings/TenantMappings.cs` · `56c0638303aa97ee4bed054633f63c2018741af1ca054653b6f61079aa475a48`
+- TENANT-0043 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Services/TenantAccess.cs` · `2dbe7cb53e8f2e5271aa778005f1d35deed1e9de2dea9c8e02b4cabfa59fde09`
+- TENANT-0044 · باز · `corevia-tenant/src/TenantService.Application/Features/Tenants/Services/TenantProvisioningService.cs` · `5516cc95b19c59ee9edaeb6a3c9680fc951d975cd07c006311838daf95bfa3fe`
+- TENANT-0045 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/MyTenants/Actions/FindMyTenant/FindMyTenantQuery.cs` · `f91e02843d53d7ce27f01236bc03fdf82b45030cd3d163de812eaf99ad9b376e`
+- TENANT-0046 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/MyTenants/Actions/FindMyTenant/FindMyTenantResult.cs` · `0d7237f7a5e48499b6cecf2be1b6f2e0cf80a7b85f24532cb345121ab35751c7`
+- TENANT-0047 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Onboarding/OnboardingContracts.cs` · `01bf80defef343258675ea4496e8222e449f2ccd422886d8c96cf58771b6fac7`
+- TENANT-0048 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Realms/RealmContracts.cs` · `578d2b2b97d840496b7e2af802d37d3eb10e560e417bdb5377c39e6361950087`
+- TENANT-0049 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/TenantEvents/Actions/SearchTenantEvent/SearchTenantEventQuery.cs` · `ea7dc2526966ea1efd43a9a3aae8dc0955746a37114efb39e4a5c8389734b178`
+- TENANT-0050 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/TenantEvents/Actions/SearchTenantEvent/SearchTenantEventResult.cs` · `b252ef980a5c91848ad707dd6cc3851fe56081ea3db09224471288278549eb1d`
+- TENANT-0051 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/TenantEvents/Dtos/TenantEventDto.cs` · `f95a0498de56fec0c6a59d8d61c2891e03f62aba6cd655b9eefd098b7c1e4fd8`
+- TENANT-0052 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/ActivateTenant/ActivateTenantCommand.cs` · `e4f9653719b4b1e320d5469fcaf1b7acb314f1acd1b2bca96db279e86caedf0e`
+- TENANT-0053 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/ArchiveTenant/ArchiveTenantCommand.cs` · `14e97dc01cb4feb2b8ad8b2065e8da3906a61498a521a686a3328d86f8afe33d`
+- TENANT-0054 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/FindTenant/FindTenantQuery.cs` · `0aad2bc799610f4e4163a8978afc51443fea0036951f586de8d76033030c48d2`
+- TENANT-0055 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/FindTenant/FindTenantResult.cs` · `653c4b1c8502ca1cb6ef0bcf5b9b5e61180d2160ea705ab744ac83ded95b4f2a`
+- TENANT-0056 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/ProvisionTenant/ProvisionTenantCommand.cs` · `b84634b60816587f04da1b583716e9616b71104c5a83a6ac565060b46b642dba`
+- TENANT-0057 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/ProvisionTenant/ProvisionTenantResult.cs` · `ee33d3f195b823a1adf12151c5f4754dc2b6f3ffcd6d1189b48f3986a3e95715`
+- TENANT-0058 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/RegisterTenant/RegisterTenantCommand.cs` · `36fd716c0931c6b70f62c9d4afda2821bdde20feffb35f4a10472a08bad02be0`
+- TENANT-0059 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/RegisterTenant/RegisterTenantResult.cs` · `e07121f63ed2bbcea3597f41dfc7249f31355d57ce82f032ffae667b1b2069e6`
+- TENANT-0060 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/SearchTenant/SearchTenantQuery.cs` · `e750b6dc23ffd27eb8bd221dda83fc849febea974548f94795ad32f797a08ea4`
+- TENANT-0061 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/SearchTenant/SearchTenantResult.cs` · `3f48f0a67d2cc899d0b42e11cc31b7a778bdc225a25695370813ca01c2a3dda2`
+- TENANT-0062 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/SuspendTenant/SuspendTenantCommand.cs` · `f62eb9943d690cccbafdb3066823a17fbfedabc5c207a2489896082ffdfb9dc7`
+- TENANT-0063 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Actions/UpdateTenant/UpdateTenantCommand.cs` · `e554519e7c6321a1312a8a4b76ca9d808707c20674c720838a1833dea2261feb`
+- TENANT-0064 · باز · `corevia-tenant/src/TenantService.Application.Contracts/Features/Tenants/Dtos/TenantDto.cs` · `59a9d1f4afb528dd64a624ce8306da5fd01af45473bbb1136c1d00ba836db4e0`
+- TENANT-0065 · باز · `corevia-tenant/src/TenantService.Composition/DependencyInjection.cs` · `e5d239008889ca1a50ede1e2a4715756ce52c4f2b47a625434e326945bbbc655`
+- TENANT-0066 · باز · `corevia-tenant/src/TenantService.Composition/TenantApi.cs` · `b737124b695870d5d8663465f3b03e19dd00af77d75cad4ce5d93dcfdaeecce0`
+- TENANT-0067 · باز · `corevia-tenant/src/TenantService.Domain/Common/DomainException.cs` · `e7df8df1a3b78b012afd61b5362a819ff166eba9d726b7435c0541d0524f2045`
+- TENANT-0068 · باز · `corevia-tenant/src/TenantService.Domain/Common/Entity.cs` · `65d789df4a1e5cdbe349587c65274371f2686a2c015d6810203a1ad035fd0372`
+- TENANT-0069 · باز · `corevia-tenant/src/TenantService.Domain/Common/IDomainEvent.cs` · `079215667109367e06c5314ac1de8a37cf3bf94acfe657333836f59bae87889d`
+- TENANT-0070 · باز · `corevia-tenant/src/TenantService.Domain/Entities/Tenant.Behavior.cs` · `eceadf5eae740d1f6165743886aa32a42d3d1fb9138e3c1529dde31dfb76877b`
+  - L18 · `if (!SlugPattern.IsMatch(key))`
+  - L19 · `throw new DomainException("Slug must be 3-64 characters: lowercase letters, digits and dashes, starting with a letter and not ending with a dash.");`
+  - L31 · `if (wanted == Slug)`
+  - L33 · `if (wanted is not null && (wanted == "master" || !RealmPattern.IsMatch(wanted)))`
+  - L34 · `throw new DomainException("Realm must be lowercase letters, digits and dashes and cannot be master.");`
+  - L35 · `if (wanted == Realm)`
+  - L75 · `if (Provisioning != ProvisioningState.Provisioned)`
+  - L76 · `throw new DomainException("Only a provisioned tenant can be activated.");`
+  - L86 · `if (Status != TenantStatus.Active)`
+  - L87 · `throw new DomainException("Only an active tenant can be suspended.");`
+  - L105 · `if (IsArchived)`
+  - L106 · `throw new DomainException("An archived tenant cannot change.");`
+- TENANT-0071 · باز · `corevia-tenant/src/TenantService.Domain/Entities/Tenant.cs` · `7a71c47284650fbc5034db8e5bb04353f131e28c99176a363ba0dd1dca94112c`
+- TENANT-0072 · باز · `corevia-tenant/src/TenantService.Domain/Entities/TenantEvent.cs` · `befde874616b67dc6e8c0178a110ce25ab75d0dcb0aeb3a3b8d97eab0434d1dc`
+- TENANT-0073 · باز · `corevia-tenant/src/TenantService.Domain.Shared/Enums/ProvisioningState.cs` · `c75126636fd82abcd7de684ded523b1f5939ae2768771d8068aa731bbd459f4e`
+- TENANT-0074 · باز · `corevia-tenant/src/TenantService.Domain.Shared/Enums/TenantStatus.cs` · `ff5411ff88fe8ea5f1c43338969e476d7691c624e8175a32c3297e79fcbe10ec`
+- TENANT-0075 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/MyTenants/MyTenantsController.Find.cs` · `c95cac5c14a0ce6b5ec78048c9262d70d17baf81c424ad2c47bdb7403cc6d9a1`
+  - L12 · `[HttpGet("find")]`
+- TENANT-0076 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/MyTenants/MyTenantsController.cs` · `be866b1d7b83a4f0bd30512b8f54daffaf90d8d3375be7088893a21132f14c8e`
+  - L8 · `[Route("api/my-tenants")]`
+- TENANT-0077 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Onboarding/OnboardingController.cs` · `06e9530a1f473ef1a61f8cc01f5bd8a9f1554e6bee3607f8b34e2daf315729fa`
+  - L10 · `[Route("api/onboarding")]`
+  - L15 · `[HttpPost("onboard")]`
+  - L22 · `[HttpPost("check")]`
+  - L29 · `[HttpPost("offboard")]`
+- TENANT-0078 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Realms/RealmsController.cs` · `d78c95d337be7fdf0f985941224b3894630bf45de303548caf1cf5f86fcc0b11`
+  - L10 · `[Route("api/realms")]`
+  - L15 · `[HttpPost("reconcile")]`
+  - L22 · `[HttpPost("check")]`
+  - L29 · `[HttpDelete("{realm}")]`
+  - L43 · `[HttpGet("{realm}/roles")]`
+  - L50 · `[HttpPut("{realm}/roles/{name}")]`
+  - L57 · `[HttpDelete("{realm}/roles/{name}")]`
+  - L67 · `[HttpPut("{realm}/users/{username}/roles")]`
+  - L77 · `[HttpPost("{realm}/license-grants")]`
+- TENANT-0079 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/TenantEvents/TenantEventsController.Search.cs` · `09d7432de5312fd5c46d79ba99c4344083c4a2df6bce3bdb4dfa915b0b210f8b`
+  - L13 · `[HttpGet("search")]`
+- TENANT-0080 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/TenantEvents/TenantEventsController.cs` · `9ecab26aa86b8684b64ef78c7441cbf05948c5f795cfc2153a564bc29a1e6826`
+  - L8 · `[Route("api/tenant-events")]`
+- TENANT-0081 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Activate.cs` · `a66421f6673d144a8bfa13c30c634506acf98f9706fad1978ebff41f97e3a821`
+  - L12 · `[HttpPost("activate")]`
+- TENANT-0082 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Archive.cs` · `92efd0959269775e9b1d9ec7b53620503d42b7ef5f17f4897f0d2016e9cf9af8`
+  - L12 · `[HttpPost("archive")]`
+- TENANT-0083 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Find.cs` · `dd6929525480300beea78c3db95ad15aebfb59e31f917383d44637eab81f6065`
+  - L13 · `[HttpGet("find")]`
+- TENANT-0084 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Provision.cs` · `7e4c2278a57e0af9074f44c9aed49cd411f11071ea2c9d58689921851a9e6afe`
+  - L13 · `[HttpPost("provision")]`
+- TENANT-0085 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Register.cs` · `8943f33700f687b740abbba3e99cd4a27c3f8af53bd02734a5e43172ff5e1917`
+  - L12 · `[HttpPost("register")]`
+- TENANT-0086 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Search.cs` · `c99eef257c23294a58348949696c9fb5fd51828765189bdaca35ebb76d92e38f`
+  - L14 · `[HttpGet("search")]`
+- TENANT-0087 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Suspend.cs` · `ebaedca1c03dd21ba1584a714deb1cc4a05a34f5b5a7051517eb78610faad15f`
+  - L12 · `[HttpPost("suspend")]`
+- TENANT-0088 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.Update.cs` · `dd9c327ee6dab7aab594ca6ee23aa80012954e6e993c84ecba0b5b67de19c14d`
+  - L12 · `[HttpPut("update")]`
+- TENANT-0089 · باز · `corevia-tenant/src/TenantService.HttpApi/Controllers/Tenants/TenantsController.cs` · `483fb40a92aeac7196febf117f6b8bc1d5339a0209b7d2dc126142b684ae9e7a`
+  - L8 · `[Route("api/tenants")]`
+- TENANT-0090 · باز · `corevia-tenant/src/TenantService.HttpApi.Client/Common/ApiRoute.cs` · `409469605849b3c53408492e1ad344238b6654e99d273365d1689aaf6db9bb76`
+- TENANT-0091 · باز · `corevia-tenant/src/TenantService.HttpApi.Client/MyTenants/MyTenantsClient.cs` · `f959b2b5ef850db9e29d632a1267e1e90f6943ac52eab5411593d61a789d0296`
+- TENANT-0092 · باز · `corevia-tenant/src/TenantService.HttpApi.Client/Tenants/OnboardingClient.cs` · `a371555d5090afcc03a3430d1fbf89ea2ab2c52b4e0e618fdb1127df06deaf0f`
+- TENANT-0093 · باز · `corevia-tenant/src/TenantService.HttpApi.Client/Tenants/RealmsClient.cs` · `d898785e2ca8552db6be3f20429d365fee91506be072c152a1b42ffaabe6bf48`
+- TENANT-0094 · باز · `corevia-tenant/src/TenantService.HttpApi.Client/Tenants/TenantEventsClient.cs` · `ce6c4f7b217bfc21133ae48de04f2a665baa560ec7b43e07c0d4e5fc0616bf95`
+- TENANT-0095 · باز · `corevia-tenant/src/TenantService.HttpApi.Client/Tenants/TenantsClient.cs` · `ea58f7a3ff62cc5d37bccca2694f090cd6b72951891f2f558e2f19020ecab36e`
+- TENANT-0096 · باز · `corevia-tenant/src/TenantService.Infrastructure/Configuration/AppConfigurationExtensions.cs` · `87c197be011dbc82e48d881f1400b1524c04d67e450ff1c5c3ee1ae81a7e929e`
+- TENANT-0097 · باز · `corevia-tenant/src/TenantService.Infrastructure/Configuration/AuthenticationOptions.cs` · `e0dacf92929bacd1e00a6c5980b0e3e85f42bff1c42c34a66243e598356b7d0d`
+- TENANT-0098 · باز · `corevia-tenant/src/TenantService.Infrastructure/Configuration/EnvFile.cs` · `99c622bc48a095e49584b3ea92b82e8f7525bc0a6c4a1dd488fd51eef27645a8`
+- TENANT-0099 · باز · `corevia-tenant/src/TenantService.Infrastructure/DependencyInjection.cs` · `3b89281b1170bfb50a7c5aa021083afcca7954e292cc7fe3ba124419c178e0b6`
+- TENANT-0100 · باز · `corevia-tenant/src/TenantService.Infrastructure/Messaging/LicenseEvents.cs` · `52b0ec3d60ba3813ac23f039ace1dd2965b8350d144ece6820dab52d53160d86`
+- TENANT-0101 · باز · `corevia-tenant/src/TenantService.Infrastructure/Messaging/MediatorDomainEventDispatcher.cs` · `8e3983edbd6189c10b70b9e4d05736a5f96f2d2bee4c175f8ccacb46d425e65f`
+- TENANT-0102 · باز · `corevia-tenant/src/TenantService.Infrastructure/Onboarding/LicensingRegistry.cs` · `f97b7e956e875b0d82edb44533aa6cc3bc715bfb9a85d06f1262a040ca323090`
+- TENANT-0103 · باز · `corevia-tenant/src/TenantService.Infrastructure/Onboarding/OnboardingOptions.cs` · `3cf96e963b20aba81800bfdb5b85dce2f1226d72756ee684e088f67e1c08cc5f`
+- TENANT-0104 · باز · `corevia-tenant/src/TenantService.Infrastructure/Onboarding/OptionsStore.cs` · `cd7c624a31bdd77f4f609060b37b0d4bcad1c035b179d279e915a7ba6fa85a0b`
+- TENANT-0105 · باز · `corevia-tenant/src/TenantService.Infrastructure/Onboarding/TenantTokenSource.cs` · `0b894e890e70f0f8063b7a599085c7edc7f75d9c2e7f557c38cd6af21adbd3fc`
+- TENANT-0106 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/AppDbContext.cs` · `7cf1fdc83b23649358adca6360429b615c2b3b10866c56dec046c7dc6c23c039`
+- TENANT-0107 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Configurations/TenantConfiguration.cs` · `0cf2e769509829379aaf459f345755a6488db3ab8591b87d13dbc80f0c70a807`
+- TENANT-0108 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Configurations/TenantEventConfiguration.cs` · `e894c3778e6df69332afbfff78df2d25b06c7540b84ff06cf30c8bc225efbabd`
+- TENANT-0109 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/DatabaseOptions.cs` · `7a329b6002b5851c1e428594e3598b7a94ecd2be27886e855f0690ad8922053b`
+- TENANT-0110 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/DesignTimeDbContextFactory.cs` · `db3149fc8428504e5ea8044b3bf39f48181fe39cf5b16f0e5e4589f9eb644fd4`
+- TENANT-0111 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/EntityConfiguration.cs` · `00947fd9a8c49373f5090c904f3a4be68d05e6ebacba3ccef8609d8c35b02ffa`
+- TENANT-0112 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/20261027222033_Auto_Tenant.Designer.cs` · `8d46372bfd3de5ed57d7ecd4bfa3eed6f6ce5028ec6306a905cb709e4afb23f5`
+- TENANT-0113 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/20261027222033_Auto_Tenant.cs` · `dbb101aff9c4f126fbc715e58a3f5baeb9308d0aa8859d71ad50acc8a3d32106`
+- TENANT-0114 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/20261027222037_Auto_TenantEvent.Designer.cs` · `6bb43c114fce6a49ac5e44d3499e124437def4e701bc8ca929ddc1a21d0e18e8`
+- TENANT-0115 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/20261027222037_Auto_TenantEvent.cs` · `859b682ec66acf7b17bde8a205f102827bf0d4837aca0b6333da2593da50de7b`
+- TENANT-0116 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/20261027222357_InitialCreate.Designer.cs` · `ae8d616526b5625c277d20b5d9169ccde76ad0c618d1e6b499bb9f2122dc1eab`
+- TENANT-0117 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/20261027222357_InitialCreate.cs` · `aca0249188d6d90f9ee1a4e1b913e2687d0c73df96811b5b453c006456cedb13`
+- TENANT-0118 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/20261120090000_TenantRealm.cs` · `5034751d190e2ec26d7da3c2b59d245f5e790d6c1366a8223cafdd3a969c93a9`
+- TENANT-0119 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs` · `8e32557d4539a0c06a3030206e375426656efcfb622b0eb516eb121511ff875b`
+- TENANT-0120 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Repositories/EfRepository.cs` · `5b7e3a99c40810c2574d51ef1bd83e8da67f25105c742d4838c04323a69e07b9`
+- TENANT-0121 · باز · `corevia-tenant/src/TenantService.Infrastructure/Persistence/Repositories/UnitOfWork.cs` · `2c9981dbc1e4638a68c92ebf963e31e5ff7d26e261e66181e07f7776d15d2160`
+- TENANT-0122 · باز · `corevia-tenant/src/TenantService.Infrastructure/Provisioning/ConfigCenterTenantConfigStore.cs` · `78e521b72be969c170fda083b99eb384fbd4c1e820f6b7b95971411e376615b2`
+- TENANT-0123 · باز · `corevia-tenant/src/TenantService.Infrastructure/Provisioning/KeycloakAdminApi.cs` · `a2134fab7b5239af4e0885d63f53eda620cc1bc4805f6cace7518cd9cc5b80f4`
+- TENANT-0124 · باز · `corevia-tenant/src/TenantService.Infrastructure/Provisioning/KeycloakAdminOptions.cs` · `c1b5ce711fbb06948831bdd4d3f3f5b2f7e962318bc51dd8b7f4f59e9878b850`
+- TENANT-0125 · باز · `corevia-tenant/src/TenantService.Infrastructure/Provisioning/KeycloakRealmDirectory.cs` · `77bf128f1c77af6333f1ce4ef1d70ba83fdb296caa8e76d58770d2d0d547daba`
+- TENANT-0126 · باز · `corevia-tenant/src/TenantService.Infrastructure/Provisioning/KeycloakRealmProvisioner.cs` · `b227573df980bcf571d2c10e28f1832294910b44e41c08d251d0e5152dbb89f7`
+- TENANT-0127 · باز · `corevia-tenant/src/TenantService.Infrastructure/Provisioning/KeycloakUserDirectory.cs` · `a14cbffac4781c2c55eaf1e1e885776c42b522bd8d753982df2ba86a11a06e23`
+- TENANT-0128 · باز · `corevia-tenant/src/TenantService.Mcp/Authentication/McpAuthOptions.cs` · `19f26e8aa5c8a209802dd6cd1a0c87875b795ead56633783b81f54989cd22b9a`
+- TENANT-0129 · باز · `corevia-tenant/src/TenantService.Mcp/Authentication/StaticTokenAuthenticationHandler.cs` · `69f648ddcbf1bb29833a1a98b61b9a5e47a17f22c92b852298bdf1e3c4650e4f`
+  - L23 · `if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))`
+  - L28 · `if (!CryptographicOperations.FixedTimeEquals(provided, expected))`
+- TENANT-0130 · باز · `corevia-tenant/src/TenantService.Mcp/Configuration/McpHostExtensions.cs` · `7a81bdf017e7c093af1e5d5f616c63685c913dee3a3edd87b1985a31b8fe8393`
+- TENANT-0131 · باز · `corevia-tenant/src/TenantService.Mcp/Program.cs` · `68d094aba1029b44a5295236e051450cd5e8478f76f99ec42875fa7e9fd45d4e`
+- TENANT-0132 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/MyTenants/MyTenantsTools.Find.cs` · `a076ca5a976da8c03dc48e19e1db37fceebe1fcd120dc9b9a267dc82bbaf4300`
+- TENANT-0133 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/MyTenants/MyTenantsTools.cs` · `c17fcc154c1e1b2039d674e7b2266458f52c661bd2cc81f48ad6c96f4837d9dc`
+- TENANT-0134 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/TenantEvents/TenantEventsTools.Search.cs` · `ffa49231500f376e986eaff1654c8cfb88bd34e18feadbf66444c8bafcc94cea`
+- TENANT-0135 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/TenantEvents/TenantEventsTools.cs` · `85ab1194f89a68f7cb0d9f38b63f9f529ff5ece9c22eea4d5a2b6dbddf05a4b6`
+- TENANT-0136 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Activate.cs` · `27b25d54350f4b600a8cd7642be0e1f329e722e550f3379e932492087afd0d11`
+- TENANT-0137 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Archive.cs` · `48de0163293e1a863a1595f09c175a2d8076b99dee11d9571c1d8c6f8d487144`
+- TENANT-0138 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Find.cs` · `8ea64fdd75a3344826b8a623dc69ef3950a597d4fc48061241a8c012b9eb5fc8`
+- TENANT-0139 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Provision.cs` · `35244eba8c210cea3c6e1415854b46493a3a124efb05bdb6b364a7a79853b3d8`
+- TENANT-0140 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Register.cs` · `45e8ef113958b1cd4596ebd2992e08687c264e3cbdde1518aae771e2c7466216`
+- TENANT-0141 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Search.cs` · `62c3ed6a3794b6f3c75039842658e6a47af3d4a01799b807767cbecd8c522ed0`
+- TENANT-0142 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Suspend.cs` · `ff551661616cde006bb61861337c69442e47a40cb3685ee8a2bc5d11ce762bd0`
+- TENANT-0143 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.Update.cs` · `e1c9e5bf0d12b68f0f0932b31f086ea5d51485589dd374d60e38b10a3945f6dc`
+- TENANT-0144 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/Tenants/TenantsTools.cs` · `35df3d9a8e7ab44cec3e0e41d75f633a2929a5da6f784bbec28f33f7bfa419e2`
+- TENANT-0145 · باز · `corevia-tenant/src/TenantService.Mcp/Tools/ToolRunner.cs` · `41bea87fdf0c6c596bd87d3168ca4fc33dc0f70c1b2130aee70095dd1d6da2a6`
+- TENANT-0146 · باز · `corevia-tenant/test/TenantService.Api.Tests/AccessEnforcementTests.cs` · `b4af384a437323035240337ad2dc28f5087974a956bf93f0f9561ec4e7f3b8c2`
+  - L46 · `public void Every_action_is_anonymous_by_design_or_asks_for_a_permission_of_the_catalog()`
+  - L60 · `public void Reads_ask_for_the_read_permission_and_everything_else_for_the_write_permission()`
+  - L70 · `public async Task The_self_service_route_is_not_anonymous_and_asks_no_scope()`
+  - L94 · `public async Task A_token_without_the_scope_gets_403_on_a_read_and_on_a_write()`
+  - L102 · `public async Task The_read_scope_does_not_open_a_write_and_the_write_scope_does_not_open_a_read()`
+  - L109 · `public async Task A_token_with_the_scope_passes_authorization()`
+  - L121 · `public async Task A_request_without_a_token_is_401()`
+- TENANT-0147 · باز · `corevia-tenant/test/TenantService.Api.Tests/Configuration/ConfigurationExamplesTests.cs` · `2a96ec1e438343127e40e4cad4b3af1c8e31113d1fdc4f7dbda52378b0dfa83b`
+  - L51 · `public void Appsettings_example_mirrors_appsettings() =>`
+- TENANT-0148 · باز · `corevia-tenant/test/TenantService.Api.Tests/HealthAndErrorTests.cs` · `eb6a5f4bba5f7e218fc613bc804b9bee7a793c7dded91fefd8a8b77d692393cc`
+  - L9 · `public async Task Health_endpoint_reports_healthy()`
+  - L18 · `public async Task Unknown_routes_are_not_served()`
+- TENANT-0149 · باز · `corevia-tenant/test/TenantService.Api.Tests/OpenApiSnapshotTests.cs` · `2fa1fb31196238c2fb8afb65ffb240626342cd027ec9ab2940bfdea4b52deada`
+  - L15 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- TENANT-0150 · باز · `corevia-tenant/test/TenantService.Api.Tests/Support/ApiFactory.cs` · `b2467e08575c41d29e8ed66f91ae47a0bbe56aed3f090c5db329693b61f01cec`
+  - L21 · `public void EnsureDatabase()`
+- TENANT-0151 · باز · `corevia-tenant/test/TenantService.Application.Tests/Common/ValidationBehaviorTests.cs` · `49abc7cd76016c8fb2b1113d6eb573170a04d8743800d4adc926934d1ae67748`
+  - L16 · `public async Task Runs_the_handler_when_the_request_is_valid()`
+  - L26 · `public async Task Throws_before_the_handler_when_the_request_is_invalid()`
+  - L44 · `public async Task Passes_through_when_no_validator_is_registered()`
+- TENANT-0152 · باز · `corevia-tenant/test/TenantService.Application.Tests/Features/RealmServiceTests.cs` · `f54331272454e395bfeb50d2b81f7bc8760d3a16e0ff1e78ba59a1e48ab858b7`
+  - L34 · `public void A_client_can_carry_the_scopes_of_a_module_it_calls_and_unknown_scopes_are_ignored()`
+  - L49 · `public async Task A_second_run_stores_nothing_and_never_rotates()`
+  - L100 · `public async Task A_check_changes_nothing_and_names_what_is_missing()`
+  - L127 · `public void The_web_client_carries_edge_read_and_each_installation_gets_a_machine_client_with_edge_relay_only()`
+  - L143 · `public void Edge_relay_is_made_even_when_only_the_installation_list_asks_for_it_and_an_undefined_web_scope_fails_loudly()`
+  - L160 · `public void An_installation_id_outside_the_pattern_is_refused(string id)`
+  - L171 · `public void A_valid_installation_id_is_accepted(string id)`
+  - L178 · `public void An_unknown_removal_policy_is_refused()`
+  - L205 · `public async Task Rotation_of_an_edge_client_is_not_offered_yet()`
+  - L212 · `public async Task By_default_an_installation_that_left_the_list_is_kept_untouched()`
+  - L278 · `public async Task A_bad_realm_name_or_master_is_refused()`
+  - L285 · `public async Task Only_operators_provision_and_a_tenant_administrator_edits_only_the_roles_of_their_own_realm()`
+  - L301 · `public async Task A_licence_write_grant_gives_write_and_read_scopes_and_a_read_grant_only_read()`
+  - L393 · `public Task EnsureRoleAsync(string realm, RealmRoleSpec role, CancellationToken cancellationToken) => Task.CompletedTask;`
+- TENANT-0153 · باز · `corevia-tenant/test/TenantService.Application.Tests/Features/TenantHandlerTests.cs` · `9a3a2f02a2aa1a3f14a2f5be102edc9eb8a1f69a6c65ff643d0edfbc3a53c5c8`
+  - L50 · `public async Task An_operator_registers_a_tenant_that_is_pending_with_an_audit_entry()`
+  - L59 · `public async Task A_slug_is_registered_once()`
+  - L67 · `public async Task The_registry_is_closed_to_anyone_but_an_operator_even_a_tenant_administrator()`
+  - L75 · `public async Task Provisioning_creates_the_realm_publishes_the_configuration_and_marks_the_tenant_provisioned()`
+  - L88 · `public async Task A_provider_failure_is_recorded_on_the_tenant_and_provisioning_can_be_repeated()`
+  - L106 · `public async Task Activating_an_unprovisioned_tenant_is_refused_and_a_provisioned_one_becomes_active()`
+  - L120 · `public async Task Suspending_disables_the_realm_and_archiving_is_final()`
+  - L135 · `public async Task A_tenant_that_was_never_provisioned_has_no_realm_to_switch()`
+  - L145 · `public async Task Update_find_and_search_work_for_an_operator_and_an_unknown_id_is_404()`
+  - L160 · `public async Task A_member_reads_only_the_tenant_of_their_token()`
+  - L180 · `if (Failure is not null)`
+  - L202 · `public Task EnsureRealmAsync(string realm, string displayName, CancellationToken cancellationToken)`
+  - L204 · `if (Failure is not null)`
+  - L210 · `public Task SetRealmEnabledAsync(string realm, bool enabled, CancellationToken cancellationToken)`
+  - L221 · `public Task PublishAsync(string slug, IReadOnlyDictionary<string, string> values, CancellationToken cancellationToken)`
+- TENANT-0154 · باز · `corevia-tenant/test/TenantService.Application.Tests/Features/TenantOnboardingTests.cs` · `c182f7851884658347b909a18732796679794e480a25640e0a38753e725bc17a`
+  - L43 · `public async Task Onboarding_makes_the_tenant_end_to_end_and_the_claim_is_the_tenant_key_even_when_the_realm_is_named_differently()`
+  - L65 · `public async Task A_second_run_changes_nothing_and_writes_nothing_anywhere()`
+  - L80 · `public async Task A_changed_setting_is_updated_and_only_that()`
+  - L93 · `public async Task A_module_that_fails_marks_its_step_failed_keeps_the_realm_and_a_later_run_finishes_it()`
+  - L115 · `public async Task A_realm_failure_is_recorded_on_the_tenant_and_stops_the_later_steps()`
+  - L127 · `public async Task A_check_writes_nothing_and_names_what_is_missing_until_the_tenant_is_onboarded()`
+  - L146 · `public async Task Offboarding_revokes_deletes_removes_the_realm_and_archives_and_a_second_run_changes_nothing()`
+  - L169 · `public async Task The_protected_tenants_and_realms_are_never_offboarded(string slug, string? realm)`
+  - L179 · `public async Task A_realm_the_service_did_not_make_is_not_offboarded()`
+  - L190 · `public async Task Only_operators_onboard_check_or_offboard()`
+  - L201 · `public void The_spec_rules_refuse_a_bad_realm_name_and_a_grant_without_access()`
+  - L274 · `public Task EnsureRoleAsync(string realm, RealmRoleSpec role, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L308 · `public Task PublishAsync(string slug, IReadOnlyDictionary<string, string> values, CancellationToken cancellationToken)`
+  - L371 · `public Task SetAsync(string realm, string tenantKey, SettingAddress address, string key, string value, CancellationToken cancellationToken)`
+- TENANT-0155 · باز · `corevia-tenant/test/TenantService.Application.Tests/Support/FakeCaller.cs` · `2822e41e36a2673c7414d7301e56ee2523fad6f0d34f7e5ce28f212d1372b2ac`
+- TENANT-0156 · باز · `corevia-tenant/test/TenantService.Application.Tests/Support/FakeUnitOfWork.cs` · `fd2b9754a6783c22cc8bf6a27868636cdab6f25dc8cca2bb4ac63f01f411d26a`
+  - L66 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L72 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- TENANT-0157 · باز · `corevia-tenant/test/TenantService.Application.Tests/Support/FixedTimeProvider.cs` · `be2009a4c1177c54e3ef9502d4933d708d8a7d0c4d1cb2166094aaff3679020f`
+- TENANT-0158 · باز · `corevia-tenant/test/TenantService.Application.Tests/Support/SteppingTimeProvider.cs` · `683dd18e71f94968757727690bb318b9e08695b4ee1aaf6d1ae833c14df391aa`
+- TENANT-0159 · باز · `corevia-tenant/test/TenantService.Domain.Tests/Common/DomainExceptionTests.cs` · `0494514c3e73a8ea58b50e7323749de9fe10b7c60a7a38ec9da48696b37068be`
+  - L8 · `public void RequireText_trims_valid_values() =>`
+  - L15 · `public void RequireText_rejects_blank_values(string? value) =>`
+  - L19 · `public void RequireText_rejects_values_that_are_too_long() =>`
+- TENANT-0160 · باز · `corevia-tenant/test/TenantService.Domain.Tests/Entities/TenantBehaviorTests.cs` · `d769c34b6c0b0b6553c4d3e5ff6d57530107fcadf34ab5c0293d841b03398e32`
+  - L14 · `public void A_registered_tenant_is_pending_and_not_provisioned()`
+  - L29 · `public void A_slug_that_is_not_a_safe_realm_name_is_refused(string slug) =>`
+  - L33 · `public void A_tenant_cannot_be_activated_before_it_is_provisioned()`
+  - L41 · `public void Provisioning_then_activating_makes_the_tenant_active_and_a_suspension_can_be_lifted()`
+  - L57 · `public void Only_an_active_tenant_can_be_suspended()`
+  - L65 · `public void A_failed_provisioning_is_recorded_and_a_later_success_clears_it()`
+  - L79 · `public void An_archived_tenant_never_changes_again()`
+  - L91 · `public void Update_changes_the_name_plan_and_contact_but_not_the_slug()`
+  - L104 · `public void A_realm_that_differs_from_the_slug_is_kept_and_a_realm_equal_to_the_slug_is_no_override()`
+- TENANT-0161 · باز · `corevia-tenant/test/TenantService.Domain.Tests/Entities/TenantEventTests.cs` · `99fc09dc3d58af1c3840b4fda2229119ade5120b9af7f0b820db357e17dfcc42`
+  - L11 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_slug(string value) =>`
+  - L34 · `public void Create_rejects_a_slug_longer_than_the_limit() =>`
+- TENANT-0162 · باز · `corevia-tenant/test/TenantService.Domain.Tests/Entities/TenantTests.cs` · `ff4bf03bf2a487dc5f5522cd5fd3bc2deb72e15ba9cb2a08c0e3aa8c860e3671`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L34 · `public void Create_rejects_a_blank_slug(string value) =>`
+  - L38 · `public void Create_rejects_a_slug_longer_than_the_limit() =>`
+- TENANT-0163 · باز · `corevia-tenant/test/TenantService.HttpApi.Client.Tests/MyTenantsClientTests.cs` · `dbaeed905427a5b657a10a00d6f36401b3f18b682191d742ca816ec85abe6c2e`
+  - L24 · `public async Task Find_sends_GET_to_the_route()`
+- TENANT-0164 · باز · `corevia-tenant/test/TenantService.HttpApi.Client.Tests/RouteParityTests.cs` · `1bcf90245cc6bec542d26e3c10f553bedaf80c18f39aa370e30aec5922df5d55`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- TENANT-0165 · باز · `corevia-tenant/test/TenantService.HttpApi.Client.Tests/Support/Recording.cs` · `aad88c919de3435d86688e5d847ab863d1a7a5aacaec60ade0d017348ae6eec8`
+- TENANT-0166 · باز · `corevia-tenant/test/TenantService.HttpApi.Client.Tests/TenantEventsClientTests.cs` · `385c318d5cd209330fe5ba3a639c64ba325df9bd051c0c47e9be1bfbde65365f`
+  - L24 · `public async Task Search_sends_GET_to_the_route()`
+- TENANT-0167 · باز · `corevia-tenant/test/TenantService.HttpApi.Client.Tests/TenantsClientTests.cs` · `d1e65f09b4326a6e24b2baeaadfa6dfd3d68bd4d77220373fed4ebff4be2cfd1`
+  - L24 · `public async Task Activate_sends_POST_to_the_route()`
+  - L33 · `public async Task Archive_sends_POST_to_the_route()`
+  - L42 · `public async Task Find_sends_GET_to_the_route()`
+  - L51 · `public async Task Provision_sends_POST_to_the_route()`
+  - L60 · `public async Task Register_sends_POST_to_the_route()`
+  - L69 · `public async Task Search_sends_GET_to_the_route()`
+  - L78 · `public async Task Suspend_sends_POST_to_the_route()`
+  - L87 · `public async Task Update_sends_PUT_to_the_route()`
+- TENANT-0168 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/ConfigCenterTenantConfigStoreTests.cs` · `6bf8f294b0973ccdeb694dc46e5f0649d38cc8882858d843087c42c5a0637f14`
+  - L14 · `public Task SetValueAsync(string key, string value, CancellationToken cancellationToken = default)`
+  - L42 · `public async Task Keys_go_under_the_settings_prefix_of_the_service_and_come_back_by_the_same_address()`
+  - L56 · `public async Task Removal_takes_only_the_keys_of_that_tenant_and_without_a_prefix_the_old_address_is_kept()`
+- TENANT-0169 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/Configuration/EnvFileTests.cs` · `114aad0ca1dba206fca2597fbdac9423f7a82040ac6b64787405a70f9a2918e9`
+  - L9 · `public void Dispose()`
+  - L16 · `public void Reads_values_comments_quotes_and_section_separators()`
+  - L30 · `public void A_missing_file_yields_no_values() =>`
+- TENANT-0170 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/DependencyInjectionTests.cs` · `72b220390cd66e2c92ad6dff77a57428d7a2b125f38c7db9cfe834cb07d478df`
+  - L25 · `public void Resolves_the_unit_of_work_when_the_connection_string_comes_from_the_environment_key()`
+  - L35 · `public void A_missing_connection_string_fails_options_validation_with_the_key_name()`
+- TENANT-0171 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/KeycloakRealmDirectoryTests.cs` · `4218fb0ba167624dd09d17ad2ea084dec0228b3fea14211c82b243eb5b03c5ca`
+  - L24 · `public async Task A_new_realm_gets_the_clients_scopes_roles_and_claims_of_the_template()`
+  - L40 · `public async Task A_second_reconcile_makes_no_write_call_and_reports_no_change()`
+  - L52 · `public async Task An_operator_client_gets_its_extra_role_once_and_the_claim_carries_the_tenant_key_not_the_realm_name()`
+  - L73 · `public async Task A_changed_business_id_updates_only_the_claim()`
+  - L97 · `public async Task A_realm_is_removed_only_when_this_service_made_it()`
+  - L112 · `public async Task The_phone_first_profile_makes_email_optional_and_declares_the_phone_number_once()`
+  - L132 · `public async Task Scopes_of_a_licence_are_created_and_attached_to_the_existing_clients_only()`
+  - L160 · `public async Task The_web_client_gets_edge_read_and_an_installation_client_is_confidential_client_credentials_only_with_edge_relay_and_no_realm_role()`
+  - L182 · `public async Task A_second_reconcile_with_edge_clients_makes_no_write_call()`
+  - L194 · `public async Task Only_clients_with_the_edge_marker_are_listed_and_a_disabled_client_is_enabled_again_by_a_reconcile()`
+  - L211 · `public async Task A_hand_made_client_named_edge_without_the_marker_is_never_listed_so_no_removal_policy_can_reach_it()`
+- TENANT-0172 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/KeycloakRealmProvisionerTests.cs` · `50da9d587439b244d87fe1ee7f3aa4704a3189f58f4f9448c1ed51754d0385e8`
+  - L15 · `public async Task A_new_realm_is_created_with_a_tenant_scope_that_is_made_a_default_scope()`
+  - L32 · `public async Task An_existing_realm_and_scope_are_kept_so_the_call_is_repeatable()`
+  - L46 · `public async Task A_refusal_becomes_a_provisioning_error_without_the_response_body()`
+  - L59 · `public async Task Missing_configuration_is_reported_and_nothing_is_called()`
+  - L70 · `public async Task Disabling_a_realm_puts_enabled_false()`
+  - L87 · `public void On(string method, string path, HttpStatusCode status, string body) => _script.Add((method, path, status, body));`
+- TENANT-0173 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/LicensePurchasedProcessorTests.cs` · `7085cd8a011bf14ff6667719d63963910c49fc331d3e37ff235734f0d4ba5477`
+  - L21 · `public async Task A_purchase_is_applied_to_the_realm_of_the_buyer()`
+  - L35 · `public async Task A_message_that_can_never_succeed_is_rejected_and_nothing_is_applied(string json)`
+- TENANT-0174 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/OnboardingAdaptersTests.cs` · `eef29c4768bb78fbdaf2cfe3a6c03f8c67f2090ff7a2f80ff8b1b092517f5df2`
+  - L40 · `public async Task Licences_are_listed_issued_and_revoked_as_the_tenant_and_the_activation_key_is_dropped()`
+  - L66 · `public async Task A_refusal_or_a_missing_address_is_a_provisioning_error_with_a_safe_message()`
+  - L77 · `public async Task Settings_are_listed_set_and_deleted_in_the_scope_of_the_tenant()`
+- TENANT-0175 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/Persistence/TenantEventPersistenceTests.cs` · `4705b48ff62a795727d561bfdb6d70a6bfba1f272d922dd9c955003115684534`
+  - L12 · `public void Dispose() => _database.Dispose();`
+  - L15 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- TENANT-0176 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/Persistence/TenantPersistenceTests.cs` · `e7740d975e48f6031cab76f3120f7dddf7ecea34f35d186546916106211c79c5`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- TENANT-0177 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/Support/FakeKeycloak.cs` · `0e4430d3b321c5f6eccc3d0dee1bd9e5351778c3d6acc5ae4161c1a7c2bd83e0`
+  - L55 · `public void Seed(string name, bool managed) => _realms[name] = new Realm { Rep = JsonNode.Parse($$"""{"realm":"{{name}}","enabled":true,"attributes":{{(managed ? "{\"corevia.managed\":\"true\"}" : "{}")}}}""")!.AsObject() };`
+- TENANT-0178 · باز · `corevia-tenant/test/TenantService.Infrastructure.Tests/Support/SqliteTestDatabase.cs` · `1409ecb0110f3df425a46ece041ca6518736e61ce46ed5d54bcd7cd548206b74`
+  - L27 · `public void Dispose() => _connection.Dispose();`
+  - L34 · `public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)`
+- TENANT-0179 · باز · `corevia-tenant/test/TenantService.Mcp.Tests/McpEndpointTests.cs` · `f22bbeaa3839edd459d66d50dec1c26f09576d6d4c28598c8e32c23d0bf99b98`
+  - L32 · `public async Task Health_is_open() =>`
+  - L36 · `public async Task The_mcp_endpoint_requires_the_bearer_token()`
+  - L44 · `public async Task A_wrong_token_is_rejected()`
+  - L53 · `public async Task An_authorised_client_can_initialize_and_list_tools()`
+- TENANT-0180 · باز · `corevia-tenant/test/TenantService.Mcp.Tests/McpFactory.cs` · `671c361ac8b027d39e29193f05aa14fa81b28991780e590e372fda62d0810bda`
+- TENANT-0181 · باز · `corevia-tenant/test/TenantService.Mcp.Tests/McpGateTests.cs` · `5fe0d57b9bc2befb57de5798e97728cfbe003695b89aa2eb10234519a0cba9f9`
+  - L19 · `public void Every_tool_declares_risk_approval_permission_and_scope()`
+- TENANT-0182 · باز · `corevia-tenant/test/TenantService.Mcp.Tests/Support/FakeUnitOfWork.cs` · `31a4a22f7ac03bab18a5e1af52bd746f677dd9d0691ebd93e12ad6c6f12f1047`
+  - L55 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L61 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- TENANT-0183 · باز · `corevia-tenant/tools/OnboardHarness/Program.cs` · `f51514a0c37e18a18be94a05ff320cc69c65e7148439cdd63e72353ae7b1a75f`
+- TENANT-0184 · باز · `corevia-tenant/tools/RealmHarness/Program.cs` · `91ba1181a11aac4a743b6858486f89745fce0cbe28b4987a0a4e516aa94d88b2`

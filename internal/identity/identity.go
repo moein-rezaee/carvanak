@@ -1,0 +1,56 @@
+package identity
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"errors"
+	"golang.org/x/crypto/argon2"
+	"net/mail"
+	"strings"
+	"time"
+)
+
+type Shop struct{ Name, Lang, Unit string }
+type Owner struct {
+	Email      string
+	Salt, Hash []byte
+}
+type Store interface {
+	Shop(context.Context) (Shop, error)
+	Install(context.Context, Shop, Owner) error
+	Owner(context.Context) (Owner, error)
+	PutSession(context.Context, [32]byte, int64) error
+	Valid(context.Context, [32]byte, int64) bool
+	Revoke(context.Context, [32]byte) error
+}
+type Service struct{ Store Store }
+
+var Invalid = errors.New("invalid credentials or settings")
+
+func derive(pass string, salt []byte) []byte {
+	return argon2.IDKey([]byte(pass), salt, 2, 32*1024, 1, 32)
+}
+func (s Service) Setup(ctx context.Context, shop Shop, email, pass string) error {
+	shop.Name = strings.TrimSpace(shop.Name)
+	email = strings.ToLower(strings.TrimSpace(email))
+	a, e := mail.ParseAddress(email)
+	if e != nil || a.Address != email || len(email) > 254 || len(pass) < 12 || len(pass) > 256 || shop.Name == "" || len(shop.Name) > 250 || (shop.Lang != "fa" && shop.Lang != "en") || (shop.Unit != "IRR" && shop.Unit != "IRT") {
+		return Invalid
+	}
+	salt := make([]byte, 16)
+	rand.Read(salt)
+	return s.Store.Install(ctx, shop, Owner{email, salt, derive(pass, salt)})
+}
+func (s Service) Login(ctx context.Context, email, pass string) (string, error) {
+	o, e := s.Store.Owner(ctx)
+	if e != nil {
+		return "", e
+	}
+	if subtle.ConstantTimeCompare(derive(pass, o.Salt), o.Hash) != 1 || !strings.EqualFold(o.Email, strings.TrimSpace(email)) {
+		return "", Invalid
+	}
+	t := rand.Text()
+	return t, s.Store.PutSession(ctx, sha256.Sum256([]byte(t)), time.Now().Add(12*time.Hour).Unix())
+}

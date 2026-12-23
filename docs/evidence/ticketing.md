@@ -1,0 +1,333 @@
+# تیکت و پیام — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-ticketing · 3147e2ead3ef
+
+- TICKETING-0001 · باز · `corevia-ticketing/src/TicketingService.Api/Configuration/ApiServiceCollectionExtensions.cs` · `14f731f6c3c697ec2ad3ee1e158d28dcce84e3c2d6fa951226aa4beff2571650`
+- TICKETING-0002 · باز · `corevia-ticketing/src/TicketingService.Api/Configuration/ConfigurationContract.cs` · `680a769c8a4d785233f97b8af82966d2552d6c411019624473110e4e849af546`
+- TICKETING-0003 · باز · `corevia-ticketing/src/TicketingService.Api/Configuration/KitRegistrations.cs` · `613c6dafa2635ca50e72984f1300a929d7c4452f2b98716030bd05e3b3e3e954`
+- TICKETING-0004 · باز · `corevia-ticketing/src/TicketingService.Api/Endpoints/EndpointExtensions.cs` · `daf9c20821d8faa2eb74461e7270af50588e1ba67882e83c7cf6b3d0a15b7f44`
+- TICKETING-0005 · باز · `corevia-ticketing/src/TicketingService.Api/Endpoints/IEndpoint.cs` · `b75728dcb23d9de87997164b62067f8f8b0884a4f339590fa17cd4065b68b433`
+- TICKETING-0006 · باز · `corevia-ticketing/src/TicketingService.Api/Program.cs` · `ba0f34cb44576b00a7c244c76661594a881b1512116188fedb74dc00237f9a7c`
+- TICKETING-0007 · باز · `corevia-ticketing/src/TicketingService.Application/Abstractions/Messaging/IDomainEventDispatcher.cs` · `735342c5cf58b4f349b97abdd5e4b40189a02616f56d360c7e889062914ae2e1`
+- TICKETING-0008 · باز · `corevia-ticketing/src/TicketingService.Application/Abstractions/Persistence/IRepository.cs` · `676bcc12c482b506a861af835acc8594da64e4fb4e29ddb18b550c0530202051`
+- TICKETING-0009 · باز · `corevia-ticketing/src/TicketingService.Application/Abstractions/Persistence/IUnitOfWork.cs` · `d6e32520833f65b965e8b3190348895ffb11e36fd3e102eb63006d94b5a3e0be`
+- TICKETING-0010 · باز · `corevia-ticketing/src/TicketingService.Application/AssemblyMarker.cs` · `f76788950bbcf30fefe92a2ab45faea92047a01ea41e92197660dcd65841afb3`
+- TICKETING-0011 · باز · `corevia-ticketing/src/TicketingService.Application/Common/Behaviors/ValidationBehavior.cs` · `c4a2251baa84af00f28db9db9813dc5adffa0b127ca751eceb8d401f89a4439c`
+- TICKETING-0012 · باز · `corevia-ticketing/src/TicketingService.Application/Common/Exceptions/NotFoundException.cs` · `860d85872e777ab15a99e353134d758b3d24e9ccbb393b0c8c6ad145f3e6e166`
+- TICKETING-0013 · باز · `corevia-ticketing/src/TicketingService.Application/Common/Notifications/DomainEventNotification.cs` · `fe2bf51f9bdf01477a0b62102091ab95356d7e95a4ddacc664daee3cb541410b`
+- TICKETING-0014 · باز · `corevia-ticketing/src/TicketingService.Application/Common/Pagination/PagedResult.cs` · `4a87fb7543b5594c307994b10582c131b89da18b83387a1b0516fce54bbc900b`
+- TICKETING-0015 · باز · `corevia-ticketing/src/TicketingService.Application/DependencyInjection.cs` · `3bc6fd35621b91420bf25c878508fe30308727c486b3fc46839288ea1dbec2f4`
+- TICKETING-0016 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/CloseMyTicket/CloseMyTicketCommandHandler.cs` · `e5eee111d344cb1786d2a11498e44ed89f8fbd0029179ff84d151d6654e2a17f`
+- TICKETING-0017 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/CloseMyTicket/CloseMyTicketCommandValidator.cs` · `1bf3787099b791dc31a0c5632e09c2e4b04d915a6306b3e69f650910260d4751`
+- TICKETING-0018 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/CreateMyTicket/CreateMyTicketCommandHandler.cs` · `2ce689af879746a0938e1de603b09c2acb3ef015adc22f130f7870fc8f59f729`
+- TICKETING-0019 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/CreateMyTicket/CreateMyTicketCommandValidator.cs` · `c55b223fb7c7b1381eacdb49f9d97a9177e10fc1a14bf49dd424d72af488bf86`
+- TICKETING-0020 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/FindMyTicket/FindMyTicketQueryHandler.cs` · `e19e4f03cf6cf3bb0eb3ff5fc96eabf36b9288c9ca82579a9c87f7de162bf681`
+- TICKETING-0021 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/FindMyTicket/FindMyTicketQueryValidator.cs` · `9a8c80ed8bccea93f25e65cc5508ae4a9f25223748bae0613f7762c031a8e627`
+- TICKETING-0022 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/ReopenMyTicket/ReopenMyTicketCommandHandler.cs` · `f47fe468a9fa08febf00d08a45905ae2979e12a17798cd7ddedae562cceb8573`
+- TICKETING-0023 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/ReopenMyTicket/ReopenMyTicketCommandValidator.cs` · `c65e919f66f3b8e9dc8bdb4e7f447259fc0aac0bda6f2db1b2bce3ec1f5064e0`
+- TICKETING-0024 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/ReplyMyTicket/ReplyMyTicketCommandHandler.cs` · `2d30cf1832657783fb50938f1081b666abe0d259c7ac49e1bfdc267a5264a1c0`
+- TICKETING-0025 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/ReplyMyTicket/ReplyMyTicketCommandValidator.cs` · `3508acdb5eccd67a62d1348104add9e74bb9be34c66a60d5107d483597ee758e`
+- TICKETING-0026 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/ResolveMyTicket/ResolveMyTicketCommandHandler.cs` · `328385ba6099a33ef3bf83440b7778233c2a97d229d5bc19b0c93ac8c729cd2f`
+- TICKETING-0027 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/ResolveMyTicket/ResolveMyTicketCommandValidator.cs` · `8f2b224d94ff4198949368caea51316773b4d372ae6ee11b1dfdbc595f34b2d3`
+- TICKETING-0028 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/SearchMyTicket/SearchMyTicketQueryHandler.cs` · `188c567d9246ce0476478ed3c3d040d1a112ef927eb59b8d10821e43e7b503a3`
+- TICKETING-0029 · باز · `corevia-ticketing/src/TicketingService.Application/Features/MyTickets/Actions/SearchMyTicket/SearchMyTicketQueryValidator.cs` · `2e9f07d9edcd68da13b76b379aa9adc1c8f989ee1c1edcaa313033e48ac3b4a3`
+- TICKETING-0030 · باز · `corevia-ticketing/src/TicketingService.Application/Features/TicketEvents/Actions/SearchTicketEvent/SearchTicketEventQueryHandler.cs` · `b7571b8a45a519ea022cd9962a140c3891f2e721d6fd2e214faf89b405013aad`
+- TICKETING-0031 · باز · `corevia-ticketing/src/TicketingService.Application/Features/TicketEvents/Actions/SearchTicketEvent/SearchTicketEventQueryValidator.cs` · `7eaa2f470d752710934faa20797183ad9ce8146126b29fab908401e29cad326e`
+- TICKETING-0032 · باز · `corevia-ticketing/src/TicketingService.Application/Features/TicketEvents/Mappings/TicketEventMappings.cs` · `10ae94c3301bfac7115a5d2bf4d59a616ff743b8aac1a12c93ce0746f2e1ed16`
+- TICKETING-0033 · باز · `corevia-ticketing/src/TicketingService.Application/Features/TicketEvents/Services/TicketAuditService.cs` · `6708dfb3c15b78b262d5e7c118031aceccf0b43aeb34678056dda8e90b2205af`
+- TICKETING-0034 · باز · `corevia-ticketing/src/TicketingService.Application/Features/TicketMessages/Mappings/TicketMessageMappings.cs` · `ea9c8eb1a6f8efe765d9665152f9bf52b7c003a6a68fae5e015c62bc60a8d1f3`
+- TICKETING-0035 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/AssignTicket/AssignTicketCommandHandler.cs` · `67f20e6dbeac0a70cb8d0b1d03b1b73ef26213d1b0fe8bcf6f21d71cb6e34979`
+- TICKETING-0036 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/AssignTicket/AssignTicketCommandValidator.cs` · `5d4f906d6d3848e67c16ce345ade059cd890c0fd792e945faca96f86a8342d37`
+- TICKETING-0037 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/CloseTicket/CloseTicketCommandHandler.cs` · `c52f741536f422027364d5de15701856526353032a8f5edd270bf8265f106166`
+- TICKETING-0038 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/CloseTicket/CloseTicketCommandValidator.cs` · `e10fbb49af7374c929a9523fd9f1fa61afa0c98e7f05b0150d103be1851aad77`
+- TICKETING-0039 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/FindTicket/FindTicketQueryHandler.cs` · `ed1121e3e422a50115d89d6da6cee10c94c81fb73b6a551bb6f7041341b4df0f`
+- TICKETING-0040 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/FindTicket/FindTicketQueryValidator.cs` · `3ae162cca2ba05fdfd947a819eaad5524adf86676647bc353e2a05d23cb70d8b`
+- TICKETING-0041 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ReleaseTicket/ReleaseTicketCommandHandler.cs` · `6abb56dce86dcfa1ec7984202d5016df2229591f52a1c35c1bd9c77cd8b704f0`
+- TICKETING-0042 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ReleaseTicket/ReleaseTicketCommandValidator.cs` · `51b6b1832f8207830745bc7430ee960b62e681afdd1439dd022cdd74d679ddad`
+- TICKETING-0043 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ReopenTicket/ReopenTicketCommandHandler.cs` · `ca179d63197174eddec6a188ef5859f93f010ecf90a9729370609a09d4079b25`
+- TICKETING-0044 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ReopenTicket/ReopenTicketCommandValidator.cs` · `6bc8bff4beb401b92f88a41aad96e62473cb4c01b5f2b019632d3a62b2e3c657`
+- TICKETING-0045 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ReplyTicket/ReplyTicketCommandHandler.cs` · `e4b770bd47d86bd0d527f66f6ac2ed15d0423c4d86b9c3e6e8923f1d9b883a95`
+  - L21 · `if (!request.IsInternal)`
+- TICKETING-0046 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ReplyTicket/ReplyTicketCommandValidator.cs` · `ea2207a19392ad58b6b66a7a483e9ae6feee7f4eaa85581a09e6997beb7ee49c`
+- TICKETING-0047 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ResolveTicket/ResolveTicketCommandHandler.cs` · `3af8af45113a6e8eb6ab122469aa5df306232381866fc1a67c88a3d103eb7f31`
+- TICKETING-0048 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/ResolveTicket/ResolveTicketCommandValidator.cs` · `0508ad0608f2e04f640c548fe8a1ed2f2d68fb5cefbe6cddabc024b7aaad0e76`
+- TICKETING-0049 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/SearchTicket/SearchTicketQueryHandler.cs` · `6a03d8fcbae54b94d9291bdfafc4fc7d701e2c213471c3df12dc9e8bd2d8256b`
+- TICKETING-0050 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/SearchTicket/SearchTicketQueryValidator.cs` · `afe47cc48ae70c2955a62828b3d1bfc3f4a8ab77abc59118fb377af322daf90b`
+- TICKETING-0051 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/StatsTicket/StatsTicketQueryHandler.cs` · `5d9761c43f0ab133285f79722a9120a4ef7fc2e920d0b60540d637bb843fe91e`
+- TICKETING-0052 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/StatsTicket/StatsTicketQueryValidator.cs` · `81fa2738c3cdd0ae4a300de9bf8b2fec605ae4444c0e6cc9f4ab5aa9367fd9f5`
+- TICKETING-0053 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/TriageTicket/TriageTicketCommandHandler.cs` · `ba96243bae004ea32b38b5384382116f22c414e7f00a08ffa1acb757dd65f84a`
+- TICKETING-0054 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Actions/TriageTicket/TriageTicketCommandValidator.cs` · `1fa9b348994d4e039580f0bf5fa0c37032572004e4155c7a0fbc1f2fd0166da7`
+- TICKETING-0055 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Mappings/TicketMappings.cs` · `b35f5757552a065ff1849b6a2c457cb73d3a15adb8cfc9b35f3f2f88df31482c`
+- TICKETING-0056 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Services/TicketAccess.cs` · `8af63fba8d5affb0dcfdd6d89cdeed955d323545c871f3c3ecc47e71c5843981`
+  - L27 · `if (ticket is null || !string.Equals(ticket.TenantId, tenantId, StringComparison.Ordinal) || !ticket.IsOwnedBy(caller.Actor))`
+  - L28 · `throw new NotFoundException(nameof(Ticket), id);`
+- TICKETING-0057 · باز · `corevia-ticketing/src/TicketingService.Application/Features/Tickets/Services/TicketNumberService.cs` · `cc7cf897481e9a41fdd2f7624344e83d90062415dc0659431e9f7d17b3af0ca5`
+- TICKETING-0058 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/CloseMyTicket/CloseMyTicketCommand.cs` · `c922f76ad9c99a15e504bc86176666f66d212d2c0524f059c5124b830c911cec`
+- TICKETING-0059 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/CreateMyTicket/CreateMyTicketCommand.cs` · `eccd296bf0405e0e2a418f7b37eb26279ba9432b0d3ce8e056ea15792ac52938`
+- TICKETING-0060 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/CreateMyTicket/CreateMyTicketResult.cs` · `e5dd17929b91c5e739955b266bd4cf2135a882274b4f133e3d05ee79f24c4e5e`
+- TICKETING-0061 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/FindMyTicket/FindMyTicketQuery.cs` · `c3400efcb839b30b05a537d83bda1fee38da926ae605b51401573a9261dfa6ba`
+- TICKETING-0062 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/FindMyTicket/FindMyTicketResult.cs` · `9eb2ccfd3c0ff4709aac93337a0dc70200e185e1f6408e99fcf30d0f61f39107`
+- TICKETING-0063 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/ReopenMyTicket/ReopenMyTicketCommand.cs` · `94abc3d0ff595cbd80dfa6e9637269e3887d2ac69815510244129f3be8d580a3`
+- TICKETING-0064 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/ReplyMyTicket/ReplyMyTicketCommand.cs` · `1074fb98b9dc59a4e677471939237a88aac816eff9a602b6b30a8c93a34459eb`
+- TICKETING-0065 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/ReplyMyTicket/ReplyMyTicketResult.cs` · `f1f8d0334ed489a926ef85c00a48406c292d573d8b3bdac2b0953f4ec6f7cef8`
+- TICKETING-0066 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/ResolveMyTicket/ResolveMyTicketCommand.cs` · `2d0ffc5fc59566e0c28e1bf4ba1918aae18537cf03f3739365e6847cc4bb5269`
+- TICKETING-0067 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/SearchMyTicket/SearchMyTicketQuery.cs` · `62191395e176e2725848fe0ffbd9d5945072d64836110c8ddbc90ac390c7a4fa`
+- TICKETING-0068 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/MyTickets/Actions/SearchMyTicket/SearchMyTicketResult.cs` · `8f2a1ed310305a0e58b9531ea0614a04c9dc1f683add853892c7e2cae30b9a4d`
+- TICKETING-0069 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/TicketEvents/Actions/SearchTicketEvent/SearchTicketEventQuery.cs` · `a02599c9b705397c5f7bc4261db3370d869604a15f771278d1c862e01d75a4a9`
+- TICKETING-0070 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/TicketEvents/Actions/SearchTicketEvent/SearchTicketEventResult.cs` · `430cdb02e5db7faf4db0083f7afbf5027b9675077169282917a20a22acbf32cd`
+- TICKETING-0071 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/TicketEvents/Dtos/TicketEventDto.cs` · `f90817545a2cdc8728456a9c704e52f317cac51d2a89576f8f02d633a419b4ed`
+- TICKETING-0072 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/TicketMessages/Dtos/TicketMessageDto.cs` · `6cbb8ebc5a064c9899bcdb528457f15b6bf84cd317bfa49c8287358b3c18471d`
+- TICKETING-0073 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/AssignTicket/AssignTicketCommand.cs` · `e1d201cd496ea00a6431f0274fa7ee7f0c3eb605f82a7d8d73d6af34623f28d6`
+- TICKETING-0074 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/CloseTicket/CloseTicketCommand.cs` · `826b0629c581473a3b6f00368cc64ccc2dac8e567fc4e8813c0738d74bc3c8fc`
+- TICKETING-0075 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/FindTicket/FindTicketQuery.cs` · `fdf388d5b0587e961988abefba6ec4c505107bc5c6cffe57544a5043f72b4f45`
+- TICKETING-0076 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/FindTicket/FindTicketResult.cs` · `0536d73bab59e0c6ea9b80af47d4c70d266353f7799f38fccd9cda1e2f0e07ff`
+- TICKETING-0077 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/ReleaseTicket/ReleaseTicketCommand.cs` · `a1d5eb88f360bd58dc1b0d2c7c956df9969066554c4df3d0c4730e4486ad40e4`
+- TICKETING-0078 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/ReopenTicket/ReopenTicketCommand.cs` · `bc0e833f9ec522a73d426753106c6bbbc0926fd3b3c979cc9d86c8d9db743ea4`
+- TICKETING-0079 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/ReplyTicket/ReplyTicketCommand.cs` · `d2b2362b680637ba111a2d7ea0f06202d544dfc0fb6bb014151f3a3eec97083d`
+- TICKETING-0080 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/ReplyTicket/ReplyTicketResult.cs` · `c208630174f8936163a35ae683ff4c346778b34e1ff9b37d8eaa8e2cfb00f455`
+- TICKETING-0081 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/ResolveTicket/ResolveTicketCommand.cs` · `88d581ffa60bf76b2961c04f38f01a7d38544d73d3a3641b612f41bd3079fd83`
+- TICKETING-0082 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/SearchTicket/SearchTicketQuery.cs` · `885ad8deb8f492213e4e118f41bb0d064ab794a081d0936c2f918ddbd7cee57b`
+- TICKETING-0083 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/SearchTicket/SearchTicketResult.cs` · `81841ebe0590a2ec87ae08cedcd26856f5e12c17658103d1269972b8f88e42ce`
+- TICKETING-0084 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/StatsTicket/StatsTicketQuery.cs` · `57800dcbb5c65aaf7f60a800a8b040263b6b7604aac244abf0e9fdc06b118a01`
+- TICKETING-0085 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/StatsTicket/StatsTicketResult.cs` · `90b7a19851e7b3670eef697f435f22da325ed807c525e3b357363aee4dc3e4b5`
+- TICKETING-0086 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Actions/TriageTicket/TriageTicketCommand.cs` · `f0731103d81f3bd378f98569b407fda6646be945dd57d1fc351c1cd7ddf78f11`
+- TICKETING-0087 · باز · `corevia-ticketing/src/TicketingService.Application.Contracts/Features/Tickets/Dtos/TicketDto.cs` · `6e1d09a4d27a8e8afa8925107a06d26be9905bb17d9550081789342fc034c6bd`
+- TICKETING-0088 · باز · `corevia-ticketing/src/TicketingService.Composition/DependencyInjection.cs` · `bf445cd7fde90893e9d3323e1c03cdded7db2833f899164ef927e073371b8f6e`
+- TICKETING-0089 · باز · `corevia-ticketing/src/TicketingService.Composition/TicketingApi.cs` · `624290fe6d373ae2f9211aea7a0fe2037444d350fa602791dc456253c558ddb0`
+- TICKETING-0090 · باز · `corevia-ticketing/src/TicketingService.Domain/Common/DomainException.cs` · `c890bd5a7b0f97eb9af3572ee015fcd4b8ef5fcc8ba8921c1eb51dad7daf22e0`
+- TICKETING-0091 · باز · `corevia-ticketing/src/TicketingService.Domain/Common/Entity.cs` · `1c3591ab9499388b5da0f61721807464ff4ff30c14c25f39e2216f1fe6112e28`
+- TICKETING-0092 · باز · `corevia-ticketing/src/TicketingService.Domain/Common/IDomainEvent.cs` · `ed1d67e67ad676fedd768a0ae2f40bce0b042b0175f319191700083850fa38f1`
+- TICKETING-0093 · باز · `corevia-ticketing/src/TicketingService.Domain/Entities/Ticket.Behavior.cs` · `c38336c773df38cb6f66b70240e3a730159c220afd3ce4c678696cd4a969b9cc`
+  - L13 · `if (number < 1)`
+  - L14 · `throw new DomainException("Number must be at least 1.");`
+  - L37 · `if (Status != TicketStatus.Resolved)`
+  - L73 · `if (Status == TicketStatus.Resolved)`
+  - L84 · `if (IsClosed)`
+  - L95 · `if (Status is not (TicketStatus.Resolved or TicketStatus.Closed))`
+  - L96 · `throw new DomainException("Only a resolved or closed ticket can be reopened.");`
+  - L106 · `if (IsClosed)`
+  - L107 · `throw new DomainException("This ticket is closed.");`
+  - L113 · `if (!Enum.IsDefined(value) || Convert.ToInt32(value) == 0)`
+  - L114 · `throw new DomainException($"{name} is not a valid value.");`
+- TICKETING-0094 · باز · `corevia-ticketing/src/TicketingService.Domain/Entities/Ticket.cs` · `32914defe406130d5e9d1f22b493293193c6e41fda5ac6f0df30ada2a36904a7`
+- TICKETING-0095 · باز · `corevia-ticketing/src/TicketingService.Domain/Entities/TicketEvent.cs` · `4b9990d04ec796a668969618791011bc8968c228e34d17bddd23e552db55adc4`
+- TICKETING-0096 · باز · `corevia-ticketing/src/TicketingService.Domain/Entities/TicketMessage.cs` · `4f9e67ecf521a430426ca89184daf634143fd18aa6dd63618a250c7bd328d66b`
+- TICKETING-0097 · باز · `corevia-ticketing/src/TicketingService.Domain.Shared/Enums/MessageAuthor.cs` · `24e5799deda98fabaa97bc2c0a60142e3fcb5741bfe57e16a73e6afc8ec76ebe`
+- TICKETING-0098 · باز · `corevia-ticketing/src/TicketingService.Domain.Shared/Enums/TicketCategory.cs` · `ba750338ea87e90e8c04c40dd6bafc6d3412d64bde7d02dc2612432c4d3eacce`
+- TICKETING-0099 · باز · `corevia-ticketing/src/TicketingService.Domain.Shared/Enums/TicketPriority.cs` · `5a55f42f95e965ae49e7c51584261d8205027a436983a35f98ca9d6e6ceef102`
+- TICKETING-0100 · باز · `corevia-ticketing/src/TicketingService.Domain.Shared/Enums/TicketStatus.cs` · `3bf35578a93d935596ae59ff1e9bf7f8ed83ada2f2503dd25d5e53fe8129b299`
+- TICKETING-0101 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.Close.cs` · `1b058b08074af50f67f875f76fdcb9efe74fadf23b24eba90b78b7a8f81b0b2b`
+  - L12 · `[HttpPost("close")]`
+- TICKETING-0102 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.Create.cs` · `ab7187c45f0233eaf1d27ad78069867bb6444fe150543b8ddff746f2bfdec64f`
+  - L13 · `[HttpPost("create")]`
+- TICKETING-0103 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.Find.cs` · `2eaf5b9744ffeba48f83452c4264b2ea6d9a2063a802f9f71ba91234fb4e8f56`
+  - L14 · `[HttpGet("find")]`
+- TICKETING-0104 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.Reopen.cs` · `895ea56afc0cdf0063079cc924fd7524d705773cf00a450cfee03f0e5b412f93`
+  - L12 · `[HttpPost("reopen")]`
+- TICKETING-0105 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.Reply.cs` · `aa39984f3eb0d3534259024c486d798f0c6c65cb4d6d7708afd3fb9c4f8ff41b`
+  - L12 · `[HttpPost("reply")]`
+- TICKETING-0106 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.Resolve.cs` · `9c0f3fb15b24be3bc63c21477a2149ce65fed3809b91fd0cb6ffb284eb60caaf`
+  - L12 · `[HttpPost("resolve")]`
+- TICKETING-0107 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.Search.cs` · `5089a9321aee181e46dc1de1095a9d27f761bb329f992e45548322d18e70ab54`
+  - L14 · `[HttpGet("search")]`
+- TICKETING-0108 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/MyTickets/MyTicketsController.cs` · `85b13327cbcaf13f0e21478b26beaf5457406696e111161faf09b3cb7f1bbbbc`
+  - L8 · `[Route("api/my-tickets")]`
+- TICKETING-0109 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/TicketEvents/TicketEventsController.Search.cs` · `37c39b5e1477a996181d6625a0f5e88eaba3ec2e94d9c0055d0971665ea79ac8`
+  - L13 · `[HttpGet("search")]`
+- TICKETING-0110 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/TicketEvents/TicketEventsController.cs` · `c2c6dcc12601849237738770413ec58807a1c9fc8ff16eb5601ca62ca95694ff`
+  - L8 · `[Route("api/ticket-events")]`
+- TICKETING-0111 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Assign.cs` · `dd9b2574e0100a26a8d7d65947f9e949df25ba1c549d31a67dd43c6fb321c62b`
+  - L12 · `[HttpPost("assign")]`
+- TICKETING-0112 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Close.cs` · `53e82c9ac1aa24d12be30a38a5c7c5ddea531f4b460582876ac11e34afe3b162`
+  - L12 · `[HttpPost("close")]`
+- TICKETING-0113 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Find.cs` · `80f65c344ab603cd59b6894895e9bfa2784aa96e58de4cfcf16784cd1991446d`
+  - L14 · `[HttpGet("find")]`
+- TICKETING-0114 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Release.cs` · `1ec70c140517338afb3a676297b2e026ba266ec9c60058a600988d9e40f05f5f`
+  - L12 · `[HttpPost("release")]`
+- TICKETING-0115 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Reopen.cs` · `7bb0b19ce07801f9e6c82915d2cac2592b5e6017c7ad6377173c9d90b74eeb12`
+  - L12 · `[HttpPost("reopen")]`
+- TICKETING-0116 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Reply.cs` · `26eca80ff624476ebca571eccfa71389b910cc9c8b37c0289cba47abea5517f5`
+  - L12 · `[HttpPost("reply")]`
+- TICKETING-0117 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Resolve.cs` · `cdc842ca0b1fda1cabda719da0edbe32b5ab0903395331e960e7a73c3ea4d30d`
+  - L12 · `[HttpPost("resolve")]`
+- TICKETING-0118 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Search.cs` · `e011f965f9758810baf98970086924ba422b0fa7ffc01dfb9a47104449af1b25`
+  - L14 · `[HttpGet("search")]`
+- TICKETING-0119 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Stats.cs` · `970fe6373a6fdd446ea5d5190dcd6def9e054227e88adbd08440ebafa619df71`
+  - L12 · `[HttpGet("stats")]`
+- TICKETING-0120 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.Triage.cs` · `82ebed97aaa47ead2c716907fba932d1b853248ba8fb1576479b4351c16b55c0`
+  - L13 · `[HttpPost("triage")]`
+- TICKETING-0121 · باز · `corevia-ticketing/src/TicketingService.HttpApi/Controllers/Tickets/TicketsController.cs` · `1d8c8c615222d121ffcf6b004d52dbae5babde8c939c9c099c8ee7b554110d3d`
+  - L8 · `[Route("api/tickets")]`
+- TICKETING-0122 · باز · `corevia-ticketing/src/TicketingService.HttpApi.Client/Common/ApiRoute.cs` · `cda5a33625759c7758c52f7daaabacab3bc81b17b65db9825b4fdee471223f74`
+- TICKETING-0123 · باز · `corevia-ticketing/src/TicketingService.HttpApi.Client/MyTickets/MyTicketsClient.cs` · `9824cbd88458c89155a46c0682aaa9cd15122772b4f72f6263ab2e5e29e7cb67`
+- TICKETING-0124 · باز · `corevia-ticketing/src/TicketingService.HttpApi.Client/Tickets/TicketEventsClient.cs` · `f69e697abb04536f78e9c369a7e8a93665b7fa4f4d8675c0bc774e206da297c5`
+- TICKETING-0125 · باز · `corevia-ticketing/src/TicketingService.HttpApi.Client/Tickets/TicketsClient.cs` · `891997d9ce4f08e3ccf937eb40b7dc3ec64f6e8b004512f46d9fab861d88598f`
+- TICKETING-0126 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Configuration/AppConfigurationExtensions.cs` · `90efdbff5a332aee9f5e9ebf1a004ae114b4ab67507ebda33e1385e07f5eb0a0`
+- TICKETING-0127 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Configuration/AuthenticationOptions.cs` · `ce777df94a80c8472593b3fcf51eeb7ba2fa039333f9323fc79207f78487534b`
+- TICKETING-0128 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Configuration/EnvFile.cs` · `53b5c816a075a2213ad54803432afbcfb159d0a3b2820be50461892ece97fddb`
+- TICKETING-0129 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Configuration/KeycloakOptions.cs` · `31e4ed0af013b02fcc5854e44c30145dd2700e0fc037ec0fc74f925e6881f5d8`
+- TICKETING-0130 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/DependencyInjection.cs` · `3a50b421695c8c878476637e054a296b823d7f89fb213d731140f18b2d6b3949`
+- TICKETING-0131 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Messaging/MediatorDomainEventDispatcher.cs` · `76aa653917a0b4334e9a26c67b823c49bdb6d74e39f026914e49f462b7b84ffa`
+- TICKETING-0132 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/AppDbContext.cs` · `e7be4f3dd2419cee3666d25c8441c60dc2669750b8e12d325cf09083f0cccf77`
+- TICKETING-0133 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Configurations/TicketConfiguration.cs` · `a16fa8f0acf1c240e11aff9c481cc33dbd314cc939b77894f872c38b970d0f6a`
+- TICKETING-0134 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Configurations/TicketEventConfiguration.cs` · `072fec056be796eef966914d3c1d7ffd3bf00869be37fbca9c3c9ee3213c165b`
+- TICKETING-0135 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Configurations/TicketMessageConfiguration.cs` · `7a8b3a4532769cf70462050635719e80f50ad40728af879e2a01a42fd5f7ba1a`
+- TICKETING-0136 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/DatabaseOptions.cs` · `d1460a6915c78e64d14147ba5a057a62599d001bbcf64847c951e479c13ede6c`
+- TICKETING-0137 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/DesignTimeDbContextFactory.cs` · `dd2a0f9b3951fcc93f0745278548eadea04f225c9d49f2606d4a43f39c133e9c`
+- TICKETING-0138 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/EntityConfiguration.cs` · `882f032b100260fb496c2a806f00adfd62efbb7ef1c300f294231c0a7394c129`
+- TICKETING-0139 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Migrations/20261027175924_InitialCreate.Designer.cs` · `24416f7aa584a2c1fd54fc3ddf6b883002e99cb100b88bf4046826c8f93aa545`
+- TICKETING-0140 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Migrations/20261027175924_InitialCreate.cs` · `624e84e0141ce0aabf598cb4adcf07b44ddd6456bb42b9f82bc8ef89c75f682f`
+- TICKETING-0141 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs` · `cf023c6c151a012e6108c07d547ecba1024419fe053a34126bd4778af02eefd5`
+- TICKETING-0142 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Repositories/EfRepository.cs` · `e35c355b995e5e924f4ab350f40fd5bef0e7c5ec207755e139f1d3f3bbed9fec`
+- TICKETING-0143 · باز · `corevia-ticketing/src/TicketingService.Infrastructure/Persistence/Repositories/UnitOfWork.cs` · `3e5313b0b54a9ce4392f65ee1a222ff0b3b2b2819e7b7f1d90d0e0f7f5265b5e`
+- TICKETING-0144 · باز · `corevia-ticketing/src/TicketingService.Mcp/Authentication/McpAuthOptions.cs` · `88b79db66153b673ce6ad44c037571794902e1d9a6e7f3ef2b2aa58df15c3e7b`
+- TICKETING-0145 · باز · `corevia-ticketing/src/TicketingService.Mcp/Authentication/StaticTokenAuthenticationHandler.cs` · `982040be10111609aa148972eba7fb9bf9f9b6ee33a7d5976a7e33d7cd174efe`
+  - L23 · `if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))`
+  - L28 · `if (!CryptographicOperations.FixedTimeEquals(provided, expected))`
+- TICKETING-0146 · باز · `corevia-ticketing/src/TicketingService.Mcp/Configuration/McpHostExtensions.cs` · `dfb413fa97c54d107430aa5883baa0fded81ac6e356dc9be38de8c088c926c9d`
+- TICKETING-0147 · باز · `corevia-ticketing/src/TicketingService.Mcp/Program.cs` · `23b401133a0e6f1d6e0d8fe9ce1b2b89c1860298954ea43795555e84a866f906`
+- TICKETING-0148 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.Close.cs` · `17ef5715615b9af0be592c3f095e4492721957e577b8a45706f9e223c9b963f6`
+- TICKETING-0149 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.Create.cs` · `46e5f5b4645f1246058add7e7c479c82883b210569e96398cce27c2d19709e08`
+- TICKETING-0150 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.Find.cs` · `f9c1f8cd7d02bc30024e63bd897c8a8cb1e358c93d69765f93921b8d7fa2c97e`
+- TICKETING-0151 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.Reopen.cs` · `b7f0508ce285be14177bdb4e63baacb785bcc74e0f822da118418aadb0fb348d`
+- TICKETING-0152 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.Reply.cs` · `5a3783559eeba0942281e190d83fb93325592655e0821a67c2735ea5f6e47de4`
+- TICKETING-0153 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.Resolve.cs` · `5ff2c6aab59c9393aa92270a5b1ec542c5fbf274ec48201c86bbaff8da4eb64f`
+- TICKETING-0154 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.Search.cs` · `81ce41a331f5b3aa75cf19c52e24c17572f725a0aee07ad0a4f1b1334ec9e882`
+- TICKETING-0155 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/MyTickets/MyTicketsTools.cs` · `5d243cd5f16bf4672432dc29cd8a358f27aa3c8a96b8e8bed0da432ca4d80f8d`
+- TICKETING-0156 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/TicketEvents/TicketEventsTools.Search.cs` · `e4ecc78887813fbfac2808969da952668fdb69d78022ed0d2e2143408555a67e`
+- TICKETING-0157 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/TicketEvents/TicketEventsTools.cs` · `9df5c53fbbca6094b8361a29be3d99c7e2e098c744b6123f373b3ea3a0c1cc4d`
+- TICKETING-0158 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Assign.cs` · `f2ca931b556fd57746effedcfc0aa405ed0dd40b2ca4c0025f2234eae015afaa`
+- TICKETING-0159 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Close.cs` · `822fa87615305938a70ddad64e5c409c055acda8e258bc76426bf9ccaa6d07bf`
+- TICKETING-0160 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Find.cs` · `ff47cbad7ca4f4862e195e804d388a66c95e5ae7dc56344344ea0b67ed232c31`
+- TICKETING-0161 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Release.cs` · `0ede4e027a409936cf9b0846f0f7f810c242a6335fcbefb02adb4f4b6896cee2`
+- TICKETING-0162 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Reopen.cs` · `b65983ee3296f8a94fe36f41f168e1740e66cbb932a4f6433eb324d0dc7e3f7c`
+- TICKETING-0163 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Reply.cs` · `fdf3a5f6502b69360915608e3f78d7a5e9d6c58c89cba362e252042ccf2051e5`
+- TICKETING-0164 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Resolve.cs` · `61b290df59fa4c4d4fa529886a66111af5a9f6d97dbfa94b799ebf55fec14c49`
+- TICKETING-0165 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Search.cs` · `7ef3df91bc3e8bc562bbf9c9f346603dcfdeb4969d43f4299c9bc4cf12880de6`
+- TICKETING-0166 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Stats.cs` · `97624acc2fe413015a4059915b8733ac5a037c56907fe326291349892dec5eaa`
+- TICKETING-0167 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.Triage.cs` · `9b2e6b55ffa1a02bb2311777aeeaed001e4b9e78862646c6b064d76e81c449a9`
+- TICKETING-0168 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/Tickets/TicketsTools.cs` · `935e932769c3d907ab2110aad2e7a3701be37480acde99a991cf03efd097b944`
+- TICKETING-0169 · باز · `corevia-ticketing/src/TicketingService.Mcp/Tools/ToolRunner.cs` · `e66be40e821e04d0fe6d3e44954dfb300250792a4f71f4496b0d56460a689058`
+- TICKETING-0170 · باز · `corevia-ticketing/test/TicketingService.Api.Tests/AccessEnforcementTests.cs` · `30e07dd08aead70927fdce03f5949805e31bef6783b66bbf8a772327e38d5a8c`
+  - L43 · `public void Every_action_is_anonymous_by_design_or_asks_for_a_permission_of_the_catalog()`
+  - L57 · `public void Reads_ask_for_the_read_permission_and_everything_else_for_the_write_permission()`
+  - L81 · `public async Task A_token_without_the_scope_gets_403_on_a_read_and_on_a_write()`
+  - L89 · `public async Task The_read_scope_does_not_open_a_write_and_the_write_scope_does_not_open_a_read()`
+  - L96 · `public async Task A_token_with_the_scope_passes_authorization()`
+  - L103 · `public async Task A_request_without_a_token_is_401()`
+- TICKETING-0171 · باز · `corevia-ticketing/test/TicketingService.Api.Tests/Configuration/ConfigurationExamplesTests.cs` · `33c3841ea5740d20d5e8ed49e1a5952e291aaa428f5a9eb688c1c4a14592f400`
+  - L51 · `public void Appsettings_example_mirrors_appsettings() =>`
+- TICKETING-0172 · باز · `corevia-ticketing/test/TicketingService.Api.Tests/HealthAndErrorTests.cs` · `0e33a80293264b76887d4216ec1e936261a3cfdbb887ff16627aab93ddbc6964`
+  - L9 · `public async Task Health_endpoint_reports_healthy()`
+  - L18 · `public async Task Unknown_routes_are_not_served()`
+- TICKETING-0173 · باز · `corevia-ticketing/test/TicketingService.Api.Tests/OpenApiSnapshotTests.cs` · `74858c919adbed3e79584234465ba64268562540f46876baa978e35fd82561ce`
+  - L15 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- TICKETING-0174 · باز · `corevia-ticketing/test/TicketingService.Api.Tests/Support/ApiFactory.cs` · `d7737eba3e618fa39c0b4a8d21496f650906fbe882954008b9908216186662e1`
+  - L21 · `public void EnsureDatabase()`
+- TICKETING-0175 · باز · `corevia-ticketing/test/TicketingService.Api.Tests/TicketingEndpointTests.cs` · `b9db44c9fccbfcd93c44c441e26bba109c31b80622fdbb448471abc3ee00f576`
+  - L23 · `public async Task Management_routes_need_a_token(string method, string route)`
+  - L38 · `public async Task Me_routes_need_a_token(string method, string route)`
+- TICKETING-0176 · باز · `corevia-ticketing/test/TicketingService.Application.Tests/Common/ValidationBehaviorTests.cs` · `cb66e81e85aa94a8be6f2a9b485f7bee9963d9af989bc05eebb9151d761f22fe`
+  - L16 · `public async Task Runs_the_handler_when_the_request_is_valid()`
+  - L26 · `public async Task Throws_before_the_handler_when_the_request_is_invalid()`
+  - L44 · `public async Task Passes_through_when_no_validator_is_registered()`
+- TICKETING-0177 · باز · `corevia-ticketing/test/TicketingService.Application.Tests/Features/TicketingHandlerTests.cs` · `ac4ab1727accc11748888e4ed665d3a558be2e750be2e5f74918d718df33ea67`
+  - L55 · `public async Task A_customer_opens_a_ticket_that_waits_for_support_with_the_first_message_and_an_audit_entry()`
+  - L74 · `public async Task Ticket_numbers_count_up_inside_each_tenant_on_their_own()`
+  - L84 · `public async Task The_tenant_comes_from_the_token_so_a_caller_without_one_cannot_use_the_Me_side()`
+  - L93 · `public async Task A_customer_sees_only_their_own_tickets_and_never_learns_that_someone_elses_exists()`
+  - L111 · `public async Task A_customer_can_search_their_tickets_by_status_subject_and_number()`
+  - L125 · `public async Task A_customer_answer_makes_the_ticket_wait_for_support_and_reopens_a_resolved_one_but_a_closed_one_takes_none()`
+  - L150 · `public async Task A_customer_never_sees_the_internal_notes_but_management_does()`
+  - L168 · `public async Task The_management_side_is_closed_to_a_customer_even_in_their_own_tenant()`
+  - L183 · `public async Task An_administrator_manages_their_own_tenant_only_and_an_operator_manages_every_tenant()`
+  - L199 · `public async Task Support_reply_waits_for_the_customer_and_an_internal_note_changes_nothing_but_the_conversation()`
+  - L215 · `public async Task A_ticket_is_assigned_to_the_caller_by_default_triaged_released_resolved_closed_and_reopened()`
+  - L241 · `public async Task Search_filters_and_stats_cover_the_tenant_only()`
+  - L269 · `public async Task The_audit_trail_is_scoped_to_the_tenant_and_can_follow_one_ticket()`
+- TICKETING-0178 · باز · `corevia-ticketing/test/TicketingService.Application.Tests/Support/FakeCaller.cs` · `4794e9498dd693fd0f070c1670452bf10cb98f6078dd900e86fb45f654cfd755`
+- TICKETING-0179 · باز · `corevia-ticketing/test/TicketingService.Application.Tests/Support/FakeUnitOfWork.cs` · `2c6086fe0e99ba64320c0acea86ee4e58dc8430bd18caf0dbec192d51ed791a9`
+  - L66 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L72 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- TICKETING-0180 · باز · `corevia-ticketing/test/TicketingService.Application.Tests/Support/FixedTimeProvider.cs` · `275f516d9da76987d2bfda852f9279f6e5618280782c0b99b4ed487064148d1e`
+- TICKETING-0181 · باز · `corevia-ticketing/test/TicketingService.Application.Tests/Support/SteppingTimeProvider.cs` · `cc78f7f9fffecfe3faa41e56b1549e39f63a830c8660ad7e41379b31ff7e3304`
+- TICKETING-0182 · باز · `corevia-ticketing/test/TicketingService.Domain.Tests/Common/DomainExceptionTests.cs` · `7ad69893c89ba0824dfceef4ab5642e2759d9189555f21d7e27858020105744f`
+  - L8 · `public void RequireText_trims_valid_values() =>`
+  - L15 · `public void RequireText_rejects_blank_values(string? value) =>`
+  - L19 · `public void RequireText_rejects_values_that_are_too_long() =>`
+- TICKETING-0183 · باز · `corevia-ticketing/test/TicketingService.Domain.Tests/Entities/TicketBehaviorTests.cs` · `e061013b8a6e92678b6815766578ec9d9a3f3ce716a01ae6231d60e325bb81cf`
+  - L15 · `public void Open_waits_for_support_and_rejects_a_missing_category_priority_or_number()`
+  - L28 · `public void A_support_message_waits_for_the_customer_but_a_resolved_ticket_stays_resolved()`
+  - L41 · `public void A_customer_message_reopens_a_resolved_ticket_and_a_closed_ticket_takes_none()`
+  - L55 · `public void Resolve_and_close_are_repeatable_and_set_their_time_once()`
+  - L69 · `public void Reopen_needs_a_resolved_or_closed_ticket_and_clears_both_times()`
+  - L82 · `public void Assign_release_and_triage_work_on_a_live_ticket_only()`
+  - L101 · `public void A_ticket_knows_its_owner()`
+- TICKETING-0184 · باز · `corevia-ticketing/test/TicketingService.Domain.Tests/Entities/TicketEventTests.cs` · `e7344a91a5f94144d8c758a44e6fd073d46517c6afad25c18f3d0f7fc598ca55`
+  - L11 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L34 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- TICKETING-0185 · باز · `corevia-ticketing/test/TicketingService.Domain.Tests/Entities/TicketMessageTests.cs` · `7e3554e4485f30cfeb9939f4d8b105e4b99e4c273bb9c34cb002b25024616edc`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L33 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L37 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- TICKETING-0186 · باز · `corevia-ticketing/test/TicketingService.Domain.Tests/Entities/TicketTests.cs` · `87893aa4a32bdde1eded07c2022a661a63b6eb6bcf7e9d65b719e6dd9300bd00`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L38 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L42 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- TICKETING-0187 · باز · `corevia-ticketing/test/TicketingService.HttpApi.Client.Tests/MyTicketsClientTests.cs` · `54fe5da2f91dc4df0eab6b9ae1433deadc648f19e3ae74c328729b485b53437c`
+  - L24 · `public async Task Close_sends_POST_to_the_route()`
+  - L33 · `public async Task Create_sends_POST_to_the_route()`
+  - L42 · `public async Task Find_sends_GET_to_the_route()`
+  - L51 · `public async Task Reopen_sends_POST_to_the_route()`
+  - L60 · `public async Task Reply_sends_POST_to_the_route()`
+  - L69 · `public async Task Resolve_sends_POST_to_the_route()`
+  - L78 · `public async Task Search_sends_GET_to_the_route()`
+- TICKETING-0188 · باز · `corevia-ticketing/test/TicketingService.HttpApi.Client.Tests/RouteParityTests.cs` · `eba0915788096edbd1357743e68e99977368ccf184cc0bbe557d118c8167f48b`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- TICKETING-0189 · باز · `corevia-ticketing/test/TicketingService.HttpApi.Client.Tests/Support/Recording.cs` · `ad45efbc637948fde1b2bcfea1747889578a8f38fdaa1efbf5c7518786e3b5e4`
+- TICKETING-0190 · باز · `corevia-ticketing/test/TicketingService.HttpApi.Client.Tests/TicketEventsClientTests.cs` · `986b3794d12d8ca9b519f073926f5c07ee71818c22318e04ad27bc6340b65ea0`
+  - L24 · `public async Task Search_sends_GET_to_the_route()`
+- TICKETING-0191 · باز · `corevia-ticketing/test/TicketingService.HttpApi.Client.Tests/TicketsClientTests.cs` · `ccda6cb61ecb19fb10ef26daebe9e16ebf91e1bb882943fb42508e4694641e9e`
+  - L24 · `public async Task Assign_sends_POST_to_the_route()`
+  - L33 · `public async Task Close_sends_POST_to_the_route()`
+  - L42 · `public async Task Find_sends_GET_to_the_route()`
+  - L51 · `public async Task Release_sends_POST_to_the_route()`
+  - L60 · `public async Task Reopen_sends_POST_to_the_route()`
+  - L69 · `public async Task Reply_sends_POST_to_the_route()`
+  - L78 · `public async Task Resolve_sends_POST_to_the_route()`
+  - L87 · `public async Task Search_sends_GET_to_the_route()`
+  - L96 · `public async Task Stats_sends_GET_to_the_route()`
+  - L105 · `public async Task Triage_sends_POST_to_the_route()`
+- TICKETING-0192 · باز · `corevia-ticketing/test/TicketingService.Infrastructure.Tests/Configuration/EnvFileTests.cs` · `921bca45f09d3226acef39a674d7bfb43341a579c858028e1a3d30fca844e817`
+  - L9 · `public void Dispose()`
+  - L16 · `public void Reads_values_comments_quotes_and_section_separators()`
+  - L30 · `public void A_missing_file_yields_no_values() =>`
+- TICKETING-0193 · باز · `corevia-ticketing/test/TicketingService.Infrastructure.Tests/DependencyInjectionTests.cs` · `e9d63248ec370588de01c4c0077ba540c3f83d557ba05bb2114248e6a43d4e5f`
+  - L25 · `public void Resolves_the_unit_of_work_when_the_connection_string_comes_from_the_environment_key()`
+  - L35 · `public void A_missing_connection_string_fails_options_validation_with_the_key_name()`
+- TICKETING-0194 · باز · `corevia-ticketing/test/TicketingService.Infrastructure.Tests/Persistence/TicketEventPersistenceTests.cs` · `628bae15895bf9351b993de59b67ab82ec8385b952b3eed27fcbac496e88ffb7`
+  - L12 · `public void Dispose() => _database.Dispose();`
+  - L15 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- TICKETING-0195 · باز · `corevia-ticketing/test/TicketingService.Infrastructure.Tests/Persistence/TicketMessagePersistenceTests.cs` · `d32c7f3ea1d84b38445699526b5cf565e9f024c42edba60c498e4aecccf24b94`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- TICKETING-0196 · باز · `corevia-ticketing/test/TicketingService.Infrastructure.Tests/Persistence/TicketPersistenceTests.cs` · `0eaba0fee36d4267247c61419645c5e96f69b0c29b28799fb8c1b451969678db`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- TICKETING-0197 · باز · `corevia-ticketing/test/TicketingService.Infrastructure.Tests/Support/SqliteTestDatabase.cs` · `4a9f1c7709be6299a74378f8498a95e536dee5639b3c361aeb3dc3057c14997f`
+  - L27 · `public void Dispose() => _connection.Dispose();`
+  - L34 · `public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)`
+- TICKETING-0198 · باز · `corevia-ticketing/test/TicketingService.Mcp.Tests/McpEndpointTests.cs` · `513ed85c1ba516440dbee6a9616c6e049cb07d79f983a8a7c216c00ddf83e25c`
+  - L32 · `public async Task Health_is_open() =>`
+  - L36 · `public async Task The_mcp_endpoint_requires_the_bearer_token()`
+  - L44 · `public async Task A_wrong_token_is_rejected()`
+  - L53 · `public async Task An_authorised_client_can_initialize_and_list_tools()`
+- TICKETING-0199 · باز · `corevia-ticketing/test/TicketingService.Mcp.Tests/McpFactory.cs` · `b9736d17c951242b31c479a6cf2714a4bbe5cba960fc6c5648dd95cc85e3862a`
+- TICKETING-0200 · باز · `corevia-ticketing/test/TicketingService.Mcp.Tests/McpGateTests.cs` · `58b46f87ae6184e12db5eba7081df96187bea3056b7a28bfaed6e1d02589ef6b`
+  - L19 · `public void Every_tool_declares_risk_approval_permission_and_scope()`
+- TICKETING-0201 · باز · `corevia-ticketing/test/TicketingService.Mcp.Tests/Support/FakeUnitOfWork.cs` · `7415484cd81400f1c8650f4ec19c0b09608449b32c00a9b28dff1861275e0e64`
+  - L55 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L61 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`

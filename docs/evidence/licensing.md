@@ -1,0 +1,364 @@
+# مجوز و فعال‌سازی — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-licensing · 5ba4a210940d
+
+- LICENSING-0001 · باز · `corevia-licensing/src/LicensingService.Api/Configuration/ApiServiceCollectionExtensions.cs` · `fa5231e5473cc0d95b47bb5f3f3854d4b68f2b341dfd21c4fad5436d1e1190a1`
+- LICENSING-0002 · باز · `corevia-licensing/src/LicensingService.Api/Configuration/ConfigurationContract.cs` · `f6de14d34589c02c05ff5684317b89cb9fe81be6147af82c8c76d02b33f3df17`
+- LICENSING-0003 · باز · `corevia-licensing/src/LicensingService.Api/Configuration/KitRegistrations.cs` · `d7852df4e929ceceb30c7916ccd59fdb81361ad4062c0019a5d917eb65201791`
+- LICENSING-0004 · باز · `corevia-licensing/src/LicensingService.Api/Endpoints/EndpointExtensions.cs` · `721525cc6e021d56260b3ed8132b27dfb286c11bed33aa14cb60dcf486076271`
+- LICENSING-0005 · باز · `corevia-licensing/src/LicensingService.Api/Endpoints/IEndpoint.cs` · `6d47377c2ba44b76d1cc842567c68ec8f2eeac106d28b25a90b5531bb569c0cf`
+- LICENSING-0006 · باز · `corevia-licensing/src/LicensingService.Api/Program.cs` · `9e8a3af1049b08a8d52d68cd9b6c8f1aa9dd225fd5dd947c8cf9aa4bf7e68800`
+- LICENSING-0007 · باز · `corevia-licensing/src/LicensingService.Application/Abstractions/Messaging/IDomainEventDispatcher.cs` · `63523a973f6e86ea15dff80d5aadbd9b245ceff08b9433a5c1e41d1b0474e5ba`
+- LICENSING-0008 · باز · `corevia-licensing/src/LicensingService.Application/Abstractions/Persistence/IRepository.cs` · `91898ad97c5b88b7a58f15bb3d4488ae4f8f5219bd22802e9aa25af16740087a`
+- LICENSING-0009 · باز · `corevia-licensing/src/LicensingService.Application/Abstractions/Persistence/IUnitOfWork.cs` · `54e716bbdf44e05f9cadc3b0e7458a6506ed5ec63ff2e5cc178fb3a091d04098`
+- LICENSING-0010 · باز · `corevia-licensing/src/LicensingService.Application/AssemblyMarker.cs` · `596935a674405f6c78a0a617e28056620153fe1166230463ef93d86760cc4963`
+- LICENSING-0011 · باز · `corevia-licensing/src/LicensingService.Application/Common/Behaviors/ValidationBehavior.cs` · `5ad866944b41819c88798580ec288c5746fca3c55037a0eab4126995436e9259`
+- LICENSING-0012 · باز · `corevia-licensing/src/LicensingService.Application/Common/Exceptions/NotFoundException.cs` · `5a0f4fd3a6f0da61ea4dbdc9705eb0c866c37fab2fe5a2db0447926712665bc2`
+- LICENSING-0013 · باز · `corevia-licensing/src/LicensingService.Application/Common/Notifications/DomainEventNotification.cs` · `64329f25325ce9328e65d04ada2945f4430613f0124d8037e372eae0c69be23d`
+- LICENSING-0014 · باز · `corevia-licensing/src/LicensingService.Application/Common/Pagination/PagedResult.cs` · `c33c61d03073a63b2da2051fcec0023f072749dbcdd650a3f92f628f3817dcc9`
+- LICENSING-0015 · باز · `corevia-licensing/src/LicensingService.Application/DependencyInjection.cs` · `eb7d8d7f8b67be89332179acd857898e1aeb23a87e5a7ecc063a5852fbd9157c`
+- LICENSING-0016 · باز · `corevia-licensing/src/LicensingService.Application/Features/LicenseEvents/Actions/SearchLicenseEvent/SearchLicenseEventQueryHandler.cs` · `c69d3adce9963d7b8a1c1ac8226fb15102f37c340b713ef13b7aa49a077437e4`
+- LICENSING-0017 · باز · `corevia-licensing/src/LicensingService.Application/Features/LicenseEvents/Actions/SearchLicenseEvent/SearchLicenseEventQueryValidator.cs` · `f1823b4722cb2c66cdc618d52fb353d870ec7b5f0d8d39d84b7752a5128f396a`
+- LICENSING-0018 · باز · `corevia-licensing/src/LicensingService.Application/Features/LicenseEvents/Mappings/LicenseEventMappings.cs` · `aeefb33e1d5e17b234d1e4c81296dfe3a0a7c30e276c950b8d00427de798e1a2`
+- LICENSING-0019 · باز · `corevia-licensing/src/LicensingService.Application/Features/LicenseEvents/Services/AuditTrailService.cs` · `bda8d9cf28654f74c4a27c3ebcb8e0a7d2ba7feb8de2f4a9c6be1f6c558e8c7e`
+- LICENSING-0020 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/ActivateLicense/ActivateLicenseCommandHandler.cs` · `c23e5ea744c2e1f9cd6350b66839b52094a47ba0e9e3759560942278bdefecbb`
+  - L36 · `throw new DomainException(NotValid);`
+  - L40 · `if (license is null)`
+  - L44 · `throw new DomainException(NotValid);`
+- LICENSING-0021 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/ActivateLicense/ActivateLicenseCommandValidator.cs` · `9f3fd2c1367c6414c178e60daee3919617321013a5e3f7aaba41e4adbe4963fd`
+- LICENSING-0022 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/AmendLicense/AmendLicenseCommandHandler.cs` · `fb6282fbb761c125b5adb5f936835c335647ee21b208ba4cf263ef07f1235bea`
+- LICENSING-0023 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/AmendLicense/AmendLicenseCommandValidator.cs` · `5a234ac6a95320f3dcd7fcbb2e221bcfb0c17f1979b4e1ff85c11a5eff265dc2`
+- LICENSING-0024 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/ExportLicense/ExportLicenseQueryHandler.cs` · `e5336deab41a018ece2227ec3e8a8f72c1e84a569f9770cdd544b8f3d704cf52`
+- LICENSING-0025 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/ExportLicense/ExportLicenseQueryValidator.cs` · `cd3b534b262ca939190c346e3326dd2e5837fcb871baaa945e74191aa18df22b`
+- LICENSING-0026 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/FindLicense/FindLicenseQueryHandler.cs` · `7e8670ddfe81f76b3e7e2af59de04ade192219c8e007cfcaca1c2062ca452da3`
+- LICENSING-0027 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/FindLicense/FindLicenseQueryValidator.cs` · `49664a1f1ef0ceea05fbdf054da99bbb124d62d92626879fe4fdeedaeaa588e8`
+- LICENSING-0028 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/IssueLicense/IssueLicenseCommandHandler.cs` · `0a1f6fe2c2ddd0d7f363d372670e03d920456a4139cba43956cb7e6fa64555d8`
+- LICENSING-0029 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/IssueLicense/IssueLicenseCommandValidator.cs` · `9218b023042f6da51f651a5ccde74ee9de2a9414ce9deb368fb522b0f66bf561`
+- LICENSING-0030 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/RenewLicense/RenewLicenseCommandHandler.cs` · `4d858af95253590b14f53bd9e4860453c92aca3d5ae751eb71651bfe5e46e5c3`
+- LICENSING-0031 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/RenewLicense/RenewLicenseCommandValidator.cs` · `28f07b788299090e98ea7c661540deeb753d8a888016ec4cae0a1814d5271abd`
+- LICENSING-0032 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/ResumeLicense/ResumeLicenseCommandHandler.cs` · `cc1a78c272f2d51371780270690e4bf9ff4169be38583464e3d2617525a7e433`
+- LICENSING-0033 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/ResumeLicense/ResumeLicenseCommandValidator.cs` · `32d9462d4f32b8d4ad89cf03150aae107a7d15a4f02d22dd2c982b73d2156ac1`
+- LICENSING-0034 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/RevokeLicense/RevokeLicenseCommandHandler.cs` · `8907cec5ce9906386b0a0d809e143241410d198a6388aceb6655b7b6c9079827`
+- LICENSING-0035 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/RevokeLicense/RevokeLicenseCommandValidator.cs` · `1b7e237f7537578b4f435851c012d59b1a29000a6e47133850f2a4c31f4de0aa`
+- LICENSING-0036 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/SearchLicense/SearchLicenseQueryHandler.cs` · `60c1be31247b7047fb18649fb07c057ceeeb53eca1563034dcd51610732d6119`
+- LICENSING-0037 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/SearchLicense/SearchLicenseQueryValidator.cs` · `dfc8c894817f7631455ea1f4f5d26e413929d38400129c01a2b2843913a07590`
+- LICENSING-0038 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/SuspendLicense/SuspendLicenseCommandHandler.cs` · `0ee977a3f5b898a22e2434acd1adbfa2184bd04febb16589a6e17dbebcf6811b`
+- LICENSING-0039 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/SuspendLicense/SuspendLicenseCommandValidator.cs` · `20b6fa65579139cfbaac1f0529bc234ad2f6d0db3b505bab96fbbd2bbe0a41d0`
+- LICENSING-0040 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/UnbindLicense/UnbindLicenseCommandHandler.cs` · `18dc9dd12cc03d930bcb9ec861e6cdada6b7ae6631611a5635abe8077e31b268`
+- LICENSING-0041 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/UnbindLicense/UnbindLicenseCommandValidator.cs` · `9f77e8939450ca87a8e40b02b3d4a3f351af5a941ad132a0875e95018fae4c65`
+- LICENSING-0042 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/VerifyLicense/VerifyLicenseCommandHandler.cs` · `70be004ad5abfb2e45cb2dd07f84f277a1d64d7997e39b3f6b7a0e8c34aa2c42`
+  - L20 · `if (document.FormatVersion != LicenseDocument.CurrentFormatVersion)`
+  - L24 · `if (key is null)`
+  - L29 · `if (!result.IsValid)`
+  - L33 · `if (license is null)`
+- LICENSING-0043 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Actions/VerifyLicense/VerifyLicenseCommandValidator.cs` · `fe28614755e20c650d4ccc8e47812ed35ae9ccd6a9e0b29613980dd332209afe`
+- LICENSING-0044 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Mappings/LicenseMappings.cs` · `36dda05d6f672e76795d83bdacb68dc04e501ee5f5476221e685ffb6f9086072`
+- LICENSING-0045 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Services/LicenseAccess.cs` · `1b1d71aa969bfab082bcdd27b2777340d09da008c32c3fcfaff708a09c5da81f`
+- LICENSING-0046 · باز · `corevia-licensing/src/LicensingService.Application/Features/Licenses/Services/LicenseDocumentService.cs` · `6b5d2b4231f907255add81d9ecad0a20b35c73fb0027d0d1471290c493fcd46e`
+  - L26 · `if (string.IsNullOrEmpty(license.MachineHash))`
+  - L27 · `throw new DomainException("A licence is signed only after it is bound to a machine.");`
+  - L62 · `throw new DomainException("The text is not a licence document.");`
+- LICENSING-0047 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Actions/FindSigningKey/FindSigningKeyQueryHandler.cs` · `289955d0822a6bd41659273595b05ea0af2d9e6b597f5d09aaf64f6475c177a8`
+- LICENSING-0048 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Actions/FindSigningKey/FindSigningKeyQueryValidator.cs` · `97ef7a06bc475e4ec075af1c7823f76ff97e510fe83249c8e8af036502b6d2da`
+- LICENSING-0049 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Actions/RotateSigningKey/RotateSigningKeyCommandHandler.cs` · `985abba11a7d8766260a9d44618c95df2a195f18b4377d6584fdae116ddb005d`
+- LICENSING-0050 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Actions/RotateSigningKey/RotateSigningKeyCommandValidator.cs` · `1f44442e35727128ecd47b487c2b394626d4016cd7b0b69d0d476559164dd9c3`
+- LICENSING-0051 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Actions/SearchSigningKey/SearchSigningKeyQueryHandler.cs` · `3cd36fe2704fe51534583b7a3b621f191e69d45baac91c5cc314b8dfff03acee`
+- LICENSING-0052 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Actions/SearchSigningKey/SearchSigningKeyQueryValidator.cs` · `3f564f84be5fb6f2084d49c322eef720e09232c7d030c716b90f6b5dd3caea21`
+- LICENSING-0053 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Mappings/SigningKeyMappings.cs` · `775f1ab2eda325b22c1d34035e5a013b740d8e68f202010d0bfef75fd8e79b27`
+- LICENSING-0054 · باز · `corevia-licensing/src/LicensingService.Application/Features/SigningKeys/Services/SigningKeyService.cs` · `3b31915cbec3926f23c1dc4211561633a21ca0ab6f13fc7eb5dfb487967debe4`
+- LICENSING-0055 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/LicenseEvents/Actions/SearchLicenseEvent/SearchLicenseEventQuery.cs` · `822dc6fcca642ea905b70f086285265e2b3f9d3e5ca92beb32d355fc338feb0c`
+- LICENSING-0056 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/LicenseEvents/Actions/SearchLicenseEvent/SearchLicenseEventResult.cs` · `f6791cebd830bc5269775b6b54eb9b37e81eff71a67e9778597d9a0fe09a2b4f`
+- LICENSING-0057 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/LicenseEvents/Dtos/LicenseEventDto.cs` · `8f5b0c442e53280b69309e67c90aa52e471d82229f708bd89fb1fb60253f6897`
+- LICENSING-0058 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/ActivateLicense/ActivateLicenseCommand.cs` · `62b67bf7f5c27636f823d077721ddabf95741ab134f19def8b97b6da42a5a890`
+- LICENSING-0059 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/AmendLicense/AmendLicenseCommand.cs` · `2ae7a08f2b2cd71a7bdc0353b4665a8a3ed9fea1433f37d0689260d01b82c5ce`
+- LICENSING-0060 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/ExportLicense/ExportLicenseQuery.cs` · `1d8ca9f1b984e9b79a3415ce5e647a012a85841a15c62fc273c6c3b78f72f838`
+- LICENSING-0061 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/FindLicense/FindLicenseQuery.cs` · `127471b210b818650f1cec284243cd5c968db50332c9b99dfa6ec6a41ab47b90`
+- LICENSING-0062 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/IssueLicense/IssueLicenseCommand.cs` · `ca56a154c4d695d80cd360366ec54a6f5114db30b0c55ce49183e812c94e6259`
+- LICENSING-0063 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/IssueLicense/IssueLicenseResult.cs` · `a32444e85d8d7b1a64674dfb7fa1f99622c1255a288b6741aa303d87bc94e447`
+- LICENSING-0064 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/RenewLicense/RenewLicenseCommand.cs` · `5ae1327515910d630d44551aa6803185fa4e968651f1b9dfcb30d60081b6a8e8`
+- LICENSING-0065 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/ResumeLicense/ResumeLicenseCommand.cs` · `2b217bb63506f3aad3a2dd0d206956175b06bcb7ed909484c8fcbbbc6e14f892`
+- LICENSING-0066 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/RevokeLicense/RevokeLicenseCommand.cs` · `647c342d94261902c47bf73f59eb0037dbebf9ae0c8649bf45d681163d741ef8`
+- LICENSING-0067 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/SearchLicense/SearchLicenseQuery.cs` · `2d7da2c789af78d2d8ba40bd3a4d52539ff93311315d4a661fb0546f5be04b97`
+- LICENSING-0068 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/SearchLicense/SearchLicenseResult.cs` · `2b683ff163982b10941b7c1d3cb52f407ef52fdcaca90404f2be2c733bf80b2a`
+- LICENSING-0069 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/SuspendLicense/SuspendLicenseCommand.cs` · `56151b5641b72491731ba8a3dad598cfac92654c84d5c9f3dac415967871c22b`
+- LICENSING-0070 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/UnbindLicense/UnbindLicenseCommand.cs` · `eb30320c14787a66b52c3c19f5556f293a94cb68a666fa042f9ca04bf54b63ed`
+- LICENSING-0071 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/VerifyLicense/VerifyLicenseCommand.cs` · `2e9cb7c08eac95200f962bdbdc474b53c8b1f74e3e632387f53b6f7ae5f0945c`
+- LICENSING-0072 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Actions/VerifyLicense/VerifyLicenseResult.cs` · `1ff27985ed26063883f2c7010d268d3ca29fe80ae01a77591e298e31030c9e80`
+- LICENSING-0073 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Dtos/LicenseDto.cs` · `e295f1bee55a95712abe039c4573cbf9f1f3260b991d54c4f3f3724613e77b93`
+- LICENSING-0074 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/Licenses/Dtos/SignedLicense.cs` · `2e1093f0c46f64b2d0b27809def4b9d935ac8883679d120c44868a2f3ba8d0f9`
+- LICENSING-0075 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/SigningKeys/Actions/FindSigningKey/FindSigningKeyQuery.cs` · `38ee5180464b558520a7e304963eca032205244461c2520d183a1a7ccda52b56`
+- LICENSING-0076 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/SigningKeys/Actions/FindSigningKey/FindSigningKeyResult.cs` · `c26606ed01b4faebb2e1bf3d4110750e456efa4469a0d7579e367f297adf48fe`
+- LICENSING-0077 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/SigningKeys/Actions/RotateSigningKey/RotateSigningKeyCommand.cs` · `6bc324ce56eab523ac7e6ac43fd8b286cea22094e2b2887d512078fc1f1a0e47`
+- LICENSING-0078 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/SigningKeys/Actions/RotateSigningKey/RotateSigningKeyResult.cs` · `f9f35871f1995d77bc5ca317d1d992bde7102fb189ec38cbeb4370c37de6333d`
+- LICENSING-0079 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/SigningKeys/Actions/SearchSigningKey/SearchSigningKeyQuery.cs` · `a098414cc3196839b23832e8c1ab8f9744e7b56a2e8adc77c4ba43215ca993f6`
+- LICENSING-0080 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/SigningKeys/Actions/SearchSigningKey/SearchSigningKeyResult.cs` · `e4743d7dcdafc12ce6111f329caac9270aaa2ed33670ea81a98a705508f8521d`
+- LICENSING-0081 · باز · `corevia-licensing/src/LicensingService.Application.Contracts/Features/SigningKeys/Dtos/SigningKeyDto.cs` · `0d810406bde7b062516c9527a28dba6ae3d2bcd80e0ef86a1f9416700ebae52a`
+- LICENSING-0082 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/LicenseEvents/SearchLicenseEventCliCommand.cs` · `0cc5ababdc36e184248ba9417e8d9e3aa22a4200df2146ae1b6f37ce76969919`
+- LICENSING-0083 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/ActivateLicenseCliCommand.cs` · `505d193d9a8a4f4b7ace3a26d138febf558b56184dc34cef97ab457555ad3d58`
+- LICENSING-0084 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/AmendLicenseCliCommand.cs` · `cdad17025245f219342d787de41d47c3848314fdb1753d79a1fe0e97db048420`
+- LICENSING-0085 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/ExportLicenseCliCommand.cs` · `4b080cfa7678db08bcabbf64626eb9916b1cdb5230077b91a5f3cca7e1e55572`
+- LICENSING-0086 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/FindLicenseCliCommand.cs` · `02036a1cb86957802b8346d3e3b3d05f049aafa81cc6b079e89e5bbe51256823`
+- LICENSING-0087 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/IssueLicenseCliCommand.cs` · `d42f8a4bcd4b4707189c918a38fcaf57962ff10570e5a581b21e18d8bbf74e6f`
+- LICENSING-0088 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/RenewLicenseCliCommand.cs` · `3d32bf440b446928afdb4629b0bb1bdeeef4cd19d57b974615419d8acc788dc6`
+- LICENSING-0089 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/ResumeLicenseCliCommand.cs` · `941c14333b7cedd1a670ef990ee3dc5ec6c073d1da89567fb5c2f5269554dcbc`
+- LICENSING-0090 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/RevokeLicenseCliCommand.cs` · `249faac8be22daa23fb2a18a9e0cd03c8674adc6e473f388bf93f720bd91e15e`
+- LICENSING-0091 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/SearchLicenseCliCommand.cs` · `ba7807f57ed3ff2ef974b17b9eb60ed841d26c0b403b0a19cb472d9b54960175`
+- LICENSING-0092 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/SuspendLicenseCliCommand.cs` · `14d59ef648157fc2317cf9f3813c7a91db62d8969f2589e867200ee940d36547`
+- LICENSING-0093 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/UnbindLicenseCliCommand.cs` · `19f6d080a6ddda01b4b69df2377f6bd7de105471a42021b3141159badb84d85b`
+- LICENSING-0094 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/Licenses/VerifyLicenseCliCommand.cs` · `1d0471e6f903c1b625ae9cedc306acfbd97e07df3238ed750ad3e94321a8dfed`
+- LICENSING-0095 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/SigningKeys/FindSigningKeyCliCommand.cs` · `48b027c9fe2311bf9589dc0ea6d58277d424f1745ce97b912018bca82097d078`
+- LICENSING-0096 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/SigningKeys/RotateSigningKeyCliCommand.cs` · `0ffd97d06ec5107af568540df58d5245f13afe17f54d520d9cba9867c7423d95`
+- LICENSING-0097 · باز · `corevia-licensing/src/LicensingService.Cli/Commands/SigningKeys/SearchSigningKeyCliCommand.cs` · `4244871637e6e5653c527da896af0a8ab96ed5e5f45d2d8006f2aa9b76a0fbbb`
+- LICENSING-0098 · باز · `corevia-licensing/src/LicensingService.Cli/Common/CliApp.cs` · `cdcbdb1bd7a0ff5e1e893cd9852a2eb14b1bca80b4d31f61cdc8d5eb366fe67d`
+- LICENSING-0099 · باز · `corevia-licensing/src/LicensingService.Cli/Common/CliCommand.cs` · `72c6f1004857701750099102ee1f4bb901f50d8a39c2b6693d0ad4e6321a8796`
+- LICENSING-0100 · باز · `corevia-licensing/src/LicensingService.Cli/Common/CliContext.cs` · `f5891375f34c1b9de8efa705a1b20259ee535fc1a924e90975428e8f8ca94e55`
+- LICENSING-0101 · باز · `corevia-licensing/src/LicensingService.Cli/Configuration/CliHostExtensions.cs` · `67c674167ab98da045cc71f28f9882782563fbd6dc05ae808224befc8a6f85dd`
+- LICENSING-0102 · باز · `corevia-licensing/src/LicensingService.Cli/Program.cs` · `36a982282b51fdc5167ed9de5e41e61afb5e8b0202cd1d776828cee0a076277d`
+- LICENSING-0103 · باز · `corevia-licensing/src/LicensingService.Domain/Common/DomainException.cs` · `ffeb2b233651a738fb28e1e55093197cd341030a47ef6469d0334aa896678b80`
+- LICENSING-0104 · باز · `corevia-licensing/src/LicensingService.Domain/Common/Entity.cs` · `226bc56467fff41940e76ea87fd19977971ec9fab56c32ca3c0b271606a9c707`
+- LICENSING-0105 · باز · `corevia-licensing/src/LicensingService.Domain/Common/IDomainEvent.cs` · `12272ed60e818d2ad81674f9230a69fe8300ed859b1f76b315c4bf4c6c61b508`
+- LICENSING-0106 · باز · `corevia-licensing/src/LicensingService.Domain/Entities/License.Behavior.cs` · `f31e9ae6b4862b38184bdf4835345950b8d9dd9d55a342b8d7e42a4d4687339c`
+  - L26 · `if (expiresAtUtc is { } expires && expires <= nowUtc)`
+  - L27 · `throw new DomainException("ExpiresAtUtc must be in the future.");`
+  - L47 · `if (Status == LicenseStatus.Revoked)`
+  - L48 · `throw new DomainException("This licence was revoked.");`
+  - L49 · `if (Status == LicenseStatus.Suspended)`
+  - L50 · `throw new DomainException("This licence is suspended.");`
+  - L51 · `if (IsExpired(nowUtc))`
+  - L52 · `throw new DomainException("This licence has expired.");`
+  - L61 · `if (MachineHash is null)`
+  - L69 · `if (!string.Equals(MachineHash, hash, StringComparison.Ordinal))`
+  - L70 · `throw new DomainException("This licence is bound to another machine.");`
+  - L79 · `if (string.Equals(SigningKeyId, id, StringComparison.Ordinal))`
+  - L88 · `if (Status == LicenseStatus.Revoked)`
+  - L89 · `throw new DomainException("This licence was revoked.");`
+  - L99 · `if (expiresAtUtc is { } expires && expires <= nowUtc)`
+  - L100 · `throw new DomainException("ExpiresAtUtc must be in the future.");`
+  - L123 · `if (Status == LicenseStatus.Suspended)`
+  - L134 · `if (Status == LicenseStatus.Active)`
+  - L144 · `if (Status == LicenseStatus.Revoked)`
+  - L155 · `if (Status == LicenseStatus.Revoked)`
+  - L156 · `throw new DomainException("This licence was revoked.");`
+  - L161 · `if (limit is < 0)`
+  - L162 · `throw new DomainException($"{name} must be zero or more, or empty for unlimited.");`
+  - L176 · `if (feature.Length > 64 || !feature.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_' or '.'))`
+  - L177 · `throw new DomainException($"The feature '{feature}' may hold only letters, digits, '-', '_' and '.' (64 at most).");`
+- LICENSING-0107 · باز · `corevia-licensing/src/LicensingService.Domain/Entities/License.cs` · `a8dc457727c0343487e48ab209c6b6badf6b84e507de0bc7f10ab1781ac5aaf9`
+- LICENSING-0108 · باز · `corevia-licensing/src/LicensingService.Domain/Entities/LicenseEvent.cs` · `7ae8d81907c5cd2abd79453f4beca82ae5f59470936d40e6d4a713c0763757ae`
+- LICENSING-0109 · باز · `corevia-licensing/src/LicensingService.Domain/Entities/SigningKey.Behavior.cs` · `87270a00b95b35b0b0b459f45967af02d6940fc7c0180e3d0f2fa285ceaf76f0`
+  - L17 · `if (Status == SigningKeyStatus.Retired)`
+- LICENSING-0110 · باز · `corevia-licensing/src/LicensingService.Domain/Entities/SigningKey.cs` · `421c9afec204bf8e63607770ba27813b9493f2a9386d23370928c3823ad6445f`
+- LICENSING-0111 · باز · `corevia-licensing/src/LicensingService.Domain.Shared/Enums/LicenseStatus.cs` · `108b3f4ae175dda21c4c5bcd9c726116cd32eb1cf9a38cfd96829286c8307271`
+- LICENSING-0112 · باز · `corevia-licensing/src/LicensingService.Domain.Shared/Enums/SigningKeyStatus.cs` · `458fa4b332f3446b4441786b6d034e5b05a95c773fe95aa154d7ca13af5a7857`
+- LICENSING-0113 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/LicenseEvents/LicenseEventsController.Search.cs` · `d92e8735defd8af22791fba392fdbdaf36d9380643c2f84ab20df23497f51296`
+  - L12 · `[HttpGet("search")]`
+- LICENSING-0114 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/LicenseEvents/LicenseEventsController.cs` · `247bbbce5fe451bda632ebddedc34aa164c6e5c8cf3a158b76aff972d018b089`
+  - L8 · `[Route("api/license-events")]`
+- LICENSING-0115 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Activate.cs` · `535f19dca317c13009b60801ecf7e86a62e8097fec20c552b2f840e3356dbc0b`
+  - L12 · `[HttpPost("activate")]`
+- LICENSING-0116 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Amend.cs` · `e4b1e8252ba5fa155f5161bf9236d3dbda0b5fa22037cad92bc47bb32e053e82`
+  - L11 · `[HttpPost("amend")]`
+- LICENSING-0117 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Export.cs` · `a7b14b69974c0cbb591a234346c2193c875d4b6f447d33168c93a627f0de3c97`
+  - L12 · `[HttpGet("export")]`
+- LICENSING-0118 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Find.cs` · `68e40119cd1fb2bfe2c20cdb34caa860d3910f51826c4712fee03e1d90491922`
+  - L12 · `[HttpGet("find")]`
+- LICENSING-0119 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Issue.cs` · `f25ddd3159105e11c738da0990bc74ccbdef59780f856a6e676b22992ca6ea08`
+  - L11 · `[HttpPost("issue")]`
+- LICENSING-0120 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Renew.cs` · `80aaae431ec431bd0d1c731953b0561c5d573c54d9b35998a7817efc683d4a31`
+  - L11 · `[HttpPost("renew")]`
+- LICENSING-0121 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Resume.cs` · `2bcb5271e35f6011af6999c39c7db855ebcd0a3fa05a9d5263fc97d83cbca3f1`
+  - L11 · `[HttpPost("resume")]`
+- LICENSING-0122 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Revoke.cs` · `7ceb6a981cf58896975d9f81a6bbfc484b1ec5f0471f398da15407b8dddd3ec0`
+  - L11 · `[HttpPost("revoke")]`
+- LICENSING-0123 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Search.cs` · `1fbc96be07a6f2924196c4198cb3e2a07311503c316f4cc8d2c30e93a4ba2870`
+  - L13 · `[HttpGet("search")]`
+- LICENSING-0124 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Suspend.cs` · `a8ea18111bb3cfff40d829a5300a96c10f396e793abdcbad61ffb17bc0101d76`
+  - L11 · `[HttpPost("suspend")]`
+- LICENSING-0125 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Unbind.cs` · `828839a3178258191adf23fe74af9852fdbff295b142d4ee3f67d71c50a09d3a`
+  - L11 · `[HttpPost("unbind")]`
+- LICENSING-0126 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.Verify.cs` · `6b39e4fff26aa994036807dbb1360f25144f22a420ff39459d8471005db0530d`
+  - L11 · `[HttpPost("verify")]`
+- LICENSING-0127 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/Licenses/LicensesController.cs` · `ed6cba4f2e5d1e33cd2805cbfe6f2c5316aae1d3982d7bf7ccc4824d9e71c4d2`
+  - L8 · `[Route("api/licenses")]`
+- LICENSING-0128 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/SigningKeys/SigningKeysController.Find.cs` · `0be16732c8d973e76161b43fee93cb55375689e3a0973a8d389e384d56123305`
+  - L12 · `[HttpGet("find")]`
+- LICENSING-0129 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/SigningKeys/SigningKeysController.Rotate.cs` · `7cd9b7531efc54487f74d30727f374e6bd008ac3466aa60e2c4d0255a3995f9b`
+  - L11 · `[HttpPost("rotate")]`
+- LICENSING-0130 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/SigningKeys/SigningKeysController.Search.cs` · `8fd3b37df3a830185a24cb2dd1c3189da84e80f96edc608be149d6bd551140d4`
+  - L12 · `[HttpGet("search")]`
+- LICENSING-0131 · باز · `corevia-licensing/src/LicensingService.HttpApi/Controllers/SigningKeys/SigningKeysController.cs` · `110ba2686f8df9c3843613051137a0b84ab4223c6321d9b6c2f5d21e829353f1`
+  - L8 · `[Route("api/signing-keys")]`
+- LICENSING-0132 · باز · `corevia-licensing/src/LicensingService.HttpApi.Client/Common/ApiRoute.cs` · `3db043d88eeae9fe646d8c50b6e0e0fcd122c469ec7156800d8b958709ac3480`
+- LICENSING-0133 · باز · `corevia-licensing/src/LicensingService.HttpApi.Client/Licenses/LicenseEventsClient.cs` · `d1b0eb5373e558970cd040bc1558eff8b2f672cabd4a20322982c13d5ba03683`
+- LICENSING-0134 · باز · `corevia-licensing/src/LicensingService.HttpApi.Client/Licenses/LicensesClient.cs` · `514079296043f63d812d1955f54b4b322b92402dc2878b441f0bcdf0fabb9c4f`
+- LICENSING-0135 · باز · `corevia-licensing/src/LicensingService.HttpApi.Client/SigningKeys/SigningKeysClient.cs` · `18bc382c03ebf33d45c8ed0dc8469eaece0bf8e6c2cb66ab81ee6e17a68f3afd`
+- LICENSING-0136 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Configuration/AppConfigurationExtensions.cs` · `01346328cd1ce7d07d28ef83856015203f1954c6f1b65dd6f07c1ac434e28a95`
+- LICENSING-0137 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Configuration/EnvFile.cs` · `c72061ecb4e0f65e729e4a8f07e696d9c170e395f95881d0588727e4ee923a25`
+- LICENSING-0138 · باز · `corevia-licensing/src/LicensingService.Infrastructure/DependencyInjection.cs` · `1640e59336e9b92208d78e11fdec6998ccc0319ace50ecf414041bd1818fda2f`
+- LICENSING-0139 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Messaging/MediatorDomainEventDispatcher.cs` · `840411884bcb3841aaeac63489b0be78a59a4771f244073dd73760b700e72fb6`
+- LICENSING-0140 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/AppDbContext.cs` · `625b4c0e8f28fde6e4ca2db03b9b2a0118272fc316f3396b397d8a89685c05b6`
+- LICENSING-0141 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Configurations/LicenseConfiguration.cs` · `cf950416207d2bd72a5988b429fa554695dd60e80f05579b146a21c7cd8bdeb1`
+- LICENSING-0142 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Configurations/LicenseEventConfiguration.cs` · `68b546a09fbe9e70eb4dbeb0bf00fa5e1c03c2fee4d81c86102c30983a007abe`
+- LICENSING-0143 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Configurations/SigningKeyConfiguration.cs` · `721baebe5fce71d4c73d9badfc025029ad143523eedc26d1e1c84be58a7f834b`
+- LICENSING-0144 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/DatabaseOptions.cs` · `c8c821fcd79ef70b522f37cf074f7838aea3efe9290dccdbd890cc25f68cc900`
+- LICENSING-0145 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/DesignTimeDbContextFactory.cs` · `26c3ce72fca47d345f8381d395653da2dfe82c8c4c4aaf4d8d43477a55532c87`
+- LICENSING-0146 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/EntityConfiguration.cs` · `9f829f5a376ea884667da4d5ab3eadc1f2efefcb9655501f9c23a9615e5f1995`
+- LICENSING-0147 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Migrations/20261025175507_InitialCreate.Designer.cs` · `eb72937dd9fbbd049a01e1a7fc72f8a08320d26e51a7f7251a1da2739d813ce7`
+- LICENSING-0148 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Migrations/20261025175507_InitialCreate.cs` · `9bcea8f50a91419c2ad0c6a31b7573512f4f78a0fa1721690a02f63b67d2d173`
+- LICENSING-0149 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs` · `f73822838e0891db1af3eb4df94ca5898e99cd9c8f937aa471c796466108fb4d`
+- LICENSING-0150 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Repositories/EfRepository.cs` · `b5a54dfd03e1c2560acccb42cd745c440fe14aea9dad325e389b3db7dae8f408`
+- LICENSING-0151 · باز · `corevia-licensing/src/LicensingService.Infrastructure/Persistence/Repositories/UnitOfWork.cs` · `818c602019ac73debb07fe989eca178a238b98ff1c01476d65ab87a5d36c4c7e`
+- LICENSING-0152 · باز · `corevia-licensing/src/LicensingService.Mcp/Authentication/McpAuthOptions.cs` · `a6d071fa8c3ca15bb7ee365660b1105985c57a43d7ad64eb5c5653c2d9569fc4`
+- LICENSING-0153 · باز · `corevia-licensing/src/LicensingService.Mcp/Authentication/StaticTokenAuthenticationHandler.cs` · `04e99fbcaceed9d030ffd394a55850a770955fb88b72b56f272b51395d92fc69`
+  - L23 · `if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))`
+  - L28 · `if (!CryptographicOperations.FixedTimeEquals(provided, expected))`
+- LICENSING-0154 · باز · `corevia-licensing/src/LicensingService.Mcp/Configuration/McpHostExtensions.cs` · `2ac1ebd88bb8032bedfd666d0bf55a44344bf76a268e4d04e63c3fd8d8071ca0`
+- LICENSING-0155 · باز · `corevia-licensing/src/LicensingService.Mcp/Program.cs` · `96340b6a983ad3596dc08f60228be0da89c31b23266650524a03642f41c8b40d`
+- LICENSING-0156 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/LicenseEvents/LicenseEventsTools.Search.cs` · `939c40242bf69ad1297a2c08e23005ae3f69e1f5464dff12b6e1c2d729e6d7d6`
+- LICENSING-0157 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/LicenseEvents/LicenseEventsTools.cs` · `da9d755779141d52a41a8e51a3130151b78399dfe5cef18d8232092da0292c48`
+- LICENSING-0158 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Activate.cs` · `53ba1eb7614056030f3f7b662a7d5d85048f513e59a5aa47b3f00ce2a9cb863c`
+- LICENSING-0159 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Amend.cs` · `9da37332968caeb941ca124744bdb3f4af860327ed1efd01ec766d9449a44716`
+- LICENSING-0160 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Export.cs` · `d698ef4ce21adb9d8524d624b705175d9949ca8a3a4ccc1330bf7619f01d5d0c`
+- LICENSING-0161 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Find.cs` · `8b5354c03eb9f82c4c193ff3bafc558159af95c9c3447c7abcbbc6e77e57b32a`
+- LICENSING-0162 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Issue.cs` · `60560d48ac734e37b485509579ab1326210aa18a841deaa53880b2eb0911e6e4`
+- LICENSING-0163 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Renew.cs` · `b347293aa3a8c481765a2e1ff72f3f45814105acf429a009154ebc8c1ccecf74`
+- LICENSING-0164 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Resume.cs` · `0785aa2125b424320c6f5ea50396cd55a813d28161ef871a6a6df75b05e721c9`
+- LICENSING-0165 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Revoke.cs` · `a7ad4cbc5e85232932e3a993cf6681879b61d224da90a90301e4af19917cab45`
+- LICENSING-0166 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Search.cs` · `fa8c24c96bc09b8dd63faa7abe1edf7c188862c79af65a134c2007b2169a0268`
+- LICENSING-0167 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Suspend.cs` · `192bbb0c46b1d4e76f51c0d334e7bc7f2adfa00497bbb45930ab7f00efbd67b6`
+- LICENSING-0168 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Unbind.cs` · `38e7423df0f04567c7631ba3fd7975b94843337d44fb67c591b18265dd155858`
+- LICENSING-0169 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.Verify.cs` · `3aea644225a5881790347327057504cff297bcc6145bf53c7fc5a0c2a4bbf178`
+- LICENSING-0170 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/Licenses/LicensesTools.cs` · `c23615b6a028dc53365176ed3f37a5ce0d3c05c77cc8adf90bd5a4d3d3a15404`
+- LICENSING-0171 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/SigningKeys/SigningKeysTools.Find.cs` · `544c4d86847600bfc2ee81ec305780e345b27a40224341e969f46c2e12453a72`
+- LICENSING-0172 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/SigningKeys/SigningKeysTools.Rotate.cs` · `4a8198534a17add068d626f2bbc8af50f3604e70359f5af7b50b8867d967cce0`
+- LICENSING-0173 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/SigningKeys/SigningKeysTools.Search.cs` · `458b9c8c78cd45cfecb89ebe3848c2839e44409e0a893a742571cf7ff34b4123`
+- LICENSING-0174 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/SigningKeys/SigningKeysTools.cs` · `2cfc49f5679628be66fc3d8c1948ab80d3be089b4f2bf9ff131bd55a4946cb95`
+- LICENSING-0175 · باز · `corevia-licensing/src/LicensingService.Mcp/Tools/ToolRunner.cs` · `416f1cfe2604989802b781bf5247987c92067c715f587271de06e0b7ce9959b3`
+- LICENSING-0176 · باز · `corevia-licensing/test/LicensingService.Api.Tests/Configuration/ConfigurationExamplesTests.cs` · `d580b0c2c838b2cdd444f2428149b8101e9018be90840c11df7a548f24bd5ac9`
+  - L51 · `public void Appsettings_example_mirrors_appsettings() =>`
+- LICENSING-0177 · باز · `corevia-licensing/test/LicensingService.Api.Tests/HealthAndErrorTests.cs` · `5e371ff733cfa649f9cb64dae83381adab59842c5def3b9de6222928f1fb835d`
+  - L9 · `public async Task Health_endpoint_reports_healthy()`
+  - L18 · `public async Task Unknown_routes_are_not_served()`
+- LICENSING-0178 · باز · `corevia-licensing/test/LicensingService.Api.Tests/LicensingEndpointTests.cs` · `817c8d503bf6b67e0d1e08316548a947309082bcb4e4376cef446834d6196dd1`
+  - L19 · `public async Task Administration_routes_need_a_token(string method, string route)`
+  - L27 · `public async Task Activate_is_anonymous_and_a_malformed_key_is_a_refusal_not_a_server_error()`
+  - L36 · `public async Task Activate_validates_its_input_before_anything_else()`
+  - L44 · `public async Task Verify_is_anonymous_and_text_that_is_not_a_licence_is_a_domain_error()`
+  - L53 · `public async Task A_document_longer_than_the_old_default_is_accepted_by_validation()`
+- LICENSING-0179 · باز · `corevia-licensing/test/LicensingService.Api.Tests/OpenApiSnapshotTests.cs` · `94706e79f1de4bc4e401f34c963825a1ce69741b2040959b948824ad5a217fb8`
+  - L15 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- LICENSING-0180 · باز · `corevia-licensing/test/LicensingService.Api.Tests/Support/ApiFactory.cs` · `d3dc58d68cfe1189450183dc69dc16b05a9aba6f3932a0cae604dde8c5040ea5`
+  - L22 · `public void EnsureDatabase()`
+- LICENSING-0181 · باز · `corevia-licensing/test/LicensingService.Application.Tests/Common/ValidationBehaviorTests.cs` · `07b88ef32d554fcf006f9a810d3026684414a95a1e1aeb94258dd669794accd2`
+  - L16 · `public async Task Runs_the_handler_when_the_request_is_valid()`
+  - L26 · `public async Task Throws_before_the_handler_when_the_request_is_invalid()`
+  - L44 · `public async Task Passes_through_when_no_validator_is_registered()`
+- LICENSING-0182 · باز · `corevia-licensing/test/LicensingService.Application.Tests/Features/LicensingHandlerTests.cs` · `8655adf5015ccc7232debe97ff0e7d8b3de1c9b5040df7837b3798c9798900b4`
+  - L81 · `public async Task Issue_stores_only_the_hash_of_the_key_creates_the_tenant_signing_key_and_audits()`
+  - L104 · `public async Task A_second_licence_of_the_tenant_reuses_its_key_and_another_tenant_gets_its_own()`
+  - L117 · `public async Task A_tenant_caller_issues_only_for_its_own_tenant()`
+  - L134 · `public async Task Activation_binds_the_machine_and_returns_a_licence_that_verifies_offline()`
+  - L151 · `public async Task The_same_machine_may_activate_again_and_another_machine_is_refused_and_audited()`
+  - L164 · `public async Task An_unknown_key_and_a_malformed_key_get_the_same_refusal()`
+  - L174 · `public async Task A_suspended_or_revoked_or_expired_licence_is_not_activated_and_resume_restores_it()`
+  - L196 · `public async Task Verify_online_accepts_a_good_document_and_reports_revocation_and_tampering()`
+  - L217 · `public async Task Rotation_signs_new_licences_with_the_new_key_while_old_ones_keep_verifying()`
+  - L240 · `public async Task Export_needs_a_bound_licence_and_unbind_releases_the_machine()`
+  - L258 · `public async Task A_tenant_caller_cannot_read_or_change_another_tenants_licence()`
+- LICENSING-0183 · باز · `corevia-licensing/test/LicensingService.Application.Tests/Support/FakeUnitOfWork.cs` · `207e22fb3950a0775700e9408ddd0c5fb3872e24218b90254914b0d8db3acd49`
+  - L63 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L69 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- LICENSING-0184 · باز · `corevia-licensing/test/LicensingService.Application.Tests/Support/FixedTimeProvider.cs` · `7d2fb0f9e488f053bd9123a37b15a9df271ca06c4e92a2ea1406b4f3cd7e6879`
+- LICENSING-0185 · باز · `corevia-licensing/test/LicensingService.Application.Tests/Support/KitFakes.cs` · `d7be8121133a5de7ca92b2e15a5df86d704154715a2627d93301ada9ecec95b6`
+- LICENSING-0186 · باز · `corevia-licensing/test/LicensingService.Cli.Tests/CliBasicsTests.cs` · `8045f85a2c35880694b0b185722fc8bc5e8c8a2ad01f35d64103bf312c0b777e`
+  - L8 · `public async Task Help_lists_every_command_and_exits_with_zero()`
+  - L20 · `public async Task No_arguments_and_unknown_commands_are_usage_errors()`
+  - L31 · `public void Every_command_has_a_unique_tool_name()`
+- LICENSING-0187 · باز · `corevia-licensing/test/LicensingService.Cli.Tests/ParityTests.cs` · `27081a486d74706fac563dead8d9d2d6ba0755f95de737496967528ff426b18a`
+  - L11 · `public void Cli_commands_and_mcp_tools_are_the_same_set()`
+- LICENSING-0188 · باز · `corevia-licensing/test/LicensingService.Cli.Tests/Support/CliHarness.cs` · `0b0638aca531e21396c1256567c51a8aa062b869976217576577af9aaba23ca3`
+- LICENSING-0189 · باز · `corevia-licensing/test/LicensingService.Cli.Tests/Support/FakeUnitOfWork.cs` · `c0f50255637662c63bfd3261d688516031ef761a7b8a271c9b733f067bc6d307`
+  - L52 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L58 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- LICENSING-0190 · باز · `corevia-licensing/test/LicensingService.Domain.Tests/Common/DomainExceptionTests.cs` · `6cfeec6e88f7abaab2cc926789da71fe92db7c6ba84a9708d84100f228731a8d`
+  - L8 · `public void RequireText_trims_valid_values() =>`
+  - L15 · `public void RequireText_rejects_blank_values(string? value) =>`
+  - L19 · `public void RequireText_rejects_values_that_are_too_long() =>`
+- LICENSING-0191 · باز · `corevia-licensing/test/LicensingService.Domain.Tests/Entities/LicenseBehaviorTests.cs` · `7404126d165e93213da7692c7e1297aa1cef2372c259fecdb5d7fd93e56516dd`
+  - L15 · `public void Issue_is_active_normalizes_features_and_binds_only_when_a_machine_is_given()`
+  - L30 · `public void Features_are_lowercased_trimmed_distinct_and_sorted(string input, string expected) =>`
+  - L38 · `public void Bad_features_are_refused(string input) =>`
+  - L42 · `public void Issue_refuses_a_past_expiry_and_a_negative_limit()`
+  - L49 · `public void Binding_is_first_come_idempotent_for_the_same_machine_and_refused_for_another()`
+  - L63 · `public void Suspend_resume_and_revoke_follow_the_state_rules()`
+  - L83 · `public void Expiry_is_inclusive_and_a_licence_without_expiry_never_expires()`
+  - L96 · `public void Amend_replaces_features_and_limits_and_null_means_unlimited()`
+- LICENSING-0192 · باز · `corevia-licensing/test/LicensingService.Domain.Tests/Entities/LicenseEventTests.cs` · `52c5844d9e8036191745e021eb4513126b19d5c3318e6cbdfa0677cd008c5fe6`
+  - L11 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L34 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- LICENSING-0193 · باز · `corevia-licensing/test/LicensingService.Domain.Tests/Entities/LicenseTests.cs` · `5501696d61304a5d152915dc6272af3383385b2de49c1c4d842dc2c11f76b134`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L43 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L47 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- LICENSING-0194 · باز · `corevia-licensing/test/LicensingService.Domain.Tests/Entities/SigningKeyBehaviorTests.cs` · `66f9a0173d61c5745cb6ae5561034616bfcc3e3a7e26bc322741b317e7903bb0`
+  - L11 · `public void A_generated_key_is_active_and_retiring_it_is_final_and_repeatable()`
+- LICENSING-0195 · باز · `corevia-licensing/test/LicensingService.Domain.Tests/Entities/SigningKeyTests.cs` · `aaf7bf5f2b423d123932848ef4a39dc45c6a1ae75cd90aa94dcb9bdfca446d69`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L29 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L33 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- LICENSING-0196 · باز · `corevia-licensing/test/LicensingService.HttpApi.Client.Tests/LicenseEventsClientTests.cs` · `0fddec0bc4c67144d00a6ccc01b85b3ce89f6dc9dffd19c97fc65affca2c0c6d`
+  - L24 · `public async Task Search_sends_GET_to_the_route()`
+- LICENSING-0197 · باز · `corevia-licensing/test/LicensingService.HttpApi.Client.Tests/LicensesClientTests.cs` · `69962e42f1019b0cdd77ebc75446c8f0947d182866492f20f64aaf14928e58b1`
+  - L24 · `public async Task Activate_sends_POST_to_the_route()`
+  - L33 · `public async Task Amend_sends_POST_to_the_route()`
+  - L42 · `public async Task Export_sends_GET_to_the_route()`
+  - L51 · `public async Task Find_sends_GET_to_the_route()`
+  - L60 · `public async Task Issue_sends_POST_to_the_route()`
+  - L69 · `public async Task Renew_sends_POST_to_the_route()`
+  - L78 · `public async Task Resume_sends_POST_to_the_route()`
+  - L87 · `public async Task Revoke_sends_POST_to_the_route()`
+  - L96 · `public async Task Search_sends_GET_to_the_route()`
+  - L105 · `public async Task Suspend_sends_POST_to_the_route()`
+  - L114 · `public async Task Unbind_sends_POST_to_the_route()`
+  - L123 · `public async Task Verify_sends_POST_to_the_route()`
+- LICENSING-0198 · باز · `corevia-licensing/test/LicensingService.HttpApi.Client.Tests/RouteParityTests.cs` · `073300a9cf5d0c26dc40f25a7b5b16a456e1d807d6027581e36ebc729bafdbd9`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- LICENSING-0199 · باز · `corevia-licensing/test/LicensingService.HttpApi.Client.Tests/SigningKeysClientTests.cs` · `d26a546fcb2d31af77a186403c792503f03e4a74140db16131111e9eb24f4efa`
+  - L24 · `public async Task Find_sends_GET_to_the_route()`
+  - L33 · `public async Task Rotate_sends_POST_to_the_route()`
+  - L42 · `public async Task Search_sends_GET_to_the_route()`
+- LICENSING-0200 · باز · `corevia-licensing/test/LicensingService.HttpApi.Client.Tests/Support/Recording.cs` · `7a08ca4f2b7e98fc46944c1ca16fd8a34e99152e98049ebd4764b381bded07e9`
+- LICENSING-0201 · باز · `corevia-licensing/test/LicensingService.Infrastructure.Tests/Configuration/EnvFileTests.cs` · `62c4d10a1cb1afe77e8435359ee8662fd90e36bca3bce3d75d8e907f6b711ec2`
+  - L9 · `public void Dispose()`
+  - L16 · `public void Reads_values_comments_quotes_and_section_separators()`
+  - L30 · `public void A_missing_file_yields_no_values() =>`
+- LICENSING-0202 · باز · `corevia-licensing/test/LicensingService.Infrastructure.Tests/DependencyInjectionTests.cs` · `d2872f9d5588bcc382a4e775f97f4d1f5a767a1118a86b89d3da672b0a8166b8`
+  - L25 · `public void Resolves_the_unit_of_work_when_the_connection_string_comes_from_the_environment_key()`
+  - L35 · `public void A_missing_connection_string_fails_options_validation_with_the_key_name()`
+- LICENSING-0203 · باز · `corevia-licensing/test/LicensingService.Infrastructure.Tests/Persistence/LicenseEventPersistenceTests.cs` · `f7440bb9eb143f9e9437f53ac1941b4fae9ee3741b92cb9887adf288f1ac8598`
+  - L12 · `public void Dispose() => _database.Dispose();`
+  - L15 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- LICENSING-0204 · باز · `corevia-licensing/test/LicensingService.Infrastructure.Tests/Persistence/LicensePersistenceTests.cs` · `0d542b76282ef427d3ca699621b9b96e580ec4f72dc35be2a1e69a20ef6ee959`
+  - L14 · `public void Dispose() => _database.Dispose();`
+  - L17 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+  - L53 · `public async Task SerialNumber_is_unique()`
+  - L62 · `public async Task KeyHash_is_unique()`
+- LICENSING-0205 · باز · `corevia-licensing/test/LicensingService.Infrastructure.Tests/Persistence/SigningKeyPersistenceTests.cs` · `4db83a5836dbd73c8bd38f1e99aecd5375b6f781d78022f7f06825a985aaa9fe`
+  - L14 · `public void Dispose() => _database.Dispose();`
+  - L17 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+  - L39 · `public async Task KeyId_is_unique()`
+- LICENSING-0206 · باز · `corevia-licensing/test/LicensingService.Infrastructure.Tests/Support/SqliteTestDatabase.cs` · `af4e3b647adfbae2bb47e31b2d92d66583ed260439987b5ad7aed04e4119382d`
+  - L27 · `public void Dispose() => _connection.Dispose();`
+  - L34 · `public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)`
+- LICENSING-0207 · باز · `corevia-licensing/test/LicensingService.Mcp.Tests/McpEndpointTests.cs` · `dd5ab63647cfdfc21db1460a2e64774f60da885f38bbdd0fe09c9a7009ded315`
+  - L32 · `public async Task Health_is_open() =>`
+  - L36 · `public async Task The_mcp_endpoint_requires_the_bearer_token()`
+  - L44 · `public async Task A_wrong_token_is_rejected()`
+  - L53 · `public async Task An_authorised_client_can_initialize_and_list_tools()`
+- LICENSING-0208 · باز · `corevia-licensing/test/LicensingService.Mcp.Tests/McpFactory.cs` · `150f4df2fbe63a3dedef28bea3b2459ea2106de334f1280ec950f36c4b476066`
+- LICENSING-0209 · باز · `corevia-licensing/test/LicensingService.Mcp.Tests/Support/FakeUnitOfWork.cs` · `4a6504f3d031e2eb3b2ac62701251bafc754ec453913a3149bc218bf1ccf02b2`
+  - L52 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L58 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`

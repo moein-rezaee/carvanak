@@ -1,0 +1,913 @@
+# سفارش و شارژ کیف پول — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-order · 55710d0614a5
+
+- ORDER-0001 · باز · `corevia-order/src/OrderService.Api/Program.cs` · `01e3e0fd47da242ebbb77804077dcffd0fa37103bccaa3eda99dfc8f259c423b`
+- ORDER-0002 · باز · `corevia-order/src/OrderService.Application/AssemblyMarker.cs` · `f7b1d56d390cce77b65ce7c12fb4a204003c704959e9cdd7d1f9670b0789a76f`
+- ORDER-0003 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/Batch/CreateOrdersBatchCommandHandler.cs` · `cc7e887bfeac2729ad1e5d3cc889c4c96b1433d3926ffba85502943915739f83`
+  - L10 · `throw new NotImplementedFeatureException("Creating orders in batch is not implemented yet.");`
+- ORDER-0004 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/Close/CloseOrderCommandHandler.cs` · `25a8257b3e6df7a2927b0f7c6cdd2c971f9de35375c917618fa398f74a6fdc8a`
+- ORDER-0005 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/CloseBatch/CloseOrdersBatchCommandHandler.cs` · `def07f91d37350a8329a31e42377fe296c589af7eaf8cf0f958ac5236f0d521c`
+  - L19 · `if (request.Ids is null || request.Ids.Count == 0)`
+  - L21 · `throw new BadRequestException("At least one order ID must be provided.", "EmptyOrderIds");`
+  - L28 · `if (order is null)`
+  - L30 · `throw new NotFoundException($"Order '{id}' not found.", "OrderNotFound");`
+- ORDER-0006 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/Create/CreateOrderCommandHandler.cs` · `15aef497af430dc5231d71cbba81c8e313dc7f7ea06eb4aca9b3c81ef529f4ce`
+  - L50 · `if (_idempotencyOptions.Enabled && request.BasketId.HasValue)`
+  - L56 · `if (request.BasketId.HasValue && _orderByBasket.TryGetValue(request.BasketId.Value, out var cached))`
+  - L66 · `if (request.BasketId.HasValue)`
+  - L73 · `if (request.BasketId.HasValue && _orderByBasket.TryGetValue(request.BasketId.Value, out cached))`
+  - L83 · `if (request.BasketId.HasValue)`
+  - L112 · `if (existing is not null)`
+  - L125 · `if (!claimed)`
+  - L128 · `if (winnerResult is not null)`
+  - L133 · `throw new ConflictException(`
+  - L163 · `if (result is not null)`
+  - L182 · `if (request.Items.Count == 0)`
+  - L184 · `throw new BadRequestException("Order must have at least one item.", "EmptyOrder");`
+  - L195 · `if (productCode is not null)`
+  - L209 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L211 · `if (string.IsNullOrWhiteSpace(customerPhone) && string.IsNullOrWhiteSpace(customerEmail))`
+  - L213 · `throw new BadRequestException(`
+  - L240 · `if (resolved.WasCreated && !string.IsNullOrWhiteSpace(customerId))`
+  - L246 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L248 · `throw new BadRequestException("CustomerId could not be resolved for order creation.", "InvalidCustomerId");`
+  - L256 · `if (itemId is null)`
+  - L329 · `if (pair.Value.CreatedAt < threshold)`
+  - L339 · `if (resolved is { Exists: true, Active: true } && !string.IsNullOrWhiteSpace(resolved.ProductId))`
+  - L350 · `if (normalizedCode.Length == 0)`
+  - L352 · `throw new BadRequestException("ProductCode must not be empty.", "InvalidProductCode");`
+  - L359 · `if (resolved is null)`
+  - L361 · `throw new ExternalServiceException(`
+  - L367 · `if (!resolved.Exists)`
+  - L369 · `throw new BadRequestException(`
+  - L374 · `if (!resolved.Active)`
+  - L376 · `throw new BadRequestException(`
+  - L381 · `if (string.IsNullOrWhiteSpace(resolved.ProductId))`
+  - L383 · `throw new ExternalServiceException(`
+- ORDER-0007 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/Create/OrderIdempotencyOptions.cs` · `bb4c89d96eb5723c3ea5aafc6ee456377d6acda1805feffd283b430d51bf780c`
+- ORDER-0008 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/CreateWalletTopUp/CreateWalletTopUpOrderCommandHandler.cs` · `b405c50125ec20769711ba2b263134ddb489390f2ad62667f44321e87deb5184`
+  - L47 · `if (request.TopUpIntentId == Guid.Empty)`
+  - L49 · `throw new BadRequestException("TopUpIntentId is required.", "InvalidTopUpIntentId");`
+  - L52 · `if (request.Amount < MinAmount)`
+  - L54 · `throw new BadRequestException($"Amount must be at least {MinAmount} Rials.", "AmountTooSmall");`
+  - L57 · `if (request.Amount > MaxAmount)`
+  - L59 · `throw new BadRequestException($"Amount cannot exceed {MaxAmount} Rials.", "AmountTooLarge");`
+  - L74 · `if (!claimed)`
+  - L82 · `if (string.IsNullOrWhiteSpace(request.PhoneNumber))`
+  - L84 · `throw new BadRequestException("PhoneNumber is required for wallet top-up order creation.", "PhoneNumberRequired");`
+  - L89 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L91 · `throw new BadRequestException("CustomerId could not be resolved for wallet top-up.", "InvalidCustomerId");`
+  - L95 · `if (!catalogDefaults.HasWalletTopUpDefaults)`
+  - L97 · `throw new BadRequestException(`
+  - L146 · `if (!orderCreated)`
+  - L167 · `if (entry is null)`
+  - L169 · `throw new ConflictException("Wallet top-up idempotency claim expired before completion.", "WalletTopUpIdempotencyExpired");`
+  - L175 · `if (entry.IsCompleted)`
+  - L192 · `throw new ConflictException("Wallet top-up order creation is already in progress.", "WalletTopUpIdempotencyPending");`
+  - L200 · `if (entry.TopUpIntentId != request.TopUpIntentId ||`
+  - L204 · `throw new ConflictException("TopUpIntentId was already used with different wallet top-up data.", "WalletTopUpIntentConflict");`
+- ORDER-0009 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/CreateWalletTopUp/WalletTopUpIdempotencyOptions.cs` · `0fae19f593f4a3746cf3210badc6ffec09b5ac49312af54e31e931399644f0a5`
+- ORDER-0010 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/CreateWalletTopUp/WalletTopUpIntentCacheEntry.cs` · `2073f477f56a9e6066771b0b3be2530ee36ce0134d4f24843d8caf55f169c1e4`
+- ORDER-0011 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/Delete/DeleteOrderCommandHandler.cs` · `3afc76420834be0f4d8e8bc976c149d72fa2881904f6d98cdaeb6dbee2c8509b`
+  - L12 · `throw new NotImplementedFeatureException("Deleting orders is not implemented for the current provider.");`
+- ORDER-0012 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/UnClose/UnCloseOrderCommandHandler.cs` · `d9ea6027b17207202b183d9daf6e12e9d834929c629ba25d4162a481e704ee68`
+- ORDER-0013 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/UnCloseBatch/UnCloseOrdersBatchCommandHandler.cs` · `b033122715ebf631681f5dc981d31360aa7d333c683c91643a467ac848164bba`
+  - L19 · `if (request.Ids is null || request.Ids.Count == 0)`
+  - L21 · `throw new BadRequestException("At least one order ID must be provided.", "EmptyOrderIds");`
+- ORDER-0014 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Commands/Update/UpdateOrderCommandHandler.cs` · `3e4a0407f6357a54a84f44ac729140b106cb5f2a9a75c9d82ee35d4bd351447e`
+  - L27 · `if (!string.IsNullOrEmpty(request.AddressId))`
+  - L33 · `if (request.DeliveryMethod.HasValue)`
+  - L39 · `if (request.PaymentMethod.HasValue)`
+  - L45 · `if (request.Status.HasValue)`
+  - L51 · `if (request.TotalAmount.HasValue)`
+- ORDER-0015 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Events/OrderCreated.cs` · `a1bc3a6f8c225c0e8fa486283adf0d7ef66c01614704c35bc4351cc69439ec2f`
+- ORDER-0016 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Queries/GetById/GetOrderByIdQueryHandler.cs` · `c9c6552000a2488ef09cc6b3407ef4b9e4eec859f8cbb7267878764b66d1770a`
+- ORDER-0017 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Queries/GetPaged/GetOrdersPagedQueryHandler.cs` · `71aa6edee18cb2bbf96d69f9426e269daad0108ab0e7a6c976a75c85de8c328f`
+  - L19 · `if (request.ForceRefresh)`
+- ORDER-0018 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/CloseOrderCommandValidator.cs` · `4e27b73662d3a166c967fbf3280734ab16aec3a16b3afd30ad4f1ee2bfdd58b4`
+- ORDER-0019 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/CloseOrdersBatchCommandValidator.cs` · `48d1b96655c38c978b117d63b08b46ecad400a35873f26a4cc8944f01b08aaa5`
+- ORDER-0020 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/CreateOrderCommandValidator.cs` · `f4bff0617f35a3cd2e3c2f3a0c43a23d5ee72032b442ce48e2e05fef7913bdcd`
+- ORDER-0021 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/CreateWalletTopUpOrderCommandValidator.cs` · `3ca345127402f9ff912115c88455730207ce8d95351e096156de7ceb73938020`
+- ORDER-0022 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/DeleteOrderCommandValidator.cs` · `018105874131536fe1570f3ec8c7e21d5494d008b0a37c6344dfdb13431863f2`
+- ORDER-0023 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/GetOrdersPagedQueryValidator.cs` · `863470dbab8c8da333e1d5f8f42e0783032bbc76e91af1a05f90079d4b1211f5`
+- ORDER-0024 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/UnCloseOrderCommandValidator.cs` · `4c0a4b0afde52c6099b0f9143ed48fb11abc8c3805f5f0561461401ae5e5faa6`
+- ORDER-0025 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/UnCloseOrdersBatchCommandValidator.cs` · `2ebdd86e32e0809fb02288e6f718b089daf1c277f013a48bc3e9996d00d73628`
+- ORDER-0026 · باز · `corevia-order/src/OrderService.Application/Features/Orders/Validators/UpdateOrderCommandValidator.cs` · `85e67c7810887627352638d9c67afa53adee7afe6b6c7110d380a412497a763e`
+- ORDER-0027 · باز · `corevia-order/src/OrderService.Application.Contracts/Common/Pagination/PagedResponse.cs` · `04fe5e79e71a7e96e892d4d0d9d68cbd903a7cfee6e371ccbbfcaa2bee6a4727`
+- ORDER-0028 · باز · `corevia-order/src/OrderService.Application.Contracts/Contracts/Common/IdResponse.cs` · `adbafb4a85e05c1bb2ddbd4aeadb0c8266fd820b6d3da502ada38a057852131f`
+- ORDER-0029 · باز · `corevia-order/src/OrderService.Application.Contracts/Contracts/Orders/CreateMyOrderRequest.cs` · `fc7fe44a5a4a217f9ed496a289b5eeb11c9533df0bbd9c4eac973d60c73cc3b9`
+- ORDER-0030 · باز · `corevia-order/src/OrderService.Application.Contracts/Contracts/Orders/CreateOrderRequest.cs` · `f30546d8eed377192c81a1a93124508e1445e70dca4392f5d4f50f261c135fb3`
+- ORDER-0031 · باز · `corevia-order/src/OrderService.Application.Contracts/Contracts/Orders/CreateWalletTopUpOrderRequest.cs` · `593a03843900d412359f5c6b3dcd4fd06fba90c5f828cd44d01a583807ef9a13`
+- ORDER-0032 · باز · `corevia-order/src/OrderService.Application.Contracts/Contracts/Orders/OrderStatusBatchRequest.cs` · `0919b71194ea90caacf855a082ce7daf20693ef085e8bf6cfb0e49b4e3a05e47`
+- ORDER-0033 · باز · `corevia-order/src/OrderService.Application.Contracts/Contracts/Orders/UpdateOrderRequest.cs` · `eb24de25910102606919e351da5b690feb73d6abf87ebf36db98c22e0c09d4d0`
+- ORDER-0034 · باز · `corevia-order/src/OrderService.Application.Contracts/Contracts/Orders/UpdateStatusRequest.cs` · `a4f9054c1ffd35d3413942d9fd6f911cbd932f0498ef935c7d9a2bac5008b0fb`
+- ORDER-0035 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/Batch/CreateOrdersBatchCommand.cs` · `707b906da93b1bc8cec3c922c50d0eb5be99a2e3c1b1ee5f59514d8eca2d9b99`
+- ORDER-0036 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/Close/CloseOrderCommand.cs` · `bb978116ef8150cd51bb31a574835a45e5069c71e8f34114010fdd5c28102f57`
+- ORDER-0037 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/CloseBatch/CloseOrdersBatchCommand.cs` · `84074a32fb7b2818f59852debb38d0ba91b03d355403abde6667c948f4bda9cd`
+- ORDER-0038 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/Create/CreateOrderCommand.cs` · `a0c7c20d6cc48d4965777a3a5f873c4dbe2f4b73dc91bbb201de3d6930f949e0`
+- ORDER-0039 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/CreateWalletTopUp/CreateWalletTopUpOrderCommand.cs` · `5d4fb4fe7fc68d6f54ebc3f4c4e0e181ec284a26695dab613797f3cebb5baccc`
+- ORDER-0040 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/Delete/DeleteOrderCommand.cs` · `8903b0a159437e96e662a0aa5b3b53d9316aa9e9d50efdd06865c672313ee33b`
+- ORDER-0041 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/UnClose/UnCloseOrderCommand.cs` · `1eb2b5d74425d7f63426a1a6328049ca41b92f497ee6901150dc7d03e29aa9dd`
+- ORDER-0042 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/UnCloseBatch/UnCloseOrdersBatchCommand.cs` · `2fca9c99a98256587dc94dad7e8d1cdaa50e20e71a5279a8be5d933512b9cd28`
+- ORDER-0043 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Commands/Update/UpdateOrderCommand.cs` · `92b42ad683523f489a963e8fc442b9094f8cc23091f0687edb5dfae5b983c372`
+- ORDER-0044 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Dtos/OrderDto.cs` · `e1d74a717786d0eef2dfba4e3dd45b3b320dc01e2b756acb05126684ec513f06`
+- ORDER-0045 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Queries/GetById/GetOrderByIdQuery.cs` · `9854e9866f89f7480f44fc83879f95023675b410310884a6b5cc2ba60d2afda1`
+- ORDER-0046 · باز · `corevia-order/src/OrderService.Application.Contracts/Features/Orders/Queries/GetPaged/GetOrdersPagedQuery.cs` · `10ece98c8a2ebafac5a6e0085e41dfa4b9c4b92c05bdf61a77c614f5139aa0e9`
+- ORDER-0047 · باز · `corevia-order/src/OrderService.Composition/DependencyInjection.cs` · `38e715d49c65ac2e1866c4aa6984395038584bb29d6a002e2e8da48284204bfa`
+- ORDER-0048 · باز · `corevia-order/src/OrderService.Composition/OrderApi.cs` · `efec89117cd556f59bb9f32bd232e49cb9f49bdaac6d70a1926d7c0bbdc9bcb4`
+- ORDER-0049 · باز · `corevia-order/src/OrderService.Contracts/Events/WooQuotationCreated.cs` · `958b40cdb166beba3bfee25a205cbdd6999902e84c82ae27451f2ede067a06a4`
+- ORDER-0050 · باز · `corevia-order/src/OrderService.Domain/AssemblyMarker.cs` · `49355f93cb9b82d819473728b10ce7ffd51f8252a4ddb89fb65b2de09ea2f382`
+- ORDER-0051 · باز · `corevia-order/src/OrderService.Domain/Entities/Order.cs` · `b1f34503e68394833a6c935cb1ece99a3a8e546ff71e2f5060d3ab69e609382f`
+- ORDER-0052 · باز · `corevia-order/src/OrderService.Domain/Entities/OrderItem.cs` · `5796f375db688fc07c250dbffc55916cc75d2bb1cc8be49d45de7953c6587ade`
+- ORDER-0053 · باز · `corevia-order/src/OrderService.Domain/Options/QuotationCommissionBrokerOptions.cs` · `f55bbbc06be743214d3d9bb65a6a92a8a90850e9e8ec4c89594d63b0f1b24300`
+- ORDER-0054 · باز · `corevia-order/src/OrderService.Domain/Options/WooQuotationEventOptions.cs` · `1c72fd63071ec3c1a4b0dca3b852e5106ac5f191514d73d06505170ffb1978b1`
+- ORDER-0055 · باز · `corevia-order/src/OrderService.Domain/Ports/CatalogProductDto.cs` · `2627e3510cac80c2eb458326a7db9bab69a4c6e4440f2de6cb95131424496544`
+- ORDER-0056 · باز · `corevia-order/src/OrderService.Domain/Ports/CustomerResolutionException.cs` · `b659b8049deb2b7a79c017b1050c2263600b1b5662e777e723f2e255ce0cb54e`
+- ORDER-0057 · باز · `corevia-order/src/OrderService.Domain/Ports/ICatalogResolver.cs` · `d01b4da90f0b71e0d0e0faa10f6f50ff03b5eea8c2bf36898b12000baf227afd`
+- ORDER-0058 · باز · `corevia-order/src/OrderService.Domain/Ports/ICustomerResolver.cs` · `575e1af4c45a3467a7c0a1411ca5c9357bd395e3848f50d81049904d6f35cc01`
+- ORDER-0059 · باز · `corevia-order/src/OrderService.Domain/Ports/IOrderQueryRepository.cs` · `fe9cae9ff45fad5635f6c089de02e4275e19e4cd42bd11147c166503bdff3a1a`
+- ORDER-0060 · باز · `corevia-order/src/OrderService.Domain/Ports/IOrderRepository.cs` · `55fedafba2c6c0ed56cc7a134329befddda7e99526bc60f55821a17300109a3d`
+- ORDER-0061 · باز · `corevia-order/src/OrderService.Domain/Ports/IQuotationCommissionBrokerRegistrar.cs` · `fc4184e90eb97633d667acc299a20e2663449f9a4f087a3089e52e004460809c`
+- ORDER-0062 · باز · `corevia-order/src/OrderService.Domain.Shared/Entities/DeliveryMethod.cs` · `f191216c31af1e25e440cf66dc4238d0f8de827618214ba7ab6246a8c038a9e5`
+- ORDER-0063 · باز · `corevia-order/src/OrderService.Domain.Shared/Entities/OrderStatus.cs` · `6507c4c62d83945a6e00f5b3391576899352b144f4207e88ae2eef3ae7233184`
+- ORDER-0064 · باز · `corevia-order/src/OrderService.Domain.Shared/Entities/PaymentMethod.cs` · `e3eb4f2864082fab3b83c537cf4c174cf918941ef6b7dda326da455fbcb66384`
+- ORDER-0065 · باز · `corevia-order/src/OrderService.HttpApi/Controllers/MeController.cs` · `588e4148716fda5f8cdcb1013c4a8fcd4f48de51571d7649fa2ef0cff87af2b7`
+  - L19 · `[Route("v1/api/Me")]`
+  - L32 · `[HttpGet("Orders")]`
+  - L54 · `[HttpPost("Orders")]`
+  - L79 · `[HttpGet("Orders/{id}")]`
+- ORDER-0066 · باز · `corevia-order/src/OrderService.HttpApi/Controllers/OrderController.cs` · `4d6b5a3e4e6196beb87d7a1d738079823c358c5df821415ea961e19f23d56792`
+  - L26 · `[Route("v1/api/[controller]")]`
+  - L37 · `[HttpPost]`
+  - L53 · `[HttpPost("WalletTopUps")]`
+  - L65 · `[HttpGet("{id}")]`
+  - L75 · `[HttpPut("{id}")]`
+  - L84 · `[HttpDelete("{id}")]`
+  - L93 · `[HttpGet("Paged")]`
+  - L108 · `[HttpPost("Batch")]`
+  - L117 · `[HttpPost("{id}/Close")]`
+  - L127 · `[HttpPost("{id}/UnClose")]`
+  - L137 · `[HttpPut("{id}/Status")]`
+  - L148 · `[HttpPost("CloseBatch")]`
+  - L159 · `[HttpPost("UnCloseBatch")]`
+- ORDER-0067 · باز · `corevia-order/src/OrderService.HttpApi/Security/OrderAccess.cs` · `536a7e007390e5c28e4450f2b4dbf86be037aa95e3007d3e8465047864fa8274`
+- ORDER-0068 · باز · `corevia-order/src/OrderService.HttpApi.Client/Common/ApiRoute.cs` · `9eb29fdb92e342fb305d00da4022045e7af84162d30c7a4aac38e8ff7c27f29d`
+- ORDER-0069 · باز · `corevia-order/src/OrderService.HttpApi.Client/Me/MeClient.cs` · `7186aa6f55536a877c2c77966f695100325284a75d9d3bb9959b8c5be8195b0d`
+- ORDER-0070 · باز · `corevia-order/src/OrderService.HttpApi.Client/Orders/OrderClient.cs` · `b8f3d5b86d71a6ce04706497e7da63c7bb0ace3bc4ebd9b2c1c1dca8b150972f`
+- ORDER-0071 · باز · `corevia-order/src/OrderService.Infrastructure/AssemblyMarker.cs` · `2d76144dac83a0c2f082f76526e3f3dc9ef7e771c6d26e2a09f3e0214a9c6574`
+- ORDER-0072 · باز · `corevia-order/src/OrderService.Infrastructure/Configuration/AuthenticationOptions.cs` · `33a6d31b80cb8d9da5dda2e9178f71ca661734e01cd65000b02de883184baa72`
+- ORDER-0073 · باز · `corevia-order/src/OrderService.Infrastructure/Configuration/KeycloakOptions.cs` · `28c9ec1c2569f3f7133c415a971d2d3b2ddedbb99cd1932921d396cb3e6f17c6`
+- ORDER-0074 · باز · `corevia-order/src/OrderService.Infrastructure/DependencyInjection.cs` · `811a126082a189f8d1ce5a140afda6299610d83d7f2e5f887e342b9956d6b39f`
+- ORDER-0075 · باز · `corevia-order/src/OrderService.Infrastructure/Properties/AssemblyInfo.cs` · `d61a6607bca4e8f2511db128ed1d2a5b386197eb1016402649b8f0294da566cc`
+- ORDER-0076 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Connection/SepidarDbConnectionSettingsResolver.cs` · `326fb38b48ce09944a287540de19e0946eb984ba253783fcda6e8c6a11727343`
+- ORDER-0077 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `4e767b8ed1f71f7a383b630ea00ebf243d1e5adc4f9f3db11c63aa9ec5ccfe64`
+- ORDER-0078 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Data/SepidarDbWriteCoordinator.cs` · `20aad2fe1bd5e51f018027eea5151747fbe24965aff7ec22083f864cb4d04a72`
+- ORDER-0079 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/DependencyInjection.cs` · `9a4c081ae7524fd112118688ed07cddad1c14643fd787e104a125ef416eba1ab`
+- ORDER-0080 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Helpers/QuotationCommissionBrokerPolicy.cs` · `2b08289c36e8f068b55c84d482b7d1f45752f7455cdfb33612195b380c608ba3`
+- ORDER-0081 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Helpers/QuotationHeaderDescription.cs` · `353f003084c9f20373f96c22e896b61e1551bb7deddadaf8744d26749b71d8e3`
+- ORDER-0082 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `b69101d394252feb0537ac607a7feca1bbb15f636f1504d2c29790c1dc368e42`
+- ORDER-0083 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Mappers/QuotationMapper.cs` · `689a347fdb95088837f7b703e0292fbe2afa94276520be1c68f58450c62aecf1`
+- ORDER-0084 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Models/ExtraDataEntity.cs` · `b26063a1a4a66bc30a52de60eb21f413d44b5bfacc644387d431953f5ca9bd4e`
+- ORDER-0085 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Models/FiscalYearEntity.cs` · `bbfdd0ccc35db6f56e9ce36759a0158daa528f73293fc4e8556c9d946b66f8c0`
+- ORDER-0086 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Models/QuotationCommissionBrokerEntity.cs` · `ad0c2e3a4b8495c03b3d998fb4966e444707ff2209c846b2cc8abcbe6e33c11b`
+- ORDER-0087 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Models/QuotationEntity.cs` · `a8c048fae632bd3b125314f20950d28bc267ff4fd2a640dda1af0bdeaf2a3722`
+- ORDER-0088 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Models/QuotationEventOutboxEntity.cs` · `0f3d3c8e75c82df65ecb53eb386ea0b65320c7dabe26dd9b9b3fc7444f042292`
+- ORDER-0089 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Models/QuotationItemEntity.cs` · `c7b8ecc3b9ef762730bb7cbd42e873b3329f9a0a52892c383c48e4f6ea7475cb`
+- ORDER-0090 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Models/QuotationPersistenceValues.cs` · `48a636fa54eaed5da746b7e53d4e85d69edc8f3e2e3bc6d17eb070429b53985c`
+- ORDER-0091 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Options/SepidarDbCounterSyncOptions.cs` · `feb04361d0cdb12a19e35c6d50a34eda72f1e8339898f9d05e676b689498d5a8`
+- ORDER-0092 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Options/SepidarDbOptions.cs` · `600b1027f432a3df580e15252fd73a2ddd829ef245f5e11c9585ef89461412aa`
+- ORDER-0093 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Outbox/CoreviaSharedDatabaseInitializer.cs` · `0b8192ea4635c1ed452b452e2442d848a5c9c57e272ec1ad5f0d185aeab82cd2`
+- ORDER-0094 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Outbox/QuotationEventOutboxDbContext.cs` · `1f20c35fcea2c3f3a2a7d3d2f75c83737080b2ec86be1a7d1c35030c3f948661`
+- ORDER-0095 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Outbox/QuotationEventOutboxPublisherHostedService.cs` · `fdcfa687b7b7c74fe97425a4cfb1debc5118348d194b86667859b499be11a7e1`
+- ORDER-0096 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Outbox/QuotationEventOutboxStore.cs` · `8ba6db0bf986d53988c5f295f35105e697f2fbedefb45052de5c57327071954a`
+- ORDER-0097 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Outbox/WooQuotationOutboxReconciliationHostedService.cs` · `bce5981a9a0ed9c431eb121afd3159d8fabae7876543f5e9e8859b6a5ac5478c`
+- ORDER-0098 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Properties/AssemblyInfo.cs` · `d61a6607bca4e8f2511db128ed1d2a5b386197eb1016402649b8f0294da566cc`
+- ORDER-0099 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Repositories/SepidarDbOrderQueryRepository.cs` · `f648a0f3b9860c1be95e84b7770b485530bce9fd2adef5969a7ac7ab93ba8710`
+- ORDER-0100 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Repositories/SepidarDbOrderRepository.cs` · `f213c29d373de37184c7daf47e99033ed85b83d5c4fbcc280c91d0cffd9782b2`
+- ORDER-0101 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarDB/Services/SepidarDbQuotationCommissionBrokerRegistrar.cs` · `5c4f184088461bc131cb2a2a5afa81762b7059293f75deefec2ccc74b2266cab`
+- ORDER-0102 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/AsyncSepidarOrderQueryRepository.cs` · `904da95df0ab52f2afe65111b6bc1597455a9356af7d9a0b22ef01fed8199580`
+- ORDER-0103 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/AsyncSepidarOrderRepository.cs` · `2a43ca4681bc23470edc23b4b9280ea970a354e28f97c65f15546a397cabd937`
+- ORDER-0104 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncOptions.cs` · `04bc5feb42e2fe1162d948274a70bbc4c4324ce8ecaf9d1b5bfe8ad5eacd9efb`
+- ORDER-0105 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncQueue.cs` · `486611296e3315470528cdb49426ff881fd244593171458cacaf73e8f82e388e`
+- ORDER-0106 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncRequest.cs` · `adf2841b34e5859c810a9903ceb94829425406f6c636a8eb4afb56f49149be82`
+- ORDER-0107 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncWorker.cs` · `86e15320cc0d8c159e80d43d0a3c931f99068a632659692860874bae8fb0e828`
+- ORDER-0108 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSyncCacheKeys.cs` · `e0e2f76fd43ba6f83bd0cd5daac40f7e7b59bc8fe304e0fc95d062641be44609`
+- ORDER-0109 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSyncKeys.cs` · `15738ac0d3922d24f252d4e4960cdc873226ea28c7e5c4a3819879f9ecd2cd5e`
+- ORDER-0110 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSyncStatuses.cs` · `7b91085d9eabbb367df5d1ade3392fe34021e936b3973776ade19d8dd46a43fa`
+- ORDER-0111 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Cache/OrderCacheKeys.cs` · `8d2458c148556f3c2c1d2d3e43a09b91e93b68e1bae6809fc681b390ff36408c`
+- ORDER-0112 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Cache/OrderDataCache.cs` · `ac5afe77592eaab39d1f648813b65a481c9d007ea0f269fe0324427710a2f2dc`
+- ORDER-0113 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Cache/OrderSnapshot.cs` · `445c22464c1b9691ce21bbc0b01b1316eac95c07f385186d0de7cef73e1c2e22`
+- ORDER-0114 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Clients/SepidarClient.cs` · `ff2bf4e1e1269a7cd6c377ade5235724e3c7e629c4555e18c70ade151df0b4f2`
+- ORDER-0115 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Clients/SepidarEndpoint.cs` · `b3fcc252a9f0df76ead996c3b7770a8d0e2de39769d5b4a498b72d63844ed36a`
+- ORDER-0116 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/DependencyInjection.cs` · `fb226a3b80c2fce15ee0eea06f8394e5f61e233c961306a404cc9d86475abf8e`
+- ORDER-0117 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Models/SepidarQuotationItemModel.cs` · `890188e7826104d0cfbd5ce52ff2f223a3355f943dd3c7f0ec68e54532a057cf`
+- ORDER-0118 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Models/SepidarQuotationModel.cs` · `fce633a6b9af6ac9899ea3f359cc3c6cd90e96e6e0b2060f95d5d28e07983536`
+- ORDER-0119 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Options/SepidarCacheOptions.cs` · `b2cec9bfc610ada12bfa9b18064f5c2da12bda490cdd139c87682edc2a5c917c`
+- ORDER-0120 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Options/SepidarOptions.cs` · `619c35fabf1e988385b4e7c064994c81693dd3ab1f93e8c50ead3177916064e1`
+- ORDER-0121 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Orders/SepidarOrderProvider.cs` · `3f2d3d5c1081b50051c8553e8422b40aacdf110564f128a4df7eacfc7e6d1a56`
+- ORDER-0122 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/Repositories/SepidarOrderQueryRepository.cs` · `a972135a189610bd7cff138e7a4d60c436d284295989f58bf75fee62aae11531`
+- ORDER-0123 · باز · `corevia-order/src/OrderService.Infrastructure.SepidarRest/SyncJobs/OrderCacheWarmupJob.cs` · `0408edf9309bfc78ec3fbb99ab7f3d2f8f2e62831ccb58952401929c8bb5c802`
+- ORDER-0124 · باز · `corevia-order/src/OrderService.Link.Catalog.Rest/CatalogResolver/CatalogResolverOptions.cs` · `e20fb9e32b280d40a6021eb23937ca42b270bc85b78d5011bafc5234de1978da`
+- ORDER-0125 · باز · `corevia-order/src/OrderService.Link.Catalog.Rest/CatalogResolver/CatalogRestAdapter.cs` · `c66c91d0eed1e17735d0548beaf864cef19ff1d37c76d0cb7b9c2bc25b8a4064`
+- ORDER-0126 · باز · `corevia-order/src/OrderService.Link.Catalog.Rest/DependencyInjection.cs` · `35c66abe7b488e0cbc16db4901b140e9dccdb1f64ccc73ccdba6822da94e86fc`
+- ORDER-0127 · باز · `corevia-order/src/OrderService.Link.Customer.Rest/CustomerResolver/CustomerResolverOptions.cs` · `e9a3ed328790bb9fb26b55e2c2557c6f3fca8b10aa873c43ddfc16db8b6ce855`
+- ORDER-0128 · باز · `corevia-order/src/OrderService.Link.Customer.Rest/CustomerResolver/CustomerRestAdapter.cs` · `09552b61c6f0f719b7c85ea1a664705c67a748bd414657d3a3f0bfac09614fba`
+- ORDER-0129 · باز · `corevia-order/src/OrderService.Link.Customer.Rest/DependencyInjection.cs` · `a49bc84c4c8ae9e60512d0f0a36a8a08e0e32d769d5ce11af319d4b35385ba1a`
+- ORDER-0130 · باز · `corevia-order/src/OrderService.Mcp/Health/McpHealthEndpoints.cs` · `fcee6045745d683a2ccf682baa62f455bd43ecd265abe08ab856e0a437d3ef88`
+- ORDER-0131 · باز · `corevia-order/src/OrderService.Mcp/Mcp/McpTransportSelector.cs` · `f89df9fe5ee0f7926295aa32a6db1d0b42c293361a60810926022b47bc3be666`
+- ORDER-0132 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpAudit.cs` · `400a80963e3635805465bae963084b16b4ebca5a40c8cf75e3f93c96210bb96e`
+- ORDER-0133 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpAuthentication.cs` · `1d470c92b286c7f3b566f46dd517802aa91ff1bf393bc9f84c90f75d95319323`
+- ORDER-0134 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpExecutionContext.cs` · `785c069a565f7a21d281b88eb9a2f4b182955e7d4eb388d050a593656c428e20`
+- ORDER-0135 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpOptions.cs` · `e9a205e6cbfff572b9966a4e92967a08e1612f7677bf06411e90999ab274d840`
+- ORDER-0136 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpToolCatalog.cs` · `73496a7dc31a7e6821b36d71fa6a64940a09ae89fece88c240f3dfff5a295723`
+- ORDER-0137 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpToolExecutor.Tools.cs` · `ad7efbeb8a3b386ba58a9a39e0855c9756f32cd287de086d878e1309d5c4bca4`
+- ORDER-0138 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpToolExecutor.cs` · `64213eef3d0358cf2fa542f9e769515d20e440bbe093c9493ad45f72017356d6`
+- ORDER-0139 · باز · `corevia-order/src/OrderService.Mcp/Mcp/OrderMcpTools.cs` · `d902d27337cbe474ddad1a7b905e23c597124a41d3a425321b5b9315744105b0`
+- ORDER-0140 · باز · `corevia-order/src/OrderService.Mcp/Program.cs` · `db1fbac860ba9304fbb1ed640e76035d9ad0e95de2e7297556d004879e41f6a4`
+- ORDER-0141 · باز · `corevia-order/test/OrderService.Api.Tests/AccessEnforcementTests.cs` · `472db706435814a504fadc67b4246b80e6379fb49de9d1e675ca5681e0c410f3`
+  - L34 · `public async Task InitializeAsync()`
+  - L52 · `public async Task DisposeAsync() => await _app.DisposeAsync();`
+  - L69 · `public void Every_action_is_public_by_design_or_asks_for_one_permission_of_the_catalog_and_every_non_public_key_is_reached_by_a_scope()`
+  - L107 · `public async Task A_request_without_a_token_is_401()`
+  - L114 · `public async Task A_token_without_a_matching_scope_gets_403_everywhere()`
+  - L125 · `public async Task The_read_scope_and_its_legacy_name_open_only_the_two_reads()`
+  - L138 · `public async Task The_write_scope_opens_every_order_route_but_not_the_me_routes()`
+  - L148 · `public async Task The_legacy_status_scope_opens_only_the_status_update()`
+  - L156 · `public async Task The_legacy_self_scope_opens_only_the_me_routes()`
+  - L164 · `public async Task An_operator_role_passes_everywhere_and_a_scope_is_not_needed()`
+- ORDER-0142 · باز · `corevia-order/test/OrderService.Api.Tests/CreateOrderRequestDescriptionTests.cs` · `088f295e17eab7f1b5703deae88e9eddd5d761cbff664c4df724a7f0e4df2368`
+  - L14 · `public void ToCommand_PreservesCanonicalAndLegacyDescriptionFields(string json, string expected)`
+  - L24 · `public void ToCommand_PrefersDescription_WhenBothCanonicalAndLegacyFieldsArePresent()`
+- ORDER-0143 · باز · `corevia-order/test/OrderService.Api.Tests/FakeMediator.cs` · `a2a2c9001986d3860da9fc0da8fa675f2c65d0e96609786410c4980bac36c44e`
+  - L20 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest`
+  - L31 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+  - L32 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => throw new NotSupportedException();`
+- ORDER-0144 · باز · `corevia-order/test/OrderService.Api.Tests/MeControllerTests.cs` · `fbd96927b53dc9d0cacdbc5a39cfc003fc1b53afe47f65c331a79d4691925df0`
+  - L28 · `public async Task My_Orders_Are_Scoped_To_The_Customer_Resolved_From_The_Verified_Phone()`
+  - L40 · `public async Task Without_A_Customer_The_List_Is_An_Empty_Page_With_The_Requested_Paging_Fields()`
+  - L54 · `public async Task Without_A_Phone_Claim_Nothing_Is_Resolved_And_The_List_Is_Empty()`
+  - L63 · `public async Task Creating_An_Order_Needs_A_Customer_And_Uses_The_Token_Identity()`
+  - L80 · `public async Task Reading_One_Order_Returns_It_Only_For_The_Owner()`
+  - L96 · `public async Task The_Owner_Comparison_Ignores_Case()`
+  - L104 · `public async Task Created_Id_Is_Returned_In_An_Id_Response()`
+- ORDER-0145 · باز · `corevia-order/test/OrderService.Api.Tests/OrderControllerTests.cs` · `f15da42d36c3d2971ade981352903e0fe763b2153d82bd84dac91ec5ee7846ba`
+  - L35 · `public async Task Create_Uses_The_Token_Subject_And_Phone_And_Returns_201_With_The_New_Id()`
+  - L54 · `public async Task Create_Falls_Back_To_The_NameIdentifier_Claim_And_Then_To_System()`
+  - L65 · `public async Task Wallet_Top_Up_Returns_201_And_Maps_The_Request()`
+  - L77 · `public async Task GetById_Returns_200_Or_404()`
+  - L88 · `public async Task Update_And_Status_Return_204_And_Dispatch_The_Update_Command()`
+  - L100 · `public async Task Delete_Close_And_UnClose_Return_204()`
+  - L113 · `public async Task Batch_Close_And_UnClose_Pass_The_Ids_And_Return_204()`
+  - L126 · `public async Task Create_Batch_Dispatches_And_Answers_501()`
+  - L137 · `public async Task Paged_Passes_The_Filters_And_Returns_The_Page()`
+  - L149 · `public void Request_Defaults_Are_Safe()`
+  - L158 · `public void The_My_Order_Request_Never_Carries_Caller_Supplied_Identity()`
+- ORDER-0146 · باز · `corevia-order/test/OrderService.Api.Tests/RouteContractTests.cs` · `55c6538955395d8bac42bf7d445af38e83d216fbef38045af2c502ce7d348d97`
+  - L52 · `public void Routes_Verbs_And_Permissions_Match_The_Contract_Exactly()`
+  - L56 · `public void There_Are_Fifteen_Routes()`
+  - L60 · `public void Both_Controllers_Require_Authentication()`
+  - L67 · `public void There_Is_No_Debug_Or_Claims_Endpoint()`
+  - L71 · `public void Every_Controller_Is_An_ApiController()`
+- ORDER-0147 · باز · `corevia-order/test/OrderService.Application.Tests/CreateOrderHandlerTests.cs` · `b256b425a17d05e87518f814baf4c43ebf614ae6c9a72abb376614c3082c71fb`
+  - L38 · `public async Task Rejects_An_Order_Without_Items_As_Bad_Request()`
+  - L46 · `public async Task Without_Customer_Id_Or_Contact_The_Identity_Is_Rejected()`
+  - L53 · `public async Task Existing_Customer_Id_Skips_Customer_Resolution()`
+  - L62 · `public async Task Missing_Customer_Id_Resolves_Or_Creates_The_Customer_From_The_Order_Contact_Data()`
+  - L79 · `public async Task Customer_Phone_Falls_Back_To_The_Authenticated_Phone_And_Name_To_Guest()`
+  - L90 · `public async Task An_Unresolvable_Customer_Is_Rejected()`
+  - L101 · `public async Task Item_Codes_Are_Replaced_By_The_Active_Catalog_Product_Id()`
+  - L119 · `public async Task Item_Stock_Falls_Back_To_The_Order_Stock()`
+  - L135 · `public async Task The_Repository_Receives_The_Order_Header_Unchanged()`
+  - L153 · `public async Task Publishes_OrderCreated_With_The_Sum_Of_Item_Net_Prices()`
+  - L177 · `public async Task A_Failing_Event_Bus_Never_Fails_The_Order()`
+  - L188 · `public async Task The_Created_Order_Is_Mapped_To_The_Dto_Including_Sync_State()`
+  - L202 · `public async Task Without_A_Basket_Id_Every_Call_Creates_A_New_Order()`
+- ORDER-0148 · باز · `corevia-order/test/OrderService.Application.Tests/CreateOrderIdempotencyTests.cs` · `99cc59d0fc0ba4bf61ac94e2794e9eb6f3ed93d076db3621efd0e85784a41005`
+  - L49 · `public Task UpdateAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L50 · `public Task CloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L51 · `public Task UnCloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L52 · `public Task CloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L53 · `public Task UnCloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L129 · `public async Task ExplicitProductCode_ResolvesToSepidarBusinessIdBeforePersistence()`
+  - L147 · `public async Task ExplicitUnknownProductCode_FailsBeforeOrderPersistence()`
+  - L160 · `public async Task BlankProductCode_FailsBeforeOrderPersistence()`
+  - L173 · `public async Task InactiveProductCode_FailsBeforeOrderPersistence()`
+  - L193 · `public async Task ExplicitProductCode_CatalogUnavailableFailsWithoutOrderPersistence()`
+  - L207 · `public async Task ExplicitProductCode_IncompleteCatalogMappingFailsWithoutOrderPersistence()`
+  - L227 · `public async Task MissingProductCode_PreservesLegacyItemIdBehavior()`
+  - L238 · `public async Task Disabled_PreservesExistingInMemoryBehavior_CreatesExactlyOnce()`
+  - L252 · `public async Task Enabled_RepeatRequestAfterCompletion_ReturnsCachedResult_DoesNotCreateAgain()`
+  - L267 · `public async Task Enabled_ConcurrentRequestsForSameBasket_CreateExactlyOnce()`
+  - L304 · `public async Task Enabled_FailedAttempt_ReleasesClaim_SoRetrySucceeds()`
+  - L334 · `public Task UpdateAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L335 · `public Task CloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L336 · `public Task UnCloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L337 · `public Task CloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L338 · `public Task UnCloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+- ORDER-0149 · باز · `corevia-order/test/OrderService.Application.Tests/OrderCommandHandlerTests.cs` · `688740066b6bbfad1e0cf2e44e26a8c8097e17d92d18b963b59a2b993f4a8489`
+  - L27 · `public async Task Update_Of_An_Unknown_Order_Is_Not_Found()`
+  - L34 · `public async Task Update_Applies_Only_The_Supplied_Fields()`
+  - L50 · `public async Task Update_Writes_Status_And_Total_Amount()`
+  - L63 · `public async Task Update_Ignores_A_Blank_Address()`
+  - L76 · `public async Task Close_Closes_The_Loaded_Order()`
+  - L87 · `public async Task Close_Of_An_Unknown_Order_Is_Not_Found_With_A_Code()`
+  - L97 · `public async Task UnClose_Reopens_The_Loaded_Order()`
+  - L107 · `public async Task UnClose_Of_An_Unknown_Order_Is_Not_Found()`
+  - L118 · `public async Task CloseBatch_Loads_Every_Order_Then_Closes_Them_Together()`
+  - L132 · `public async Task CloseBatch_With_No_Ids_Is_A_Bad_Request()`
+  - L144 · `public async Task CloseBatch_With_An_Unknown_Order_Closes_Nothing()`
+  - L157 · `public async Task UnCloseBatch_Reopens_Every_Order_Together_And_Rejects_Bad_Input()`
+  - L176 · `public async Task Delete_Is_Not_Implemented()`
+  - L180 · `public async Task Create_Batch_Is_Not_Implemented()`
+- ORDER-0150 · باز · `corevia-order/test/OrderService.Application.Tests/OrderCreatedEventTests.cs` · `4360f5f0541ffbb0adfa6e42047ad37a9caf714bed77a089e83f8e2a6d498e5f`
+  - L11 · `public void Implements_The_Kit_Integration_Event_Contract_With_The_Order_Source_Service()`
+  - L23 · `public void Every_Instance_Gets_A_Fresh_Event_Id()`
+  - L27 · `public void The_Wire_Shape_Keeps_The_Kit_EventType_Property()`
+  - L38 · `public void The_Wire_Shape_Matches_The_Kit_Base_Record_Property_Set()`
+- ORDER-0151 · باز · `corevia-order/test/OrderService.Application.Tests/OrderQueryHandlerTests.cs` · `63d160a2ea4087832e78eac6681bdd852bd163dd887bc3275da0602bdf3fb4d0`
+  - L15 · `public async Task GetById_Returns_Null_For_An_Unknown_Order()`
+  - L24 · `public async Task GetById_Maps_The_Order_And_Its_Items()`
+  - L42 · `public async Task GetPaged_Keeps_Page_Number_Page_Size_And_Total_In_Their_Own_Fields()`
+  - L58 · `public async Task GetPaged_Refreshes_The_Provider_Only_When_Forced()`
+  - L70 · `public void PagedResponse_Is_A_Positional_Record_With_Items_First()`
+- ORDER-0152 · باز · `corevia-order/test/OrderService.Application.Tests/Support/Fakes.cs` · `e37c1c8af8d564af0fb08267decd4163c0e527b9efe0711dbee2e5e200c25611`
+  - L57 · `public Task UpdateAsync(Order order, CancellationToken cancellationToken)`
+  - L63 · `public Task CloseAsync(Order order, CancellationToken cancellationToken)`
+  - L69 · `public Task UnCloseAsync(Order order, CancellationToken cancellationToken)`
+  - L75 · `public Task CloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken)`
+  - L81 · `public Task UnCloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken)`
+  - L102 · `public Task RefreshAsync(CancellationToken cancellationToken)`
+  - L195 · `public Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+  - L207 · `public Task SetEncryptedAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+- ORDER-0153 · باز · `corevia-order/test/OrderService.Application.Tests/ValidatorTests.cs` · `62d54ac3e2902aeeb93bafd694bf0627f4aab15b6755a6f75af6198185965083`
+  - L31 · `public void Paged_Query_Bounds(int pageNumber, int pageSize, bool valid)`
+  - L35 · `public void Paged_Query_Reports_Distinct_Codes_For_Page_And_Size()`
+  - L48 · `public void Single_Id_Commands_Require_An_Id(string? id, bool valid)`
+  - L58 · `public void Batch_Commands_Accept_A_Non_Empty_List_Of_Real_Ids()`
+  - L65 · `public void Batch_Commands_Reject_An_Empty_List_And_Empty_Guids()`
+  - L74 · `public void Batch_Commands_Report_Null_Ids_As_A_Validation_Failure_Not_A_NullReferenceException()`
+  - L90 · `public void Wallet_Top_Up_Accepts_A_Valid_Command()`
+  - L94 · `public void Wallet_Top_Up_Rejects_Each_Missing_Or_Out_Of_Range_Field_With_Its_Code()`
+  - L107 · `public void Update_Requires_An_Id_And_At_Least_One_Field()`
+  - L117 · `public void Update_Rejects_A_Negative_Total_And_The_Cod_Post_In_Store_Combination()`
+  - L137 · `public void Create_Accepts_A_Minimal_Valid_Command()`
+  - L141 · `public void Create_Reports_Each_Rule_With_Its_Code()`
+  - L159 · `public void Create_Needs_Some_Customer_Identity(string? customerId, string? customerPhone, string? phone, string? email, bool valid)`
+  - L163 · `public void Cod_Post_Delivery_Needs_An_Address_And_Cannot_Pay_In_Store()`
+  - L173 · `public void Create_Validates_Every_Item()`
+- ORDER-0154 · باز · `corevia-order/test/OrderService.Application.Tests/WalletTopUpHandlerTests.cs` · `1302913cb88fcdeef18a7aec9532507936c921f6aae6d301a51f69632739193b`
+  - L33 · `public async Task Empty_Intent_Id_Is_Rejected()`
+  - L43 · `public async Task Amounts_Below_The_Minimum_Are_Rejected(int amount)`
+  - L50 · `public async Task Amounts_Above_The_Maximum_Are_Rejected()`
+  - L57 · `public async Task The_Boundary_Amounts_Are_Accepted()`
+  - L66 · `public async Task Creates_A_Single_Online_Payment_Item_Order_From_The_Catalog_Defaults()`
+  - L90 · `public async Task A_Missing_Phone_Releases_The_Claim_And_Is_Rejected()`
+  - L101 · `public async Task An_Unknown_Customer_Is_Rejected()`
+  - L111 · `public async Task Missing_Catalog_Defaults_Are_Rejected()`
+  - L122 · `public async Task A_Repeat_With_The_Same_Intent_Returns_The_Completed_Order_Without_Creating_Again()`
+  - L135 · `public async Task The_Same_Intent_With_Different_Data_Is_A_Conflict()`
+  - L149 · `public async Task A_Claim_That_Never_Completes_Reports_Idempotency_Pending()`
+  - L164 · `public async Task A_Repository_Failure_Releases_The_Claim_So_A_Retry_Can_Succeed()`
+  - L178 · `public async Task Publishes_OrderCreated_And_Survives_A_Broker_Failure()`
+- ORDER-0155 · باز · `corevia-order/test/OrderService.Domain.Tests/DomainLayerTests.cs` · `84e153f0f538dd965f20185e496dafa9c0c577bdf7fcde3b27112322cb2c1316`
+  - L12 · `public void Layer_does_not_reference_a_project_it_must_not_know()`
+  - L23 · `public void Layer_assembly_is_loadable() =>`
+- ORDER-0156 · باز · `corevia-order/test/OrderService.HttpApi.Client.Tests/MeClientTests.cs` · `5c4d50c8f6705d041d00efbec9fa0beaf16515505a3ec95bc397ecafcc20cb50`
+  - L24 · `public async Task GetMyOrders_sends_GET_to_the_route()`
+  - L33 · `public async Task CreateMyOrder_sends_POST_to_the_route()`
+  - L42 · `public async Task GetMyOrderById_sends_GET_to_the_route()`
+- ORDER-0157 · باز · `corevia-order/test/OrderService.HttpApi.Client.Tests/OrderClientTests.cs` · `4489b643952829a88d330628bbf703e1f80b86ee5915a70a5c4e692344762988`
+  - L24 · `public async Task Create_sends_POST_to_the_route()`
+  - L33 · `public async Task CreateWalletTopUp_sends_POST_to_the_route()`
+  - L42 · `public async Task GetById_sends_GET_to_the_route()`
+  - L51 · `public async Task Update_sends_PUT_to_the_route()`
+  - L60 · `public async Task Delete_sends_DELETE_to_the_route()`
+  - L69 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L78 · `public async Task CreateBatch_sends_POST_to_the_route()`
+  - L87 · `public async Task Close_sends_POST_to_the_route()`
+  - L96 · `public async Task UnClose_sends_POST_to_the_route()`
+  - L105 · `public async Task UpdateStatus_sends_PUT_to_the_route()`
+  - L114 · `public async Task CloseBatch_sends_POST_to_the_route()`
+  - L123 · `public async Task UnCloseBatch_sends_POST_to_the_route()`
+- ORDER-0158 · باز · `corevia-order/test/OrderService.HttpApi.Client.Tests/RouteParityTests.cs` · `9150fb26f92c697397c24abd41b1360202dec03888b7ea316bf4bef89f4697e7`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- ORDER-0159 · باز · `corevia-order/test/OrderService.HttpApi.Client.Tests/Support/Recording.cs` · `aeeddf4fb75628edad1799f95c9b6b09cc44ce886c8671d2a8f6eaa8b3d2afab`
+- ORDER-0160 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Outbox/OutboxTests.cs` · `a2cfe02afdcbfbec3bd305d2fddbf3950204a0c5bb8914532a4bec5483275fd9`
+  - L44 · `public void Dispose()`
+  - L100 · `public async Task Store_Inserts_Once_And_Treats_A_Duplicate_Quotation_As_Already_Recorded()`
+  - L112 · `public async Task Publisher_Publishes_Woo_Quotation_Created_With_The_Persisted_Event_Id_And_Stamps_The_Row_Published()`
+  - L137 · `public async Task Publisher_Keeps_The_Row_And_Counts_An_Attempt_When_Publishing_Fails()`
+  - L158 · `public async Task Publisher_Does_Nothing_While_The_Feature_Is_Disabled()`
+  - L176 · `public async Task Reconciliation_Backfills_Woo_Quotations_The_Fast_Path_Missed_And_Ignores_Others()`
+  - L209 · `public async Task Reconciliation_Does_Not_Backfill_A_Quotation_Whose_Published_Row_Is_Still_Kept()`
+  - L233 · `public async Task Reconciliation_Purges_Published_Rows_Older_Than_The_Lookback_Window_Plus_A_Margin()`
+- ORDER-0161 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/ProviderSelectionTests.cs` · `a17fd7f8c77fd8e30d1617d155b35c1dfade502b2a59aed07fc99da9af5b2849`
+  - L43 · `public void Rest_Is_The_Default_And_The_Fallback(string? provider)`
+  - L55 · `public void Sepidar_Db_Is_Selected_Case_Insensitively(string provider)`
+  - L64 · `public void The_Api_Host_Registers_The_Rest_Background_Workers()`
+  - L73 · `public void The_Mcp_Host_Registers_No_Rest_Workers_And_Creates_Quotations_Synchronously()`
+  - L84 · `public void The_Api_Host_Keeps_Async_Sync_Enabled_By_Default()`
+  - L91 · `public void Sepidar_Db_Registers_The_Outbox_Workers_Only_For_The_Api_Host()`
+  - L109 · `public void The_Sepidar_Command_Timeout_Honors_The_Consul_Key_Before_The_Legacy_Key(string? serviceProviderKey, string? legacyKey, int expected)`
+  - L121 · `public void Sepidar_Db_Options_Bind_Both_Sections_With_The_Real_One_Winning_And_Build_The_Connection_String()`
+  - L135 · `public void The_Catalog_Resolver_Is_Scoped_And_Its_Defaults_Cache_Is_A_Singleton_So_It_Is_Effective()`
+  - L145 · `public void Cache_Providers_Are_Registered_Explicitly_Redis_Only_When_Configured()`
+- ORDER-0162 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Resolvers/CatalogRestAdapterTests.cs` · `dcbf141cc19d4daa50b7b453d50ca58b7c90b2958316410b808b48dea3cdfe37`
+  - L19 · `public async Task Defaults_Are_Mapped_And_Cached_For_Ten_Minutes_On_The_Instance()`
+  - L34 · `public async Task Incomplete_Defaults_Are_Not_Cached()`
+  - L46 · `public async Task Defaults_Failures_Yield_Empty_Defaults()`
+  - L56 · `public async Task Validate_Maps_Results_And_Reports_Everything_Missing_On_Failure()`
+  - L72 · `public async Task Resolve_Product_Escapes_The_Code_And_Maps_The_Result()`
+  - L84 · `public async Task Resolve_Product_Returns_Null_For_Blank_Codes_Failures_And_Null_Payloads()`
+- ORDER-0163 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Resolvers/CustomerRestAdapterTests.cs` · `ea60f2bd64affef90fc00045a1ac3309ac6c3ac1168997ad462cdb9560cfa44b`
+  - L15 · `public async Task GetOrCreateCustomerAsync_WhenPhoneLookupProviderFails_DoesNotCreateCustomer()`
+  - L40 · `public async Task GetOrCreateCustomerAsync_WhenLookupIsNotFound_CreatesCustomer()`
+  - L68 · `public async Task A_national_id_lookup_asks_CustomerService_for_a_direct_exact_match()`
+  - L89 · `public async Task GetOrCreateCustomerAsync_WithNationalIdFirstInPolicy_ShortCircuitsBeforePhoneOrEmail()`
+  - L113 · `public async Task GetOrCreateCustomerAsync_SkipsPolicyFieldWithNoValue_FallsThroughToNextField()`
+  - L135 · `public async Task GetOrCreateCustomerAsync_WithMoreThanOneExactMatch_ThrowsAmbiguousInsteadOfPickingOne()`
+  - L156 · `public async Task GetOrCreateCustomerAsync_WhenNoConfiguredFieldMatches_CreatesCustomer()`
+  - L176 · `public async Task GetOrCreateCustomerAsync_RejectsSubstringMatchFromCustomerServiceSearch()`
+- ORDER-0164 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/BrokerRegistrarTests.cs` · `2df0ac0cfdef09cf15243fc8e75047f25392bc55561ea5e3d8acb4def7987ebf`
+  - L13 · `public void Dispose() => _h.Dispose();`
+  - L19 · `public async Task Disabled_Registers_Nothing()`
+  - L23 · `public async Task A_Quotation_Without_The_Woo_Gateway_Marker_Is_Skipped()`
+  - L31 · `public async Task An_Unknown_Quotation_Is_An_Error()`
+  - L38 · `public async Task A_Woo_Quotation_Needs_A_Broker_Code()`
+  - L50 · `public async Task The_Sale_Portion_Must_Be_Between_Zero_And_100_With_Two_Decimals(double percent)`
+- ORDER-0165 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/ConnectionSettingsResolverTests.cs` · `fae3973536818e89e61a23b573e9ad1094e57c84f59e74167b1528c3b809bd73`
+  - L24 · `public void Sepidar_Settings_Default_To_Localhost_1433_Sepidar01()`
+  - L36 · `public void Sepidar_Settings_Come_From_The_Historical_SQLSERVER_Keys()`
+  - L45 · `public void The_Connection_String_Is_Built_By_The_Kit_Builder()`
+  - L56 · `public void Shared_Outbox_Settings_Default_To_The_Sepidar_Host_And_The_CoreviaShared_Database()`
+  - L67 · `public void Shared_Outbox_Settings_Prefer_The_COREVIA_SHARED_Keys_And_Never_Reuse_The_Sepidar_Credentials()`
+- ORDER-0166 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/QuotationCommissionBrokerPolicyTests.cs` · `a6df499dfe01d5ceb9cd497a6ae1ca48d08474855204f6aa9d84b636c129ab2c`
+  - L10 · `public void ShouldWrite_RequiresEnabledCustomerConfigurationAndWooGatewayMarker()`
+  - L39 · `public void ShouldWrite_WithoutTheMarkerRequirement_RegistersEveryQuotationWhileEnabled()`
+  - L62 · `public void HasWooGatewayMarker_RecognizesOnlyAStandaloneNonEmptyMarker(`
+  - L71 · `public void Defaults_AreDisabledUntilCustomerEnablesTheFeature()`
+- ORDER-0167 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/QuotationExpirationOptionsTests.cs` · `fbb80350279c102f7f50d5fa94795f280e2d838d4631a24be7e8eb0eca9d12e3`
+  - L9 · `public void QuotationExpirationDays_DefaultsToHistoricalThirtyDays()`
+- ORDER-0168 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/QuotationHeaderDescriptionTests.cs` · `a5c7013435c9cf9ffcb67be56bb5d808c584d952a03ffd5cb3ac27bac2eff93d`
+  - L10 · `public void ComposeFirstItem_HeaderOnly_StoresHeaderAsLineDescription()`
+  - L18 · `public void ComposeFirstItem_HeaderAndLineText_PutsMarkersFirst()`
+  - L26 · `public void ComposeFirstItem_NoHeader_KeepsLineDescriptionUnchanged()`
+  - L34 · `public void ComposeFirstItem_LongText_IsBoundedAndKeepsLeadingMarkers()`
+  - L45 · `public void FromFirstItem_ReadsLowestRowId()`
+  - L59 · `public void VisibleText_RemovesLeadingMachineMarkers()`
+  - L70 · `public void VisibleText_LeavesAPlainDescriptionUntouched(string description)`
+  - L76 · `public void VisibleText_OfOnlyMarkers_IsEmpty()`
+  - L82 · `public void VisibleText_KeepsNullAndBlank()`
+- ORDER-0169 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/QuotationMapperTests.cs` · `000290cf39fac6eecf34322f7dae8c71d68a69f78363ca901899fb25825e36e4`
+  - L32 · `public void Maps_Header_Fields_And_Business_Ids()`
+  - L53 · `public void Closed_Maps_To_A_Status(bool closed, OrderStatus expected)`
+  - L65 · `public void Missing_Refs_Map_To_Null_Ids()`
+  - L82 · `public void Maps_Items_With_Their_Optional_Refs()`
+  - L119 · `public void Maps_A_List_Of_Entities()`
+- ORDER-0170 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/QuotationPersistenceValuesTests.cs` · `86c24217cfeb81c328e0ae0c4fde7185eb4a08e6359cd9270752bbabb3a1f21a`
+  - L10 · `public void GetDocumentDate_RemovesTimeComponentThatBreaksSameDaySepidarEntry()`
+  - L20 · `public void GetAmounts_PopulatesEveryNetPriceComponentWithNonNullValues()`
+- ORDER-0171 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/SepidarDbHarness.cs` · `69f778806401357a825ac8bd5e400d3ab03ece9d9fee9c41e53458d0661ae43d`
+  - L84 · `public void Dispose()`
+- ORDER-0172 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/SepidarDbOrderLineStockTests.cs` · `feb58031813dc59e3810ea7d572334a9bf548b5ace951ca09015a8ca0eee975b`
+  - L15 · `public void The_line_stock_wins_over_the_order_and_the_default() =>`
+  - L19 · `public void The_order_stock_is_used_when_the_line_has_none() =>`
+  - L23 · `public void A_business_id_is_accepted_as_well_as_a_plain_stock_id() =>`
+  - L31 · `public void The_configured_default_fills_a_missing_or_unusable_stock(string? line, string? order) =>`
+  - L35 · `public void Without_a_default_a_missing_stock_stays_empty() =>`
+- ORDER-0173 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/SepidarDbOrderQuotationSaleTypeTests.cs` · `108d6a0b52634b427d14095b47fbe06151543bd6e558dc563d7ddd7987eb228c`
+  - L12 · `public void ConfiguredCustomerSaleTypeOverridesRequestSaleType()`
+  - L32 · `public void MissingCustomerSettingUsesRequestSaleType()`
+  - L48 · `public void MissingCustomerAndRequestTypesUseProviderDefault()`
+  - L59 · `public void InvalidConfiguredSaleTypeFailsInsteadOfSilentlyUsingAnotherType()`
+- ORDER-0174 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/SepidarDbOrderRepositoryTests.cs` · `3a0a7f434baba39eb234c853fe27e5d48188d2919a5c5a695f5a173282f15e79`
+  - L20 · `public void Dispose() => _h.Dispose();`
+  - L33 · `public async Task Get_Finds_A_Quotation_By_Business_Id_And_Maps_It()`
+  - L46 · `public async Task Get_Returns_Null_For_Unknown_And_Malformed_Ids()`
+  - L54 · `public async Task Close_And_UnClose_Work_On_The_Id_The_Adapter_Handed_Out()`
+  - L69 · `public async Task Close_Of_An_Unknown_Order_Is_A_Not_Found_With_A_Readable_Message_And_Code()`
+  - L84 · `public async Task Batch_Close_And_UnClose_Update_Every_Known_Quotation_And_Skip_Unknown_Ids()`
+  - L102 · `public async Task Batch_Calls_With_Only_Undecodable_Ids_Do_Nothing()`
+  - L113 · `public async Task Update_Is_A_No_Op_Because_Sepidar_Rows_Are_Not_Edited_Directly()`
+- ORDER-0175 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/SepidarDbQueryRepositoryTests.cs` · `f266a0cb57181a23105e1c71afa55b83f930f7ee619fc1ec6bb88446ec0aef23`
+  - L11 · `public void Dispose() => _h.Dispose();`
+  - L14 · `public async Task GetById_Finds_A_Quotation_By_Its_Business_Id_With_Items()`
+  - L28 · `public async Task GetById_Works_For_Every_Id_The_Adapter_Itself_Hands_Out()`
+  - L41 · `public async Task GetById_Returns_Null_For_Unknown_Foreign_And_Malformed_Ids()`
+  - L52 · `public async Task Paged_Lists_Newest_First_Then_By_Number_And_Counts_The_Whole_Filter()`
+  - L68 · `public async Task Paged_Filters_By_Customer_Using_The_Customer_Business_Id()`
+  - L85 · `public async Task Paged_With_An_Undecodable_Customer_Id_Matches_No_Order_Instead_Of_Every_Order(string customerId)`
+  - L97 · `public async Task Paged_Ignores_A_Blank_Customer_Filter()`
+  - L109 · `public async Task Paged_Maps_Status_To_The_Closed_Flag()`
+  - L123 · `public async Task Paged_Includes_The_Items_Of_Each_Order()`
+  - L133 · `public async Task Refresh_Clears_The_Change_Tracker_So_External_Changes_Become_Visible()`
+- ORDER-0176 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarDb/WooQuotationEventOptionsTests.cs` · `36acdb69d17c746fde69528b126a79447e5ec4666d97a96dcacc4780139820e1`
+  - L9 · `public void Defaults_AreDisabled_SoExistingCustomersSeeNoNewBehavior()`
+- ORDER-0177 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarRest/AsyncRepositoryTests.cs` · `adf7490560114f724430fba6c27f67a03cbf97f82348a881276afba9d3e76d8b`
+  - L22 · `public async Task With_Async_Sync_Disabled_Creation_Goes_Straight_To_Sepidar()`
+  - L35 · `public async Task With_Async_Sync_Enabled_A_Pending_Local_Order_Is_Cached_And_Queued_Without_Calling_Sepidar()`
+  - L59 · `public async Task A_Repeated_Basket_Id_Returns_The_Same_Local_Order_And_Queues_Once()`
+  - L73 · `public async Task The_Customer_Order_Index_Does_Not_Duplicate_An_Order()`
+  - L83 · `public async Task Get_Returns_The_Local_Order_Before_Falling_Back_To_The_Remote_List()`
+  - L94 · `public async Task Reading_A_Pending_Order_Whose_Lease_Expired_Requeues_The_Sync()`
+  - L107 · `public async Task Reading_A_Pending_Order_While_The_Lease_Is_Held_Does_Not_Requeue()`
+  - L119 · `public async Task Update_Of_A_Local_Order_Only_Changes_The_Local_Copy()`
+  - L133 · `public async Task Closing_An_Order_That_Is_Still_Waiting_For_Its_Quotation_Is_A_Conflict()`
+  - L144 · `public async Task Closing_A_Synced_Order_Closes_The_Provider_Quotation_And_Writes_The_State_Through()`
+  - L162 · `public async Task Batch_Close_Uses_The_Provider_Ids_Of_Synced_Orders()`
+  - L179 · `public async Task Query_Without_A_Customer_Is_Just_The_Remote_Page()`
+  - L190 · `public async Task Query_Merges_Local_Pending_Orders_Of_The_Customer_With_The_Remote_Page()`
+  - L203 · `public async Task Query_Does_Not_Double_Count_A_Local_Order_Already_Present_In_The_Remote_Page()`
+  - L217 · `public async Task Query_Reconciles_The_Closed_State_Of_Local_Orders_With_Sepidar()`
+  - L231 · `public async Task Query_Filters_Local_Orders_By_Status()`
+  - L244 · `public async Task Query_GetById_Prefers_The_Local_Order()`
+  - L254 · `public async Task Query_Skips_Cached_Orders_That_Belong_To_Another_Customer()`
+- ORDER-0178 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarRest/OrderDataCacheTests.cs` · `7f34acdad019a4de9912d8b11acf106a203af431e0f8df6fbff0bc3dfb477f1c`
+  - L15 · `public async Task Orders_Are_Fetched_Once_And_Served_From_The_Snapshot_Afterwards()`
+  - L28 · `public async Task List_Mapping_Leaves_Items_Empty_Because_The_List_Api_Returns_None()`
+  - L40 · `public async Task A_Failed_Fetch_Is_Reported_As_A_Descriptive_External_Service_Error()`
+  - L50 · `public async Task A_Malformed_Payload_Is_Reported_As_An_External_Service_Error()`
+  - L58 · `public async Task Refresh_Keeps_Serving_When_Sepidar_Is_Down()`
+  - L68 · `public async Task A_Single_Order_Is_Fetched_Directly_With_Its_Items()`
+  - L81 · `public async Task A_Null_Single_Order_Payload_Returns_Null_And_Failures_Are_Wrapped()`
+  - L92 · `public async Task Closed_State_Is_Written_Through_To_The_Cached_List_And_Snapshot()`
+  - L108 · `public async Task Closed_State_Does_Nothing_For_Empty_Input_Or_An_Empty_Cache()`
+  - L117 · `public async Task Cached_Orders_Fall_Back_To_The_Snapshot_Then_To_Empty()`
+- ORDER-0179 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarRest/SepidarClientTests.cs` · `4844e05e3fcc3ff6528a8a7c6f4142c9f231d2b11b58175e04b79b09978902a2`
+  - L21 · `public void Resolves_The_Named_Kit_Provider()`
+  - L29 · `public async Task Get_Returns_The_Body_And_Drops_Empty_Query_Values()`
+  - L43 · `public async Task Get_Without_Query_Passes_No_Query()`
+  - L51 · `public async Task Post_Serializes_The_Body_With_Declared_Property_Names()`
+  - L61 · `public async Task Delete_Goes_Through_The_Kit_Client()`
+  - L74 · `public async Task Upstream_Failure_Status_Maps_To_ExternalServiceException_With_That_Status(HttpStatusCode status)`
+  - L86 · `public async Task Redirect_Style_Status_Below_400_Is_Reported_As_Bad_Gateway()`
+  - L96 · `public async Task Transport_Failure_Maps_To_Bad_Gateway()`
+  - L108 · `public async Task Http_Timeout_Maps_To_Gateway_Timeout()`
+  - L119 · `public async Task Caller_Cancellation_Is_Not_Wrapped()`
+- ORDER-0180 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarRest/SepidarOrderQueryRepositoryTests.cs` · `40633bdb4e506ff327459d2ca1aace1e8846b9caf2949326151bdc9e269c4844`
+  - L15 · `public async Task Paged_Filters_By_Customer_And_Orders_Newest_First()`
+  - L29 · `public async Task Paged_Applies_The_Page_Window_And_Reports_The_Total_Of_The_Whole_Filter()`
+  - L40 · `public async Task Paged_Maps_The_Status_Filter_To_The_Closed_Flag()`
+  - L55 · `public async Task Paged_Deduplicates_Orders_With_The_Same_Id()`
+  - L66 · `public async Task GetById_Returns_The_Cached_Order_With_Its_Items_Without_A_Second_Call()`
+  - L80 · `public async Task GetById_Fetches_Items_When_The_Cached_Order_Has_None()`
+  - L91 · `public async Task GetById_Falls_Back_To_The_Cached_Order_When_The_Detail_Call_Fails()`
+  - L103 · `public async Task GetById_Reads_An_Order_Missing_From_The_List_Directly_And_Rejects_Foreign_Ids()`
+  - L114 · `public async Task Refresh_Reloads_The_Orders_From_Sepidar()`
+- ORDER-0181 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarRest/SepidarOrderRepositoryTests.cs` · `57d7de5ec8300525bcf74792ee168ba219dd3617af952ab29dc49e234506ffda`
+  - L23 · `public async Task Create_Posts_The_Decoded_Provider_Refs_To_The_Quotations_Route()`
+  - L48 · `public async Task Create_Without_A_Business_Reference_Generates_A_Guid_And_Marks_The_Description_Na()`
+  - L61 · `public async Task Create_Sends_Optional_Item_Refs_When_Present()`
+  - L74 · `public async Task Create_Maps_The_Quotation_Response_Into_An_Order_With_Business_Ids()`
+  - L101 · `public async Task Create_Rejects_Business_Ids_Of_The_Wrong_Entity(string field, string code)`
+  - L119 · `public async Task Create_Rejects_A_Non_Positive_Quantity()`
+  - L126 · `public async Task Create_Derives_A_Missing_Fee_From_Price_Then_Net_Price()`
+  - L141 · `public async Task Create_Rejects_An_Item_Whose_Price_Cannot_Be_Resolved()`
+  - L148 · `public async Task Create_Surfaces_An_Empty_Gateway_Payload_As_An_External_Service_Error()`
+  - L156 · `public async Task Create_Surfaces_Gateway_Failures_With_The_Upstream_Status()`
+  - L166 · `public async Task Close_And_UnClose_Post_To_The_Quotation_Routes_And_Update_The_Cache()`
+  - L181 · `public async Task Close_Rejects_An_Id_That_Is_Not_A_Quotation_Id()`
+  - L189 · `public async Task Batch_Close_Posts_The_Provider_Ids_In_One_Call()`
+  - L204 · `public async Task Update_Is_A_No_Op_Because_Sepidar_Cannot_Update_Quotations()`
+  - L212 · `public async Task Get_Reads_Through_The_Orders_Snapshot()`
+- ORDER-0182 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/SepidarRest/SyncWorkerTests.cs` · `7383db988f53d335d69b0c54a5c667919d113535f56a791b40a9b2b88944ddc1`
+  - L53 · `public async Task A_Queued_Order_Is_Synced_To_Sepidar_And_The_Local_Order_Is_Updated()`
+  - L72 · `public async Task A_Permanent_Failure_Marks_The_Order_Failed_And_Releases_The_Lease()`
+  - L87 · `public async Task A_Transient_Failure_Retries_And_Then_Succeeds()`
+  - L104 · `public async Task A_Request_Whose_Local_Order_Expired_Is_Skipped()`
+  - L117 · `public async Task An_Already_Synced_Order_Is_Not_Created_Twice()`
+  - L133 · `public void The_Options_Clamp_Their_Durations()`
+- ORDER-0183 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Support/FixedEndpoint.cs` · `e209d46a104e35a37e31cadb61eedaabccd53b60d5583807042ee5a79eac963b`
+- ORDER-0184 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Support/Ids.cs` · `112ce3e3ef5f3d99fbef842cccedb6d250aa057fabb5007c1043dd4217cd35f4`
+- ORDER-0185 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Support/InMemoryCacheService.cs` · `121ea66c87f8027f038327e2935fab571e1f1f25387a152a19f7422bc2887508`
+  - L13 · `public Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+  - L25 · `public Task SetEncryptedAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+- ORDER-0186 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Support/RestHarness.cs` · `fd6e844015458a9e0e5c085c3977fc9a5ae4f4f072dccff5c0775f67bdbc158a`
+- ORDER-0187 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Support/ScriptedRestClient.cs` · `0c4ca56f5459b8eebea7c4b65df6c192ae36444a5f65f522df73b084277bc1c5`
+- ORDER-0188 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Support/TenantHost.cs` · `4773e1bcfe4882aafee93938e0a23bfb112a02228cff6a8524acf68dbfed3ea8`
+  - L43 · `public void Dispose()`
+- ORDER-0189 · باز · `corevia-order/test/OrderService.Infrastructure.Tests/Tenancy/TenantIsolationTests.cs` · `cf6631be16b547d251b592c74f1f2680de627283682a54f03cab6c594b38f389`
+  - L31 · `public void A_tenant_reaches_its_own_accounting_system_and_never_the_default_tenants()`
+  - L50 · `public async Task Each_call_goes_to_the_address_of_its_tenant_and_names_the_tenant()`
+  - L62 · `public async Task Two_tenants_on_one_cache_never_read_each_others_local_orders()`
+  - L78 · `public async Task The_sync_worker_works_as_the_tenant_named_by_the_request()`
+  - L109 · `public void A_tenant_reaches_its_own_database_and_the_default_tenant_keeps_the_older_keys()`
+  - L126 · `public async Task The_catalog_defaults_are_kept_per_tenant_and_every_call_names_the_tenant()`
+- ORDER-0190 · باز · `corevia-order/test/OrderService.Mcp.Tests/McpTransportSelectorTests.cs` · `18f82940170509bc37d76d2f4d29a6abaa5411de82aa9a9d8539dfeeaf602885`
+  - L14 · `public void Resolve_ReturnsHttp_ByDefaultOrWhenConfiguredAnyEnvironment(string? transport, string environment)`
+  - L18 · `public void Resolve_ReturnsStdio_InDevelopment()`
+  - L25 · `public void Resolve_Throws_WhenStdioRequestedOutsideDevelopment(string? environment)`
+  - L32 · `public void Resolve_Throws_ForUnsupportedTransport()`
+  - L39 · `public void Options_Default_To_Loopback_Http()`
+- ORDER-0191 · باز · `corevia-order/test/OrderService.Mcp.Tests/OrderMcpCatalogParityTests.cs` · `a655972e21a8b6a7a3e8ae047a66c7cbcac54505ab5b4feb1eb70bd1d1d104f8`
+  - L33 · `public void Every_Api_Route_Is_Covered_By_Exactly_One_Tool()`
+  - L44 · `public void Names_Permissions_And_Api_Permissions_Are_Unique_And_Namespaced()`
+  - L58 · `public void Every_Tool_Is_Exposed_By_The_Mcp_Server_Type_And_Vice_Versa()`
+  - L66 · `public void Sensitive_Tools_Are_Approval_Gated_And_Take_A_Confirm_Argument_While_Reads_Are_ReadOnly()`
+  - L95 · `public void Tools_Never_Take_A_User_Tenant_Or_Actor_Selector_And_Me_Tools_Never_Take_Phone_Or_Customer()`
+  - L111 · `public void Self_Audience_Is_Exactly_The_Me_Tools_With_The_Self_Policy()`
+  - L122 · `public void Tool_Api_Permissions_Are_The_RequirePermission_Keys_Of_The_Rest_Routes_They_Mirror()`
+  - L152 · `public void The_Manifest_And_Permission_Catalog_Name_Every_Tool_And_Permission_And_No_Route_Is_Prohibited()`
+  - L171 · `public void The_Mcp_Project_Never_References_The_Api_Project()`
+- ORDER-0192 · باز · `corevia-order/test/OrderService.Mcp.Tests/OrderMcpExecutionContextResolverTests.cs` · `071af31640a7d46e5d7fff474ac0d62536ec75bce37584f1993423684a950a8c`
+  - L30 · `public void Throws_Unauthenticated_WhenPrincipalIsNull()`
+  - L34 · `public void Throws_Unauthenticated_WhenIdentityNotAuthenticated()`
+  - L39 · `public void Throws_ActorMissing_WhenSubjectClaimAbsent()`
+  - L44 · `public void Throws_ScopeDenied_WhenMcpScopeMissing_EvenWithEveryApiGrant()`
+  - L54 · `public void A_Tool_With_Its_Mcp_Scope_And_The_Matching_Api_Authority_Resolves_The_Actor()`
+  - L66 · `public void Every_Tool_Throws_When_The_Mcp_Scope_Is_Granted_Without_Api_Authority()`
+  - L92 · `public void Api_Authority_Mirrors_The_Rest_Policy(string policy, string? role, string? apiScope, bool allowed)`
+  - L112 · `public void Superadmin_Is_Recognised_Through_The_Mapped_Role_Claim_Type_Too()`
+  - L121 · `public void Scope_Claims_Can_Be_Space_Separated_Or_Come_From_The_Scp_Claim()`
+  - L130 · `public void The_Phone_Claim_Becomes_The_Context_Phone_For_Me_Tools()`
+  - L143 · `public void Correlation_Id_Comes_From_The_Http_Trace_Identifier()`
+- ORDER-0193 · باز · `corevia-order/test/OrderService.Mcp.Tests/OrderMcpPrincipalResolverTests.cs` · `ca8b028a293baaff9c2d27c5314e8ea51ac2275bbe6bc9b8c6e22e966e27b8d5`
+  - L34 · `public void Http_Requests_Use_The_Authenticated_Http_User()`
+  - L42 · `public void Unauthenticated_Http_Requests_Never_Fall_Back_To_The_Stdio_Token()`
+  - L48 · `public void Stdio_Token_Is_Validated_And_Becomes_The_Principal()`
+  - L65 · `public void Expired_Stdio_Token_Is_Rejected()`
+- ORDER-0194 · باز · `corevia-order/test/OrderService.Mcp.Tests/OrderMcpToolExecutorTests.cs` · `faeb2084ed5f5780ddf9b63fe204da72add1e1e5300ef6b013274f58e6b054d4`
+  - L42 · `public void Record(string toolName, string actor, string correlationId, McpAuditOutcome outcome, string? reason = null) => Records.Add((toolName, actor, outcome, reason));`
+  - L56 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L60 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L61 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+  - L114 · `public async Task Get_Order_Returns_The_Dto_Or_Not_Found()`
+  - L128 · `public async Task List_Orders_Paged_Passes_The_Filters_And_Validates_Paging_Before_Dispatch()`
+  - L146 · `public async Task Create_Order_Uses_The_Verified_Actor_And_Phone_Never_Arguments()`
+  - L163 · `public async Task Create_Order_Is_Validated_Before_Dispatch()`
+  - L174 · `public async Task Wallet_Top_Up_Takes_The_User_From_The_Token()`
+  - L185 · `public async Task Update_And_Status_Dispatch_The_Update_Command()`
+  - L197 · `public async Task Close_Unclose_And_Batches_Dispatch_Their_Commands()`
+  - L211 · `public async Task Empty_Batch_Ids_Are_Rejected_Before_Dispatch_Without_A_Null_Reference()`
+  - L221 · `public async Task Delete_And_Create_Batch_Surface_The_Handlers_Not_Implemented_Error()`
+  - L252 · `public async Task Every_Sensitive_Tool_Needs_Confirm_True_And_Dispatches_Nothing_Without_It(Func<OrderMcpToolExecutor, Task<CallToolResult>> call, string toolName)`
+  - L265 · `public void Every_Sensitive_Tool_Is_Covered_By_The_Approval_Theory()`
+  - L271 · `public async Task A_Caller_Without_The_Mcp_Scope_Is_Denied_And_Audited_Without_Dispatch()`
+  - L284 · `public async Task An_Unauthenticated_Caller_Is_Denied_As_Anonymous()`
+  - L294 · `public async Task A_Caller_With_Scope_But_Only_The_Read_Api_Authority_Cannot_Write()`
+  - L307 · `public async Task Audit_Records_Never_Contain_Arguments_Or_Results()`
+  - L320 · `public async Task My_Orders_Are_Scoped_To_The_Customer_Of_The_Verified_Phone()`
+  - L331 · `public async Task My_Orders_Are_Empty_When_The_Phone_Has_No_Customer_And_Fail_Without_A_Phone_Claim()`
+  - L347 · `public async Task Create_My_Order_Binds_The_Order_To_The_Resolved_Customer_And_The_Token_Identity()`
+  - L362 · `public async Task Create_My_Order_Without_A_Customer_Is_Not_Found()`
+  - L373 · `public async Task Get_My_Order_Returns_Only_Orders_Of_The_Own_Customer()`
+## corevia-market/OrderService · 6b0aa11ef186
+
+- ORDER-0195 · باز · `corevia-market/OrderService/OrderService.Api/Contracts/Common/IdResponse.cs` · `adbafb4a85e05c1bb2ddbd4aeadb0c8266fd820b6d3da502ada38a057852131f`
+- ORDER-0196 · باز · `corevia-market/OrderService/OrderService.Api/Contracts/Orders/CreateMyOrderRequest.cs` · `fc7fe44a5a4a217f9ed496a289b5eeb11c9533df0bbd9c4eac973d60c73cc3b9`
+- ORDER-0197 · باز · `corevia-market/OrderService/OrderService.Api/Contracts/Orders/CreateOrderRequest.cs` · `f30546d8eed377192c81a1a93124508e1445e70dca4392f5d4f50f261c135fb3`
+- ORDER-0198 · باز · `corevia-market/OrderService/OrderService.Api/Contracts/Orders/CreateWalletTopUpOrderRequest.cs` · `593a03843900d412359f5c6b3dcd4fd06fba90c5f828cd44d01a583807ef9a13`
+- ORDER-0199 · باز · `corevia-market/OrderService/OrderService.Api/Contracts/Orders/OrderStatusBatchRequest.cs` · `0919b71194ea90caacf855a082ce7daf20693ef085e8bf6cfb0e49b4e3a05e47`
+- ORDER-0200 · باز · `corevia-market/OrderService/OrderService.Api/Contracts/Orders/UpdateOrderRequest.cs` · `eb24de25910102606919e351da5b690feb73d6abf87ebf36db98c22e0c09d4d0`
+- ORDER-0201 · باز · `corevia-market/OrderService/OrderService.Api/Contracts/Orders/UpdateStatusRequest.cs` · `a4f9054c1ffd35d3413942d9fd6f911cbd932f0498ef935c7d9a2bac5008b0fb`
+- ORDER-0202 · باز · `corevia-market/OrderService/OrderService.Api/Controllers/MeController.cs` · `d8040a9eeff56952f0919e27405ef84e023285bb3e79d7af39c68b866b911d6d`
+  - L18 · `[Route("v1/api/Me")]`
+  - L31 · `[HttpGet("Orders")]`
+  - L52 · `[HttpPost("Orders")]`
+  - L76 · `[HttpGet("Orders/{id}")]`
+- ORDER-0203 · باز · `corevia-market/OrderService/OrderService.Api/Controllers/OrderController.cs` · `be84626031334aa254615e74d6df8dc9d9eb36d19e02b52ad50f8c7b6dd6a586`
+  - L25 · `[Route("v1/api/[controller]")]`
+  - L36 · `[HttpPost]`
+  - L52 · `[HttpPost("WalletTopUps")]`
+  - L64 · `[HttpGet("{id}")]`
+  - L74 · `[HttpPut("{id}")]`
+  - L83 · `[HttpDelete("{id}")]`
+  - L92 · `[HttpGet("Paged")]`
+  - L107 · `[HttpPost("Batch")]`
+  - L116 · `[HttpPost("{id}/Close")]`
+  - L126 · `[HttpPost("{id}/UnClose")]`
+  - L136 · `[HttpPut("{id}/Status")]`
+  - L147 · `[HttpPost("CloseBatch")]`
+  - L158 · `[HttpPost("UnCloseBatch")]`
+- ORDER-0204 · باز · `corevia-market/OrderService/OrderService.Api/Program.cs` · `b9fe20347cd869ef2e840db8f782b90a5f50a2fb52727c9240c5f7d38302ad63`
+- ORDER-0205 · باز · `corevia-market/OrderService/OrderService.Application/AssemblyMarker.cs` · `f7b1d56d390cce77b65ce7c12fb4a204003c704959e9cdd7d1f9670b0789a76f`
+- ORDER-0206 · باز · `corevia-market/OrderService/OrderService.Application/Common/Pagination/PagedResponse.cs` · `04fe5e79e71a7e96e892d4d0d9d68cbd903a7cfee6e371ccbbfcaa2bee6a4727`
+- ORDER-0207 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Batch/CreateOrdersBatchCommand.cs` · `707b906da93b1bc8cec3c922c50d0eb5be99a2e3c1b1ee5f59514d8eca2d9b99`
+- ORDER-0208 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Batch/CreateOrdersBatchCommandHandler.cs` · `f7e122ca71d1beab43987eb630466946cff8c4c7af3e723bc45b974393779a7c`
+  - L10 · `throw new NotImplementedFeatureException("Creating orders in batch is not implemented yet.");`
+- ORDER-0209 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Close/CloseOrderCommand.cs` · `bb978116ef8150cd51bb31a574835a45e5069c71e8f34114010fdd5c28102f57`
+- ORDER-0210 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Close/CloseOrderCommandHandler.cs` · `36631cbd900426050e9e5122b957816a52f2c388337ea33d060b6cd77abe05bc`
+- ORDER-0211 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/CloseBatch/CloseOrdersBatchCommand.cs` · `84074a32fb7b2818f59852debb38d0ba91b03d355403abde6667c948f4bda9cd`
+- ORDER-0212 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/CloseBatch/CloseOrdersBatchCommandHandler.cs` · `d25a9b22eaf115b9bdeae86f69ee62cfa2bf32d335190a77e68988fd9729fd18`
+  - L19 · `if (request.Ids is null || request.Ids.Count == 0)`
+  - L21 · `throw new BadRequestException("At least one order ID must be provided.", "EmptyOrderIds");`
+  - L28 · `if (order is null)`
+  - L30 · `throw new NotFoundException($"Order '{id}' not found.", "OrderNotFound");`
+- ORDER-0213 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Create/CreateOrderCommand.cs` · `a0c7c20d6cc48d4965777a3a5f873c4dbe2f4b73dc91bbb201de3d6930f949e0`
+- ORDER-0214 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Create/CreateOrderCommandHandler.cs` · `3d0994afc2e095c4fe8c05e8504335cdcebe4acf42c25f04cab65b110aacf7af`
+  - L50 · `if (_idempotencyOptions.Enabled && request.BasketId.HasValue)`
+  - L56 · `if (request.BasketId.HasValue && _orderByBasket.TryGetValue(request.BasketId.Value, out var cached))`
+  - L66 · `if (request.BasketId.HasValue)`
+  - L73 · `if (request.BasketId.HasValue && _orderByBasket.TryGetValue(request.BasketId.Value, out cached))`
+  - L83 · `if (request.BasketId.HasValue)`
+  - L112 · `if (existing is not null)`
+  - L125 · `if (!claimed)`
+  - L128 · `if (winnerResult is not null)`
+  - L133 · `throw new ConflictException(`
+  - L163 · `if (result is not null)`
+  - L182 · `if (request.Items.Count == 0)`
+  - L184 · `throw new BadRequestException("Order must have at least one item.", "EmptyOrder");`
+  - L195 · `if (productCode is not null)`
+  - L209 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L211 · `if (string.IsNullOrWhiteSpace(customerPhone) && string.IsNullOrWhiteSpace(customerEmail))`
+  - L213 · `throw new BadRequestException(`
+  - L240 · `if (resolved.WasCreated && !string.IsNullOrWhiteSpace(customerId))`
+  - L246 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L248 · `throw new BadRequestException("CustomerId could not be resolved for order creation.", "InvalidCustomerId");`
+  - L256 · `if (itemId is null)`
+  - L328 · `if (pair.Value.CreatedAt < threshold)`
+  - L338 · `if (resolved is { Exists: true, Active: true } && !string.IsNullOrWhiteSpace(resolved.ProductId))`
+  - L349 · `if (normalizedCode.Length == 0)`
+  - L351 · `throw new BadRequestException("ProductCode must not be empty.", "InvalidProductCode");`
+  - L358 · `if (resolved is null)`
+  - L360 · `throw new ExternalServiceException(`
+  - L366 · `if (!resolved.Exists)`
+  - L368 · `throw new BadRequestException(`
+  - L373 · `if (!resolved.Active)`
+  - L375 · `throw new BadRequestException(`
+  - L380 · `if (string.IsNullOrWhiteSpace(resolved.ProductId))`
+  - L382 · `throw new ExternalServiceException(`
+- ORDER-0215 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Create/OrderIdempotencyOptions.cs` · `5efa20207d443b3e0182128523619fa8acc86bed00a75fd6d5e9131ea5f1d9dc`
+- ORDER-0216 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/CreateWalletTopUp/CreateWalletTopUpOrderCommand.cs` · `5d4fb4fe7fc68d6f54ebc3f4c4e0e181ec284a26695dab613797f3cebb5baccc`
+- ORDER-0217 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/CreateWalletTopUp/CreateWalletTopUpOrderCommandHandler.cs` · `ffc5568eb9352c3199949e77338adfb2f1e9e2751035c403c809f04ab28baf5e`
+  - L47 · `if (request.TopUpIntentId == Guid.Empty)`
+  - L49 · `throw new BadRequestException("TopUpIntentId is required.", "InvalidTopUpIntentId");`
+  - L52 · `if (request.Amount < MinAmount)`
+  - L54 · `throw new BadRequestException($"Amount must be at least {MinAmount} Rials.", "AmountTooSmall");`
+  - L57 · `if (request.Amount > MaxAmount)`
+  - L59 · `throw new BadRequestException($"Amount cannot exceed {MaxAmount} Rials.", "AmountTooLarge");`
+  - L74 · `if (!claimed)`
+  - L82 · `if (string.IsNullOrWhiteSpace(request.PhoneNumber))`
+  - L84 · `throw new BadRequestException("PhoneNumber is required for wallet top-up order creation.", "PhoneNumberRequired");`
+  - L89 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L91 · `throw new BadRequestException("CustomerId could not be resolved for wallet top-up.", "InvalidCustomerId");`
+  - L95 · `if (!catalogDefaults.HasWalletTopUpDefaults)`
+  - L97 · `throw new BadRequestException(`
+  - L146 · `if (!orderCreated)`
+  - L167 · `if (entry is null)`
+  - L169 · `throw new ConflictException("Wallet top-up idempotency claim expired before completion.", "WalletTopUpIdempotencyExpired");`
+  - L175 · `if (entry.IsCompleted)`
+  - L192 · `throw new ConflictException("Wallet top-up order creation is already in progress.", "WalletTopUpIdempotencyPending");`
+  - L200 · `if (entry.TopUpIntentId != request.TopUpIntentId ||`
+  - L204 · `throw new ConflictException("TopUpIntentId was already used with different wallet top-up data.", "WalletTopUpIntentConflict");`
+- ORDER-0218 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/CreateWalletTopUp/WalletTopUpIdempotencyOptions.cs` · `0fae19f593f4a3746cf3210badc6ffec09b5ac49312af54e31e931399644f0a5`
+- ORDER-0219 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/CreateWalletTopUp/WalletTopUpIntentCacheEntry.cs` · `2073f477f56a9e6066771b0b3be2530ee36ce0134d4f24843d8caf55f169c1e4`
+- ORDER-0220 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Delete/DeleteOrderCommand.cs` · `8903b0a159437e96e662a0aa5b3b53d9316aa9e9d50efdd06865c672313ee33b`
+- ORDER-0221 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Delete/DeleteOrderCommandHandler.cs` · `4fcb1a3d121ef9cb4367469ac104debb154de1654dc1c0eb875a52452deaf8ca`
+  - L12 · `throw new NotImplementedFeatureException("Deleting orders is not implemented for the current provider.");`
+- ORDER-0222 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/UnClose/UnCloseOrderCommand.cs` · `1eb2b5d74425d7f63426a1a6328049ca41b92f497ee6901150dc7d03e29aa9dd`
+- ORDER-0223 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/UnClose/UnCloseOrderCommandHandler.cs` · `76ee43b3475bb5cea84e592e9f2f863f9548790765f8736c2b11b2747288f5af`
+- ORDER-0224 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/UnCloseBatch/UnCloseOrdersBatchCommand.cs` · `2fca9c99a98256587dc94dad7e8d1cdaa50e20e71a5279a8be5d933512b9cd28`
+- ORDER-0225 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/UnCloseBatch/UnCloseOrdersBatchCommandHandler.cs` · `d9e217c07e43f9562144202b1253ea916aa2db3887becbdd3a049e0f826638de`
+  - L19 · `if (request.Ids is null || request.Ids.Count == 0)`
+  - L21 · `throw new BadRequestException("At least one order ID must be provided.", "EmptyOrderIds");`
+- ORDER-0226 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Update/UpdateOrderCommand.cs` · `92b42ad683523f489a963e8fc442b9094f8cc23091f0687edb5dfae5b983c372`
+- ORDER-0227 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Commands/Update/UpdateOrderCommandHandler.cs` · `425b51ea18039c33734b7d90952bdf46758c559fb473baf909f7cb2e7daa2cdb`
+  - L27 · `if (!string.IsNullOrEmpty(request.AddressId))`
+  - L33 · `if (request.DeliveryMethod.HasValue)`
+  - L39 · `if (request.PaymentMethod.HasValue)`
+  - L45 · `if (request.Status.HasValue)`
+  - L51 · `if (request.TotalAmount.HasValue)`
+- ORDER-0228 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Dtos/OrderDto.cs` · `e1d74a717786d0eef2dfba4e3dd45b3b320dc01e2b756acb05126684ec513f06`
+- ORDER-0229 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Events/OrderCreated.cs` · `aab86a2fc58a89a22343d55e6d7b73f2129d7a85059d273678ec8ebb2520a57c`
+- ORDER-0230 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Queries/GetById/GetOrderByIdQuery.cs` · `9854e9866f89f7480f44fc83879f95023675b410310884a6b5cc2ba60d2afda1`
+- ORDER-0231 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Queries/GetById/GetOrderByIdQueryHandler.cs` · `c9c6552000a2488ef09cc6b3407ef4b9e4eec859f8cbb7267878764b66d1770a`
+- ORDER-0232 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Queries/GetPaged/GetOrdersPagedQuery.cs` · `10ece98c8a2ebafac5a6e0085e41dfa4b9c4b92c05bdf61a77c614f5139aa0e9`
+- ORDER-0233 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Queries/GetPaged/GetOrdersPagedQueryHandler.cs` · `71aa6edee18cb2bbf96d69f9426e269daad0108ab0e7a6c976a75c85de8c328f`
+  - L19 · `if (request.ForceRefresh)`
+- ORDER-0234 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/CloseOrderCommandValidator.cs` · `4e27b73662d3a166c967fbf3280734ab16aec3a16b3afd30ad4f1ee2bfdd58b4`
+- ORDER-0235 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/CloseOrdersBatchCommandValidator.cs` · `d4acfe2f486d5ca7aae5e6ccfe25807e1075434a10277872f6d63374a54fe306`
+- ORDER-0236 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/CreateOrderCommandValidator.cs` · `f4bff0617f35a3cd2e3c2f3a0c43a23d5ee72032b442ce48e2e05fef7913bdcd`
+- ORDER-0237 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/CreateWalletTopUpOrderCommandValidator.cs` · `3ca345127402f9ff912115c88455730207ce8d95351e096156de7ceb73938020`
+- ORDER-0238 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/DeleteOrderCommandValidator.cs` · `018105874131536fe1570f3ec8c7e21d5494d008b0a37c6344dfdb13431863f2`
+- ORDER-0239 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/GetOrdersPagedQueryValidator.cs` · `863470dbab8c8da333e1d5f8f42e0783032bbc76e91af1a05f90079d4b1211f5`
+- ORDER-0240 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/UnCloseOrderCommandValidator.cs` · `4c0a4b0afde52c6099b0f9143ed48fb11abc8c3805f5f0561461401ae5e5faa6`
+- ORDER-0241 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/UnCloseOrdersBatchCommandValidator.cs` · `5a399fb42e5c1423cbef013f7f14a7ba7f4ff64c4f85414e3cccc483da8ec794`
+- ORDER-0242 · باز · `corevia-market/OrderService/OrderService.Application/Features/Orders/Validators/UpdateOrderCommandValidator.cs` · `85e67c7810887627352638d9c67afa53adee7afe6b6c7110d380a412497a763e`
+- ORDER-0243 · باز · `corevia-market/OrderService/OrderService.Domain/AssemblyMarker.cs` · `49355f93cb9b82d819473728b10ce7ffd51f8252a4ddb89fb65b2de09ea2f382`
+- ORDER-0244 · باز · `corevia-market/OrderService/OrderService.Domain/Entities/DeliveryMethod.cs` · `f191216c31af1e25e440cf66dc4238d0f8de827618214ba7ab6246a8c038a9e5`
+- ORDER-0245 · باز · `corevia-market/OrderService/OrderService.Domain/Entities/Order.cs` · `b1f34503e68394833a6c935cb1ece99a3a8e546ff71e2f5060d3ab69e609382f`
+- ORDER-0246 · باز · `corevia-market/OrderService/OrderService.Domain/Entities/OrderItem.cs` · `5796f375db688fc07c250dbffc55916cc75d2bb1cc8be49d45de7953c6587ade`
+- ORDER-0247 · باز · `corevia-market/OrderService/OrderService.Domain/Entities/OrderStatus.cs` · `6507c4c62d83945a6e00f5b3391576899352b144f4207e88ae2eef3ae7233184`
+- ORDER-0248 · باز · `corevia-market/OrderService/OrderService.Domain/Entities/PaymentMethod.cs` · `e3eb4f2864082fab3b83c537cf4c174cf918941ef6b7dda326da455fbcb66384`
+- ORDER-0249 · باز · `corevia-market/OrderService/OrderService.Domain/Options/QuotationCommissionBrokerOptions.cs` · `0b59d6319144d3ded2e6343866d6041f04ae7f2241add470fb12798d51e46c01`
+- ORDER-0250 · باز · `corevia-market/OrderService/OrderService.Domain/Options/WooQuotationEventOptions.cs` · `43d46df4df1df9bf235c7e70e8d94790a043c1a285a1bf81bb587324d7602d33`
+- ORDER-0251 · باز · `corevia-market/OrderService/OrderService.Domain/Ports/CatalogProductDto.cs` · `06b003768fb5bf2ce59340e3c4b37b362c0699b45412236605cb018034592db2`
+- ORDER-0252 · باز · `corevia-market/OrderService/OrderService.Domain/Ports/CustomerResolutionException.cs` · `b659b8049deb2b7a79c017b1050c2263600b1b5662e777e723f2e255ce0cb54e`
+- ORDER-0253 · باز · `corevia-market/OrderService/OrderService.Domain/Ports/ICatalogResolver.cs` · `d01b4da90f0b71e0d0e0faa10f6f50ff03b5eea8c2bf36898b12000baf227afd`
+- ORDER-0254 · باز · `corevia-market/OrderService/OrderService.Domain/Ports/ICustomerResolver.cs` · `cff02d881886b45e625e7438b375129b1b0419d527579e3a30f6b8d7c28fb6cb`
+- ORDER-0255 · باز · `corevia-market/OrderService/OrderService.Domain/Ports/IOrderQueryRepository.cs` · `fe9cae9ff45fad5635f6c089de02e4275e19e4cd42bd11147c166503bdff3a1a`
+- ORDER-0256 · باز · `corevia-market/OrderService/OrderService.Domain/Ports/IOrderRepository.cs` · `55fedafba2c6c0ed56cc7a134329befddda7e99526bc60f55821a17300109a3d`
+- ORDER-0257 · باز · `corevia-market/OrderService/OrderService.Domain/Ports/IQuotationCommissionBrokerRegistrar.cs` · `dee56fda7cb9bf7b0411f057d5f47ff4194118ead2f7327827e5bb81ee505ff9`
+- ORDER-0258 · باز · `corevia-market/OrderService/OrderService.Infrastructure/AssemblyMarker.cs` · `2d76144dac83a0c2f082f76526e3f3dc9ef7e771c6d26e2a09f3e0214a9c6574`
+- ORDER-0259 · باز · `corevia-market/OrderService/OrderService.Infrastructure/CatalogResolver/CatalogResolverOptions.cs` · `9bbd62751ac8fd431fbe0502fd8424323e75be2235b7720bc8395702a81d3216`
+- ORDER-0260 · باز · `corevia-market/OrderService/OrderService.Infrastructure/CatalogResolver/HttpCatalogResolver.cs` · `b291c3a5a8e4ebd99ac5367f0f79d6f60240e3cb428004601683fa63b13b7159`
+- ORDER-0261 · باز · `corevia-market/OrderService/OrderService.Infrastructure/CustomerResolver/CustomerResolverOptions.cs` · `ebcf718be2e1f96240f42b944259f0f6c071c881d46ba97441be579d78537f99`
+- ORDER-0262 · باز · `corevia-market/OrderService/OrderService.Infrastructure/CustomerResolver/HttpCustomerResolver.cs` · `a253ea89631629eaba4f651f28961ca91226004ccb9e5c0e6f8ec60c96f240ae`
+- ORDER-0263 · باز · `corevia-market/OrderService/OrderService.Infrastructure/DependencyInjection.cs` · `04b62cfcea512d5022e990ab034316fd63b1a2fe248ecc7bdf4d5843027a7c5f`
+- ORDER-0264 · باز · `corevia-market/OrderService/OrderService.Infrastructure/Properties/AssemblyInfo.cs` · `d61a6607bca4e8f2511db128ed1d2a5b386197eb1016402649b8f0294da566cc`
+- ORDER-0265 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `237b72ba791e07ac57b58e6c822095b4482b51a9dd2910c9b4909eabf292aa66`
+- ORDER-0266 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Data/SepidarDbWriteCoordinator.cs` · `20aad2fe1bd5e51f018027eea5151747fbe24965aff7ec22083f864cb4d04a72`
+- ORDER-0267 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/DependencyInjection.cs` · `0b3df5763eb9f4fb7de44b0372a922e5ca40a9b43232b73e78c86eda992794fe`
+- ORDER-0268 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Helpers/QuotationCommissionBrokerPolicy.cs` · `bc753c9668d2763b43a2a9b575fee2e5c9864310b19565cb6120db8cdcadb3e3`
+- ORDER-0269 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Helpers/QuotationHeaderDescription.cs` · `a9782764111f1e685feb88277fc7748a6e3024de4bafa2b45af2e389eb1d737e`
+- ORDER-0270 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `f97724a27184642d6b60997f13d988346695528914049fd2c9364fa4dd424253`
+- ORDER-0271 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Mappers/QuotationMapper.cs` · `3583a39380e7f688397f10761561aa1a178c96203b43219c1f1bfe6da438aead`
+- ORDER-0272 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Models/FiscalYearEntity.cs` · `bbfdd0ccc35db6f56e9ce36759a0158daa528f73293fc4e8556c9d946b66f8c0`
+- ORDER-0273 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Models/QuotationCommissionBrokerEntity.cs` · `1911ea75163e1ec27acb1ffa671afd5b9bf2f61b9d7be2b2c54e0edd3a3b1223`
+- ORDER-0274 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Models/QuotationEntity.cs` · `46792bb5f2ed85ff8043fda19e4cf3fffcf35d7ade651a38e52cc31fd23d176d`
+- ORDER-0275 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Models/QuotationEventOutboxEntity.cs` · `5c01871a7e466f1a0feeaf372e42ecdeb4fac3ccb96403de502f47255de2c0d2`
+- ORDER-0276 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Models/QuotationItemEntity.cs` · `9ef79fa961180f55f7b4eceef6b0015d702ea06b15d9865728ab26e621e5b42a`
+- ORDER-0277 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Models/QuotationPersistenceValues.cs` · `686b1a1adabf0f07c2e9d96b9ebbb3bce2320f09a0c5ac57356e128551b735e8`
+- ORDER-0278 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Outbox/CoreviaSharedDatabaseInitializer.cs` · `1f70f59aac32ba977d85dd7480be483e5b6a1daab35775109926ba237cac748a`
+- ORDER-0279 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Outbox/QuotationEventOutboxDbContext.cs` · `44da3051b2a8491b5cc1941a34d943825b41dce52ce98f6cb4c80f36cac4d083`
+- ORDER-0280 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Outbox/QuotationEventOutboxPublisherHostedService.cs` · `a7fbbf2e4c33b2f2a77a533e90223619def95e089e922471ede8af261e7a831b`
+- ORDER-0281 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Outbox/QuotationEventOutboxStore.cs` · `856aec229eaa37140c1d8c5306b97be1ea96182f450dda91a480b530a09e88b3`
+- ORDER-0282 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Outbox/WooQuotationOutboxReconciliationHostedService.cs` · `a169ce75c3ae698f25fb6def6d416792d676a51e49dc8e26246f7e1168688a5c`
+- ORDER-0283 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Properties/AssemblyInfo.cs` · `d61a6607bca4e8f2511db128ed1d2a5b386197eb1016402649b8f0294da566cc`
+- ORDER-0284 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Repositories/SepidarDbOrderQueryRepository.cs` · `f370aa19742738562eec83d77f3707dcdd148984e5d88e4ce3852a8616f78c55`
+- ORDER-0285 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Repositories/SepidarDbOrderRepository.cs` · `de0d2c90cfd940092eda2e03673dacf13982c963e601fadfb1dbb677c5626e7b`
+- ORDER-0286 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/SepidarDbCounterSyncOptions.cs` · `feb04361d0cdb12a19e35c6d50a34eda72f1e8339898f9d05e676b689498d5a8`
+- ORDER-0287 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/SepidarDbOptions.cs` · `62ef005de9ed2abed0b4f05e5834909ba64d3ce6e0ba00b7cd4255ee41a3b9a9`
+- ORDER-0288 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarDB/Services/SepidarDbQuotationCommissionBrokerRegistrar.cs` · `ab482b2c4a376a10b835123569d77b25a9ab8b98c3c7856d027d9b4cf25dbfbc`
+- ORDER-0289 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/AsyncSepidarOrderQueryRepository.cs` · `3657ed144e988f529a4d8ce2da6c4b360028314fdf9d4860122303204a559b58`
+- ORDER-0290 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/AsyncSepidarOrderRepository.cs` · `fd0f426847ccbaebcc3d668bb2de0fa35c5e92629d13e395cadda4d38f29fe51`
+- ORDER-0291 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/IOrderSepidarSyncQueue.cs` · `727b4eed99c78942b6c2077086951d53bc6e92595432a1fe8c69374a4f1c5971`
+- ORDER-0292 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncOptions.cs` · `04bc5feb42e2fe1162d948274a70bbc4c4324ce8ecaf9d1b5bfe8ad5eacd9efb`
+- ORDER-0293 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncQueue.cs` · `9fc814349067f9b0ca9fee7f90022fa05e95ec283795640850027efdb3158363`
+- ORDER-0294 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncRequest.cs` · `16ba4927ef27375507a187b6ae5f55520a87f05337c3811731a0a8538d8a5425`
+- ORDER-0295 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSepidarSyncWorker.cs` · `c50e4498a6094511938502897dbeb4535b7c9d0b097c472efb3907e773a0724f`
+- ORDER-0296 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSyncCacheKeys.cs` · `e0e2f76fd43ba6f83bd0cd5daac40f7e7b59bc8fe304e0fc95d062641be44609`
+- ORDER-0297 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/AsyncSync/OrderSyncStatuses.cs` · `7b91085d9eabbb367df5d1ade3392fe34021e936b3973776ade19d8dd46a43fa`
+- ORDER-0298 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/Cache/OrderCacheKeys.cs` · `8d2458c148556f3c2c1d2d3e43a09b91e93b68e1bae6809fc681b390ff36408c`
+- ORDER-0299 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/Cache/OrderDataCache.cs` · `3b9dfa52d0967d7cf68cdfec45fe1d3597ca1106975446774c65e2a5469ea5bd`
+- ORDER-0300 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/Cache/OrderSnapshot.cs` · `445c22464c1b9691ce21bbc0b01b1316eac95c07f385186d0de7cef73e1c2e22`
+- ORDER-0301 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/DependencyInjection.cs` · `e35182b2d83396afadcc9290c9d67889719b46e89c8bbd09900d3c1f818a7c33`
+- ORDER-0302 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/Models/SepidarQuotationItemModel.cs` · `890188e7826104d0cfbd5ce52ff2f223a3355f943dd3c7f0ec68e54532a057cf`
+- ORDER-0303 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/Models/SepidarQuotationModel.cs` · `fce633a6b9af6ac9899ea3f359cc3c6cd90e96e6e0b2060f95d5d28e07983536`
+- ORDER-0304 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/Options/SepidarCacheOptions.cs` · `b2cec9bfc610ada12bfa9b18064f5c2da12bda490cdd139c87682edc2a5c917c`
+- ORDER-0305 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/Options/SepidarOptions.cs` · `49508ae6e98762238c6ca7b5ba2361b954857b285ba36f262cbeb1bea3b3ee48`
+- ORDER-0306 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/SepidarClient.cs` · `f404a7ee6aa855f9263cbd1ef752ed173aac714274fcc9d882481179a98d95a4`
+- ORDER-0307 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/SepidarOrderProvider.cs` · `ab10bdff82e73e36078c3781a15bfadaac68ab73590eb034ce65b849e1f66a12`
+- ORDER-0308 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/SepidarOrderQueryRepository.cs` · `2e93d495e5ac72d89b54dcfcf7408ae979c2c1b26df5970c346bf8dfa3094792`
+- ORDER-0309 · باز · `corevia-market/OrderService/OrderService.Infrastructure.SepidarRest/SyncJobs/OrderCacheWarmupJob.cs` · `af2ccc6b78683061f70a723e09817e1949a24ed41cef837d62e90e344032616d`
+- ORDER-0310 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/CreateOrderCommandHandlerIdempotencyTests.cs` · `97659fc1c15abd85b1cfb18a392792522ee611cc882f5ce7f73b5e7a38a9848e`
+  - L54 · `public Task UpdateAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L55 · `public Task CloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L56 · `public Task UnCloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L57 · `public Task CloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L58 · `public Task UnCloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L134 · `public async Task ExplicitProductCode_ResolvesToSepidarBusinessIdBeforePersistence()`
+  - L152 · `public async Task ExplicitUnknownProductCode_FailsBeforeOrderPersistence()`
+  - L165 · `public async Task BlankProductCode_FailsBeforeOrderPersistence()`
+  - L178 · `public async Task InactiveProductCode_FailsBeforeOrderPersistence()`
+  - L198 · `public async Task ExplicitProductCode_CatalogUnavailableFailsWithoutOrderPersistence()`
+  - L212 · `public async Task ExplicitProductCode_IncompleteCatalogMappingFailsWithoutOrderPersistence()`
+  - L232 · `public async Task MissingProductCode_PreservesLegacyItemIdBehavior()`
+  - L243 · `public async Task Disabled_PreservesExistingInMemoryBehavior_CreatesExactlyOnce()`
+  - L257 · `public async Task Enabled_RepeatRequestAfterCompletion_ReturnsCachedResult_DoesNotCreateAgain()`
+  - L272 · `public async Task Enabled_ConcurrentRequestsForSameBasket_CreateExactlyOnce()`
+  - L309 · `public async Task Enabled_FailedAttempt_ReleasesClaim_SoRetrySucceeds()`
+  - L335 · `throw new InvalidOperationException("Simulated Sepidar write failure.");`
+  - L339 · `public Task UpdateAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L340 · `public Task CloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L341 · `public Task UnCloseAsync(Order order, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L342 · `public Task CloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L343 · `public Task UnCloseBatchAsync(IReadOnlyCollection<Order> orders, CancellationToken cancellationToken) => Task.CompletedTask;`
+- ORDER-0311 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/CreateOrderRequestDescriptionTests.cs` · `fc71779aa5ed960d78040c5eb29f3f7699120cd7ba8f609432eeb9f729338fe8`
+  - L14 · `public void ToCommand_PreservesCanonicalAndLegacyDescriptionFields(string json, string expected)`
+  - L24 · `public void ToCommand_PrefersDescription_WhenBothCanonicalAndLegacyFieldsArePresent()`
+- ORDER-0312 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/HttpCustomerResolverTests.cs` · `860adca0b60a27bb5558f7f752513c281e953607e71b597132c56384a703e000`
+  - L14 · `public async Task GetOrCreateCustomerAsync_WhenPhoneLookupProviderFails_DoesNotCreateCustomer()`
+  - L39 · `public async Task GetOrCreateCustomerAsync_WhenLookupIsNotFound_CreatesCustomer()`
+  - L67 · `public async Task A_national_id_lookup_asks_CustomerService_for_a_direct_exact_match()`
+  - L88 · `public async Task GetOrCreateCustomerAsync_WithNationalIdFirstInPolicy_ShortCircuitsBeforePhoneOrEmail()`
+  - L112 · `public async Task GetOrCreateCustomerAsync_SkipsPolicyFieldWithNoValue_FallsThroughToNextField()`
+  - L134 · `public async Task GetOrCreateCustomerAsync_WithMoreThanOneExactMatch_ThrowsAmbiguousInsteadOfPickingOne()`
+  - L155 · `public async Task GetOrCreateCustomerAsync_WhenNoConfiguredFieldMatches_CreatesCustomer()`
+  - L175 · `public async Task GetOrCreateCustomerAsync_RejectsSubstringMatchFromCustomerServiceSearch()`
+- ORDER-0313 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/QuotationCommissionBrokerPolicyTests.cs` · `412a2514839ebd24b5a03c55e7dff6f84e935ea6b728c58be8adc7f7641edfc2`
+  - L10 · `public void ShouldWrite_RequiresEnabledCustomerConfigurationAndWooGatewayMarker()`
+  - L45 · `public void HasWooGatewayMarker_RecognizesOnlyAStandaloneNonEmptyMarker(`
+  - L54 · `public void Defaults_AreDisabledUntilCustomerEnablesTheFeature()`
+- ORDER-0314 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/QuotationExpirationOptionsTests.cs` · `7f22d055e3acc503cf69d53c83707c4b56df70600fd1dd9533629dbf2910cfdc`
+  - L9 · `public void QuotationExpirationDays_DefaultsToHistoricalThirtyDays()`
+- ORDER-0315 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/QuotationHeaderDescriptionTests.cs` · `56a0ba1314df71344c9b6c344458402a793e1d360d6195a7f52ecfcfe0c2a67f`
+  - L10 · `public void ComposeFirstItem_HeaderOnly_StoresHeaderAsLineDescription()`
+  - L18 · `public void ComposeFirstItem_HeaderAndLineText_PutsMarkersFirst()`
+  - L26 · `public void ComposeFirstItem_NoHeader_KeepsLineDescriptionUnchanged()`
+  - L34 · `public void ComposeFirstItem_LongText_IsBoundedAndKeepsLeadingMarkers()`
+  - L45 · `public void FromFirstItem_ReadsLowestRowId()`
+- ORDER-0316 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/QuotationPersistenceValuesTests.cs` · `ac9f23bab017683d7cc2a8d746fff730326b6127f26ec36035c60a90818ac594`
+  - L10 · `public void GetDocumentDate_RemovesTimeComponentThatBreaksSameDaySepidarEntry()`
+  - L20 · `public void GetAmounts_PopulatesEveryNetPriceComponentWithNonNullValues()`
+- ORDER-0317 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/SepidarDbOrderQuotationSaleTypeTests.cs` · `9b6b22340b5f635745b2e5dc44a2e32d6836b3f00bb9e4f6a36bd68993c5eaa7`
+  - L12 · `public void ConfiguredCustomerSaleTypeOverridesRequestSaleType()`
+  - L32 · `public void MissingCustomerSettingUsesRequestSaleType()`
+  - L48 · `public void MissingCustomerAndRequestTypesUseProviderDefault()`
+  - L59 · `public void InvalidConfiguredSaleTypeFailsInsteadOfSilentlyUsingAnotherType()`
+- ORDER-0318 · باز · `corevia-market/OrderService/OrderService.Infrastructure.Tests/WooQuotationEventOptionsTests.cs` · `07bf8b95208a57fe562ff6a5973167e05b5684270ae79d7b395be3a860dfc93a`
+  - L9 · `public void Defaults_AreDisabled_SoExistingCustomersSeeNoNewBehavior()`

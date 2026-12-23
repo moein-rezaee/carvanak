@@ -1,0 +1,834 @@
+# سبد و تسویه — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-basket · 9faca823bc7c
+
+- BASKET-0001 · باز · `corevia-basket/src/BasketService.Api/Program.cs` · `864995c7d16445424542390068fe9d812260baee18e431c0bbfdac9d0c8969b8`
+- BASKET-0002 · باز · `corevia-basket/src/BasketService.Application/AssemblyMarker.cs` · `f5c82d8034edf053913493a57f806abf265480f351c190e05f80325d4b5fc5ac`
+- BASKET-0003 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/AddItem/AddBasketItemCommandHandler.cs` · `6ca48b2534f2bfe9441832441bbda6234a8421f7369c221d85b54b1901e09e05`
+  - L32 · `if (request.ItemId == Guid.Empty)`
+  - L34 · `throw new BadRequestException("ItemId is required.", "InvalidItemId");`
+  - L56 · `if (basket.Status != BasketStatus.Active)`
+  - L74 · `if (cleanedInvalidItems || mergedDuplicateItems)`
+  - L88 · `if (request.Quantity <= 0)`
+  - L90 · `if (existing is not null)`
+  - L130 · `if (existing is not null && existing.UnitPrice.HasValue && existing.UnitPrice.Value > 0)`
+  - L133 · `if (existing.MaxQuantity.HasValue && newQuantityFast > existing.MaxQuantity.Value)`
+  - L134 · `throw new BadRequestException($"Quantity exceeds allowed maximum for item {request.ItemId}", "MaxQuantityExceeded");`
+  - L175 · `if (productInfo is null)`
+  - L176 · `throw new BadRequestException("Item is not available for sale.", "ItemNotAvailable");`
+  - L190 · `if (request.SaleTypeId.HasValue)`
+  - L202 · `if (resolved is null || !resolved.Found || !resolved.Fee.HasValue || resolved.Fee.Value <= 0)`
+  - L204 · `throw new BadRequestException(`
+  - L218 · `if (!unitPrice.HasValue || unitPrice.Value <= 0)`
+  - L220 · `throw new BadRequestException(`
+  - L225 · `if (unitPrice.HasValue && productInfo.TaxRate.HasValue && productInfo.TaxRate.Value > 0)`
+  - L231 · `if (maxQuantity.HasValue && newQuantity > maxQuantity.Value)`
+  - L232 · `throw new BadRequestException($"Quantity exceeds allowed maximum for item {request.ItemId}", "MaxQuantityExceeded");`
+  - L234 · `if (existing is null)`
+  - L283 · `if (latestBasket is null)`
+  - L293 · `if (latestExisting is null)`
+  - L332 · `if (cleanedInvalidItemsAfterRace || mergedDuplicateItemsAfterRace)`
+  - L397 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L398 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L399 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L400 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L401 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L414 · `if (latestBasket is null)`
+  - L416 · `throw new ConflictException(`
+  - L426 · `if (requestedQuantity <= 0)`
+  - L428 · `if (persistedItem is not null)`
+  - L430 · `throw new ConflictException(`
+  - L438 · `if (persistedItem is null || persistedItem.Quantity != requestedQuantity)`
+  - L440 · `throw new ConflictException(`
+- BASKET-0004 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/AddItem/AddBasketItemCommandValidator.cs` · `1f512e9293321953db3d2fdd70dddf53866dca7da9ba22f6690a58b3d6f44a96`
+- BASKET-0005 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/ApplyCoupon/ApplyCouponCommandHandler.cs` · `b04f51336e3aecb2671c6ba65683b6fe46f28adfd9a53d43bfb42fc455f0c071`
+  - L22 · `throw new NotImplementedFeatureException("Coupon functionality is not yet available. Please try again later.");`
+- BASKET-0006 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/ApplyCoupon/ApplyCouponCommandValidator.cs` · `68a935b9036b211b5b1537f186a5bb3c585c199d4429588db86128e2aeba8160`
+- BASKET-0007 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/Checkout/CheckoutBasketCommandHandler.cs` · `73b80e8eaf25a770bac5e4e4a640383a24cdd45f7228676b5875aee78a7a6b16`
+  - L45 · `if (!Enum.IsDefined(typeof(DeliveryMethodType), request.DeliveryMethod))`
+  - L46 · `throw new BadRequestException("Invalid delivery method.", "InvalidDeliveryMethod");`
+  - L48 · `if (!Enum.IsDefined(typeof(Domain.Entities.PaymentMethod), request.PaymentMethod))`
+  - L49 · `throw new BadRequestException("Invalid payment method.", "InvalidPaymentMethod");`
+  - L52 · `if (request.DeliveryMethod == (int)DeliveryMethodType.CodPost && request.PaymentMethod == (int)Domain.Entities.PaymentMethod.PayInStore)`
+  - L53 · `throw new BadRequestException("Cannot use PayInStore payment method with CodPost delivery.", "InvalidPaymentDeliveryCombination");`
+  - L56 · `if (basket is null)`
+  - L57 · `throw new NotFoundException("Basket not found for current user.", "BasketNotFound");`
+  - L64 · `if (basket.Status == BasketStatus.CheckedOut)`
+  - L65 · `throw new ConflictException("This cart was already checked out from another device. Your cart will be refreshed.", "BasketAlreadyCheckedOut");`
+  - L66 · `if (basket.Status != BasketStatus.Active)`
+  - L67 · `throw new ConflictException("Basket state changed on another device. Your cart will be refreshed.", "BasketStateConflict");`
+  - L68 · `if (basket.Items.Count == 0)`
+  - L69 · `throw new BadRequestException("Basket is empty.", "EmptyBasket");`
+  - L74 · `if (!string.IsNullOrWhiteSpace(request.PhoneNumber))`
+  - L77 · `if (string.IsNullOrWhiteSpace(resolvedCustomerId))`
+  - L79 · `throw new BadRequestException(`
+  - L85 · `if (customerAddressIds.Count > 0)`
+  - L89 · `if (!basketAddressIsKnown)`
+  - L102 · `if (basket.AddressId is null || basket.AddressId == Guid.Empty)`
+  - L103 · `throw new BadRequestException("Address is required for checkout.", "AddressRequired");`
+  - L106 · `if (duplicateGroups.Count > 0)`
+  - L114 · `throw new BadRequestException(`
+  - L120 · `if (basket.IsGuest)`
+  - L125 · `throw new BadRequestException("Guest baskets cannot be checked out. Please log in.", "GuestBasketCheckoutNotAllowed");`
+  - L129 · `if (!string.IsNullOrWhiteSpace(basket.CouponCode))`
+  - L132 · `throw new BadRequestException("Coupon functionality is not yet available. Please remove the coupon code and try again.", "CouponFeatureInactive");`
+  - L137 · `if (overLimitItems.Count > 0)`
+  - L146 · `throw new BadRequestException(`
+  - L157 · `if (basket.Items.Count > maxItems)`
+  - L158 · `throw new BadRequestException($"حداکثر تعداد محصولات قابل ثبت در هر فاکتور {maxItems} مورد است.", "BasketItemLimitExceeded");`
+  - L159 · `if (basket.Items.Sum(i => i.NetPrice ?? 0) > maxTotalPrice)`
+  - L162 · `throw new BadRequestException($"سقف مبلغ مجاز هر فاکتور {maxTotalPriceToman:N0} تومان است.", "BasketTotalPriceLimitExceeded");`
+  - L168 · `if (validItems.Count == 0)`
+  - L169 · `throw new BadRequestException("Basket contains no valid items.", "NoValidItems");`
+  - L172 · `if (missingSaleTypes.Count > 0)`
+  - L173 · `throw new BadRequestException("SaleTypeId is required for all items.", "SaleTypeRequired");`
+  - L176 · `if (saleTypeIds.Length > 1)`
+  - L177 · `throw new BadRequestException("All items must share the same sale type.", "MixedSaleTypes");`
+  - L186 · `if (catalogValidationUnavailable)`
+  - L195 · `throw new ExternalServiceException(`
+  - L201 · `if (!catalogValidationUnavailable && !validationResult.IsValid)`
+  - L210 · `throw new BadRequestException(`
+  - L222 · `if (validatedItem is not null)`
+  - L234 · `if (validatedItem is null || validatedItem.UnitPrice <= 0 || string.IsNullOrWhiteSpace(validatedItem.CurrencyId))`
+  - L236 · `throw new BadRequestException($"Price/CurrencyId could not be resolved for item {item.ItemId}.", "PriceNotResolved");`
+  - L248 · `if (zeroPriceItems.Length > 0)`
+  - L250 · `throw new BadRequestException(`
+  - L255 · `if (currencyIds.Count != 1)`
+  - L256 · `throw new BadRequestException("All items must share the same currency.", "MixedCurrencies");`
+  - L261 · `if (!catalogValidationUnavailable)`
+  - L270 · `if (duplicateStockEntries.Length > 0)`
+  - L285 · `if (basket.DeliveryMethod is null)`
+  - L286 · `throw new BadRequestException("Delivery method is required for checkout.", "DeliveryMethodRequired");`
+  - L287 · `if (basket.PaymentMethod is null)`
+  - L288 · `throw new BadRequestException("Payment method is required for checkout.", "PaymentMethodRequired");`
+  - L340 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L347 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L349 · `throw new BadRequestException("CustomerId could not be resolved for current user.", "CustomerNotFound");`
+  - L385 · `if (!orderResult.Success)`
+  - L388 · `if (orderResult.StatusCode == StatusCodes.Status400BadRequest)`
+  - L391 · `throw new BadRequestException(orderResult.ErrorMessage ?? "ثبت سفارش ناموفق بود.", resolvedCode);`
+  - L394 · `throw new ExternalServiceException($"Failed to create order: {orderResult.ErrorMessage}");`
+  - L397 · `if (request.PaymentMethod == (int)Domain.Entities.PaymentMethod.PayInStore)`
+  - L433 · `if (!paymentResult.Success)`
+  - L436 · `throw new ExternalServiceException($"Failed to start payment: {paymentResult.ErrorMessage}");`
+  - L468 · `if (basket.Status == BasketStatus.Locked && !paymentStarted)`
+  - L488 · `if (!string.IsNullOrWhiteSpace(upstreamErrorCode))`
+  - L494 · `if (message.Contains("وضعیت حساب خرید مشتری معتبر نیست", StringComparison.OrdinalIgnoreCase))`
+  - L528 · `if (!validated.IsAvailable &&`
+  - L542 · `if (adjustmentMessages.Length > 0)`
+  - L555 · `if (validationResult.IsValid)`
+  - L560 · `if (validationResult.Errors.Count == 0)`
+  - L570 · `if (requestedItemIds.Length == 0)`
+  - L579 · `if (groupedItems.Count < requestedItemIds.Length)`
+  - L584 · `if (requestedItemIds.Any(itemId => !groupedItems.ContainsKey(itemId)))`
+  - L589 · `if (groupedItems.Values.Any(HasInconsistentValidationRows))`
+  - L603 · `if (requestedPrices.Count == 0)`
+  - L608 · `if (priceResults.Count == 0)`
+  - L624 · `if (groupedResults.Count < requestedKeys.Length)`
+  - L629 · `if (requestedKeys.Any(key => !groupedResults.ContainsKey(key)))`
+  - L634 · `if (groupedResults.Values.Any(HasInconsistentPriceRows))`
+  - L647 · `if (rows.Count <= 1)`
+  - L663 · `if (rows.Count <= 1)`
+  - L695 · `if (!item.MaxQuantity.HasValue)`
+  - L701 · `if (allowed < 0)`
+  - L706 · `if (item.Quantity <= allowed)`
+  - L712 · `if (item.UnitPrice.HasValue)`
+  - L720 · `if (!BasketCleanup.RemoveInvalidItems(basket) && !changed)`
+  - L746 · `if (!validationLookup.TryGetValue(item.ItemId, out var validatedItem))`
+  - L751 · `if (!validatedItem.IsAvailable || validatedItem.AvailableQty <= 0)`
+  - L759 · `if (availableQuantity < item.Quantity)`
+  - L770 · `if (!BasketCleanup.RemoveInvalidItems(basket) && !changed)`
+  - L800 · `throw new ConflictException(conflictMessage, conflictCode);`
+  - L807 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L808 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L809 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L810 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L811 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+- BASKET-0008 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/Checkout/CheckoutBasketCommandValidator.cs` · `6bbb6a3b94c7c6bd9c731374feb68fb682df7e2a56575217e597b04002918c70`
+- BASKET-0009 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/Clear/ClearBasketCommandHandler.cs` · `2dfc415baf33ecc1a660ae79e1d454d99110fc25f7facc8300be532f53bd78d0`
+  - L49 · `if (basket.CreatedAt == default)`
+- BASKET-0010 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/Clear/ClearBasketCommandValidator.cs` · `38dd60f5f7f716028c9d274724c36f59431fec14c79d9147ec1c02c36f4d5e7d`
+- BASKET-0011 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/MergeGuestBasket/MergeGuestBasketCommandHandler.cs` · `ba7feebc89abf4b4a27a44b389c4f91bdb5184a9dd2b17ac680f465dc9244d52`
+  - L38 · `if (invalidGuestItemsCount > 0)`
+  - L53 · `if (dedupedGuestItemsCount > 0)`
+  - L81 · `if (basket.Status != BasketStatus.Active)`
+  - L99 · `if (removedInvalidItems || mergedDuplicateItems)`
+  - L173 · `if (priceRequests.Count > 0)`
+  - L178 · `if (Guid.TryParse(r.ItemId, out var itemId) && Guid.TryParse(r.SaleTypeId, out var saleTypeId))`
+  - L196 · `if (guestItem.SaleTypeId.HasValue)`
+  - L199 · `if (!pricesByKey.TryGetValue(key, out var resolved) || !resolved.Found || !resolved.Fee.HasValue || resolved.Fee.Value <= 0)`
+  - L217 · `if (productInfo?.Price is > 0)`
+  - L223 · `if (!unitPrice.HasValue || unitPrice.Value <= 0)`
+  - L234 · `if (productInfo is null &&`
+  - L253 · `if (productInfo?.TaxRate.HasValue == true && productInfo.TaxRate.Value > 0)`
+  - L259 · `if (productInfo?.Stock.HasValue == true && productInfo.Stock.Value > 0)`
+  - L264 · `if (existing is not null)`
+  - L266 · `if (maxQuantity.HasValue && guestItem.Quantity > maxQuantity.Value)`
+  - L287 · `if (maxQuantity.HasValue && guestItem.Quantity > maxQuantity.Value)`
+  - L326 · `if (mergedCount > 0 || removedInvalidItems || mergedDuplicateItems)`
+  - L349 · `if (latestBasket is not null)`
+  - L353 · `if (cleanedInvalidAfterRace || mergedDuplicateAfterRace)`
+  - L378 · `if (expectedMergedQuantities.Count > 0)`
+  - L424 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L425 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L426 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L427 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L428 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L441 · `if (latestBasket is null)`
+  - L443 · `throw new ConflictException(`
+  - L452 · `if (!expectedMergedQuantities.TryGetValue(key, out var expectedQuantity))`
+  - L457 · `if (item.Quantity >= expectedQuantity)`
+  - L463 · `if (pendingKeys.Count > 0)`
+  - L465 · `throw new ConflictException(`
+- BASKET-0012 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/MergeGuestBasket/MergeGuestBasketCommandValidator.cs` · `1ae5eb51198faf7e1c1bb4f3e82aa7002efc15e82b4b07d3e91be71c9990be8d`
+- BASKET-0013 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/RemoveItem/RemoveBasketItemCommandHandler.cs` · `a5846dfc667ee563f18e3167051d2ddc05f112d7405af368d966145b9fbd7d7d`
+  - L27 · `if (basket is null)`
+  - L29 · `throw new NotFoundException("Basket not found.", "basket_not_found");`
+  - L41 · `if (item is not null)`
+  - L50 · `if (removed)`
+  - L68 · `if (latestBasket is null)`
+  - L70 · `throw new ConflictException(`
+  - L106 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L107 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L108 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L109 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L110 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+- BASKET-0014 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/RemoveItem/RemoveBasketItemCommandValidator.cs` · `36953f775b5de16a46c6b4c3ea1c169e480dae5ab0ba681e112fc76f104f09c0`
+- BASKET-0015 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/SetAddress/SetAddressCommandHandler.cs` · `7b1aa71f18415d8521145967e066f9e928176a015c1994a5a83cb31cf8d9d815`
+  - L30 · `if (!isOwner)`
+  - L32 · `throw new BadRequestException("Address does not belong to the current user.", "AddressNotOwned");`
+  - L58 · `if (basket.CreatedAt == default)`
+- BASKET-0016 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/SetAddress/SetAddressCommandValidator.cs` · `beeb61cefec21ca734fc2dc2eb482325443c5d5ccf1bf43d5b207268096996c5`
+- BASKET-0017 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/SetDeliveryMethod/SetDeliveryMethodCommandHandler.cs` · `983a7e4bade6397a9af43754e309f83f5f5b693653b3f4d3b1ba4281d92331ff`
+  - L29 · `if (!deliveryMethodDto.IsActive)`
+  - L31 · `throw new BadRequestException($"Delivery method '{request.DeliveryMethod}' is not active.");`
+  - L56 · `if (basket.CreatedAt == default)`
+- BASKET-0018 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/SetDeliveryMethod/SetDeliveryMethodCommandValidator.cs` · `5f860fc2aa92c8a8ba0a910f24312743f08bfd101486dd0d2e714f3de31af25f`
+- BASKET-0019 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/SetPaymentMethod/SetPaymentMethodCommandHandler.cs` · `4b135adeccb35c7d9cea344dd493e1d2270652b02d916f806e2c874b1d4287f9`
+  - L44 · `if (basket.CreatedAt == default)`
+- BASKET-0020 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/SetPaymentMethod/SetPaymentMethodCommandValidator.cs` · `3201239969da1098422409de8904aa4c76fa8e7b39b47565cfbd2b63944beb30`
+- BASKET-0021 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/UpdateItem/UpdateBasketItemCommandHandler.cs` · `7e13a4db49c437ab838c91ab901352c867fab20b8c322485b1a13913866f380c`
+  - L22 · `if (basket is null)`
+  - L24 · `throw new NotFoundException("Basket not found.", "basket_not_found");`
+  - L36 · `if (cleanedInvalidItems || mergedDuplicateItems)`
+  - L43 · `if (item is null)`
+  - L44 · `throw new NotFoundException("Basket item not found.", "basket_item_not_found");`
+  - L47 · `if (request.Quantity <= 0)`
+  - L51 · `if (item.MaxQuantity.HasValue && request.Quantity > item.MaxQuantity.Value)`
+  - L52 · `throw new BadRequestException($"Quantity exceeds allowed maximum for item {item.ItemId}", "MaxQuantityExceeded");`
+- BASKET-0022 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Commands/UpdateItem/UpdateBasketItemCommandValidator.cs` · `3836bb0af0ae456d9d056064ede7dc5702245e1bf5d166ff11d2db9e05fc88bc`
+- BASKET-0023 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Helpers/BasketCheckoutLockRecovery.cs` · `4ca74f24bf975765d2ea505bebd54a89a2eabed92658315594b3cdc2a471ecaf`
+- BASKET-0024 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Helpers/BasketCleanup.cs` · `a8cbf56a7c171d141d64f29ecffa9d850d92623a65d66f969edfc670d1e6e4b9`
+- BASKET-0025 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Mappers/BasketItemMapper.cs` · `f9299763daecb7aa7043c8d526844ce15842fa25ff08379542ded0baa01df381`
+- BASKET-0026 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Queries/GetById/GetBasketByIdQueryHandler.cs` · `fcdedaedef6c5b1990dba8c4dce99ad4f3171d194bc1707c758a6cb5896eac39`
+  - L20 · `if (basket is null)`
+- BASKET-0027 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Queries/GetById/GetBasketByIdQueryValidator.cs` · `3c521f6a116a5dbd3dfa49725b1380a2b32ad8643f321875cb54ba61f55798da`
+- BASKET-0028 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Queries/GetCurrent/GetCurrentBasketQueryHandler.cs` · `5ac6796145abecd4b06493bc3e99c2d83f9635d1651d1dd25d9db523b1d48f87`
+  - L39 · `if (basket is not null && basket.IsGuest)`
+  - L42 · `if (DateTimeOffset.UtcNow > expirationDate && basket.Status == BasketStatus.Active)`
+  - L51 · `if (basket is null || basket.Status == BasketStatus.Expired)`
+  - L70 · `if (basket.Status == BasketStatus.Active && basket.DeliveryMethod is null)`
+  - L76 · `if (basket.Status == BasketStatus.Active && basket.PaymentMethod is null)`
+  - L82 · `if (removedInvalidItems || normalized || refreshedSnapshots)`
+  - L127 · `if (product is null)`
+  - L136 · `if (product.Stock.HasValue && product.Stock.Value > 0)`
+  - L158 · `if (item.ItemId == Guid.Empty || item.Quantity <= 0)`
+  - L163 · `if (string.IsNullOrWhiteSpace(item.ProductSnapshot))`
+  - L169 · `if (string.IsNullOrWhiteSpace(title))`
+- BASKET-0029 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Queries/GetCurrent/GetCurrentBasketQueryValidator.cs` · `ad4c4e37f9a3cb813275bdacad12a0e58f3bc64eaeed93cd271c4edc4fc0eade`
+- BASKET-0030 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Queries/GetPaged/GetBasketsPagedQueryHandler.cs` · `f3394d1ad9a6c081f4ec22cdfc8b6f06bb6b24803c7e030775458905934002d3`
+- BASKET-0031 · باز · `corevia-basket/src/BasketService.Application/Features/Baskets/Queries/GetPaged/GetBasketsPagedQueryValidator.cs` · `579d287c5af4eab01cd40d0e4301f415dc0e5c686dcdf1d0d98526ca4b1504e2`
+- BASKET-0032 · باز · `corevia-basket/src/BasketService.Application/Options/Common/BasketExpirationOptions.cs` · `56eeb788d38360bee5d488422ad5471cea2a867135ef962afec1d5b5003e22f1`
+- BASKET-0033 · باز · `corevia-basket/src/BasketService.Application/Options/Common/BasketLimitsOptions.cs` · `277ec9743d16cd66105f37ab85668f2b83aacb96a636348005cffb0bdd9e64f8`
+- BASKET-0034 · باز · `corevia-basket/src/BasketService.Application/Options/Common/DeliveryMethodsOptions.cs` · `7bfd0952f77b0e6c7e066980574eae2bd01e424d0369bead2e609b49addd88be`
+- BASKET-0035 · باز · `corevia-basket/src/BasketService.Application.Contracts/Common/Pagination/PagedResponse.cs` · `b61d693459b5da8c7f6694f9351db639339ee9a8bb3258cd3d5eb2e8b58fee6d`
+- BASKET-0036 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketAddressRequest.cs` · `a0943823ab48d87d5f0e0d9dadf130d15d1c4e98a255553bdf1639f5137afd35`
+- BASKET-0037 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketCheckoutRequest.cs` · `b48eb3561259d72b5d464e69bc68d5ae6660c257606cbe48e80523a856384b14`
+- BASKET-0038 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketCouponRequest.cs` · `cc997bda0141409caedd18f2b72fced4c8dcf3d81a58e1036096319d17e2cbce`
+- BASKET-0039 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketDeliveryMethodRequest.cs` · `2f1c193fc6e9aa21da08bb9d7c8fb68cbc0460f9ca0103e9f76904491a4995a4`
+- BASKET-0040 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketItemRequest.cs` · `02801685384133825cf9263831c6e1f77edf176d459beffc1444e37d8d9f6af2`
+- BASKET-0041 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketItemUpdateRequest.cs` · `b8b361d3bf4c52b67b68fbd72601a6d5214ebc179e8a179a030a919f135dfedd`
+- BASKET-0042 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketMergeRequest.cs` · `e49da0b558012205bf1cab5ba4061a3f6440b33c13f8146e72285dee5d622c1d`
+- BASKET-0043 · باز · `corevia-basket/src/BasketService.Application.Contracts/Contracts/Me/MeBasketPaymentMethodRequest.cs` · `cb39c09e32044dbbcea75e97d5e4e462aab008fc5b1edaffa3bfd819ef531193`
+- BASKET-0044 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/AddItem/AddBasketItemCommand.cs` · `492f79d88ff12b899cf1e13d1285546392c64a96966f0e952fea7fa05a4b8c06`
+- BASKET-0045 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/ApplyCoupon/ApplyCouponCommand.cs` · `d797255ddb42ce72626b193f52b618efb85b19294b7da66547a475c630cee6a9`
+- BASKET-0046 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/Checkout/CheckoutBasketCommand.cs` · `4b939fec482cdaab65ef7238cc76c48932c9cda64e9d94f45c6d155e7d969c42`
+- BASKET-0047 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/Clear/ClearBasketCommand.cs` · `093f4f63c221ccf283b7fd97b348228d4ba26fec8aa192a6771cdadc7b60fc0b`
+- BASKET-0048 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/MergeGuestBasket/MergeGuestBasketCommand.cs` · `21d1529a4b7b1677c4cf3f291567a7a8b19e49ba80edcb322d7887432ce05a28`
+- BASKET-0049 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/RemoveItem/RemoveBasketItemCommand.cs` · `2d4dc40ab834268115b3642d3429f156b5e610069a4c6e08290bcd96e5604e18`
+- BASKET-0050 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/SetAddress/SetAddressCommand.cs` · `40ad2b4d0ababc304e419ef0e0340b55c3be56a8e2a83e4e83601266bcdbf2b7`
+- BASKET-0051 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/SetDeliveryMethod/SetDeliveryMethodCommand.cs` · `fa3448057ffe904f3f311ea1ebee6347afaa5415e40702aae4e52a8e75e166b3`
+- BASKET-0052 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/SetPaymentMethod/SetPaymentMethodCommand.cs` · `722a26f77f96306ffb5b8fd245d54d43564bf0234557fd49e14a2500376039cb`
+- BASKET-0053 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Commands/UpdateItem/UpdateBasketItemCommand.cs` · `28868d53d41d724d44f282861d33b03dee735986557060111e7994d35ee20a51`
+- BASKET-0054 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Dtos/BasketCheckoutResultDto.cs` · `b5666e7e817ae67bc7fced4d79a94503d27500de0f6e129642e67131b657f528`
+- BASKET-0055 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Dtos/BasketDto.cs` · `18c118aedbe88ba88239164916ab104fe6fe41ca62ed3e16528231ec6e284dec`
+- BASKET-0056 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Dtos/BasketItemDto.cs` · `638ecd169e4d900922c78cce0656f327c7d35138108019c435d54cadef5d15ed`
+- BASKET-0057 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Queries/GetById/GetBasketByIdQuery.cs` · `701a0dbce3b7ac1e3a868a6f162249f3debaac9d6adb9b57b2a4b8da35c6c4ab`
+- BASKET-0058 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Queries/GetCurrent/GetCurrentBasketQuery.cs` · `29a543f7b1a66b05bcb44c2f8f4acfde9f5a7f82fd3386caf31909d857fd4fa5`
+- BASKET-0059 · باز · `corevia-basket/src/BasketService.Application.Contracts/Features/Baskets/Queries/GetPaged/GetBasketsPagedQuery.cs` · `0455a22cb9b744523d4565c41ee73ddf85eca5c4f65406ec38cd29b8508e91d2`
+- BASKET-0060 · باز · `corevia-basket/src/BasketService.Composition/BasketApi.cs` · `1f089ec954845d0b69d068b53d562b0c84afba1a1261c03f42776343b4420b41`
+- BASKET-0061 · باز · `corevia-basket/src/BasketService.Composition/DependencyInjection.cs` · `afad7a2f6c886e7c49835dd7f7a20856a1bea2f07dbb0ab8d51a1a3a0673f760`
+- BASKET-0062 · باز · `corevia-basket/src/BasketService.Domain/AssemblyMarker.cs` · `855ed075baa47202d61fd799a79355d2cc9451df58ff5f95f009fdd4211be11f`
+- BASKET-0063 · باز · `corevia-basket/src/BasketService.Domain/Entities/Basket.cs` · `d6a65a90dfad7260e12758963a6abd6b857ae8422b57572d6f71816038a113b3`
+- BASKET-0064 · باز · `corevia-basket/src/BasketService.Domain/Entities/BasketItem.cs` · `78df691315ed0d633df85dcb5ce2e42c86930242292dfc84dfbc82bf6a048579`
+- BASKET-0065 · باز · `corevia-basket/src/BasketService.Domain/Ports/IBasketRepository.cs` · `1b59f9472fef8af7eaf61c3b230d2cc8e3d11504f9ed6e3d6534accd84b2eea1`
+- BASKET-0066 · باز · `corevia-basket/src/BasketService.Domain/Ports/ICatalogService.cs` · `8bafe8d9dcbd6c53cfbd613ceecec98fe2553251c36b01fc57757c59e415f4b2`
+- BASKET-0067 · باز · `corevia-basket/src/BasketService.Domain/Ports/ICustomerService.cs` · `952c570aa3ea2e4b92cc0ca19625a4be06135427903c6fb80adb75c2abbf03ec`
+- BASKET-0068 · باز · `corevia-basket/src/BasketService.Domain/Ports/IDbInitializer.cs` · `d204e1d26d4ecd7a891474ef0261e94aa12f3a413b397b91d678b4650cc452b0`
+- BASKET-0069 · باز · `corevia-basket/src/BasketService.Domain/Ports/IDeliveryMethodProvider.cs` · `1da4142341d49e56cadd963fdebca43abcab9dd9f533619fa185c02a1d50458d`
+- BASKET-0070 · باز · `corevia-basket/src/BasketService.Domain/Ports/IOrderService.cs` · `9f28f56a200d8afae97c49844c0e9e8933ea0911a2ec32388db9d826f4fe8104`
+- BASKET-0071 · باز · `corevia-basket/src/BasketService.Domain/Ports/IPaymentService.cs` · `d2a05573053377088d6db61c5eae58fcc24eaa8b4c0e1de0337c1222c03ca9af`
+- BASKET-0072 · باز · `corevia-basket/src/BasketService.Domain/Tenancy/ITenantOwned.cs` · `bcae5760103466b31243c8c8363ef641fcf2ecc39341e447cf3a9fae9b30e550`
+- BASKET-0073 · باز · `corevia-basket/src/BasketService.Domain.Shared/Entities/BasketStatus.cs` · `716c3784a1fb866bf9b5b2887d632baec98b5e9e166412881e12c742b8a5bd41`
+- BASKET-0074 · باز · `corevia-basket/src/BasketService.Domain.Shared/Entities/PaymentMethod.cs` · `a5a32f2bd66f8952cc95397fc574193c5fd5523e79a0ba5051a57e893186137c`
+- BASKET-0075 · باز · `corevia-basket/src/BasketService.Domain.Shared/Enums/DeliveryMethodType.cs` · `09009b653168bf1a9c8fd7d201ae4fb256be0e20d4f8e918a1035b353e62a04e`
+- BASKET-0076 · باز · `corevia-basket/src/BasketService.HttpApi/Controllers/BasketController.cs` · `f9f7fbfbde6a7e78d418ab946567410a504d1090d4dcaecf276fce0dab0a11a1`
+  - L13 · `[Route("v1/api/[controller]")]`
+  - L23 · `[HttpGet("{id:guid}")]`
+  - L33 · `[HttpGet("Paged")]`
+- BASKET-0077 · باز · `corevia-basket/src/BasketService.HttpApi/Controllers/MeController.cs` · `6db3231510afcae9767de33dd0102958a4a6576ea01cb64f255f1f5c443db930`
+  - L26 · `[Route("v1/api/Me/Basket")]`
+  - L38 · `[HttpDelete]`
+  - L56 · `[HttpGet]`
+  - L74 · `[HttpPost("Items")]`
+  - L99 · `[HttpPut("Items/{id:guid}")]`
+  - L122 · `[HttpDelete("Items/{id:guid}")]`
+  - L141 · `[HttpPost("ApplyCoupon")]`
+  - L160 · `[HttpPost("SetAddress")]`
+  - L179 · `[HttpPost("SetDeliveryMethod")]`
+  - L198 · `[HttpPost("SetPaymentMethod")]`
+  - L217 · `[HttpPost("Checkout")]`
+  - L243 · `[HttpPost("Merge")]`
+- BASKET-0078 · باز · `corevia-basket/src/BasketService.HttpApi/Security/BasketAccess.cs` · `94929d7c5362947f4ddeeab664ace59bbbd8eafbcae651a0e45bc2c08902947d`
+- BASKET-0079 · باز · `corevia-basket/src/BasketService.HttpApi.Client/Baskets/BasketClient.cs` · `84978769e3208616d6235b2a7a7d5e86bd8583b930434ca88912bca96e6cbb17`
+- BASKET-0080 · باز · `corevia-basket/src/BasketService.HttpApi.Client/Common/ApiRoute.cs` · `ec223a3a0377c2ef257e18acb8891317e3c1da7b27f058fede9abc98439cdb27`
+- BASKET-0081 · باز · `corevia-basket/src/BasketService.HttpApi.Client/Me/MeClient.cs` · `1983d1689a338ed137797e3e1f6086a84652174581364bf3c1d90584ad6ca708`
+- BASKET-0082 · باز · `corevia-basket/src/BasketService.Infrastructure/Configuration/AuthenticationOptions.cs` · `ce7576f2f46ea0222d8bf4cc760bc93fb4d2f7d22ab732396f056976a231c1b7`
+- BASKET-0083 · باز · `corevia-basket/src/BasketService.Infrastructure/Configuration/KeycloakOptions.cs` · `06ba0f11f906f20ffd4080f431d60d27c422e6edc7d1e5b9650300c5445d6b2b`
+- BASKET-0084 · باز · `corevia-basket/src/BasketService.Infrastructure/DependencyInjection.cs` · `8d1e4c1d98e4c1329337989d0ed4a47d9718a6469d4cc3921f6877b4de6444a1`
+- BASKET-0085 · باز · `corevia-basket/src/BasketService.Infrastructure/Providers/LocalDeliveryMethodProvider.cs` · `1b8b3afe94d5a32ee6f4587db7fe0cc964c1cd91d60641e8e511da81288da4e9`
+- BASKET-0086 · باز · `corevia-basket/src/BasketService.Infrastructure.Database/Context/BasketDbContext.cs` · `d0a7233f6be262dc17083c203d77152fc486280bcb843055ceac18245e3df51f`
+- BASKET-0087 · باز · `corevia-basket/src/BasketService.Infrastructure.Database/DependencyInjection.cs` · `5c8e6660dad5147ddad5bd03f513c95e6f37759e8e8168f072a654d78c7bd97d`
+- BASKET-0088 · باز · `corevia-basket/src/BasketService.Infrastructure.Database/Initialization/DbInitializer.cs` · `3005bcc4dee82aa75889556189120e2568f8a1dd02d38fe1de476fd78b49fb0d`
+- BASKET-0089 · باز · `corevia-basket/src/BasketService.Infrastructure.Database/Providers/RequiredPasswordDatabaseProvider.cs` · `d5173a26b9a1cda9f6e61aa32fffe5af8fbf3275523d88a58dbf9af98c620982`
+- BASKET-0090 · باز · `corevia-basket/src/BasketService.Infrastructure.Database/Repositories/BasketRepository.cs` · `1dc7cff8bd00b2eb5a9864fd334e76668c30ea22b22bbe1b1c0cbc0b0e97d6a1`
+- BASKET-0091 · باز · `corevia-basket/src/BasketService.Link.Peers.Rest/DependencyInjection.cs` · `7ab18cc5ff582b4026c8158222d1c8629d74591eb53e8def7bf8ec4b87f09fbd`
+- BASKET-0092 · باز · `corevia-basket/src/BasketService.Link.Peers.Rest/ExternalServices/CachedCatalogService.cs` · `44b508b856147eed6c5f55f689b6d564fdac27370bc2f481687890e87056f726`
+- BASKET-0093 · باز · `corevia-basket/src/BasketService.Link.Peers.Rest/ExternalServices/CatalogCacheOptions.cs` · `3d667b65ecb83b9275a088351fea88f5e75c98718ef74fd99bca6a0935d8306e`
+- BASKET-0094 · باز · `corevia-basket/src/BasketService.Link.Peers.Rest/ExternalServices/CatalogServiceClient.cs` · `8f891426d79bb2930476d671bf3a527e5e34e294bb44137f2ee52eb65cb941dd`
+- BASKET-0095 · باز · `corevia-basket/src/BasketService.Link.Peers.Rest/ExternalServices/CustomerServiceClient.cs` · `50004cfac8267d3257592cc9f19f39fa59c4596888c07abcc88ebd1f86c3b8ee`
+- BASKET-0096 · باز · `corevia-basket/src/BasketService.Link.Peers.Rest/ExternalServices/OrderServiceClient.cs` · `d0dceae4d4b119f8a43d0c25a9634693397d4b580cf265516d6f2b5e2b57c4f5`
+- BASKET-0097 · باز · `corevia-basket/src/BasketService.Link.Peers.Rest/ExternalServices/PaymentServiceClient.cs` · `5e018703670c3a89566209e881ade965c5f8ab2cf1b33b9d11b5c4dab5cef3e7`
+- BASKET-0098 · باز · `corevia-basket/src/BasketService.Mcp/Health/McpHealthEndpoints.cs` · `3370606de411de91f111eb602a1e329d5feb380a50799400032edbd66beba042`
+- BASKET-0099 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/BasketMcpAudit.cs` · `70957d3b394affbf393387123f39d7c5ae57f821c57ba8238023ba26a021b7c1`
+- BASKET-0100 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/BasketMcpAuthentication.cs` · `2809fa99c39bc072ce6ff3f29f631c8e660bfbb58d8ec3337c7a63a352cb9a44`
+- BASKET-0101 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/BasketMcpExecutionContext.cs` · `381384cd56199ced02dcea0709e66bb2ef7c39f8dd8b9685feddf0d81bdd1559`
+- BASKET-0102 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/BasketMcpOptions.cs` · `1e95d12d005d4c3543abd4d52a121e1ab83d05791b280ad321ca3a8973962241`
+- BASKET-0103 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/BasketMcpToolCatalog.cs` · `3c813761dac9b784a0cb6f2ec0ebd42643eda3dc4adb305d7ecd76cc6ce3f463`
+- BASKET-0104 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/BasketMcpToolExecutor.cs` · `e3e2b55ac627f8ee4c4ac134611341e33ae70eb1efa94175636387f348a8b0cd`
+- BASKET-0105 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/BasketMcpTools.cs` · `8f1b40cc989ecd99027d70cf6c32be6e1377f7dc9c70289959b7310854a8bd1f`
+- BASKET-0106 · باز · `corevia-basket/src/BasketService.Mcp/Mcp/McpTransportSelector.cs` · `5896696bb0e3082d3948862371059668efc9213a802d350c17c5734a341cae7d`
+- BASKET-0107 · باز · `corevia-basket/src/BasketService.Mcp/Program.cs` · `8238ad2d514c1c2da60eedd7ff62144fe855118cc2aa8fbca80751f896d6ae25`
+- BASKET-0108 · باز · `corevia-basket/test/BasketService.Api.Tests/AccessEnforcementTests.cs` · `abed02c7d1c5ae079b358173a00a671b23302d582d20658ba640b6e4cf5582a9`
+  - L34 · `public async Task InitializeAsync()`
+  - L52 · `public async Task DisposeAsync() => await _app.DisposeAsync();`
+  - L69 · `public void Every_action_asks_for_exactly_one_permission_of_the_catalog_and_every_catalog_key_is_used()`
+  - L86 · `public void Every_key_is_reached_by_a_realm_scope()`
+  - L109 · `public async Task A_request_without_a_token_is_401()`
+  - L116 · `public async Task A_token_without_a_matching_scope_gets_403_everywhere()`
+  - L128 · `public async Task The_read_scope_opens_the_reads_and_not_the_writes()`
+  - L138 · `public async Task The_write_scope_opens_the_writes_and_the_admin_reads_as_the_old_policy_did()`
+  - L147 · `public async Task The_legacy_self_scope_opens_only_the_me_routes_and_never_the_admin_ones()`
+  - L156 · `public async Task An_operator_role_passes_everywhere_and_a_scope_is_not_needed()`
+- BASKET-0109 · باز · `corevia-basket/test/BasketService.Api.Tests/BasketControllerAndRoutingTests.cs` · `c5d25291390b1c5920f1db52b13cdcef3fdf70d0326e663a851a4979595e5e57`
+  - L21 · `public async Task GetById_Returns_NotFound_For_Missing_Basket()`
+  - L28 · `public async Task GetById_Returns_Ok_With_The_Basket()`
+  - L38 · `public async Task GetPaged_Passes_Paging_Through()`
+  - L47 · `public void Permissions_And_Route_Prefixes_Are_The_Published_Contract()`
+  - L56 · `public void Me_Controller_Exposes_Exactly_The_Documented_Routes()`
+- BASKET-0110 · باز · `corevia-basket/test/BasketService.Api.Tests/MeControllerTests.cs` · `9b4b433a7e0487aabd3726e78e75a1ecc328d965aa967b3b8766abf1825bf797`
+  - L63 · `public async Task Every_Action_Returns_Unauthorized_Without_A_Subject_And_Never_Dispatches(Func<MeController, Task<IActionResult>> action)`
+  - L71 · `public async Task GetBasket_Dispatches_Current_Query_For_The_Subject()`
+  - L80 · `public async Task NameIdentifier_Is_Accepted_When_Sub_Is_Absent()`
+  - L88 · `public async Task AddItem_Maps_Request_To_Command()`
+  - L97 · `public async Task UpdateItem_And_RemoveItem_Use_The_Route_Id()`
+  - L108 · `public async Task Preference_Actions_Map_To_Their_Commands()`
+  - L123 · `public async Task Checkout_Forwards_The_Phone_Claim()`
+  - L133 · `public async Task Merge_Handles_A_Null_Request_And_Maps_Items()`
+  - L146 · `public async Task DbUpdateConcurrencyException_Becomes_BasketMutationInProgress_Conflict()`
+  - L155 · `public async Task Handler_Exceptions_Propagate_To_The_Error_Middleware_And_Release_The_User_Lock()`
+- BASKET-0111 · باز · `corevia-basket/test/BasketService.Api.Tests/OpenApiSnapshotTests.cs` · `677bdfe3d82e3f779059f3e885cea838862beba584fe3aa8ebaad0d57309c5bb`
+  - L24 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- BASKET-0112 · باز · `corevia-basket/test/BasketService.Api.Tests/RecordingMediator.cs` · `a3416b07509d6fbf878c98f46ae312a5530cf2022269a66ab113c3472e9bb5a8`
+  - L19 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L23 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+  - L24 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => throw new NotSupportedException();`
+- BASKET-0113 · باز · `corevia-basket/test/BasketService.Application.Tests/Handlers/AddBasketItemCommandHandlerTests.cs` · `2d5809c49aee12478dcae9d207294799fba467fce439075add2b784a727a2d19`
+  - L16 · `public async Task Adding_a_new_item_creates_a_basket_and_persists_catalog_snapshot()`
+  - L33 · `public async Task Quantity_of_zero_removes_an_existing_item()`
+  - L49 · `public async Task Missing_product_throws_BadRequestException()`
+  - L59 · `public async Task Empty_ItemId_throws_BadRequestException_without_calling_catalog()`
+  - L69 · `public async Task Quantity_above_stock_throws_BadRequestException()`
+  - L82 · `public async Task SaleType_selected_without_resolvable_price_throws_BadRequestException()`
+- BASKET-0114 · باز · `corevia-basket/test/BasketService.Application.Tests/Handlers/BasketCleanupAndLockRecoveryTests.cs` · `ce656e9f0094ff4aa2db4edf1f52eff0ff15738bd7204606028803e0efab3999`
+  - L12 · `public void RemoveInvalidItems_removes_rows_with_empty_ItemId_or_nonpositive_quantity()`
+  - L26 · `public void RemoveInvalidItems_is_a_noop_when_nothing_is_invalid()`
+  - L38 · `public void MergeDuplicateItems_merges_same_item_rows_and_sums_quantity()`
+  - L55 · `public async Task LockRecovery_passes_through_when_basket_is_not_locked()`
+  - L66 · `public async Task LockRecovery_reactivates_a_stale_lock()`
+  - L79 · `public async Task LockRecovery_throws_ConflictException_for_a_fresh_lock()`
+- BASKET-0115 · باز · `corevia-basket/test/BasketService.Application.Tests/Handlers/BasketPreferenceHandlerTests.cs` · `e5a10189287958a910f3fc955df2e9746dcf7a849659fb1608d1fe8f9d59f31d`
+  - L16 · `public async Task SetDeliveryMethod_rejects_an_inactive_method()`
+  - L27 · `public async Task SetDeliveryMethod_creates_a_basket_on_first_use_and_persists_the_method()`
+  - L40 · `public async Task SetPaymentMethod_persists_the_selected_method()`
+  - L51 · `public async Task SetAddress_persists_the_selected_address_id()`
+  - L63 · `public async Task ApplyCoupon_is_not_yet_available()`
+- BASKET-0116 · باز · `corevia-basket/test/BasketService.Application.Tests/Handlers/QueryHandlerTests.cs` · `c1d495d40d31821f09bface878f4f2af38a3cde28193308ffeeb2bdf994f9fd4`
+  - L17 · `public async Task GetById_returns_null_when_basket_does_not_exist()`
+  - L28 · `public async Task GetCurrent_creates_a_new_active_basket_for_a_first_time_user()`
+  - L45 · `public async Task GetCurrent_expires_a_stale_guest_basket_and_returns_a_fresh_one()`
+  - L72 · `public async Task GetPaged_returns_total_count_and_requested_page_size()`
+- BASKET-0117 · باز · `corevia-basket/test/BasketService.Application.Tests/Handlers/RemoveAndClearBasketHandlerTests.cs` · `ae1d12292f89303ff4f668df9c6a87f445eff90d9ad8f72702ecff30179aeca5`
+  - L15 · `public async Task RemoveItem_on_missing_basket_throws_NotFoundException()`
+  - L25 · `public async Task RemoveItem_removes_an_existing_line_and_recomputes_totals()`
+  - L44 · `public async Task RemoveItem_is_idempotent_for_an_already_removed_item()`
+  - L62 · `public async Task Clear_empties_items_and_resets_coupon_and_address()`
+  - L81 · `public async Task Clear_on_a_never_seen_user_creates_an_empty_active_basket()`
+- BASKET-0118 · باز · `corevia-basket/test/BasketService.Application.Tests/Handlers/UpdateAndMergeHandlerTests.cs` · `23036bc18bcb74f07bd47ef5875ce43fa7b41f512a8496399dd010c5fee93006`
+  - L15 · `public async Task UpdateItem_on_missing_basket_throws_NotFoundException()`
+  - L25 · `public async Task MergeGuestBasket_skips_invalid_lines_and_adds_valid_ones()`
+  - L48 · `public async Task MergeGuestBasket_dedupes_repeated_lines_by_taking_the_max_quantity()`
+- BASKET-0119 · باز · `corevia-basket/test/BasketService.Application.Tests/Support/FakeBasketRepository.cs` · `e437f1d6bc1d98e59a0403360b3fa1f72862905e05e0da83a85647c090a6cac4`
+  - L32 · `public Task UpdateAsync(Basket basket, CancellationToken cancellationToken)`
+- BASKET-0120 · باز · `corevia-basket/test/BasketService.Application.Tests/Support/FakeCatalogService.cs` · `eb0b5adcf8f40993248d21c0a33db5c751b9290ad67130a60b42e14bd02030ca`
+- BASKET-0121 · باز · `corevia-basket/test/BasketService.Application.Tests/Support/FakeCustomerService.cs` · `d73338b5edddfc90c1ded02dc0b6c257b72a8253a674d096c76edca0097a4c4b`
+- BASKET-0122 · باز · `corevia-basket/test/BasketService.Application.Tests/Support/FakeDeliveryMethodProvider.cs` · `c36b3d78f48f0f5604489b9536fdb21a7872ef403179d6d02ad58bb6e9bc1065`
+- BASKET-0123 · باز · `corevia-basket/test/BasketService.Application.Tests/Validators/CommandValidatorsTests.cs` · `fb781e7221cc2c196650496a222215cb3a3ed6b0280a365a1d8e72a7d349adf8`
+  - L23 · `public void AddItem_requires_UserId_ItemId_and_nonnegative_quantity()`
+  - L35 · `public void UpdateItem_requires_UserId_ItemId_and_nonnegative_quantity()`
+  - L46 · `public void RemoveItem_requires_UserId_and_ItemId()`
+  - L56 · `public void Clear_requires_UserId()`
+  - L65 · `public void SetAddress_requires_UserId_and_AddressId()`
+  - L75 · `public void SetDeliveryMethod_requires_UserId_and_valid_enum()`
+  - L85 · `public void SetPaymentMethod_requires_UserId_and_valid_enum()`
+  - L95 · `public void ApplyCoupon_requires_UserId_and_bounded_CouponCode()`
+  - L106 · `public void MergeGuestBasket_requires_UserId_and_valid_items()`
+  - L120 · `public void Checkout_requires_all_fields_and_absolute_urls()`
+  - L138 · `public void GetById_requires_nonempty_Id()`
+  - L147 · `public void GetCurrent_requires_UserId()`
+  - L160 · `public void GetPaged_enforces_page_bounds(int pageNumber, int pageSize, bool expectedValid)`
+- BASKET-0124 · باز · `corevia-basket/test/BasketService.Domain.Tests/DomainLayerTests.cs` · `990e017e2ba97f3b45eddc42fe354674f9958276a7f8ca13c03188de10ae3be4`
+  - L12 · `public void Layer_does_not_reference_a_project_it_must_not_know()`
+  - L23 · `public void Layer_assembly_is_loadable() =>`
+- BASKET-0125 · باز · `corevia-basket/test/BasketService.HttpApi.Client.Tests/BasketClientTests.cs` · `d71f70c82abb1f0359fe729b09e827438e902d98cacbde5d33bf665bdfb45feb`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+- BASKET-0126 · باز · `corevia-basket/test/BasketService.HttpApi.Client.Tests/MeClientTests.cs` · `5afce72e8aeefc41e7ed6173b11c127a9a9aa9aded8386441724175ba5a9780a`
+  - L24 · `public async Task Clear_sends_DELETE_to_the_route()`
+  - L33 · `public async Task GetBasket_sends_GET_to_the_route()`
+  - L42 · `public async Task AddItem_sends_POST_to_the_route()`
+  - L51 · `public async Task UpdateItem_sends_PUT_to_the_route()`
+  - L60 · `public async Task RemoveItem_sends_DELETE_to_the_route()`
+  - L69 · `public async Task ApplyCoupon_sends_POST_to_the_route()`
+  - L78 · `public async Task SetAddress_sends_POST_to_the_route()`
+  - L87 · `public async Task SetDeliveryMethod_sends_POST_to_the_route()`
+  - L96 · `public async Task SetPaymentMethod_sends_POST_to_the_route()`
+  - L105 · `public async Task Checkout_sends_POST_to_the_route()`
+  - L114 · `public async Task MergeGuestBasket_sends_POST_to_the_route()`
+- BASKET-0127 · باز · `corevia-basket/test/BasketService.HttpApi.Client.Tests/RouteParityTests.cs` · `f767610a1ac7cfffcc71274efa2648dd8eea1607b21b097fbd823cd93755b469`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- BASKET-0128 · باز · `corevia-basket/test/BasketService.HttpApi.Client.Tests/Support/Recording.cs` · `b97ef91781d671330845ff0dafe31c31b2da741d48ee4fdb74bac3f17ce9d136`
+- BASKET-0129 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Repositories/BasketRepositoryTests.cs` · `8d873d75fddf4e3c6caa54cf0389af87f24dc0b2afab211b4900aa38744e12a0`
+  - L13 · `public void Dispose() => _db.Dispose();`
+  - L19 · `public async Task AddAsync_persists_a_basket_and_GetByUserIdAsync_returns_it()`
+  - L32 · `public async Task GetByUserIdAsync_prefers_the_most_recently_updated_active_basket()`
+  - L62 · `public async Task RemoveItemAsync_deletes_the_row_and_reports_true()`
+  - L78 · `public async Task RemoveItemAsync_on_a_missing_row_reports_false()`
+  - L90 · `public async Task TryReactivateStaleLockedAsync_reactivates_only_when_stale_and_locked()`
+  - L114 · `public async Task TryReactivateStaleLockedAsync_does_not_touch_a_fresh_lock()`
+  - L135 · `public async Task GetPagedAsync_returns_total_count_and_the_requested_page()`
+- BASKET-0130 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Repositories/BasketTenancyTests.cs` · `08952bc5629f61d18c2db9e7ecb490506192f660f7525aae9efa8099d592339d`
+  - L17 · `public void Dispose() => _db.Dispose();`
+  - L26 · `public async Task A_new_basket_gets_the_tenant_of_the_caller_and_another_tenant_never_sees_it()`
+  - L41 · `public async Task The_same_user_has_a_basket_in_each_shop()`
+  - L51 · `public async Task A_caller_without_a_tenant_sees_nothing_and_an_operator_sees_every_tenant()`
+- BASKET-0131 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Services/CachedCatalogServiceTests.cs` · `91e2af5d71343ba87aaab2ae10e016639e793c629793eb253a7fcd241f9cf040`
+  - L16 · `public async Task GetProductAsync_caches_a_product_on_first_call_and_serves_the_second_from_cache()`
+  - L34 · `public async Task GetProductAsync_caches_a_negative_result_for_a_missing_product()`
+  - L49 · `public async Task GetProductAsync_bypasses_cache_entirely_when_disabled()`
+  - L66 · `public async Task ValidateCheckoutAsync_always_delegates_to_the_inner_service()`
+- BASKET-0132 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Services/ExternalServiceClientsTests.cs` · `f582a4a28cb66ae44ec80fd007d89713b0403904b251d78a9d40ed97b4f1bcdb`
+  - L36 · `public async Task Catalog_ResolvePrices_Maps_Response_And_Posts_To_The_Batch_Route()`
+  - L45 · `public async Task Catalog_Empty_Input_Short_Circuits_Without_A_Call()`
+  - L54 · `public async Task Catalog_Transient_Status_Is_Retried_Then_Succeeds()`
+  - L65 · `public async Task Catalog_Failures_Degrade_To_Empty_Or_Null_Instead_Of_Throwing()`
+  - L74 · `public async Task Catalog_ValidateCheckout_Fails_Closed_When_Unreachable()`
+  - L85 · `public async Task Customer_NotFound_Returns_Null_Id()`
+  - L92 · `public async Task Customer_Downstream_Failure_Maps_To_ExternalServiceException_BadGateway()`
+  - L101 · `public async Task Customer_Blank_Phone_Short_Circuits()`
+  - L110 · `public async Task Customer_Addresses_Are_Ordered_Main_First_And_Deduplicated()`
+  - L121 · `public async Task Order_Create_Success_Returns_Id_And_Number()`
+  - L130 · `public async Task Order_Http_Failure_Surfaces_Problem_Detail_And_Status()`
+  - L141 · `public async Task Order_Unexpected_Exception_Is_Reported_As_Failure_Not_Thrown()`
+  - L151 · `public async Task Payment_Without_Authorization_Header_Fails_Without_Calling_PaymentService()`
+  - L160 · `public async Task Payment_Forwards_The_Callers_Bearer_Token_And_Returns_The_Redirect()`
+  - L170 · `public async Task Payment_Missing_Redirect_Url_Is_A_Failure()`
+- BASKET-0133 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Services/LocalDeliveryMethodProviderTests.cs` · `c7c546111ebcec5a23eb6f4f5633f6c17f4115152bc926c89730eaadd77552d1`
+  - L16 · `public async Task GetAsync_throws_NotFoundException_when_method_is_not_configured()`
+  - L24 · `public async Task GetAsync_returns_configured_metadata()`
+  - L41 · `public async Task GetAllActiveAsync_excludes_inactive_methods()`
+  - L59 · `public async Task GetBaseCostAsync_returns_the_configured_cost()`
+- BASKET-0134 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Support/FakeInnerCatalogService.cs` · `185712eb4164ef9d847c3b7bef8b2e184a9624b67918290a53d25b520ba5c1db`
+- BASKET-0135 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Support/FakeMemoryCache.cs` · `ebcef5c5f74c37df443427d6d05c8d601313b2aa7add35a0d38f2988b1e7e8f4`
+  - L17 · `public Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+  - L41 · `public Task SetEncryptedAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+- BASKET-0136 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Support/ScriptedHttpRestClient.cs` · `9201b99a44fc322a2256a96e36d324e062e5d387709671c8cb1f0c9bd331b863`
+- BASKET-0137 · باز · `corevia-basket/test/BasketService.Infrastructure.Tests/Support/TestDb.cs` · `3a94885294e0c91053492ffbe7a08c13e286010188eacf4fef84d8f21ce44d3e`
+  - L32 · `public void Dispose()`
+- BASKET-0138 · باز · `corevia-basket/test/BasketService.Mcp.Tests/BasketMcpCatalogParityTests.cs` · `e1e7e6f347ed79e3323be0b5a244799fbca101ae829273b00b226b1afeb1792e`
+  - L17 · `public void Every_Api_Action_Has_Exactly_One_Mcp_Tool_And_Vice_Versa()`
+  - L26 · `public void Catalog_Names_Permissions_And_Api_Permissions_Are_Unique()`
+  - L36 · `public void Every_Catalog_Tool_Is_Exposed_By_The_Mcp_Server_Type()`
+  - L47 · `public void Admin_Tools_Are_Read_Only_And_Self_Tools_Never_Take_A_User_Selector()`
+- BASKET-0139 · باز · `corevia-basket/test/BasketService.Mcp.Tests/BasketMcpExecutionContextResolverTests.cs` · `8eb81c44dfc1115198904b5566c483246834aebb744f4378a21163ecbbd94035`
+  - L28 · `public void Throws_Unauthenticated_WhenPrincipalIsNull()`
+  - L32 · `public void Throws_Unauthenticated_WhenIdentityNotAuthenticated()`
+  - L37 · `public void Throws_ActorMissing_WhenSubjectClaimAbsent()`
+  - L42 · `public void Throws_ScopeDenied_WhenMcpScopeMissing_EvenWithApiGrant()`
+  - L52 · `public void Self_Succeeds_WithExplicitMcpScope_AndActorIsTheSubject()`
+  - L60 · `public void Admin_Throws_WhenMcpScopeGrantedButNoApiAdminAuthority()`
+  - L70 · `public void Admin_Succeeds_WithMcpScopeAndApiAdminAuthority(string? role, string? apiScope)`
+- BASKET-0140 · باز · `corevia-basket/test/BasketService.Mcp.Tests/BasketMcpPrincipalResolverTests.cs` · `112501274bd247e0df33e11b77691c09526bc2f99c1d103d1384f4c40e9fdc49`
+  - L34 · `public void Http_Requests_Use_The_Authenticated_Http_User()`
+  - L42 · `public void Unauthenticated_Http_Requests_Never_Fall_Back_To_The_Stdio_Token()`
+  - L48 · `public void Stdio_Token_Is_Validated_And_Becomes_The_Principal()`
+  - L65 · `public void Expired_Stdio_Token_Is_Rejected()`
+- BASKET-0141 · باز · `corevia-basket/test/BasketService.Mcp.Tests/BasketMcpToolExecutorTests.cs` · `3e153ec32cd4b4ff0c317a71ce05fb6e7d4202cc63e5b85c06285cbe2d6a62e1`
+  - L40 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L44 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+  - L45 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => throw new NotSupportedException();`
+  - L51 · `public void Record(string toolName, string actor, string correlationId, McpAuditOutcome outcome, string? reason = null)`
+  - L71 · `public async Task GetMyBasket_UsesServerResolvedActor_AndRedactsSnapshotsAndOwner()`
+  - L88 · `public async Task AddItem_SendsCommandForTheActor_NeverForAnotherUser()`
+  - L103 · `public async Task Denied_WhenScopeMissing_AuditsDenied_AndNeverCallsMediator()`
+  - L114 · `public async Task Command_Validators_Run_Before_Dispatch()`
+  - L127 · `public async Task Handler_Exceptions_Are_Audited_Failed_And_Rethrown()`
+  - L139 · `public async Task Checkout_ForwardsPhoneClaim_AndReturnsOnlyIdsAndRedirect()`
+  - L155 · `public async Task AdminGetBasket_NotFound_Throws_NotFoundException()`
+  - L165 · `public async Task AdminListBaskets_MasksOwners_AndPassesPaging()`
+  - L179 · `public async Task Admin_Tool_Denied_Without_Api_Admin_Authority()`
+- BASKET-0142 · باز · `corevia-basket/test/BasketService.Mcp.Tests/McpTransportSelectorTests.cs` · `16c79ea8c45d96da00b47fc5e38fe20a299cb41b0c20e128a9f78f49bfb16769`
+  - L14 · `public void Resolve_ReturnsHttp_ByDefaultOrWhenConfiguredAnyEnvironment(string? transport, string environment)`
+  - L20 · `public void Resolve_ReturnsStdio_InDevelopment()`
+  - L29 · `public void Resolve_Throws_WhenStdioRequestedOutsideDevelopment(string? environment)`
+  - L36 · `public void Resolve_Throws_ForUnsupportedTransport()`
+## corevia-market/BasketService · 6b0aa11ef186
+
+- BASKET-0143 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketAddressRequest.cs` · `a0943823ab48d87d5f0e0d9dadf130d15d1c4e98a255553bdf1639f5137afd35`
+- BASKET-0144 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketCheckoutRequest.cs` · `b48eb3561259d72b5d464e69bc68d5ae6660c257606cbe48e80523a856384b14`
+- BASKET-0145 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketCouponRequest.cs` · `cc997bda0141409caedd18f2b72fced4c8dcf3d81a58e1036096319d17e2cbce`
+- BASKET-0146 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketDeliveryMethodRequest.cs` · `2f1c193fc6e9aa21da08bb9d7c8fb68cbc0460f9ca0103e9f76904491a4995a4`
+- BASKET-0147 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketItemRequest.cs` · `02801685384133825cf9263831c6e1f77edf176d459beffc1444e37d8d9f6af2`
+- BASKET-0148 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketItemUpdateRequest.cs` · `b8b361d3bf4c52b67b68fbd72601a6d5214ebc179e8a179a030a919f135dfedd`
+- BASKET-0149 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketMergeRequest.cs` · `e49da0b558012205bf1cab5ba4061a3f6440b33c13f8146e72285dee5d622c1d`
+- BASKET-0150 · باز · `corevia-market/BasketService/BasketService.Api/Contracts/Me/MeBasketPaymentMethodRequest.cs` · `cb39c09e32044dbbcea75e97d5e4e462aab008fc5b1edaffa3bfd819ef531193`
+- BASKET-0151 · باز · `corevia-market/BasketService/BasketService.Api/Controllers/BasketController.cs` · `b2bf953a1160ebcf53a8d83b3e968e721b9d18fe3b61d974c4abe862f511eb6b`
+  - L12 · `[Route("v1/api/[controller]")]`
+  - L23 · `[HttpGet("{id:guid}")]`
+  - L32 · `[HttpGet("Paged")]`
+- BASKET-0152 · باز · `corevia-market/BasketService/BasketService.Api/Controllers/MeController.cs` · `4f172695abba254ba6beb3f9a71d7572f956d49f356ee3dee025f8735897be07`
+  - L25 · `[Route("v1/api/Me/Basket")]`
+  - L38 · `[HttpDelete]`
+  - L55 · `[HttpGet]`
+  - L72 · `[HttpPost("Items")]`
+  - L96 · `[HttpPut("Items/{id:guid}")]`
+  - L118 · `[HttpDelete("Items/{id:guid}")]`
+  - L136 · `[HttpPost("ApplyCoupon")]`
+  - L154 · `[HttpPost("SetAddress")]`
+  - L172 · `[HttpPost("SetDeliveryMethod")]`
+  - L190 · `[HttpPost("SetPaymentMethod")]`
+  - L208 · `[HttpPost("Checkout")]`
+  - L233 · `[HttpPost("Merge")]`
+- BASKET-0153 · باز · `corevia-market/BasketService/BasketService.Api/Program.cs` · `87770943a0cde9b1750f2af96aa44125f4cd6665b06af3cd0a0f984aa71e584f`
+- BASKET-0154 · باز · `corevia-market/BasketService/BasketService.Application/AssemblyMarker.cs` · `f5c82d8034edf053913493a57f806abf265480f351c190e05f80325d4b5fc5ac`
+- BASKET-0155 · باز · `corevia-market/BasketService/BasketService.Application/Common/Pagination/PagedResponse.cs` · `b61d693459b5da8c7f6694f9351db639339ee9a8bb3258cd3d5eb2e8b58fee6d`
+- BASKET-0156 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/AddItem/AddBasketItemCommand.cs` · `492f79d88ff12b899cf1e13d1285546392c64a96966f0e952fea7fa05a4b8c06`
+- BASKET-0157 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/AddItem/AddBasketItemCommandHandler.cs` · `83d0745f0d17992d4b0b11d84ce0089e307c1cfb70641decbb3f778c0bec9b0f`
+  - L32 · `if (request.ItemId == Guid.Empty)`
+  - L34 · `throw new BadRequestException("ItemId is required.", "InvalidItemId");`
+  - L56 · `if (basket.Status != BasketStatus.Active)`
+  - L74 · `if (cleanedInvalidItems || mergedDuplicateItems)`
+  - L88 · `if (request.Quantity <= 0)`
+  - L90 · `if (existing is not null)`
+  - L130 · `if (existing is not null && existing.UnitPrice.HasValue && existing.UnitPrice.Value > 0)`
+  - L133 · `if (existing.MaxQuantity.HasValue && newQuantityFast > existing.MaxQuantity.Value)`
+  - L134 · `throw new BadRequestException($"Quantity exceeds allowed maximum for item {request.ItemId}", "MaxQuantityExceeded");`
+  - L175 · `if (productInfo is null)`
+  - L176 · `throw new BadRequestException("Item is not available for sale.", "ItemNotAvailable");`
+  - L190 · `if (request.SaleTypeId.HasValue)`
+  - L202 · `if (resolved is null || !resolved.Found || !resolved.Fee.HasValue || resolved.Fee.Value <= 0)`
+  - L204 · `throw new BadRequestException(`
+  - L218 · `if (!unitPrice.HasValue || unitPrice.Value <= 0)`
+  - L220 · `throw new BadRequestException(`
+  - L225 · `if (unitPrice.HasValue && productInfo.TaxRate.HasValue && productInfo.TaxRate.Value > 0)`
+  - L231 · `if (maxQuantity.HasValue && newQuantity > maxQuantity.Value)`
+  - L232 · `throw new BadRequestException($"Quantity exceeds allowed maximum for item {request.ItemId}", "MaxQuantityExceeded");`
+  - L234 · `if (existing is null)`
+  - L283 · `if (latestBasket is null)`
+  - L293 · `if (latestExisting is null)`
+  - L332 · `if (cleanedInvalidItemsAfterRace || mergedDuplicateItemsAfterRace)`
+  - L397 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L398 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L399 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L400 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L401 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L414 · `if (latestBasket is null)`
+  - L416 · `throw new ConflictException(`
+  - L426 · `if (requestedQuantity <= 0)`
+  - L428 · `if (persistedItem is not null)`
+  - L430 · `throw new ConflictException(`
+  - L438 · `if (persistedItem is null || persistedItem.Quantity != requestedQuantity)`
+  - L440 · `throw new ConflictException(`
+- BASKET-0158 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/AddItem/AddBasketItemCommandValidator.cs` · `1f512e9293321953db3d2fdd70dddf53866dca7da9ba22f6690a58b3d6f44a96`
+- BASKET-0159 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/ApplyCoupon/ApplyCouponCommand.cs` · `d797255ddb42ce72626b193f52b618efb85b19294b7da66547a475c630cee6a9`
+- BASKET-0160 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/ApplyCoupon/ApplyCouponCommandHandler.cs` · `b64f919eca7768abac388a8f18881cac00253cee6e64dbd55fcfadced86251ac`
+  - L22 · `throw new NotImplementedFeatureException("Coupon functionality is not yet available. Please try again later.");`
+- BASKET-0161 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/ApplyCoupon/ApplyCouponCommandValidator.cs` · `68a935b9036b211b5b1537f186a5bb3c585c199d4429588db86128e2aeba8160`
+- BASKET-0162 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/Checkout/CheckoutBasketCommand.cs` · `4b939fec482cdaab65ef7238cc76c48932c9cda64e9d94f45c6d155e7d969c42`
+- BASKET-0163 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/Checkout/CheckoutBasketCommandHandler.cs` · `1aa1c273d03b22153dc470f64f3612877e3a09ac6b1d5ab7fb8e851c188f39a5`
+  - L45 · `if (!Enum.IsDefined(typeof(DeliveryMethodType), request.DeliveryMethod))`
+  - L46 · `throw new BadRequestException("Invalid delivery method.", "InvalidDeliveryMethod");`
+  - L48 · `if (!Enum.IsDefined(typeof(Domain.Entities.PaymentMethod), request.PaymentMethod))`
+  - L49 · `throw new BadRequestException("Invalid payment method.", "InvalidPaymentMethod");`
+  - L52 · `if (request.DeliveryMethod == (int)DeliveryMethodType.CodPost && request.PaymentMethod == (int)Domain.Entities.PaymentMethod.PayInStore)`
+  - L53 · `throw new BadRequestException("Cannot use PayInStore payment method with CodPost delivery.", "InvalidPaymentDeliveryCombination");`
+  - L56 · `if (basket is null)`
+  - L57 · `throw new NotFoundException("Basket not found for current user.", "BasketNotFound");`
+  - L64 · `if (basket.Status == BasketStatus.CheckedOut)`
+  - L65 · `throw new ConflictException("This cart was already checked out from another device. Your cart will be refreshed.", "BasketAlreadyCheckedOut");`
+  - L66 · `if (basket.Status != BasketStatus.Active)`
+  - L67 · `throw new ConflictException("Basket state changed on another device. Your cart will be refreshed.", "BasketStateConflict");`
+  - L68 · `if (basket.Items.Count == 0)`
+  - L69 · `throw new BadRequestException("Basket is empty.", "EmptyBasket");`
+  - L74 · `if (!string.IsNullOrWhiteSpace(request.PhoneNumber))`
+  - L77 · `if (string.IsNullOrWhiteSpace(resolvedCustomerId))`
+  - L79 · `throw new BadRequestException(`
+  - L85 · `if (customerAddressIds.Count > 0)`
+  - L89 · `if (!basketAddressIsKnown)`
+  - L102 · `if (basket.AddressId is null || basket.AddressId == Guid.Empty)`
+  - L103 · `throw new BadRequestException("Address is required for checkout.", "AddressRequired");`
+  - L106 · `if (duplicateGroups.Count > 0)`
+  - L114 · `throw new BadRequestException(`
+  - L120 · `if (basket.IsGuest)`
+  - L125 · `throw new BadRequestException("Guest baskets cannot be checked out. Please log in.", "GuestBasketCheckoutNotAllowed");`
+  - L129 · `if (!string.IsNullOrWhiteSpace(basket.CouponCode))`
+  - L132 · `throw new BadRequestException("Coupon functionality is not yet available. Please remove the coupon code and try again.", "CouponFeatureInactive");`
+  - L137 · `if (overLimitItems.Count > 0)`
+  - L146 · `throw new BadRequestException(`
+  - L157 · `if (basket.Items.Count > maxItems)`
+  - L158 · `throw new BadRequestException($"حداکثر تعداد محصولات قابل ثبت در هر فاکتور {maxItems} مورد است.", "BasketItemLimitExceeded");`
+  - L159 · `if (basket.Items.Sum(i => i.NetPrice ?? 0) > maxTotalPrice)`
+  - L162 · `throw new BadRequestException($"سقف مبلغ مجاز هر فاکتور {maxTotalPriceToman:N0} تومان است.", "BasketTotalPriceLimitExceeded");`
+  - L168 · `if (validItems.Count == 0)`
+  - L169 · `throw new BadRequestException("Basket contains no valid items.", "NoValidItems");`
+  - L172 · `if (missingSaleTypes.Count > 0)`
+  - L173 · `throw new BadRequestException("SaleTypeId is required for all items.", "SaleTypeRequired");`
+  - L176 · `if (saleTypeIds.Length > 1)`
+  - L177 · `throw new BadRequestException("All items must share the same sale type.", "MixedSaleTypes");`
+  - L186 · `if (catalogValidationUnavailable)`
+  - L195 · `throw new ExternalServiceException(`
+  - L201 · `if (!catalogValidationUnavailable && !validationResult.IsValid)`
+  - L210 · `throw new BadRequestException(`
+  - L222 · `if (validatedItem is not null)`
+  - L234 · `if (validatedItem is null || validatedItem.UnitPrice <= 0 || string.IsNullOrWhiteSpace(validatedItem.CurrencyId))`
+  - L236 · `throw new BadRequestException($"Price/CurrencyId could not be resolved for item {item.ItemId}.", "PriceNotResolved");`
+  - L248 · `if (zeroPriceItems.Length > 0)`
+  - L250 · `throw new BadRequestException(`
+  - L255 · `if (currencyIds.Count != 1)`
+  - L256 · `throw new BadRequestException("All items must share the same currency.", "MixedCurrencies");`
+  - L261 · `if (!catalogValidationUnavailable)`
+  - L270 · `if (duplicateStockEntries.Length > 0)`
+  - L285 · `if (basket.DeliveryMethod is null)`
+  - L286 · `throw new BadRequestException("Delivery method is required for checkout.", "DeliveryMethodRequired");`
+  - L287 · `if (basket.PaymentMethod is null)`
+  - L288 · `throw new BadRequestException("Payment method is required for checkout.", "PaymentMethodRequired");`
+  - L340 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L347 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L349 · `throw new BadRequestException("CustomerId could not be resolved for current user.", "CustomerNotFound");`
+  - L385 · `if (!orderResult.Success)`
+  - L388 · `if (orderResult.StatusCode == StatusCodes.Status400BadRequest)`
+  - L391 · `throw new BadRequestException(orderResult.ErrorMessage ?? "ثبت سفارش ناموفق بود.", resolvedCode);`
+  - L394 · `throw new ExternalServiceException($"Failed to create order: {orderResult.ErrorMessage}");`
+  - L397 · `if (request.PaymentMethod == (int)Domain.Entities.PaymentMethod.PayInStore)`
+  - L433 · `if (!paymentResult.Success)`
+  - L436 · `throw new ExternalServiceException($"Failed to start payment: {paymentResult.ErrorMessage}");`
+  - L468 · `if (basket.Status == BasketStatus.Locked && !paymentStarted)`
+  - L488 · `if (!string.IsNullOrWhiteSpace(upstreamErrorCode))`
+  - L494 · `if (message.Contains("وضعیت حساب خرید مشتری معتبر نیست", StringComparison.OrdinalIgnoreCase))`
+  - L528 · `if (!validated.IsAvailable &&`
+  - L542 · `if (adjustmentMessages.Length > 0)`
+  - L555 · `if (validationResult.IsValid)`
+  - L560 · `if (validationResult.Errors.Count == 0)`
+  - L570 · `if (requestedItemIds.Length == 0)`
+  - L579 · `if (groupedItems.Count < requestedItemIds.Length)`
+  - L584 · `if (requestedItemIds.Any(itemId => !groupedItems.ContainsKey(itemId)))`
+  - L589 · `if (groupedItems.Values.Any(HasInconsistentValidationRows))`
+  - L603 · `if (requestedPrices.Count == 0)`
+  - L608 · `if (priceResults.Count == 0)`
+  - L624 · `if (groupedResults.Count < requestedKeys.Length)`
+  - L629 · `if (requestedKeys.Any(key => !groupedResults.ContainsKey(key)))`
+  - L634 · `if (groupedResults.Values.Any(HasInconsistentPriceRows))`
+  - L647 · `if (rows.Count <= 1)`
+  - L663 · `if (rows.Count <= 1)`
+  - L695 · `if (!item.MaxQuantity.HasValue)`
+  - L701 · `if (allowed < 0)`
+  - L706 · `if (item.Quantity <= allowed)`
+  - L712 · `if (item.UnitPrice.HasValue)`
+  - L720 · `if (!BasketCleanup.RemoveInvalidItems(basket) && !changed)`
+  - L746 · `if (!validationLookup.TryGetValue(item.ItemId, out var validatedItem))`
+  - L751 · `if (!validatedItem.IsAvailable || validatedItem.AvailableQty <= 0)`
+  - L759 · `if (availableQuantity < item.Quantity)`
+  - L770 · `if (!BasketCleanup.RemoveInvalidItems(basket) && !changed)`
+  - L800 · `throw new ConflictException(conflictMessage, conflictCode);`
+  - L807 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L808 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L809 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L810 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L811 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+- BASKET-0164 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/Checkout/CheckoutBasketCommandValidator.cs` · `cc6711ef1aefce6c9b232065aa52bb8f651f539eb9b64438d185d691e6bd53bf`
+- BASKET-0165 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/Clear/ClearBasketCommand.cs` · `093f4f63c221ccf283b7fd97b348228d4ba26fec8aa192a6771cdadc7b60fc0b`
+- BASKET-0166 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/Clear/ClearBasketCommandHandler.cs` · `2dfc415baf33ecc1a660ae79e1d454d99110fc25f7facc8300be532f53bd78d0`
+  - L49 · `if (basket.CreatedAt == default)`
+- BASKET-0167 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/Clear/ClearBasketCommandValidator.cs` · `38dd60f5f7f716028c9d274724c36f59431fec14c79d9147ec1c02c36f4d5e7d`
+- BASKET-0168 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/MergeGuestBasket/MergeGuestBasketCommand.cs` · `21d1529a4b7b1677c4cf3f291567a7a8b19e49ba80edcb322d7887432ce05a28`
+- BASKET-0169 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/MergeGuestBasket/MergeGuestBasketCommandHandler.cs` · `c94abfb1c68f5ec5f54bc128378689a6a0d89efb74b779c27c7c4bb210de7a03`
+  - L38 · `if (invalidGuestItemsCount > 0)`
+  - L53 · `if (dedupedGuestItemsCount > 0)`
+  - L81 · `if (basket.Status != BasketStatus.Active)`
+  - L99 · `if (removedInvalidItems || mergedDuplicateItems)`
+  - L173 · `if (priceRequests.Count > 0)`
+  - L178 · `if (Guid.TryParse(r.ItemId, out var itemId) && Guid.TryParse(r.SaleTypeId, out var saleTypeId))`
+  - L196 · `if (guestItem.SaleTypeId.HasValue)`
+  - L199 · `if (!pricesByKey.TryGetValue(key, out var resolved) || !resolved.Found || !resolved.Fee.HasValue || resolved.Fee.Value <= 0)`
+  - L217 · `if (productInfo?.Price is > 0)`
+  - L223 · `if (!unitPrice.HasValue || unitPrice.Value <= 0)`
+  - L234 · `if (productInfo is null &&`
+  - L253 · `if (productInfo?.TaxRate.HasValue == true && productInfo.TaxRate.Value > 0)`
+  - L259 · `if (productInfo?.Stock.HasValue == true && productInfo.Stock.Value > 0)`
+  - L264 · `if (existing is not null)`
+  - L266 · `if (maxQuantity.HasValue && guestItem.Quantity > maxQuantity.Value)`
+  - L287 · `if (maxQuantity.HasValue && guestItem.Quantity > maxQuantity.Value)`
+  - L326 · `if (mergedCount > 0 || removedInvalidItems || mergedDuplicateItems)`
+  - L349 · `if (latestBasket is not null)`
+  - L353 · `if (cleanedInvalidAfterRace || mergedDuplicateAfterRace)`
+  - L378 · `if (expectedMergedQuantities.Count > 0)`
+  - L424 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L425 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L426 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L427 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L428 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L441 · `if (latestBasket is null)`
+  - L443 · `throw new ConflictException(`
+  - L452 · `if (!expectedMergedQuantities.TryGetValue(key, out var expectedQuantity))`
+  - L457 · `if (item.Quantity >= expectedQuantity)`
+  - L463 · `if (pendingKeys.Count > 0)`
+  - L465 · `throw new ConflictException(`
+- BASKET-0170 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/MergeGuestBasket/MergeGuestBasketCommandValidator.cs` · `1ae5eb51198faf7e1c1bb4f3e82aa7002efc15e82b4b07d3e91be71c9990be8d`
+- BASKET-0171 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/RemoveItem/RemoveBasketItemCommand.cs` · `2d4dc40ab834268115b3642d3429f156b5e610069a4c6e08290bcd96e5604e18`
+- BASKET-0172 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/RemoveItem/RemoveBasketItemCommandHandler.cs` · `8a9933d016abf0bfefbfff9b9cba5f5be42caecb6b0970424327102d20fcf287`
+  - L27 · `if (basket is null)`
+  - L29 · `throw new NotFoundException("Basket not found.", "basket_not_found");`
+  - L41 · `if (item is not null)`
+  - L50 · `if (removed)`
+  - L68 · `if (latestBasket is null)`
+  - L70 · `throw new ConflictException(`
+  - L106 · `if (string.IsNullOrWhiteSpace(text)) return false;`
+  - L107 · `if (text.Contains("UX_BasketItems_Basket_Item_SaleType_Unit", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L108 · `if (text.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L109 · `if (text.Contains("DbUpdateConcurrencyException", StringComparison.OrdinalIgnoreCase)) return true;`
+  - L110 · `if (text.Contains("expected to affect 1 row(s), but actually affected 0 row(s)", StringComparison.OrdinalIgnoreCase)) return true;`
+- BASKET-0173 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/RemoveItem/RemoveBasketItemCommandValidator.cs` · `36953f775b5de16a46c6b4c3ea1c169e480dae5ab0ba681e112fc76f104f09c0`
+- BASKET-0174 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetAddress/SetAddressCommand.cs` · `40ad2b4d0ababc304e419ef0e0340b55c3be56a8e2a83e4e83601266bcdbf2b7`
+- BASKET-0175 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetAddress/SetAddressCommandHandler.cs` · `3054dbe263826fd180ef346eaec358fe05bf113e6e74a6c027f3dd9581eeac57`
+  - L30 · `if (!isOwner)`
+  - L32 · `throw new BadRequestException("Address does not belong to the current user.", "AddressNotOwned");`
+  - L58 · `if (basket.CreatedAt == default)`
+- BASKET-0176 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetAddress/SetAddressCommandValidator.cs` · `beeb61cefec21ca734fc2dc2eb482325443c5d5ccf1bf43d5b207268096996c5`
+- BASKET-0177 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetDeliveryMethod/SetDeliveryMethodCommand.cs` · `fa3448057ffe904f3f311ea1ebee6347afaa5415e40702aae4e52a8e75e166b3`
+- BASKET-0178 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetDeliveryMethod/SetDeliveryMethodCommandHandler.cs` · `32fd8b1c98ce69f9b03769ea543e7380823faea0da5a6a8c725f06d7c18e4277`
+  - L29 · `if (!deliveryMethodDto.IsActive)`
+  - L31 · `throw new BadRequestException($"Delivery method '{request.DeliveryMethod}' is not active.");`
+  - L56 · `if (basket.CreatedAt == default)`
+- BASKET-0179 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetDeliveryMethod/SetDeliveryMethodCommandValidator.cs` · `5f860fc2aa92c8a8ba0a910f24312743f08bfd101486dd0d2e714f3de31af25f`
+- BASKET-0180 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetPaymentMethod/SetPaymentMethodCommand.cs` · `722a26f77f96306ffb5b8fd245d54d43564bf0234557fd49e14a2500376039cb`
+- BASKET-0181 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetPaymentMethod/SetPaymentMethodCommandHandler.cs` · `4b135adeccb35c7d9cea344dd493e1d2270652b02d916f806e2c874b1d4287f9`
+  - L44 · `if (basket.CreatedAt == default)`
+- BASKET-0182 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/SetPaymentMethod/SetPaymentMethodCommandValidator.cs` · `3201239969da1098422409de8904aa4c76fa8e7b39b47565cfbd2b63944beb30`
+- BASKET-0183 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/UpdateItem/UpdateBasketItemCommand.cs` · `28868d53d41d724d44f282861d33b03dee735986557060111e7994d35ee20a51`
+- BASKET-0184 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/UpdateItem/UpdateBasketItemCommandHandler.cs` · `52abb3bd350672c1d1a451dd08b3fd4ae9228e281258fd61045606ad511d890b`
+  - L22 · `if (basket is null)`
+  - L24 · `throw new NotFoundException("Basket not found.", "basket_not_found");`
+  - L36 · `if (cleanedInvalidItems || mergedDuplicateItems)`
+  - L43 · `if (item is null)`
+  - L44 · `throw new NotFoundException("Basket item not found.", "basket_item_not_found");`
+  - L47 · `if (request.Quantity <= 0)`
+  - L51 · `if (item.MaxQuantity.HasValue && request.Quantity > item.MaxQuantity.Value)`
+  - L52 · `throw new BadRequestException($"Quantity exceeds allowed maximum for item {item.ItemId}", "MaxQuantityExceeded");`
+- BASKET-0185 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Commands/UpdateItem/UpdateBasketItemCommandValidator.cs` · `3836bb0af0ae456d9d056064ede7dc5702245e1bf5d166ff11d2db9e05fc88bc`
+- BASKET-0186 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Dtos/BasketCheckoutResultDto.cs` · `b5666e7e817ae67bc7fced4d79a94503d27500de0f6e129642e67131b657f528`
+- BASKET-0187 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Dtos/BasketDto.cs` · `18c118aedbe88ba88239164916ab104fe6fe41ca62ed3e16528231ec6e284dec`
+- BASKET-0188 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Dtos/BasketItemDto.cs` · `638ecd169e4d900922c78cce0656f327c7d35138108019c435d54cadef5d15ed`
+- BASKET-0189 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Helpers/BasketCheckoutLockRecovery.cs` · `f0e4604d626edd95c7acef9c7afc3b699629a77d3cf7265c9ad559201cb3f550`
+- BASKET-0190 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Helpers/BasketCleanup.cs` · `a8cbf56a7c171d141d64f29ecffa9d850d92623a65d66f969edfc670d1e6e4b9`
+- BASKET-0191 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Mappers/BasketItemMapper.cs` · `f9299763daecb7aa7043c8d526844ce15842fa25ff08379542ded0baa01df381`
+- BASKET-0192 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetById/GetBasketByIdQuery.cs` · `701a0dbce3b7ac1e3a868a6f162249f3debaac9d6adb9b57b2a4b8da35c6c4ab`
+- BASKET-0193 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetById/GetBasketByIdQueryHandler.cs` · `fcdedaedef6c5b1990dba8c4dce99ad4f3171d194bc1707c758a6cb5896eac39`
+  - L20 · `if (basket is null)`
+- BASKET-0194 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetById/GetBasketByIdQueryValidator.cs` · `3c521f6a116a5dbd3dfa49725b1380a2b32ad8643f321875cb54ba61f55798da`
+- BASKET-0195 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetCurrent/GetCurrentBasketQuery.cs` · `29a543f7b1a66b05bcb44c2f8f4acfde9f5a7f82fd3386caf31909d857fd4fa5`
+- BASKET-0196 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetCurrent/GetCurrentBasketQueryHandler.cs` · `5ac6796145abecd4b06493bc3e99c2d83f9635d1651d1dd25d9db523b1d48f87`
+  - L39 · `if (basket is not null && basket.IsGuest)`
+  - L42 · `if (DateTimeOffset.UtcNow > expirationDate && basket.Status == BasketStatus.Active)`
+  - L51 · `if (basket is null || basket.Status == BasketStatus.Expired)`
+  - L70 · `if (basket.Status == BasketStatus.Active && basket.DeliveryMethod is null)`
+  - L76 · `if (basket.Status == BasketStatus.Active && basket.PaymentMethod is null)`
+  - L82 · `if (removedInvalidItems || normalized || refreshedSnapshots)`
+  - L127 · `if (product is null)`
+  - L136 · `if (product.Stock.HasValue && product.Stock.Value > 0)`
+  - L158 · `if (item.ItemId == Guid.Empty || item.Quantity <= 0)`
+  - L163 · `if (string.IsNullOrWhiteSpace(item.ProductSnapshot))`
+  - L169 · `if (string.IsNullOrWhiteSpace(title))`
+- BASKET-0197 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetCurrent/GetCurrentBasketQueryValidator.cs` · `ad4c4e37f9a3cb813275bdacad12a0e58f3bc64eaeed93cd271c4edc4fc0eade`
+- BASKET-0198 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetPaged/GetBasketsPagedQuery.cs` · `0455a22cb9b744523d4565c41ee73ddf85eca5c4f65406ec38cd29b8508e91d2`
+- BASKET-0199 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetPaged/GetBasketsPagedQueryHandler.cs` · `f3394d1ad9a6c081f4ec22cdfc8b6f06bb6b24803c7e030775458905934002d3`
+- BASKET-0200 · باز · `corevia-market/BasketService/BasketService.Application/Features/Baskets/Queries/GetPaged/GetBasketsPagedQueryValidator.cs` · `579d287c5af4eab01cd40d0e4301f415dc0e5c686dcdf1d0d98526ca4b1504e2`
+- BASKET-0201 · باز · `corevia-market/BasketService/BasketService.Application/Options/Common/BasketExpirationOptions.cs` · `56eeb788d38360bee5d488422ad5471cea2a867135ef962afec1d5b5003e22f1`
+- BASKET-0202 · باز · `corevia-market/BasketService/BasketService.Application/Options/Common/BasketLimitsOptions.cs` · `277ec9743d16cd66105f37ab85668f2b83aacb96a636348005cffb0bdd9e64f8`
+- BASKET-0203 · باز · `corevia-market/BasketService/BasketService.Application/Options/Common/DeliveryMethodsOptions.cs` · `7bfd0952f77b0e6c7e066980574eae2bd01e424d0369bead2e609b49addd88be`
+- BASKET-0204 · باز · `corevia-market/BasketService/BasketService.Domain/AssemblyMarker.cs` · `855ed075baa47202d61fd799a79355d2cc9451df58ff5f95f009fdd4211be11f`
+- BASKET-0205 · باز · `corevia-market/BasketService/BasketService.Domain/Entities/Basket.cs` · `45fe5704348712d81ffd6dc25246386c7032c6dd28a9f052c87479aaaf29ca5e`
+- BASKET-0206 · باز · `corevia-market/BasketService/BasketService.Domain/Entities/BasketItem.cs` · `0defa5a875d8dcb2a5eb4595a21de40c60441d0266a97484878ef186c119ebb9`
+- BASKET-0207 · باز · `corevia-market/BasketService/BasketService.Domain/Entities/BasketStatus.cs` · `716c3784a1fb866bf9b5b2887d632baec98b5e9e166412881e12c742b8a5bd41`
+- BASKET-0208 · باز · `corevia-market/BasketService/BasketService.Domain/Entities/PaymentMethod.cs` · `a5a32f2bd66f8952cc95397fc574193c5fd5523e79a0ba5051a57e893186137c`
+- BASKET-0209 · باز · `corevia-market/BasketService/BasketService.Domain/Enums/DeliveryMethodType.cs` · `09009b653168bf1a9c8fd7d201ae4fb256be0e20d4f8e918a1035b353e62a04e`
+- BASKET-0210 · باز · `corevia-market/BasketService/BasketService.Domain/Ports/IBasketRepository.cs` · `1b59f9472fef8af7eaf61c3b230d2cc8e3d11504f9ed6e3d6534accd84b2eea1`
+- BASKET-0211 · باز · `corevia-market/BasketService/BasketService.Domain/Ports/ICatalogService.cs` · `8bafe8d9dcbd6c53cfbd613ceecec98fe2553251c36b01fc57757c59e415f4b2`
+- BASKET-0212 · باز · `corevia-market/BasketService/BasketService.Domain/Ports/ICustomerService.cs` · `952c570aa3ea2e4b92cc0ca19625a4be06135427903c6fb80adb75c2abbf03ec`
+- BASKET-0213 · باز · `corevia-market/BasketService/BasketService.Domain/Ports/IDbInitializer.cs` · `d204e1d26d4ecd7a891474ef0261e94aa12f3a413b397b91d678b4650cc452b0`
+- BASKET-0214 · باز · `corevia-market/BasketService/BasketService.Domain/Ports/IDeliveryMethodProvider.cs` · `1da4142341d49e56cadd963fdebca43abcab9dd9f533619fa185c02a1d50458d`
+- BASKET-0215 · باز · `corevia-market/BasketService/BasketService.Domain/Ports/IOrderService.cs` · `9f28f56a200d8afae97c49844c0e9e8933ea0911a2ec32388db9d826f4fe8104`
+- BASKET-0216 · باز · `corevia-market/BasketService/BasketService.Domain/Ports/IPaymentService.cs` · `d2a05573053377088d6db61c5eae58fcc24eaa8b4c0e1de0337c1222c03ca9af`
+- BASKET-0217 · باز · `corevia-market/BasketService/BasketService.Infrastructure/DependencyInjection.cs` · `5a37ae9a9de3335f3167807cfd8422e71e7799f85e2d1348351aae1f472d0768`
+- BASKET-0218 · باز · `corevia-market/BasketService/BasketService.Infrastructure/ExternalServices/CachedCatalogService.cs` · `2690681fa5d8d7c07980101edb19d0f4bce274640ef8f2b216aae2d47378589b`
+- BASKET-0219 · باز · `corevia-market/BasketService/BasketService.Infrastructure/ExternalServices/CatalogCacheOptions.cs` · `f79786be49bbf3dd7e1f23f90b1876d79d490648849d017ab879d6ddc5cf3821`
+- BASKET-0220 · باز · `corevia-market/BasketService/BasketService.Infrastructure/ExternalServices/CatalogServiceClient.cs` · `06221bdd5970cce2926738112134cd48e311dd00d4bd92c92209c798f3be8ee8`
+- BASKET-0221 · باز · `corevia-market/BasketService/BasketService.Infrastructure/ExternalServices/CustomerServiceClient.cs` · `a2df93f7e0cb66f0b684ef66f0ad510d8ceb95e05e5c50fb541e0822fbd99c3f`
+- BASKET-0222 · باز · `corevia-market/BasketService/BasketService.Infrastructure/ExternalServices/OrderServiceClient.cs` · `83340f4a9ebca5e8824d6734abbc59feb877ee45b4fa498462a9e7fb3b6ba4af`
+- BASKET-0223 · باز · `corevia-market/BasketService/BasketService.Infrastructure/ExternalServices/PaymentServiceClient.cs` · `655dfb37b18783f2c55874cd66c4d47296eb89dda6068529be469c79aa9c7829`
+- BASKET-0224 · باز · `corevia-market/BasketService/BasketService.Infrastructure/Providers/LocalDeliveryMethodProvider.cs` · `e33e56ce350fb90871fabfd211c06aec99fcb26be13ddccc24dc94f75bea38df`
+- BASKET-0225 · باز · `corevia-market/BasketService/BasketService.Infrastructure.Postgres/BasketDbContext.cs` · `bf015d1160ea4745cc035ee960bef957a2f33e2e7d0657ff6290a0ea8a542c17`
+- BASKET-0226 · باز · `corevia-market/BasketService/BasketService.Infrastructure.Postgres/BasketRepository.cs` · `a21e0c7ff04fecc174f7cb1f9c3b5ad4319a11ca1ed5515298981d387862c489`
+- BASKET-0227 · باز · `corevia-market/BasketService/BasketService.Infrastructure.Postgres/DbInitializer.cs` · `a8579dee287f3d9692974fd3969ed9b22ed4e60ae148000752b003b850d6df01`
+- BASKET-0228 · باز · `corevia-market/BasketService/BasketService.Infrastructure.Postgres/DependencyInjection.cs` · `d73b3d1e682c51d8dceda2d8dc95f7012245585eda99e151a47e4d87d9f3345f`

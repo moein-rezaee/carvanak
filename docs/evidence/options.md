@@ -1,0 +1,313 @@
+# تنظیمات و فعال‌سازی — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-options · 3e321805a0a8
+
+- OPTIONS-0001 · باز · `corevia-options/src/OptionsService.Api/Configuration/ApiServiceCollectionExtensions.cs` · `3f75e5e9f74160f6c6fcd3b32da3805aced174729b6d5c0daa6e9975f1109763`
+- OPTIONS-0002 · باز · `corevia-options/src/OptionsService.Api/Configuration/ConfigurationContract.cs` · `556a6e902317d8f10984f98d967092b3d6f210b1269bae7c72d2ceae2bc401cb`
+- OPTIONS-0003 · باز · `corevia-options/src/OptionsService.Api/Configuration/KitRegistrations.cs` · `c68ec9da306ee59132f2283b53cb7c8253d00b6458277e22fe00ff0caa71ecb9`
+- OPTIONS-0004 · باز · `corevia-options/src/OptionsService.Api/Endpoints/EndpointExtensions.cs` · `c35f8353a8a1204e1f906dc292fa00423d951268256b8c18106a24abfe53d9e7`
+- OPTIONS-0005 · باز · `corevia-options/src/OptionsService.Api/Endpoints/IEndpoint.cs` · `55368c6769a45891fa32c619598348df49e2ba31ab5e596045af0874fba4a2c3`
+- OPTIONS-0006 · باز · `corevia-options/src/OptionsService.Api/Program.cs` · `4d429fad8d9b7432d9b5bc1691eb34fafe7a408cae741678c90a5ec62a455049`
+- OPTIONS-0007 · باز · `corevia-options/src/OptionsService.Application/Abstractions/Messaging/IDomainEventDispatcher.cs` · `0687d92b98cddb14a209463646b0dd9664b5a8be8d8f62e52dad0cdea9240fa2`
+- OPTIONS-0008 · باز · `corevia-options/src/OptionsService.Application/Abstractions/Persistence/IRepository.cs` · `f3f54b827c4205ec047597e4db601ac8f8bd361f912901d6742f99e2dd5a82b4`
+- OPTIONS-0009 · باز · `corevia-options/src/OptionsService.Application/Abstractions/Persistence/IUnitOfWork.cs` · `83af8c206c5d40d9bb6b8b9149df736e737916936f33af24f342d0ff61697345`
+- OPTIONS-0010 · باز · `corevia-options/src/OptionsService.Application/AssemblyMarker.cs` · `0d1a1f7b5c0e2d7c84cef006c59b5200cca77a27eb7da0f217347c1cd8ea0174`
+- OPTIONS-0011 · باز · `corevia-options/src/OptionsService.Application/Common/Behaviors/ValidationBehavior.cs` · `6370bf60e8af3ada531783b47ded1b012c86d78e65871fd4cfbac2d0876d67c4`
+- OPTIONS-0012 · باز · `corevia-options/src/OptionsService.Application/Common/Exceptions/NotFoundException.cs` · `1f639ce60af3c6e11ddfb8e11937460ffc118d24a28280da469e1febfcd5b283`
+- OPTIONS-0013 · باز · `corevia-options/src/OptionsService.Application/Common/Notifications/DomainEventNotification.cs` · `c17a82543dd54a3dad51c4a4a15c61045a5afce0c948ecd443cba1807457ec57`
+- OPTIONS-0014 · باز · `corevia-options/src/OptionsService.Application/Common/Pagination/PagedResult.cs` · `ffc331e2794c3a467a6938bd3ee4ade8b23ce13a0eb6ef32e4979d203a86697c`
+- OPTIONS-0015 · باز · `corevia-options/src/OptionsService.Application/Common/Selections/ProductSelection.cs` · `d58fc26b3b022e4036d7e0574476d787d0cb311ed58a2a342a153f58b30faf42`
+- OPTIONS-0016 · باز · `corevia-options/src/OptionsService.Application/DependencyInjection.cs` · `cc656f95d64acebbab5c931ba96327c61a18a2e33a1b38210f06e4536f1ab167`
+- OPTIONS-0017 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/ActivateActivation/ActivateActivationCommandHandler.cs` · `6aacda259890e0ad6975b5229d6449da154f35d7f2acd66c6389efb532b657cb`
+  - L30 · `if (activation is null)`
+  - L34 · `throw new DomainException("The activation code is not valid.");`
+  - L45 · `if (existing is null)`
+- OPTIONS-0018 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/ActivateActivation/ActivateActivationCommandValidator.cs` · `e0a405d4aed1979484c444b9fd8625d2a08b711175a010abd4547641f3f99de3`
+- OPTIONS-0019 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/FindActivation/FindActivationQueryHandler.cs` · `74b7ad46656d3e051ef8a4c244db9da98b55ce9b0b9db62a2a0f5a5321942bfa`
+- OPTIONS-0020 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/FindActivation/FindActivationQueryValidator.cs` · `7b3e0ca44eafc8487817c5d5a818430d38d66383e4e7a2b6b0ee431acf87e863`
+- OPTIONS-0021 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/IssueActivation/IssueActivationCommandHandler.cs` · `2d9c2136306554c26b92ef305a87164606064356c4eb29233b92bd70b1d59965`
+- OPTIONS-0022 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/IssueActivation/IssueActivationCommandValidator.cs` · `2f7557df803e0771601cee115c7eb8c7121cdfe31b27b865b6e6709329a4a8da`
+- OPTIONS-0023 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/RefreshActivation/RefreshActivationCommandHandler.cs` · `f3294775f786832bc41e24cec5aad0ed83438bf931413a6b25595c1e2d58f6d5`
+- OPTIONS-0024 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/RefreshActivation/RefreshActivationCommandValidator.cs` · `9f9ed58e0e38f69bd6d90be6b51ee8a54a651c96b5afc7f8eda08cb91ec624df`
+- OPTIONS-0025 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/RevokeActivation/RevokeActivationCommandHandler.cs` · `82f5e978fca1fd020dadcc9f2722e499c08c020e5f5e6bb242e10e6c551d3b29`
+- OPTIONS-0026 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/RevokeActivation/RevokeActivationCommandValidator.cs` · `73160ec805064f85b136a8576e7fe1f9f5ae4e946b2ab36e80f0c1a5d92c03f0`
+- OPTIONS-0027 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/SearchActivation/SearchActivationQueryHandler.cs` · `c96924b2c36039890a0f3ca98a8778852a4bf8f32a55a426326bef1699a62d33`
+- OPTIONS-0028 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Actions/SearchActivation/SearchActivationQueryValidator.cs` · `c022fade18067286075bb97bece2bf550a00c3638fb0e9da595a301813623117`
+- OPTIONS-0029 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Mappings/ActivationMappings.cs` · `d5347fce2fcab757887ad323ef96800d1e09b1a2ca485ec1cc5e1140bb76395b`
+- OPTIONS-0030 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Services/ActivationCodeService.cs` · `3a3df0988b00dfa2d0cf910dae993b7bdcaecd5a5ae4ce84974f2c39648759ae`
+- OPTIONS-0031 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Services/BundleComposer.cs` · `f77705b9e3adfd484c3244e647d7f61f870b5c37b9c8a82ca641762a34fc792a`
+- OPTIONS-0032 · باز · `corevia-options/src/OptionsService.Application/Features/Activations/Services/DeviceTokenService.cs` · `3f016e644108db91daaa49a7373d744281430e680dc63c66c9da3830117f8fde`
+- OPTIONS-0033 · باز · `corevia-options/src/OptionsService.Application/Features/AuditEntries/Mappings/AuditEntryMappings.cs` · `8bf91b1c244e9382d75025a3648144102bc2739e59af66f1fc8d185ccab08f49`
+- OPTIONS-0034 · باز · `corevia-options/src/OptionsService.Application/Features/AuditEntries/Services/AuditTrailService.cs` · `773a214d4559b2c5555afcafaf4e0a7a5f5b6aee3e1b547ed9668cc504cb3df1`
+- OPTIONS-0035 · باز · `corevia-options/src/OptionsService.Application/Features/Bundles/Actions/ValidateBundle/ValidateBundleCommandHandler.cs` · `6a9d0ca56278351a0edc6d3bf980158bfdbf117ea8b129ca613925b2bf0fb4a6`
+  - L26 · `if (string.IsNullOrEmpty(await configCenter.GetValueAsync(addressing.ConfigKey(address, key), cancellationToken)))`
+- OPTIONS-0036 · باز · `corevia-options/src/OptionsService.Application/Features/Bundles/Actions/ValidateBundle/ValidateBundleCommandValidator.cs` · `1d87e52502b9f327db7c871f4c9d01f6b7b4f6ec5b50615066dee11b8d1506e5`
+- OPTIONS-0037 · باز · `corevia-options/src/OptionsService.Application/Features/DeviceBindings/Mappings/DeviceBindingMappings.cs` · `4b0cdd71406288d1eba25e2bd62034ffac61688d9b8b3ebedf699010217b54d1`
+- OPTIONS-0038 · باز · `corevia-options/src/OptionsService.Application/Features/Secrets/Actions/DeleteSecret/DeleteSecretCommandHandler.cs` · `dab45d7e175e771db656387d1d977aec29a0a8538d7440b31a360f578c59ef73`
+- OPTIONS-0039 · باز · `corevia-options/src/OptionsService.Application/Features/Secrets/Actions/DeleteSecret/DeleteSecretCommandValidator.cs` · `ebb043bc46d702a5314d758c5571003c7f0cecff1ee9e5a884d65f54f60868cd`
+- OPTIONS-0040 · باز · `corevia-options/src/OptionsService.Application/Features/Secrets/Actions/ListSecret/ListSecretQueryHandler.cs` · `a564ad3207613716f19ae023311cbe42d705970adcdb4138f66124ce0f9c9e60`
+- OPTIONS-0041 · باز · `corevia-options/src/OptionsService.Application/Features/Secrets/Actions/ListSecret/ListSecretQueryValidator.cs` · `6ef9bd941a9e8bdcd7c5a608deaaacb8b2d34d9fc46a6072d28fd2aed4b595d0`
+- OPTIONS-0042 · باز · `corevia-options/src/OptionsService.Application/Features/Secrets/Actions/SetSecret/SetSecretCommandHandler.cs` · `0bdb1b24245a27f4dc9abb4a2eaa4a2afd77dfc7f460a3aef4fd0b9ece65dd34`
+  - L21 · `if (request.Values.Count == 0 || request.Values.Count > MaxEntries)`
+  - L27 · `if (string.IsNullOrEmpty(value))`
+- OPTIONS-0043 · باز · `corevia-options/src/OptionsService.Application/Features/Secrets/Actions/SetSecret/SetSecretCommandValidator.cs` · `b9aa67c96fe63e97d6d2ed3345faa3c92619d3da91ab4421ad73e0df0a1cf567`
+- OPTIONS-0044 · باز · `corevia-options/src/OptionsService.Application/Features/Settings/Actions/DeleteSetting/DeleteSettingCommandHandler.cs` · `5bf33b83bb292b64164a552deeacd4ed73cf8714b3e8633855ee4e61c452761d`
+- OPTIONS-0045 · باز · `corevia-options/src/OptionsService.Application/Features/Settings/Actions/DeleteSetting/DeleteSettingCommandValidator.cs` · `d2f738deb79d3174f656952829ae020bc8c461ff406d22e69758fe7692702c46`
+- OPTIONS-0046 · باز · `corevia-options/src/OptionsService.Application/Features/Settings/Actions/ListSetting/ListSettingQueryHandler.cs` · `6d0993c0bbb85ba3fcbee2f417fd8f68c2b777239d4f5ea7cc22d0aa42eb3f75`
+- OPTIONS-0047 · باز · `corevia-options/src/OptionsService.Application/Features/Settings/Actions/ListSetting/ListSettingQueryValidator.cs` · `0c0552e2f277966996fff06190e07bc668d5001e8501012a084bd5bcf80985d2`
+- OPTIONS-0048 · باز · `corevia-options/src/OptionsService.Application/Features/Settings/Actions/SetSetting/SetSettingCommandHandler.cs` · `3ae1e98a845e3c3bd9290d29b84683279c329403c1255db2ff7a73e4ad9986ae`
+- OPTIONS-0049 · باز · `corevia-options/src/OptionsService.Application/Features/Settings/Actions/SetSetting/SetSettingCommandValidator.cs` · `438f7d3ee68178b303acd63ca12b0375378338ba7d81623f2d30863b10842070`
+- OPTIONS-0050 · باز · `corevia-options/src/OptionsService.Application/Features/Settings/Services/OptionsAddressing.cs` · `6fc40f4ef9c9a424c87a5953b3048a018bb41d903d92175b9e506c0e638b7ac5`
+  - L44 · `if (!RuntimeKeyPattern().IsMatch(runtimeKey))`
+  - L45 · `throw new DomainException("A setting key looks like Section:Key (letters and digits, ':' between parts).");`
+  - L68 · `if (string.IsNullOrWhiteSpace(prefix))`
+  - L72 · `if (!PrefixPattern().IsMatch(trimmed))`
+  - L73 · `throw new DomainException("The prefix may hold only lowercase letters, digits, '-', '_' and '/'.");`
+- OPTIONS-0051 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/ActivateActivation/ActivateActivationCommand.cs` · `0da30bd72d3bdb3ccc38e4b294e583aaad81943469f445cb70823046fd9b432f`
+- OPTIONS-0052 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/FindActivation/FindActivationQuery.cs` · `c4945ec4c0c79f066d3fad35f1b6df54f4b4dd40fd1f26de33dd0e616bfb2db8`
+- OPTIONS-0053 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/IssueActivation/IssueActivationCommand.cs` · `17caad1f2bbc20da3c558c18f647a448b0fa3f1ecebf0ff3c24619c6dc219a9e`
+- OPTIONS-0054 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/IssueActivation/IssueActivationResult.cs` · `94151cd4f3a987bf6bdaab24d51e0048670a9e26d795ba4535cbc6af49626a76`
+- OPTIONS-0055 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/RefreshActivation/RefreshActivationCommand.cs` · `4bd0f5e0a5ca91cf64a6027a4f6f211179d98c30bf1acee73f16f105742be151`
+- OPTIONS-0056 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/RevokeActivation/RevokeActivationCommand.cs` · `a2f6fdd906963c27e638fa5f2d3ad8cfc26c70cf51a0339db04b4227dcf2684b`
+- OPTIONS-0057 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/SearchActivation/SearchActivationQuery.cs` · `1dc5b0f9b774315633df8b1750a0a90b2c661d8fc65346cd827e346f8ff38ab0`
+- OPTIONS-0058 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Actions/SearchActivation/SearchActivationResult.cs` · `371621fde121aca12e199452e8680895055d025d77d11fa199fb5686db708644`
+- OPTIONS-0059 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Dtos/ActivationBundle.cs` · `622b985653371f515ae9ae71f97ce6773d985582341cd344041b967ba89b0ebe`
+- OPTIONS-0060 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Activations/Dtos/ActivationDto.cs` · `4c77a4a4b5126d5e94d5b9196a9eef20f67d58c968efa68740f7a7b7bb92f508`
+- OPTIONS-0061 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/AuditEntries/Dtos/AuditEntryDto.cs` · `f176c17e2ae2a441c97bf371f2f4652e39e48fa689825b95187ff7564a1f3b1f`
+- OPTIONS-0062 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Bundles/Actions/ValidateBundle/ValidateBundleCommand.cs` · `0088ca454b5cf570894df14c70ea726d82d9ce6964584924526df5c95dd1d69a`
+- OPTIONS-0063 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Bundles/Actions/ValidateBundle/ValidateBundleResult.cs` · `390e914d7437f3fe383df387f07c2d775037ae051dcfec2604edecda58c90717`
+- OPTIONS-0064 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/DeviceBindings/Dtos/DeviceBindingDto.cs` · `17b69abf235eec3a6c9c5ca4dc9f18f410b541dff22c8d13cc35cfe0a45acef6`
+- OPTIONS-0065 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Secrets/Actions/DeleteSecret/DeleteSecretCommand.cs` · `f07afcaff89e08b617729fd99c63e55266a6b3c27c2c7996d21effac08761d96`
+- OPTIONS-0066 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Secrets/Actions/DeleteSecret/DeleteSecretResult.cs` · `58a24ecd5c84e39f9b812edafe96edf2d6321516e0d02e5c061df0527c10789d`
+- OPTIONS-0067 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Secrets/Actions/ListSecret/ListSecretQuery.cs` · `cf1af957b6a3a0cb53b5e966d293a5fe39260f808a25b30d094e5e5d792766f2`
+- OPTIONS-0068 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Secrets/Actions/ListSecret/ListSecretResult.cs` · `72a11cd98d0c589a56fa7c2dc75b2991ce2b4cb67722aa472e54fe07d995aa37`
+- OPTIONS-0069 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Secrets/Actions/SetSecret/SetSecretCommand.cs` · `9a1e3e9f477d8728751b00fe8b528b852b794cfda0a7eeee8815408606454fca`
+- OPTIONS-0070 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Settings/Actions/DeleteSetting/DeleteSettingCommand.cs` · `3eb285ad4cef4487e63eefa8b5a402261a1f1dc24d7655fa0318f8d84585b2d0`
+- OPTIONS-0071 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Settings/Actions/DeleteSetting/DeleteSettingResult.cs` · `435f08ecbbf9f237506d8c1a904fb3aca2b361e79aa5b469ef19285ece1c6aa2`
+- OPTIONS-0072 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Settings/Actions/ListSetting/ListSettingQuery.cs` · `553f691aa6ff5a4795a0941cdecc3daa810a098bc20d8aff68d5a482226e5681`
+- OPTIONS-0073 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Settings/Actions/ListSetting/ListSettingResult.cs` · `941d33f744f4350552e6b736c322bce9560c7c6586e81e22218b6f9dd62c00b4`
+- OPTIONS-0074 · باز · `corevia-options/src/OptionsService.Application.Contracts/Features/Settings/Actions/SetSetting/SetSettingCommand.cs` · `0411da903328f5498fbfd1292bd87903dce98143864a7ce3aa383b60b5587a04`
+- OPTIONS-0075 · باز · `corevia-options/src/OptionsService.Cli/Commands/Activations/ActivateActivationCliCommand.cs` · `a825dcc4c444f6bb36d167b6868726cde56d4149482cdc31b442e45936ce0262`
+- OPTIONS-0076 · باز · `corevia-options/src/OptionsService.Cli/Commands/Activations/FindActivationCliCommand.cs` · `11dbfe26623ea29dd6e7ecaaa61952aada219e33898cf74c22f4f40bbdeabaeb`
+- OPTIONS-0077 · باز · `corevia-options/src/OptionsService.Cli/Commands/Activations/IssueActivationCliCommand.cs` · `64617304912ce6fa2fea1277fa7778375f65cf26b4b2d99c8a6f60953a77c86b`
+- OPTIONS-0078 · باز · `corevia-options/src/OptionsService.Cli/Commands/Activations/RefreshActivationCliCommand.cs` · `ed4b2b98d0821129e3232c6701f8513fd3048a827b2ed9344c7b2f90b5a1f3a2`
+- OPTIONS-0079 · باز · `corevia-options/src/OptionsService.Cli/Commands/Activations/RevokeActivationCliCommand.cs` · `7a74baa0d035733850ac01e193f128228f72963734ce9252a8c9a8d6c9fe60fe`
+- OPTIONS-0080 · باز · `corevia-options/src/OptionsService.Cli/Commands/Activations/SearchActivationCliCommand.cs` · `7d4df32cbc3824d84e411fa425eab78a86c79a1bb0b43a32c0ff069de47ac163`
+- OPTIONS-0081 · باز · `corevia-options/src/OptionsService.Cli/Commands/Bundles/ValidateBundleCliCommand.cs` · `4aefb6a75141676e6a9645e3f1be02052c410cf7e5253d5a5923f6c30230c042`
+- OPTIONS-0082 · باز · `corevia-options/src/OptionsService.Cli/Commands/Secrets/DeleteSecretCliCommand.cs` · `77f21baef26b162280a34c483da660b018120c8deac178a4333a4e7be99749ff`
+- OPTIONS-0083 · باز · `corevia-options/src/OptionsService.Cli/Commands/Secrets/ListSecretCliCommand.cs` · `6b1b04db809ac9e99d330d8d07a15c86c097092264d7c977f87242b1870d95fb`
+- OPTIONS-0084 · باز · `corevia-options/src/OptionsService.Cli/Commands/Secrets/SetSecretCliCommand.cs` · `bb3b3518dc82c2a217d1d9e97fef1390ae834f486a3cdc6fdd1672fa3f6c9dc4`
+- OPTIONS-0085 · باز · `corevia-options/src/OptionsService.Cli/Commands/Settings/DeleteSettingCliCommand.cs` · `8846340d54ab5c597e97bb6f8512d6dc7221f9b50d2df573346d3081ec0278b9`
+- OPTIONS-0086 · باز · `corevia-options/src/OptionsService.Cli/Commands/Settings/ListSettingCliCommand.cs` · `8a2efbb1adfd157540fb8e2c893ecde55bc361523c5df2dd4cef18a886291ecd`
+- OPTIONS-0087 · باز · `corevia-options/src/OptionsService.Cli/Commands/Settings/SetSettingCliCommand.cs` · `d070a4a10ffcdc12e7b78264839931c06621f94cfb0c0417051a23a31532784a`
+- OPTIONS-0088 · باز · `corevia-options/src/OptionsService.Cli/Common/CliApp.cs` · `9527018815e7f7317af5b76a7d8b02eb823dd452cee85dd8956b858130c97f98`
+- OPTIONS-0089 · باز · `corevia-options/src/OptionsService.Cli/Common/CliCommand.cs` · `98c06a420f66de05b30bd7da376f4ddafced2bdb3fd259b27d049cbafeedb691`
+- OPTIONS-0090 · باز · `corevia-options/src/OptionsService.Cli/Common/CliContext.cs` · `d06d1b5b49b4b7ede31c44c5ac7df777ac7357be5539eed6cb1783c441d6a28f`
+- OPTIONS-0091 · باز · `corevia-options/src/OptionsService.Cli/Configuration/CliHostExtensions.cs` · `ad96936da821662a96eee67b5d4ca55db8926c9437b6295d1e952d96ef243257`
+- OPTIONS-0092 · باز · `corevia-options/src/OptionsService.Cli/Program.cs` · `c5d38e34479b64289ba53a97719aafbbb464041f11f33bcdb5c2d172d70a704a`
+- OPTIONS-0093 · باز · `corevia-options/src/OptionsService.Domain/Common/DomainException.cs` · `5e9ece47a113272abfb9a2048a9a69c1927d6be04cd53f143796dbb75c853e1e`
+- OPTIONS-0094 · باز · `corevia-options/src/OptionsService.Domain/Common/Entity.cs` · `de0ad5bfcbeafd0a712b144db109c1afcdaff7538e1e0e2ed0eac47a7b5708b6`
+- OPTIONS-0095 · باز · `corevia-options/src/OptionsService.Domain/Common/IDomainEvent.cs` · `677967a92212cbefbadb535d83d01a6a9551b74c71862c35d32d62b744c86f94`
+- OPTIONS-0096 · باز · `corevia-options/src/OptionsService.Domain/Entities/Activation.Behavior.cs` · `cbc44fa6613b209e2d8a0bc0bb4493f7ac2805bca85b642a12bf79b2de2ec1a2`
+  - L23 · `if (maxActivations < 1)`
+  - L24 · `throw new DomainException("MaxActivations must be at least 1.");`
+  - L25 · `if (expiresAtUtc is { } expires && expires <= nowUtc)`
+  - L26 · `throw new DomainException("ExpiresAtUtc must be in the future.");`
+  - L38 · `if (Status != ActivationStatus.Active)`
+  - L39 · `throw new DomainException("This activation was revoked.");`
+  - L40 · `if (IsExpired(nowUtc))`
+  - L41 · `throw new DomainException("This activation has expired.");`
+  - L48 · `if (ActivationCount >= MaxActivations)`
+  - L49 · `throw new DomainException("This code has no activations left.");`
+  - L57 · `if (Status == ActivationStatus.Revoked)`
+- OPTIONS-0097 · باز · `corevia-options/src/OptionsService.Domain/Entities/Activation.cs` · `66e791c041bd242138a54eab66d9e97146d8f27d7d0322df07219a0947cd5390`
+- OPTIONS-0098 · باز · `corevia-options/src/OptionsService.Domain/Entities/AuditEntry.cs` · `70601b3352e1be81e8322ffa047fd66a0755d6b3a0055882bed2300944c5d8a7`
+- OPTIONS-0099 · باز · `corevia-options/src/OptionsService.Domain/Entities/DeviceBinding.Behavior.cs` · `19f3874c5a381b3524372728ce8b4d52a1fdcbe8c24406adddd1d5fb34d04b00`
+- OPTIONS-0100 · باز · `corevia-options/src/OptionsService.Domain/Entities/DeviceBinding.cs` · `863b524c77afd3a6b5f22a4595d7e5979c1f7a92345e8aae8d2e3162696e39e9`
+- OPTIONS-0101 · باز · `corevia-options/src/OptionsService.Domain.Shared/Enums/ActivationStatus.cs` · `920615025da28ddab9dbf88ff304308299632e5114ac6629e5d4cca3d3ad7b1e`
+- OPTIONS-0102 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Activations/ActivationsController.Activate.cs` · `0d4eed9e8f939f6dd5e97ce67d4bdd9b56963e1942591e27a9f456272d9ae003`
+  - L12 · `[HttpPost("activate")]`
+- OPTIONS-0103 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Activations/ActivationsController.Find.cs` · `d47c3a367ba53417d96b6ef432dc8c934ab5f6044cc82a22e95fe75991bf76e8`
+  - L12 · `[HttpGet("find")]`
+- OPTIONS-0104 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Activations/ActivationsController.Issue.cs` · `5c72db14ae4c63a2b2eb3fd05611f167cb14e0e88cc79368bc17e123a3303d47`
+  - L11 · `[HttpPost("issue")]`
+- OPTIONS-0105 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Activations/ActivationsController.Refresh.cs` · `2d4e2eb6b90e39eb37df3eea199674204aeeb48d09adba3cfe0433c3d28deb27`
+  - L12 · `[HttpPost("refresh")]`
+- OPTIONS-0106 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Activations/ActivationsController.Revoke.cs` · `768fc7998df03d32c5cad46aa9e5b6f92678e27d7579e1d734ae3fde38b50c72`
+  - L11 · `[HttpPost("revoke")]`
+- OPTIONS-0107 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Activations/ActivationsController.Search.cs` · `815f1b93f5e6eade55c1eafdb9450767996cca33dee18f9844de49ebd19a311b`
+  - L13 · `[HttpGet("search")]`
+- OPTIONS-0108 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Activations/ActivationsController.cs` · `c3e95f03425c5319b677654c0fb9aa05bb48db39c4236fa3744306c67a82e722`
+  - L8 · `[Route("api/activations")]`
+- OPTIONS-0109 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Bundles/BundlesController.Validate.cs` · `3e4a2fc6f4c459567986f02e77eda95b96d1e04ac0fe9bb90ba08c5bc17ad0f2`
+  - L11 · `[HttpPost("validate")]`
+- OPTIONS-0110 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Bundles/BundlesController.cs` · `1d3ed6e7bccdc396143a8c1166e5969d5a274af16b648cbd5c80feb5861caf89`
+  - L8 · `[Route("api/bundles")]`
+- OPTIONS-0111 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Secrets/SecretsController.Delete.cs` · `bb63de12658d1a9be620cf14281caf1a3fa58dcda578869013891d3b0e464e4f`
+  - L11 · `[HttpDelete("delete")]`
+- OPTIONS-0112 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Secrets/SecretsController.List.cs` · `cb7f56e642346bb809a93b89fc6c41d285d3ea602e2271b6b0dab48e4a4458cc`
+  - L11 · `[HttpGet("list")]`
+- OPTIONS-0113 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Secrets/SecretsController.Set.cs` · `2b770c45e9360445b997600650d4de433703a52cf93d598e4c0cd8b8874e0407`
+  - L11 · `[HttpPut("set")]`
+- OPTIONS-0114 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Secrets/SecretsController.cs` · `6a3d3e174e229de1ab0bc376d2c465bf16c0618b85ab2963b8fc2d13d837744c`
+- OPTIONS-0115 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Settings/SettingsController.Delete.cs` · `33064459d4843303f1f2e96d18a541747ea576372e4b5b6c52197f6023a3b85d`
+  - L11 · `[HttpDelete("delete")]`
+- OPTIONS-0116 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Settings/SettingsController.List.cs` · `43afa174fc67ad96cbee9f33d1ce278e2f37451adc7c6a85c927c05fc53b4876`
+  - L11 · `[HttpGet("list")]`
+- OPTIONS-0117 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Settings/SettingsController.Set.cs` · `78cbaa8cb41b5f6c4e83589ee270fa74e73843e8a819d5809d437d70c34b8773`
+  - L11 · `[HttpPut("set")]`
+- OPTIONS-0118 · باز · `corevia-options/src/OptionsService.HttpApi/Controllers/Settings/SettingsController.cs` · `21a77fc3bf14b17606b9c915a0f0921ef6905e9dab0d1437ddfaf502767c4cd2`
+  - L8 · `[Route("api/settings")]`
+- OPTIONS-0119 · باز · `corevia-options/src/OptionsService.HttpApi.Client/Activations/ActivationsClient.cs` · `c198c15e7123221122ba61beb05c039fec09a7ab6752d7b46b56cc072d02feef`
+- OPTIONS-0120 · باز · `corevia-options/src/OptionsService.HttpApi.Client/Bundles/BundlesClient.cs` · `218bf1e36967bfb22bb366e10011c1c8ba7205d49a383fe046aba987393c92cb`
+- OPTIONS-0121 · باز · `corevia-options/src/OptionsService.HttpApi.Client/Common/ApiRoute.cs` · `835742a87672571ca0e82ff884d1709be6d6738143d495057c62175f2e52fa8a`
+- OPTIONS-0122 · باز · `corevia-options/src/OptionsService.HttpApi.Client/Secrets/SecretsClient.cs` · `a6c7f9541f479d5a7ff2d57ce8054c9d837c55714aa51c630d4263ca5a7b82ae`
+- OPTIONS-0123 · باز · `corevia-options/src/OptionsService.HttpApi.Client/Settings/SettingsClient.cs` · `2090acb74588d9714a71f7bee97b6e8578529027950397679d263fee3b45a69e`
+- OPTIONS-0124 · باز · `corevia-options/src/OptionsService.Infrastructure/Configuration/AppConfigurationExtensions.cs` · `3cc248d895638f72ab2ed6db785d51e4f8d54922b04991c4bda2ec9bd89bd3c8`
+- OPTIONS-0125 · باز · `corevia-options/src/OptionsService.Infrastructure/Configuration/EnvFile.cs` · `a6a02ccbd83d52edce3c538c3fb77650c256fd1f556dafb2c92ba9662971b12d`
+- OPTIONS-0126 · باز · `corevia-options/src/OptionsService.Infrastructure/DependencyInjection.cs` · `dffdcfe00dcebee51612fd04d7348c98e8d4d05018ad516fd1c2d0f844195b36`
+- OPTIONS-0127 · باز · `corevia-options/src/OptionsService.Infrastructure/Messaging/MediatorDomainEventDispatcher.cs` · `0b02e163c6eb9dc0679a1018c9ca8165c7f64fd76f973ff9876c29f614c93c2b`
+- OPTIONS-0128 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/AppDbContext.cs` · `bd51a56483864f9dabb04b3cfdbd076e3d9a4b24f64f77199faa2432863d7abd`
+- OPTIONS-0129 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Configurations/ActivationConfiguration.cs` · `23946d4d7a6f3bff2a38760befa68cbbe115a753d47338d2c95ff3b6e0913194`
+- OPTIONS-0130 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Configurations/AuditEntryConfiguration.cs` · `184276d6a41d21f6abcca0b98dbf1064e13d578fec1a46b6cda468ecf9fa3763`
+- OPTIONS-0131 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Configurations/DeviceBindingConfiguration.cs` · `405e9e73eefb5df24e6d1a902576809f417442071e6428585bdda6e64858dad3`
+- OPTIONS-0132 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/DatabaseOptions.cs` · `2113ac9e86a30ea2768b854dc93b047b779cc617c0ca1870f77cbe9e6256fd30`
+- OPTIONS-0133 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/DesignTimeDbContextFactory.cs` · `1a296f8ec268b24e0a16410347c8d38088acb1af506cec8dfe78bf5ad9e8abd9`
+- OPTIONS-0134 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/EntityConfiguration.cs` · `4bca988375c5ccf9e3bb00d4e2245a6ae4a49c6e8010dd73ff9b4bcbaef54abd`
+- OPTIONS-0135 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Migrations/20261025162401_InitialCreate.Designer.cs` · `9628d54dcabec6e010fbb28befd9f6ed639025d4ea1d6d7f9a99b279591153c1`
+- OPTIONS-0136 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Migrations/20261025162401_InitialCreate.cs` · `11ae3b5ab27071d6cc54462d4c5e13d13e182b86fdf3b56d2d15a8515ae4dd3b`
+- OPTIONS-0137 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs` · `55587b0365bb03676af612a470a094df7ae2e93dc1b4e0c16a637f7f27261493`
+- OPTIONS-0138 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Repositories/EfRepository.cs` · `be3f3e831a1327461dbbbf15df4e62c81977638a480fb8798194943810bd3aec`
+- OPTIONS-0139 · باز · `corevia-options/src/OptionsService.Infrastructure/Persistence/Repositories/UnitOfWork.cs` · `d4cdc9897201e87dbd380cebabed230f94606a53ace50a5b4fea39d97e74dba2`
+- OPTIONS-0140 · باز · `corevia-options/src/OptionsService.Mcp/Authentication/McpAuthOptions.cs` · `d3ed642e45f2494113ca1bae1c98c8f6ede75627b90f31ba4b78fdbdb4d084c2`
+- OPTIONS-0141 · باز · `corevia-options/src/OptionsService.Mcp/Authentication/StaticTokenAuthenticationHandler.cs` · `2b9ca652511c813cc747e594b41502d464cc3699d508243c200216a2c4561b24`
+  - L23 · `if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))`
+  - L28 · `if (!CryptographicOperations.FixedTimeEquals(provided, expected))`
+- OPTIONS-0142 · باز · `corevia-options/src/OptionsService.Mcp/Configuration/McpHostExtensions.cs` · `d66a9fb889b6d276c6b432c3ad882ec3d2158fd392a291d78a0ab1ba63de888e`
+- OPTIONS-0143 · باز · `corevia-options/src/OptionsService.Mcp/Program.cs` · `bdda4a378e81877c639ebdc10d396b4d3eda4777d941dd2c997e574f671943a1`
+- OPTIONS-0144 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Activations/ActivationsTools.Activate.cs` · `26580af8858486bfe2fcf401e9fb91c4e4e805508900b2e48916a84967a418b3`
+- OPTIONS-0145 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Activations/ActivationsTools.Find.cs` · `e20bc8552118f5b73f3c7aa344c583af2a33dc118b09079a82525e5167f25507`
+- OPTIONS-0146 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Activations/ActivationsTools.Issue.cs` · `fabef9533b59033ce9ccec0c0ae20b28944fe33646985b8936a0e5b805ac39f9`
+- OPTIONS-0147 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Activations/ActivationsTools.Refresh.cs` · `b948161f1e274014f1bfcac352633b73609c7e3b9af9b4929edec8d12f2a5e02`
+- OPTIONS-0148 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Activations/ActivationsTools.Revoke.cs` · `59284f674d183853282fc526336ab4169f79524eabb815f9a125a965874c51f3`
+- OPTIONS-0149 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Activations/ActivationsTools.Search.cs` · `40dd5d435bbbaf44d9d090137bf56caab09a3a55901e44aa92b98d5d31b1c3b1`
+- OPTIONS-0150 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Activations/ActivationsTools.cs` · `a3dd02b0ce4b173a94e3d3a9763b51198d4ec86a765fc3248f390c019699f618`
+- OPTIONS-0151 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Bundles/BundlesTools.Validate.cs` · `57e1c00f26391f8f3d25601fe2abdda5668a76dfbe8d0123238bf02af550b72f`
+- OPTIONS-0152 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Bundles/BundlesTools.cs` · `51371f12650f914ae9869ab707d44a9ba62c6efab62399ab98353584ef2d3358`
+- OPTIONS-0153 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Secrets/SecretsTools.Delete.cs` · `d28a8165b67a0bbcd9e2a275b6733a013585f35d7175f17a857e95cc46dde1a1`
+- OPTIONS-0154 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Secrets/SecretsTools.List.cs` · `e36f7e6855f39d8cef001abce1089fa76ebb80c897336bd4c7f85d653944bc5c`
+- OPTIONS-0155 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Secrets/SecretsTools.Set.cs` · `080b8cd6051d9423c3e2d26bfc52c2cb9bc5c2869303397bd6c24c4856dccb7f`
+- OPTIONS-0156 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Secrets/SecretsTools.cs` · `345a70cef63cba2c8ca3639b4fa1d2e711fb89309d9e3ed99746f05d90361f70`
+- OPTIONS-0157 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Settings/SettingsTools.Delete.cs` · `510fc06984f69e9613f2db1d7a9284576cfe42c7b2b7be244edabfd325fc136d`
+- OPTIONS-0158 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Settings/SettingsTools.List.cs` · `67e031e5b0d63c3ad3feaeab8ab5d7fce666fabbd3a4ff4a93365c2b1f2acc6f`
+- OPTIONS-0159 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Settings/SettingsTools.Set.cs` · `b6f47e060b4c362542e14c59fd04ce551ec6c49262c7163cabdcafdcb573a222`
+- OPTIONS-0160 · باز · `corevia-options/src/OptionsService.Mcp/Tools/Settings/SettingsTools.cs` · `a385316cd775b822735bd9a17b3065525beba7cc51a0b27965ddd087cd6bc347`
+- OPTIONS-0161 · باز · `corevia-options/src/OptionsService.Mcp/Tools/ToolRunner.cs` · `08bbae39452a3fae2242eedb8d3f2f9a6e3853e0247689155fc3bd0493a51563`
+- OPTIONS-0162 · باز · `corevia-options/test/OptionsService.Api.Tests/Configuration/ConfigurationExamplesTests.cs` · `bdd05bf340debd725797f4a41305436f261d17e9fa9ef255a69dde5ae422bdf4`
+  - L51 · `public void Appsettings_example_mirrors_appsettings() =>`
+- OPTIONS-0163 · باز · `corevia-options/test/OptionsService.Api.Tests/HealthAndErrorTests.cs` · `6bac9068f261af33541b21ec9d3cf39e9610ce0af7c4165155265cb6d24e3398`
+  - L9 · `public async Task Health_endpoint_reports_healthy()`
+  - L18 · `public async Task Unknown_routes_are_not_served()`
+- OPTIONS-0164 · باز · `corevia-options/test/OptionsService.Api.Tests/OpenApiSnapshotTests.cs` · `938f3fcf20ddb70f3d6ca40a169b993ff556a76562be95b874948bd5c982566a`
+  - L15 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- OPTIONS-0165 · باز · `corevia-options/test/OptionsService.Api.Tests/Support/ApiFactory.cs` · `2d013628437c9a0885b86e54213b122da0b389cdf83b0202b2ea1aa938f39e17`
+  - L22 · `public void EnsureDatabase()`
+- OPTIONS-0166 · باز · `corevia-options/test/OptionsService.Application.Tests/Common/ValidationBehaviorTests.cs` · `622e3d95ee45117da5e5df615106c3a842a452d1acc92502f4cbef628adba9dd`
+  - L16 · `public async Task Runs_the_handler_when_the_request_is_valid()`
+  - L26 · `public async Task Throws_before_the_handler_when_the_request_is_invalid()`
+  - L44 · `public async Task Passes_through_when_no_validator_is_registered()`
+- OPTIONS-0167 · باز · `corevia-options/test/OptionsService.Application.Tests/Features/OptionsHandlerTests.cs` · `4c6f84bda55601ded33d651cd229e05e7194e64f1c128a190aef0212c0512948`
+  - L48 · `public async Task Set_setting_writes_the_kebab_case_key_under_the_tenant_address_and_audits()`
+  - L61 · `public async Task A_tenant_caller_cannot_write_another_tenants_settings()`
+  - L72 · `public async Task List_setting_returns_runtime_keys_and_never_crosses_tenants()`
+  - L120 · `public async Task Issue_stores_only_the_hash_and_returns_the_code_once()`
+  - L147 · `public async Task The_same_device_reinstalling_gets_a_new_token_and_consumes_no_activation()`
+  - L160 · `public async Task A_second_device_is_refused_once_the_limit_is_reached_and_the_refusal_is_audited()`
+  - L171 · `public async Task An_unknown_code_is_refused_with_the_same_message_as_an_unusable_one()`
+  - L181 · `public async Task Revoke_blocks_the_code_and_its_devices()`
+  - L194 · `public async Task A_tenant_caller_cannot_revoke_another_tenants_activation()`
+  - L206 · `public async Task Issue_refuses_a_tenant_that_could_leave_its_address(string tenant)`
+- OPTIONS-0168 · باز · `corevia-options/test/OptionsService.Application.Tests/Support/FakeUnitOfWork.cs` · `23ddc5f64ccf61a63e24a2ffad3d818ebb67647ed89303e4b356041c144a67b6`
+  - L63 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L69 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- OPTIONS-0169 · باز · `corevia-options/test/OptionsService.Application.Tests/Support/FixedTimeProvider.cs` · `4d0c76518af3a775934458afa1363f8ed864a6aeef691c5ecba624c61680a599`
+- OPTIONS-0170 · باز · `corevia-options/test/OptionsService.Application.Tests/Support/KitFakes.cs` · `98dc78b4737df1475a308937f819be5a8f84b4c100f5ba48f5234444585a78e6`
+  - L19 · `public Task SetValueAsync(string key, string value, CancellationToken cancellationToken = default)`
+- OPTIONS-0171 · باز · `corevia-options/test/OptionsService.Cli.Tests/CliBasicsTests.cs` · `328997ee87a5729c2f535cd89c9d9f77c4df2eea49ee3c64d4624d34aa41a9a0`
+  - L8 · `public async Task Help_lists_every_command_and_exits_with_zero()`
+  - L20 · `public async Task No_arguments_and_unknown_commands_are_usage_errors()`
+  - L31 · `public void Every_command_has_a_unique_tool_name()`
+- OPTIONS-0172 · باز · `corevia-options/test/OptionsService.Cli.Tests/ParityTests.cs` · `d2992cd6cf235fa293fcbc4c448be9f73ed47988eda71f4bacc5a455d3c49e35`
+  - L11 · `public void Cli_commands_and_mcp_tools_are_the_same_set()`
+- OPTIONS-0173 · باز · `corevia-options/test/OptionsService.Cli.Tests/Support/CliHarness.cs` · `20098cb04937776f0315a969e75251f8779756b7161b02834bdf501008de6e17`
+- OPTIONS-0174 · باز · `corevia-options/test/OptionsService.Cli.Tests/Support/FakeUnitOfWork.cs` · `80925c75ee3f2b85307135d4bdfc1dbc2391269193b0b3f0b4bb7632613460e0`
+  - L52 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L58 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- OPTIONS-0175 · باز · `corevia-options/test/OptionsService.Domain.Tests/Common/DomainExceptionTests.cs` · `a8b4d68bf88d40cfef829d4f3ebc4b06a0aea40ccc6ad824b9067bb582ee54cc`
+  - L8 · `public void RequireText_trims_valid_values() =>`
+  - L15 · `public void RequireText_rejects_blank_values(string? value) =>`
+  - L19 · `public void RequireText_rejects_values_that_are_too_long() =>`
+- OPTIONS-0176 · باز · `corevia-options/test/OptionsService.Domain.Tests/Entities/ActivationTests.cs` · `f9ebb71dde78520d57e64e47626d19f4c9b578db8a87f707d87f26d7a4748c54`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L39 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L43 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- OPTIONS-0177 · باز · `corevia-options/test/OptionsService.Domain.Tests/Entities/AuditEntryTests.cs` · `37b8e0c2c5810084c4e605b94bc37f7986364cc122cd81611f4f400dd1b15aed`
+  - L11 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L34 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- OPTIONS-0178 · باز · `corevia-options/test/OptionsService.Domain.Tests/Entities/DeviceBindingTests.cs` · `4d906f19b561b7fa7a5a7d840d1d4693658ba07a28c79785e5364ffc41de6f48`
+  - L11 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_deviceIdHash(string value) =>`
+  - L34 · `public void Create_rejects_a_deviceIdHash_longer_than_the_limit() =>`
+- OPTIONS-0179 · باز · `corevia-options/test/OptionsService.HttpApi.Client.Tests/ActivationsClientTests.cs` · `0208ecb155b7c172e7173cb69d7ec3e9c0a14b8ab739c24d0b95bed62691f6b0`
+  - L24 · `public async Task Activate_sends_POST_to_the_route()`
+  - L33 · `public async Task Find_sends_GET_to_the_route()`
+  - L42 · `public async Task Issue_sends_POST_to_the_route()`
+  - L51 · `public async Task Refresh_sends_POST_to_the_route()`
+  - L60 · `public async Task Revoke_sends_POST_to_the_route()`
+  - L69 · `public async Task Search_sends_GET_to_the_route()`
+- OPTIONS-0180 · باز · `corevia-options/test/OptionsService.HttpApi.Client.Tests/BundlesClientTests.cs` · `967d08aaf1defa94a91df312d15f0874bb0d31f9295a51a078b16eb062d68831`
+  - L24 · `public async Task Validate_sends_POST_to_the_route()`
+- OPTIONS-0181 · باز · `corevia-options/test/OptionsService.HttpApi.Client.Tests/RouteParityTests.cs` · `4cfdb0445d5ac97bcb0c4b5107eb2b0380108fe11277c3b0facbc8338a442804`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- OPTIONS-0182 · باز · `corevia-options/test/OptionsService.HttpApi.Client.Tests/SecretsClientTests.cs` · `8f1c65b22e9a0f919faa679538932db0b5e4d4256ba4de8f0338bfca630ecafe`
+  - L24 · `public async Task Delete_sends_DELETE_to_the_route()`
+  - L33 · `public async Task List_sends_GET_to_the_route()`
+  - L42 · `public async Task Set_sends_PUT_to_the_route()`
+- OPTIONS-0183 · باز · `corevia-options/test/OptionsService.HttpApi.Client.Tests/SettingsClientTests.cs` · `990bf39c6275a308c1721d03601d2d9b98292aa77536c1dc87dd57bfa8b4dbd6`
+  - L24 · `public async Task Delete_sends_DELETE_to_the_route()`
+  - L33 · `public async Task List_sends_GET_to_the_route()`
+  - L42 · `public async Task Set_sends_PUT_to_the_route()`
+- OPTIONS-0184 · باز · `corevia-options/test/OptionsService.HttpApi.Client.Tests/Support/Recording.cs` · `13db6391af65d495b7ec00c58b9075cec21fd48bc676aac7e38968d000e8c56e`
+- OPTIONS-0185 · باز · `corevia-options/test/OptionsService.Infrastructure.Tests/Configuration/EnvFileTests.cs` · `df7a8b13ec15ab551b938e3e9e05e8b0c763dfe6f2b3b47031efcfdeac8bc489`
+  - L9 · `public void Dispose()`
+  - L16 · `public void Reads_values_comments_quotes_and_section_separators()`
+  - L30 · `public void A_missing_file_yields_no_values() =>`
+- OPTIONS-0186 · باز · `corevia-options/test/OptionsService.Infrastructure.Tests/DependencyInjectionTests.cs` · `ca87ac84342f963ada05517a123205770265aef4e2a4c437865adca5b48f3536`
+  - L25 · `public void Resolves_the_unit_of_work_when_the_connection_string_comes_from_the_environment_key()`
+  - L35 · `public void A_missing_connection_string_fails_options_validation_with_the_key_name()`
+- OPTIONS-0187 · باز · `corevia-options/test/OptionsService.Infrastructure.Tests/Persistence/ActivationPersistenceTests.cs` · `566fdd62ef9add757ddb96d11c291e0829bf925c3d03afebecc76a240fb908a5`
+  - L14 · `public void Dispose() => _database.Dispose();`
+  - L17 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+  - L49 · `public async Task CodeHash_is_unique()`
+- OPTIONS-0188 · باز · `corevia-options/test/OptionsService.Infrastructure.Tests/Persistence/AuditEntryPersistenceTests.cs` · `4a1ef327f6cf2ae7e080d408f0c3602a255ff040a2b0b37eb5c5bf641eef149b`
+  - L12 · `public void Dispose() => _database.Dispose();`
+  - L15 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- OPTIONS-0189 · باز · `corevia-options/test/OptionsService.Infrastructure.Tests/Persistence/DeviceBindingPersistenceTests.cs` · `08c34a824f74f70c4b8d694c7daa5c28a9e49d67df77045ee5e6deef97d967ae`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+  - L40 · `public async Task TokenHash_is_unique()`
+- OPTIONS-0190 · باز · `corevia-options/test/OptionsService.Infrastructure.Tests/Support/SqliteTestDatabase.cs` · `8bf167ce6521e99ea045b0326ed994971da94a26701fee2224fb77a100bcc63c`
+  - L27 · `public void Dispose() => _connection.Dispose();`
+  - L34 · `public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)`
+- OPTIONS-0191 · باز · `corevia-options/test/OptionsService.Mcp.Tests/McpEndpointTests.cs` · `c8b9a2f86032538425771d699e156e4140a14245a3448b8aee95329f96a0c09a`
+  - L32 · `public async Task Health_is_open() =>`
+  - L36 · `public async Task The_mcp_endpoint_requires_the_bearer_token()`
+  - L44 · `public async Task A_wrong_token_is_rejected()`
+  - L53 · `public async Task An_authorised_client_can_initialize_and_list_tools()`
+- OPTIONS-0192 · باز · `corevia-options/test/OptionsService.Mcp.Tests/McpFactory.cs` · `0f3489f04aa250f53c3362adb6890567b81b095bc8fb3536b153159c159d0983`
+- OPTIONS-0193 · باز · `corevia-options/test/OptionsService.Mcp.Tests/Support/FakeUnitOfWork.cs` · `e5bc31528fe95d545baf0398db2e9f0e84225bb8f898d77875129ba39d9e0224`
+  - L52 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L58 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`

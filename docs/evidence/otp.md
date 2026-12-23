@@ -1,0 +1,189 @@
+# ارسال و اعتبارسنجی کد — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-otp · ccdc9ec0be45
+
+- OTP-0001 · باز · `corevia-otp/src/OTPService.Api/Program.cs` · `77cd61cf596d0abdaaa83fb82a8b698be33f36e39a660baac0396e9bbd947b9c`
+- OTP-0002 · باز · `corevia-otp/src/OTPService.Application/AssemblyMarker.cs` · `e3af5b71d004e5542a415c4edcb2560055a6707787046e85f97b07c3e305c2a8`
+- OTP-0003 · باز · `corevia-otp/src/OTPService.Application/Features/OTP/Commands/RecipientRules.cs` · `a04aef9ea1e986ff73c8a965c5b5076e6d08b38ac2b52368a08cc2e31dd040d9`
+- OTP-0004 · باز · `corevia-otp/src/OTPService.Application/Features/OTP/Commands/SendCode/SendCodeCommandHandler.cs` · `8993cd6a98f488b4079cd05d9e219bb614d014434d69762e08623464e40fdecb`
+- OTP-0005 · باز · `corevia-otp/src/OTPService.Application/Features/OTP/Commands/SendCode/SendCodeCommandValidator.cs` · `076425ed3fe74f30814da52dee02ca636cf1cff6189068a04156954fbec15e18`
+- OTP-0006 · باز · `corevia-otp/src/OTPService.Application/Features/OTP/Commands/VerifyCode/VerifyCodeCommandHandler.cs` · `0fc29dfaa802d9f7886cfac89eb4dc3a72bdfe4703244c9ba422a4690a4c4ba3`
+  - L19 · `if (!isValid)`
+  - L21 · `throw new BadRequestException("Verification code is invalid.", "invalid_verification_code");`
+- OTP-0007 · باز · `corevia-otp/src/OTPService.Application/Features/OTP/Commands/VerifyCode/VerifyCodeCommandValidator.cs` · `f31902be6b59465822b3a4fdfd6e7476c735e42b3f98f364f2375805294e01b9`
+- OTP-0008 · باز · `corevia-otp/src/OTPService.Application/Features/OTP/Options/OtpOptions.cs` · `cc048320126579addc3afa59e6d9c01548d168bb0b1f636dda5ff2a3f28715ea`
+- OTP-0009 · باز · `corevia-otp/src/OTPService.Application/Features/OTP/Services/OtpService.cs` · `c1d21ad31801d793562b8b9931bf4f8cf5142c38b9efc8ec635eb52c2e3b937e`
+  - L59 · `if (!canSend)`
+  - L61 · `throw new BadRequestException(`
+  - L74 · `if (queued)`
+  - L83 · `throw new ExternalServiceException(`
+- OTP-0010 · باز · `corevia-otp/src/OTPService.Application.Contracts/Features/OTP/Commands/SendCode/SendCodeCommand.cs` · `98aa696aeabca198f6433e606787e6b69c143156c7f7861e60607f8d49cfaaa3`
+- OTP-0011 · باز · `corevia-otp/src/OTPService.Application.Contracts/Features/OTP/Commands/VerifyCode/VerifyCodeCommand.cs` · `c4f45d76a7ba2e215023dd7a81c716429415a2ab71a0905371e746373734bed1`
+- OTP-0012 · باز · `corevia-otp/src/OTPService.Composition/DependencyInjection.cs` · `d5e39eb2d2c17f983dcf22ba9e6ed2bdbf3aa7fdb514e7f8319e596e74066085`
+- OTP-0013 · باز · `corevia-otp/src/OTPService.Domain/Interfaces/ICodeSender.cs` · `2968e0ead630683d9b24c2c33a45adc309fda5f84842555ba9028e490ddfd048`
+- OTP-0014 · باز · `corevia-otp/src/OTPService.Domain/Interfaces/IOtpNotificationQueue.cs` · `98e2e357a32c22bf44109f184d998d1d9858b21d08482c368de63c76b1acaacb`
+- OTP-0015 · باز · `corevia-otp/src/OTPService.Domain/Interfaces/IOtpService.cs` · `b2c95ff2206f435cdd77fb31148f19bfd01ea09dd8f13b642a4c8b6468d5a544`
+- OTP-0016 · باز · `corevia-otp/src/OTPService.Domain/Models/OtpNotificationMessage.cs` · `870587483190f83a010764eeb22b7ce1b63f2315ef1ddbbab89443f2c5bf555b`
+- OTP-0017 · باز · `corevia-otp/src/OTPService.HttpApi/Controllers/OtpController.cs` · `1ea5e3f641518b9ebb0908e907bae386b7cb93fb3cacec27fecfb2351ea625f2`
+  - L11 · `[Route("v1/api/[controller]")]`
+  - L23 · `[HttpPost("Send")]`
+  - L32 · `[HttpPost("Verify")]`
+- OTP-0018 · باز · `corevia-otp/src/OTPService.HttpApi/Security/CallerPermissionWhenEnforcedAttribute.cs` · `4708866ebf0a3e0a4eb6c1dca18b634a30a7cee046121ab6a8d11b4741da0cde`
+- OTP-0019 · باز · `corevia-otp/src/OTPService.HttpApi/Security/OtpAccessOptions.cs` · `817bb9716d89bf5e215dea3fcb0cc0da46816a0743ba9ede49d3aa4a03c2cde3`
+- OTP-0020 · باز · `corevia-otp/src/OTPService.HttpApi/Security/OtpAuthorization.cs` · `317bb685bf6c5129b4787e940bf4c779381e31154a80f2659cb1ab8023c63311`
+- OTP-0021 · باز · `corevia-otp/src/OTPService.HttpApi.Client/Common/ApiRoute.cs` · `f7e3b6b36308de1ec80f4f30edf10ebf16939ed30b3d8257c1b5ac73954ea327`
+- OTP-0022 · باز · `corevia-otp/src/OTPService.HttpApi.Client/Otp/OtpClient.cs` · `049b45bc6b1ab3231744cff557efdbb1c42a1ce4b054d7ea55309ce36e57e89a`
+- OTP-0023 · باز · `corevia-otp/src/OTPService.Infrastructure/Configuration/AuthenticationOptions.cs` · `ced2ac1c34542dedc89df09b736cc0b47234a5c929c996e8697afad4e3168df7`
+- OTP-0024 · باز · `corevia-otp/src/OTPService.Infrastructure/Configuration/KeycloakOptions.cs` · `738c2b8254d3e58d26027d2fc48f735dfdc1b61593f799b69247909d9e72708f`
+- OTP-0025 · باز · `corevia-otp/src/OTPService.Infrastructure/DependencyInjection.cs` · `b635f28f9e591f22222d1767cc68260cf16571e5d99611c5cf3276a3d018a26f`
+- OTP-0026 · باز · `corevia-otp/src/OTPService.Infrastructure/Notification/OtpNotificationQueue.cs` · `5399395b5ad65ff33f1d9def208d1034a7e63ac223f2f3ce8cf98be527ca3ac3`
+- OTP-0027 · باز · `corevia-otp/src/OTPService.Infrastructure/Notification/OtpNotificationWorker.cs` · `f4b2eb45f03d1e90a1fd64366a7c05b3f7c3f74b694e197099695e3f1348093d`
+- OTP-0028 · باز · `corevia-otp/src/OTPService.Link.Notification.Rest/DependencyInjection.cs` · `8197127e70c27c10b58c789a835ea878df6fd8d996956d2474aa5d5d4eafc1fe`
+- OTP-0029 · باز · `corevia-otp/src/OTPService.Link.Notification.Rest/Notification/NotificationRestAdapter.cs` · `5093dcd96d49b538fd859dc6efe96e7bb22d67f6e46116daea9d4bb66c857105`
+- OTP-0030 · باز · `corevia-otp/src/OTPService.Mcp/Health/McpHealthEndpoints.cs` · `adf41b51a2980714bab29316e85ec438c3eaf27be69b697fdef426351848f5ed`
+- OTP-0031 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/McpTransportSelector.cs` · `f9967328e3c94fec795e0be011ad7604c53dabbf6675d46fc0d9b0fa1aeb4b21`
+- OTP-0032 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/OtpMcpAudit.cs` · `bfeb3703bf7ac74ace7ba8fd5c88813cc0ebc4e068fc5a2f96071c0020626493`
+- OTP-0033 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/OtpMcpAuthentication.cs` · `e5f516963cc01a75ece61841188d80e53731ff7e1c7e625ee69ab450da532e8c`
+- OTP-0034 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/OtpMcpExecutionContext.cs` · `69800094a9a47a09c7c81cf46adc4ab2933997adfce86d287235d7ce69bde439`
+- OTP-0035 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/OtpMcpOptions.cs` · `eebc35300f5c3a74e48c286b684448657b3c931a02493d364fbf648b97f49299`
+- OTP-0036 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/OtpMcpToolCatalog.cs` · `c8abcf62324eadc75a34adb7c79cc3e47a882cf5c16fd63ab6cb09a5c57b8520`
+- OTP-0037 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/OtpMcpToolExecutor.cs` · `50d6fa52a4b5b5fb2e2727292ed7ceceb0c79a4d15ed22bce3dc61da29b27af1`
+- OTP-0038 · باز · `corevia-otp/src/OTPService.Mcp/Mcp/OtpMcpTools.cs` · `795558f8b8818a0b7ef91ac302ab60d0aceba1094cdc0a5bc15b8bf2ff5edbe4`
+- OTP-0039 · باز · `corevia-otp/src/OTPService.Mcp/Program.cs` · `39fc8a67c0374f486f7f1b71d56a9e61d4f65093fee79191251907639d2ab647`
+- OTP-0040 · باز · `corevia-otp/test/OTPService.Api.Tests/AccessEnforcementTests.cs` · `db5fe1e8ce35d19db0b2836f0d52f7ca9eb8d205ed137bdcb3e7201624813f44`
+  - L41 · `public void Both_routes_are_public_by_design_and_gated_by_the_setting_and_no_old_policy_is_left()`
+  - L54 · `public void The_catalog_names_the_permission_and_the_old_policy_is_gone()`
+  - L98 · `public async Task The_routes_stay_open_while_the_setting_is_off(string route)`
+  - L108 · `public async Task The_routes_ask_for_otp_write_when_the_setting_is_on(string route)`
+  - L129 · `public async Task The_realm_scope_opens_otp_write_and_an_operator_or_configured_role_holds_it()`
+- OTP-0041 · باز · `corevia-otp/test/OTPService.Api.Tests/Fakes/FakeMediator.cs` · `0ed13ca18c308e74bb2c458be729bca25b4d962e91f073e818ad0a0a7618d2e1`
+  - L20 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest`
+  - L32 · `public Task Publish(object notification, CancellationToken cancellationToken = default)`
+  - L35 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification`
+- OTP-0042 · باز · `corevia-otp/test/OTPService.Api.Tests/OtpControllerTests.cs` · `f0989c25aaaaf52bd7c29d3b2e740feb3fe670fba8e448f26e4c64679931cce7`
+  - L13 · `public async Task SendCode_ReturnsOk_OnSuccess()`
+  - L33 · `public async Task VerifyCode_ReturnsOkWithBoolean()`
+- OTP-0043 · باز · `corevia-otp/test/OTPService.Application.Tests/CommandHandlerTests.cs` · `c40dd402f751d3ec0999291e642f7da02f221772a6d0748cb506ba1737ca8c90`
+  - L18 · `public async Task SendCodeCommandHandler_DelegatesToOtpService()`
+  - L29 · `public async Task VerifyCodeCommandHandler_ReturnsTrue_ForValidCode()`
+  - L42 · `public async Task VerifyCodeCommandHandler_Throws_BadRequestException_ForInvalidCode()`
+- OTP-0044 · باز · `corevia-otp/test/OTPService.Application.Tests/Fakes/FakeCacheService.cs` · `6ba546e808d7c44cb459386ac8343a93798ab72791dcb7852425d81f6dcb525b`
+  - L19 · `public Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+  - L47 · `public Task SetEncryptedAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+- OTP-0045 · باز · `corevia-otp/test/OTPService.Application.Tests/Fakes/FakeOtpNotificationQueue.cs` · `72ae805c059b4d75fe9272c13267526eff28f4e164b7fe3533f0a1247a5149e3`
+- OTP-0046 · باز · `corevia-otp/test/OTPService.Application.Tests/OtpServiceTests.cs` · `9f26f105bcd283976096cc1139546e47350fd6c21657ebb69d2a0c093b352e07`
+  - L16 · `public async Task GenerateCodeAsync_StoresEncryptedCodeOfConfiguredLength()`
+  - L28 · `public async Task ValidateCodeAsync_ReturnsFalse_WhenCodeDoesNotMatch()`
+  - L40 · `public async Task SendCodeAsync_EnqueuesNotification_OnSuccess()`
+  - L55 · `public async Task SendCodeAsync_ToAnEmail_EnqueuesTheEmailWithoutAPushTarget()`
+  - L67 · `public async Task SendCodeAsync_Throws_BadRequestException_WhenRateLimited()`
+  - L80 · `public async Task SendCodeAsync_Throws_ExternalServiceException_AndRollsBack_WhenQueueUnavailable()`
+- OTP-0047 · باز · `corevia-otp/test/OTPService.Application.Tests/ValidatorTests.cs` · `962faae7b30f21cb4a326221df6f5780252692c996ec269c4a9795e373d8f57d`
+  - L16 · `public void SendCodeCommandValidator_ValidatesPhoneNumberShape(string phoneNumber, bool expectedValid)`
+  - L31 · `public void SendCodeCommandValidator_AcceptsExactlyOneOfPhoneAndEmail(string? first, string? second, bool expectedValid)`
+  - L40 · `public void The_recipient_is_the_lower_cased_email_when_given_otherwise_the_phone()`
+  - L52 · `public void VerifyCodeCommandValidator_ValidatesPhoneAndCodeShape(string phoneNumber, string code, bool expectedValid)`
+- OTP-0048 · باز · `corevia-otp/test/OTPService.Domain.Tests/DomainLayerTests.cs` · `b3215df06aca9421d29025774a237020dfa74cd32d10f14048d2a18adf3eef84`
+  - L12 · `public void Layer_does_not_reference_a_project_it_must_not_know()`
+  - L23 · `public void Layer_assembly_is_loadable() =>`
+- OTP-0049 · باز · `corevia-otp/test/OTPService.HttpApi.Client.Tests/OtpClientTests.cs` · `52663e28797d82c3cc5243a456c043ddbbd9ef7a5d908df532f650c09367ad59`
+  - L24 · `public async Task SendCode_sends_POST_to_the_route()`
+  - L33 · `public async Task VerifyCode_sends_POST_to_the_route()`
+- OTP-0050 · باز · `corevia-otp/test/OTPService.HttpApi.Client.Tests/RouteParityTests.cs` · `c6a4030e4a0575a992a52946859ea0d2bbc2cfd7ee7a5b24ba9bdb9c92168eb3`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- OTP-0051 · باز · `corevia-otp/test/OTPService.HttpApi.Client.Tests/Support/Recording.cs` · `78149a96df08d8274ea8fdf35ce32931dc3e5e648e825f4f584cc1436abe272d`
+- OTP-0052 · باز · `corevia-otp/test/OTPService.Infrastructure.Tests/Fakes/FakeHttpRestClient.cs` · `00cb15aeb8a86f51b8b16a686a0e37531ac5b97e13e926c4b0c06eb77dff2b27`
+- OTP-0053 · باز · `corevia-otp/test/OTPService.Infrastructure.Tests/NotificationEndpointResolutionTests.cs` · `37df4d94a105df07390e3aee4a77a889249c441c5f5d847a71081b4a5536642a`
+  - L50 · `public void DiscoveryResolvedEndpoint_WinsOverEnvironmentFallback()`
+  - L66 · `public void DiscoveryMiss_FallsBackToEnvironmentBaseUrl()`
+  - L79 · `public void NoDiscoveryServiceRegistered_FallsBackToEnvironmentBaseUrl()`
+- OTP-0054 · باز · `corevia-otp/test/OTPService.Infrastructure.Tests/NotificationRestAdapterTests.cs` · `54b995f485fc169706476f5200e5dd7b7fdd60512a520b2f8e3fa067b8c4fc4c`
+  - L13 · `public async Task SendCodeAsync_PostsToExpectedRoute_WithExpectedPayload()`
+  - L24 · `public async Task SendCodeAsync_Throws_BadRequestException_OnBadRequestFailure()`
+  - L39 · `public async Task SendCodeAsync_Throws_ExternalServiceException_OnOtherFailure()`
+  - L52 · `public async Task SendCodeAsync_Throws_ExternalServiceException_OnHttpRequestException()`
+- OTP-0055 · باز · `corevia-otp/test/OTPService.Infrastructure.Tests/OtpNotificationQueueTests.cs` · `069eeba059a7e52379c440d0495053ec95465b7a4d26ffab74c933b151fcc786`
+  - L10 · `public async Task TryEnqueue_ThenDequeue_ReturnsSameMessage()`
+  - L23 · `public void TryEnqueue_RejectsBeyondCapacity_WhenNoReaderDrains()`
+- OTP-0056 · باز · `corevia-otp/test/OTPService.Infrastructure.Tests/OtpNotificationWorkerTests.cs` · `4297cad73dafa28de2ad979371805b805c97dd83d4c7ea99f063db98658c408b`
+  - L17 · `public Task SendCodeAsync(string phoneNumber, string templateKey, IReadOnlyList<string> parameters, string? pushPhoneNumber = null, CancellationToken cancellationToken = default)`
+  - L30 · `public async Task Worker_DeliversQueuedMessage_ThroughNotificationClient()`
+  - L52 · `public async Task Worker_DoesNotCrash_WhenNotificationClientThrows()`
+- OTP-0057 · باز · `corevia-otp/test/OTPService.Mcp.Tests/McpTransportSelectorTests.cs` · `60228762034003359bb3f62a287167d0b1b648bef3bead4c80cef0016f15c0de`
+  - L14 · `public void Resolve_ReturnsHttp_ByDefaultOrWhenConfiguredAnyEnvironment(string? transport, string environment)`
+  - L20 · `public void Resolve_ReturnsStdio_InDevelopment()`
+  - L29 · `public void Resolve_Throws_WhenStdioRequestedOutsideDevelopment(string? environment)`
+  - L36 · `public void Resolve_Throws_ForUnsupportedTransport()`
+- OTP-0058 · باز · `corevia-otp/test/OTPService.Mcp.Tests/OtpMcpExecutionContextResolverTests.cs` · `e1472e076c37d83c8064dbda34558d34a26789e97ab478ca8d55605385aa19c7`
+  - L30 · `public void Resolve_Throws_Unauthenticated_WhenPrincipalIsNull()`
+  - L40 · `public void Resolve_Throws_Unauthenticated_WhenIdentityNotAuthenticated()`
+  - L51 · `public void Resolve_Throws_ScopeDenied_WhenRequiredScopeMissing()`
+  - L63 · `public void Resolve_Succeeds_WhenAuthenticatedWithRequiredScope()`
+- OTP-0059 · باز · `corevia-otp/test/OTPService.Mcp.Tests/OtpMcpToolExecutorTests.cs` · `9cf03f0420372cb1228516b1ddb25719133cfc7cb30c63122f9dd6cffe24d19c`
+  - L31 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest`
+  - L37 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+  - L38 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => throw new NotSupportedException();`
+  - L45 · `public void Record(string toolName, string actor, string correlationId, McpAuditOutcome outcome, string? reason = null)`
+  - L66 · `public async Task SendCodeAsync_SendsCommand_AndAuditsAccepted()`
+  - L79 · `public async Task SendCodeAsync_Throws_AndAuditsDenied_WhenScopeMissing()`
+  - L89 · `public async Task VerifyCodeAsync_ReturnsValidTrue_AndAuditsAccepted()`
+## corevia-identity-otp · a8c1d7fc20b0
+
+- OTP-0060 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/adapter/NotificationCodeSender.java` · `7f1c0877fb6cc56f23289ae9328f5916715de9396419f633519c113bbd360a0b`
+- OTP-0061 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/app/DirectGrantCodes.java` · `efa2fa18eeac7c65f9a85e44c156dee12f58b23c72858398ccef0709aceb3282`
+- OTP-0062 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/domain/CodeChallenge.java` · `7d8ee5b3f6b456668adfa6f4ea1c71f1657b8d0511186de105109cdd9703db1d`
+- OTP-0063 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/domain/CodePolicy.java` · `246e03ea1fa4112697488cc963d4946c5c71323458197a3c21457428aaddca41`
+  - L9 · `if (length < 4 || length > 10) throw new IllegalArgumentException("length must be 4..10");`
+  - L10 · `if (ttlSeconds < 30) throw new IllegalArgumentException("ttlSeconds must be at least 30");`
+  - L11 · `if (maxAttempts < 1) throw new IllegalArgumentException("maxAttempts must be at least 1");`
+  - L12 · `if (resendCooldownSeconds < 0) throw new IllegalArgumentException("resendCooldownSeconds must not be negative");`
+- OTP-0064 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/domain/Recipient.java` · `e68b3ac1667947f75035db734ceb8bbded53b13cf9c5414ce30d4168e76cf8a7`
+- OTP-0065 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CodeSettings.java` · `10db1fb518670fde7d6b97f7a82ab9b3cc1da22732eed0bb93edd40205a83cf4`
+- OTP-0066 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeAuthenticator.java` · `5dbc4c651e3fd5b20065bcd3c9f5686134838f6e8799d1cbb4472fdd64f628c7`
+- OTP-0067 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeAuthenticatorFactory.java` · `e143bd8a12e1a03df13b5c8b79a3a49a853f117392b5aec57c599278c5df7938`
+- OTP-0068 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeDirectGrantAuthenticator.java` · `c08a60b86dfd22e6575ef75258cfc3ca82ce64cdf678c4bb1a8e327178c6bf23`
+- OTP-0069 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeRealmResource.java` · `a279155fdeddd0031e29e4fcfa14bf4d354ec52dc37e21c2fb91693787292361`
+- OTP-0070 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeRealmResourceFactory.java` · `f6cd4a19ed5c3db550d568ab488741e46658ed0536b59b0d541bba9d10d117e1`
+- OTP-0071 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/DirectGrantWiring.java` · `68dbd9a39c50a05727a0f10ea6bf0c4af3270947ee15fdaaced1619b434094b5`
+- OTP-0072 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/KeycloakUserDirectory.java` · `8d9805b742d66fc240f2a66c686ea52f0d2d561ecdc32df4b7fbbb9f68dedb35`
+- OTP-0073 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/SingleUseChallengeStore.java` · `9780651165aed76b1f7ebbc0e3a4e7293197b1be2a5338381c85cfe0f2bcb5e3`
+- OTP-0074 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/port/ChallengeStore.java` · `a5e6904ef4b49ee9a63fddda1402e2e1f9b51e048bf1678d76c194359e4c1345`
+- OTP-0075 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/port/CodeSender.java` · `2fc3d525b1389680d85902e4e934c98e33f7fc38dcf5a2d2bd31e46b4adfb79a`
+- OTP-0076 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/port/UserDirectory.java` · `e2bc91bef93705562d94da0becaed28dc5c4494f892ac369e4134bcf5cbbb3c1`
+- OTP-0077 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/CodeChallengeTest.java` · `05c53a163357b8be3aa21cab60aaa8b76ef3b3df6cce0f2272e866877ac73fa8`
+- OTP-0078 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/NotificationCodeSenderTest.java` · `61db9ed61358aebd63e3f4d393f2ba28a32f7482ed3f79eb1d2dc7567ce764a1`
+- OTP-0079 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/RecipientTest.java` · `b7ba2f66816553a4c3d5a648f574f02a4888055c43c5291eea098661f79f3e5c`
+- OTP-0080 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/app/DirectGrantCodesTest.java` · `e8915c88c3af5ed0b030e64101650772cd2cc1a06c291805ba9f600890792414`
+  - L25 · `public void put(String k, long l, Map<String, String> v) { data.put(k, v); }`
+  - L28 · `public void remove(String k) { data.remove(k); taken.remove(k); }`
+## corevia-market/OTPService · 6b0aa11ef186
+
+- OTP-0081 · باز · `corevia-market/OTPService/OTPService.Api/Controllers/OtpController.cs` · `7e22ec9df52200b50efbf2985d5014d8f32e65177e5458a8bea3307ad8a23227`
+  - L9 · `[Route("v1/api/[controller]")]`
+  - L20 · `[HttpPost("Send")]`
+  - L27 · `[HttpPost("Verify")]`
+- OTP-0082 · باز · `corevia-market/OTPService/OTPService.Api/Program.cs` · `d9aee1f0969b3ce08842f0becdcdeec532217380bfc7797aea9399ff25b68181`
+- OTP-0083 · باز · `corevia-market/OTPService/OTPService.Application/AssemblyMarker.cs` · `e3af5b71d004e5542a415c4edcb2560055a6707787046e85f97b07c3e305c2a8`
+- OTP-0084 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Commands/SendCode/SendCodeCommand.cs` · `219e90fc17b12b33bae768d265a371ca522422548142a912a293e1134b8f6c3f`
+- OTP-0085 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Commands/SendCode/SendCodeCommandHandler.cs` · `0b2239bb986bf9fb9932af1b834e3a9e2c70beada958014dba45c402b903e342`
+- OTP-0086 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Commands/SendCode/SendCodeCommandValidator.cs` · `dea5d79f7739d6b926bc1dff4d15118a86487bcee69715cc7c2d0acd66b3a71d`
+- OTP-0087 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Commands/VerifyCode/VerifyCodeCommand.cs` · `286fef5fb91632fc116542a5262fc8474791929880790acd17aef4a9cd333504`
+- OTP-0088 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Commands/VerifyCode/VerifyCodeCommandHandler.cs` · `09d3b49eac442e192b1b23074eb6ff2495c1df5fe87d5b7f19867dda0920e4ac`
+  - L19 · `if (!isValid)`
+  - L21 · `throw new BadRequestException("Verification code is invalid.", "invalid_verification_code");`
+- OTP-0089 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Commands/VerifyCode/VerifyCodeCommandValidator.cs` · `616d27cfc4fca45e2a6ca6e3b7ce36b84f75dab8492261e7c9fe73295996bf6d`
+- OTP-0090 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Options/OtpOptions.cs` · `cc048320126579addc3afa59e6d9c01548d168bb0b1f636dda5ff2a3f28715ea`
+- OTP-0091 · باز · `corevia-market/OTPService/OTPService.Application/Features/OTP/Services/OtpService.cs` · `362f1b5ec4661eb2a7162bb130330dece41db722ae869850f1b29902aa3cd77d`
+  - L59 · `if (!canSend)`
+  - L61 · `throw new BadRequestException(`
+  - L74 · `if (queued)`
+  - L83 · `throw new ExternalServiceException(`
+- OTP-0092 · باز · `corevia-market/OTPService/OTPService.Domain/Interfaces/INotificationClient.cs` · `d1a033b84082317d93b93370a52b6d2571b854f3f8773dd09ae639eac7226094`
+- OTP-0093 · باز · `corevia-market/OTPService/OTPService.Domain/Interfaces/IOtpNotificationQueue.cs` · `98e2e357a32c22bf44109f184d998d1d9858b21d08482c368de63c76b1acaacb`
+- OTP-0094 · باز · `corevia-market/OTPService/OTPService.Domain/Interfaces/IOtpService.cs` · `1c56951262cc5c09aa093b3ccb60091de4bd0a27d07d94c90630a460dc671d90`
+- OTP-0095 · باز · `corevia-market/OTPService/OTPService.Domain/Models/OtpNotificationMessage.cs` · `1675df9286067cc635bd72bc648a01c4162aff93e240c0ca781f547fee07763d`
+- OTP-0096 · باز · `corevia-market/OTPService/OTPService.Infrastructure/Notification/NotificationHttpClient.cs` · `46260896b3dfe4dd8bc260d04c7bde6099ec22b2488973bd70002c82c9df3d6b`
+- OTP-0097 · باز · `corevia-market/OTPService/OTPService.Infrastructure/Notification/OtpNotificationQueue.cs` · `5399395b5ad65ff33f1d9def208d1034a7e63ac223f2f3ce8cf98be527ca3ac3`
+- OTP-0098 · باز · `corevia-market/OTPService/OTPService.Infrastructure/Notification/OtpNotificationWorker.cs` · `ad6c23cb0c06922251bd5b072455c71280d93c65fd942ecfd66917873d49b5fa`

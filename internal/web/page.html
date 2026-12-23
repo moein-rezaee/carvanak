@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{.Shop.Lang}}" dir="{{if eq .Shop.Lang "fa"}}rtl{{else}}ltr{{end}}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Shop.Name}}{{.Shop.Name}}{{else}}کاروانک · Carvanak{{end}}</title>
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body data-mode="{{.Mode}}" data-unit="{{.Shop.Unit}}" data-name="{{.Shop.Name}}">
+{{$fa := eq .Shop.Lang "fa"}}
+<header><a href="/" class="brand"><svg viewBox="0 0 42 42" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M5 33V17Q5 10 21 4Q37 10 37 17V33H28V20Q28 16 21 13Q14 16 14 20V33Z"/><path d="M21 23v12"/></svg>{{if $fa}}کاروانک{{else}}Carvanak{{end}}</a>
+{{if ne .Mode "setup"}}{{if eq .Mode "store"}}<a href="/admin">{{if $fa}}ورود مدیر{{else}}Admin{{end}}</a>{{else}}<a href="/">{{if $fa}}مشاهده فروشگاه{{else}}Storefront{{end}}</a>{{end}}{{end}}</header>
+{{if eq .Mode "store"}}<main><h1>{{.Shop.Name}}</h1>{{if .Detail}}<a href="/">{{if $fa}}بازگشت به همه کالاها{{else}}All products{{end}}</a>{{else}}
+<form class="search" method="get" action="/"><input type="search" name="title" value="{{.Query}}" aria-label="{{if $fa}}جست‌وجوی کالا{{else}}Product search{{end}}" placeholder="{{if $fa}}نام کالا را بنویسید{{else}}Search products{{end}}"><button>{{if $fa}}جست‌وجو{{else}}Search{{end}}</button></form>{{end}}
+<section>{{range .List}}<article><h2><a href="/?sku={{(index .Items 0).Code}}">{{.Name}}</a></h2>
+{{range .Items}}{{$sku := .Code}}{{range $i,$image := .Media}}{{if or $.Detail (eq $i 0)}}<img src="{{$image.Url}}" loading="lazy" width="160" height="160" alt="{{$sku}}">{{end}}{{end}}<div class="item"><bdi>{{.Color}} {{.Size}} · {{.Code}}</bdi><strong>{{if .DisplayPrice}}{{display .DisplayPrice $.Shop.Unit}} {{if $fa}}{{if eq $.Shop.Unit "IRT"}}تومان{{else}}ریال{{end}}{{else}}{{$.Shop.Unit}}{{end}}{{else}}—{{end}}</strong>{{if .Unavailable}}<small>{{if $fa}}ناموجود{{else}}Sold out{{end}}</small>{{end}}</div>{{end}}</article>
+{{else}}<article>{{if .Query}}{{if $fa}}کالایی پیدا نشد.{{else}}No matches.{{end}}{{else if $fa}}هنوز کالایی منتشر نشده است.{{else}}No products yet.{{end}}</article>{{end}}</section></main>
+{{else}}<main id="app"></main><script type="module" src="/assets/admin.js"></script>{{end}}</body></html>

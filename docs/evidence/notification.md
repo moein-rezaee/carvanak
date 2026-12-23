@@ -1,0 +1,685 @@
+# پیام، پیامک و اعلان — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-notification · d7e4fa647c3d
+
+- NOTIFICATION-0001 · باز · `corevia-notification/src/NotificationService.Api/Program.cs` · `50fb522dff97eb1a88612bb807ce7319820cefa4aaea157e45317b6ffe7b7c50`
+- NOTIFICATION-0002 · باز · `corevia-notification/src/NotificationService.Application/Abstractions/Channels/IChannelGateway.cs` · `58302c759abddb926daf9c547b4f2ef83802c2d8fdecf76661d4e2f8d8595688`
+- NOTIFICATION-0003 · باز · `corevia-notification/src/NotificationService.Application/Abstractions/Messaging/IDomainEventDispatcher.cs` · `799f0bd2c8c8cb8e7b7cfba288a557be3e8dcbc5e92db14a1ee323599998e897`
+- NOTIFICATION-0004 · باز · `corevia-notification/src/NotificationService.Application/Abstractions/Persistence/IRepository.cs` · `b41d184ed817548467f68b18a23040c04e45031f9a28af86e0c57e4cc1c1cc2c`
+- NOTIFICATION-0005 · باز · `corevia-notification/src/NotificationService.Application/Abstractions/Persistence/IUnitOfWork.cs` · `9690f622745a7a1e57c588f405d810ad13f00ca09b13d0c273c159f65d63695f`
+- NOTIFICATION-0006 · باز · `corevia-notification/src/NotificationService.Application/AssemblyMarker.cs` · `e835568de9a3e7ffdd5b39a748045b5291367873c769b44e0c66e53dca6a4cc2`
+- NOTIFICATION-0007 · باز · `corevia-notification/src/NotificationService.Application/Common/Behaviors/ValidationBehavior.cs` · `9614c945feac53c948e3b0e699ca69223e407429658135320b3738e176c09e3b`
+- NOTIFICATION-0008 · باز · `corevia-notification/src/NotificationService.Application/Common/Exceptions/NotFoundException.cs` · `5ba8f984cc814da8897428afb996ff876b5d597fe4977e06c433f1d99baea0a1`
+- NOTIFICATION-0009 · باز · `corevia-notification/src/NotificationService.Application/Common/Notifications/DomainEventNotification.cs` · `459025ec8b4dfdf6f874583ced2fb13fcb8175c3be8b0cc853ff78d49261ddbe`
+- NOTIFICATION-0010 · باز · `corevia-notification/src/NotificationService.Application/Common/Pagination/PagedResult.cs` · `a97fca450cac990c78cf0668dc0dc7fa549e3fcdbb9b23a754de4b38f216e911`
+- NOTIFICATION-0011 · باز · `corevia-notification/src/NotificationService.Application/DependencyInjection.cs` · `81f66f1370be28998d93fd7e69616a42fd263d9f25f3f40ecc653444d3c9d83f`
+- NOTIFICATION-0012 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/DefineChannel/DefineChannelCommandHandler.cs` · `7419bef3074b0e1b9d9fa5f5e0f1eb24f158ce3cf69c0afe7ea327d89613f12b`
+  - L18 · `if (await unitOfWork.Repository<Channel>().AnyAsync(existing => existing.TenantId == tenantId && existing.Key == key, cancellationToken))`
+  - L19 · `throw new DomainException($"The channel '{key}' already exists in this tenant.");`
+- NOTIFICATION-0013 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/DefineChannel/DefineChannelCommandValidator.cs` · `e1fe98770ba743610cea273f5f085375709812546dfd66f618e7ce1b1512b1b5`
+- NOTIFICATION-0014 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/DisableChannel/DisableChannelCommandHandler.cs` · `1ac352604f1f4f8cd64c92aebce5099bebbce7ff3cbcd6abbab902b032f6c8f3`
+- NOTIFICATION-0015 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/DisableChannel/DisableChannelCommandValidator.cs` · `e365e1ec703ccacccf23cf967526a3b4f969e3188fc36a5ea6ff97302728acaa`
+- NOTIFICATION-0016 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/EnableChannel/EnableChannelCommandHandler.cs` · `4d1cb5ac6feb07b35db669bfc6360e1d2b12cbd973dc4cae29406237beb3fa8f`
+- NOTIFICATION-0017 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/EnableChannel/EnableChannelCommandValidator.cs` · `0d1709a1f81ce379fbac58cbf4589fc8202d6bf8008245470a530e6d0e13981f`
+- NOTIFICATION-0018 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/SearchChannel/SearchChannelQueryHandler.cs` · `58a5efaa96e75907f92ef041f4f203ce6a0dab5fbbfb831084e08d9ed6466b74`
+- NOTIFICATION-0019 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/SearchChannel/SearchChannelQueryValidator.cs` · `93b415693ad8ddc88a151a486a5907ee06ff3fb33fb51ce6f2c7a50f32af9ad7`
+- NOTIFICATION-0020 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/UpdateChannel/UpdateChannelCommandHandler.cs` · `72535b39d2af60ae1440ee3942c13665341adb2912c4e71e2960d2b8969e4e39`
+- NOTIFICATION-0021 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Actions/UpdateChannel/UpdateChannelCommandValidator.cs` · `8f88e0aabcc86a821bdd866ae757da3c5d8ae2788128c052da77a69186d9ed41`
+- NOTIFICATION-0022 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Mappings/ChannelMappings.cs` · `aa4f34ba82cf975e0cb6ecd845faba7524e4615b0968790cc609200a21d7600b`
+- NOTIFICATION-0023 · باز · `corevia-notification/src/NotificationService.Application/Features/Channels/Services/ChannelAccess.cs` · `7e5a5985d26ef08cb4e70f07cca75c6996142f7b7b6e8bb069cac201ef9f1681`
+- NOTIFICATION-0024 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/BroadcastMessage/BroadcastMessageCommandHandler.cs` · `de3cef27ec6130ffa4f105bfc679b3da9a99cd8e9cbb8f5316eab27274750faf`
+  - L35 · `if (idempotencyKey is not null && idempotency.Find(request.TenantId, idempotencyKey) is { } previous)`
+  - L43 · `if (!channel.Enabled)`
+  - L44 · `throw new DomainException($"The channel '{channel.Key}' is turned off.");`
+  - L52 · `if (mode == RouteMode.Queued && !string.IsNullOrWhiteSpace(request.Route))`
+  - L53 · `throw new DomainException("A queued broadcast uses the default route of each channel; name a route only for an immediate one.");`
+  - L61 · `if (mode == RouteMode.Immediate)`
+  - L69 · `if (idempotencyKey is not null)`
+  - L76 · `if (targets is null || targets.Count == 0)`
+  - L77 · `throw new DomainException("A broadcast needs at least one target (channel=recipient).");`
+  - L78 · `if (targets.Count > MaxTargets)`
+  - L79 · `throw new DomainException($"A broadcast has at most {MaxTargets} targets.");`
+  - L84 · `if (split.Length != 2 || split[0].Length == 0 || split[1].Length == 0)`
+  - L85 · `throw new DomainException($"The target '{target}' must be channel=recipient.");`
+  - L92 · `if (string.IsNullOrWhiteSpace(request.TemplateKey))`
+- NOTIFICATION-0025 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/BroadcastMessage/BroadcastMessageCommandValidator.cs` · `40061d033cc63bba7f2abd25bda2d4bc98d9113b17ad8498a35ac5ca9da7038b`
+- NOTIFICATION-0026 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/FindMessage/FindMessageQueryHandler.cs` · `b6803bbe6d13a74c2f97240ed0c0b4c195cd5da771fbf2d5f0ca5c7b23cdc472`
+- NOTIFICATION-0027 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/FindMessage/FindMessageQueryValidator.cs` · `b00d9a4aaf1eb5a9f1b3c87a23bf46b98c038bdf77676d5f9e93736bc43e8c8b`
+- NOTIFICATION-0028 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/ReportMessage/ReportMessageCommandHandler.cs` · `bd153a405b0c35145865f62164eff3ae240ab59205f7797257d459095e7e5dc4`
+  - L15 · `if (request.Delivered)`
+- NOTIFICATION-0029 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/ReportMessage/ReportMessageCommandValidator.cs` · `f1aec38fcebec25970e908fbf52855250a084bae4a00b194f08a442152e43850`
+- NOTIFICATION-0030 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/RetryMessage/RetryMessageCommandHandler.cs` · `0e0e0fa7c4b4565bce49226bd292fa390e638873206b7408150a2f19e6fd073a`
+- NOTIFICATION-0031 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/RetryMessage/RetryMessageCommandValidator.cs` · `2afebaa7a8a9b9df71f3b74ceb7cdc22c4c8f3c1bef849b40afccef9aad2aae4`
+- NOTIFICATION-0032 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/SearchMessage/SearchMessageQueryHandler.cs` · `8e8391c0c0908e7e66854cf3cbf77952260dbd71c6e478cc99b16a02957f6a81`
+- NOTIFICATION-0033 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/SearchMessage/SearchMessageQueryValidator.cs` · `5628c5d01f75b35d3c1c6189c8370c11039a3a23871b9b05b0bf009d7523a637`
+- NOTIFICATION-0034 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/SendMessage/SendMessageCommandHandler.cs` · `847698fcc8adcd73c0a3156a3d7acdf569d5fd706b0969dae86a2935005dc8b6`
+  - L24 · `if (!channel.Enabled)`
+  - L25 · `throw new DomainException($"The channel '{channel.Key}' is turned off.");`
+  - L30 · `if (!string.IsNullOrWhiteSpace(request.TemplateKey))`
+- NOTIFICATION-0035 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Actions/SendMessage/SendMessageCommandValidator.cs` · `50cc769fa2b56479c7188364a3f5154e01b8dfac833d087e4e76223a5fa008bc`
+- NOTIFICATION-0036 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Mappings/MessageMappings.cs` · `d9b3c158a3548b00e40210716995d16332140cd5cee21d59617fbfb4a20d302f`
+- NOTIFICATION-0037 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Services/BroadcastIdempotency.cs` · `3c181048d431a4442864ad30ce2d4037921cadc4b3784c25d420b52de41f95e8`
+- NOTIFICATION-0038 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Services/MessageDispatcher.cs` · `6fc81da409a33cabb45024f712d507b2ad3ec8c7a41d85454cb6b9a33d040e57`
+- NOTIFICATION-0039 · باز · `corevia-notification/src/NotificationService.Application/Features/Messages/Services/QueuedMessageProcessor.cs` · `d86c39b844368d4c1435632293299b99bbf77b0bd72ca33af3062f7b9f005b87`
+- NOTIFICATION-0040 · باز · `corevia-notification/src/NotificationService.Application/Features/MyMessages/Actions/FindMyMessage/FindMyMessageQueryHandler.cs` · `6e10fbea459f7e4b039b64f53067b2d954a8817914827245db0f00ef024a0a92`
+- NOTIFICATION-0041 · باز · `corevia-notification/src/NotificationService.Application/Features/MyMessages/Actions/FindMyMessage/FindMyMessageQueryValidator.cs` · `9162a1626433d6b2e8fde9167d77d3887b848657fef0c83d2cd8c4468af09663`
+- NOTIFICATION-0042 · باز · `corevia-notification/src/NotificationService.Application/Features/MyMessages/Actions/ReadMyMessage/ReadMyMessageCommandHandler.cs` · `bc87241c8bf50c9a687ee748f0260272ed2d60513fa78d5adc5851293432c663`
+- NOTIFICATION-0043 · باز · `corevia-notification/src/NotificationService.Application/Features/MyMessages/Actions/ReadMyMessage/ReadMyMessageCommandValidator.cs` · `c23d3104ce7dd80d9de833f333b727011e3a9e4b427b38b6d67f9b98c6941361`
+- NOTIFICATION-0044 · باز · `corevia-notification/src/NotificationService.Application/Features/MyMessages/Actions/SearchMyMessage/SearchMyMessageQueryHandler.cs` · `a1b25b118131d07656d1f4ede630876b0fc60031ae37a79806b07bedffe1fc75`
+- NOTIFICATION-0045 · باز · `corevia-notification/src/NotificationService.Application/Features/MyMessages/Actions/SearchMyMessage/SearchMyMessageQueryValidator.cs` · `720483c7456655458467a9316f849fc679d6a5ef815ea984efbe8ec4e5ef4d2a`
+- NOTIFICATION-0046 · باز · `corevia-notification/src/NotificationService.Application/Features/MyMessages/Services/InboxAccess.cs` · `4a26cf378afbba91532ca73d45c33235c958cbcd8a714e29c1ab2fa5372bf65c`
+- NOTIFICATION-0047 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Commands/Send/SendSmsCommand.cs` · `9b4780a3f83969d1eaaecb9abe3aabed5365fe4f4f1fbc910c318b1d10123337`
+- NOTIFICATION-0048 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Commands/Send/SendSmsCommandHandler.cs` · `1605fffb1f9e4ec5355ecb2b00bd214938e48296d2710de198c4dfcb0e70c6d1`
+  - L40 · `if (!_notificationSmsOptions.Templates.TryGetValue(request.TemplateKey, out var templateId)`
+  - L63 · `if (result.Success && (request.PushUserId is Guid || !string.IsNullOrWhiteSpace(request.PushPhoneNumber)))`
+  - L76 · `throw new ExternalServiceException("Notification provider is unavailable.", HttpStatusCode.BadGateway, innerException: ex);`
+  - L82 · `if (!_notificationPushOptions.Templates.TryGetValue(request.TemplateKey, out var template) ||`
+  - L118 · `if (sent == 0)`
+- NOTIFICATION-0049 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Commands/Send/SendSmsCommandValidator.cs` · `b3569d9febc587acfe5e63b29b34d8c1dde9d3744202d7b8caecb0131a4ee2ef`
+- NOTIFICATION-0050 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Commands/Send/SmsResult.cs` · `531f0e0571f2b7b20a082dde76a2141cc1f678dd672adf44982264d0613a0e12`
+- NOTIFICATION-0051 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Commands/SendCode/SendCodeCommand.cs` · `84620a7069fe809fd7ec2b9fb128920dd6f214aaacaadebb37f357967b34d0bd`
+- NOTIFICATION-0052 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Commands/SendCode/SendCodeCommandHandler.cs` · `cae292f5e24a3f99ac06e6ebd5d0b810379ac250cd7941d42087ff623effeb73`
+  - L21 · `if (!request.Recipient.Contains('@'))`
+  - L33 · `if (template is null)`
+  - L54 · `throw new ExternalServiceException("Notification provider is unavailable.", HttpStatusCode.BadGateway, innerException: ex);`
+- NOTIFICATION-0053 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Commands/SendCode/SendCodeCommandValidator.cs` · `417d26a42826dec854ee9877f65cf1c9ec58c06a21a21d449d076281a4d0ca17`
+- NOTIFICATION-0054 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Options/NotificationEmailOptions.cs` · `e40a8feac34801591dcce6c43d51f4fa0d5bbf9fab04b54db6168276ce04096b`
+- NOTIFICATION-0055 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Options/NotificationPushOptions.cs` · `d0c18c126f6297a0b4a21b750709800144639e59653a064f268039dca68711cf`
+- NOTIFICATION-0056 · باز · `corevia-notification/src/NotificationService.Application/Features/Notifications/Options/NotificationSmsOptions.cs` · `77697f4ae30ff418abbac71a65d03f6dd6920abfcfc4012029993d43406f1240`
+- NOTIFICATION-0057 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/GetPreferencesHandler.cs` · `84178d965e7733f808d0b983a84c5361b79b46935fc1b06ea2fb2877c9863321`
+  - L23 · `if (preferences == null)`
+- NOTIFICATION-0058 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/GetPreferencesQuery.cs` · `20d014a7ae8fc5b0f4b089688b5353e90e6764bea1718fd9a3b7cc75d2c9d6db`
+- NOTIFICATION-0059 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/SendPushCommand.cs` · `827335614af17febd01debfdc0887cad5bded79dc150b15a549353b2a6370a83`
+- NOTIFICATION-0060 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/SendPushHandler.cs` · `f7f21f1edb0e4b86871ae578665b239e921669c12f7ac7c5c669481c06339b98`
+  - L39 · `if (request.Broadcast)`
+  - L49 · `if (!string.IsNullOrEmpty(request.Category))`
+  - L52 · `if (preferences != null && !ShouldSendForCategory(preferences, request.Category))`
+- NOTIFICATION-0061 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/SubscribePushHandler.cs` · `00f097b8ce50dc3b10822ebf1e664d2a95e11ed1dedc7ba063521f8cf7806599`
+  - L26 · `if (existing != null)`
+- NOTIFICATION-0062 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/UnsubscribePushHandler.cs` · `711cc5b9589948173e29b6cc64d6e3cb00b40916a8551740a33582cf64a954a3`
+  - L22 · `if (deleted)`
+- NOTIFICATION-0063 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/UpdatePreferencesCommand.cs` · `17837f5af61f56fb1f4bc5c9f0787d702958a41ff569a7bbd4b24a6aefb5d470`
+- NOTIFICATION-0064 · باز · `corevia-notification/src/NotificationService.Application/Features/Push/UpdatePreferencesHandler.cs` · `5bf39236a4056ec5e372671696debf82cc1a460ffe43976f5e1187f7ab882780`
+- NOTIFICATION-0065 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/DefineRoute/DefineRouteCommandHandler.cs` · `792eddea4f76cae4c0ac3c67eca81658009816e40bdeb2451432471b3951fdfd`
+  - L19 · `if (!await unitOfWork.Repository<Channel>().AnyAsync(channel => channel.TenantId == tenantId && channel.Key == channelKey, cancellationToken))`
+  - L20 · `throw new DomainException($"The channel '{channelKey}' is not defined in this tenant.");`
+  - L21 · `if (await unitOfWork.Repository<Route>().AnyAsync(existing => existing.TenantId == tenantId && existing.Channel == channelKey && existing.Key == key, cancellationToken))`
+  - L22 · `throw new DomainException($"The route '{key}' already exists for the channel '{channelKey}'.");`
+- NOTIFICATION-0066 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/DefineRoute/DefineRouteCommandValidator.cs` · `008fc8e56ed0dc1e709aae1e33a5b687dc8171725f12c562580396aeb4afc4f9`
+- NOTIFICATION-0067 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/DisableRoute/DisableRouteCommandHandler.cs` · `e805b5b8acfaba872cde09dc6c432b5604b5bacd74f6c066e7a401f661ece41e`
+- NOTIFICATION-0068 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/DisableRoute/DisableRouteCommandValidator.cs` · `924f6b2e2c1c56b41e3d750316fde576c1044c49db915a86816e3fa86e48fc36`
+- NOTIFICATION-0069 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/EnableRoute/EnableRouteCommandHandler.cs` · `69ace9bc32f23a96dd1607176e97b18f3a5848fb6e8a823fba03366456388453`
+- NOTIFICATION-0070 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/EnableRoute/EnableRouteCommandValidator.cs` · `c4b8dc2d6c23ee4190cb2b41f9792e438ed1ea5795c76c0abe1bb86651b82f37`
+- NOTIFICATION-0071 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/SearchRoute/SearchRouteQueryHandler.cs` · `44c6493e1ec287da6ce84c2086a12fe09147cabcc429c317a52452a3690ece23`
+- NOTIFICATION-0072 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/SearchRoute/SearchRouteQueryValidator.cs` · `3d5d4a2bf20823e67db6bd8a6b2e3113c8e20b79d92068c1738ad86d1197fee7`
+- NOTIFICATION-0073 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/UpdateRoute/UpdateRouteCommandHandler.cs` · `9a8b03d35d3cf5b93092066d93e55a1c87094d35ab7321f26c4c13410942495e`
+- NOTIFICATION-0074 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Actions/UpdateRoute/UpdateRouteCommandValidator.cs` · `21b61da503744d0b310bb8f32c1a7e85e3a58c8f0c5b3caa234e59c626e422e2`
+- NOTIFICATION-0075 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Mappings/RouteMappings.cs` · `11a30b5e6cd79a7228ecc3cc19c881d4b336d7424b0a27d6be856140fc0c3b12`
+- NOTIFICATION-0076 · باز · `corevia-notification/src/NotificationService.Application/Features/Routes/Services/RouteResolver.cs` · `14344806cb0c2d1b05ff5e5e2866fd3f0baa57c495a2893df5dee6a3c2c41fbb`
+- NOTIFICATION-0077 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/DefineTemplate/DefineTemplateCommandHandler.cs` · `0e5abd281498188eda71d61998602d066a1757ecaab8acb0d38aa94840ffec43`
+  - L22 · `if (await unitOfWork.Repository<Template>().AnyAsync(existing => existing.TenantId == tenantId && existing.Key == key && existing.Channel == channelKey && existing.Locale == locale, cancellationToken))`
+  - L23 · `throw new DomainException($"The template '{key}' already exists for this channel and language.");`
+- NOTIFICATION-0078 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/DefineTemplate/DefineTemplateCommandValidator.cs` · `09249ec1fdc6ad1d66a47a3bf0793bdd0930b0c74628f30ea999f97edc5e0414`
+- NOTIFICATION-0079 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/FindTemplate/FindTemplateQueryHandler.cs` · `6dfe24d82def3614cc0d8c1deaa288f80bd0deb79112040420f53dbfdb48d702`
+- NOTIFICATION-0080 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/FindTemplate/FindTemplateQueryValidator.cs` · `dde884c981d7da25e57bde5060211e17aea4dbe15af04875a84f227682d4d1e5`
+- NOTIFICATION-0081 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/SearchTemplate/SearchTemplateQueryHandler.cs` · `548348eb495d44d36115d92e47931580f08f70cc956f9eff866f7b59b937513f`
+- NOTIFICATION-0082 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/SearchTemplate/SearchTemplateQueryValidator.cs` · `1924ba8e97a29c14868c089a91d9789979e013516cf32c6bbde0e12afac08aef`
+- NOTIFICATION-0083 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/UpdateTemplate/UpdateTemplateCommandHandler.cs` · `0fa9b7fc39e80698648e4504e9aab2653aa79859af0338a63f047639434666f0`
+- NOTIFICATION-0084 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Actions/UpdateTemplate/UpdateTemplateCommandValidator.cs` · `17575063ce3c6070003b601e0f3eafcd0c6566588d29cf5544f42d6f60a572b1`
+- NOTIFICATION-0085 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Mappings/TemplateMappings.cs` · `f5532409ab3cd4d7c01cd16158f88374b0cdfe4250e953766980e6e20e4799d1`
+- NOTIFICATION-0086 · باز · `corevia-notification/src/NotificationService.Application/Features/Templates/Services/TemplateRenderer.cs` · `b1e6468e71309a0cbb4c5e090b86ed2ddcbf94317604ff35d0cb08f0e04b6690`
+- NOTIFICATION-0087 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Actions/DefineChannel/DefineChannelCommand.cs` · `fa80e5ecd117db05b51dd2c49a4e0509172fcc5d1dfa4e4e3ec1b69a09057d1b`
+- NOTIFICATION-0088 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Actions/DefineChannel/DefineChannelResult.cs` · `1f9ed763da5a04be02b6180f837e87cb10759c2cea5e7090e78d70cd60fe6dce`
+- NOTIFICATION-0089 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Actions/DisableChannel/DisableChannelCommand.cs` · `a135b019031607f8a389436a99881f32845db350fdc16886ad764cde649172d9`
+- NOTIFICATION-0090 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Actions/EnableChannel/EnableChannelCommand.cs` · `90c1766fb6d72a705a9f9c22a966ffb2fa33ea5ab4c3861fa2c0c6b62e47e4fb`
+- NOTIFICATION-0091 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Actions/SearchChannel/SearchChannelQuery.cs` · `ce9853034ad68f2ac049cf668dc380899ad7ba19d25b78961fb9bbbb29dc8841`
+- NOTIFICATION-0092 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Actions/SearchChannel/SearchChannelResult.cs` · `70a993b7a91970f85638878fcce0ec1d71a11ad356fe11b3df1b2fc92a4b3a7b`
+- NOTIFICATION-0093 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Actions/UpdateChannel/UpdateChannelCommand.cs` · `5838783acbcf7621259476ffe6175d72be0d94cb99c2a18251bac776a9f66477`
+- NOTIFICATION-0094 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Channels/Dtos/ChannelDto.cs` · `cb5ee3a66f8f6bb1bd343aa175cce5829fd355175427d769b03a141216c5df90`
+- NOTIFICATION-0095 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/BroadcastMessage/BroadcastMessageCommand.cs` · `846cd34946e41a12c195e78560e47046e6392a4b7c56c46e7179754b959b693b`
+- NOTIFICATION-0096 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/BroadcastMessage/BroadcastMessageResult.cs` · `68b751bc7e98d07e7ecf513c74083a275272afde7ea92730d883d3f04d6b11f1`
+- NOTIFICATION-0097 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/FindMessage/FindMessageQuery.cs` · `e94f3a022e28fa60c34064b79ff44cac25509af67adcf754adef6b5d2a678373`
+- NOTIFICATION-0098 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/FindMessage/FindMessageResult.cs` · `bd455f0f55117f3d4b53f63adbe90fce81825c7a96e3643ac6f4bab67011afc4`
+- NOTIFICATION-0099 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/ReportMessage/ReportMessageCommand.cs` · `94f6d16a461dee255d2e12c7824b3b436d030e7e5055346681c1b9733f4ffc2d`
+- NOTIFICATION-0100 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/RetryMessage/RetryMessageCommand.cs` · `cfc2e6d70890c822f43ee9ad36754179dc57e7739c9d7136b28e403c3dd17980`
+- NOTIFICATION-0101 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/RetryMessage/RetryMessageResult.cs` · `da8a60f66031c98646461b071f66437accecfb4a9c63d2948a2113bde331e496`
+- NOTIFICATION-0102 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/SearchMessage/SearchMessageQuery.cs` · `395eb3cadc84e9909397040e811495ae900cb0dbf79b97189f9e6b35b4bce28d`
+- NOTIFICATION-0103 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/SearchMessage/SearchMessageResult.cs` · `409ba70a311a781ca72fe05a8dc94b573357ec074b8a395feb8d79224c5c92f4`
+- NOTIFICATION-0104 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/SendMessage/SendMessageCommand.cs` · `5ae9785c4dfd917a4f01600812a85c892762c8b51691bb803990ec37e2a250ab`
+- NOTIFICATION-0105 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Actions/SendMessage/SendMessageResult.cs` · `f643d92bcaf3e9fbdce05578785481f7ccbb57235a686293f409e1132336a002`
+- NOTIFICATION-0106 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Messages/Dtos/MessageDto.cs` · `7a2ecfff3fe459ae0aee7a8dac4c57708a4cced10200e9af321da54c1a6690f1`
+- NOTIFICATION-0107 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/MyMessages/Actions/FindMyMessage/FindMyMessageQuery.cs` · `70f172fdb7bbd238eafdac6229e60241acc3b3cfb369ab70647d9ab9b11e7474`
+- NOTIFICATION-0108 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/MyMessages/Actions/FindMyMessage/FindMyMessageResult.cs` · `aa57badd236ea7c3a09f0d5352ed01ab743562845d5bebde6490b4e2d37f9dc2`
+- NOTIFICATION-0109 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/MyMessages/Actions/ReadMyMessage/ReadMyMessageCommand.cs` · `6c2c9302b198146acd5c7319eaaade7ed8576182f384238c5fcaeb9727c764be`
+- NOTIFICATION-0110 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/MyMessages/Actions/SearchMyMessage/SearchMyMessageQuery.cs` · `2f4f73806e9e568789f492674ec63b7418df060a8b44d52d111231edb28ffba9`
+- NOTIFICATION-0111 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/MyMessages/Actions/SearchMyMessage/SearchMyMessageResult.cs` · `f7704d1c537a6b34b805c5c1e7107e75fa8a9f9fa348f05026cfa2bd2cb1afa5`
+- NOTIFICATION-0112 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Push/SubscribePushCommand.cs` · `8f25a517c3777249f9b349e03fd341a8cb604135c9d5aa5fe5659f9073b3a38a`
+- NOTIFICATION-0113 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Push/UnsubscribePushCommand.cs` · `295542bd974618f753c69468d07db4f08c37acbb08a0dc2f1f337b847b7cefc9`
+- NOTIFICATION-0114 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Actions/DefineRoute/DefineRouteCommand.cs` · `475bf1ac5184c1b9e931b6cb04a9087659591d1415e62afc84287852f9649454`
+- NOTIFICATION-0115 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Actions/DefineRoute/DefineRouteResult.cs` · `d201b88ad08dda65ff4d2324ba2620e886928ea3bc74ee004330a9ecdbca19dc`
+- NOTIFICATION-0116 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Actions/DisableRoute/DisableRouteCommand.cs` · `2efb5b0ba5be26b3cbfa654cfd8ab6d344cda681e17371906cb62456566bd3a9`
+- NOTIFICATION-0117 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Actions/EnableRoute/EnableRouteCommand.cs` · `55167127676a23802d1085501720c1369ac0af2e1756f41dfeedebc6d745b63e`
+- NOTIFICATION-0118 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Actions/SearchRoute/SearchRouteQuery.cs` · `fd1d994c8b47e1997ce92c29d253fb8332d20bb8e3001e5fd96377ffbc13a088`
+- NOTIFICATION-0119 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Actions/SearchRoute/SearchRouteResult.cs` · `b431763e764761948ea207c26c70d8f2f63a4685e536ae1f69ae3ac3b525d1e0`
+- NOTIFICATION-0120 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Actions/UpdateRoute/UpdateRouteCommand.cs` · `b6600cd07947299967a0b8ffe211c83fb8b49e135864d987055cdd5ea03b3c1a`
+- NOTIFICATION-0121 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Routes/Dtos/RouteDto.cs` · `9ae5d75a14a5f4d06e9f24c1a82c6460faca998698a97353bbcb3b5578e4f7c6`
+- NOTIFICATION-0122 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Actions/DefineTemplate/DefineTemplateCommand.cs` · `7f32fee1b6aa7934afab50f7eefa9e2bb6adfa186e218d9829f85b1cb572f2de`
+- NOTIFICATION-0123 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Actions/DefineTemplate/DefineTemplateResult.cs` · `92ecece6d2f9a4db2b58044020a032b1fdda8e49d4ffad6553b0a1a1cdf9d9c1`
+- NOTIFICATION-0124 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Actions/FindTemplate/FindTemplateQuery.cs` · `d3b4174e36693b00cbb4f33de847d8a1fff8aa906544b2b9ac1b923c18a1fed3`
+- NOTIFICATION-0125 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Actions/FindTemplate/FindTemplateResult.cs` · `ebea4449ce67133cb2da23a98981795ce0728244491e6dc6acd60578b8a68e07`
+- NOTIFICATION-0126 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Actions/SearchTemplate/SearchTemplateQuery.cs` · `db491fdc7172667f3d4290e4c99fc1d81bfd6f570e96b1c3ed6c45b784d491ed`
+- NOTIFICATION-0127 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Actions/SearchTemplate/SearchTemplateResult.cs` · `bc336dcff91e61383ae7862495fc34c2acb0e9777f023dd0e14d2314c74d9dc9`
+- NOTIFICATION-0128 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Actions/UpdateTemplate/UpdateTemplateCommand.cs` · `01061f8d5101a1eaf3ef7eb60b918911976bf3a6195c0c5972773b02b63a5438`
+- NOTIFICATION-0129 · باز · `corevia-notification/src/NotificationService.Application.Contracts/Features/Templates/Dtos/TemplateDto.cs` · `99a2a0dca58e94fce526eb4aae275f77b36315380a9229f428730dcfff217f28`
+- NOTIFICATION-0130 · باز · `corevia-notification/src/NotificationService.Composition/DependencyInjection.cs` · `a26439016833d33a32b813fb1dfb0659389af1e18f59c1b4a084096206e008ca`
+- NOTIFICATION-0131 · باز · `corevia-notification/src/NotificationService.Composition/NotificationApi.cs` · `fe94e265419ebc356996a5db86ffdd9fa6c960182b981bbb2991900c684ae0b7`
+- NOTIFICATION-0132 · باز · `corevia-notification/src/NotificationService.Domain/Common/DomainException.cs` · `698fb2672d7f059786f3fc847924729750c5737437dc26c81f178f32c5186253`
+- NOTIFICATION-0133 · باز · `corevia-notification/src/NotificationService.Domain/Common/Entity.cs` · `43ec5ace53ad5cf2fb6da37b4004e397b5e79ececd7336f4e761915b684fa85e`
+- NOTIFICATION-0134 · باز · `corevia-notification/src/NotificationService.Domain/Common/IDomainEvent.cs` · `154bc7fdd3a2b50c1a33e70d0e6126db8b707f6c0db6478c0a1a5ecdbee24038`
+- NOTIFICATION-0135 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Channel.Behavior.cs` · `4df06423d0e6c7e7427b13ce91603e17bacd25dcb74fe034c54bc2a79f2de7ff`
+  - L15 · `if (!KeyPattern.IsMatch(slug))`
+  - L16 · `throw new DomainException("Key must be 2-40 characters: lowercase letters, digits and dashes.");`
+  - L17 · `if (!Enum.IsDefined(kind))`
+  - L18 · `throw new DomainException("Kind is not a known value.");`
+- NOTIFICATION-0136 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Channel.cs` · `8049ee273218eb5cfea06397951d0569bcda4f848e0a9efb0ce99c175b158189`
+- NOTIFICATION-0137 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Message.Behavior.cs` · `a4e8be9b9feb38d5d85b32041c6aa87eedca1168a2b1329f2686a15a7304fa44`
+  - L21 · `if (Status is MessageStatus.Sent or MessageStatus.Delivered)`
+  - L22 · `throw new DomainException("This message has already been sent.");`
+  - L23 · `if (Status == MessageStatus.Failed && !CanRetry)`
+  - L24 · `throw new DomainException($"This message failed {MaxAttempts} times and is not retried again.");`
+  - L42 · `if (Status == MessageStatus.Delivered)`
+  - L43 · `throw new DomainException("A delivered message cannot fail.");`
+  - L53 · `if (Status == MessageStatus.Delivered)`
+  - L55 · `if (Status != MessageStatus.Sent)`
+  - L56 · `throw new DomainException("Only a sent message can be reported as delivered.");`
+  - L67 · `if (Status != MessageStatus.Sent)`
+  - L68 · `throw new DomainException("Only a sent message can be reported as undelivered.");`
+  - L76 · `if (Kind != ChannelKind.Inbox)`
+  - L77 · `throw new DomainException("Only a message of the inbox can be read.");`
+  - L78 · `if (Status is not (MessageStatus.Sent or MessageStatus.Delivered))`
+  - L79 · `throw new DomainException("The message is not in the inbox yet.");`
+  - L80 · `if (IsRead)`
+- NOTIFICATION-0138 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Message.cs` · `8bda9e9fb3991bdc4b2668b7b0cf8ecb7804c5b35cd79adb387cf6f1199606c2`
+- NOTIFICATION-0139 · باز · `corevia-notification/src/NotificationService.Domain/Entities/PushNotificationPayload.cs` · `4940930095a25a4ca7856e93e0beac38fd7db0d79ccfd932cf70058826c7d627`
+- NOTIFICATION-0140 · باز · `corevia-notification/src/NotificationService.Domain/Entities/PushNotificationPreferences.cs` · `3f26a0bbb407cca0457290b851b96d305e7db695604b5d8164d6d43306505067`
+- NOTIFICATION-0141 · باز · `corevia-notification/src/NotificationService.Domain/Entities/PushSubscription.cs` · `a39dd69fb9e25b921ac447588e0ef407b420919e936d101a6dec662afebadeb1`
+- NOTIFICATION-0142 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Route.Behavior.cs` · `970b883ff56af3c63d091c21fa826083ccfc0e4e5e63f6395cd3965343d35e59`
+  - L22 · `if (!KeyPattern.IsMatch(slug))`
+  - L23 · `throw new DomainException("Key must be 2-40 characters: lowercase letters, digits and dashes.");`
+  - L54 · `if (!Enum.IsDefined(strategy) || strategy == RouteStrategy.None)`
+  - L55 · `throw new DomainException("Strategy is not a known value.");`
+  - L56 · `if (!Enum.IsDefined(mode) || mode == RouteMode.None)`
+  - L57 · `throw new DomainException("Mode is not a known value.");`
+  - L63 · `if (list.Count == 0)`
+  - L64 · `throw new DomainException("A route needs at least one provider.");`
+  - L66 · `if (bad is not null)`
+  - L67 · `throw new DomainException($"The provider '{bad}' is not a valid key (lowercase letters, digits, dots and dashes).");`
+- NOTIFICATION-0143 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Route.cs` · `79e68d16b44ff91f5837c2cc8abd8b8689533f63305d7926118d1c1386971e20`
+- NOTIFICATION-0144 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Template.Behavior.cs` · `1287b3c6c3a0b54a29378323f79b50de0a02f348102f582ede882e77f4ae2319`
+  - L16 · `if (!KeyPattern.IsMatch(slug))`
+  - L17 · `throw new DomainException("Key must be 2-60 characters: lowercase letters, digits, dots, dashes and underscores.");`
+  - L19 · `if (!LocalePattern.IsMatch(language))`
+  - L20 · `throw new DomainException("Locale looks like 'fa' or 'en-US'.");`
+  - L45 · `if (values.TryGetValue(name, out var value))`
+  - L50 · `if (missing.Count > 0)`
+  - L51 · `throw new DomainException($"The template '{Key}' needs a value for: {string.Join(", ", missing.Distinct())}.");`
+  - L56 · `if (body.Length > BodyMaxLength)`
+  - L57 · `throw new DomainException($"The text of the template '{Key}' is longer than {BodyMaxLength} characters once filled.");`
+- NOTIFICATION-0145 · باز · `corevia-notification/src/NotificationService.Domain/Entities/Template.cs` · `53b4cac3b5aabff51d6761010f2f6b5d10bb96511c6e2b86df274200fb5894a3`
+- NOTIFICATION-0146 · باز · `corevia-notification/src/NotificationService.Domain/Ports/IPushNotificationProvider.cs` · `eecb33a71b18ce8196ef5aa08878231c9fce3a5c0d4b00714c02d57218e8b7ac`
+- NOTIFICATION-0147 · باز · `corevia-notification/src/NotificationService.Domain/Ports/IPushPreferencesRepository.cs` · `811166c98421a3f0ebffa6cbcca73cbe63cde3d7125d381cd944ceada2f02147`
+- NOTIFICATION-0148 · باز · `corevia-notification/src/NotificationService.Domain/Ports/IPushSubscriptionRepository.cs` · `3f3d83757ae8a96ed7a40fedab061b40c7c648a67f25b31c0f43a1e5ab4aac25`
+- NOTIFICATION-0149 · باز · `corevia-notification/src/NotificationService.Domain.Shared/Enums/ChannelKind.cs` · `6487ecf825bfca3ad88b8972a27861a873507106b0c1a96ee9fea1d0b63daf92`
+- NOTIFICATION-0150 · باز · `corevia-notification/src/NotificationService.Domain.Shared/Enums/MessageStatus.cs` · `e43b16c71c8f22b8b3988d6eaa7d09ad8748de1c0256d46d38afb88ee9f6dfb7`
+- NOTIFICATION-0151 · باز · `corevia-notification/src/NotificationService.Domain.Shared/Enums/RouteMode.cs` · `a3a359b01c978faab005e36b5760d3566fb282fde8c864967906ede36820a815`
+- NOTIFICATION-0152 · باز · `corevia-notification/src/NotificationService.Domain.Shared/Enums/RouteStrategy.cs` · `0de99316ca9b00a9c07ac89123e3b224caaf570f440badb4bcab8ae9d58fb177`
+- NOTIFICATION-0153 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Channels/ChannelsController.Define.cs` · `eda06634318502070054b2397dbbbd78f627a18c226508c37dfccabf3ca2f4fa`
+  - L13 · `[HttpPost("define")]`
+- NOTIFICATION-0154 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Channels/ChannelsController.Disable.cs` · `2c117b8d824983895019c5182cc9ff4b4eeeed61edd76f2e616fca4e7383257b`
+  - L12 · `[HttpPost("disable")]`
+- NOTIFICATION-0155 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Channels/ChannelsController.Enable.cs` · `f35c93ec509f2facf935fc8cf2f6de5544736207f74d2497cb01f858b6209204`
+  - L12 · `[HttpPost("enable")]`
+- NOTIFICATION-0156 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Channels/ChannelsController.Search.cs` · `8c40871e22dd406b96b81789806e6cc806841e710da8cb630e9a14ffcf2242e6`
+  - L13 · `[HttpGet("search")]`
+- NOTIFICATION-0157 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Channels/ChannelsController.Update.cs` · `954e7f609ed02374bc3436dad2e196592bb32bd28ea09984f35a9c14cef5e5d6`
+  - L12 · `[HttpPut("update")]`
+- NOTIFICATION-0158 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Channels/ChannelsController.cs` · `17a9c3ad4d1aec1b60c8236c5a68163fc77bfb8959f48bd90a94b12da4d012f3`
+  - L8 · `[Route("api/channels")]`
+- NOTIFICATION-0159 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Messages/MessagesController.Broadcast.cs` · `253f2e1f01933ec3a8de0f135f976fcfad86f0d7a41cb4bfb07a57dc35421d25`
+  - L14 · `[HttpPost("broadcast")]`
+- NOTIFICATION-0160 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Messages/MessagesController.Find.cs` · `315c734ecfa20fdb08faa48b882a272c3d0fb21200ea74a49d97487f26f2f964`
+  - L13 · `[HttpGet("find")]`
+- NOTIFICATION-0161 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Messages/MessagesController.Report.cs` · `bface022fbecbf575f2d10f0146cedd686d8d38cfaef1c206de421e443c6856a`
+  - L12 · `[HttpPost("report")]`
+- NOTIFICATION-0162 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Messages/MessagesController.Retry.cs` · `33a14226b292b78a087e45d473b43d7c0edb14dd8292d16cc369c41f98f3178b`
+  - L13 · `[HttpPost("retry")]`
+- NOTIFICATION-0163 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Messages/MessagesController.Search.cs` · `2c76ea4c8fb56b6cba8d9f299b7d30506cdce37bf6721d624134ee06c651a083`
+  - L14 · `[HttpGet("search")]`
+- NOTIFICATION-0164 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Messages/MessagesController.Send.cs` · `b9db6a848a5b7fdd3ff0ebe2362ecce13db568dea3076cb0e725c79e7643b8db`
+  - L13 · `[HttpPost("send")]`
+- NOTIFICATION-0165 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Messages/MessagesController.cs` · `26d8314783a4cad892274f1677e487857663b2fd68ef80a7a4ef5733d4865f00`
+  - L8 · `[Route("api/messages")]`
+- NOTIFICATION-0166 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/MyMessages/MyMessagesController.Find.cs` · `831c8bd0083759b5d5ed07c3cfe46d4f829628a731c5a98889a0d20cf2fcf0c6`
+  - L13 · `[HttpGet("find")]`
+- NOTIFICATION-0167 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/MyMessages/MyMessagesController.Read.cs` · `6047250363cd95162c683d7ab5710ffe62d798ddf8fc8ec3e5eafe3c032030e1`
+  - L12 · `[HttpPost("read")]`
+- NOTIFICATION-0168 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/MyMessages/MyMessagesController.Search.cs` · `8498c2d3287e2a1a63e959083b5a765fbfcaebe95cf498407375e134a39a5c7e`
+  - L13 · `[HttpGet("search")]`
+- NOTIFICATION-0169 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/MyMessages/MyMessagesController.cs` · `e468d1d6aab15b745107d0c03b9314b6b6038473d6972b6362b17e9fa338c3f6`
+  - L8 · `[Route("api/my-messages")]`
+- NOTIFICATION-0170 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/NotificationsController.cs` · `5aa7eb845438ccf6606149ee715c6003e0329f45fafa949910850fddc9972c12`
+  - L11 · `[Route("v1/api/[controller]")]`
+  - L22 · `[HttpPost("Send")]`
+  - L37 · `[HttpPost("SendCode")]`
+- NOTIFICATION-0171 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/PushController.cs` · `29149fa2ddef9c12a3aa34f32edbee49124aeed1aa664d65615036a8573d10ec`
+  - L12 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpGet("vapid-public-key")]`
+  - L41 · `[HttpPost("subscribe")]`
+  - L89 · `[HttpPost("unsubscribe")]`
+  - L111 · `[HttpPost("send")]`
+  - L142 · `[HttpGet("preferences/{userId:guid}")]`
+  - L155 · `[HttpPut("preferences/{userId:guid}")]`
+- NOTIFICATION-0172 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Routes/RoutesController.Define.cs` · `1ee970d5c906244ce68ac036fa714c6004107df5a30362ee2234134494ead5f1`
+  - L13 · `[HttpPost("define")]`
+- NOTIFICATION-0173 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Routes/RoutesController.Disable.cs` · `60b04177ab324a8c44d1838665f8bd8a2c34b029d8c10410bc80029ba05c4a7f`
+  - L12 · `[HttpPost("disable")]`
+- NOTIFICATION-0174 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Routes/RoutesController.Enable.cs` · `f0e3cab47f5afddad86b905155aa34ace8681837ded8bc8212fcb99b3d4bf005`
+  - L12 · `[HttpPost("enable")]`
+- NOTIFICATION-0175 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Routes/RoutesController.Search.cs` · `5373e1c8923c09d679dee5a599daf22dca5a534e6e504a32baca758c1869b6a2`
+  - L13 · `[HttpGet("search")]`
+- NOTIFICATION-0176 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Routes/RoutesController.Update.cs` · `127a1468c5f2237a1d553f895fa2677e858480ce153f017313d85bd046124b26`
+  - L13 · `[HttpPut("update")]`
+- NOTIFICATION-0177 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Routes/RoutesController.cs` · `0ac723b24c7ee2dd7c2f05c16a1c55adea0704d4e70ae25e8eee5991b5c28987`
+  - L8 · `[Route("api/routes")]`
+- NOTIFICATION-0178 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Templates/TemplatesController.Define.cs` · `1bc1c945db7a37b3e0f7ac1fc37858ae7727a9d63728e8cc8940329eef7ae25a`
+  - L12 · `[HttpPost("define")]`
+- NOTIFICATION-0179 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Templates/TemplatesController.Find.cs` · `7943cb6ba08320f12a74763dae5749c7cb1aee4a1930e4d7d4ea3ce2e56805d5`
+  - L13 · `[HttpGet("find")]`
+- NOTIFICATION-0180 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Templates/TemplatesController.Search.cs` · `289aed71b289f3a078aed13a7f0d564d34b74a06d687324dc2b076b592f8aac9`
+  - L13 · `[HttpGet("search")]`
+- NOTIFICATION-0181 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Templates/TemplatesController.Update.cs` · `0614bf82c06911e4a7a972e9680bfdd7e34e983d095643ade8b7e06603283457`
+  - L12 · `[HttpPut("update")]`
+- NOTIFICATION-0182 · باز · `corevia-notification/src/NotificationService.HttpApi/Controllers/Templates/TemplatesController.cs` · `95c9994f4043609c9672330e0eb9c56867f56120b521f314e0f2203f3ec96063`
+  - L8 · `[Route("api/templates")]`
+- NOTIFICATION-0183 · باز · `corevia-notification/src/NotificationService.HttpApi/Security/CallerPermissionWhenEnforcedAttribute.cs` · `aa6a052513867946bae842c9e221e9ba133c2fbc2bcf66f57f9696a41854a4e2`
+- NOTIFICATION-0184 · باز · `corevia-notification/src/NotificationService.HttpApi/Security/NotificationAccessOptions.cs` · `8956e6db49d0a0b14ee6eb3436def3f228a578c7ff63b1eb062cdc7e86050b9a`
+- NOTIFICATION-0185 · باز · `corevia-notification/src/NotificationService.HttpApi/Security/NotificationAuthorization.cs` · `d4f1bcfcfed342ca0a85771ddb9a2912abe581f6a0b93463a214291c90b0dac6`
+- NOTIFICATION-0186 · باز · `corevia-notification/src/NotificationService.HttpApi.Client/Channels/ChannelsClient.cs` · `4d2c344143edd7ee6000fbc88b277760e4d5eaac092f45251d9095293ec18e9b`
+- NOTIFICATION-0187 · باز · `corevia-notification/src/NotificationService.HttpApi.Client/Common/ApiRoute.cs` · `c7c41740984c18461b81579e714f9c28bdae758b5efa26ed055e7abe7bb94f09`
+- NOTIFICATION-0188 · باز · `corevia-notification/src/NotificationService.HttpApi.Client/Messages/MessagesClient.cs` · `c93eb3bd71a28565899fe6f651c4404aebde571ed3875e31a9c1a3def24fc417`
+- NOTIFICATION-0189 · باز · `corevia-notification/src/NotificationService.HttpApi.Client/MyMessages/MyMessagesClient.cs` · `da6177896a8ea3f0ebb99e8901a67e416cd278e29ce70492367a772ba9d1ac71`
+- NOTIFICATION-0190 · باز · `corevia-notification/src/NotificationService.HttpApi.Client/Push/PushClient.cs` · `da632b237bf34dcdec4db212a7427532e55ec96daef5035d5f7afadb474ab22e`
+- NOTIFICATION-0191 · باز · `corevia-notification/src/NotificationService.HttpApi.Client/Routes/RoutesClient.cs` · `40018ea7afdac339de91cb82ff5d5f4b7eb74265f3661df6a2ec9cd7a2f4e622`
+- NOTIFICATION-0192 · باز · `corevia-notification/src/NotificationService.HttpApi.Client/Templates/TemplatesClient.cs` · `a1366f19385a8202d2212b119424f23a207eebff499722f12b8729f7caff0109`
+- NOTIFICATION-0193 · باز · `corevia-notification/src/NotificationService.Infrastructure/Channels/KitChannelGateway.cs` · `61e6f82a8e1677cf0ed0a68a390948efc5af8f3a3f32c010ecdc000e1dc1018b`
+- NOTIFICATION-0194 · باز · `corevia-notification/src/NotificationService.Infrastructure/Channels/LegacyDeliverySettings.cs` · `7feb79c3c66e5b228601619db209a5aa1272c8035b0a0db5640d7670c2303109`
+- NOTIFICATION-0195 · باز · `corevia-notification/src/NotificationService.Infrastructure/Configuration/AuthenticationOptions.cs` · `62a42a3883ab9a651718c5271d5f1c5e8c37f55d02390bfe9885b637cb61d1b3`
+- NOTIFICATION-0196 · باز · `corevia-notification/src/NotificationService.Infrastructure/Configuration/KeycloakOptions.cs` · `e8aa1772757ee25c7ac250150dcd84e092d272e2a75cf664dfc8c55a6d8d6d69`
+- NOTIFICATION-0197 · باز · `corevia-notification/src/NotificationService.Infrastructure/DependencyInjection.cs` · `188ace8543fc28e03e2d668be0f1f1be2d9e2a8ff64dc3938d1e4ab5b4b15e0e`
+- NOTIFICATION-0198 · باز · `corevia-notification/src/NotificationService.Infrastructure/Messaging/MediatorDomainEventDispatcher.cs` · `6ab64bb3ff7de935d9e36789777ba841444316d093faab13cff0f2f01ff94f45`
+- NOTIFICATION-0199 · باز · `corevia-notification/src/NotificationService.Infrastructure/Messaging/MessageOutboxWorker.cs` · `05e26c9bb3ce0bd738fce84fdc9e195116a385ea380e32168994ef13b9c04d6d`
+- NOTIFICATION-0200 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/AppDbContext.cs` · `5afd198435c594b469e7c13c87be05d9b7d52cb793e507e0581f3b24d77e389d`
+- NOTIFICATION-0201 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Configurations/ChannelConfiguration.cs` · `2118453114cd81a3af517c3550db0b24d5ee207062babe539c6abc77f44baeba`
+- NOTIFICATION-0202 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Configurations/MessageConfiguration.cs` · `b81997676097388548840ea9ac88f14f518a3f9434ee4a616a60c76cbb741449`
+- NOTIFICATION-0203 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Configurations/RouteConfiguration.cs` · `5f80bfb3a41ef5f02c00ea185a06c4e4ba2ed6ebe21d9c4f5708e58e06de7a13`
+- NOTIFICATION-0204 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Configurations/TemplateConfiguration.cs` · `8a943e1d948d90b0ca7cc57c55868273a0b34829b9e6d0631286290941b325bf`
+- NOTIFICATION-0205 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/DatabaseOptions.cs` · `924648865d671d8b56fbb763592a6ac239e16ad42be652450384a33a63a541be`
+- NOTIFICATION-0206 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/DesignTimeDbContextFactory.cs` · `adbf20c5dd945bf6cd3bc0c0ce7ccdc551e1924ff137e6128b93ad6b5713cda5`
+- NOTIFICATION-0207 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/EntityConfiguration.cs` · `aaef34a45b755cb761136353cc5574151bea863b4301d1a9e9d3d4de6c450f17`
+- NOTIFICATION-0208 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Migrations/20261028061223_InitialCreate.Designer.cs` · `7a1f308bd08a731c3c9666e69db22782d378500346cd1399b46f9dd792af7a21`
+- NOTIFICATION-0209 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Migrations/20261028061223_InitialCreate.cs` · `02547f76c40afabd5fcace8b0ebd6fa98b57c6bc73694d8f188361e8273d3c32`
+- NOTIFICATION-0210 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Migrations/20261028120415_Auto_Route.Designer.cs` · `51b0e33ebd58436055951911705a734618f7b4b94c4bacbdc53247a724449195`
+- NOTIFICATION-0211 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Migrations/20261028120415_Auto_Route.cs` · `97cbe9ea59377ebd3ce9ffabbe1400acfeb45a205807fcb972fc7e1fe6e5c5fb`
+- NOTIFICATION-0212 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs` · `76b100f694fa96e3471041aa83a3b3a418f9644f1456c8e7da2435e89bd02ab8`
+- NOTIFICATION-0213 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Repositories/EfRepository.cs` · `bc5fedacf562248a5868869c62c0a6cdf1131205baf9ad45a7e446a6d09fd66c`
+- NOTIFICATION-0214 · باز · `corevia-notification/src/NotificationService.Infrastructure/Persistence/Repositories/UnitOfWork.cs` · `549bf9612bd77eaedfcb1460a8f64708b038ad28658e5d4eb889c3cded7e48a8`
+- NOTIFICATION-0215 · باز · `corevia-notification/src/NotificationService.Infrastructure/Push/KitPushNotificationProvider.cs` · `aa79f7cc86da158aa61291dc6a2496cc0d5ccdb84934db2dc015ae229dcb754e`
+- NOTIFICATION-0216 · باز · `corevia-notification/src/NotificationService.Infrastructure/Push/SubscriptionStore.cs` · `cdad7dc6c534ced5d5509912f8795b7def2451bdc3ee0efb7e4b9786c081a067`
+- NOTIFICATION-0217 · باز · `corevia-notification/src/NotificationService.Infrastructure/Repositories/InMemoryPushPreferencesRepository.cs` · `c2e6a860f8fc93a1490a8a90d545b48ccad2e7e822890d70347eec351f6db2f0`
+- NOTIFICATION-0218 · باز · `corevia-notification/src/NotificationService.Infrastructure/Repositories/InMemoryPushSubscriptionRepository.cs` · `7700ffe73edcb918d51bab85d439f81b977de2ff5fce3326b45fbd908117ede0`
+- NOTIFICATION-0219 · باز · `corevia-notification/src/NotificationService.Infrastructure/Repositories/PersistentPushSubscriptionRepository.cs` · `1ae921255a5c11a424c2bb291cb196196f1861b090d2a619c185ffd0de970ed1`
+- NOTIFICATION-0220 · باز · `corevia-notification/src/NotificationService.Link.Events.RabbitMQ/DependencyInjection.cs` · `95a27d645511e1da4c87bdb432482616b1a4652b1b34b8573791aa08ce8d0b01`
+- NOTIFICATION-0221 · باز · `corevia-notification/src/NotificationService.Link.Events.RabbitMQ/EventsRabbitMqOptions.cs` · `e8633715aa9ed5122a8ce48bb8da405ac370b0f8d74e9516f41f0eb47f60dd72`
+- NOTIFICATION-0222 · باز · `corevia-notification/src/NotificationService.Link.Events.RabbitMQ/PaymentNotificationConsumer.cs` · `1b9e2cacedb9e8a15100a0aa2064fa4addc96cae881c6ef6a719fa6703754bb6`
+- NOTIFICATION-0223 · باز · `corevia-notification/src/NotificationService.Link.Events.RabbitMQ/PaymentNotificationProcessor.cs` · `00dc35942c8681f9176f47c7da8e22d8de55b138763631ac8070352670f77d5e`
+- NOTIFICATION-0224 · باز · `corevia-notification/src/NotificationService.Link.Events.RabbitMQ/PaymentNotificationRequested.cs` · `9010a4a8156651a73abb0773916e81c5f9c95bb6c31983abbd66326c142c1a42`
+- NOTIFICATION-0225 · باز · `corevia-notification/src/NotificationService.Link.Events.RabbitMQ/ProcessedEventStore.cs` · `b005110340ddaa3fa2b53eb6e7a932d4ceeaf42358f4bad6f7b731ec9b690556`
+- NOTIFICATION-0226 · باز · `corevia-notification/src/NotificationService.Mcp/Health/McpHealthEndpoints.cs` · `6f408a31fda25a8d9cd7b9cbc8c30f78fd14d2217d7569c29265e4e35fa02957`
+- NOTIFICATION-0227 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/McpApprovalVerifier.cs` · `55e5a3ec6d3233682edc5a03d382bdaed0a7bd5fa7a6c7dcaf011078fc98cd20`
+- NOTIFICATION-0228 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/McpAudit.cs` · `6b3297dd5e16b7c9da55d05ecd06febcdd06696143d6f63ffe5b2d79d38b155d`
+- NOTIFICATION-0229 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/McpAuthentication.cs` · `b20d6567742e6c951fbf03508d658b87588faebb70a152b3d4b2acc7d419cd4f`
+- NOTIFICATION-0230 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/McpExecutionContext.cs` · `9059ed893fc890adc69c19ee2514f6d40fc1befbe898d5a0da90ad2c1be29186`
+- NOTIFICATION-0231 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/McpTransportSelector.cs` · `31c553a579210db9bad407939f7038752c0fe43b01c1bf66c016236395751812`
+- NOTIFICATION-0232 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/NotificationMcpOptions.cs` · `1b37dcb4512dd6a589edc830c6f5a1abe19606416ed579f87843f9a40702fba1`
+- NOTIFICATION-0233 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/NotificationMcpToolCatalog.cs` · `2eabdc7056a770d5825185c8dcb2fc4c3583d8c81a66b5e3d47087e14695e31f`
+- NOTIFICATION-0234 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/NotificationMcpToolExecutor.cs` · `b3dc2523d6a253a8a43a281445da9cbcbd3a0f7a120b8142cb161423ae21d41f`
+- NOTIFICATION-0235 · باز · `corevia-notification/src/NotificationService.Mcp/Mcp/NotificationMcpTools.cs` · `8ad69ef4d48e17779a24a215693b6a566e66438468a001a6073738b7fbc0f6fb`
+- NOTIFICATION-0236 · باز · `corevia-notification/src/NotificationService.Mcp/Program.cs` · `367d28a47f8853fb49d7edaf9c0c6a9655a223ed296191599efbc812951b3e3d`
+- NOTIFICATION-0237 · باز · `corevia-notification/test/NotificationService.Api.Tests/AccessEnforcementTests.cs` · `d81ad241c9f5ac71f8a279b78cc371bf1e246668a1c3943c02ebe2af1b93bd90`
+  - L48 · `public void Every_action_is_anonymous_by_design_or_asks_for_a_known_permission_and_no_old_policy_is_left()`
+  - L62 · `public void Reads_ask_for_read_writes_for_write_and_the_inbox_for_self()`
+  - L73 · `public void Only_the_push_subscription_routes_and_the_two_internal_sending_routes_are_anonymous_and_only_the_sending_routes_are_gated_by_the_setting()`
+  - L82 · `public void The_catalog_names_the_permission_each_route_asks_for()`
+  - L140 · `public async Task A_token_without_the_scope_gets_403_on_the_real_controllers(string verb, string path, string scope)`
+  - L151 · `public async Task A_request_without_a_token_is_401_on_a_protected_route(string verb, string path)`
+  - L158 · `public async Task The_internal_sending_routes_stay_open_while_the_setting_is_off()`
+  - L167 · `public async Task The_internal_sending_routes_ask_for_notification_write_when_the_setting_is_on()`
+  - L189 · `public async Task The_realm_scope_opens_exactly_its_permission_and_an_operator_or_configured_role_holds_what_it_grants()`
+- NOTIFICATION-0238 · باز · `corevia-notification/test/NotificationService.Api.Tests/FakeMediator.cs` · `8f0c5a77faf2469514fb086a6f7526986c7a0886881559549cdbd11fdf5a3eb0`
+  - L10 · `public void When<TRequest, TResponse>(Func<TRequest, TResponse> handler) where TRequest : IRequest<TResponse>`
+  - L25 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L28 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+  - L29 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => throw new NotSupportedException();`
+- NOTIFICATION-0239 · باز · `corevia-notification/test/NotificationService.Api.Tests/NotificationsControllerTests.cs` · `2d0eb7c8bc7f9824fc3312f456e45ce388cd041676eb920ab714a0586388381f`
+  - L12 · `public async Task Send_returns_200_when_the_provider_succeeds()`
+  - L25 · `public async Task Send_returns_502_when_the_provider_fails()`
+- NOTIFICATION-0240 · باز · `corevia-notification/test/NotificationService.Api.Tests/OpenApiSnapshotTests.cs` · `86abe203319d0bde51212b6812e31efa05c52916181ac3d7c24ef972e60aa36b`
+  - L24 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- NOTIFICATION-0241 · باز · `corevia-notification/test/NotificationService.Api.Tests/PushControllerTests.cs` · `cd35c664c1ce3f8898c04d991550c843b66b50cbdaee7de68b87b95bed7b5526`
+  - L40 · `public void GetVapidPublicKey_returns_the_providers_public_key()`
+  - L50 · `public async Task Subscribe_links_to_the_authenticated_user_id_from_claims()`
+  - L68 · `public async Task Subscribe_falls_back_to_the_request_user_id_when_anonymous()`
+  - L84 · `public async Task Subscribe_returns_BadRequest_when_the_handler_reports_failure()`
+  - L98 · `public async Task Unsubscribe_returns_NotFound_when_the_subscription_did_not_exist()`
+  - L110 · `public async Task Send_returns_Ok_with_the_handlers_result()`
+  - L124 · `public async Task Send_broadcasts_to_the_tenant_of_the_caller()`
+  - L136 · `public async Task Send_refuses_a_tenant_that_is_not_the_callers()`
+  - L145 · `public async Task An_operator_may_broadcast_to_any_tenant()`
+  - L157 · `public async Task Subscribe_uses_the_tenant_of_the_token_for_a_signed_in_device()`
+  - L172 · `public async Task GetPreferences_returns_the_preferences_from_the_handler()`
+  - L186 · `public async Task UpdatePreferences_returns_BadRequest_when_the_handler_reports_failure()`
+- NOTIFICATION-0242 · باز · `corevia-notification/test/NotificationService.Application.Tests/Common/ValidationBehaviorTests.cs` · `c4d5d34a82e57f064d967663c851699ea6f032ae1b07a96cf8dbc1eb83c4af03`
+  - L16 · `public async Task Runs_the_handler_when_the_request_is_valid()`
+  - L26 · `public async Task Throws_before_the_handler_when_the_request_is_invalid()`
+  - L44 · `public async Task Passes_through_when_no_validator_is_registered()`
+- NOTIFICATION-0243 · باز · `corevia-notification/test/NotificationService.Application.Tests/Fakes.cs` · `1b0d4ccbdb314556e254b60844caf22e7b5c4d62a998a54419af066b16c9eb56`
+  - L69 · `public void Seed(PushNotificationPreferences preferences) => _store[preferences.UserId] = preferences;`
+- NOTIFICATION-0244 · باز · `corevia-notification/test/NotificationService.Application.Tests/Features/MessagingHandlerTests.cs` · `c9bcfaa26f66bb5a38e7dec529c5e8fa37c09d741d53540f880bcd5365f30193`
+  - L49 · `public async Task A_channel_key_exists_once_per_tenant_and_the_management_side_is_closed_to_customers()`
+  - L59 · `public async Task A_message_with_its_own_text_goes_through_the_adapter_of_the_channel_kind_and_is_marked_sent()`
+  - L74 · `public async Task A_template_is_filled_from_name_value_parameters()`
+  - L91 · `public async Task A_template_that_is_switched_off_is_not_used_and_the_search_lists_the_templates_of_a_channel()`
+  - L103 · `public async Task A_failing_adapter_leaves_a_failed_message_that_can_be_retried_and_the_error_never_holds_the_text()`
+  - L119 · `public async Task An_adapter_that_throws_is_recorded_by_its_type_only()`
+  - L131 · `public async Task A_channel_that_is_off_sends_nothing()`
+  - L141 · `public async Task A_delivery_receipt_moves_a_sent_message_and_search_and_find_stay_inside_the_tenant()`
+  - L157 · `public async Task A_person_reads_only_their_own_inbox_in_their_own_tenant()`
+  - L178 · `public async Task A_message_of_another_kind_is_not_in_the_inbox_even_for_its_recipient()`
+  - L206 · `if (Throw is not null)`
+- NOTIFICATION-0245 · باز · `corevia-notification/test/NotificationService.Application.Tests/Features/RoutingAndBroadcastTests.cs` · `2bc76e6ce556ec820c9d561413d28bab57aa7aac9e6a774232dca540a88dfcc7`
+  - L70 · `public void Remember(string tenantId, string key, IReadOnlyList<NotificationService.Application.Features.Messages.Dtos.MessageDto> answer) => _seen[tenantId + "|" + key] = answer;`
+  - L76 · `public async Task A_route_keeps_its_providers_in_order_without_repeats_and_names_a_channel_of_the_tenant()`
+  - L93 · `public async Task A_route_can_be_changed_switched_off_and_searched()`
+  - L111 · `public async Task The_resolver_prefers_the_named_route_then_default_then_the_channel_provider_then_the_standard_one()`
+  - L133 · `public async Task A_route_that_is_off_and_a_chat_channel_without_a_provider_are_refused()`
+  - L148 · `public async Task A_broadcast_reaches_many_channels_at_once_and_each_message_has_its_own_outcome()`
+  - L171 · `public async Task One_wrong_target_stops_the_whole_broadcast_before_anything_is_stored_or_sent()`
+  - L186 · `public async Task A_broadcast_can_use_a_template_of_each_channel()`
+  - L198 · `public async Task A_named_route_is_used_for_an_immediate_broadcast_and_refused_for_a_queued_one()`
+  - L209 · `public async Task A_queued_broadcast_stores_the_messages_and_sends_nothing_until_the_worker_runs()`
+  - L220 · `public async Task A_default_route_in_queued_mode_makes_the_broadcast_queued_unless_the_caller_says_otherwise()`
+  - L230 · `public async Task The_same_idempotency_key_sends_once_and_returns_the_first_answer()`
+  - L242 · `public async Task Only_the_management_side_of_the_tenant_may_broadcast()`
+  - L260 · `public async Task The_worker_sends_queued_messages_and_records_each_outcome()`
+  - L277 · `public async Task A_transient_failure_is_tried_again_in_the_same_run_up_to_the_attempts_allowed()`
+  - L290 · `public async Task A_transient_failure_stops_at_the_attempts_allowed()`
+  - L303 · `public async Task A_queued_message_whose_channel_is_gone_fails_with_a_short_reason_and_does_not_stop_the_others()`
+- NOTIFICATION-0246 · باز · `corevia-notification/test/NotificationService.Application.Tests/PushHandlerTests.cs` · `eb5199508b0bd81940bf1b09d13a0b1997b990cc1d4eedd1c35b2c89a4efe77c`
+  - L10 · `public async Task Broadcast_sends_to_all_subscribers()`
+  - L22 · `public async Task Broadcast_goes_to_the_tenant_named_and_defaults_to_the_platform_tenant()`
+  - L35 · `public async Task Targeted_send_uses_SendToUserAsync()`
+  - L48 · `public async Task Returns_error_when_neither_userId_nor_broadcast_is_set()`
+  - L58 · `public async Task Category_disabled_in_preferences_skips_send()`
+  - L77 · `public async Task Creates_new_subscription_when_none_exists()`
+  - L89 · `public async Task Updates_existing_subscription_by_endpoint()`
+  - L106 · `public async Task Returns_success_when_subscription_existed()`
+  - L118 · `public async Task Returns_failure_when_subscription_did_not_exist()`
+  - L131 · `public async Task Returns_defaults_when_not_found()`
+  - L144 · `public async Task Returns_stored_preferences_when_found()`
+  - L161 · `public async Task Upserts_preferences_and_returns_them()`
+- NOTIFICATION-0247 · باز · `corevia-notification/test/NotificationService.Application.Tests/SendCodeCommandTests.cs` · `af35f0671fb2c4121dcc77612ba42913290a6d4592fc1d072a36cecddedc62d3`
+  - L25 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L38 · `public async Task A_mobile_number_goes_through_the_sms_route_with_the_same_template_and_push_hint()`
+  - L55 · `public async Task An_email_address_is_sent_on_the_email_channel_with_the_code_in_the_body()`
+  - L73 · `public async Task A_configured_email_template_wins_and_an_unknown_one_fails_with_a_clear_code()`
+  - L94 · `public void The_recipient_must_be_a_mobile_number_or_an_email(string recipient, bool valid)`
+- NOTIFICATION-0248 · باز · `corevia-notification/test/NotificationService.Application.Tests/SendSmsCommandHandlerTests.cs` · `f37c211caf022ba8721c86d8ad873985a48cc0d921e54bf414e4919738a613c7`
+  - L28 · `public async Task Returns_fail_result_when_template_is_not_configured()`
+  - L39 · `public async Task Returns_provider_result_when_no_push_fanout_is_requested()`
+  - L56 · `public async Task Sends_best_effort_push_fanout_to_user_when_sms_succeeds_and_template_is_configured()`
+  - L77 · `public async Task Sends_best_effort_push_fanout_by_phone_number_when_no_user_id_is_known()`
+  - L93 · `public async Task Sms_success_is_not_affected_when_push_fanout_throws()`
+  - L108 · `public async Task The_default_provider_of_the_service_selects_the_gateway_provider()`
+  - L121 · `public async Task A_gateway_failure_is_answered_with_its_short_reason()`
+  - L133 · `public async Task Maps_provider_exception_to_ExternalServiceException()`
+  - L144 · `public async Task Rethrows_ExternalServiceException_from_provider_without_wrapping()`
+- NOTIFICATION-0249 · باز · `corevia-notification/test/NotificationService.Application.Tests/SendSmsCommandValidatorTests.cs` · `a4875b2cf31a02a7eb9c7c4f98a8f6c02a878a6f3b1303b14c0851a2de3e41f3`
+  - L11 · `public void Valid_command_passes()`
+  - L21 · `public void Invalid_phone_number_fails(string phoneNumber)`
+  - L28 · `public void Empty_template_key_fails()`
+  - L35 · `public void Empty_parameters_fails()`
+- NOTIFICATION-0250 · باز · `corevia-notification/test/NotificationService.Application.Tests/Support/FakeCaller.cs` · `c340f5feb8b885951fd0ce72791eceefdc34e8fbbd010706c9255a19909bdda7`
+- NOTIFICATION-0251 · باز · `corevia-notification/test/NotificationService.Application.Tests/Support/FakeUnitOfWork.cs` · `055bc59ff16186a199e524387984a2a3f0433b412b851512596572a3d72b519a`
+  - L66 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L72 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- NOTIFICATION-0252 · باز · `corevia-notification/test/NotificationService.Application.Tests/Support/FixedTimeProvider.cs` · `43f683bb4b141b5bea8f9979e1d7118fadfd0decd3e7bb8029f91b80496ae6db`
+- NOTIFICATION-0253 · باز · `corevia-notification/test/NotificationService.Application.Tests/Support/SteppingTimeProvider.cs` · `0c10aa1969ddc27d9523056ddaadad4ab5f6cc9869ebc16eee83a4ec8736b9d5`
+- NOTIFICATION-0254 · باز · `corevia-notification/test/NotificationService.Domain.Tests/Common/DomainExceptionTests.cs` · `a54963e220b3beae0233f54b5aec87bf8ee86988d02af761439461967fae8572`
+  - L8 · `public void RequireText_trims_valid_values() =>`
+  - L15 · `public void RequireText_rejects_blank_values(string? value) =>`
+  - L19 · `public void RequireText_rejects_values_that_are_too_long() =>`
+- NOTIFICATION-0255 · باز · `corevia-notification/test/NotificationService.Domain.Tests/DomainLayerTests.cs` · `f461be002815765f5612420117a3cf85aee4210970d4d669d9cbdad8ee6380ac`
+  - L12 · `public void Layer_does_not_reference_a_project_it_must_not_know()`
+  - L23 · `public void Layer_assembly_is_loadable() =>`
+- NOTIFICATION-0256 · باز · `corevia-notification/test/NotificationService.Domain.Tests/Entities/ChannelTests.cs` · `24a001271d8cde2ff8888d75b988cbf2835bc59aa1535388a92d722b92a0f490`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L34 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- NOTIFICATION-0257 · باز · `corevia-notification/test/NotificationService.Domain.Tests/Entities/MessageTests.cs` · `b99ac54e43d40e3601cea5dc2c59976291f2d6d9341667bb1798e77d19ed6d12`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L39 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L43 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- NOTIFICATION-0258 · باز · `corevia-notification/test/NotificationService.Domain.Tests/Entities/MessagingBehaviorTests.cs` · `49e3a27fe701a5669733116d3e63cc229e880742caa17e3507b3a3c8d87ca3d8`
+  - L18 · `public void A_channel_key_is_lowercase_and_the_kind_cannot_change()`
+  - L34 · `public void A_template_fills_its_placeholders_in_the_subject_and_the_body()`
+  - L43 · `public void A_template_refuses_to_go_out_with_a_hole_in_it()`
+  - L54 · `public void A_template_key_and_locale_have_a_shape(string key, string locale) =>`
+  - L58 · `public void A_message_goes_queued_then_sent_then_delivered()`
+  - L74 · `public void A_failed_message_can_be_tried_again_until_the_limit()`
+  - L89 · `public void A_success_after_a_failure_clears_the_error()`
+  - L102 · `public void A_delivery_report_applies_to_a_sent_message_only()`
+  - L115 · `public void Only_a_sent_message_of_the_inbox_is_read_and_the_first_time_is_kept()`
+- NOTIFICATION-0259 · باز · `corevia-notification/test/NotificationService.Domain.Tests/Entities/RouteTests.cs` · `d3e31bebc231c54729690707d9a73ffbdccebce84890aff2405d5ecb37d9e060`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L32 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L36 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- NOTIFICATION-0260 · باز · `corevia-notification/test/NotificationService.Domain.Tests/Entities/TemplateTests.cs` · `3720f5228ed2615affc3fad2adad8fbdb1efda2246b0410aa885d6e28d23ab51`
+  - L11 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L34 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- NOTIFICATION-0261 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/ChannelsClientTests.cs` · `2cd4c304f000ae2cc927c394dc21d9edb26c047092d7e63ae10da4537d73e3e7`
+  - L24 · `public async Task Define_sends_POST_to_the_route()`
+  - L33 · `public async Task Disable_sends_POST_to_the_route()`
+  - L42 · `public async Task Enable_sends_POST_to_the_route()`
+  - L51 · `public async Task Search_sends_GET_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+- NOTIFICATION-0262 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/MessagesClientTests.cs` · `56845f4d333f799125d52af423f072b4542cc445401b899e7ff6c095cf38fbb2`
+  - L24 · `public async Task Broadcast_sends_POST_to_the_route()`
+  - L33 · `public async Task Find_sends_GET_to_the_route()`
+  - L42 · `public async Task Report_sends_POST_to_the_route()`
+  - L51 · `public async Task Retry_sends_POST_to_the_route()`
+  - L60 · `public async Task Search_sends_GET_to_the_route()`
+  - L69 · `public async Task Send_sends_POST_to_the_route()`
+- NOTIFICATION-0263 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/MyMessagesClientTests.cs` · `0d73a4b68ce9e20e8fca7822d1402b0c13768c7f9fe896917a93f528f292fefc`
+  - L24 · `public async Task Find_sends_GET_to_the_route()`
+  - L33 · `public async Task Read_sends_POST_to_the_route()`
+  - L42 · `public async Task Search_sends_GET_to_the_route()`
+- NOTIFICATION-0264 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/PushClientTests.cs` · `7348e600bf980ae2b80b52bee97459f3b33d467972afc3c1dcb60cd20f6c500f`
+  - L24 · `public async Task GetVapidPublicKey_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPreferences_sends_GET_to_the_route()`
+- NOTIFICATION-0265 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/RouteParityTests.cs` · `d4fa27ce5facd0c054966b727c9c19869e6147bab3eed0ede925cce97de5935d`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- NOTIFICATION-0266 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/RoutesClientTests.cs` · `1371b1a87493c05f89b3e7c6b16d9f0e5e367c14fb2f512560c302de5f6e29d4`
+  - L24 · `public async Task Define_sends_POST_to_the_route()`
+  - L33 · `public async Task Disable_sends_POST_to_the_route()`
+  - L42 · `public async Task Enable_sends_POST_to_the_route()`
+  - L51 · `public async Task Search_sends_GET_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+- NOTIFICATION-0267 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/Support/Recording.cs` · `b8c853e814d4eafea3f87cdec552c28fa1f38308562ece684c7249530bf7861f`
+- NOTIFICATION-0268 · باز · `corevia-notification/test/NotificationService.HttpApi.Client.Tests/TemplatesClientTests.cs` · `f3bcb5743e4f5858762049357c35997004e0096bf792e1d42da0d2f5aac430b7`
+  - L24 · `public async Task Define_sends_POST_to_the_route()`
+  - L33 · `public async Task Find_sends_GET_to_the_route()`
+  - L42 · `public async Task Search_sends_GET_to_the_route()`
+  - L51 · `public async Task Update_sends_PUT_to_the_route()`
+- NOTIFICATION-0269 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/Channels/DeliveryAdaptersTests.cs` · `625c1d40b22ba2bda529741ea38219d63cbe77a5c606a7dec118ae2ed5478dc9`
+  - L37 · `public async Task The_gateway_turns_providers_and_strategy_into_a_delivery_request_of_the_tenant(RouteStrategy strategy, DeliveryStrategy expected)`
+  - L53 · `public async Task The_gateway_reports_the_short_reason_of_a_failure_and_refuses_no_providers()`
+  - L67 · `public void An_existing_deployment_keeps_working_with_its_older_environment_names()`
+  - L97 · `public async Task The_store_finds_only_the_subscriptions_of_the_tenant_by_user_phone_or_device()`
+  - L111 · `public async Task The_store_switches_a_dead_subscription_off_only_for_its_own_tenant()`
+  - L129 · `public async Task The_push_port_sends_one_request_per_tenant_of_the_user_with_the_payload_as_metadata()`
+  - L145 · `public async Task A_tenant_broadcast_addresses_each_device_of_that_tenant_only()`
+  - L161 · `public void The_public_key_comes_from_the_service_wide_setting()`
+- NOTIFICATION-0270 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/InMemoryRepositoryTests.cs` · `198d89d8b7c1a49eb91c2a854886986ca9c98e9e70c03aa4e72618d505451c2d`
+  - L10 · `public async Task Returns_null_when_not_found()`
+  - L17 · `public async Task Upsert_assigns_id_and_stores()`
+  - L30 · `public async Task Delete_returns_false_when_absent()`
+  - L40 · `public async Task Add_then_get_by_endpoint_roundtrips()`
+  - L53 · `public async Task GetAllActive_excludes_inactive_subscriptions()`
+  - L66 · `public async Task DeactivateExpired_flags_expired_subscriptions()`
+  - L79 · `public async Task DeleteByEndpoint_returns_false_when_absent()`
+- NOTIFICATION-0271 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/Persistence/ChannelPersistenceTests.cs` · `787fbe5b92357eae39bcec125566052ea40545fddb6e1ddc4d7e755a98312f09`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- NOTIFICATION-0272 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/Persistence/MessagePersistenceTests.cs` · `922ce5d3a6a089652d3df0e430daaca9550e3d1659983be929b7f6e0608f40b2`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- NOTIFICATION-0273 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/Persistence/RoutePersistenceTests.cs` · `b6cf9fe83918e2795e2be40b2d8f2302b49b942e6a267d982667c74ed1b9d849`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- NOTIFICATION-0274 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/Persistence/TemplatePersistenceTests.cs` · `c57b9dfd1dafdef13d0a6e6767a4bd98e3908309b68950610f8bf5b59b753918`
+  - L12 · `public void Dispose() => _database.Dispose();`
+  - L15 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- NOTIFICATION-0275 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/PersistentPushSubscriptionRepositoryTests.cs` · `8ee84b3c67cbe25efda4a2ff1cf4ac2c11fed7bafd8e95f3405b009faba6b271`
+  - L12 · `public async Task Add_then_reload_from_a_fresh_instance_persists_to_disk()`
+  - L25 · `public async Task Update_persists_change_across_instances()`
+  - L39 · `public async Task Delete_removes_entry_and_persists()`
+  - L52 · `public async Task Corrupt_file_recovers_to_an_empty_store_instead_of_throwing()`
+  - L62 · `public async Task Entries_with_blank_endpoint_are_dropped_on_load()`
+  - L71 · `public void Dispose()`
+- NOTIFICATION-0276 · باز · `corevia-notification/test/NotificationService.Infrastructure.Tests/Support/SqliteTestDatabase.cs` · `3c412a048ec70c77cbbc5abda05efcefb2e4b31818fcb3737627d97c7fa7ef7c`
+  - L27 · `public void Dispose() => _connection.Dispose();`
+  - L34 · `public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)`
+- NOTIFICATION-0277 · باز · `corevia-notification/test/NotificationService.Link.Events.RabbitMQ.Tests/ApplicationUseCaseIntegrationTests.cs` · `5d566c9f56e9ea70909085db043211323516d1bc86496005d4e227d91d6e6f5c`
+  - L56 · `public async Task A_valid_event_reaches_the_sms_gateway_through_the_real_use_case_once()`
+  - L72 · `public async Task An_invalid_phone_number_is_rejected_by_the_use_case_validation_and_dead_lettered()`
+  - L83 · `public async Task An_unknown_template_is_dead_lettered()`
+- NOTIFICATION-0278 · باز · `corevia-notification/test/NotificationService.Link.Events.RabbitMQ.Tests/ConsumerStartupTests.cs` · `dd997d96f85683b82f0c8bce8f084689add4862621fc0f1df1cfdedb5dd47530`
+  - L47 · `public async Task With_DeclareTopology_false_the_consumer_only_checks_the_queue_passively_and_consumes()`
+  - L57 · `public async Task With_DeclareTopology_true_the_consumer_declares_the_exchange_queues_and_binding()`
+- NOTIFICATION-0279 · باز · `corevia-notification/test/NotificationService.Link.Events.RabbitMQ.Tests/PaymentNotificationProcessorTests.cs` · `2960140ff72741f6ef6895ba51d033630ad630600cbc414c451d8d6c355b888e`
+  - L26 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L30 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L31 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+  - L49 · `public async Task Maps_the_message_to_the_same_command_as_the_http_endpoint()`
+  - L64 · `public async Task Accepts_a_numeric_payment_id_and_a_missing_push_user()`
+  - L74 · `public async Task A_redelivered_event_is_sent_only_once()`
+  - L92 · `public async Task Malformed_input_is_dead_lettered_and_nothing_is_sent(string json)`
+  - L101 · `public async Task A_validation_failure_is_dead_lettered()`
+  - L110 · `public async Task An_unconfigured_template_is_dead_lettered()`
+  - L119 · `public async Task A_transient_failure_is_retried_then_dead_lettered_and_a_later_success_still_sends()`
+  - L133 · `public async Task A_failed_attempt_does_not_mark_the_event_as_processed()`
+  - L145 · `public void The_dead_letter_queue_defaults_to_the_queue_name_plus_dlq_and_the_defaults_match_the_contract()`
+- NOTIFICATION-0280 · باز · `corevia-notification/test/NotificationService.Mcp.Tests/DefaultMcpPrincipalResolverTests.cs` · `047e09b587047faf4b8c09a88c6975dc9ecb594ae930068a6b26eeb196f6ae30`
+  - L35 · `public void Http_request_with_no_authenticated_user_resolves_to_null()`
+  - L44 · `public void Http_request_never_falls_back_to_the_stdio_launcher_token()`
+  - L61 · `public void Stdio_with_no_http_context_validates_the_launcher_token_from_the_environment()`
+  - L81 · `public void Stdio_rejects_an_expired_token()`
+- NOTIFICATION-0281 · باز · `corevia-notification/test/NotificationService.Mcp.Tests/FakeMediator.cs` · `a973d50d7f17a59604169ebc1a427ac2644f2937ce2afc4ac9c58381b0fb07de`
+  - L11 · `public void When<TRequest, TResponse>(Func<TRequest, TResponse> handler) where TRequest : IRequest<TResponse>`
+  - L27 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest`
+  - L36 · `public Task Publish(object notification, CancellationToken cancellationToken = default)`
+  - L39 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification`
+- NOTIFICATION-0282 · باز · `corevia-notification/test/NotificationService.Mcp.Tests/McpApprovalVerifierTests.cs` · `fa9fbfb90b7e6395486ed0d6822c958c78d1c508773cea0fbe72612e94d1a7a1`
+  - L9 · `public void Confirm_true_is_valid()`
+  - L17 · `public void Confirm_false_is_denied_with_approval_required_code()`
+- NOTIFICATION-0283 · باز · `corevia-notification/test/NotificationService.Mcp.Tests/McpExecutionContextResolverTests.cs` · `5cf30a736f395ef48a570c7cc29f87ae4fdf1e3344f69752361b1deda31414d0`
+  - L30 · `public void Self_tool_succeeds_without_any_principal()`
+  - L39 · `public void Admin_tool_denies_without_SuperAdmin_role()`
+  - L48 · `public void Admin_tool_allows_SuperAdmin_role()`
+  - L57 · `public void Admin_tool_allows_the_operator_role_of_the_Kit_Authorization_package()`
+  - L65 · `public void Security_tool_denies_without_role_or_scope()`
+  - L73 · `public void Security_tool_allows_notification_write_scope_without_SuperAdmin_role()`
+  - L81 · `public void Resolved_subject_comes_only_from_the_principal_sub_claim()`
+- NOTIFICATION-0284 · باز · `corevia-notification/test/NotificationService.Mcp.Tests/McpTransportSelectorTests.cs` · `34c788b627cab4764baa0f43bcc3bcbb80c086e89ad2c998458d8b228664287f`
+  - L14 · `public void Defaults_to_or_accepts_http(string? configured)`
+  - L18 · `public void Stdio_is_allowed_in_development()`
+  - L25 · `public void Stdio_is_rejected_outside_development(string? environmentName)`
+  - L29 · `public void Unsupported_transport_is_rejected()`
+- NOTIFICATION-0285 · باز · `corevia-notification/test/NotificationService.Mcp.Tests/NotificationMcpToolExecutorTests.cs` · `e7eba41ca6bc170f2d10a54c726cc5bc099fc5fcd11f85ad917503e0a17f0398`
+  - L30 · `public Task WriteAsync(McpAuditRecord record, CancellationToken cancellationToken)`
+  - L50 · `public async Task GetVapidPublicKey_succeeds_for_any_caller()`
+  - L60 · `public async Task Send_denies_non_admin_callers_before_touching_the_approval_check()`
+  - L71 · `public async Task Send_denies_admin_caller_without_confirm_true()`
+  - L84 · `public async Task Send_succeeds_for_admin_caller_with_confirm_true_and_audits_the_call()`
+  - L98 · `public async Task SendMessage_needs_the_admin_caller_and_confirm()`
+  - L114 · `public async Task SearchMessages_refuses_an_unknown_status_and_needs_the_admin_caller()`
+  - L126 · `public async Task Channels_and_templates_are_read_by_the_admin_caller_only()`
+  - L139 · `public async Task BroadcastMessages_needs_the_admin_caller_and_confirm_and_a_known_mode()`
+  - L162 · `public async Task SearchRoutes_is_read_by_the_admin_caller_only()`
+  - L172 · `public async Task Authorization_denial_is_audited_with_deny_decision()`
+  - L184 · `public async Task SendSms_requires_SuperAdmin_role_or_notification_write_scope()`
+  - L195 · `public async Task Subscribe_succeeds_for_anonymous_caller()`
+## corevia-market/NotificationService · 6b0aa11ef186
+
+- NOTIFICATION-0286 · باز · `corevia-market/NotificationService/NotificationService.Api/Controllers/NotificationsController.cs` · `ccecaf74bb607a7c45c1f82be2830370a8ab25fe5d901f7eca6f488a6f170c49`
+  - L10 · `[Route("v1/api/[controller]")]`
+  - L22 · `[HttpPost("Send")]`
+- NOTIFICATION-0287 · باز · `corevia-market/NotificationService/NotificationService.Api/Controllers/PushController.cs` · `292a7f44effdb384c6cbd168b14cb7cf9cbf1b37310636721bbec7e67c3e865a`
+  - L10 · `[Route("v1/api/[controller]")]`
+  - L26 · `[HttpGet("vapid-public-key")]`
+  - L37 · `[HttpPost("subscribe")]`
+  - L83 · `[HttpPost("unsubscribe")]`
+  - L105 · `[HttpPost("send")]`
+  - L131 · `[HttpGet("preferences/{userId:guid}")]`
+  - L144 · `[HttpPut("preferences/{userId:guid}")]`
+- NOTIFICATION-0288 · باز · `corevia-market/NotificationService/NotificationService.Api/Program.cs` · `0a8ddf26e8d0c4ad91a26aba7a19aca5d5b1a4e4cc7e963812ddf161ba8edfea`
+- NOTIFICATION-0289 · باز · `corevia-market/NotificationService/NotificationService.Application/AssemblyMarker.cs` · `e835568de9a3e7ffdd5b39a748045b5291367873c769b44e0c66e53dca6a4cc2`
+- NOTIFICATION-0290 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Notifications/Commands/Send/SendSmsCommand.cs` · `fbf9cb6fa9dc5b3f4adaca758196ffc9d850f786709579f8c448d78caee79394`
+- NOTIFICATION-0291 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Notifications/Commands/Send/SendSmsCommandHandler.cs` · `ce26e3ae38b28a581aa3a1dd065b12e721cc6613cdb8e6ae1ddc66739c590f4c`
+  - L33 · `if (!_notificationSmsOptions.Templates.TryGetValue(request.TemplateKey, out var templateId)`
+  - L48 · `if (result.Success && (request.PushUserId is Guid || !string.IsNullOrWhiteSpace(request.PushPhoneNumber)))`
+  - L61 · `throw new ExternalServiceException("Notification provider is unavailable.", HttpStatusCode.BadGateway, innerException: ex);`
+  - L67 · `if (!_notificationPushOptions.Templates.TryGetValue(request.TemplateKey, out var template) ||`
+  - L103 · `if (sent == 0)`
+- NOTIFICATION-0292 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Notifications/Commands/Send/SendSmsCommandValidator.cs` · `b3569d9febc587acfe5e63b29b34d8c1dde9d3744202d7b8caecb0131a4ee2ef`
+- NOTIFICATION-0293 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Notifications/Options/NotificationPushOptions.cs` · `d0c18c126f6297a0b4a21b750709800144639e59653a064f268039dca68711cf`
+- NOTIFICATION-0294 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Notifications/Options/NotificationSmsOptions.cs` · `d98e756f3a8c9e040fb09c2e095b62e2af193083bb975bf773911d61ad655e3d`
+- NOTIFICATION-0295 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/GetPreferencesHandler.cs` · `84178d965e7733f808d0b983a84c5361b79b46935fc1b06ea2fb2877c9863321`
+  - L23 · `if (preferences == null)`
+- NOTIFICATION-0296 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/GetPreferencesQuery.cs` · `20d014a7ae8fc5b0f4b089688b5353e90e6764bea1718fd9a3b7cc75d2c9d6db`
+- NOTIFICATION-0297 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/SendPushCommand.cs` · `ee5ec36559c72c132c2b6506a98be0e455d4c6b5c3f3820187979d074e16c3af`
+- NOTIFICATION-0298 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/SendPushHandler.cs` · `4830cba79d2fdff06a567e66061ea9dfe3463087d8757c9bab478827e42630ef`
+  - L39 · `if (request.Broadcast)`
+  - L47 · `if (!string.IsNullOrEmpty(request.Category))`
+  - L50 · `if (preferences != null && !ShouldSendForCategory(preferences, request.Category))`
+- NOTIFICATION-0299 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/SubscribePushCommand.cs` · `76e7cefd7df1fdcac7caf44b864d5f9b16b05356d617eb2d3b4a24935d2aa01c`
+- NOTIFICATION-0300 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/SubscribePushHandler.cs` · `eb962768326bd432d583df3b826005f6cbb7a97557a6ee01fadb3ad4dae4bcd8`
+  - L24 · `if (existing != null)`
+- NOTIFICATION-0301 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/UnsubscribePushCommand.cs` · `295542bd974618f753c69468d07db4f08c37acbb08a0dc2f1f337b847b7cefc9`
+- NOTIFICATION-0302 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/UnsubscribePushHandler.cs` · `45c22afbdc7542984d6a2705d9b2133db2557fd30f7f116cd8c00be87ad983b4`
+  - L22 · `if (deleted)`
+- NOTIFICATION-0303 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/UpdatePreferencesCommand.cs` · `6e6f76d8e956a3e629f379c2104b8cb7bef3b022013f22efabe5c18db8c155a9`
+- NOTIFICATION-0304 · باز · `corevia-market/NotificationService/NotificationService.Application/Features/Push/UpdatePreferencesHandler.cs` · `5bf39236a4056ec5e372671696debf82cc1a460ffe43976f5e1187f7ab882780`
+- NOTIFICATION-0305 · باز · `corevia-market/NotificationService/NotificationService.Domain/Entities/PushNotificationPayload.cs` · `c57370b1d842e59e89090b9393aca3fe90940abee95040269f888156a9645742`
+- NOTIFICATION-0306 · باز · `corevia-market/NotificationService/NotificationService.Domain/Entities/PushNotificationPreferences.cs` · `34dd4709fa9cd5877f6a880123fbc12fe75aef26f4cd17e8e78c3780f385e4e7`
+- NOTIFICATION-0307 · باز · `corevia-market/NotificationService/NotificationService.Domain/Entities/PushSubscription.cs` · `0e3237a8657154cc3d2e596bbfc101e79ddafec30a3d9835a42ab7b5d3b96ea9`
+- NOTIFICATION-0308 · باز · `corevia-market/NotificationService/NotificationService.Domain/Ports/IPushNotificationProvider.cs` · `d59e4049644b68dc43402f78f7328030e8426c9ee385ec1616361a413bfc2301`
+- NOTIFICATION-0309 · باز · `corevia-market/NotificationService/NotificationService.Domain/Ports/IPushPreferencesRepository.cs` · `0420c07f0eb632b7fc674ef0dd6bf74a30a3e98c1f0240daf4de4b649b951e2d`
+- NOTIFICATION-0310 · باز · `corevia-market/NotificationService/NotificationService.Domain/Ports/IPushSubscriptionRepository.cs` · `610ee8ecf11e520c4cf8202a4f28eb25325cce81b3556e3ac9258c0fb24dc9dd`
+- NOTIFICATION-0311 · باز · `corevia-market/NotificationService/NotificationService.Infrastructure/Push/WebPushProvider.cs` · `c957d816d7d3b8393e1d786789f383d36fd984ea67bd9e6ee03328543be43ba4`
+- NOTIFICATION-0312 · باز · `corevia-market/NotificationService/NotificationService.Infrastructure/Repositories/InMemoryPushPreferencesRepository.cs` · `9f9c3dfbc9c77c40b508a01c17868c33931592856f268330667e475696fa7a79`
+- NOTIFICATION-0313 · باز · `corevia-market/NotificationService/NotificationService.Infrastructure/Repositories/InMemoryPushSubscriptionRepository.cs` · `a805e87baecac2129a7197d13edd40e8a5b29ced890e1214cad1d3b801f5e283`
+- NOTIFICATION-0314 · باز · `corevia-market/NotificationService/NotificationService.Infrastructure/Repositories/PersistentPushSubscriptionRepository.cs` · `1ae921255a5c11a424c2bb291cb196196f1861b090d2a619c185ffd0de970ed1`

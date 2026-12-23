@@ -1,0 +1,86 @@
+package sqlite
+
+import (
+	"carvanak/internal/customer"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+)
+
+type customers struct {
+	ctx context.Context
+	tx  *sql.Tx
+}
+
+var tables = map[string]string{"Customer": "customer_customers", "Phone": "customer_phones", "Address": "customer_addresses", "Country": "customer_countries", "City": "customer_cities", "Province": "customer_provinces", "CustomerCategory": "customer_categories"}
+
+func migrateCustomer(tx *sql.Tx) error {
+	for _, t := range tables {
+		if _, e := tx.Exec("CREATE TABLE " + t + "(id TEXT PRIMARY KEY, data TEXT NOT NULL CHECK(json_valid(data) AND json_extract(data,'$.id')=id))"); e != nil {
+			return e
+		}
+	}
+	_, e := tx.Exec(`CREATE INDEX customer_phone_lookup ON customer_customers(json_extract(data,'$.normalized'));
+ CREATE INDEX customer_extra_phone ON customer_phones(json_extract(data,'$.normalized'));
+ CREATE INDEX customer_phone_owner ON customer_phones(json_extract(data,'$.customerId'));
+ CREATE INDEX customer_address_owner ON customer_addresses(json_extract(data,'$.customerId'));
+ PRAGMA user_version=3;`)
+	return e
+}
+func (d DB) CustomerTransaction(ctx context.Context, fn func(customer.Repository) error) error {
+	tx, e := d.BeginTx(ctx, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	if e = fn(customers{ctx, tx}); e != nil {
+		return e
+	}
+	return tx.Commit()
+}
+func (c customers) Find(k, key, value string) ([]customer.Row, error) {
+	q := "SELECT data FROM " + tables[k]
+	var args []any
+	switch key {
+	case "":
+	case "id":
+		q += " WHERE id=?"
+		args = []any{value}
+	case "normalized", "customerId", "provinceId", "countryId", "categoryId":
+		q += " WHERE json_extract(data,'$." + key + "')=?"
+		args = []any{value}
+	default:
+		return nil, errors.New("invalid customer filter")
+	}
+	rows, e := c.tx.QueryContext(c.ctx, q+" ORDER BY rowid", args...)
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	var out []customer.Row
+	for rows.Next() {
+		var data string
+		if e = rows.Scan(&data); e != nil {
+			return nil, e
+		}
+		r, e := customer.Decode(data)
+		if e != nil {
+			return nil, e
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+func (c customers) Save(k string, r customer.Row) error {
+	b, e := json.Marshal(r)
+	if e != nil {
+		return e
+	}
+	_, e = c.tx.ExecContext(c.ctx, "INSERT INTO "+tables[k]+"(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", r.Text("id"), string(b))
+	return e
+}
+func (c customers) Delete(k, id string) error {
+	_, e := c.tx.ExecContext(c.ctx, "DELETE FROM "+tables[k]+" WHERE id=?", id)
+	return e
+}

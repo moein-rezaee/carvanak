@@ -1,0 +1,1289 @@
+# کالا، قیمت و موجودی — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-catalog · 71716fd1c61d
+
+- CATALOG-0001 · باز · `corevia-catalog/src/CatalogService.Api/Program.cs` · `15fc416ad85787dc0f7c62f5e06cab49990abed5628b2c45550558d0e51ffdbe`
+- CATALOG-0002 · باز · `corevia-catalog/src/CatalogService.Application/AssemblyMarker.cs` · `9480aa9b3e99989c2a256fbee1ed8674508e81d9940a1aebc5b376c85a77d62a`
+- CATALOG-0003 · باز · `corevia-catalog/src/CatalogService.Application/Common/Behaviors/ValidationBehavior.cs` · `85a030e059f8e6cc2ec23d74c557325c74c60ce90dac44582ec132b1881dd9ec`
+- CATALOG-0004 · باز · `corevia-catalog/src/CatalogService.Application/Common/Configuration/CheckoutValidationOptions.cs` · `d068e3603acd41020fa34154832214da3a120c1bc3b2ca8d2344c0b3847492c2`
+- CATALOG-0005 · باز · `corevia-catalog/src/CatalogService.Application/Common/Pagination/PaginationMapper.cs` · `a36ee0a400898110bd094e17515a6f31245aea935fc8f8109cdf917b25ad2cd7`
+- CATALOG-0006 · باز · `corevia-catalog/src/CatalogService.Application/Features/CheckoutValidation/Queries/CheckoutValidate/CheckoutValidateQueryHandler.cs` · `0c7b4c4afc156d5e6133da19d18226b890a5fbad6b3725564743308686365187`
+  - L79 · `if (string.IsNullOrWhiteSpace(stockId))`
+  - L87 · `if (!items.TryGetValue(requestItem.ItemId.ToString(), out var item) || !item.IsActive || !item.IsSellable)`
+  - L108 · `if (!isAvailable)`
+- CATALOG-0007 · باز · `corevia-catalog/src/CatalogService.Application/Features/CheckoutValidation/Queries/CheckoutValidate/CheckoutValidateQueryValidator.cs` · `c5aa88e49e46958143191154ca251c08fd1f5525a93e1ba8e9a88d5cc15223fe`
+- CATALOG-0008 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Commands/Create/CreateCurrencyCommandHandler.cs` · `20f7807d3c76cfeb1fae304f565d7b22d621d33af9b17b7317f6a339a9512188`
+- CATALOG-0009 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Commands/Create/CreateCurrencyCommandValidator.cs` · `bf48d572c0edc19c7a9698a206d5f30b4e833ba7e2606abf2058448b39b4a54f`
+- CATALOG-0010 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Commands/Delete/DeleteCurrencyCommandHandler.cs` · `b47a3be03f129adfdefb7d6c47f97b2677554e141815e18553bedc3fa973783a`
+- CATALOG-0011 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Commands/Delete/DeleteCurrencyCommandValidator.cs` · `514996578e968d9e8f8b86c86f199fb1b510e0dea153cb82e840c89a1aef81a1`
+- CATALOG-0012 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Commands/Update/UpdateCurrencyCommandHandler.cs` · `7bf05f898b2d82e2fde15ef82abd379b537cec595d44d39b007409fdcbf0d862`
+- CATALOG-0013 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Commands/Update/UpdateCurrencyCommandValidator.cs` · `b811718af6fb0311a4d20d6e63d4511f5c4ed7b73a27af071a9b258caef59edd`
+- CATALOG-0014 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Mappers/CurrencyMapper.cs` · `34b312ace4e41b4ab2ffea3bd2dc09e35ebba1a912f91339a75638e2ac26acf6`
+- CATALOG-0015 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Queries/GetAll/GetCurrenciesQueryHandler.cs` · `c9eb070a3984d019f50c1a7e29f466740fd7f329eaa761c6d90e1d37ba4640a0`
+- CATALOG-0016 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Queries/GetById/GetCurrencyByIdQueryHandler.cs` · `042c19b16059a1c368b72c2765c397a3765ee564b953297425272440fa59a22d`
+- CATALOG-0017 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Queries/GetById/GetCurrencyByIdQueryValidator.cs` · `88e034705fb404ba552c2b8ca22affb66b991d5f3110081f7d4fad5d7da8bd0e`
+- CATALOG-0018 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Queries/GetPaged/GetCurrenciesPagedQueryHandler.cs` · `0aa1daa7d35b839e31eb6daabfdd9b2bff981cc98b00031bcd1fd3e2d7560494`
+- CATALOG-0019 · باز · `corevia-catalog/src/CatalogService.Application/Features/Currencies/Queries/GetPaged/GetCurrenciesPagedQueryValidator.cs` · `3eb50f51859876b3ea801ae143a4189812835d988e777388f1ec7740b4b8518c`
+- CATALOG-0020 · باز · `corevia-catalog/src/CatalogService.Application/Features/Defaults/Queries/GetDefaults/GetDefaultsQueryHandler.cs` · `5b9a9aacf6fa74189fbb621123760441e252893824af1f941fdb2354d0b10d20`
+- CATALOG-0021 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Commands/Create/CreateItemCommandHandler.cs` · `5c06f6be7331a71cd1b269e1f9fda90e71db6b7cb107857df0476d1e9b39fb46`
+  - L11 · `throw new NotImplementedFeatureException("Item creation is not supported yet.");`
+- CATALOG-0022 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Commands/Create/CreateItemCommandValidator.cs` · `33743d44d4fbf8340a1822b948239921ddecb9fb631ae18f25cbceb3b108db92`
+- CATALOG-0023 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Commands/Delete/DeleteItemCommandHandler.cs` · `c166475116dc30aa13d13e0a07f00ca2e0b5d7a1033cd46a336fe4278e5a4772`
+  - L10 · `throw new NotImplementedFeatureException("Item deletion is not supported yet.");`
+- CATALOG-0024 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Commands/Delete/DeleteItemCommandValidator.cs` · `2ba685bee477274beaff1859bf2ba31c0790e7393b052bd2659aea0cd0dfc22b`
+- CATALOG-0025 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Commands/Update/UpdateItemCommandHandler.cs` · `a6a5650e1824b1c9f63484d79e45dfb0ff4a682e834a98c05ee2703ded7ce363`
+  - L11 · `throw new NotImplementedFeatureException("Item update is not supported yet.");`
+- CATALOG-0026 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Commands/Update/UpdateItemCommandValidator.cs` · `2ae0bc6c3f7846a36f6424f0b3a6d8067774551ce37bf45e2abe2f259ea15f67`
+- CATALOG-0027 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Mappers/ItemMapper.cs` · `077a8805301fea7f5ff139b816d759a5d9ef23ab455a1d1b8f3a289fe9acba7b`
+- CATALOG-0028 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Queries/GetById/GetItemByIdQueryHandler.cs` · `8407959354a5d3032d011336cbf570e479f331e0a615cfadcacca55afcc085bd`
+  - L19 · `if (item is null) return null;`
+- CATALOG-0029 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Queries/GetById/GetItemByIdQueryValidator.cs` · `6e7266eb4dce42fb7a0e6a37e8314110c9e88849a80a47586c3250a6387f14e7`
+- CATALOG-0030 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Queries/GetPaged/GetItemsPagedQueryHandler.cs` · `3755a6ecaf4828e9c32fc96aa6b7f3a6b6a5a7430040c836045e7aab88c70e47`
+- CATALOG-0031 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Queries/GetPaged/GetItemsPagedQueryValidator.cs` · `91ce7fd76d97619b9e06eba27d443812c90601ca366456f23ead54257113ceb4`
+- CATALOG-0032 · باز · `corevia-catalog/src/CatalogService.Application/Features/Items/Queries/ValidateItems/ValidateItemsQueryHandler.cs` · `042763410e1b60dca548f8defbd39e2470e8f55258d6ae1dd963697b1cfc7df4`
+  - L33 · `if (string.IsNullOrWhiteSpace(searchTerm))`
+  - L45 · `if (item is null)`
+- CATALOG-0033 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Commands/Create/CreatePriceCommandHandler.cs` · `81fd249502e4d3edf6e5cae3f8e617eebbbf0d0548999f9d8fab40e26c06c386`
+  - L13 · `throw new NotImplementedFeatureException("Price creation is not supported yet.");`
+- CATALOG-0034 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Commands/Create/CreatePriceCommandValidator.cs` · `b431963c4e50c763b7dbbf20b828142f349ec98ba42133f5cd8f687433105c38`
+- CATALOG-0035 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Commands/Delete/DeletePriceCommandHandler.cs` · `0ad60729d0fbcc4a94b86903fbea30e0349a04769fd546f85e8d6aa0610d8a96`
+  - L12 · `throw new NotImplementedFeatureException("Price deletion is not supported yet.");`
+- CATALOG-0036 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Commands/Delete/DeletePriceCommandValidator.cs` · `57c1f327204685aac11699a7f9f4a71c24dd9d5efa45f8ed8c0bfad6e09832db`
+- CATALOG-0037 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Commands/Update/UpdatePriceCommandHandler.cs` · `5b77f9d59eafc00c5f44bc2136528651eeb327a40ac0f3b89b4557b630c98381`
+  - L13 · `throw new NotImplementedFeatureException("Price update is not supported yet.");`
+- CATALOG-0038 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Commands/Update/UpdatePriceCommandValidator.cs` · `c37c52512d2e474dbbf7404c69a830a268f8af2a4191b242f9793eb4943acb80`
+- CATALOG-0039 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Mappers/PriceMapper.cs` · `89f150b4fc98f1dfe85cc933faac4cf5cc88efc03f2528611c84a1760b2c6820`
+- CATALOG-0040 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Queries/GetById/GetPriceByIdQueryHandler.cs` · `cad023e376f65fb7addce27ead4a727b5a118c1d3f7d81d1989c0173049b519c`
+  - L36 · `if (price is null) return null;`
+- CATALOG-0041 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Queries/GetById/GetPriceByIdQueryValidator.cs` · `9b55a2012a2b688fc7b4b7bf7e63665c6021a794df3587f4682c589f144b8656`
+- CATALOG-0042 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Queries/GetPaged/GetPricesPagedQueryHandler.cs` · `20f16a08e19b0298c800f0c1cf0f784d343fc68a347ce5ff2e9179769e121473`
+- CATALOG-0043 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Queries/GetPaged/GetPricesPagedQueryValidator.cs` · `78da5a8080511ac2192bbf13d13861f116c51656fe6a3be066b6fd995ef7149c`
+- CATALOG-0044 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Queries/ResolvePriceBatch/ResolvePriceBatchQueryHandler.cs` · `4e904cec0d9259eb36b2cc5827f1b210c081b73f6c3c2b34fa0910218d169906`
+  - L33 · `if (price is null)`
+- CATALOG-0045 · باز · `corevia-catalog/src/CatalogService.Application/Features/Prices/Queries/ResolvePriceBatch/ResolvePriceBatchQueryValidator.cs` · `69148e9757119cd632416ee31de9e113fccb0590e82ba590762c66b8b0fa0f92`
+- CATALOG-0046 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Mappers/ProductMapper.cs` · `d233065b35139419a99a8a84a212af5ffeb9d880d650ecec1d48a90922be725b`
+- CATALOG-0047 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Queries/GetProductByCode/GetProductByCodeQueryHandler.cs` · `364d0cbd8688783e487d7bdf42b9aa036258d52e2d291d28915b2cde42d96992`
+  - L22 · `if (product is null)`
+- CATALOG-0048 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Queries/GetProductByCode/GetProductByCodeQueryValidator.cs` · `18983d9a3aa7995a3815837c64d8b6fe0db391191bd6ba922acaf364f44dc3f1`
+- CATALOG-0049 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Queries/GetProductById/GetProductByIdQueryHandler.cs` · `b31f2b753f9491c1886684028ce8eb833001d7d9f8acddbe003484eeeba76408`
+  - L29 · `if (product is null)`
+  - L34 · `if (!string.IsNullOrWhiteSpace(product.Code))`
+  - L38 · `if (mergedMedia.Count > 0)`
+  - L65 · `if (source is null || source.Count == 0) return;`
+  - L70 · `if (string.IsNullOrWhiteSpace(url) || !seen.Add(url)) continue;`
+- CATALOG-0050 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Queries/GetProductsPaged/GetProductsPagedQueryHandler.cs` · `0d2a58bd63140d36dc27314719fee8cfa15b7b60c5c20bebd051660405dc2169`
+  - L56 · `if (HasAnyMediaUrl(product) || string.IsNullOrWhiteSpace(product.Code))`
+  - L62 · `if (!mediaTasks.TryGetValue(code, out var task))`
+- CATALOG-0051 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Queries/GetProductsPaged/GetProductsPagedQueryValidator.cs` · `cf7002e568d13cdd76faaec70fcb030c7930c6191e6f6d28d2c4413da28fb8b5`
+- CATALOG-0052 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Queries/GetProductsWithoutImageReport/GetProductsWithoutImageReportQueryHandler.cs` · `1286c65d9c0548aad9e5ea3b9addaa0060bfcb4c560783444aad26ae17bcea54`
+  - L48 · `if (cachedCount > 0)`
+  - L57 · `if (unresolvedCandidates.Count > 0)`
+  - L75 · `if (resolvedCount <= 0)`
+  - L102 · `if (!string.IsNullOrWhiteSpace(product.Code))`
+  - L105 · `if (mediaCounts.TryGetValue(code, out var count))`
+  - L112 · `if (imageCount > 0)`
+  - L131 · `if (media is null || media.Count == 0)`
+  - L140 · `if (string.IsNullOrWhiteSpace(url))`
+- CATALOG-0053 · باز · `corevia-catalog/src/CatalogService.Application/Features/Products/Queries/VerifyProductByCode/VerifyProductByCodeQueryHandler.cs` · `bdd51d402c8e3dffcd7f4ce5e3960d8527d511dc05bdd45307ca83c9bf80ed18`
+- CATALOG-0054 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Commands/Create/CreateSaleTypeCommandHandler.cs` · `29bf64716c4ee65769ab2ad5c8351654974d128cafc172efe9306726f142539e`
+- CATALOG-0055 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Commands/Create/CreateSaleTypeCommandValidator.cs` · `40d07b9ab1afc80b7c5fcf2dab22f2dc2260622b68de7b744b1b63419a0fe193`
+- CATALOG-0056 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Commands/Delete/DeleteSaleTypeCommandHandler.cs` · `6dcec97c55bde8065b3853eaef0d401adfa25c816b049e5a35377ef894d52607`
+- CATALOG-0057 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Commands/Delete/DeleteSaleTypeCommandValidator.cs` · `cb348a676efc44ea27393578cb0bd89477a0e499b8ef442938a4807eeda80437`
+- CATALOG-0058 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Commands/Update/UpdateSaleTypeCommandHandler.cs` · `5e7402ab67209876d778a976c9da774aba203094c9195210ae7cd986eb52d560`
+- CATALOG-0059 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Commands/Update/UpdateSaleTypeCommandValidator.cs` · `e21aeed2eaf19b660a995f6c42a1c86793130ee68b2572eba2b84318dd06c4c9`
+- CATALOG-0060 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Mappers/SaleTypeMapper.cs` · `54120c6bf629320c5b202e51cb3bb9be8dee1620516b35d9d2bb90f800852953`
+- CATALOG-0061 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Queries/GetAll/GetSaleTypesQueryHandler.cs` · `2cd84731036e7804c0142ea72942bbee80a80f9f80021ce3134bb4119e02747e`
+- CATALOG-0062 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Queries/GetById/GetSaleTypeByIdQueryHandler.cs` · `6d4e9a517e750c2937ef5b2f889e2e73590ace4f44fec0924361398b92b0f971`
+- CATALOG-0063 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Queries/GetById/GetSaleTypeByIdQueryValidator.cs` · `13424534320c9e2f4ac6e0c16ac99b802d6d1c7b7158e980d2d49abb18731048`
+- CATALOG-0064 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Queries/GetPaged/GetSaleTypesPagedQueryHandler.cs` · `83ec08627db916f49a55d3d9580bd53b905d064f0e2a043f7db80624dd69056e`
+- CATALOG-0065 · باز · `corevia-catalog/src/CatalogService.Application/Features/SaleTypes/Queries/GetPaged/GetSaleTypesPagedQueryValidator.cs` · `81194b2bdc9f47bc3fe7ba2326c22a5acbd932f061258c26263dd54b15a61452`
+- CATALOG-0066 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Commands/Create/CreateStockCommandHandler.cs` · `2d701b3b052bdf9ff03f920e9e747a94986cee016ef1a3ef99002d6f0925beef`
+- CATALOG-0067 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Commands/Create/CreateStockCommandValidator.cs` · `f02dadf4546f560fa940ce25fbac84f4c58bb55d3dbcd9cf386ff751069289aa`
+- CATALOG-0068 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Commands/Delete/DeleteStockCommandHandler.cs` · `6cb9dd76a3b2c891bc90270574334e1b5fa7d3f327b1db1f7b62aabf0735fefd`
+  - L10 · `public async Task Handle(DeleteStockCommand request, CancellationToken cancellationToken)`
+- CATALOG-0069 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Commands/Delete/DeleteStockCommandValidator.cs` · `f9f08099e4c633580eeb03e0d16c61f6343c7b49da1e5d4d641759cda3bfe156`
+- CATALOG-0070 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Commands/Update/UpdateStockCommandHandler.cs` · `c72df4354196bb0ab57070aadf429a1514a96df7e869dfe5b40de6456a496557`
+- CATALOG-0071 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Commands/Update/UpdateStockCommandValidator.cs` · `b23e29f6e29282bc19d0097c7734c92a53c0aee79d1c1083618453ebecb5aec3`
+- CATALOG-0072 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Mappers/StockMapper.cs` · `bd762103dc718eddb3cafe33cbb0c0ee8aad17363ef44ab1d8d797bb7b80a012`
+- CATALOG-0073 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Queries/CheckAvailabilityBatch/CheckAvailabilityBatchQueryHandler.cs` · `cd27dbf084b045897a2c0a5001fedb156d9850337859f60eff901665de59ef62`
+  - L25 · `if (string.IsNullOrWhiteSpace(item.ItemId))`
+  - L35 · `if (catalogItem is null || !catalogItem.IsActive || !catalogItem.IsSellable)`
+  - L43 · `if (string.IsNullOrWhiteSpace(item.UnitId) || catalogItem.PrimaryUnitId is null)`
+- CATALOG-0074 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Queries/CheckAvailabilityBatch/CheckAvailabilityBatchQueryValidator.cs` · `e79c77a2e176dfcd2fd3324fbef86f970227c616a5a8faf45e55f13a43f8eeab`
+- CATALOG-0075 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Queries/GetAll/GetStocksQueryHandler.cs` · `8255f7394053e39a5102dcf290e938c47c4cead91aa0b0bcadab4d1f921cd082`
+- CATALOG-0076 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Queries/GetById/GetStockByIdQueryHandler.cs` · `f8a5e42bc470d43d1f600f9986bc7123f7960da35a385dc24e6246a8c1518fa3`
+- CATALOG-0077 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Queries/GetById/GetStockByIdQueryValidator.cs` · `400268b4df66cc26c065d906e68f6a8bfd14a79eb5491a26b9c3c6cdc67e019d`
+- CATALOG-0078 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Queries/GetPaged/GetStocksPagedQueryHandler.cs` · `8bbbc0c62277048cee47df01b3267a508c2d048b23b7dc99ff430506b4147f16`
+- CATALOG-0079 · باز · `corevia-catalog/src/CatalogService.Application/Features/Stocks/Queries/GetPaged/GetStocksPagedQueryValidator.cs` · `47564fd89f8469346a8236176b2770bd626a9b93fa054dc6989da3a9f5811113`
+- CATALOG-0080 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Commands/Create/CreateUnitCommandHandler.cs` · `8e59cb02c96cae79f97d881c5a68bbabd007c13cf5f4d35eb4ea339cff881944`
+- CATALOG-0081 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Commands/Create/CreateUnitCommandValidator.cs` · `0fcce6f0d399791330156f0befcb1c11f44f24791d51c7de680a7457166c9fec`
+- CATALOG-0082 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Commands/Delete/DeleteUnitCommandHandler.cs` · `70e955a6fecb54d733c1314f4366af726b88f95c7c95b0e93a8ad9576b629b2b`
+- CATALOG-0083 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Commands/Delete/DeleteUnitCommandValidator.cs` · `70042394fd8c43724402555b2d045e56fd525fedfe296bc501453fc2e092b34b`
+- CATALOG-0084 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Commands/Update/UpdateUnitCommandHandler.cs` · `263123f56f8ee64f87d12c0768683bf41d7404b7b19784c5163bb542ef4af112`
+- CATALOG-0085 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Commands/Update/UpdateUnitCommandValidator.cs` · `c4c8a064963606fda38eaddfffceb89141921704c7b662ad66e215796689a20c`
+- CATALOG-0086 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Mappers/UnitMapper.cs` · `c0d726a4c0263889b96100576c83bb700c8cef19b67604ee8abb21824041c485`
+- CATALOG-0087 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Queries/GetAll/GetUnitsQueryHandler.cs` · `48f56c27d251ecfd8140101a0aa263484b5bc04b8710be245b879f8b3f169606`
+- CATALOG-0088 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Queries/GetById/GetUnitByIdQueryHandler.cs` · `fab5df1ee334d3c296592922247264a531dccbd29884333dd3ff5b693a14bb9a`
+- CATALOG-0089 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Queries/GetById/GetUnitByIdQueryValidator.cs` · `f37ecf553b96450bec0dbd2d961179d26515471ad4c43d5d4de495ebafd58676`
+- CATALOG-0090 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Queries/GetPaged/GetUnitsPagedQueryHandler.cs` · `1d53022ee4a3917a866fc76e1c79fea092623afd5133f9aa928e707fd4d0d32d`
+- CATALOG-0091 · باز · `corevia-catalog/src/CatalogService.Application/Features/Units/Queries/GetPaged/GetUnitsPagedQueryValidator.cs` · `a04d0c08976372b0fa88ba65cf35ae070ea57892e8df3bb9ad212e753898d01e`
+- CATALOG-0092 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Common/Pagination/PagedResponse.cs` · `6eeb51e1f4013d075bdcaaf9ce3fe4bd95323021d34c81571991020964b827ea`
+- CATALOG-0093 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Common/Pagination/PaginationRequest.cs` · `bec1302ede6eb92ee9ef0e06c17604c6b9d24efa2e814a1461413c2334542544`
+- CATALOG-0094 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Common/IdResponse.cs` · `07810ff35b90cf3aa08c85436e1ce684fb18cd7a21a0c27f7c7918f98a51e714`
+- CATALOG-0095 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Currencies/CreateCurrencyRequest.cs` · `a6589665118a189b5e089dd7b762687ff7dc177413f1c12daa05fc9cb2e8b2e6`
+- CATALOG-0096 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Currencies/UpdateCurrencyRequest.cs` · `78e0f6d9218157d0d61c1eb151a4c19f86a36a3302f2920f944e323b87edb670`
+- CATALOG-0097 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Items/CreateItemRequest.cs` · `04cbe92595e0719cebd6fc6d89ae002aafe6015b2c80519ad53f1329ebc35eaa`
+- CATALOG-0098 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Items/UpdateItemRequest.cs` · `2134934fe9d99ce7c809b33442513bf15fd6cf201ba39895839034beb17c5278`
+- CATALOG-0099 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Prices/CreatePriceRequest.cs` · `529283487a3f33aa7281896ee3550a2ca89e2312fe568d42930e71f3f25b84df`
+- CATALOG-0100 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Prices/ResolvePriceBatchRequest.cs` · `88523e33b3ff5cc5692f20295092f7a1eb0db0eddc5ee54b0528ec4e2c96a974`
+- CATALOG-0101 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Prices/UpdatePriceRequest.cs` · `f7c5e637ac844226d239fcb3fa8eaf4058f990cea6d2a63c4e0690e9a46aaf67`
+- CATALOG-0102 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Products/ProductSortOption.cs` · `8796ec4a374e11405fde9df591826757731069276181bcc7235db63863cc7009`
+- CATALOG-0103 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Products/ProductSortOptionTypeConverter.cs` · `ff7b8d5858da3877db997cc263ecb0b867da056fb110d30b0798471053a6a3eb`
+- CATALOG-0104 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Products/ProductVerifyResponse.cs` · `75ef35c48923ccfc7a43ab18610f1f7052e5cb0216b12d33c1ad2c0c571010e9`
+- CATALOG-0105 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Products/WithoutImageExcelReportStatusResponse.cs` · `d05db711795bbd75f3563fde7b1c07ffa593f1aee5337955af6795a949c4c084`
+- CATALOG-0106 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/SaleTypes/CreateSaleTypeRequest.cs` · `67e30050ef5e90088675c90ea7486126c5ee390ac0d38b9368b617c7e0fe97c3`
+- CATALOG-0107 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/SaleTypes/UpdateSaleTypeRequest.cs` · `3a7686bb739291797be68483e0063fa516822afb651dc4e872055f8bdc34908e`
+- CATALOG-0108 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Stocks/CheckAvailabilityBatchRequest.cs` · `44a020b743cccc7efb29908a615376088d39b72e92b394ff599ca60eb840b740`
+- CATALOG-0109 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Stocks/CreateStockRequest.cs` · `30b7ace27e968e58c7fd0eced70c8291aa89cc3b77f12c3dc22482e914d258ea`
+- CATALOG-0110 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Stocks/UpdateStockRequest.cs` · `efc1862aeec8e016d517a857bb1341ed7e908129b91842dd7ce0f6210937a48f`
+- CATALOG-0111 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Units/CreateUnitRequest.cs` · `e884d03c0d25138b6d746e337fe10de1aec3b3eed77252a2e4fcca07f6e06ebf`
+- CATALOG-0112 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Contracts/Units/UpdateUnitRequest.cs` · `fc791ffa78923df6d6b84f2181411105e19dd1d02b8c2d922043085d4c10baba`
+- CATALOG-0113 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/CheckoutValidation/Dtos/CheckoutValidateRequest.cs` · `7790cec4bb064409d047624a4a5809ba32e570af0fa71524ec3d51eeb0301a12`
+- CATALOG-0114 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/CheckoutValidation/Dtos/CheckoutValidateResponse.cs` · `bbc94516ad9309bec910d031b56a2e87b0d9beaf4ce5dbfca1861184048266a2`
+- CATALOG-0115 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/CheckoutValidation/Queries/CheckoutValidate/CheckoutValidateQuery.cs` · `5c24baa8e6cb1dd84b59b2145c36ee206cb34d4510ea05ada3d1682a144e450f`
+- CATALOG-0116 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Currencies/Commands/Create/CreateCurrencyCommand.cs` · `e4ba0f9ec26c05a4956f0620b3f7c47408312db2043cf719b153ca733d26b185`
+- CATALOG-0117 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Currencies/Commands/Delete/DeleteCurrencyCommand.cs` · `e2a2582cbfcf332276f02661a598fa92a77d0f8114d63e18cedf73925e655fb2`
+- CATALOG-0118 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Currencies/Commands/Update/UpdateCurrencyCommand.cs` · `4a0f55370ce5ae5062e7f6e50de344c65d4cd272415f3fa90807aac4e35b01a1`
+- CATALOG-0119 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Currencies/Dtos/CurrencyDto.cs` · `23b8532b39d8e8c10695c205335298f1e08ac27476dc1fe6890f4a35297cb91e`
+- CATALOG-0120 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Currencies/Queries/GetAll/GetCurrenciesQuery.cs` · `2e7f11d887109d4d92d4ae7a749a95d10caf449d1ef3e68a04e6df57289b31ae`
+- CATALOG-0121 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Currencies/Queries/GetById/GetCurrencyByIdQuery.cs` · `bad779f4ac1d6c3ab138d607bfb6e5adb1103bbd19a3f406aa710c95d277d07f`
+- CATALOG-0122 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Currencies/Queries/GetPaged/GetCurrenciesPagedQuery.cs` · `3955d7a31f0f3b0b675b168d6cf2a93148cf0bdf979d7731a2acf5b427f66474`
+- CATALOG-0123 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Defaults/Dtos/DefaultsDto.cs` · `203e67fbf102d24c5e60e0bcdda223e2b26324b821cb8b28a6975fd416f70fd7`
+- CATALOG-0124 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Defaults/Queries/GetDefaults/GetDefaultsQuery.cs` · `1c4a3d776daf8069a4d88d779bc37f616c190f4cd48d0c1959af9c367d417060`
+- CATALOG-0125 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Commands/Create/CreateItemCommand.cs` · `adff8cdf24ba56c895aa054ff5b4e94296dc9d8c2829b276c2177d9847e4e4c8`
+- CATALOG-0126 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Commands/Delete/DeleteItemCommand.cs` · `b326c217ef3ffa3ddbc310b67de9dfb849397779f303088d158c355d07059b07`
+- CATALOG-0127 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Commands/Update/UpdateItemCommand.cs` · `c0a89232cc1c5c4dd836c88c0ef7312836a5ba40ed906d4b0bd08fd63adff4ad`
+- CATALOG-0128 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Dtos/ItemDto.cs` · `9cc5e90011a00527aef573f987310ba4def1ca0c76e757a13de4da691d6e59a2`
+- CATALOG-0129 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Dtos/ItemValidationDto.cs` · `64e1d5f6d8cffd46b7397d5d24cbae9d7751a259b9ff022c6abe3edfa1e0bc8c`
+- CATALOG-0130 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Queries/GetById/GetItemByIdQuery.cs` · `84ec7b765ab37c3fb0b4996fd324fd196b936d76c7c690e6381373359087051d`
+- CATALOG-0131 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Queries/GetPaged/GetItemsPagedQuery.cs` · `c50a093eafe36676ebc9f139e00e2352a24b007cd6cca28dd70da431ef44dfc2`
+- CATALOG-0132 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Items/Queries/ValidateItems/ValidateItemsQuery.cs` · `1b7ce58d32a66d118ed8d7b0290ce3a6de138d2025bcd1a5697a95114e4a34a9`
+- CATALOG-0133 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Commands/Create/CreatePriceCommand.cs` · `8eb601eb4245ab0c43b84d01343950bf9dd174312338606a72cb10b0e60bbe3a`
+- CATALOG-0134 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Commands/Delete/DeletePriceCommand.cs` · `135429565327f39fbaf5df20608a8e11b8bc539d9b22b5dffe72134b4951541e`
+- CATALOG-0135 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Commands/Update/UpdatePriceCommand.cs` · `c22c5ea9b68ceaabd0eb294af149f9d907099b61835687f60c2131f22bed4421`
+- CATALOG-0136 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Dtos/PriceDto.cs` · `11e07d01edc5a51e9583b8460d1df919ec74f70deefdeef2e21f53741ece088b`
+- CATALOG-0137 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Dtos/ResolvedPriceDto.cs` · `956e8d9990c451af999907ce8049ecdfeb1d6bb09fed089bcd832b0a8702136a`
+- CATALOG-0138 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Queries/GetById/GetPriceByIdQuery.cs` · `05a16d0e8e63c7f242ddfa53a8e7e738dcc8f5396f78e8ebc80f0960e984e018`
+- CATALOG-0139 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Queries/GetPaged/GetPricesPagedQuery.cs` · `bd8da81ae1d6b9beb67e9616fa1833f7ecb254069288793c531c9ea8d9f4a70f`
+- CATALOG-0140 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Prices/Queries/ResolvePriceBatch/ResolvePriceBatchQuery.cs` · `3a9d6e3b5888c58d4ec111e7a9b74b395bc0d1590fcc69a7025c039720e6f2df`
+- CATALOG-0141 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Dtos/ProductDto.cs` · `511993d40b33bf093325a388547751ba4733f7673a88217915e1048d5b664c33`
+- CATALOG-0142 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Dtos/ProductMediaDto.cs` · `0de3573b49fc30b8fcc2e67efb3e1859ab62a8d91f49fe4ec753a7d615fe491e`
+- CATALOG-0143 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Dtos/ProductPriceDto.cs` · `f357e62784f8638bd2d7aee0477ad1e9cf3b9086303641ccff1442784546f379`
+- CATALOG-0144 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Dtos/ProductWithoutImageRowDto.cs` · `122de0a8e04c28ed8e49375bf492ce4f68872450ca9698d4b965fd5a8f7c666d`
+- CATALOG-0145 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Queries/GetProductByCode/GetProductByCodeQuery.cs` · `7a01f833549e81d1dc93842665f936e6a44d06fcaa85471233962aa1db669227`
+- CATALOG-0146 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Queries/GetProductById/GetProductByIdQuery.cs` · `1dd9ca2c1c101fd73a7709374d68a4b181c5821342678a850bead17ba3d47556`
+- CATALOG-0147 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Queries/GetProductsPaged/GetProductsPagedQuery.cs` · `23ce2b67afb9fcb7d5086430c4f5079b2e7cdba75c19d59ca74777c99550101d`
+- CATALOG-0148 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Queries/GetProductsWithoutImageReport/GetProductsWithoutImageReportQuery.cs` · `6e32f0ed229025cd30fb72bb41540a469cbd6f308e0fbe39eb67d9d4da26d941`
+- CATALOG-0149 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Products/Queries/VerifyProductByCode/VerifyProductByCodeQuery.cs` · `9001c9dd62567f26481db63a11b2d6d14cdb9c231c7448881593e4c1eb4be83c`
+- CATALOG-0150 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/SaleTypes/Commands/Create/CreateSaleTypeCommand.cs` · `25a3aa0bd4faca8e853f05d324f46a739d56049cd70049b2cd0b5aaf634e8490`
+- CATALOG-0151 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/SaleTypes/Commands/Delete/DeleteSaleTypeCommand.cs` · `d6340b78d545aaa90326b035768b600b93755a2f06d2bf11900029ebfc1a98e1`
+- CATALOG-0152 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/SaleTypes/Commands/Update/UpdateSaleTypeCommand.cs` · `1390f7695f1fb0c0af304ea2ba33bfc0b9838eec39661dbd95bc0f1cce218e2c`
+- CATALOG-0153 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/SaleTypes/Dtos/SaleTypeDto.cs` · `5686d2ae5e05a6c8440a8bbcecb425f1af268b2abeb2beabbc4c50e9898dbb26`
+- CATALOG-0154 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/SaleTypes/Queries/GetAll/GetSaleTypesQuery.cs` · `6daf387f8aedcc6fc55e5fc316e3391d189a33988e4574613184f7537e923a22`
+- CATALOG-0155 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/SaleTypes/Queries/GetById/GetSaleTypeByIdQuery.cs` · `2073736b3b0d65dbc55ac28cb2f8dceaedf0c714f0adff08a687c2d83cd165f8`
+- CATALOG-0156 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/SaleTypes/Queries/GetPaged/GetSaleTypesPagedQuery.cs` · `9b2a8bccf66dc41cadef65597f5818578a2e63801f1258400c3ae7149ad7bd74`
+- CATALOG-0157 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Commands/Create/CreateStockCommand.cs` · `11f9572467d355b4685add6fc3d25852f282612212da98f7a9cc3aa79a38cc78`
+- CATALOG-0158 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Commands/Delete/DeleteStockCommand.cs` · `6de798cdd6a06e0b636435025eca4376370fe500cbc3b1690a4182b0d83c048d`
+- CATALOG-0159 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Commands/Update/UpdateStockCommand.cs` · `43336cfaf75c378d87b016dc2084d87735cccc9925c92c64676ec1c87998f61f`
+- CATALOG-0160 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Dtos/StockAvailabilityDto.cs` · `e0bc93e693bcf146ef339eb9994b82dc419dcfa7dc43b9809a597b9ef3ef112f`
+- CATALOG-0161 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Dtos/StockDto.cs` · `bd3f18de739fe84d9a394b137213de6939ba6926e6385d83d8886c6373913fff`
+- CATALOG-0162 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Queries/CheckAvailabilityBatch/CheckAvailabilityBatchQuery.cs` · `c07981e773cbb020a07a165c918127fba501394136ce67786b2a00834567b392`
+- CATALOG-0163 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Queries/GetAll/GetStocksQuery.cs` · `df910433895fd50f6dd7d41fdd6c01bd20523306564e014c2e364f993f0ba0f0`
+- CATALOG-0164 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Queries/GetById/GetStockByIdQuery.cs` · `a88e37d38d8e280687f1d7e3e6a8886ddc03eea093cd39bf3773cd5f676be413`
+- CATALOG-0165 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Stocks/Queries/GetPaged/GetStocksPagedQuery.cs` · `ae1a369520eda3995a9d8daae523cdb4583dfe0c949cefd248e0f148fe5b982e`
+- CATALOG-0166 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Units/Commands/Create/CreateUnitCommand.cs` · `d3eb44c3fda057509f217880b48064cb2354376f564f66eeac166ea974a8d927`
+- CATALOG-0167 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Units/Commands/Delete/DeleteUnitCommand.cs` · `dc656028b5b3912ce85da2ac70f1a393fa0f098f13a99d23c5de6436cf2fb18f`
+- CATALOG-0168 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Units/Commands/Update/UpdateUnitCommand.cs` · `b30f81f3fe27782c7b20f410471cd88ff362ba78189b6720087062f61b3d1eff`
+- CATALOG-0169 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Units/Dtos/UnitDto.cs` · `f3292ee3b736fa2b047db3e7235da842226702d9ba78fe2e30ff48ee8825749b`
+- CATALOG-0170 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Units/Queries/GetAll/GetUnitsQuery.cs` · `0bef053374aa0ef37d963f973319829ee43267f9c3c0a4e4859843599928075d`
+- CATALOG-0171 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Units/Queries/GetById/GetUnitByIdQuery.cs` · `d84f95f80dded366b6ae6fd5236436c541791249ae088b8bd4e22e5904c93c88`
+- CATALOG-0172 · باز · `corevia-catalog/src/CatalogService.Application.Contracts/Features/Units/Queries/GetPaged/GetUnitsPagedQuery.cs` · `b7ed0720457cd602dd62fdf14187d6180130f763fe5cd80795b4e8e5d316c507`
+- CATALOG-0173 · باز · `corevia-catalog/src/CatalogService.Composition/CatalogApi.cs` · `ed4c56f56e640246c2b35302d12579d5913c960c68d214c98bfd00b78101b6a5`
+- CATALOG-0174 · باز · `corevia-catalog/src/CatalogService.Composition/DependencyInjection.cs` · `00088c332f16063eed89ca1c76b63085990f929b7ab3db4baf7e226d3ee2d254`
+- CATALOG-0175 · باز · `corevia-catalog/src/CatalogService.Contracts/Events/CatalogProductBecameAvailableIntegrationEvent.cs` · `1e1c2036cbac8f34698f0b40d7e4cef3d69ffbbecf934f3a0d21ff1e92360e68`
+- CATALOG-0176 · باز · `corevia-catalog/src/CatalogService.Contracts/Events/CatalogProductChangedIntegrationEvent.cs` · `5bed02234e49b54904d8aae709bc729dec0470ec0eaedd8a90bb7944ab2b226f`
+- CATALOG-0177 · باز · `corevia-catalog/src/CatalogService.Contracts/Events/CatalogProductCreatedIntegrationEvent.cs` · `74561f4a8a984b40d2d0737847ce6f80e713963dd6ced4e2c4f12a846cad87b4`
+- CATALOG-0178 · باز · `corevia-catalog/src/CatalogService.Contracts/Events/CatalogProductUpdatedIntegrationEvent.cs` · `acb87f091cc87b4914f2999787f210a3d336a376a490a94b6fbf1e8c3471a0ab`
+- CATALOG-0179 · باز · `corevia-catalog/src/CatalogService.Domain/AssemblyMarker.cs` · `ed70bc025eadb072cadb4acba6651cc0c687b56467d5e485903ce4b5c8b48263`
+- CATALOG-0180 · باز · `corevia-catalog/src/CatalogService.Domain/Common/Configuration/ProductVisibilityOptions.cs` · `13c59ecd6fa7b30c21db14e701ac10d7839d52a1eb0ffafb662e2f64cbbb1240`
+- CATALOG-0181 · باز · `corevia-catalog/src/CatalogService.Domain/Common/PagedResult.cs` · `5b4b0bcf292b6b0167750847f8eeae8b8443a47b57033be1a0e11154d97b19c3`
+- CATALOG-0182 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Currencies/Currency.cs` · `fe0640d6b345884da373ce26cc978eec179e5c35a74d6dea2893bf5b65c522c7`
+- CATALOG-0183 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Items/Item.cs` · `9493f346fdba0693d74a017d022e5f73bc6db646787e589d7dee31cd948b7ead`
+- CATALOG-0184 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Items/ItemFilter.cs` · `f25e8c6650c9ef8bb318bcc26de4fcfb272d7d03ba7fbb6953671a90554171e9`
+- CATALOG-0185 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Items/ItemSort.cs` · `1efb7807b3edcd020da44a1c43cf840af3babca8c79bf6b8435e16bd3295b935`
+- CATALOG-0186 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Prices/Price.cs` · `01ade8aa96d74b15ef1b2333b62b3ee871c8af7a12ab7faa0cb790c9f74060ef`
+- CATALOG-0187 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Prices/PriceFilter.cs` · `fce10608992b2f2aa01282deab7c7dc3b9d788a4e8ad0e2a12a5fe90903ab067`
+- CATALOG-0188 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Prices/PriceSort.cs` · `51cce5e78734e4dc6a5d92a08e89b336ba02ad8c84c8f3b59138c023db14f779`
+- CATALOG-0189 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Products/Product.cs` · `eaea28e887608e9f2135c0a7be239603a866edd4afaf9387369142db9ec1a1b0`
+- CATALOG-0190 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Products/ProductFilter.cs` · `0edcec5e870ce16f3893ec8c73e75deaa4d90ea5f6f50a78feb827b67f53fa57`
+- CATALOG-0191 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Products/ProductMedia.cs` · `d3484732fb27396b08b9e36daf348f4e053a6b9010770beca2f5254fe216d351`
+- CATALOG-0192 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Products/ProductPrice.cs` · `5e709ab9c4604b1884602d33b04d7f58db1c0579eb8a30cb043f114482f9c2fc`
+- CATALOG-0193 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/SaleTypes/SaleType.cs` · `ec073d480ef380541d5e1fa7b87936cf265696a9c2121daad082d92ee22b2d25`
+- CATALOG-0194 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Stocks/Stock.cs` · `9d14b8ce68f2584efdef0eae6c3500ab29b7d413489a14df62a1615517aa90c9`
+- CATALOG-0195 · باز · `corevia-catalog/src/CatalogService.Domain/Entities/Units/Unit.cs` · `b410885a8598e0d84f7953ca5c35cfad5014aada83b2864a3767fc6f88ad612b`
+- CATALOG-0196 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Currencies/ICurrencyRepository.cs` · `4694c2b4a1a006c47ddb3198598ca0f0037528a9b374988a0b4899f80bd58dd4`
+- CATALOG-0197 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Currencies/ICurrencySyncService.cs` · `8a91c24c9ecb4cb3a8dd5c30c9c7c3a118286581d7362c8adc4e2c651252b3ba`
+- CATALOG-0198 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Items/IItemRepository.cs` · `516c9647757662604dc2e4614d7a0cc07cd56cf60619bb94b7d2d5bb7326ffd4`
+- CATALOG-0199 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Items/IItemSyncService.cs` · `2981bc03a03d9ab5d68d1e22ae346c860fb3a0b931055bde7af55c7eb552fed7`
+- CATALOG-0200 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Prices/IPriceRepository.cs` · `f121b73333f5cc0e994b3f095c2a006206d9fd74476b49f39120080eb9d3de8b`
+- CATALOG-0201 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Prices/IPriceSyncService.cs` · `c76a095c99f628faf6dcf0872f5b771f0b39994fb53b3428cfc6d68b73bb0846`
+- CATALOG-0202 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Products/IProductMediaResolver.cs` · `337dfeaa85e56656b98cdd95fcd2e7ada3b485509ef8c26abe4a7f9c1faa755b`
+- CATALOG-0203 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Products/IProductMediaWarmupService.cs` · `a6327fc81db901b420d2b24fcd3228b514c2f62bcc5555ef6f0657960dba4eb2`
+- CATALOG-0204 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Products/IProductRepository.cs` · `60d28b749b0034a18bc4d1fa49d3245f0d780eea4a7620220a28819929889ca3`
+- CATALOG-0205 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Products/IProductSyncService.cs` · `ac3399e76e1f2e84d213367fce54c7d0af31aebbba880e436a7213412bef964f`
+- CATALOG-0206 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/SaleTypes/ISaleTypeRepository.cs` · `c73455e6532962310a478ab26b8d054729419fdf20ca72740dadc2c9ab64aab5`
+- CATALOG-0207 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/SaleTypes/ISaleTypeSyncService.cs` · `1e8a857ca9611d733a82db8bac3a064964efd60bfbaea0757dd6defed22c5b9f`
+- CATALOG-0208 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Stocks/IStockRepository.cs` · `afc6a4d1541ef61bbc2674c4674c0d370eb3d33a5eb58e91f4ee7047e110eba9`
+- CATALOG-0209 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Stocks/IStockSyncService.cs` · `a9058c31d0f77bca6d2f5417e20dfebbd6454f2e9bcacab42bb9f772770f5522`
+- CATALOG-0210 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Units/IUnitRepository.cs` · `6e54b890362bd4297d84f831fec58d04bcd012a1df197b5df63faa978d2e70eb`
+- CATALOG-0211 · باز · `corevia-catalog/src/CatalogService.Domain/Ports/Units/IUnitSyncService.cs` · `9f9829f0712e81e929cb07706713a57f07329145dfe0fca55fa65c479a99157b`
+- CATALOG-0212 · باز · `corevia-catalog/src/CatalogService.Domain/Search/TextNormalizer.cs` · `16c54b4550995cea9a65e43b19af88e665eaec22db85135f79b0da3f895edc1d`
+- CATALOG-0213 · باز · `corevia-catalog/src/CatalogService.Domain.Shared/Common/SortDirection.cs` · `4cc6f6d06015a182b53e59486f4be626a332e2c16a6500bf8ad29d5fbcd499fa`
+- CATALOG-0214 · باز · `corevia-catalog/src/CatalogService.Domain.Shared/Common/Sorting/SortDirection.cs` · `0f5b1850edb499895b85e0bd56d5a70593eb57d112133fa1daaf877fc715dad8`
+- CATALOG-0215 · باز · `corevia-catalog/src/CatalogService.Domain.Shared/Entities/ItemSortField.cs` · `fdef0b80982d279fffd5c4c73766f5a16da1c883a068d70a8ff798ec3525afaf`
+- CATALOG-0216 · باز · `corevia-catalog/src/CatalogService.Domain.Shared/Entities/ItemType.cs` · `75d70bea12073e79dc73810c6a1636a363be1fef9f9b34a5dc9e60bbce2c3f52`
+- CATALOG-0217 · باز · `corevia-catalog/src/CatalogService.Domain.Shared/Entities/PriceSortField.cs` · `7f00fbf389cebda9d25fbd566b6b2be359ec57588091217010b915df7082ffa7`
+- CATALOG-0218 · باز · `corevia-catalog/src/CatalogService.Domain.Shared/Entities/ProductSort.cs` · `4c57d0b004ed910906af02144c658872b40c52bfabf14524c1ca9998afd321f2`
+- CATALOG-0219 · باز · `corevia-catalog/src/CatalogService.Domain.Shared/Entities/SaleTypeMarket.cs` · `2c593229e18ac0125778db6ab23f0459c1dbfc1c6ec8b8a1e2ee1556aef19534`
+- CATALOG-0220 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/CheckoutValidationController.cs` · `54912a6f5a10a4fe092e30077eead89f342bf790a709029018c83dbc689b6251`
+  - L13 · `[Route("v1/api/Catalog")]`
+  - L28 · `[HttpPost("CheckoutValidate")]`
+- CATALOG-0221 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/CurrencyController.cs` · `b7110e9302c8f923107a640fb5f53a588b0383e366d49911d51650e55f8cc07a`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet]`
+  - L38 · `[HttpGet("{id}")]`
+  - L48 · `[HttpGet("Paged")]`
+  - L57 · `[HttpPost]`
+  - L67 · `[HttpPut("{id}")]`
+  - L76 · `[HttpDelete("{id}")]`
+- CATALOG-0222 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/DefaultsController.cs` · `5bd22cc27b8a290356a2734173217bcc0ef927cb9f6580c0780058cb37bb492b`
+  - L15 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet]`
+- CATALOG-0223 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/ItemController.cs` · `818afe8c2703d16ef0bd84e1ef1a7d42ee7a772fbea315ffec980debec437845`
+  - L21 · `[Route("v1/api/[controller]")]`
+  - L32 · `[HttpGet("{id}")]`
+  - L42 · `[HttpGet("Paged")]`
+  - L72 · `[HttpPost]`
+  - L82 · `[HttpPut("{id}")]`
+  - L91 · `[HttpDelete("{id}")]`
+  - L104 · `[HttpPost("ValidateBatch")]`
+- CATALOG-0224 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/PriceController.cs` · `fabf74c0ac94e9e6280be14b793c1f8c0955dfc432a6806498a834cafb442c4e`
+  - L21 · `[Route("v1/api/[controller]")]`
+  - L32 · `[HttpGet("{id}")]`
+  - L42 · `[HttpPost("ResolveBatch")]`
+  - L56 · `[HttpGet("Paged")]`
+  - L80 · `[HttpPost]`
+  - L90 · `[HttpPut("{id}")]`
+  - L99 · `[HttpDelete("{id}")]`
+- CATALOG-0225 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/ProductController.cs` · `b616b6baff2d20c58a0119c42deea932d7db235686504b02083c6b99d208eaec`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L28 · `[HttpGet]`
+  - L68 · `[HttpGet("{id}")]`
+  - L78 · `[HttpGet("ByCode/{code}")]`
+  - L88 · `[HttpGet("~/v1/api/products/{sku}/verify")]`
+  - L113 · `[HttpGet("WithoutImageExcel")]`
+  - L129 · `[HttpGet("WithoutImageExcel/Download/{trackId}")]`
+- CATALOG-0226 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/SaleTypeController.cs` · `e8b7d3b45a11f8cf0a97696d3cf18c2296e4d639d3366b67257fe46629236b31`
+  - L20 · `[Route("v1/api/[controller]")]`
+  - L35 · `[HttpGet]`
+  - L44 · `[HttpGet("{id}")]`
+  - L54 · `[HttpGet("Paged")]`
+  - L63 · `[HttpPost]`
+  - L73 · `[HttpPut("{id}")]`
+  - L82 · `[HttpDelete("{id}")]`
+- CATALOG-0227 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/StockController.cs` · `cfe4767ccadcfa69a545a3b972745f834a35396f4e775d6249c5e608d271235d`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpGet]`
+  - L39 · `[HttpGet("{id}")]`
+  - L49 · `[HttpPost("CheckAvailabilityBatch")]`
+  - L63 · `[HttpGet("Paged")]`
+  - L72 · `[HttpPost]`
+  - L82 · `[HttpPut("{id}")]`
+  - L91 · `[HttpDelete("{id}")]`
+- CATALOG-0228 · باز · `corevia-catalog/src/CatalogService.HttpApi/Controllers/UnitController.cs` · `14fe3b26f1e776ce6d033e62d1445c5f15790046d2ee28a7d1c7121bdebd14e4`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet]`
+  - L38 · `[HttpGet("{id}")]`
+  - L48 · `[HttpGet("Paged")]`
+  - L57 · `[HttpPost]`
+  - L67 · `[HttpPut("{id}")]`
+  - L76 · `[HttpDelete("{id}")]`
+- CATALOG-0229 · باز · `corevia-catalog/src/CatalogService.HttpApi/Security/CatalogAccess.cs` · `f39518674fe9074df966fad20daf3e0ac2e78d41348579de64ddb92a49972be1`
+- CATALOG-0230 · باز · `corevia-catalog/src/CatalogService.HttpApi/Services/Products/IWithoutImageExcelReportJobService.cs` · `36f322c4fa0390ae1ae371e9b647f8dd76f610bc2630efd5c40cde31de554900`
+- CATALOG-0231 · باز · `corevia-catalog/src/CatalogService.HttpApi/Services/Products/WithoutImageExcelReportBuilder.cs` · `8fdf29a366a781fd3d8a747b1dc7f631dcafc37fd9a383694f39b2a8a6e6d789`
+- CATALOG-0232 · باز · `corevia-catalog/src/CatalogService.HttpApi/Services/Products/WithoutImageExcelReportJobService.cs` · `01707ed56ec2063a3514e231a03608775f008beb44d0df2348ff83d489d8718a`
+- CATALOG-0233 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/CheckoutValidation/CheckoutValidationClient.cs` · `25bac689e85788935f9cf244283f420cce62c672385aec1517615989486947e1`
+- CATALOG-0234 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Common/ApiRoute.cs` · `ac41b1ab9242c4d43e8d55553c9c07a1c5f4db87fd31fb800f7230472fbb6a39`
+- CATALOG-0235 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Currencies/CurrencyClient.cs` · `5ea7a4f6b575b332ab357a2d15d719c7076b03f15e573e1fb31494bb3f397b05`
+- CATALOG-0236 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Defaults/DefaultsClient.cs` · `d82344d4915ad9b8705246c4a8f47ef3da21119c9c5edbb86fbd72f8016a93cc`
+- CATALOG-0237 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Items/ItemClient.cs` · `7c581ae3ab19d061b6ba9784554804652b7b84a9cf6c44fcdb307621e07e7d58`
+- CATALOG-0238 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Prices/PriceClient.cs` · `8a38c45e78a394f058ca4551b4d7ba0f719917c7a87b8375e416085939957a56`
+- CATALOG-0239 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Products/ProductClient.cs` · `17ac7b1ca666bf4c20ad6f5ad4c632ef81aaf97dfa323b537108ca5b241c27f5`
+- CATALOG-0240 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/SaleTypes/SaleTypeClient.cs` · `8dd1186ad701a675c672539e81baeb623e8cd25959c8fdcc9b725bfbedfa4e0f`
+- CATALOG-0241 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Stocks/StockClient.cs` · `8bac8ec237177a74e5072390f5723f4a66fa18776806e9ad35ae8eb59b94a28b`
+- CATALOG-0242 · باز · `corevia-catalog/src/CatalogService.HttpApi.Client/Units/UnitClient.cs` · `cf0f5950a5a9555c7267a038cdff09ada04272f95f4adc41bb859e4e9bdfac8d`
+- CATALOG-0243 · باز · `corevia-catalog/src/CatalogService.Infrastructure/AssemblyMarker.cs` · `7ad80394cb8fe2607cdaf09c2b4dd3a65c8445ae87f68430f85b1bc999562acd`
+- CATALOG-0244 · باز · `corevia-catalog/src/CatalogService.Infrastructure/Configuration/AuthenticationOptions.cs` · `11ff1247d62e08240e841142ed1ef92ce8a62b8c1cf9f76f3c40a6dde8381023`
+- CATALOG-0245 · باز · `corevia-catalog/src/CatalogService.Infrastructure/Configuration/KeycloakOptions.cs` · `abcab9e29034cc52fcf83b355469f9e9210acc79943b8e13bf09f09a2510c2f7`
+- CATALOG-0246 · باز · `corevia-catalog/src/CatalogService.Infrastructure/DependencyInjection.cs` · `07b423297246e20e522673cde996d8b8af1e85cd05ba5418df2b6c846fac9e3a`
+- CATALOG-0247 · باز · `corevia-catalog/src/CatalogService.Infrastructure/Media/ProductMediaCacheKeys.cs` · `e53ec7670e53bb7bbe3fd1633f7c9bcd7edec2d78527e5a0cd868ffe6cd69125`
+- CATALOG-0248 · باز · `corevia-catalog/src/CatalogService.Infrastructure/Media/ProductMediaOptions.cs` · `052aa042ea49eccba0a89169e703de8d77b8172e17d89e940ae099fbdd7182fd`
+- CATALOG-0249 · باز · `corevia-catalog/src/CatalogService.Infrastructure/Media/ProductMediaResolver.cs` · `94633a1e14084864591fd771e9436724609af811587b3da8d114d7f8e270df9f`
+- CATALOG-0250 · باز · `corevia-catalog/src/CatalogService.Infrastructure/Media/ProductMediaWarmupService.cs` · `65507b8038677ed66de2334257baedbce9fe7c581720bca0b2e2ed898dce8bb8`
+- CATALOG-0251 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/CT/CatalogCTExtensions.cs` · `39265a861a12415bacb624ba20d67e820e66143bccdfa89e9e8a18900e35d0eb`
+- CATALOG-0252 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/CT/CatalogItemCTHandler.cs` · `2b973a4370b0171d11053d49b2cc02f42b20eb363ef58591b67c3e6796c12880`
+  - L27 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L28 · `if (change.Operation == ChangeTrackingOperation.Delete)`
+  - L38 · `if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(title))`
+  - L52 · `if (change.Operation == ChangeTrackingOperation.Insert)`
+  - L86 · `if (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException) throw;`
+- CATALOG-0253 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/CT/CatalogItemRefCTHandler.cs` · `041489fe58879bff9d5bb36283dca2e6c4b8d343da65a5d9a142c1c737126153`
+  - L38 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L44 · `if (change.Operation == ChangeTrackingOperation.Delete)`
+  - L46 · `if (referenceMap is null) continue;`
+  - L47 · `if (string.IsNullOrWhiteSpace(previousCode))`
+  - L63 · `if (!string.IsNullOrWhiteSpace(previousCode)) changedCodes.Add(previousCode.Trim());`
+  - L64 · `if (!string.IsNullOrWhiteSpace(code)) changedCodes.Add(code.Trim());`
+  - L65 · `if (referenceMap is not null && !string.IsNullOrWhiteSpace(code))`
+  - L67 · `if (string.IsNullOrWhiteSpace(previousCode) && string.IsNullOrWhiteSpace(code)) continue;`
+  - L73 · `if (changedCodes.Count > 0)`
+  - L76 · `if (referenceMap is not null)`
+  - L80 · `if (change.Operation == ChangeTrackingOperation.Delete)`
+  - L87 · `if (processed > 0)`
+- CATALOG-0254 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/CT/CatalogItemStockSummaryCTHandler.cs` · `9e4feb8d800624d782ea681a48b00f9df85a848ea9fa744f25986e755a514697`
+  - L38 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L43 · `if (change.Operation == ChangeTrackingOperation.Delete)`
+  - L45 · `if (referenceMap is null) continue;`
+  - L46 · `if (string.IsNullOrWhiteSpace(previousCode))`
+  - L53 · `if (changedPublished.Add(previousCode))`
+  - L55 · `if (referenceMap is not null)`
+  - L67 · `if (!itemRef.HasValue)`
+  - L69 · `if (!string.IsNullOrWhiteSpace(previousCode) && changedPublished.Add(previousCode))`
+  - L77 · `if (item is null)`
+  - L79 · `if (!string.IsNullOrWhiteSpace(previousCode) && changedPublished.Add(previousCode))`
+  - L88 · `if (!string.IsNullOrWhiteSpace(previousCode) && changedPublished.Add(previousCode.Trim()))`
+  - L90 · `if (changedPublished.Add(item.Value.Code.Trim()))`
+  - L92 · `if (changedCodes.Count > 0)`
+  - L94 · `if (referenceMap is not null)`
+  - L101 · `if (quantity <= 0)`
+  - L126 · `if (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException) throw;`
+  - L142 · `if (!await reader.ReadAsync(cancellationToken)) return null;`
+  - L149 · `if (!string.IsNullOrWhiteSpace(configured)) return configured;`
+- CATALOG-0255 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/CT/CatalogProductReferenceMap.cs` · `8b85035a77ab03f390cf756de667c7a36d1c325f1833769fb18f3970e7aaf6ad`
+- CATALOG-0256 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/CT/CatalogProductReferenceMapBootstrapHostedService.cs` · `654792e0758f607d8f930673a6a40bedd11b30e2724512e9330e651462ceafa8`
+- CATALOG-0257 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Connection/SepidarDbConnectionSettingsResolver.cs` · `621285ebcace8403fe8a3680aa3bd8320c989e7a197f5857ccbd02d2b47b34dc`
+- CATALOG-0258 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `067183776bd13e3ea8fb65b0a0e501fdb60b95af4e6c12e1bac83dcb91691c51`
+- CATALOG-0259 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/DependencyInjection.cs` · `c66aeafc56c135eca38b923a0b2d5f631f36b21f3c54f760745a7e01583c1442`
+- CATALOG-0260 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `5bcfef7314a928e3164f3c9ae3c9a8b98a5d431269be15f2e019b427df4bdb0d`
+- CATALOG-0261 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Mappers/CurrencyMapper.cs` · `c49efe063bde9cb84fa11f650bb3fd25ddba68e9795cb3df07abe901ae6a96e8`
+- CATALOG-0262 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Mappers/ItemMapper.cs` · `a2253f6132054b3d82d3f863fcdeaa4e74ebec764700e3585359a44ddaf50531`
+- CATALOG-0263 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Mappers/PriceMapper.cs` · `f73a003596236496e9687d32374b03445ecc6277d0f7b004599ec3c2a29888a9`
+- CATALOG-0264 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Mappers/SaleTypeMapper.cs` · `47ca2b90ecf6c619b689a4755f7d33c7fa53ced180d09a8c8c47adea16b4bd27`
+- CATALOG-0265 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Mappers/StockMapper.cs` · `75ce531fb8d14971a4b066995eda3c84f71a58cac85fa0edc71b526025b1962b`
+- CATALOG-0266 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Mappers/UnitMapper.cs` · `45cf334df5a64df3a09a5dd2d75b9aafd08d4df4b5812c4503a0f59125bdf36c`
+- CATALOG-0267 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Currencies/CurrencyEntity.cs` · `6ec3f0d99f2cab77915da820057499e34b3897331d011573809b571afb83ce49`
+- CATALOG-0268 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/FiscalYear/FiscalYearEntity.cs` · `d4bb861704ad2f559adfcfc0f0f11464e6295c91ff0a154f57deb3d91a0cbdb8`
+- CATALOG-0269 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Grouping/GroupingEntity.cs` · `a274f110280ad689994d75bbfa935d2d06c7ecbcdb7e2bd5028e8de89760e4b7`
+- CATALOG-0270 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Inventory/InventoryDeliveryEntity.cs` · `506a9824bed5cfd053a603432c5a714cbaf99aebe71a447e0a64b7c32fb54220`
+- CATALOG-0271 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Inventory/InventoryReceiptEntity.cs` · `eb3eb00b046b6e4114deb75c31a02efe05d242b76b7e8c45ba9b94e24b73a216`
+- CATALOG-0272 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Items/InventoryDeliveryItemEntity.cs` · `3df1839320bf8c693e577097aa7cefe9161a408670e1ee2746e9fdfb51e39922`
+- CATALOG-0273 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Items/InventoryReceiptItemEntity.cs` · `36832b822b322ed966c70eeaf773cfcb743bcb44deeb03749f10558201b6f7cf`
+- CATALOG-0274 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Items/ItemEntity.cs` · `a3119a9facf4a3a437afd94d080866fd24a878cbdeb3b22f575a1153f7b5620f`
+- CATALOG-0275 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Prices/PriceNoteEntity.cs` · `a2c541eb99a899a2fd0cb4716d382790c4fa3c7bd858ff99c574f3d896086e8d`
+- CATALOG-0276 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Prices/PriceNoteItemEntity.cs` · `49f3d21d72f69a6dd091b6011fe04d4f94df6a371cf54faf244f98aa7f5219cc`
+- CATALOG-0277 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/SaleTypes/SaleTypeEntity.cs` · `e3419c694c67a0a9ad1ed0aa164f6a9037f05e6e2fb03bf5103c7e8762ef1a76`
+- CATALOG-0278 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Stocks/ItemStockSummaryEntity.cs` · `4ddda3c0fca89c55b38bf16a1407689285d056e48ae4a2038dfe79fc68ea2236`
+- CATALOG-0279 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Stocks/StockEntity.cs` · `2ad3bb289f8a73f6629252f1b81d26257c468536cec0ba10f2938e209c84fbc1`
+- CATALOG-0280 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Models/Units/UnitEntity.cs` · `19c4f9e576b13e2347ffc99d1ed19da1cee980633fb52c8d0990e810c46c8ea8`
+- CATALOG-0281 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Options/SepidarDbOptions.cs` · `60c02059d3e5c1701dbda51c79308a013cccfe981adaf2a964e4355702b3fddf`
+- CATALOG-0282 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Outbox/CtPollGapMonitor.cs` · `226b1d9694142ec6dae9c19e33dd1592eb0b222bd826d6e7e95fa8bd2d9dc800`
+- CATALOG-0283 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Outbox/ProductChangeOutbox.cs` · `b7ad354842badc4ec8086c30cf97ce4e365da5ecaa386faa8a69236bd006fba7`
+- CATALOG-0284 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Outbox/ProductChangeOutboxPublisherHostedService.cs` · `5e258c7384958916266f04f41847059e5632f242ca785acff999738b2c64e927`
+- CATALOG-0285 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Outbox/ProductChangePublisher.cs` · `bcf61b33637e5975d38a06b8fc8d8be51e06546aa1fcfcd661223341e0639609`
+- CATALOG-0286 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Products/DirectProductRepository.cs` · `69655b019eed93a04371fdf3f039833a05e80f58d151f64681cfb499316e8cd1`
+- CATALOG-0287 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Products/ProductCodeFilter.cs` · `058ce9630f6ea47edfc9c1a96b40bb018f33cddb9d4a48af4223b24e13cb5631`
+- CATALOG-0288 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbCurrencyRepository.cs` · `5df287525dda3ac45401256702bbffcb2ada5a4f446cc6d9a2ad12a0fa2460bf`
+- CATALOG-0289 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbItemRepository.cs` · `57e5276871f50fa19fee183a879710c582e58df29c85814082173f11c718f58c`
+- CATALOG-0290 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbPriceRepository.cs` · `f611581c85dc93f12b736f9b42e9bb7c7458c37dad07bf1865d1e5a93f43976f`
+- CATALOG-0291 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbSaleTypeRepository.cs` · `87d4aa3647683d2123f202d6e0af468cb1daceaf4a36b2e6bb20efd94f6157cf`
+- CATALOG-0292 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbStockRepository.cs` · `3a200278a62911b18bc4b15a4b45d341ca8d3865c863cb265f5bf0b11c3fdde6`
+- CATALOG-0293 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbUnitRepository.cs` · `5f11f5ba631471d4db62ae86ad8b4a1fa0d02e42cef084f077c34b0e2d3b5bcf`
+- CATALOG-0294 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Resilience/DatabaseConnectivityGuard.cs` · `fd3c53fd309a12c0a393f9e402b377b121be5556d76dd9f01d952bacebf49931`
+- CATALOG-0295 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbConnectionGuard.cs` · `8ac507cdd7de856befe67f40094ff01d2a23b1a7753a86c4d42e9319ebafeff8`
+- CATALOG-0296 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbHealthCheck.cs` · `311e5498aa2cc905a19626cbcad1b9f76d0c899a79379ceb25126fc1bfd3a6f3`
+- CATALOG-0297 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbRetryOptions.cs` · `874635eaa24feafe86a2689dd99d1e52eadd3e71253cfb8a09dc417061238ff2`
+- CATALOG-0298 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbRetryPolicy.cs` · `453d07fd8521b51cb6dfd1b615d37adbec3754848b3328d58183d9d2c3bdcde6`
+- CATALOG-0299 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbStartupHostedService.cs` · `7f7a31505c6bdccda42cbae24d5efef70e0bccdc0f23a2c99b0fc2df47005412`
+- CATALOG-0300 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/Services/CurrentFiscalYearResolver.cs` · `25d618ff792854311d48fb72865d8a2c50bbd1e8fea025c54ed0d56476815cb7`
+- CATALOG-0301 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/SyncJobs/NoOpSyncServices.cs` · `5815766e744697efc295a51bf72dc1268937e841a484327a4287a4c6b074676a`
+- CATALOG-0302 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarDB/SyncJobs/Products/NoOpProductSyncService.cs` · `50cfed5a72d762e4151b72acc08e7e6ef4e903b02aa3acd1792651c71b7e41a6`
+- CATALOG-0303 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Cache/CacheKeys.cs` · `066367508e10dcc86acb72ea7cfc8eceef192a9c5f74e15f44a5b969a5436219`
+- CATALOG-0304 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Cache/CatalogDataCache.cs` · `c56c8d1472e4643d18aac69700b71fdc82fbd7fd12c499f79f2fb34b0f7b68a8`
+- CATALOG-0305 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Clients/SepidarClient.cs` · `7e81453c7aeb3ca2ffe10bebb652902563717c345b08fba5019b9a5930985d86`
+- CATALOG-0306 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Clients/SepidarEndpoint.cs` · `0c0ac4e73a6a8e5a72e3e379a2da2b98e77360b6aa27a6c0ce3684a803ec619f`
+- CATALOG-0307 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/DependencyInjection.cs` · `4fcbe802f904628582809d62e76ce177624d4c19b80a78d80cddce4397fe043e`
+- CATALOG-0308 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Helpers/SepidarBusinessId.cs` · `2f6245954d6273e8d6d5b0d4b6eb68e4dbcbe42a53eca97dbb5cdf5d97bbb14b`
+- CATALOG-0309 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Mappers/CurrencyMapper.cs` · `08b464f64afe7ea7b96453ccbec636c92caa53d9a31f23dc3b471b4879fc244d`
+- CATALOG-0310 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Mappers/ItemMapper.cs` · `9699b5e360beb79bc3fed9272f285ced0802ba411e110bfae7f4556d0dd6a41f`
+- CATALOG-0311 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Mappers/PriceMapper.cs` · `3533cb32e9a38a0e45b9d6edbb87f0353ba5a47e9d912f00efd23d79355a363b`
+- CATALOG-0312 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Mappers/SaleTypeMapper.cs` · `1f7470e56cffbafb6ac2ac1f8e97dea2708c54d97affd017071127539aec8264`
+- CATALOG-0313 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Mappers/StockMapper.cs` · `ec8eb6227c34713f764210e93c4f5078e5a6dcdf0f67ef841d0813dab0a7f794`
+- CATALOG-0314 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Mappers/UnitMapper.cs` · `199bc746232f09542a75447491cdfb07d4d0fc43b6d657544a8509edc100ce31`
+- CATALOG-0315 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Models/SepidarCurrencyResponse.cs` · `7bee04f1dcc8e177038db1e8c4d2966964acd6f0ea7c2e17245c99df54e34d46`
+- CATALOG-0316 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Models/SepidarItemResponse.cs` · `fee597f012cbad505f631b443bae75bced27221c4dcd405a259bbd8e6c231fd0`
+- CATALOG-0317 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Models/SepidarPriceResponse.cs` · `7dde8904799221e5bf4d9bdbcf0c903e8a2b5d34589aef7242e1de765e14827e`
+- CATALOG-0318 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Models/SepidarSaleTypeResponse.cs` · `2c3f73fd9c705052946e964499ee556378f01c6d2c06970a69a7faf372131011`
+- CATALOG-0319 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Models/SepidarStockResponse.cs` · `446090925ed222528827794effc8e6d8cf56139b1724a4e9d1cf35949474f448`
+- CATALOG-0320 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Models/SepidarUnitResponse.cs` · `feb57852b1301364f69b31b59e466135d85ec0455539e63e7503b94e2b3c8ca9`
+- CATALOG-0321 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Options/SepidarOptions.cs` · `4c92d44c1672d796ea555c2853292ef4f2ca367af92480321adb52fe6e772022`
+- CATALOG-0322 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Products/CachedProductRepository.cs` · `a4907aba11d61429a245b932637bf0b8c34b676b3c27fd7dc4b87e2e7df225bc`
+- CATALOG-0323 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Repositories/SepidarCurrencyRepository.cs` · `fbd1dc51eedb0b9a1055ccb8e6565c194aef419c924fe13917dcb897a5370110`
+- CATALOG-0324 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Repositories/SepidarItemRepository.cs` · `e587c34070a2b0bc7bd9c303bef84d6e0f25828fbee22eb9abfe1c05ee1bb60e`
+- CATALOG-0325 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Repositories/SepidarPriceRepository.cs` · `1996d35fb6833e0c56224fa5e7fd8fcca62da4adeed78783a8f200e64ad0ae05`
+- CATALOG-0326 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Repositories/SepidarSaleTypeRepository.cs` · `ccebce75237fbc8d12c9374d16a6acbc6fb9c996df3e9ccb532bdcece9e85bcc`
+- CATALOG-0327 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Repositories/SepidarStockRepository.cs` · `dc03e26119b458758e62c0740ea3345f7b0f5ac93feb139765f86b31768ccdad`
+- CATALOG-0328 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/Repositories/SepidarUnitRepository.cs` · `f960e817b92399fd9f00ffaf9f2dad4a9697b89faebd491bfd3c8b15e47e28f2`
+- CATALOG-0329 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Currencies/CurrencyCacheWarmupJob.cs` · `a117bfc308b180fbb4cd0069abe8713bd63a46e53f3bd1cb29e8fd3b71161cc1`
+- CATALOG-0330 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Currencies/CurrencySyncService.cs` · `e1d5e416f772af25e2596ee06d4a2a2e8bbb5e380be983e0b76913cdfd10ca54`
+- CATALOG-0331 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Items/ItemCacheWarmupJob.cs` · `098bdbb30b8e52e4a3c169aa32a432bd08ef7a8a283c2c6bbcc0f1e24d7fad52`
+- CATALOG-0332 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Items/ItemSyncService.cs` · `1a6a24a6f392e4d17ef79bf9bee31b7f5ae1d125a86db74978f2268229fa0d18`
+- CATALOG-0333 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Prices/PriceSyncService.cs` · `52a3b46f5c46d1dd87ca552c208d5e721cf068bb66ad16b5f5af049285977d0f`
+- CATALOG-0334 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Prices/PriceWarmupJob.cs` · `1924aaa112be84c43f2b2fb80465c0c839bdc05a08d8acbfada11646fbfd2724`
+- CATALOG-0335 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Products/ProductImagesWarmupJob.cs` · `82c3be9355da7487753221aea41757fb7c4b6318cd060ab5339ad8aa44ed4e07`
+- CATALOG-0336 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Products/ProductSyncService.cs` · `2bd6685f339d676105b4537ddd25575ce98a92792dcbf5b597c4e06305a7c978`
+- CATALOG-0337 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Products/ProductWarmupJob.cs` · `20caf651b4c911187d5ee34d87b07b855b0c99b44e348b444b99d9f1d4f3b8ed`
+- CATALOG-0338 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/SaleTypes/SaleTypeCacheWarmupJob.cs` · `52342c764b0d86ef4c824e51eb503527561b5a7ab5bde3694f8145077fd5549e`
+- CATALOG-0339 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/SaleTypes/SaleTypeSyncService.cs` · `46e72202080853ac47e90bae5f541227dba2018333f70012a3e8c9f290140cf7`
+- CATALOG-0340 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Stocks/StockCacheWarmupJob.cs` · `67e2b917a7532e22fc518ec2e8f4553259ad4ff19371443f4cb360b67ddf6c04`
+- CATALOG-0341 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Stocks/StockSyncService.cs` · `d123c2d42f76e243bcde2ad60a690aac3e83ec3a812f0eed1943fd5f6b10a897`
+- CATALOG-0342 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Units/UnitCacheWarmupJob.cs` · `8cf9b6a7e6278011e411109f4094f92f24516b54fe56c28706ac2b0dc7128106`
+- CATALOG-0343 · باز · `corevia-catalog/src/CatalogService.Infrastructure.SepidarRest/SyncJobs/Units/UnitSyncService.cs` · `54f3d29ebf92eb1bdfb41f7e1001fe5f8cae52b2b992f26ad071d63f5bb26fc2`
+- CATALOG-0344 · باز · `corevia-catalog/src/CatalogService.Mcp/Health/McpHealthEndpoints.cs` · `88533822c282750849de8c46249b44bfe6a8a2240c4827b3dccef82aa54b822c`
+- CATALOG-0345 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/CatalogMcpAudit.cs` · `10788c8712e2e2a2bed36b940657536202f632ed2d150bbcf60089ed8948f1de`
+- CATALOG-0346 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/CatalogMcpAuthentication.cs` · `42c45060f27764404a763cffbf0b252b2543810448055fef744c4a8b6ae671d0`
+- CATALOG-0347 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/CatalogMcpExecutionContext.cs` · `b7f87a420fadc56e3ab76eeb33d180a531abea6958b4ec253a001f56a8818215`
+- CATALOG-0348 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/CatalogMcpOptions.cs` · `c0746b2169cc852e434d9b77beb0fe1309da53e17b4ff9eaad65854f4343ac2d`
+- CATALOG-0349 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/CatalogMcpToolCatalog.cs` · `a1b1dc1f4ec12bf5873e6ec471680b3b7654b58ec885c76315a5652862b07f81`
+- CATALOG-0350 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/CatalogMcpToolExecutor.cs` · `7f54e21412576c8594903869463db4b03d11cb55f94bbac3f7885afb1dcaa5e6`
+- CATALOG-0351 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/CatalogMcpTools.cs` · `9f765685b1a07e3ad7cbac42492c069a8845fd8f5dcd01f8f5f0e71218947e59`
+- CATALOG-0352 · باز · `corevia-catalog/src/CatalogService.Mcp/Mcp/McpTransportSelector.cs` · `37a55baf8652b7568caccf48a20b16ff415287991ed341ba67d1b159587bfeef`
+- CATALOG-0353 · باز · `corevia-catalog/src/CatalogService.Mcp/Program.cs` · `e63bedd5eec2f1c28ce8d24fbbd18c48fa23f7262e3819898c679428f8a4d164`
+- CATALOG-0354 · باز · `corevia-catalog/test/CatalogService.Api.Tests/AccessEnforcementTests.cs` · `de7d40e6b0c31c3919b8f770d0fafa558889b83ef3f952654856be974cf223cd`
+  - L35 · `public async Task InitializeAsync()`
+  - L53 · `public async Task DisposeAsync() => await _app.DisposeAsync();`
+  - L70 · `public void Every_action_is_public_by_design_or_asks_for_one_permission_of_the_catalog_and_every_non_public_key_is_reached_by_a_scope()`
+  - L108 · `public async Task A_request_without_a_token_is_401_on_a_protected_route_and_passes_on_a_public_one()`
+  - L116 · `public async Task A_token_without_a_matching_scope_gets_403_on_protected_routes_and_still_reads_the_public_ones()`
+  - L128 · `public async Task The_read_scope_opens_the_reads_and_the_validate_routes_and_not_the_writes()`
+  - L137 · `public async Task The_write_scope_opens_the_writes_and_the_reads_as_the_old_policies_did()`
+  - L146 · `public async Task The_legacy_validate_scope_opens_the_reads_and_never_the_writes()`
+  - L153 · `public async Task An_operator_role_passes_everywhere_and_a_scope_is_not_needed()`
+- CATALOG-0355 · باز · `corevia-catalog/test/CatalogService.Api.Tests/ControllerBehaviorTests.cs` · `29fe94663b4e68b0a0597be229bcd422c45834d6c17f83074bd0d191f898a63f`
+  - L94 · `public async Task Unit_Reads_Map_To_Queries()`
+  - L114 · `public async Task Unit_Writes_Map_To_Commands_And_Status_Codes()`
+  - L136 · `public async Task Currency_Controller_Maps_Reads_And_Writes()`
+  - L164 · `public async Task SaleType_Controller_Maps_Reads_And_Writes()`
+  - L190 · `public async Task Stock_Controller_Maps_Reads_Writes_And_The_Availability_Batch()`
+  - L225 · `public async Task Item_Controller_Maps_Queries_Filters_And_Validation_Batch()`
+  - L261 · `public async Task Price_Controller_Maps_Queries_And_Resolve_Batch()`
+  - L300 · `public async Task Defaults_Controller_Returns_The_Defaults()`
+  - L309 · `public async Task Checkout_Validation_Forwards_Items_And_Treats_Null_Items_As_Empty()`
+  - L330 · `public async Task Product_Controller_Maps_The_Paged_Query_Including_The_Sort_Option_And_Sale_Types()`
+  - L360 · `public async Task Product_Sort_Options_Map_To_Domain_Sort_Fields(ProductSortOption option, ProductSortField expected)`
+  - L371 · `public async Task Product_GetById_GetByCode_Return_404_When_Missing()`
+  - L389 · `public async Task Product_Verify_Reports_Existence_Active_And_Stock()`
+  - L404 · `public async Task Product_Excel_Endpoints_Delegate_To_The_Job_Service()`
+- CATALOG-0356 · باز · `corevia-catalog/test/CatalogService.Api.Tests/RouteAndPolicyContractTests.cs` · `4e871e3fbfbde6f0508465f914dc0c143685d35514162844eef2e12b5d0bdff2`
+  - L75 · `public void The_Api_Exposes_Exactly_The_Forty_Five_Pinned_Routes()`
+  - L86 · `public void Each_Action_Keeps_Its_Verb_Route_And_Permission(string controllerName, string action, string verb, string template, string policy)`
+  - L103 · `public void Controllers_Use_The_Versioned_Api_Prefix()`
+- CATALOG-0357 · باز · `corevia-catalog/test/CatalogService.Api.Tests/Support/RecordingMediator.cs` · `b9ee77ca868cb54aaf4d25f971a2ea311a5447ab49dd38e1ce20f14c89247952`
+  - L18 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)`
+  - L37 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L39 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)`
+- CATALOG-0358 · باز · `corevia-catalog/test/CatalogService.Api.Tests/SupportingClassesTests.cs` · `e31c23279b502c547ca257415c01ad3891d0940a5dc78be5218e7315e1fe31ad`
+  - L35 · `public void Sort_Option_Aliases_Convert(string text, ProductSortOption expected)`
+  - L42 · `public void Sort_Option_Rejects_Unknown_Text()`
+  - L50 · `public void Workbook_Contains_A_Header_Row_Escaped_Cells_And_Invariant_Numbers()`
+  - L69 · `public void Workbook_With_No_Rows_Still_Has_The_Header()`
+  - L104 · `public async Task Job_Starts_Runs_And_Serves_The_Workbook()`
+  - L127 · `public async Task Unknown_Track_Ids_Are_Failed_And_Not_Found()`
+  - L141 · `public async Task A_Second_Start_While_Pending_Reuses_The_Active_Job()`
+  - L160 · `public async Task A_Failing_Report_Is_Reported_As_422()`
+  - L173 · `public async Task Cancelled_Download_Request_Throws()`
+  - L190 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => Task.CompletedTask;`
+  - L194 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L195 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+- CATALOG-0359 · باز · `corevia-catalog/test/CatalogService.Application.Tests/GetProductsPagedQueryHandlerTests.cs` · `d4ab3b222b86c43ec4c8df3f3a30ced184c9aa3d7850d163e06dbdc4fa084947`
+  - L15 · `public async Task Handle_resolves_product_media_when_the_list_cache_is_cold()`
+- CATALOG-0360 · باز · `corevia-catalog/test/CatalogService.Application.Tests/MasterDataHandlerTests.cs` · `135cadb937f917c3a06244953c8f40d696bf638a3b25e27f5af159793501cf56`
+  - L45 · `public async Task Unit_Handlers_Read_Page_Create_Update_Delete()`
+  - L64 · `public async Task Currency_Handlers_Read_Page_Create_Update_Delete()`
+  - L82 · `public async Task SaleType_Handlers_Read_Page_Create_Update_Delete()`
+  - L100 · `public async Task Stock_Handlers_Read_Page_Create_Update_Delete()`
+  - L118 · `public async Task Item_And_Price_Writes_Always_Fail_With_The_Kit_501_Exception()`
+- CATALOG-0361 · باز · `corevia-catalog/test/CatalogService.Application.Tests/QueryHandlerTests.cs` · `8905ceb45a6e15f359ed0cf3cd85d4003aad6a776762e07bdbebed642379cbce`
+  - L51 · `public async Task Checkout_Validates_A_Sellable_Priced_In_Stock_Item_And_Computes_Tax_And_Totals()`
+  - L77 · `public async Task Checkout_Flags_Insufficient_Or_Below_Threshold_Stock(int stock, int requested, double threshold, bool expectValid)`
+  - L90 · `public async Task Checkout_Rejects_Unknown_Inactive_Or_Unsellable_Items_Without_A_Price_Lookup()`
+  - L113 · `public async Task Checkout_Requires_A_Positive_Price_With_A_Currency_Matching_Sale_Type_And_Unit()`
+  - L131 · `public async Task Checkout_Reports_No_Active_Stock()`
+  - L145 · `public async Task Checkout_Falls_Back_To_The_Cached_Snapshot_When_The_Live_Read_Fails()`
+  - L160 · `public async Task Checkout_Fails_Closed_With_No_Lines_When_Live_And_Snapshot_Both_Fail()`
+  - L175 · `public async Task Checkout_Does_Not_Swallow_Caller_Cancellation_Into_The_Snapshot_Fallback()`
+  - L199 · `public async Task Availability_Handles_Units_Ratios_And_Unavailable_Items()`
+  - L229 · `public async Task Availability_Ignores_The_Secondary_Unit_When_The_Ratio_Is_Missing_Or_Zero()`
+  - L242 · `public async Task Resolve_Price_Batch_Picks_The_Highest_Fee_For_The_Unit_Or_Reports_Not_Found()`
+  - L265 · `public async Task Price_Queries_Enrich_The_Dto_With_Related_Entities()`
+  - L289 · `public async Task Item_Queries_Map_Units_And_Filters()`
+  - L306 · `public async Task Validate_Items_Finds_By_Id_Then_Falls_Back_To_An_Active_Sellable_Title_Search()`
+  - L325 · `public async Task Defaults_Pick_The_Main_Currency_First_Active_Stock_First_Available_Sale_Type_And_Service_Item()`
+  - L339 · `public async Task Defaults_Fall_Back_To_The_First_Sellable_Item_And_Allow_Missing_Values()`
+  - L359 · `public async Task Product_List_Maps_The_Filter_And_Sort_And_Only_Resolves_Media_For_Products_Without_Any()`
+  - L379 · `public async Task Product_By_Id_Merges_Existing_And_Resolved_Media_Without_Duplicates()`
+  - L395 · `public async Task Product_By_Code_Delegates_To_The_By_Id_Query_So_Both_Outputs_Match()`
+  - L415 · `public async Task Product_Verify_Projects_Code_Active_Stock_Id_And_Title()`
+  - L425 · `public async Task Product_Dto_Carries_The_Stock_Source_Flag_And_Defaults_To_True()`
+  - L439 · `public async Task Without_Image_Report_Lists_Only_Products_With_No_Cached_Resolved_Or_Embedded_Image_Sorted_By_Code()`
+  - L472 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => Task.CompletedTask;`
+  - L476 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L477 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+- CATALOG-0362 · باز · `corevia-catalog/test/CatalogService.Application.Tests/Support/Fakes.cs` · `74bbc513bf4a7c4331807cfc4319972868b36755f3c1f4429c20a21849fd589d`
+  - L24 · `public Task DeleteAsync(string id, CancellationToken ct) { Data.RemoveAll(x => x.Id == id); return Task.CompletedTask; }`
+  - L35 · `public Task DeleteAsync(string id, CancellationToken ct) { Data.RemoveAll(x => x.Id == id); return Task.CompletedTask; }`
+  - L46 · `public Task DeleteAsync(string id, CancellationToken ct) { Data.RemoveAll(x => x.Id == id); return Task.CompletedTask; }`
+  - L65 · `public Task DeleteAsync(string id, CancellationToken ct) { Data.RemoveAll(x => x.Id == id); return Task.CompletedTask; }`
+- CATALOG-0363 · باز · `corevia-catalog/test/CatalogService.Application.Tests/ValidatorAndBehaviorTests.cs` · `d3672f008b3a04731bffa0cc0fc9e2d919bdb9fb71630cec084cefc173c27f9c`
+  - L91 · `public void Well_Formed_Requests_Pass(object request)`
+  - L132 · `public void Malformed_Requests_Fail(object request)`
+  - L137 · `public void Every_Validator_In_The_Assembly_Is_Exercised_By_The_Tables_Above()`
+  - L152 · `public async Task Validation_Behavior_Passes_Through_Without_Validators_And_Throws_With_Failures()`
+  - L173 · `public void Pagination_Request_Clamps_And_Mapper_Copies_Paging_Fields()`
+  - L185 · `public void Options_Have_Documented_Defaults()`
+- CATALOG-0364 · باز · `corevia-catalog/test/CatalogService.Domain.Tests/DomainLayerTests.cs` · `c54b40f447275f15210ddec96dfb592423a241085f3baf1d7ac01279b2e023d2`
+  - L12 · `public void Domain_does_not_reference_an_outer_layer()`
+  - L24 · `public void Domain_assembly_is_loadable_and_has_types() =>`
+- CATALOG-0365 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/CheckoutValidationClientTests.cs` · `cde3d93a0cbbc36713ca33e60f08db19ff3147402e1cb43d78c9983c48cdc3e5`
+  - L24 · `public async Task CheckoutValidate_sends_POST_to_the_route()`
+- CATALOG-0366 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/CurrencyClientTests.cs` · `9164dc366ef0cda440399506968e179f2b1e3f5704cabb0fb0f7f761c7f02f4e`
+  - L24 · `public async Task GetAll_sends_GET_to_the_route()`
+  - L33 · `public async Task GetById_sends_GET_to_the_route()`
+  - L42 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CATALOG-0367 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/DefaultsClientTests.cs` · `8a142c01b4b63b69d879fda9c91c10d7cb0b7ddb50a02c512b606c0a940b53b6`
+  - L24 · `public async Task Get_sends_GET_to_the_route()`
+- CATALOG-0368 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/ItemClientTests.cs` · `59a479354ca9914091a40754d578efff662da3b86cb1dd080e3c7df5dd8fb3ae`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task Create_sends_POST_to_the_route()`
+  - L51 · `public async Task Update_sends_PUT_to_the_route()`
+  - L60 · `public async Task Delete_sends_DELETE_to_the_route()`
+  - L69 · `public async Task ValidateBatch_sends_POST_to_the_route()`
+- CATALOG-0369 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/PriceClientTests.cs` · `9ee3be3cacd899a8833a500df29e86528b686bd4b1a9e083067fb5c687090102`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task ResolveBatch_sends_POST_to_the_route()`
+  - L42 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CATALOG-0370 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/ProductClientTests.cs` · `ff8279e3244d06294cf902319d70b0f3f2c75b3386d303396dbf75ad3b853082`
+  - L24 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L33 · `public async Task GetById_sends_GET_to_the_route()`
+  - L42 · `public async Task GetByCode_sends_GET_to_the_route()`
+  - L51 · `public async Task VerifyBySku_sends_GET_to_the_route()`
+  - L60 · `public async Task GetWithoutImageExcel_sends_GET_to_the_route()`
+- CATALOG-0371 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/RouteParityTests.cs` · `501125f2c887db01f2b93a0460bdb536cd68ee22167d255dd594b2ae1733dd34`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- CATALOG-0372 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/SaleTypeClientTests.cs` · `46f5e603b0f1485f19ba4b9e41fd859e37e8de7fbf249dfd4551c586efbe5062`
+  - L24 · `public async Task GetAll_sends_GET_to_the_route()`
+  - L33 · `public async Task GetById_sends_GET_to_the_route()`
+  - L42 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CATALOG-0373 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/StockClientTests.cs` · `e3606a0c675ce9b2aa09f447b0e65c5efe9abbbb99f70957a77348be12abba1c`
+  - L24 · `public async Task GetAll_sends_GET_to_the_route()`
+  - L33 · `public async Task GetById_sends_GET_to_the_route()`
+  - L42 · `public async Task CheckAvailabilityBatch_sends_POST_to_the_route()`
+  - L51 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L60 · `public async Task Create_sends_POST_to_the_route()`
+  - L69 · `public async Task Update_sends_PUT_to_the_route()`
+  - L78 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CATALOG-0374 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/Support/Recording.cs` · `4791e0d7c57da72958621b9dfbfe2b4c3431f2d8949876b38c6c3c109d011380`
+- CATALOG-0375 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/TypedClientTests.cs` · `d5be55ab703259886f0609564753a8a7e6ece2c73170a6617a604f02a4e251d6`
+  - L46 · `public async Task Get_by_id_sends_a_get_with_the_escaped_route_segment_and_reads_the_json_body()`
+  - L58 · `public async Task Create_posts_the_request_object_and_returns_the_created_id()`
+  - L72 · `public async Task Delete_sends_a_delete_and_a_failure_of_the_rest_client_reaches_the_caller()`
+  - L86 · `public async Task Paged_query_values_travel_in_the_path_nulls_are_left_out_and_list_values_repeat_the_key()`
+- CATALOG-0376 · باز · `corevia-catalog/test/CatalogService.HttpApi.Client.Tests/UnitClientTests.cs` · `1f7eddb5eb601bd5ba640e51780a429a6e6a175c7a620e69a37ae4e73a6e2e9b`
+  - L24 · `public async Task GetAll_sends_GET_to_the_route()`
+  - L33 · `public async Task GetById_sends_GET_to_the_route()`
+  - L42 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CATALOG-0377 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/CT/CatalogCtHandlerTests.cs` · `6a4fffb0219c0d886e98097d457b8f25263b2ba304418664596e28dfb8a5e738`
+  - L35 · `public Task PublishChangedAsync(IEnumerable<string> productCodes, CancellationToken cancellationToken)`
+  - L42 · `if (FailFor is not null && codes.Contains(FailFor, StringComparer.Ordinal))`
+  - L59 · `public void Handlers_Declare_Their_Entity_Types()`
+  - L66 · `public async Task Insert_Publishes_Created_And_Changed_With_Image_And_Truncated_Stock()`
+  - L85 · `public async Task Update_Publishes_Updated_And_Changed_And_Falls_Back_Across_Stock_And_Price_Columns()`
+  - L102 · `public async Task Deletes_And_Rows_Without_Code_Or_Title_Are_Skipped()`
+  - L118 · `public async Task A_Failing_Change_Does_Not_Stop_The_Batch()`
+  - L134 · `public async Task A_Recording_Failure_Stops_The_Batch_So_The_Position_Is_Not_Moved_Past_It()`
+  - L152 · `public async Task Image_Resolution_Failure_Does_Not_Block_Publishing()`
+  - L166 · `public async Task Cancellation_Stops_The_Batch()`
+  - L184 · `public async Task Stock_Summary_Ignores_Deletes_Zero_Quantity_And_Rows_Without_Item_Reference()`
+  - L200 · `public async Task Stock_Summary_Without_A_Configured_Database_Cannot_Load_The_Item_And_Publishes_Nothing()`
+  - L213 · `public async Task Stock_Summary_Database_Failure_Is_Not_Swallowed_So_The_Change_Is_Retried()`
+  - L233 · `if (FailFor is not null && @event is CatalogProductCreatedIntegrationEvent { ProductCode: var code } && code == FailFor)`
+- CATALOG-0378 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/CT/StockSummaryChangeEventTests.cs` · `2f536ead858f8a61d3a7677cbfe54fe2a43171ff58e8f0e2d738ced7342b3bc1`
+  - L41 · `public Task PublishChangedAsync(IEnumerable<string> productCodes, CancellationToken cancellationToken)`
+  - L81 · `public async Task A_product_selling_out_still_publishes_a_product_changed_event()`
+  - L92 · `public async Task A_positive_stock_publishes_changed_once_per_product_and_keeps_became_available()`
+  - L103 · `public async Task The_publisher_requires_the_durable_outbox_to_be_enabled()`
+  - L123 · `public async Task A_price_change_announces_the_product_once()`
+  - L138 · `public async Task A_custom_stock_table_row_announces_its_product_through_the_configured_item_column()`
+  - L154 · `public void A_configured_custom_stock_table_is_tracked_with_the_sepidar_primary_key_convention()`
+  - L171 · `public void Stock_tracking_needs_a_configured_plain_custom_table_and_is_not_switched_off(string? field, string table, string? switchedOff)`
+- CATALOG-0379 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Media/ProductMediaTests.cs` · `df9f58f68a04e2c0e81ece283d9bf7eabd53e4097d369cc225df40afd1787a61`
+  - L23 · `public async Task Disabled_Media_Resolves_To_Nothing_Without_Calling_Storage_Or_The_Cache()`
+  - L40 · `public void Media_Is_Enabled_By_Default_So_Other_Customers_Keep_Their_Images()`
+  - L44 · `public async Task Resolver_Keeps_Only_Images_Dedupes_Sorts_And_Builds_Public_Urls()`
+  - L66 · `public async Task A_tenant_keeps_its_pictures_under_its_own_folder(string tenant, string expectedPrefix)`
+  - L78 · `public async Task Two_tenants_cache_the_pictures_of_the_same_code_apart()`
+  - L93 · `public async Task Resolver_Serves_The_Second_Call_From_Cache()`
+  - L108 · `public async Task Resolver_Returns_Empty_And_Caches_Nothing_When_Minio_Fails()`
+  - L122 · `public async Task Resolver_Ignores_Blank_Codes(string code)`
+  - L133 · `public async Task Warmup_Resolves_Only_Uncached_Goods_And_Advances_The_Cursor()`
+  - L155 · `public async Task Warmup_Resets_The_Cursor_At_The_End_Of_The_Catalog()`
+  - L216 · `public Task PutAsync(string key, Stream content, string contentType, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+  - L217 · `public Task DeleteAsync(string key, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+- CATALOG-0380 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Products/DirectProductRepositoryCodeLookupTests.cs` · `30d518c94b36a5f1235fd6ececb99fb77d6d443ab4551c224ff5b6130d717adb`
+  - L22 · `public async Task A_code_lookup_reads_only_the_matching_item_and_its_prices()`
+  - L37 · `public async Task A_provider_without_a_targeted_lookup_still_returns_the_correct_product()`
+  - L51 · `public async Task A_targeted_lookup_that_finds_nothing_falls_back_to_the_full_normalised_search()`
+  - L117 · `public Task DeleteAsync(string id, CancellationToken cancellationToken) => throw new NotSupportedException();`
+  - L127 · `public Task DeleteAsync(string id, CancellationToken cancellationToken) => throw new NotSupportedException();`
+- CATALOG-0381 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Products/ProductCodeFilterTests.cs` · `f59475c9cb96beb799dd6267cb5ea5544a588292fab0246a9fd25f3d31b69079`
+  - L12 · `public void A_code_returns_only_the_matching_product_not_the_first_page_of_the_catalog()`
+  - L23 · `public void No_code_keeps_every_product()`
+  - L32 · `public void An_unknown_code_returns_nothing()`
+- CATALOG-0382 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Products/ProductRepositoryTests.cs` · `9583c344b294ad0067d5911bfbd52bc126988406784adccfa5a04af65864c0dd`
+  - L49 · `public async Task Cached_Lists_Only_Active_Sellable_Goods()`
+  - L60 · `public async Task Cached_IncludeInactive_Adds_Inactive_But_Never_Services_Or_Unsellable()`
+  - L71 · `public async Task Cached_Pushes_Products_Below_The_Minimum_Stock_To_The_End()`
+  - L91 · `public async Task Cached_Supports_Every_Sort_Field_In_Both_Directions(ProductSortField field)`
+  - L104 · `public async Task Cached_Code_Descending_Is_Newest_First()`
+  - L114 · `public async Task Cached_Filters_By_Title_Category_Code_And_Price_Range()`
+  - L136 · `public async Task Cached_Filters_By_Sale_Type()`
+  - L151 · `public async Task Cached_Paging_Slices_The_Result()`
+  - L162 · `public async Task Cached_GetById_GetByCode_And_GetAll_Hide_Invisible_Products()`
+  - L199 · `public async Task Direct_Builds_Products_From_The_Ports_Without_A_Cache()`
+  - L214 · `public async Task Direct_GetById_GetByCode_And_GetAll()`
+- CATALOG-0383 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/ProviderSelectionTests.cs` · `565013defdf86c3890ae76482f23db5aa1165d873c65ab5bf730fc13a95d6b1b`
+  - L58 · `public void Rest_Is_The_Default_And_The_Fallback(string? configured)`
+  - L77 · `public void Db_Provider_Is_Selected_Case_Insensitively(string configured)`
+  - L93 · `public void Rest_Branch_Registers_Real_Sync_Services_And_Eight_Warmup_Jobs()`
+  - L108 · `public void Db_Branch_Registers_NoOp_Sync_Services_And_No_Warmup_Jobs()`
+  - L123 · `public void The_Mcp_Host_Never_Registers_Warmup_Jobs_Or_Change_Tracking()`
+  - L137 · `public void Db_Branch_Wires_The_Kit_SqlServer_Provider_From_The_Sqlserver_Keys()`
+  - L161 · `public void Db_Branch_Rejects_Incomplete_Credentials_When_The_Context_Is_Built()`
+  - L175 · `public void Db_Branch_Uses_Integrated_Security_Without_Credentials()`
+  - L188 · `public void Business_Id_Encoder_Requires_The_Configured_Provider_Name()`
+  - L198 · `public void Both_Branches_Register_Kit_Media_Storage_With_Minio_As_The_Default(string provider)`
+  - L210 · `public void Media_Storage_Keys_Win_Over_The_Legacy_Minio_Keys_And_RustFs_Can_Be_Selected()`
+- CATALOG-0384 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SepidarDb/SepidarDbHarness.cs` · `da135631bab62aed82c61c5b14af05b961b1bf06442ef53628ca8cafef9d3f06`
+  - L36 · `public void Dispose()`
+- CATALOG-0385 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SepidarDb/SepidarDbHealthCheckTests.cs` · `4eda5c7ccee2c0c4bec854487d64c1029d1ceed16f84d791c8abddf37a7baddb`
+  - L15 · `public async Task A_database_that_answers_is_healthy()`
+  - L23 · `public async Task A_wrong_database_or_login_is_unhealthy_and_names_no_coordinates()`
+  - L34 · `public async Task A_database_that_does_not_answer_in_time_is_unhealthy()`
+  - L43 · `public async Task The_callers_own_cancellation_is_not_reported_as_a_database_failure()`
+- CATALOG-0386 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SepidarDb/SepidarDbInfrastructureTests.cs` · `4467488f6eccd486695cbf75ce15136694c434ef362ba1fd774b4cf9c2f4df79`
+  - L31 · `public void Connection_Settings_Default_To_Localhost_And_The_Sepidar01_Database()`
+  - L44 · `public void Connection_String_Uses_The_Kit_Builder_With_Credentials_And_Named_Instances()`
+  - L70 · `public void Business_Ids_Are_Stable_Per_Entity_And_Round_Trip()`
+  - L89 · `public async Task Retry_Policy_Returns_The_Result_When_The_Action_Succeeds()`
+  - L98 · `public async Task Retry_Policy_Retries_Only_When_The_Database_Is_Unavailable()`
+  - L113 · `public async Task Retry_Policy_Lets_Business_Errors_Through_Without_Retrying()`
+  - L127 · `public async Task Retry_Policy_Stops_When_Cancelled_While_The_Database_Stays_Down()`
+  - L135 · `public void Connectivity_Guard_Recognises_Database_Failures_Through_Inner_Exceptions()`
+  - L144 · `public async Task Startup_Service_Skips_The_Wait_Unless_The_Db_Provider_Is_Selected()`
+  - L159 · `public async Task Startup_Service_Waits_For_The_Database_When_The_Db_Provider_Is_Selected()`
+  - L179 · `public async Task Item_Inventory_Sums_Stock_Rows_And_Can_Be_Narrowed_To_One_Stock()`
+- CATALOG-0387 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SepidarDb/SepidarDbItemPriceTests.cs` · `c0047b18224ea44e99e8428bb550dfd8b599831d739f27cefbc5ace5cf343e2f`
+  - L45 · `public async Task Items_Map_Fields_Without_Inventory_When_There_Are_No_Stock_Rows()`
+  - L63 · `public async Task Items_Paged_Filter_Sort_And_Slice()`
+  - L82 · `public async Task Item_GetById_And_GetByCode()`
+  - L99 · `public void Stock_Source_Field_Must_Be_A_Plain_Column_Identifier()`
+  - L111 · `public async Task Prices_GetAll_Keeps_Only_The_Latest_Note_Per_Item_And_Sale_Type()`
+  - L125 · `public async Task Prices_Paged_Filter_Sort_And_GetById()`
+  - L146 · `public async Task Fiscal_Year_Resolver_Prefers_The_Current_Active_Year_Then_Falls_Back_To_The_Active_Status()`
+  - L163 · `public async Task Price_GetAll_With_Fiscal_Year_Excludes_Notes_Dated_After_The_Year_End()`
+  - L175 · `public void Stock_Source_Table_And_Id_Column_Default_To_The_Historical_Fmk_Item_Source()`
+  - L192 · `public void Stock_Source_Table_And_Column_Are_Validated_When_A_Field_Is_Configured(string table, string column, bool valid)`
+  - L207 · `public async Task Without_A_Stock_Source_Field_Items_Keep_Ledger_Stock_And_Report_A_Source_Value()`
+- CATALOG-0388 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SepidarDb/SepidarDbMasterDataRepositoryTests.cs` · `1dfec52591e441ef1d856a2a8839395deeb3aceb2f9e2194ecd652048ec6b4aa`
+  - L19 · `public async Task Unit_Create_Read_Page_Update_Delete_Round_Trip()`
+  - L41 · `public async Task Unit_Lookup_And_Writes_Of_Unknown_Ids_Behave()`
+  - L58 · `public async Task Currency_Writes_Persist_Only_The_Title()`
+  - L81 · `public async Task Stock_Writes_Persist_Only_The_Title_And_Default_The_Rest()`
+  - L103 · `public async Task SaleType_Maps_Market_And_Persists_Only_The_Title()`
+- CATALOG-0389 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SepidarRest/SepidarClientTests.cs` · `3486fb06d0c8a69259d7bf0c1c992bbb91198f32b1b2f3cd1032e02f11ed3ef5`
+  - L21 · `public void Resolves_The_Named_Kit_Provider()`
+  - L29 · `public async Task Get_Returns_The_Body_And_Drops_Empty_Query_Values()`
+  - L43 · `public async Task Get_Without_Query_Passes_No_Query()`
+  - L51 · `public async Task Post_And_Put_Serialize_The_Body_With_Declared_Property_Names()`
+  - L67 · `public async Task Upstream_Failure_Status_Maps_To_ExternalServiceException_With_That_Status(HttpStatusCode status)`
+  - L79 · `public async Task Redirect_Style_Status_Below_400_Is_Reported_As_Bad_Gateway()`
+  - L89 · `public async Task Transport_Failure_Maps_To_Bad_Gateway()`
+  - L101 · `public async Task Http_Timeout_Maps_To_Gateway_Timeout()`
+  - L112 · `public async Task Caller_Cancellation_Is_Not_Wrapped()`
+- CATALOG-0390 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SepidarRest/SepidarRestRepositoriesTests.cs` · `ee826229b2a011930859fdf801b313e6ce96663aa353217bab55158e9f07e46b`
+  - L39 · `public async Task Units_Map_To_Business_Ids_And_Are_Cached()`
+  - L57 · `public async Task Paging_Reports_Total_And_Slices()`
+  - L70 · `public async Task Currencies_SaleTypes_And_Stocks_Map_Fields()`
+  - L88 · `public async Task Live_Reads_Bypass_The_Cache()`
+  - L101 · `public async Task Items_Only_Return_Active_Sellable_And_Filter_Sort_Page()`
+  - L125 · `public async Task Prices_Filter_By_SaleType_And_Item_And_Sort_By_Fee()`
+  - L149 · `public async Task Price_Minimum_Fee_Option_Filters_Cheap_Prices()`
+  - L160 · `public async Task Writes_Are_Not_Supported_By_The_Rest_Provider()`
+  - L179 · `public async Task Cold_Upstream_Failure_Is_An_ExternalServiceException(string path)`
+  - L204 · `public async Task Invalid_Payload_Is_An_ExternalServiceException(string path)`
+  - L224 · `public async Task Unknown_Enum_Values_From_Sepidar_Are_Rejected()`
+  - L235 · `public async Task Refresh_Keeps_The_Last_Healthy_Data_When_Sepidar_Fails()`
+  - L253 · `public async Task Refresh_Replaces_The_Cache_When_Sepidar_Answers()`
+  - L265 · `public async Task Products_Combine_Items_Prices_Units_And_Titles()`
+- CATALOG-0391 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Support/CatalogTestHost.cs` · `e904d343215ff5dd0c04ebe6991f27733a987cad33e90e7c5b752304d3fec725`
+  - L51 · `public void Dispose()`
+- CATALOG-0392 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Support/FixedEndpoint.cs` · `94fd989021c633158068505c8eabff6d88f8b18c1df197fedd5930bd18d6487b`
+- CATALOG-0393 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Support/InMemoryCacheService.cs` · `2ed8a665e200fdf50e95f3752474acd7b8ad109da69ee1d9765c6f58497f561a`
+  - L10 · `public Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+  - L22 · `public Task SetEncryptedAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+- CATALOG-0394 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Support/ScriptedRestClient.cs` · `34881600e33fd8f055ef2296ccb219c2cbff7d982e5e57e3763f270c82972071`
+- CATALOG-0395 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Support/TenantHost.cs` · `45d3fa20fe6b02b4774e1f3a0cc962623aebb04ea55cdf7e6ace0804474b77ad`
+  - L43 · `public void Dispose()`
+- CATALOG-0396 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/SyncJobs/SyncJobTests.cs` · `6dd8820ce1285de1d5226021d17403d0b91b6f8d6a96ffd9f913d8edc9207618`
+  - L26 · `public Task WarmupNextBatchAsync(CancellationToken ct) => Record("images");`
+  - L60 · `public async Task Each_Warmup_Job_Has_Its_Name_Interval_And_Delegates_To_Its_Sync_Service(string name, TimeSpan interval, string expectedCall, IDataSyncJob job, Probe probe)`
+  - L71 · `public async Task A_warmup_job_runs_once_for_every_tenant_and_a_failing_tenant_does_not_stop_the_others()`
+  - L95 · `public async Task Rest_Sync_Services_Refresh_Their_Cache_From_Sepidar()`
+  - L114 · `public async Task Unit_Sync_Surfaces_A_Sepidar_Failure_To_The_Warmup_Job()`
+  - L124 · `public async Task Db_Provider_Sync_Services_Are_NoOps()`
+- CATALOG-0397 · باز · `corevia-catalog/test/CatalogService.Infrastructure.Tests/Tenancy/TenantIsolationTests.cs` · `d4f121db5ce5ec4c43184da92f699b6765ec33fb07b1dd5cfa37a0e25455057d`
+  - L27 · `public void A_tenant_reaches_its_own_accounting_system_and_never_the_default_tenants()`
+  - L48 · `public async Task Each_call_goes_to_the_address_of_its_tenant_and_names_the_tenant()`
+  - L60 · `public async Task Two_tenants_on_one_cache_never_read_each_others_units()`
+  - L78 · `public void A_tenant_reaches_its_own_database_and_the_default_tenant_keeps_the_older_keys()`
+- CATALOG-0398 · باز · `corevia-catalog/test/CatalogService.Mcp.Tests/CatalogMcpCatalogParityTests.cs` · `7db1776a6b0dc6809d75d2db6ee82133524c7d499ed273d6d3a0f24f07b2e994`
+  - L32 · `public void Every_Api_Route_Is_Covered_By_Exactly_One_Tool_Route_Count()`
+  - L43 · `public void Catalog_Names_Permissions_And_Api_Permissions_Are_Unique_And_Namespaced()`
+  - L57 · `public void Every_Catalog_Tool_Is_Exposed_By_The_Mcp_Server_Type_And_Vice_Versa()`
+  - L69 · `public void Sensitive_Tools_Are_Approval_Gated_And_Take_A_Confirm_Argument_While_Reads_Are_ReadOnly()`
+  - L100 · `public void Tools_Never_Take_A_User_Or_Tenant_Selector()`
+  - L110 · `public void Self_Audience_Is_Exactly_The_Anonymous_Public_Reads()`
+  - L121 · `public void Tool_Policies_Match_The_Policy_Of_The_Rest_Routes_They_Mirror()`
+  - L144 · `public void The_Manifest_And_Permission_Catalog_Name_Every_Tool_And_Permission()`
+  - L159 · `public void The_Mcp_Project_Never_References_The_Api_Project()`
+- CATALOG-0399 · باز · `corevia-catalog/test/CatalogService.Mcp.Tests/CatalogMcpExecutionContextResolverTests.cs` · `a01379cceded0692121fc50b21ac82215e9a274de7f7234d9a1bc61ae8be94a6`
+  - L28 · `public void Throws_Unauthenticated_WhenPrincipalIsNull()`
+  - L32 · `public void Throws_Unauthenticated_WhenIdentityNotAuthenticated()`
+  - L37 · `public void Throws_ActorMissing_WhenSubjectClaimAbsent()`
+  - L42 · `public void Throws_ScopeDenied_WhenMcpScopeMissing_EvenWithEveryApiGrant()`
+  - L52 · `public void Public_Read_Tools_Need_Only_The_Explicit_Mcp_Scope()`
+  - L65 · `public void Admin_Tools_Throw_When_The_Mcp_Scope_Is_Granted_Without_Api_Authority(string policy)`
+  - L79 · `public void Read_And_Validate_Tools_Accept_Superadmin_Or_Any_Catalog_Scope(string? role, string? apiScope)`
+  - L93 · `public void Service_Access_Tools_Need_Superadmin_Or_The_Write_Scope(string? role, string? apiScope, bool allowed)`
+  - L112 · `public void Superadmin_Is_Recognised_Through_The_Mapped_Role_Claim_Type_Too()`
+  - L121 · `public void Scope_Claims_Can_Be_Space_Separated_Or_Come_From_The_Scp_Claim()`
+  - L130 · `public void Correlation_Id_Comes_From_The_Http_Trace_Identifier()`
+- CATALOG-0400 · باز · `corevia-catalog/test/CatalogService.Mcp.Tests/CatalogMcpPrincipalResolverTests.cs` · `74c9b252452df6618428b9e4fbfa502090f783202dd514f12180e91e28e665ea`
+  - L34 · `public void Http_Requests_Use_The_Authenticated_Http_User()`
+  - L42 · `public void Unauthenticated_Http_Requests_Never_Fall_Back_To_The_Stdio_Token()`
+  - L48 · `public void Stdio_Token_Is_Validated_And_Becomes_The_Principal()`
+  - L65 · `public void Expired_Stdio_Token_Is_Rejected()`
+- CATALOG-0401 · باز · `corevia-catalog/test/CatalogService.Mcp.Tests/CatalogMcpToolExecutorTests.cs` · `a173ce91c419bea3ff5cf34b4eb9b3af611513bcd077d3352877d855da1bd848`
+  - L29 · `public void Record(string toolName, string actor, string correlationId, McpAuditOutcome outcome, string? reason = null)`
+  - L43 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest`
+  - L57 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L58 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+  - L81 · `public async Task Every_Tool_Dispatches_Its_Application_Request_Through_Mediatr_And_Audits_Acceptance(string toolName)`
+  - L104 · `public async Task Read_Results_Are_Serialized_As_Web_Json_Text_Content()`
+  - L119 · `public async Task Missing_Lookups_Become_Not_Found_And_Verify_Reports_Non_Existence()`
+  - L135 · `public async Task Verify_Found_Product_Mirrors_The_Rest_Shape()`
+  - L148 · `public async Task Application_Validators_Run_Before_Dispatch()`
+  - L160 · `public async Task Missing_Mcp_Scope_Is_Denied_Audited_And_Never_Dispatched()`
+  - L174 · `public async Task Unauthenticated_Calls_Are_Denied_As_Anonymous()`
+  - L192 · `public async Task Sensitive_Tools_Refuse_To_Run_Without_Confirmation(string toolName)`
+  - L216 · `public async Task Deletes_Run_Through_The_Void_Pipeline_And_Report_Deleted()`
+  - L229 · `public async Task Handler_Failures_Are_Audited_As_Failed_And_Rethrown()`
+  - L240 · `public async Task Item_And_Price_Writes_Surface_The_Application_501()`
+- CATALOG-0402 · باز · `corevia-catalog/test/CatalogService.Mcp.Tests/GeneratedToolCases.cs` · `7eb69f8953aedfc93cfcc3762c145f4ead8857d0161067ee643c0b2c48513421`
+- CATALOG-0403 · باز · `corevia-catalog/test/CatalogService.Mcp.Tests/McpTransportSelectorTests.cs` · `70ef2338ea3d1805695c81aa715cb072eb38d57602d0d3460ba24a790117475c`
+  - L14 · `public void Resolve_ReturnsHttp_ByDefaultOrWhenConfiguredAnyEnvironment(string? transport, string environment)`
+  - L18 · `public void Resolve_ReturnsStdio_InDevelopment()`
+  - L25 · `public void Resolve_Throws_WhenStdioRequestedOutsideDevelopment(string? environment)`
+  - L32 · `public void Resolve_Throws_ForUnsupportedTransport()`
+  - L39 · `public void Options_Default_To_Loopback_Http()`
+## corevia-market/CatalogService · 6b0aa11ef186
+
+- CATALOG-0404 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Common/IdResponse.cs` · `07810ff35b90cf3aa08c85436e1ce684fb18cd7a21a0c27f7c7918f98a51e714`
+- CATALOG-0405 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Currencies/CreateCurrencyRequest.cs` · `a6589665118a189b5e089dd7b762687ff7dc177413f1c12daa05fc9cb2e8b2e6`
+- CATALOG-0406 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Currencies/UpdateCurrencyRequest.cs` · `78e0f6d9218157d0d61c1eb151a4c19f86a36a3302f2920f944e323b87edb670`
+- CATALOG-0407 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Items/CreateItemRequest.cs` · `04cbe92595e0719cebd6fc6d89ae002aafe6015b2c80519ad53f1329ebc35eaa`
+- CATALOG-0408 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Items/UpdateItemRequest.cs` · `2134934fe9d99ce7c809b33442513bf15fd6cf201ba39895839034beb17c5278`
+- CATALOG-0409 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Prices/CreatePriceRequest.cs` · `529283487a3f33aa7281896ee3550a2ca89e2312fe568d42930e71f3f25b84df`
+- CATALOG-0410 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Prices/ResolvePriceBatchRequest.cs` · `88523e33b3ff5cc5692f20295092f7a1eb0db0eddc5ee54b0528ec4e2c96a974`
+- CATALOG-0411 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Prices/UpdatePriceRequest.cs` · `f7c5e637ac844226d239fcb3fa8eaf4058f990cea6d2a63c4e0690e9a46aaf67`
+- CATALOG-0412 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Products/ProductSortOption.cs` · `8796ec4a374e11405fde9df591826757731069276181bcc7235db63863cc7009`
+- CATALOG-0413 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Products/ProductSortOptionTypeConverter.cs` · `ff7b8d5858da3877db997cc263ecb0b867da056fb110d30b0798471053a6a3eb`
+- CATALOG-0414 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Products/ProductVerifyResponse.cs` · `75ef35c48923ccfc7a43ab18610f1f7052e5cb0216b12d33c1ad2c0c571010e9`
+- CATALOG-0415 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Products/WithoutImageExcelReportStatusResponse.cs` · `d05db711795bbd75f3563fde7b1c07ffa593f1aee5337955af6795a949c4c084`
+- CATALOG-0416 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/SaleTypes/CreateSaleTypeRequest.cs` · `67e30050ef5e90088675c90ea7486126c5ee390ac0d38b9368b617c7e0fe97c3`
+- CATALOG-0417 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/SaleTypes/UpdateSaleTypeRequest.cs` · `3a7686bb739291797be68483e0063fa516822afb651dc4e872055f8bdc34908e`
+- CATALOG-0418 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Stocks/CheckAvailabilityBatchRequest.cs` · `44a020b743cccc7efb29908a615376088d39b72e92b394ff599ca60eb840b740`
+- CATALOG-0419 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Stocks/CreateStockRequest.cs` · `30b7ace27e968e58c7fd0eced70c8291aa89cc3b77f12c3dc22482e914d258ea`
+- CATALOG-0420 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Stocks/UpdateStockRequest.cs` · `efc1862aeec8e016d517a857bb1341ed7e908129b91842dd7ce0f6210937a48f`
+- CATALOG-0421 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Units/CreateUnitRequest.cs` · `e884d03c0d25138b6d746e337fe10de1aec3b3eed77252a2e4fcca07f6e06ebf`
+- CATALOG-0422 · باز · `corevia-market/CatalogService/CatalogService.Api/Contracts/Units/UpdateUnitRequest.cs` · `fc791ffa78923df6d6b84f2181411105e19dd1d02b8c2d922043085d4c10baba`
+- CATALOG-0423 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/CheckoutValidationController.cs` · `2f8bae9d42be19a3d3bb97e40d3421d4ff2298c4aad7639861e0a67f3390847e`
+  - L12 · `[Route("v1/api/Catalog")]`
+  - L27 · `[HttpPost("CheckoutValidate")]`
+- CATALOG-0424 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/CurrencyController.cs` · `2d40704800f7ce2ffa50bafb5e01a11a0d6e4765bc0c8993fd4d5301a83e9ad0`
+  - L17 · `[Route("v1/api/[controller]")]`
+  - L28 · `[HttpGet]`
+  - L37 · `[HttpGet("{id}")]`
+  - L47 · `[HttpGet("Paged")]`
+  - L56 · `[HttpPost]`
+  - L66 · `[HttpPut("{id}")]`
+  - L75 · `[HttpDelete("{id}")]`
+- CATALOG-0425 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/DefaultsController.cs` · `900c324fe7440b01529618dfce500056b88a75e62f4cf4a41d3b9d6ea76ba956`
+  - L14 · `[Route("v1/api/[controller]")]`
+  - L28 · `[HttpGet]`
+- CATALOG-0426 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/ItemController.cs` · `bdc4b6a416c74d1977d6a8ec1f180db668135f0be6e4d09b076a9ccd59111daf`
+  - L20 · `[Route("v1/api/[controller]")]`
+  - L31 · `[HttpGet("{id}")]`
+  - L41 · `[HttpGet("Paged")]`
+  - L71 · `[HttpPost]`
+  - L81 · `[HttpPut("{id}")]`
+  - L90 · `[HttpDelete("{id}")]`
+  - L103 · `[HttpPost("ValidateBatch")]`
+- CATALOG-0427 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/PriceController.cs` · `0500544018318fe32ea5360922840aad691a7257749f35fff0b04f60b77a665e`
+  - L20 · `[Route("v1/api/[controller]")]`
+  - L31 · `[HttpGet("{id}")]`
+  - L41 · `[HttpPost("ResolveBatch")]`
+  - L55 · `[HttpGet("Paged")]`
+  - L79 · `[HttpPost]`
+  - L89 · `[HttpPut("{id}")]`
+  - L98 · `[HttpDelete("{id}")]`
+- CATALOG-0428 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/ProductController.cs` · `4cc570fa761431bc3b85c8bbb135165dd1b506c3aa1eb37a71a6072c61913edd`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L27 · `[HttpGet]`
+  - L67 · `[HttpGet("{id}")]`
+  - L77 · `[HttpGet("ByCode/{code}")]`
+  - L87 · `[HttpGet("~/v1/api/products/{sku}/verify")]`
+  - L113 · `[HttpGet("WithoutImageExcel")]`
+  - L129 · `[HttpGet("WithoutImageExcel/Download/{trackId}")]`
+- CATALOG-0429 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/SaleTypeController.cs` · `1ee9b8adaf617816d29457933834195158516508efc0015bd4de0b65c0a41c40`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L34 · `[HttpGet]`
+  - L43 · `[HttpGet("{id}")]`
+  - L53 · `[HttpGet("Paged")]`
+  - L62 · `[HttpPost]`
+  - L72 · `[HttpPut("{id}")]`
+  - L81 · `[HttpDelete("{id}")]`
+- CATALOG-0430 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/StockController.cs` · `8c01b9b3e37191e721b8ab0253d19d7e2319583e06aa73c26c7fb45a44bc641d`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet]`
+  - L38 · `[HttpGet("{id}")]`
+  - L48 · `[HttpPost("CheckAvailabilityBatch")]`
+  - L62 · `[HttpGet("Paged")]`
+  - L71 · `[HttpPost]`
+  - L81 · `[HttpPut("{id}")]`
+  - L90 · `[HttpDelete("{id}")]`
+- CATALOG-0431 · باز · `corevia-market/CatalogService/CatalogService.Api/Controllers/UnitController.cs` · `a82f8430a192e60b83e31e26444b87fca721375c554de87a0052f06656b0e3c5`
+  - L17 · `[Route("v1/api/[controller]")]`
+  - L28 · `[HttpGet]`
+  - L37 · `[HttpGet("{id}")]`
+  - L47 · `[HttpGet("Paged")]`
+  - L56 · `[HttpPost]`
+  - L66 · `[HttpPut("{id}")]`
+  - L75 · `[HttpDelete("{id}")]`
+- CATALOG-0432 · باز · `corevia-market/CatalogService/CatalogService.Api/Program.cs` · `001d6982ae49e57ab893a7942ef7b101c5ab1ad3d307ffb4eb9dcb5827e45991`
+- CATALOG-0433 · باز · `corevia-market/CatalogService/CatalogService.Api/Services/Products/WithoutImageExcelReportBuilder.cs` · `8fdf29a366a781fd3d8a747b1dc7f631dcafc37fd9a383694f39b2a8a6e6d789`
+- CATALOG-0434 · باز · `corevia-market/CatalogService/CatalogService.Api/Services/Products/WithoutImageExcelReportJobService.cs` · `f40c62ecf694a80bf6996a39086546b8e3e3099b994aa486b303673625b95226`
+- CATALOG-0435 · باز · `corevia-market/CatalogService/CatalogService.Application/AssemblyMarker.cs` · `9480aa9b3e99989c2a256fbee1ed8674508e81d9940a1aebc5b376c85a77d62a`
+- CATALOG-0436 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Behaviors/ValidationBehavior.cs` · `85a030e059f8e6cc2ec23d74c557325c74c60ce90dac44582ec132b1881dd9ec`
+- CATALOG-0437 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Configuration/CheckoutValidationOptions.cs` · `d068e3603acd41020fa34154832214da3a120c1bc3b2ca8d2344c0b3847492c2`
+- CATALOG-0438 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Configuration/ProductVisibilityOptions.cs` · `6169311c4e0b5ca72b5501c00963b8a8dc71711c7842e1e0986e4f194e908329`
+- CATALOG-0439 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Exceptions/NotImplementedFeatureException.cs` · `b60092b59e507b43ae72daea95ba2833f31d2495953cd05f228edeb55fe0fba0`
+- CATALOG-0440 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Pagination/PagedResponse.cs` · `6eeb51e1f4013d075bdcaaf9ce3fe4bd95323021d34c81571991020964b827ea`
+- CATALOG-0441 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Pagination/PaginationMapper.cs` · `a36ee0a400898110bd094e17515a6f31245aea935fc8f8109cdf917b25ad2cd7`
+- CATALOG-0442 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Pagination/PaginationRequest.cs` · `bec1302ede6eb92ee9ef0e06c17604c6b9d24efa2e814a1461413c2334542544`
+- CATALOG-0443 · باز · `corevia-market/CatalogService/CatalogService.Application/Common/Sorting/SortDirection.cs` · `0f5b1850edb499895b85e0bd56d5a70593eb57d112133fa1daaf877fc715dad8`
+- CATALOG-0444 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/CheckoutValidation/Dtos/CheckoutValidateRequest.cs` · `7790cec4bb064409d047624a4a5809ba32e570af0fa71524ec3d51eeb0301a12`
+- CATALOG-0445 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/CheckoutValidation/Dtos/CheckoutValidateResponse.cs` · `bbc94516ad9309bec910d031b56a2e87b0d9beaf4ce5dbfca1861184048266a2`
+- CATALOG-0446 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/CheckoutValidation/Queries/CheckoutValidate/CheckoutValidateQuery.cs` · `5c24baa8e6cb1dd84b59b2145c36ee206cb34d4510ea05ada3d1682a144e450f`
+- CATALOG-0447 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/CheckoutValidation/Queries/CheckoutValidate/CheckoutValidateQueryHandler.cs` · `398d733f1eb65ce37f741ecad8107e634e372cd45452959bb331b21f13e629c2`
+  - L78 · `if (string.IsNullOrWhiteSpace(stockId))`
+  - L86 · `if (!items.TryGetValue(requestItem.ItemId.ToString(), out var item) || !item.IsActive || !item.IsSellable)`
+  - L107 · `if (!isAvailable)`
+- CATALOG-0448 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/CheckoutValidation/Queries/CheckoutValidate/CheckoutValidateQueryValidator.cs` · `c5aa88e49e46958143191154ca251c08fd1f5525a93e1ba8e9a88d5cc15223fe`
+- CATALOG-0449 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Create/CreateCurrencyCommand.cs` · `e4ba0f9ec26c05a4956f0620b3f7c47408312db2043cf719b153ca733d26b185`
+- CATALOG-0450 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Create/CreateCurrencyCommandHandler.cs` · `20f7807d3c76cfeb1fae304f565d7b22d621d33af9b17b7317f6a339a9512188`
+- CATALOG-0451 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Create/CreateCurrencyCommandValidator.cs` · `bf48d572c0edc19c7a9698a206d5f30b4e833ba7e2606abf2058448b39b4a54f`
+- CATALOG-0452 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Delete/DeleteCurrencyCommand.cs` · `e2a2582cbfcf332276f02661a598fa92a77d0f8114d63e18cedf73925e655fb2`
+- CATALOG-0453 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Delete/DeleteCurrencyCommandHandler.cs` · `b47a3be03f129adfdefb7d6c47f97b2677554e141815e18553bedc3fa973783a`
+- CATALOG-0454 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Delete/DeleteCurrencyCommandValidator.cs` · `514996578e968d9e8f8b86c86f199fb1b510e0dea153cb82e840c89a1aef81a1`
+- CATALOG-0455 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Update/UpdateCurrencyCommand.cs` · `4a0f55370ce5ae5062e7f6e50de344c65d4cd272415f3fa90807aac4e35b01a1`
+- CATALOG-0456 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Update/UpdateCurrencyCommandHandler.cs` · `7bf05f898b2d82e2fde15ef82abd379b537cec595d44d39b007409fdcbf0d862`
+- CATALOG-0457 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Commands/Update/UpdateCurrencyCommandValidator.cs` · `b811718af6fb0311a4d20d6e63d4511f5c4ed7b73a27af071a9b258caef59edd`
+- CATALOG-0458 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Dtos/CurrencyDto.cs` · `23b8532b39d8e8c10695c205335298f1e08ac27476dc1fe6890f4a35297cb91e`
+- CATALOG-0459 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Mappers/CurrencyMapper.cs` · `34b312ace4e41b4ab2ffea3bd2dc09e35ebba1a912f91339a75638e2ac26acf6`
+- CATALOG-0460 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetAll/GetCurrenciesQuery.cs` · `2e7f11d887109d4d92d4ae7a749a95d10caf449d1ef3e68a04e6df57289b31ae`
+- CATALOG-0461 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetAll/GetCurrenciesQueryHandler.cs` · `c9eb070a3984d019f50c1a7e29f466740fd7f329eaa761c6d90e1d37ba4640a0`
+- CATALOG-0462 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetById/GetCurrencyByIdQuery.cs` · `bad779f4ac1d6c3ab138d607bfb6e5adb1103bbd19a3f406aa710c95d277d07f`
+- CATALOG-0463 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetById/GetCurrencyByIdQueryHandler.cs` · `042c19b16059a1c368b72c2765c397a3765ee564b953297425272440fa59a22d`
+- CATALOG-0464 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetById/GetCurrencyByIdQueryValidator.cs` · `88e034705fb404ba552c2b8ca22affb66b991d5f3110081f7d4fad5d7da8bd0e`
+- CATALOG-0465 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetPaged/GetCurrenciesPagedQuery.cs` · `3955d7a31f0f3b0b675b168d6cf2a93148cf0bdf979d7731a2acf5b427f66474`
+- CATALOG-0466 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetPaged/GetCurrenciesPagedQueryHandler.cs` · `0aa1daa7d35b839e31eb6daabfdd9b2bff981cc98b00031bcd1fd3e2d7560494`
+- CATALOG-0467 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Currencies/Queries/GetPaged/GetCurrenciesPagedQueryValidator.cs` · `3eb50f51859876b3ea801ae143a4189812835d988e777388f1ec7740b4b8518c`
+- CATALOG-0468 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Defaults/Dtos/DefaultsDto.cs` · `203e67fbf102d24c5e60e0bcdda223e2b26324b821cb8b28a6975fd416f70fd7`
+- CATALOG-0469 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Defaults/Queries/GetDefaults/GetDefaultsQuery.cs` · `1c4a3d776daf8069a4d88d779bc37f616c190f4cd48d0c1959af9c367d417060`
+- CATALOG-0470 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Defaults/Queries/GetDefaults/GetDefaultsQueryHandler.cs` · `06800a83d5355b7d07dc675224c4767bb352e8c0eae0a87d77f5d9b11ebb8908`
+- CATALOG-0471 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Create/CreateItemCommand.cs` · `adff8cdf24ba56c895aa054ff5b4e94296dc9d8c2829b276c2177d9847e4e4c8`
+- CATALOG-0472 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Create/CreateItemCommandHandler.cs` · `08b82bb2c0d59b0daf28f5ff13dee9c372d559c5eb555915decb0c78037d8adb`
+  - L11 · `throw new NotImplementedFeatureException("Item creation is not supported yet.");`
+- CATALOG-0473 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Create/CreateItemCommandValidator.cs` · `33743d44d4fbf8340a1822b948239921ddecb9fb631ae18f25cbceb3b108db92`
+- CATALOG-0474 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Delete/DeleteItemCommand.cs` · `b326c217ef3ffa3ddbc310b67de9dfb849397779f303088d158c355d07059b07`
+- CATALOG-0475 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Delete/DeleteItemCommandHandler.cs` · `b4b44a872887e2872440f6c9ba83781460681f18d0d18050d40438e016b84291`
+  - L10 · `throw new NotImplementedFeatureException("Item deletion is not supported yet.");`
+- CATALOG-0476 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Delete/DeleteItemCommandValidator.cs` · `2ba685bee477274beaff1859bf2ba31c0790e7393b052bd2659aea0cd0dfc22b`
+- CATALOG-0477 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Update/UpdateItemCommand.cs` · `c0a89232cc1c5c4dd836c88c0ef7312836a5ba40ed906d4b0bd08fd63adff4ad`
+- CATALOG-0478 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Update/UpdateItemCommandHandler.cs` · `c1cf91b02caa7305da6af90876e9174f4f4faf5497fae367c5a8a7f4ef3a2228`
+  - L11 · `throw new NotImplementedFeatureException("Item update is not supported yet.");`
+- CATALOG-0479 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Commands/Update/UpdateItemCommandValidator.cs` · `2ae0bc6c3f7846a36f6424f0b3a6d8067774551ce37bf45e2abe2f259ea15f67`
+- CATALOG-0480 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Dtos/ItemDto.cs` · `9cc5e90011a00527aef573f987310ba4def1ca0c76e757a13de4da691d6e59a2`
+- CATALOG-0481 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Dtos/ItemValidationDto.cs` · `7c0d86fb8beea35e653f6cca8d3f52412ddaac7119c89d29c6fee378257122c9`
+- CATALOG-0482 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Mappers/ItemMapper.cs` · `077a8805301fea7f5ff139b816d759a5d9ef23ab455a1d1b8f3a289fe9acba7b`
+- CATALOG-0483 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/GetById/GetItemByIdQuery.cs` · `84ec7b765ab37c3fb0b4996fd324fd196b936d76c7c690e6381373359087051d`
+- CATALOG-0484 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/GetById/GetItemByIdQueryHandler.cs` · `8407959354a5d3032d011336cbf570e479f331e0a615cfadcacca55afcc085bd`
+  - L19 · `if (item is null) return null;`
+- CATALOG-0485 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/GetById/GetItemByIdQueryValidator.cs` · `6e7266eb4dce42fb7a0e6a37e8314110c9e88849a80a47586c3250a6387f14e7`
+- CATALOG-0486 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/GetPaged/GetItemsPagedQuery.cs` · `c50a093eafe36676ebc9f139e00e2352a24b007cd6cca28dd70da431ef44dfc2`
+- CATALOG-0487 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/GetPaged/GetItemsPagedQueryHandler.cs` · `3755a6ecaf4828e9c32fc96aa6b7f3a6b6a5a7430040c836045e7aab88c70e47`
+- CATALOG-0488 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/GetPaged/GetItemsPagedQueryValidator.cs` · `91ce7fd76d97619b9e06eba27d443812c90601ca366456f23ead54257113ceb4`
+- CATALOG-0489 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/ValidateItems/ValidateItemsQuery.cs` · `e93bf03a507d361380be9b11c4ee89a94593ecd70cdb50311d7a9cb7b40312a7`
+- CATALOG-0490 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Items/Queries/ValidateItems/ValidateItemsQueryHandler.cs` · `d61f4dcc8f30175b5526bcaed626755e011afd8e875058aabff5b654fde9f7a3`
+  - L33 · `if (string.IsNullOrWhiteSpace(searchTerm))`
+  - L45 · `if (item is null)`
+- CATALOG-0491 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Create/CreatePriceCommand.cs` · `8eb601eb4245ab0c43b84d01343950bf9dd174312338606a72cb10b0e60bbe3a`
+- CATALOG-0492 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Create/CreatePriceCommandHandler.cs` · `28230c341c3d58bc246bbd7ee6d77c3fb158b4738afe2bb2c2a70e95425cab5a`
+  - L13 · `throw new NotImplementedFeatureException("Price creation is not supported yet.");`
+- CATALOG-0493 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Create/CreatePriceCommandValidator.cs` · `b431963c4e50c763b7dbbf20b828142f349ec98ba42133f5cd8f687433105c38`
+- CATALOG-0494 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Delete/DeletePriceCommand.cs` · `135429565327f39fbaf5df20608a8e11b8bc539d9b22b5dffe72134b4951541e`
+- CATALOG-0495 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Delete/DeletePriceCommandHandler.cs` · `ae7d274ef7e9ba0121b55870d79de5870d751add25bdfeb582b3bca9584ae7e6`
+  - L12 · `throw new NotImplementedFeatureException("Price deletion is not supported yet.");`
+- CATALOG-0496 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Delete/DeletePriceCommandValidator.cs` · `57c1f327204685aac11699a7f9f4a71c24dd9d5efa45f8ed8c0bfad6e09832db`
+- CATALOG-0497 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Update/UpdatePriceCommand.cs` · `c22c5ea9b68ceaabd0eb294af149f9d907099b61835687f60c2131f22bed4421`
+- CATALOG-0498 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Update/UpdatePriceCommandHandler.cs` · `ac33de94317ed0f81e006583dc8b4fbb23eb6d79848125402ecf21bbccb40e79`
+  - L13 · `throw new NotImplementedFeatureException("Price update is not supported yet.");`
+- CATALOG-0499 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Commands/Update/UpdatePriceCommandValidator.cs` · `c37c52512d2e474dbbf7404c69a830a268f8af2a4191b242f9793eb4943acb80`
+- CATALOG-0500 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Dtos/PriceDto.cs` · `11e07d01edc5a51e9583b8460d1df919ec74f70deefdeef2e21f53741ece088b`
+- CATALOG-0501 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Dtos/ResolvedPriceDto.cs` · `956e8d9990c451af999907ce8049ecdfeb1d6bb09fed089bcd832b0a8702136a`
+- CATALOG-0502 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Mappers/PriceMapper.cs` · `89f150b4fc98f1dfe85cc933faac4cf5cc88efc03f2528611c84a1760b2c6820`
+- CATALOG-0503 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/GetById/GetPriceByIdQuery.cs` · `05a16d0e8e63c7f242ddfa53a8e7e738dcc8f5396f78e8ebc80f0960e984e018`
+- CATALOG-0504 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/GetById/GetPriceByIdQueryHandler.cs` · `cad023e376f65fb7addce27ead4a727b5a118c1d3f7d81d1989c0173049b519c`
+  - L36 · `if (price is null) return null;`
+- CATALOG-0505 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/GetById/GetPriceByIdQueryValidator.cs` · `9b55a2012a2b688fc7b4b7bf7e63665c6021a794df3587f4682c589f144b8656`
+- CATALOG-0506 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/GetPaged/GetPricesPagedQuery.cs` · `bd8da81ae1d6b9beb67e9616fa1833f7ecb254069288793c531c9ea8d9f4a70f`
+- CATALOG-0507 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/GetPaged/GetPricesPagedQueryHandler.cs` · `20f16a08e19b0298c800f0c1cf0f784d343fc68a347ce5ff2e9179769e121473`
+- CATALOG-0508 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/GetPaged/GetPricesPagedQueryValidator.cs` · `a1b7444097734731f144bb8069c6d435f2d0521ee7fb9fc10593c1a0725d8b1d`
+- CATALOG-0509 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/ResolvePriceBatch/ResolvePriceBatchQuery.cs` · `3a9d6e3b5888c58d4ec111e7a9b74b395bc0d1590fcc69a7025c039720e6f2df`
+- CATALOG-0510 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/ResolvePriceBatch/ResolvePriceBatchQueryHandler.cs` · `4e904cec0d9259eb36b2cc5827f1b210c081b73f6c3c2b34fa0910218d169906`
+  - L33 · `if (price is null)`
+- CATALOG-0511 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Prices/Queries/ResolvePriceBatch/ResolvePriceBatchQueryValidator.cs` · `69148e9757119cd632416ee31de9e113fccb0590e82ba590762c66b8b0fa0f92`
+- CATALOG-0512 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Dtos/ProductDto.cs` · `511993d40b33bf093325a388547751ba4733f7673a88217915e1048d5b664c33`
+- CATALOG-0513 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Dtos/ProductMediaDto.cs` · `0de3573b49fc30b8fcc2e67efb3e1859ab62a8d91f49fe4ec753a7d615fe491e`
+- CATALOG-0514 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Dtos/ProductPriceDto.cs` · `f357e62784f8638bd2d7aee0477ad1e9cf3b9086303641ccff1442784546f379`
+- CATALOG-0515 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Dtos/ProductWithoutImageRowDto.cs` · `122de0a8e04c28ed8e49375bf492ce4f68872450ca9698d4b965fd5a8f7c666d`
+- CATALOG-0516 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Mappers/ProductMapper.cs` · `d233065b35139419a99a8a84a212af5ffeb9d880d650ecec1d48a90922be725b`
+- CATALOG-0517 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductByCode/GetProductByCodeQuery.cs` · `7a01f833549e81d1dc93842665f936e6a44d06fcaa85471233962aa1db669227`
+- CATALOG-0518 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductByCode/GetProductByCodeQueryHandler.cs` · `364d0cbd8688783e487d7bdf42b9aa036258d52e2d291d28915b2cde42d96992`
+  - L22 · `if (product is null)`
+- CATALOG-0519 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductByCode/GetProductByCodeQueryValidator.cs` · `18983d9a3aa7995a3815837c64d8b6fe0db391191bd6ba922acaf364f44dc3f1`
+- CATALOG-0520 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductById/GetProductByIdQuery.cs` · `1dd9ca2c1c101fd73a7709374d68a4b181c5821342678a850bead17ba3d47556`
+- CATALOG-0521 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductById/GetProductByIdQueryHandler.cs` · `b31f2b753f9491c1886684028ce8eb833001d7d9f8acddbe003484eeeba76408`
+  - L29 · `if (product is null)`
+  - L34 · `if (!string.IsNullOrWhiteSpace(product.Code))`
+  - L38 · `if (mergedMedia.Count > 0)`
+  - L65 · `if (source is null || source.Count == 0) return;`
+  - L70 · `if (string.IsNullOrWhiteSpace(url) || !seen.Add(url)) continue;`
+- CATALOG-0522 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductsPaged/GetProductsPagedQuery.cs` · `23ce2b67afb9fcb7d5086430c4f5079b2e7cdba75c19d59ca74777c99550101d`
+- CATALOG-0523 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductsPaged/GetProductsPagedQueryHandler.cs` · `0d2a58bd63140d36dc27314719fee8cfa15b7b60c5c20bebd051660405dc2169`
+  - L56 · `if (HasAnyMediaUrl(product) || string.IsNullOrWhiteSpace(product.Code))`
+  - L62 · `if (!mediaTasks.TryGetValue(code, out var task))`
+- CATALOG-0524 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductsPaged/GetProductsPagedQueryValidator.cs` · `cf7002e568d13cdd76faaec70fcb030c7930c6191e6f6d28d2c4413da28fb8b5`
+- CATALOG-0525 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductsWithoutImageReport/GetProductsWithoutImageReportQuery.cs` · `6e32f0ed229025cd30fb72bb41540a469cbd6f308e0fbe39eb67d9d4da26d941`
+- CATALOG-0526 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/GetProductsWithoutImageReport/GetProductsWithoutImageReportQueryHandler.cs` · `1286c65d9c0548aad9e5ea3b9addaa0060bfcb4c560783444aad26ae17bcea54`
+  - L48 · `if (cachedCount > 0)`
+  - L57 · `if (unresolvedCandidates.Count > 0)`
+  - L75 · `if (resolvedCount <= 0)`
+  - L102 · `if (!string.IsNullOrWhiteSpace(product.Code))`
+  - L105 · `if (mediaCounts.TryGetValue(code, out var count))`
+  - L112 · `if (imageCount > 0)`
+  - L131 · `if (media is null || media.Count == 0)`
+  - L140 · `if (string.IsNullOrWhiteSpace(url))`
+- CATALOG-0527 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/VerifyProductByCode/VerifyProductByCodeQuery.cs` · `9001c9dd62567f26481db63a11b2d6d14cdb9c231c7448881593e4c1eb4be83c`
+- CATALOG-0528 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Products/Queries/VerifyProductByCode/VerifyProductByCodeQueryHandler.cs` · `2fc994483a3f1cc661f189a85ea66f9b9b8847c9e189c3f5edc3676aa47e815a`
+- CATALOG-0529 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Create/CreateSaleTypeCommand.cs` · `25a3aa0bd4faca8e853f05d324f46a739d56049cd70049b2cd0b5aaf634e8490`
+- CATALOG-0530 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Create/CreateSaleTypeCommandHandler.cs` · `29bf64716c4ee65769ab2ad5c8351654974d128cafc172efe9306726f142539e`
+- CATALOG-0531 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Create/CreateSaleTypeCommandValidator.cs` · `40d07b9ab1afc80b7c5fcf2dab22f2dc2260622b68de7b744b1b63419a0fe193`
+- CATALOG-0532 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Delete/DeleteSaleTypeCommand.cs` · `d6340b78d545aaa90326b035768b600b93755a2f06d2bf11900029ebfc1a98e1`
+- CATALOG-0533 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Delete/DeleteSaleTypeCommandHandler.cs` · `6dcec97c55bde8065b3853eaef0d401adfa25c816b049e5a35377ef894d52607`
+- CATALOG-0534 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Delete/DeleteSaleTypeCommandValidator.cs` · `cb348a676efc44ea27393578cb0bd89477a0e499b8ef442938a4807eeda80437`
+- CATALOG-0535 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Update/UpdateSaleTypeCommand.cs` · `1390f7695f1fb0c0af304ea2ba33bfc0b9838eec39661dbd95bc0f1cce218e2c`
+- CATALOG-0536 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Update/UpdateSaleTypeCommandHandler.cs` · `5e7402ab67209876d778a976c9da774aba203094c9195210ae7cd986eb52d560`
+- CATALOG-0537 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Commands/Update/UpdateSaleTypeCommandValidator.cs` · `e21aeed2eaf19b660a995f6c42a1c86793130ee68b2572eba2b84318dd06c4c9`
+- CATALOG-0538 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Dtos/SaleTypeDto.cs` · `5686d2ae5e05a6c8440a8bbcecb425f1af268b2abeb2beabbc4c50e9898dbb26`
+- CATALOG-0539 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Mappers/SaleTypeMapper.cs` · `54120c6bf629320c5b202e51cb3bb9be8dee1620516b35d9d2bb90f800852953`
+- CATALOG-0540 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetAll/GetSaleTypesQuery.cs` · `6daf387f8aedcc6fc55e5fc316e3391d189a33988e4574613184f7537e923a22`
+- CATALOG-0541 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetAll/GetSaleTypesQueryHandler.cs` · `2cd84731036e7804c0142ea72942bbee80a80f9f80021ce3134bb4119e02747e`
+- CATALOG-0542 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetById/GetSaleTypeByIdQuery.cs` · `2073736b3b0d65dbc55ac28cb2f8dceaedf0c714f0adff08a687c2d83cd165f8`
+- CATALOG-0543 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetById/GetSaleTypeByIdQueryHandler.cs` · `6d4e9a517e750c2937ef5b2f889e2e73590ace4f44fec0924361398b92b0f971`
+- CATALOG-0544 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetById/GetSaleTypeByIdQueryValidator.cs` · `13424534320c9e2f4ac6e0c16ac99b802d6d1c7b7158e980d2d49abb18731048`
+- CATALOG-0545 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetPaged/GetSaleTypesPagedQuery.cs` · `9b2a8bccf66dc41cadef65597f5818578a2e63801f1258400c3ae7149ad7bd74`
+- CATALOG-0546 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetPaged/GetSaleTypesPagedQueryHandler.cs` · `83ec08627db916f49a55d3d9580bd53b905d064f0e2a043f7db80624dd69056e`
+- CATALOG-0547 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/SaleTypes/Queries/GetPaged/GetSaleTypesPagedQueryValidator.cs` · `81194b2bdc9f47bc3fe7ba2326c22a5acbd932f061258c26263dd54b15a61452`
+- CATALOG-0548 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Create/CreateStockCommand.cs` · `11f9572467d355b4685add6fc3d25852f282612212da98f7a9cc3aa79a38cc78`
+- CATALOG-0549 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Create/CreateStockCommandHandler.cs` · `2d701b3b052bdf9ff03f920e9e747a94986cee016ef1a3ef99002d6f0925beef`
+- CATALOG-0550 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Create/CreateStockCommandValidator.cs` · `f02dadf4546f560fa940ce25fbac84f4c58bb55d3dbcd9cf386ff751069289aa`
+- CATALOG-0551 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Delete/DeleteStockCommand.cs` · `6de798cdd6a06e0b636435025eca4376370fe500cbc3b1690a4182b0d83c048d`
+- CATALOG-0552 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Delete/DeleteStockCommandHandler.cs` · `6cb9dd76a3b2c891bc90270574334e1b5fa7d3f327b1db1f7b62aabf0735fefd`
+  - L10 · `public async Task Handle(DeleteStockCommand request, CancellationToken cancellationToken)`
+- CATALOG-0553 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Delete/DeleteStockCommandValidator.cs` · `f9f08099e4c633580eeb03e0d16c61f6343c7b49da1e5d4d641759cda3bfe156`
+- CATALOG-0554 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Update/UpdateStockCommand.cs` · `43336cfaf75c378d87b016dc2084d87735cccc9925c92c64676ec1c87998f61f`
+- CATALOG-0555 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Update/UpdateStockCommandHandler.cs` · `c72df4354196bb0ab57070aadf429a1514a96df7e869dfe5b40de6456a496557`
+- CATALOG-0556 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Commands/Update/UpdateStockCommandValidator.cs` · `b23e29f6e29282bc19d0097c7734c92a53c0aee79d1c1083618453ebecb5aec3`
+- CATALOG-0557 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Dtos/StockAvailabilityDto.cs` · `e0bc93e693bcf146ef339eb9994b82dc419dcfa7dc43b9809a597b9ef3ef112f`
+- CATALOG-0558 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Dtos/StockDto.cs` · `bd3f18de739fe84d9a394b137213de6939ba6926e6385d83d8886c6373913fff`
+- CATALOG-0559 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Mappers/StockMapper.cs` · `bd762103dc718eddb3cafe33cbb0c0ee8aad17363ef44ab1d8d797bb7b80a012`
+- CATALOG-0560 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/CheckAvailabilityBatch/CheckAvailabilityBatchQuery.cs` · `c07981e773cbb020a07a165c918127fba501394136ce67786b2a00834567b392`
+- CATALOG-0561 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/CheckAvailabilityBatch/CheckAvailabilityBatchQueryHandler.cs` · `cd27dbf084b045897a2c0a5001fedb156d9850337859f60eff901665de59ef62`
+  - L25 · `if (string.IsNullOrWhiteSpace(item.ItemId))`
+  - L35 · `if (catalogItem is null || !catalogItem.IsActive || !catalogItem.IsSellable)`
+  - L43 · `if (string.IsNullOrWhiteSpace(item.UnitId) || catalogItem.PrimaryUnitId is null)`
+- CATALOG-0562 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/CheckAvailabilityBatch/CheckAvailabilityBatchQueryValidator.cs` · `e79c77a2e176dfcd2fd3324fbef86f970227c616a5a8faf45e55f13a43f8eeab`
+- CATALOG-0563 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetAll/GetStocksQuery.cs` · `df910433895fd50f6dd7d41fdd6c01bd20523306564e014c2e364f993f0ba0f0`
+- CATALOG-0564 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetAll/GetStocksQueryHandler.cs` · `8255f7394053e39a5102dcf290e938c47c4cead91aa0b0bcadab4d1f921cd082`
+- CATALOG-0565 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetById/GetStockByIdQuery.cs` · `a88e37d38d8e280687f1d7e3e6a8886ddc03eea093cd39bf3773cd5f676be413`
+- CATALOG-0566 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetById/GetStockByIdQueryHandler.cs` · `f8a5e42bc470d43d1f600f9986bc7123f7960da35a385dc24e6246a8c1518fa3`
+- CATALOG-0567 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetById/GetStockByIdQueryValidator.cs` · `400268b4df66cc26c065d906e68f6a8bfd14a79eb5491a26b9c3c6cdc67e019d`
+- CATALOG-0568 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetPaged/GetStocksPagedQuery.cs` · `ae1a369520eda3995a9d8daae523cdb4583dfe0c949cefd248e0f148fe5b982e`
+- CATALOG-0569 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetPaged/GetStocksPagedQueryHandler.cs` · `8bbbc0c62277048cee47df01b3267a508c2d048b23b7dc99ff430506b4147f16`
+- CATALOG-0570 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Stocks/Queries/GetPaged/GetStocksPagedQueryValidator.cs` · `47564fd89f8469346a8236176b2770bd626a9b93fa054dc6989da3a9f5811113`
+- CATALOG-0571 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Create/CreateUnitCommand.cs` · `d3eb44c3fda057509f217880b48064cb2354376f564f66eeac166ea974a8d927`
+- CATALOG-0572 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Create/CreateUnitCommandHandler.cs` · `8e59cb02c96cae79f97d881c5a68bbabd007c13cf5f4d35eb4ea339cff881944`
+- CATALOG-0573 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Create/CreateUnitCommandValidator.cs` · `0fcce6f0d399791330156f0befcb1c11f44f24791d51c7de680a7457166c9fec`
+- CATALOG-0574 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Delete/DeleteUnitCommand.cs` · `dc656028b5b3912ce85da2ac70f1a393fa0f098f13a99d23c5de6436cf2fb18f`
+- CATALOG-0575 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Delete/DeleteUnitCommandHandler.cs` · `70e955a6fecb54d733c1314f4366af726b88f95c7c95b0e93a8ad9576b629b2b`
+- CATALOG-0576 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Delete/DeleteUnitCommandValidator.cs` · `70042394fd8c43724402555b2d045e56fd525fedfe296bc501453fc2e092b34b`
+- CATALOG-0577 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Update/UpdateUnitCommand.cs` · `b30f81f3fe27782c7b20f410471cd88ff362ba78189b6720087062f61b3d1eff`
+- CATALOG-0578 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Update/UpdateUnitCommandHandler.cs` · `263123f56f8ee64f87d12c0768683bf41d7404b7b19784c5163bb542ef4af112`
+- CATALOG-0579 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Commands/Update/UpdateUnitCommandValidator.cs` · `c4c8a064963606fda38eaddfffceb89141921704c7b662ad66e215796689a20c`
+- CATALOG-0580 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Dtos/UnitDto.cs` · `f3292ee3b736fa2b047db3e7235da842226702d9ba78fe2e30ff48ee8825749b`
+- CATALOG-0581 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Mappers/UnitMapper.cs` · `c0d726a4c0263889b96100576c83bb700c8cef19b67604ee8abb21824041c485`
+- CATALOG-0582 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetAll/GetUnitsQuery.cs` · `0bef053374aa0ef37d963f973319829ee43267f9c3c0a4e4859843599928075d`
+- CATALOG-0583 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetAll/GetUnitsQueryHandler.cs` · `48f56c27d251ecfd8140101a0aa263484b5bc04b8710be245b879f8b3f169606`
+- CATALOG-0584 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetById/GetUnitByIdQuery.cs` · `d84f95f80dded366b6ae6fd5236436c541791249ae088b8bd4e22e5904c93c88`
+- CATALOG-0585 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetById/GetUnitByIdQueryHandler.cs` · `fab5df1ee334d3c296592922247264a531dccbd29884333dd3ff5b693a14bb9a`
+- CATALOG-0586 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetById/GetUnitByIdQueryValidator.cs` · `f37ecf553b96450bec0dbd2d961179d26515471ad4c43d5d4de495ebafd58676`
+- CATALOG-0587 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetPaged/GetUnitsPagedQuery.cs` · `b7ed0720457cd602dd62fdf14187d6180130f763fe5cd80795b4e8e5d316c507`
+- CATALOG-0588 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetPaged/GetUnitsPagedQueryHandler.cs` · `1d53022ee4a3917a866fc76e1c79fea092623afd5133f9aa928e707fd4d0d32d`
+- CATALOG-0589 · باز · `corevia-market/CatalogService/CatalogService.Application/Features/Units/Queries/GetPaged/GetUnitsPagedQueryValidator.cs` · `a04d0c08976372b0fa88ba65cf35ae070ea57892e8df3bb9ad212e753898d01e`
+- CATALOG-0590 · باز · `corevia-market/CatalogService/CatalogService.Application.Tests/GetProductsPagedQueryHandlerTests.cs` · `d4ab3b222b86c43ec4c8df3f3a30ced184c9aa3d7850d163e06dbdc4fa084947`
+  - L15 · `public async Task Handle_resolves_product_media_when_the_list_cache_is_cold()`
+- CATALOG-0591 · باز · `corevia-market/CatalogService/CatalogService.Application.Tests/ProductMediaDisabledTests.cs` · `eac09adc4b7de62c89a0106b98c484a578f1cd1779e4de2ac7e0c9b9e49012f4`
+  - L21 · `public async Task Disabled_resolver_returns_empty_without_calling_minio_or_the_cache()`
+  - L39 · `public void Media_is_enabled_by_default_so_other_customers_keep_their_images()`
+- CATALOG-0592 · باز · `corevia-market/CatalogService/CatalogService.Application.Tests/StockSummaryChangeEventTests.cs` · `1cbe78a8525def0ef09e314d203541266ebb0fa5df0de948e8c1d71ee0bd7dec`
+  - L39 · `public Task PublishChangedAsync(IEnumerable<string> productCodes, CancellationToken cancellationToken)`
+  - L75 · `public async Task A_product_selling_out_still_publishes_a_product_changed_event()`
+  - L86 · `public async Task A_positive_stock_publishes_changed_once_per_product_and_keeps_became_available()`
+  - L97 · `public async Task Without_the_outbox_the_publisher_publishes_the_event_directly()`
+  - L119 · `public async Task A_price_change_announces_the_product_once()`
+  - L133 · `public async Task A_custom_stock_table_row_announces_its_product_through_the_configured_item_column()`
+  - L149 · `public void A_configured_custom_stock_table_is_tracked_with_the_sepidar_primary_key_convention()`
+  - L166 · `public void Stock_tracking_needs_a_configured_plain_custom_table_and_is_not_switched_off(string? field, string table, string? switchedOff)`
+- CATALOG-0593 · باز · `corevia-market/CatalogService/CatalogService.Contracts/Events/CatalogProductBecameAvailableIntegrationEvent.cs` · `a224f322a702bfe0a240ef300f402c0775b4dea075fe926f4ffc20391803b0d0`
+- CATALOG-0594 · باز · `corevia-market/CatalogService/CatalogService.Contracts/Events/CatalogProductChangedIntegrationEvent.cs` · `141e4d132577348664faa34eaac78d115a8629ae8abefa61561ad43fc5bf783c`
+- CATALOG-0595 · باز · `corevia-market/CatalogService/CatalogService.Contracts/Events/CatalogProductCreatedIntegrationEvent.cs` · `67361cab2fc62b76519bbdd52a4377b42a35e26a510176bba0f40d6fb67c6ecf`
+- CATALOG-0596 · باز · `corevia-market/CatalogService/CatalogService.Contracts/Events/CatalogProductUpdatedIntegrationEvent.cs` · `beacdc0aa7aad929758e0e718ec9bac4bc125bce415c76bac3a9b0ca3713825b`
+- CATALOG-0597 · باز · `corevia-market/CatalogService/CatalogService.Domain/AssemblyMarker.cs` · `ed70bc025eadb072cadb4acba6651cc0c687b56467d5e485903ce4b5c8b48263`
+- CATALOG-0598 · باز · `corevia-market/CatalogService/CatalogService.Domain/Common/PagedResult.cs` · `5b4b0bcf292b6b0167750847f8eeae8b8443a47b57033be1a0e11154d97b19c3`
+- CATALOG-0599 · باز · `corevia-market/CatalogService/CatalogService.Domain/Common/SortDirection.cs` · `4cc6f6d06015a182b53e59486f4be626a332e2c16a6500bf8ad29d5fbcd499fa`
+- CATALOG-0600 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/Currency.cs` · `fe0640d6b345884da373ce26cc978eec179e5c35a74d6dea2893bf5b65c522c7`
+- CATALOG-0601 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/Item.cs` · `9493f346fdba0693d74a017d022e5f73bc6db646787e589d7dee31cd948b7ead`
+- CATALOG-0602 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ItemFilter.cs` · `f25e8c6650c9ef8bb318bcc26de4fcfb272d7d03ba7fbb6953671a90554171e9`
+- CATALOG-0603 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ItemSort.cs` · `1efb7807b3edcd020da44a1c43cf840af3babca8c79bf6b8435e16bd3295b935`
+- CATALOG-0604 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ItemSortField.cs` · `fdef0b80982d279fffd5c4c73766f5a16da1c883a068d70a8ff798ec3525afaf`
+- CATALOG-0605 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ItemType.cs` · `75d70bea12073e79dc73810c6a1636a363be1fef9f9b34a5dc9e60bbce2c3f52`
+- CATALOG-0606 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/Price.cs` · `01ade8aa96d74b15ef1b2333b62b3ee871c8af7a12ab7faa0cb790c9f74060ef`
+- CATALOG-0607 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/PriceFilter.cs` · `fce10608992b2f2aa01282deab7c7dc3b9d788a4e8ad0e2a12a5fe90903ab067`
+- CATALOG-0608 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/PriceSort.cs` · `51cce5e78734e4dc6a5d92a08e89b336ba02ad8c84c8f3b59138c023db14f779`
+- CATALOG-0609 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/PriceSortField.cs` · `7f00fbf389cebda9d25fbd566b6b2be359ec57588091217010b915df7082ffa7`
+- CATALOG-0610 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/Product.cs` · `eaea28e887608e9f2135c0a7be239603a866edd4afaf9387369142db9ec1a1b0`
+- CATALOG-0611 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ProductFilter.cs` · `0edcec5e870ce16f3893ec8c73e75deaa4d90ea5f6f50a78feb827b67f53fa57`
+- CATALOG-0612 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ProductMedia.cs` · `d3484732fb27396b08b9e36daf348f4e053a6b9010770beca2f5254fe216d351`
+- CATALOG-0613 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ProductPrice.cs` · `5e709ab9c4604b1884602d33b04d7f58db1c0579eb8a30cb043f114482f9c2fc`
+- CATALOG-0614 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/ProductSort.cs` · `4c57d0b004ed910906af02144c658872b40c52bfabf14524c1ca9998afd321f2`
+- CATALOG-0615 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/SaleType.cs` · `ec073d480ef380541d5e1fa7b87936cf265696a9c2121daad082d92ee22b2d25`
+- CATALOG-0616 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/SaleTypeMarket.cs` · `2c593229e18ac0125778db6ab23f0459c1dbfc1c6ec8b8a1e2ee1556aef19534`
+- CATALOG-0617 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/Stock.cs` · `9d14b8ce68f2584efdef0eae6c3500ab29b7d413489a14df62a1615517aa90c9`
+- CATALOG-0618 · باز · `corevia-market/CatalogService/CatalogService.Domain/Entities/Unit.cs` · `b410885a8598e0d84f7953ca5c35cfad5014aada83b2864a3767fc6f88ad612b`
+- CATALOG-0619 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/ICurrencyRepository.cs` · `4694c2b4a1a006c47ddb3198598ca0f0037528a9b374988a0b4899f80bd58dd4`
+- CATALOG-0620 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/ICurrencySyncService.cs` · `8a91c24c9ecb4cb3a8dd5c30c9c7c3a118286581d7362c8adc4e2c651252b3ba`
+- CATALOG-0621 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IItemRepository.cs` · `4e0853bb8f105bd79cbdc8ecabb0aeebc670367c780ba6186b7b8185d5b003b3`
+- CATALOG-0622 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IItemSyncService.cs` · `2981bc03a03d9ab5d68d1e22ae346c860fb3a0b931055bde7af55c7eb552fed7`
+- CATALOG-0623 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IPriceRepository.cs` · `290c1f9dbaea605a7c35ee56b91a14a4f91eff90be77bb4f33b53309ec078865`
+- CATALOG-0624 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IPriceSyncService.cs` · `c76a095c99f628faf6dcf0872f5b771f0b39994fb53b3428cfc6d68b73bb0846`
+- CATALOG-0625 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IProductMediaResolver.cs` · `337dfeaa85e56656b98cdd95fcd2e7ada3b485509ef8c26abe4a7f9c1faa755b`
+- CATALOG-0626 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IProductMediaWarmupService.cs` · `a6327fc81db901b420d2b24fcd3228b514c2f62bcc5555ef6f0657960dba4eb2`
+- CATALOG-0627 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IProductRepository.cs` · `60d28b749b0034a18bc4d1fa49d3245f0d780eea4a7620220a28819929889ca3`
+- CATALOG-0628 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IProductSyncService.cs` · `ac3399e76e1f2e84d213367fce54c7d0af31aebbba880e436a7213412bef964f`
+- CATALOG-0629 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/ISaleTypeRepository.cs` · `c73455e6532962310a478ab26b8d054729419fdf20ca72740dadc2c9ab64aab5`
+- CATALOG-0630 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/ISaleTypeSyncService.cs` · `1e8a857ca9611d733a82db8bac3a064964efd60bfbaea0757dd6defed22c5b9f`
+- CATALOG-0631 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IStockRepository.cs` · `afc6a4d1541ef61bbc2674c4674c0d370eb3d33a5eb58e91f4ee7047e110eba9`
+- CATALOG-0632 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IStockSyncService.cs` · `a9058c31d0f77bca6d2f5417e20dfebbd6454f2e9bcacab42bb9f772770f5522`
+- CATALOG-0633 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IUnitRepository.cs` · `6e54b890362bd4297d84f831fec58d04bcd012a1df197b5df63faa978d2e70eb`
+- CATALOG-0634 · باز · `corevia-market/CatalogService/CatalogService.Domain/Ports/IUnitSyncService.cs` · `9f9829f0712e81e929cb07706713a57f07329145dfe0fca55fa65c479a99157b`
+- CATALOG-0635 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/AssemblyMarker.cs` · `7ad80394cb8fe2607cdaf09c2b4dd3a65c8445ae87f68430f85b1bc999562acd`
+- CATALOG-0636 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/CT/CatalogCTExtensions.cs` · `03c705c15a3473f6269253e60a1835fa6b9cd6dfe16dfebea7cdbf864ae0b3dc`
+- CATALOG-0637 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/CT/CatalogItemCTHandler.cs` · `11874a18d100c6dab11538ffb76d84f8cd001b960cc150fb459bd1bb82fbe2a8`
+  - L25 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L26 · `if (change.Operation == ChangeTrackingOperation.Delete)`
+  - L36 · `if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(title))`
+  - L50 · `if (change.Operation == ChangeTrackingOperation.Insert)`
+  - L76 · `if (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException) throw;`
+- CATALOG-0638 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/CT/CatalogItemRefCTHandler.cs` · `3018294f184500a96e483c776d64246f6adf7ecf1eb37dbf06135420e74ffd1f`
+  - L36 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L38 · `if (change.Operation == ChangeTrackingOperation.Delete) continue;`
+  - L39 · `if (!change.Data.TryGetValue(itemIdColumn, out var raw) || raw is null) continue;`
+  - L42 · `if (string.IsNullOrWhiteSpace(code)) continue;`
+  - L47 · `if (codes.Count > 0)`
+- CATALOG-0639 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/CT/CatalogItemStockSummaryCTHandler.cs` · `92bc9417b797d73600f87ee36018b0ba52ea6d231a580cb4ee7965acbf4ca1c9`
+  - L33 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L34 · `if (change.Operation == ChangeTrackingOperation.Delete) continue;`
+  - L42 · `if (!itemRef.HasValue) continue;`
+  - L44 · `if (item is null) continue;`
+  - L50 · `if (changedPublished.Add(item.Value.Code))`
+  - L53 · `if (quantity <= 0)`
+  - L77 · `if (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException) throw;`
+  - L93 · `if (!await reader.ReadAsync(cancellationToken)) return null;`
+  - L100 · `if (!string.IsNullOrWhiteSpace(configured)) return configured;`
+- CATALOG-0640 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/DependencyInjection.cs` · `d3de6a65efbede008b5319425e5e309e7d041ec58fcf1c98a732d3a062e00095`
+- CATALOG-0641 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Media/MinioObjectListClient.cs` · `84a70b8ea5ff2fd66edf730414e62fa49a4fa6b2dbe9a444b503477a00ebe995`
+- CATALOG-0642 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Media/MinioOptions.cs` · `4536f11027406f6ae707961527e0aaf6375c1f46a9d5bb50d5f1853f1f3f0a93`
+- CATALOG-0643 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Media/ProductMediaCacheKeys.cs` · `3a3362b5435df2fbf078e2b8ec31834aa4e4855468de4ecde675d07486fa4ee9`
+- CATALOG-0644 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Media/ProductMediaResolver.cs` · `c16e0c55e2e43fc5015c057317b32fa2e62a93afea5d25f66653f87612033668`
+- CATALOG-0645 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Media/ProductMediaWarmupService.cs` · `190e956fe6e2aff89cedebdc579ca3e83f747670d260744f936fa39a25dcbd4c`
+- CATALOG-0646 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Outbox/CtPollGapMonitor.cs` · `d839f9511373559ea312048e4ab65e2d88133422a16faa594b511e17f24af134`
+- CATALOG-0647 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Outbox/ProductChangeOutbox.cs` · `1593588def22702b21a001bf9d396f626f178c9f591ca0f40fa0eff08a02bf99`
+- CATALOG-0648 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Outbox/ProductChangeOutboxPublisherHostedService.cs` · `17bab1065aa191deb290cec6a374115218276f6145e3b274564ed0a6fcdd941d`
+- CATALOG-0649 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Outbox/ProductChangePublisher.cs` · `cbd42d4e2165ac792d567c29f5fab9d2e0f400fe7aa7bf2c666b11fbca10e66f`
+- CATALOG-0650 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Products/CachedProductRepository.cs` · `784c5ea0897b296bad10de19ce8886faf091f9d7cec15e54e0c434da0cfc15c6`
+- CATALOG-0651 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/Products/DirectProductRepository.cs` · `6cf92ea12e2b09fbd3a851d1bfb77793575c7aa9700dd0ec47670eacb60a5417`
+- CATALOG-0652 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/CurrencyCacheWarmupJob.cs` · `e5cc960e8e7e6efab2cb6c14cc52e4d720a7a79c358ffff28f8f05702e9cafc9`
+- CATALOG-0653 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/CurrencySyncService.cs` · `8cd0c5d635e53d55fa369e70b7a5bfd5bb9ca34a364a710812ca6ae303b0cf98`
+- CATALOG-0654 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/ItemCacheWarmupJob.cs` · `65f0c8177181d982bf1ffbac6b671540be749b647d030705c59ddb9dcb1f9425`
+- CATALOG-0655 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/ItemSyncService.cs` · `6b99bf2e5b98a20465988f838acb4986a5aa1aa525b1fde30ca2cec404e4285b`
+- CATALOG-0656 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/NoOpProductSyncService.cs` · `071a9a7deb031bf21bf4efe6adf7b310c6a30449d8301ecc72f32d4a1b54d289`
+- CATALOG-0657 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/NoOpSyncServices.cs` · `1e21accc30d4ec3b7f1049d57b4780b9220f0ff562ce2dd30fced584bd6bcc2b`
+- CATALOG-0658 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/PriceSyncService.cs` · `dcaa25a136c6236e0cf8f922112488717c57d10c6a409b787628027a3d990211`
+- CATALOG-0659 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/PriceWarmupJob.cs` · `1921bc134185a6653e72f165df87eb13caa527c383b05323c06337f22545e9ca`
+- CATALOG-0660 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/ProductImagesWarmupJob.cs` · `65d294603cc7e05e2ef97b3e0f1dd4dd1418597479862fa45e97efc41202028c`
+- CATALOG-0661 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/ProductSyncService.cs` · `28bd5bc67da187bfc9fe9308aa3a16c335df7ebb0c9aef462385d722094ac314`
+- CATALOG-0662 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/ProductWarmupJob.cs` · `79f3828a5e567828551cfb6bb8909bb63599621dd340e505308e414837038664`
+- CATALOG-0663 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/SaleTypeCacheWarmupJob.cs` · `4c5552c029802abfac656d9eadccf68e76f31e8950fd0e971f65bae389ffabd0`
+- CATALOG-0664 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/SaleTypeSyncService.cs` · `f3d532adad49be76ada264c73f35ecc36d1176a01d6cb31ccaf1bbb8f4cb43f9`
+- CATALOG-0665 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/StockCacheWarmupJob.cs` · `fdb77794554d6b2c52ce2edfd63e8f85b703b7543a08a093715971856b174d55`
+- CATALOG-0666 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/StockSyncService.cs` · `75fb0759a70e509845616de5daf52c8f0a9a885e230c97579cbe8da38a5dcda3`
+- CATALOG-0667 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/UnitCacheWarmupJob.cs` · `0acd03654f3dadc80cbf49c0b47b47feac298e6ba52db916482d02527350efc9`
+- CATALOG-0668 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure/SyncJobs/UnitSyncService.cs` · `bee04ee12d8cd5e4f3b2d73cb0d403a828ae7c853de90d9a6510aeedfa4626bc`
+- CATALOG-0669 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `0cad1fd6f826a6868ec12d7fbc94ad461f053d9d33978fec8fc3bf329efc2c2c`
+- CATALOG-0670 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/DependencyInjection.cs` · `9300a60d877731987bc0acd6f119177571daf1d6c034584b7c121a5c874c5443`
+- CATALOG-0671 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `371b247d9f6e79926d03c465d044916d09324b5ccdb6039c6b77703dd3675651`
+- CATALOG-0672 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Mappers/CurrencyMapper.cs` · `e0203af2dc6e26577cc53ba8c2d9edeb4a524340f2b5359f90744970a1566000`
+- CATALOG-0673 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Mappers/ItemMapper.cs` · `3176aca6bc7d731b7a83743b6ea6e818de4dda8fe6d7bec659fb5d0d5154dd5b`
+- CATALOG-0674 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Mappers/PriceMapper.cs` · `315c19959940983c08c96c5bd5f06f42ca966b28ba611e69c8d6f1c1eb728f25`
+- CATALOG-0675 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Mappers/SaleTypeMapper.cs` · `0617176210768ef728f5a9693a79011aa6c6dfd2f9bd31be86df211eaab06c24`
+- CATALOG-0676 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Mappers/StockMapper.cs` · `85a9054fbcf307688cd1ac37f36ddaac07bb71f6ffefff9bc871b84ae967da23`
+- CATALOG-0677 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Mappers/UnitMapper.cs` · `0852f086dce3b3a7b3f742ccce9d0ba7f7731bb7661b7cf4d87f309e0dd29dc5`
+- CATALOG-0678 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/CurrencyEntity.cs` · `5a8b8067a2aac580f44ec869f8fc270216457a3e5028013e095fd1df03cc6580`
+- CATALOG-0679 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/FiscalYearEntity.cs` · `1126ed0fc8d86dcdafb325eb67a2c8689488817ad283f8dff355c4e6681bb8a3`
+- CATALOG-0680 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/GroupingEntity.cs` · `052cbf5113de480fb0607da8858768c626791b888791da552b85ed5fbfed50bd`
+- CATALOG-0681 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/InventoryDeliveryEntity.cs` · `e440a68f57cccf8f6e73d9468ae829dc5cfaca0c8fd8f8e6a3bcf66dd0035000`
+- CATALOG-0682 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/InventoryDeliveryItemEntity.cs` · `00a5e328e3a081299169191dc9f51c63b728be0815d6619412e74a1e642cb3cd`
+- CATALOG-0683 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/InventoryReceiptEntity.cs` · `f1ff3f2e16d1bc00955cd11f2ee1430c6baeecbe9d8db509c7fc079ccbdf1cdf`
+- CATALOG-0684 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/InventoryReceiptItemEntity.cs` · `1e76a0a2b8378f5fee3ed42481dbbfcb2a611fb1cee58eddf0227331f84e9f35`
+- CATALOG-0685 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/ItemEntity.cs` · `52859293b4ecd37655e71d11ffa5cabd62756fcf37de10ad238461881617b364`
+- CATALOG-0686 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/ItemStockSummaryEntity.cs` · `854d7653180ea6488b2718a789b0fcb44de19a2b79cb9c5dd1abb74c6b10f840`
+- CATALOG-0687 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/PriceNoteEntity.cs` · `53eab88979af34c06f3f652e427cac68026496f8ea65633ee73068ed38dab2f7`
+- CATALOG-0688 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/PriceNoteItemEntity.cs` · `613e6c230832a01f4c8d5754d563112c7068b78466cac1db95605654be991581`
+- CATALOG-0689 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/SaleTypeEntity.cs` · `1ef82c4e18d69b2dfc39ec8db53a5a520b63ee4595098055ab6b18f86b426b1f`
+- CATALOG-0690 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/StockEntity.cs` · `53b3b9db1045efc9f90a272ca6ab428e541b612196584bb4bf9527cfb5dad6de`
+- CATALOG-0691 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Models/UnitEntity.cs` · `58e26d557b70e753fbc812cfb580b2ff6f6d77fb8018377efd14d4af48863a2e`
+- CATALOG-0692 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbCurrencyRepository.cs` · `133cd37834181df02afb00a7f918caf2124411c015ef8b07ac9359678e426779`
+- CATALOG-0693 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbItemRepository.cs` · `8f75bea19c855baec3567312aa61d50624dbf8e1e6ed723e4ce34897925a790c`
+- CATALOG-0694 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbPriceRepository.cs` · `b341605438968de5c4f355adb07c4df6c686139557babb184ca82ff7cb76a481`
+- CATALOG-0695 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbSaleTypeRepository.cs` · `496b928f6190d3ba087d25de96b2144e5a045bca8bebb5e83e205531a31561b9`
+- CATALOG-0696 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbStockRepository.cs` · `91d620983b35e423081b6fb1e61a2757453450e4e6295339364fee89d324c206`
+- CATALOG-0697 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Repositories/SepidarDbUnitRepository.cs` · `b337dcc8f4955f96251326737aefa8fba99c957f632a51dcdc14ba06620268af`
+- CATALOG-0698 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Resilience/DatabaseConnectivityGuard.cs` · `5169372718533e26656b9b5eadd3861b59b20495dd268e53e15d5a523c05dbd1`
+- CATALOG-0699 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Resilience/ISepidarDbRetryPolicy.cs` · `743049d7210dd33c6fd3ce4dcfb2eba2a5edca5759fb734c291d3190285c7a1e`
+- CATALOG-0700 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbConnectionGuard.cs` · `e17b9a2161d8e077ff80a19fd308ee6d848b602358733e60d561ee9be447ff93`
+- CATALOG-0701 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbRetryOptions.cs` · `760bf0036b36e744cd7e5b556c90e341bee5d98a2f3689f5665484ab22953364`
+- CATALOG-0702 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbRetryPolicy.cs` · `9d7bbaf0c5e436375d8acaaf0c922c034609283b64b11ca9e3f5d528c3ce8a1e`
+- CATALOG-0703 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Resilience/SepidarDbStartupHostedService.cs` · `4ccd582c530ca83f8a1ea1e9767aab4feddeea2d41e757e785b60d1543c99dd0`
+- CATALOG-0704 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/SepidarDbOptions.cs` · `a10175614f75c40b89f4d7acb8cef52512af718501c012c80eafff2b9f6044a6`
+- CATALOG-0705 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarDB/Services/CurrentFiscalYearResolver.cs` · `8449850f3220737253a769d65ed4c768ee3d80adf0a050f4bab8037cde55b4df`
+- CATALOG-0706 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Cache/CacheKeys.cs` · `066367508e10dcc86acb72ea7cfc8eceef192a9c5f74e15f44a5b969a5436219`
+- CATALOG-0707 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Cache/CatalogDataCache.cs` · `945b6a91243337a11d0c6329f460b2e5cbc781704f6e0394831dfc3ebf0e66db`
+- CATALOG-0708 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/DependencyInjection.cs` · `8242a27682c453fb6d9b40a922c50de399b7f823333fb8ee0f79ad9a41ddd325`
+- CATALOG-0709 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Helpers/SepidarBusinessId.cs` · `196e9ca51c4ddb9794d1b6d43f6e9c460fd100fcd7b4bfcc8d4f0384563b9066`
+- CATALOG-0710 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Mappers/CurrencyMapper.cs` · `08b464f64afe7ea7b96453ccbec636c92caa53d9a31f23dc3b471b4879fc244d`
+- CATALOG-0711 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Mappers/ItemMapper.cs` · `677720f6b3275000f69218924be08d3c8e799377067adf5de966c2cfab223aa2`
+- CATALOG-0712 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Mappers/PriceMapper.cs` · `3533cb32e9a38a0e45b9d6edbb87f0353ba5a47e9d912f00efd23d79355a363b`
+- CATALOG-0713 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Mappers/SaleTypeMapper.cs` · `8e8f1baca4714811e45f6a1e795241b1c3d72dd61fed77fe5ec671cbde702c75`
+- CATALOG-0714 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Mappers/StockMapper.cs` · `ec8eb6227c34713f764210e93c4f5078e5a6dcdf0f67ef841d0813dab0a7f794`
+- CATALOG-0715 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Mappers/UnitMapper.cs` · `199bc746232f09542a75447491cdfb07d4d0fc43b6d657544a8509edc100ce31`
+- CATALOG-0716 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Models/SepidarCurrencyResponse.cs` · `7bee04f1dcc8e177038db1e8c4d2966964acd6f0ea7c2e17245c99df54e34d46`
+- CATALOG-0717 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Models/SepidarItemResponse.cs` · `fee597f012cbad505f631b443bae75bced27221c4dcd405a259bbd8e6c231fd0`
+- CATALOG-0718 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Models/SepidarPriceResponse.cs` · `7dde8904799221e5bf4d9bdbcf0c903e8a2b5d34589aef7242e1de765e14827e`
+- CATALOG-0719 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Models/SepidarSaleTypeResponse.cs` · `2c3f73fd9c705052946e964499ee556378f01c6d2c06970a69a7faf372131011`
+- CATALOG-0720 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Models/SepidarStockResponse.cs` · `446090925ed222528827794effc8e6d8cf56139b1724a4e9d1cf35949474f448`
+- CATALOG-0721 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Models/SepidarUnitResponse.cs` · `feb57852b1301364f69b31b59e466135d85ec0455539e63e7503b94e2b3c8ca9`
+- CATALOG-0722 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/Search/TextNormalizer.cs` · `3ba7e04177a25bb83dfae9b3ecda8e24c434e17a157276f69d81f02715bc5573`
+- CATALOG-0723 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarClient.cs` · `c705ea0a1e965c8d5134d16cc6e43cf0a18278fb8ae2d0de4e06fce832444fed`
+- CATALOG-0724 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarCurrencyRepository.cs` · `fbd1dc51eedb0b9a1055ccb8e6565c194aef419c924fe13917dcb897a5370110`
+- CATALOG-0725 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarItemRepository.cs` · `581af28a7dc734e7fbae9bfce9f287feb42f0e6264f57bc18c291bc7e4ec3159`
+- CATALOG-0726 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarOptions.cs` · `4c92d44c1672d796ea555c2853292ef4f2ca367af92480321adb52fe6e772022`
+- CATALOG-0727 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarPriceRepository.cs` · `1996d35fb6833e0c56224fa5e7fd8fcca62da4adeed78783a8f200e64ad0ae05`
+- CATALOG-0728 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarSaleTypeRepository.cs` · `ccebce75237fbc8d12c9374d16a6acbc6fb9c996df3e9ccb532bdcece9e85bcc`
+- CATALOG-0729 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarStockRepository.cs` · `dc03e26119b458758e62c0740ea3345f7b0f5ac93feb139765f86b31768ccdad`
+- CATALOG-0730 · باز · `corevia-market/CatalogService/CatalogService.Infrastructure.SepidarRest/SepidarUnitRepository.cs` · `f960e817b92399fd9f00ffaf9f2dad4a9697b89faebd491bfd3c8b15e47e28f2`

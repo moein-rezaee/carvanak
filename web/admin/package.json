@@ -1,0 +1,1 @@
+{"name":"carvanak-admin","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"vue":"3.5.22"},"devDependencies":{"vite":"6.3.6","typescript":"5.9.3"}}

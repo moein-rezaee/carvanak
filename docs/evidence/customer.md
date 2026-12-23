@@ -1,0 +1,1241 @@
+# مشتری و نشانی — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-customer · 9f9b95fdc35d
+
+- CUSTOMER-0001 · باز · `corevia-customer/src/CustomerService.Api/Program.cs` · `ede8a44c56c3b25f822ccafe1a6f0e1ab61f536738e4b4426fca8e13debddda5`
+- CUSTOMER-0002 · باز · `corevia-customer/src/CustomerService.Application/AssemblyMarker.cs` · `dc2b0f4cc8417458e2efcfc36823f613814bc79c82aa086ec8a23872dbe99ac6`
+- CUSTOMER-0003 · باز · `corevia-customer/src/CustomerService.Application/Common/Behaviors/ValidationBehavior.cs` · `3306472d77552fd237f731744dc4dec51bb6548276a3180e985e8daa44b500e3`
+- CUSTOMER-0004 · باز · `corevia-customer/src/CustomerService.Application/Common/Pagination/PaginationMapper.cs` · `24a305a93a787aabbc103d0d13790e7879aa290d3c994783ac56c056dffb683d`
+- CUSTOMER-0005 · باز · `corevia-customer/src/CustomerService.Application/Common/Pagination/PaginationRequest.cs` · `73c051775f7a86473831bf0c3ad897b1d60f550ad7194aa13f12a163ed89aed3`
+- CUSTOMER-0006 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Commands/Create/CreateAddressCommandHandler.cs` · `a064a79e520e72456a4d32bf01ac997074f3c63745a3ec6cea5c5290e87c36d1`
+- CUSTOMER-0007 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Commands/Create/CreateAddressCommandValidator.cs` · `bf93467e59551577a1fe12a3e9f97baf15c56f5a16d10dd80029fd8096232d5f`
+- CUSTOMER-0008 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Commands/Delete/DeleteAddressCommandHandler.cs` · `4cd5a4b0bb2aca39e01d18485cc00398d98dd10957c04ce04cb77ee0da12732e`
+  - L23 · `if (existing is null)`
+  - L24 · `throw new NotFoundException($"Address '{request.Id}' not found.");`
+  - L31 · `throw new BadRequestException("Address deletion is not available yet.", "address_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0009 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Commands/Delete/DeleteAddressCommandValidator.cs` · `e09866411903846e7ff86509f2c240b5790133e08a6125d4b3bb52ee8aa6b63f`
+- CUSTOMER-0010 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Commands/Update/UpdateAddressCommandHandler.cs` · `db3966303a88f97043e2541cb9bfb7663e1aa1a20d1f8aa12346dcfa3c9818f5`
+- CUSTOMER-0011 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Commands/Update/UpdateAddressCommandValidator.cs` · `628be369a0462717adc9b763d83eed16087999afdc4cbace95896c3112cefa23`
+- CUSTOMER-0012 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Mappers/AddressMapper.cs` · `bb5105940deb51c9fbce68eefd790e590d0c6238b12e95d6e06ff1b6ce084813`
+- CUSTOMER-0013 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Queries/GetById/GetAddressByIdQueryHandler.cs` · `6f7617db9ef53e22555cdfc15e485eaca4d3f5f3800cc6fdb17eaf25fb20207d`
+  - L22 · `if (address is null) return null;`
+- CUSTOMER-0014 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Queries/GetById/GetAddressByIdQueryValidator.cs` · `e274744b6b5eac38e5e0170e99c6455dd5fa1259cc38f46be8ca296c5c9f5f62`
+- CUSTOMER-0015 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Queries/GetPaged/GetAddressesPagedQueryHandler.cs` · `259f402c00b70f6601a093883a60df928863a4faef4530bfb814a8ffbc348fc8`
+- CUSTOMER-0016 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Queries/GetPaged/GetAddressesPagedQueryValidator.cs` · `a7527ce5c78fee62a81152dd61446a4c1805de7e0b392e32d45839832c75833e`
+- CUSTOMER-0017 · باز · `corevia-customer/src/CustomerService.Application/Features/Addresses/Queries/ValidateOwnership/ValidateAddressOwnershipQueryHandler.cs` · `17614c647bdb365b324a801525d008882d3dbf2fef89490259738312a40f199c`
+  - L20 · `if (address is null)`
+- CUSTOMER-0018 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Commands/Create/CreateCategoryCommandHandler.cs` · `3cdb0c47a260a418b5fd004b7183a3a201c300b16d082c4ccf2fee4524e8a582`
+- CUSTOMER-0019 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Commands/Delete/DeleteCategoryCommandHandler.cs` · `516b217004fe0855556e006d796bf00154e4aa28ed3bff620073e31b98185ab1`
+- CUSTOMER-0020 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Commands/Update/UpdateCategoryCommandHandler.cs` · `32f1b3f7211686ed01887c66ed4f670967f3bfea182b89b7e7bf5ca01e694afd`
+- CUSTOMER-0021 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Mappers/CategoryMapper.cs` · `c3ae13ddb158533587a2601c187f4d3f60fe77a517557879a4d5f4ec4369c8c3`
+- CUSTOMER-0022 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Queries/GetAll/GetCategoriesQueryHandler.cs` · `61142b8d35864a614b45f8a9cee877e2ef1bb8442593e80eb0e2ae983b5b330f`
+- CUSTOMER-0023 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Queries/GetById/GetCategoryByIdQueryHandler.cs` · `ece427609a0574092dac737fe05b362aa778f7e8a6d573b685d156e2c8acb25d`
+- CUSTOMER-0024 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Queries/GetPaged/GetCategoriesPagedQueryHandler.cs` · `0dcb6155aea180b9a417b65ed9c38d5b1ed97f2c119fce304530b90f567430d3`
+- CUSTOMER-0025 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Validators/CreateCategoryCommandValidator.cs` · `367810c7c1571d3ba805e87c216b2d0050df72682c3badb294b74693690cfe2b`
+- CUSTOMER-0026 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Validators/DeleteCategoryCommandValidator.cs` · `9a1da6fa9f62a731f85960ace27205fc99d7437fe775ef2bcc769372cc90f3ab`
+- CUSTOMER-0027 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Validators/GetCategoriesPagedQueryValidator.cs` · `863b184d5738b0c95ee46942b62485b14a166c4a52e3d124357dcf8f0a4088b8`
+- CUSTOMER-0028 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Validators/GetCategoryByIdQueryValidator.cs` · `ff8b32995041507f84c216462266071aa8b3d9b9ea74c3fba10d088be3f257ca`
+- CUSTOMER-0029 · باز · `corevia-customer/src/CustomerService.Application/Features/Categories/Validators/UpdateCategoryCommandValidator.cs` · `98ace0205b9f534fd9c5db36291f051571cc9bec304601c87c1ee974ffa647dd`
+- CUSTOMER-0030 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Commands/Create/CreateCityCommandHandler.cs` · `2eb526a33852f666917ecfcf69d97f42782a219521bd8cd58a1856361e5e74b7`
+  - L46 · `throw new BadRequestException("City creation is not available yet.", "city_creation_not_supported", innerException: ex);`
+- CUSTOMER-0031 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Commands/Delete/DeleteCityCommandHandler.cs` · `cc4775bfb517cb24991271b9ac73b96dfa341fdc0ed78332504f04eb89863713`
+  - L25 · `throw new BadRequestException("City deletion is not available yet.", "city_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0032 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Commands/Update/UpdateCityCommandHandler.cs` · `eb24efa3124055d2134199b099e71c2daf4ec468bb851bf206c3c8b0dd455ab0`
+  - L26 · `if (existing is null)`
+  - L28 · `throw new NotFoundException($"City '{request.Id}' not found.");`
+  - L53 · `throw new BadRequestException("City update is not available yet.", "city_update_not_supported", innerException: ex);`
+- CUSTOMER-0033 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Mappers/CityMapper.cs` · `56c4ea2836eb860f6c03f4ab5fc48c62e146d0d36bbc24a8289d2000876e211d`
+- CUSTOMER-0034 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Queries/GetById/GetCityByIdQueryHandler.cs` · `0663698a05ac944265e166c7613437e6dde8c61617693a50d175b640caffac84`
+  - L25 · `if (city is null)`
+  - L34 · `if (province is not null)`
+- CUSTOMER-0035 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Queries/GetByProvince/GetCitiesByProvinceQueryHandler.cs` · `cb67980fcbcdae23b32e79b447350515be07f1a81f33c51a36f035aee1972a2c`
+  - L33 · `if (province is not null)`
+- CUSTOMER-0036 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Queries/GetPaged/GetCitiesPagedQueryHandler.cs` · `efb8011da20733a53b2ac3abf35c059900b5d68ee01b2bd69f2d4eaed96f3970`
+  - L34 · `if (province is not null)`
+- CUSTOMER-0037 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Validators/CreateCityCommandValidator.cs` · `378e2cb01835723ec143ed26bfbe81fe1a71984e66da8f3f2f6187c2d2aa75fe`
+- CUSTOMER-0038 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Validators/DeleteCityCommandValidator.cs` · `3f23a635b3a7ac0a34f520156e8c2da7a170c9273561b3c454c1af0ccd19a823`
+- CUSTOMER-0039 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Validators/GetCitiesByProvinceQueryValidator.cs` · `c78be0054f14c3cd6627fc84538302ac7c97b464ee7f44b2064c7fb7e42d7009`
+- CUSTOMER-0040 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Validators/GetCitiesPagedQueryValidator.cs` · `7c6d462713fd69be404f06ffaab3ced05844a6a06a1d58cc67cf338ffe3642e0`
+- CUSTOMER-0041 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Validators/GetCityByIdQueryValidator.cs` · `e583d45ee0b845a0fd27fa5dacc03f8cc8e44dddb138b5389fa0a1ec457077c8`
+- CUSTOMER-0042 · باز · `corevia-customer/src/CustomerService.Application/Features/Cities/Validators/UpdateCityCommandValidator.cs` · `8aa7a2c5fbe10dd3380e7b731b8f6523735c49dee293abb6e6afdf54d39a98a1`
+- CUSTOMER-0043 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Commands/Create/CreateCountryCommandHandler.cs` · `55e43cb5dd6544d43523cbbee6f828322d78791f4df50fbd19acb89ea27a7153`
+  - L34 · `throw new BadRequestException("Country creation is not available yet.", "country_creation_not_supported", innerException: ex);`
+- CUSTOMER-0044 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Commands/Delete/DeleteCountryCommandHandler.cs` · `882bd48d642f6549fb8b89d336813d2d5385983022fcc80cf2c8c8ffe17ebd1c`
+  - L25 · `throw new BadRequestException("Country deletion is not available yet.", "country_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0045 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Commands/Update/UpdateCountryCommandHandler.cs` · `eb4549e19096d93d41c10789e6ce9d44f985a72a76ee67dcd10f23d971524acd`
+  - L22 · `if (existing is null)`
+  - L24 · `throw new NotFoundException($"Country '{request.Id}' not found.");`
+  - L41 · `throw new BadRequestException("Country update is not available yet.", "country_update_not_supported", innerException: ex);`
+- CUSTOMER-0046 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Mappers/CountryMapper.cs` · `28f0748ce89b24739fac8f776a63dd323537d2d04ebb5abe623c94a31e96cfd4`
+- CUSTOMER-0047 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Queries/GetAll/GetCountriesQueryHandler.cs` · `af778e1ef43301db25194c018c2bcd0a6604dac7dab89997b539d9b5c8ba1497`
+- CUSTOMER-0048 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Queries/GetById/GetCountryByIdQueryHandler.cs` · `c032450d6f8a0a24ecae6d39f720fe98c46ac8151913c342af685231981d2988`
+- CUSTOMER-0049 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Queries/GetPaged/GetCountriesPagedQueryHandler.cs` · `b7fbff519e1110ebd43a151ac7a869492b734100e0a8b56ef4f0ce56e0c43ae6`
+- CUSTOMER-0050 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Validators/CreateCountryCommandValidator.cs` · `bf3e21f477fd8544c4f2312dd2db1b6162c7baea69c16a4193e4ca6b64f4184b`
+- CUSTOMER-0051 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Validators/DeleteCountryCommandValidator.cs` · `a28e82653ae99ffe6d3c964c719696afe17d0729ceb7c651c23c13abe0f7438e`
+- CUSTOMER-0052 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Validators/GetCountriesPagedQueryValidator.cs` · `0cc4080f7e0128e9f11a078cd5bf34aa3beedd68937633408a64727213c85adf`
+- CUSTOMER-0053 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Validators/GetCountryByIdQueryValidator.cs` · `fbff1be663ed0292ba4d7c1d301b5c1bb534ab9080953b1ac95c95ba637cead0`
+- CUSTOMER-0054 · باز · `corevia-customer/src/CustomerService.Application/Features/Countries/Validators/UpdateCountryCommandValidator.cs` · `36f3b2ced725def66e812af3b32c697df04a825d5002cd6912a32d1c8efc6d8b`
+- CUSTOMER-0055 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Mappers/CustomerMapper.cs` · `bb3e6ea7c68e09d0b1f261012d1e53c54da66c37c9c7955f9922894b91453905`
+  - L177 · `if (address.Country is not null)`
+  - L185 · `if (address.Province is not null && !string.IsNullOrWhiteSpace(address.Province.CountryId))`
+  - L193 · `if (!string.IsNullOrWhiteSpace(address.CountryId))`
+  - L208 · `if (address.Province is not null)`
+  - L217 · `if (!string.IsNullOrWhiteSpace(address.ProvinceId))`
+  - L231 · `if (address.City is not null)`
+  - L239 · `if (!string.IsNullOrWhiteSpace(address.CityId))`
+- CUSTOMER-0056 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Queries/Common/CustomerQueryHelper.cs` · `17b2586992ef8944c1ba2aa802f10db75d2c4d5f8540e9933a17297fc085cd00`
+- CUSTOMER-0057 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Queries/Common/CustomerSearchCriteria.cs` · `a07e6cbd51b2267d336f88e6b968425a2b4792d3b22bf9d37d01f8737c508f70`
+- CUSTOMER-0058 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Queries/Common/SortFieldMapper.cs` · `2167bcf61b61b73fb140215139d0ac5dc27cbe531bc5a13290b20a8849b54e76`
+- CUSTOMER-0059 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Queries/GetById/GetCustomerByIdQueryHandler.cs` · `f52e530bde94b114b1ac3ad7c738cbfc491b9dcf1d2189457af0d2136b92a627`
+- CUSTOMER-0060 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Queries/GetByPhone/GetCustomerByPhoneQueryHandler.cs` · `d2835e6d26309b05feb57ab3bea06f4db759f43a11b9ff1f340573e51e58e08b`
+  - L26 · `if (string.IsNullOrWhiteSpace(value))`
+  - L35 · `if (!char.IsDigit(ch))`
+- CUSTOMER-0061 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Queries/GetPaged/GetCustomersPagedQueryHandler.cs` · `438e08c9e4568a3f68e4f45b502ba472949d3ea66a1e9e9b130f9a123cf22439`
+- CUSTOMER-0062 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Validators/GetCustomerByIdQueryValidator.cs` · `f22901b67678a8b326842eaecfa903e0031907c4542a1cf6175f2147ddf75c82`
+- CUSTOMER-0063 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Validators/GetCustomerByPhoneQueryValidator.cs` · `6831acdcaf680cd5dc33198ee18621f2030abdb51f09aba4aa7562c1203a4e67`
+- CUSTOMER-0064 · باز · `corevia-customer/src/CustomerService.Application/Features/Customers/Validators/GetCustomersPagedQueryValidator.cs` · `4854b57456f240bac8801a955396870be2b853a834ed9aafe7ba1c7ca3893e4d`
+- CUSTOMER-0065 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Commands/Create/CreateLegalCustomerCommandHandler.cs` · `b7050b20e6109886029ca557efeb929a99c188fa759318e031942802a453a3b2`
+  - L24 · `if (!string.IsNullOrWhiteSpace(economicCode))`
+  - L31 · `if (duplicate)`
+  - L33 · `throw new BadRequestException(`
+  - L40 · `if (string.IsNullOrWhiteSpace(trimmedCompanyName))`
+  - L42 · `throw new BadRequestException("Company name is required for legal customers.", "invalid_legal_customer_company_name");`
+- CUSTOMER-0066 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Commands/Delete/DeleteLegalCustomerCommandHandler.cs` · `17011fb43febbec2b3fa6f084589bb1a93299cabf53adf3dbf0d9f9c1394104c`
+  - L21 · `if (existing is null)`
+  - L23 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L26 · `if (existing.CustomerType != CustomerType.LegalCustomer)`
+  - L28 · `throw new BadRequestException(`
+- CUSTOMER-0067 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Commands/Update/UpdateLegalCustomerCommandHandler.cs` · `a1e8bbe998b4c6f9bd8fd1fceaf4d5f25d7a9c73b753e8e8aa223059351da54d`
+  - L25 · `if (existing is null)`
+  - L27 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L31 · `if (!string.IsNullOrWhiteSpace(economicCode))`
+  - L39 · `if (duplicate)`
+  - L41 · `throw new BadRequestException(`
+  - L48 · `if (string.IsNullOrWhiteSpace(trimmedCompanyName))`
+  - L50 · `throw new BadRequestException("Company name is required for legal customers.", "invalid_legal_customer_company_name");`
+- CUSTOMER-0068 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Mappers/LegalCustomerMapper.cs` · `cbdc502865a4065151399d8075cc3437c93a86867cdda56a9898e4ef25f8439b`
+- CUSTOMER-0069 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Queries/GetById/GetLegalCustomerByIdQueryHandler.cs` · `aad2417e25970f3b82b2ab7efc240d20a5b6f2037d7b6af7f08cd907e3598331`
+  - L21 · `if (customer is null || customer.CustomerType != CustomerType.LegalCustomer)`
+- CUSTOMER-0070 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Queries/GetPaged/GetLegalCustomersPagedQueryHandler.cs` · `9ec32d8df81042eb3aaa491247de6443a6e00ebaa29362dc9c9bec3f721d878a`
+- CUSTOMER-0071 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Validators/CreateLegalCustomerCommandValidator.cs` · `277b6dc8fa268ea8cdbcfc1987bf82cf9b0d5cfbfc62fa2e4708c9398581e43d`
+- CUSTOMER-0072 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Validators/DeleteLegalCustomerCommandValidator.cs` · `1c6e6b7bae57d223083e2c4c246036a6b093c8dd38b7aeefa8e663c21c113f18`
+- CUSTOMER-0073 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Validators/GetLegalCustomerByIdQueryValidator.cs` · `ee962d92ca8625f9384084d8045f4336dd0203e79f16a8c824b4061163882973`
+- CUSTOMER-0074 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Validators/GetLegalCustomersPagedQueryValidator.cs` · `27933d2bf3514489d64a594a8a3fc16f83cc5bcebee49db4c83519d7cb0da5a0`
+- CUSTOMER-0075 · باز · `corevia-customer/src/CustomerService.Application/Features/LegalCustomers/Validators/UpdateLegalCustomerCommandValidator.cs` · `f361ced616d1e33738de20cf359cf17def3dcef0711564538bf035bb9d8a01dd`
+- CUSTOMER-0076 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Commands/Create/CreatePhoneCommandHandler.cs` · `a025bb2e984e08a4436e7aaf6a6bbdc72e42a9d7e50911af1a6dd4b370077d8b`
+- CUSTOMER-0077 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Commands/Delete/DeletePhoneCommandHandler.cs` · `423dd951e5a9d3595d070340eb3d3524103fa29bceb8c6d3144ca71f30eccf24`
+  - L25 · `throw new BadRequestException("Phone deletion is not available yet.", "phone_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0078 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Commands/Update/UpdatePhoneCommandHandler.cs` · `7fa5f765e5bf86d58cd7949777bd693018ee30f535856941c224cbf714c854d9`
+  - L22 · `if (existing is null)`
+  - L24 · `throw new NotFoundException($"Phone '{request.Id}' not found.");`
+- CUSTOMER-0079 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Mappers/PhoneMapper.cs` · `9aac7597a97b73073a76e772049880e2653a55745d2f2c3456656f7d33131bed`
+- CUSTOMER-0080 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Queries/GetById/GetPhoneByIdQueryHandler.cs` · `05edb421031691c0de620403354867bcbd535ec84f597e8e8a8cf3c2ea8cc01c`
+- CUSTOMER-0081 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Queries/GetPaged/GetPhonesPagedQueryHandler.cs` · `29014f6e0597242f8389c9799877738239165518d48db56d5728ebfea38077c2`
+- CUSTOMER-0082 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Validators/CreatePhoneCommandValidator.cs` · `be16317b8a09db44e9e859c94b48fe73117347f58b56ce1335a5049dc44857da`
+- CUSTOMER-0083 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Validators/DeletePhoneCommandValidator.cs` · `bc5df12b3b50b34d645dab5de3a39f4cc9a4f61f29bd002271c7712c553df17f`
+- CUSTOMER-0084 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Validators/GetPhoneByIdQueryValidator.cs` · `3c91e6ce355f47eb3b799b4bbf6d57929d0f82989e2c72417dab10dcd2e75bf3`
+- CUSTOMER-0085 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Validators/GetPhonesPagedQueryValidator.cs` · `3a8994d8cef150c4fb04efea2b32b80fbef2177448b44be1a9b9147569809308`
+- CUSTOMER-0086 · باز · `corevia-customer/src/CustomerService.Application/Features/Phones/Validators/UpdatePhoneCommandValidator.cs` · `cec1abf9fb1c40d5f3566a61595f06fc249329609e3045e9373a25ce2c392aee`
+- CUSTOMER-0087 · باز · `corevia-customer/src/CustomerService.Application/Features/Profiles/Commands/SignupRealCustomerProfile/SignupRealCustomerProfileCommandHandler.cs` · `af0db33b38987a7b4c40263167748940bafe2809e2cb0ff614e34bf44cc80a41`
+  - L32 · `if (string.IsNullOrWhiteSpace(phoneNumber))`
+  - L34 · `throw new BadRequestException("Verified phone number is required.", "verified_phone_required");`
+  - L38 · `if (existingCustomer is not null)`
+  - L40 · `if (existingCustomer.CustomerType == CustomerType.RealCustomer && !existingCustomer.Addresses.Any())`
+  - L51 · `throw new BadRequestException("A customer profile already exists for the verified phone.", "customer_profile_already_exists");`
+  - L55 · `if (city is null)`
+  - L57 · `throw new BadRequestException("Selected city is invalid.", "invalid_city");`
+  - L60 · `if (!string.Equals(city.ProvinceId, request.ProvinceId.ToString(), StringComparison.OrdinalIgnoreCase))`
+  - L62 · `throw new BadRequestException("Selected city does not belong to the selected province.", "invalid_city_province");`
+  - L66 · `if (!string.IsNullOrWhiteSpace(nationalId))`
+  - L73 · `if (duplicateNationalId)`
+  - L75 · `throw new BadRequestException(`
+  - L135 · `if (string.IsNullOrWhiteSpace(value))`
+  - L143 · `if (char.IsDigit(ch))`
+  - L150 · `if (digits.StartsWith("98", StringComparison.Ordinal))`
+- CUSTOMER-0088 · باز · `corevia-customer/src/CustomerService.Application/Features/Profiles/Commands/SignupRealCustomerProfile/SignupRealCustomerProfileCommandValidator.cs` · `ff1dc9e2937342aade60943c117ca3b6d7a6c9f51bc4169b762152483645404c`
+- CUSTOMER-0089 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Commands/Create/CreateProvinceCommandHandler.cs` · `2d07c47cc521d6ac945227b8ee46e140dea4360f9db01f50cef330e86d412295`
+  - L43 · `throw new BadRequestException("Province creation is not available yet.", "province_creation_not_supported", innerException: ex);`
+- CUSTOMER-0090 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Commands/Delete/DeleteProvinceCommandHandler.cs` · `6e6e0112ecf451b23c19551e49f6d01e536bd8cf7be81046d5cee7b80ac9652e`
+  - L25 · `throw new BadRequestException("Province deletion is not available yet.", "province_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0091 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Commands/Update/UpdateProvinceCommandHandler.cs` · `a4660f9dad2178fd836e810e254685b344368d92300de7c5b9b16bb382e7ea09`
+  - L25 · `if (existing is null)`
+  - L27 · `throw new NotFoundException($"Province '{request.Id}' not found.");`
+  - L50 · `throw new BadRequestException("Province update is not available yet.", "province_update_not_supported", innerException: ex);`
+- CUSTOMER-0092 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Mappers/ProvinceMapper.cs` · `8f57d68265f1df53912e5f19af078e9ea2c0567b266f22e67df2e3f20e817efa`
+- CUSTOMER-0093 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Queries/GetByCountry/GetProvincesByCountryQueryHandler.cs` · `55aa565d05718f36e4a02f553de00b0fce51ad4dd2a9b3922292ee19062656bf`
+  - L27 · `if (country is null)`
+  - L29 · `throw new NotFoundException($"Country '{request.CountryId}' not found.");`
+  - L33 · `if (provinces.Count == 0)`
+- CUSTOMER-0094 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Queries/GetById/GetProvinceByIdQueryHandler.cs` · `c183eb420c7939c66348aaec39b970392b4cb1531e460cd6697022c91364cf6e`
+  - L23 · `if (province is null)`
+- CUSTOMER-0095 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Queries/GetPaged/GetProvincesPagedQueryHandler.cs` · `4e0cd41b1b556cc9006a8726280965df6d7331e02f06fd06844bbbf82ad0da14`
+- CUSTOMER-0096 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Validators/CreateProvinceCommandValidator.cs` · `0182103693978590088e75b85eeb0e4ebc9621d11eff7a1028e35434e908f57a`
+- CUSTOMER-0097 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Validators/DeleteProvinceCommandValidator.cs` · `9fbcb0b9081e3e8d3eb5c8979229d5502c6dcc56f17a2cc8035a15625ca61adf`
+- CUSTOMER-0098 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Validators/GetProvinceByIdQueryValidator.cs` · `637f75e62e9db58692c14edf27964667f089ec672afc1423740eff7ebe05aaa7`
+- CUSTOMER-0099 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Validators/GetProvincesByCountryQueryValidator.cs` · `124565287f0a988691eb29595b7cb763ba6c6ba707cad8230ed7b81aed40e62c`
+- CUSTOMER-0100 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Validators/GetProvincesPagedQueryValidator.cs` · `e6b17466ad600848c1a60c78b430e622d1272f2ecc7e63da10fe529db74b1f9b`
+- CUSTOMER-0101 · باز · `corevia-customer/src/CustomerService.Application/Features/Provinces/Validators/UpdateProvinceCommandValidator.cs` · `7f6438a5acf9c07c9df2182434eb7b917b6661823b8c98c56738cecf321a9ac8`
+- CUSTOMER-0102 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Commands/Create/CreateRealCustomerCommandHandler.cs` · `281082c1a33a9ff626b0a0dfaa7694775e5533652cf29dd69a365392c92a977f`
+  - L30 · `if (!string.IsNullOrWhiteSpace(nationalId))`
+  - L35 · `if (existing is null && !string.IsNullOrWhiteSpace(phoneNumber))`
+  - L40 · `if (existing is null && !string.IsNullOrWhiteSpace(email))`
+  - L45 · `if (existing is null)`
+  - L50 · `if (existing is not null && existing.CustomerType == CustomerType.RealCustomer)`
+- CUSTOMER-0103 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Commands/Delete/DeleteRealCustomerCommandHandler.cs` · `79bdefedbbabd06cd4d0293347b2d5bfd602df982ee2adeb546a4924c514e365`
+  - L21 · `if (existing is null)`
+  - L23 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L26 · `if (existing.CustomerType != CustomerType.RealCustomer)`
+  - L28 · `throw new BadRequestException(`
+- CUSTOMER-0104 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Commands/Update/UpdateRealCustomerCommandHandler.cs` · `0effbe652e1f5090af73226ec5a4eea496e6e334df9aa43bbb7de4f4c087a6a4`
+  - L25 · `if (existing is null)`
+  - L27 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L31 · `if (!string.IsNullOrWhiteSpace(nationalId))`
+  - L39 · `if (duplicate)`
+  - L41 · `throw new BadRequestException(`
+- CUSTOMER-0105 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Mappers/RealCustomerMapper.cs` · `08fa38ec8216bc3c5077acda85d7089938134f6bcfbb0e1ded07e22bab6b2bea`
+- CUSTOMER-0106 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Queries/GetById/GetRealCustomerByIdQueryHandler.cs` · `abce50a572adabc1c8ddeec60c32d9f3590a294eca6a6d2260db3c5649cd39ee`
+  - L21 · `if (customer is null || customer.CustomerType != CustomerType.RealCustomer)`
+- CUSTOMER-0107 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Queries/GetPaged/GetRealCustomersPagedQueryHandler.cs` · `a1454ad5a05cf07475f4481d1bacb047d3461a7eda13d76974b4b8cf0da8c7b1`
+- CUSTOMER-0108 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Validators/CreateRealCustomerCommandValidator.cs` · `84d0e4686843dbf245c156c7d54ef99837a08bc2af98a2f50e0b5dacd48f2930`
+- CUSTOMER-0109 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Validators/DeleteRealCustomerCommandValidator.cs` · `5e86a74347aa000b14e639d558dd61c6692be9a22282fb6c343b6b3a39d4e118`
+- CUSTOMER-0110 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Validators/GetRealCustomerByIdQueryValidator.cs` · `e5cb8f8d85e063b9a4c1e16cc4cc24892dcd6c6ecf6d94e52c1e7e4f0459b0b4`
+- CUSTOMER-0111 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Validators/GetRealCustomersPagedQueryValidator.cs` · `ce130a6c4800112714d7ccd57635ca77279fd8734a43cc67c7dc150992a0a3dc`
+- CUSTOMER-0112 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Validators/PersianNameRules.cs` · `96f478cf73613b0ca62ffc313a11b6fb73838580be503f9a3c87bb42ffb70c4b`
+- CUSTOMER-0113 · باز · `corevia-customer/src/CustomerService.Application/Features/RealCustomers/Validators/UpdateRealCustomerCommandValidator.cs` · `513c7a1f6c4c4a3614297f399ad4295588cf30b3d5c8c8d5a0a6ce5074c6ef5f`
+- CUSTOMER-0114 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Common/Pagination/PagedResponse.cs` · `f32fb39cae2f34e4b618f17eac775ecc2a05fc22eb72e75f54fef974283dd984`
+- CUSTOMER-0115 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Addresses/CreateAddressRequest.cs` · `52faa3421cbd2d575bace5b19b9487f80925c238371836bc31e5cb5bcaa4b47b`
+- CUSTOMER-0116 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Addresses/UpdateAddressRequest.cs` · `f04b6791c04df54b720b00b6352db27667c1c31369fef2d735709b27ae60aadb`
+- CUSTOMER-0117 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Categories/CreateCategoryRequest.cs` · `e8e1487c974a2c6242dad599ebfcfee737d722358d3e38db50b258a10cb773e3`
+- CUSTOMER-0118 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Categories/UpdateCategoryRequest.cs` · `7dc7ff0c746163cf9276cf4db8e623fd49c4e08099b2f350a44ca63858f1e7fe`
+- CUSTOMER-0119 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Cities/CreateCityRequest.cs` · `c505b4f4343bdeeae17b6c9f21521bfd34481aa87111949018d086b850b45f15`
+- CUSTOMER-0120 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Cities/UpdateCityRequest.cs` · `23c640dfc4ee999a672184b96c4059a355d3ac5fcc89165f3badbd1fe390ad11`
+- CUSTOMER-0121 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Common/IdResponse.cs` · `02ca4f8873f4ddceae7d26adc9d7b959e102e789f45474ea55d4770eff3ae9ac`
+- CUSTOMER-0122 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Countries/CreateCountryRequest.cs` · `b66e8737cf33866a38d0b963fc5d29be675400977d2f749b98b5f83f4353f28c`
+- CUSTOMER-0123 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Countries/UpdateCountryRequest.cs` · `a0b5b92ba0c215c81c0f34a10b04334522f2c7d2c61662d259d61c5b791c5507`
+- CUSTOMER-0124 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/LegalCustomers/CreateLegalCustomerRequest.cs` · `aa7f119ced0c668abdfbb0dfe3463aaa530e10420fdcac0e9745e51d18996231`
+- CUSTOMER-0125 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/LegalCustomers/UpdateLegalCustomerRequest.cs` · `c9d6f62b85a4d71151261269f36bd764f2f66c35f3d15f3cb788c2669a956ff4`
+- CUSTOMER-0126 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Me/MeAddressRequest.cs` · `14544bbc3d764241087c3e3e3dd7c7b2e237769700e95c26ca992884fafe7b93`
+- CUSTOMER-0127 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Me/MeCustomerRequest.cs` · `7062c8956e2cf4306687e2989649d9f531a633cb548abbeaa92f7ed006a1ec6e`
+- CUSTOMER-0128 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Me/MeProfileStatusResponse.cs` · `3398e0afd271bd2c8b47ca5226d04ceb3c89f1ea32c760074feafc35fd08c073`
+- CUSTOMER-0129 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Me/MeSignupRequest.cs` · `554a34df72ac8c08ae481e57f810413435a263f98cfa4a1242b83e33e4a2ccab`
+- CUSTOMER-0130 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Phones/CreatePhoneRequest.cs` · `efa0755284b7018099c5a5af5e6c09856f80a3db194e218b0d3d0f19f9ad8a96`
+- CUSTOMER-0131 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Phones/UpdatePhoneRequest.cs` · `5cec5fb2f9c382d11b4abbb0d306b0e33def9afdb05a848cb2a12011652992f4`
+- CUSTOMER-0132 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Provinces/CreateProvinceRequest.cs` · `20a8f83d21b3b73c7a1214a84a3a7d5552ba0e2462af3d158a917339d9685e46`
+- CUSTOMER-0133 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/Provinces/UpdateProvinceRequest.cs` · `cc122adf8cbee8869517f1f39bf450f78531b119b7f3bffcf588d896ab92f75e`
+- CUSTOMER-0134 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/RealCustomers/CreateRealCustomerRequest.cs` · `df133a6429dda79492898367dd408bc03a13aa50775245facdf2d232bbf4d5c4`
+- CUSTOMER-0135 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Contracts/RealCustomers/UpdateRealCustomerRequest.cs` · `ae7e0843df4403dac18c3cc2b3bbd7835f6f962be626a65f473e4a018c4ac58f`
+- CUSTOMER-0136 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Addresses/Commands/Create/CreateAddressCommand.cs` · `eace2745382d3f0d45a25ec894568d0a703c11aab623678a6b3d1bfc14c7c799`
+- CUSTOMER-0137 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Addresses/Commands/Delete/DeleteAddressCommand.cs` · `157c689aaa2bbea703230833825a3e22160131afc8f3d58afa72c33d4106445a`
+- CUSTOMER-0138 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Addresses/Commands/Update/UpdateAddressCommand.cs` · `7721cc927c7d8085fe9efc35eb3c65a6a86771e493ad5514e39bc59d32559cee`
+- CUSTOMER-0139 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Addresses/Dtos/AddressDto.cs` · `67663c739c74ad39be9aa9f48c59811a6c832c621656c232823338d2c61ce3e7`
+- CUSTOMER-0140 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Addresses/Queries/GetById/GetAddressByIdQuery.cs` · `8fdbe1d27c135754564c3be3676384f1f0f171ef0c2ed6443b15fb81ab177fc8`
+- CUSTOMER-0141 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Addresses/Queries/GetPaged/GetAddressesPagedQuery.cs` · `c360f8c44f17558f08064cf6c6ae5a27f163fd8a077202654a3b7d755d960953`
+- CUSTOMER-0142 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Addresses/Queries/ValidateOwnership/ValidateAddressOwnershipQuery.cs` · `767b26304cef9c678919bb8cb7cc50a6e58f2ad6bcc2cb6c1f3017978f486c02`
+- CUSTOMER-0143 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Categories/Commands/Create/CreateCategoryCommand.cs` · `f3dbc7b5159ef07f5c2fe4193845c94c37f4b8332c091685cd73c16d08ee4288`
+- CUSTOMER-0144 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Categories/Commands/Delete/DeleteCategoryCommand.cs` · `9ad80e324a1301e9612d62de04b0b35bb44119e9983b33dcd6a18c1a6eaf2523`
+- CUSTOMER-0145 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Categories/Commands/Update/UpdateCategoryCommand.cs` · `9b5aa5ac5253c1d83350b08e2fa1bd19f63888b88e31dda0c6b31d650278775b`
+- CUSTOMER-0146 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Categories/Dtos/CategoryDto.cs` · `18047511ed506636b7378e125a0ec8858b3928843c10a552f62a8a8bca5df880`
+- CUSTOMER-0147 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Categories/Queries/GetAll/GetCategoriesQuery.cs` · `4d515f354455971d4e53ddcd0d172c365b19a106dd02c4dfe25992b19c68fa87`
+- CUSTOMER-0148 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Categories/Queries/GetById/GetCategoryByIdQuery.cs` · `c170a3168905f2ddc7c00f5c4b4c024d0ee01b909214b1e75131b2a046723eba`
+- CUSTOMER-0149 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Categories/Queries/GetPaged/GetCategoriesPagedQuery.cs` · `de6525e3f3273a72d1acc3bd60227b6ebe2661046dca394f1671fa59c17d9a99`
+- CUSTOMER-0150 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Cities/Commands/Create/CreateCityCommand.cs` · `96c607bb799f58ff9d83a5391ba50118b4323cd344cfc8c94852e3eb8f5119e2`
+- CUSTOMER-0151 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Cities/Commands/Delete/DeleteCityCommand.cs` · `2119197af8c4ea9f979bd36e73c5ee1cd12da9133fff453091562b04ee28e1aa`
+- CUSTOMER-0152 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Cities/Commands/Update/UpdateCityCommand.cs` · `bcd722ef7f7dc5334809f18589405268e6ef67f03b18af548abc47898d447d4d`
+- CUSTOMER-0153 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Cities/Dtos/CityDto.cs` · `e4573dc18e155c905507605262af0d967b10b23561346e0192adc985efd9b182`
+- CUSTOMER-0154 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Cities/Queries/GetById/GetCityByIdQuery.cs` · `428e120ce41e0f3540403259143a375cee0f12d52539f4548cd03012d1291e70`
+- CUSTOMER-0155 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Cities/Queries/GetByProvince/GetCitiesByProvinceQuery.cs` · `a202149be8310139149d8a84d1e600f1107fcd76f56b2cc00258a519d820b3be`
+- CUSTOMER-0156 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Cities/Queries/GetPaged/GetCitiesPagedQuery.cs` · `22e3ae4d0b4105d77a39f46c156fe47326d20f5732c56f8743b341b7c3973929`
+- CUSTOMER-0157 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Countries/Commands/Create/CreateCountryCommand.cs` · `2f4bf1af9b1122eccd5a42fda673abb673e69e5b7f0d4e05face9722814d401b`
+- CUSTOMER-0158 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Countries/Commands/Delete/DeleteCountryCommand.cs` · `ebe90d07ef1f7ba70155bab6cb444f618834a297e76ec535226c9a56e77684b0`
+- CUSTOMER-0159 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Countries/Commands/Update/UpdateCountryCommand.cs` · `f67b09686db23def62c1d146f5dda9bdd61ab188dc529689d523cd54038dcccf`
+- CUSTOMER-0160 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Countries/Dtos/CountryDto.cs` · `ba6a3b9fd686ffd5114ff35c262d92ad54368cbd9978f7cf073a07d2c2fbf809`
+- CUSTOMER-0161 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Countries/Queries/GetAll/GetCountriesQuery.cs` · `62573a711c99bcdcf4b173de0150efc76079eb0ccd64f93dab1ec6ba30f5392f`
+- CUSTOMER-0162 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Countries/Queries/GetById/GetCountryByIdQuery.cs` · `a003e5f8fe230418d3b57b076e2d8791cf6eaf2a612a6aa65adb12a9d9cceaf9`
+- CUSTOMER-0163 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Countries/Queries/GetPaged/GetCountriesPagedQuery.cs` · `3ef90148081bf67ce06e118fc28ea1524055fbc1285b78311a58e39317430cf2`
+- CUSTOMER-0164 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Customers/Dtos/CustomerAddressDto.cs` · `078080cee0b58b3a6f6a971e4c784f18731fa1b51da514de12b6c2b8a5007bee`
+- CUSTOMER-0165 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Customers/Dtos/CustomerDto.cs` · `8a62c049ffe5b627e7ffb9a4635cab15d57d6b0d79d3a26a5ddc20bfe7dcb9e8`
+- CUSTOMER-0166 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Customers/Dtos/CustomerPhoneDto.cs` · `b64a4f970ec577bf1317d5381268cb00d517e1fd74796ce3f5905480d1ac5d5f`
+- CUSTOMER-0167 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Customers/Queries/GetById/GetCustomerByIdQuery.cs` · `10d43f10bb8dfe870e9dec6d3220d8fcbd8a2f28086abd727cae98d83bead464`
+- CUSTOMER-0168 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Customers/Queries/GetByPhone/GetCustomerByPhoneQuery.cs` · `5934155b30754987d7b4ccd9dd8e41d5c5e6dd79b480ae186c6f445f20c1c32d`
+- CUSTOMER-0169 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Customers/Queries/GetPaged/GetCustomersPagedQuery.cs` · `1460b2f5c133e4d5125cc17ea31f6e95ed29ba006db4f42a1bfc4c995c2dbbee`
+- CUSTOMER-0170 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/LegalCustomers/Commands/Create/CreateLegalCustomerCommand.cs` · `975cc08518375bc5379d27487a3ca9d99f0ab0f80ab7f3ff04437a0c96d0efa7`
+- CUSTOMER-0171 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/LegalCustomers/Commands/Delete/DeleteLegalCustomerCommand.cs` · `4e58a80fffe95de05af410cfcb81e662455b880d9396c1d4ec28a55b1bee3ce2`
+- CUSTOMER-0172 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/LegalCustomers/Commands/Update/UpdateLegalCustomerCommand.cs` · `31eb16922da8712df1cf3b83300fa0e9d06b39fa37654f16d7e0cefff08890d0`
+- CUSTOMER-0173 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/LegalCustomers/Dtos/LegalCustomerDto.cs` · `57413b2ccf8454aebd2602bff29d074ff6ce56c7700ecc9c168c212c0d070cb1`
+- CUSTOMER-0174 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/LegalCustomers/Queries/GetById/GetLegalCustomerByIdQuery.cs` · `04fc9d2b72224f64251a78cecf843c7e8fd29239c8d8b3fae327ebba9164052c`
+- CUSTOMER-0175 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/LegalCustomers/Queries/GetPaged/GetLegalCustomersPagedQuery.cs` · `5bab1bf45ca713e5f15239b4478b8be37183246ada19e552d2d2c68356b6ba9e`
+- CUSTOMER-0176 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Phones/Commands/Create/CreatePhoneCommand.cs` · `c33a3eeeb2a42db96a19b96579934c1a355e045c65fe53cd25862d761f90de72`
+- CUSTOMER-0177 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Phones/Commands/Delete/DeletePhoneCommand.cs` · `169ead261d283e98f636d6a535cb46db99496c4f24c261bf22acb58e3f2154c5`
+- CUSTOMER-0178 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Phones/Commands/Update/UpdatePhoneCommand.cs` · `b10e112c84dfd25614d5b5eccbe6b52932d3835dc9ebfaac42aa89f5c22a9419`
+- CUSTOMER-0179 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Phones/Dtos/PhoneDto.cs` · `5140b0dd1aaefa5387a3bef3ebde7347f92c19c78dd3c9b95162ad07b84e0a51`
+- CUSTOMER-0180 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Phones/Queries/GetById/GetPhoneByIdQuery.cs` · `fd7c9b7d9b48dbf58cd135baf3a0c8c59ec8d6ff03250e20cc4aa3353097dd7f`
+- CUSTOMER-0181 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Phones/Queries/GetPaged/GetPhonesPagedQuery.cs` · `9a2edd9eedf7adee89d7859785e727ac73deaf4ef24972f1f57e502bd07822c6`
+- CUSTOMER-0182 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Profiles/Commands/SignupRealCustomerProfile/SignupRealCustomerProfileCommand.cs` · `0d37178ec8bbf4b429177d3ee249343e6d8df0fc91b238f517772cd9000bb79f`
+- CUSTOMER-0183 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Profiles/Dtos/SignupProfileDto.cs` · `66c4f442b57fd932446658754fa35441baad50ac1a9e636335d96a9a586ed30f`
+- CUSTOMER-0184 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Provinces/Commands/Create/CreateProvinceCommand.cs` · `c58fa5ac51d56a8675f4b0b73a392e627acd07657a9ca8666248af7be7a4455b`
+- CUSTOMER-0185 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Provinces/Commands/Delete/DeleteProvinceCommand.cs` · `488f96ddf600cbd539875cb85c88737a94fe592500cc9c26d7f8559d876ba16c`
+- CUSTOMER-0186 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Provinces/Commands/Update/UpdateProvinceCommand.cs` · `3a247beb2d47f825d044a766395b8776b5f8d61032a199264098be4c53935bbe`
+- CUSTOMER-0187 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Provinces/Dtos/ProvinceDto.cs` · `4ed9f48f16410775e1a300cb7d05b9f9366e24b31e95d86c01bdf9481603bc7f`
+- CUSTOMER-0188 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Provinces/Queries/GetByCountry/GetProvincesByCountryQuery.cs` · `0d7b845b065a00bb4c708b411e86cc8beddf7c37c969b032c0e20cefe809880d`
+- CUSTOMER-0189 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Provinces/Queries/GetById/GetProvinceByIdQuery.cs` · `05e2b7cc645ded2a339232fba5122b22e7f5c01fdc1226b7eb09a0828dcf10bd`
+- CUSTOMER-0190 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/Provinces/Queries/GetPaged/GetProvincesPagedQuery.cs` · `ad3eecc424c04140c7bfee9500e1506e633085725ee8a8d15f8f8c170e78c5eb`
+- CUSTOMER-0191 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/RealCustomers/Commands/Create/CreateRealCustomerCommand.cs` · `52c8a6fabf82b577898906e031e63d0e42af26ab11282c6a3ffb701efb6a62e3`
+- CUSTOMER-0192 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/RealCustomers/Commands/Delete/DeleteRealCustomerCommand.cs` · `57c906095f6885d327a28dd8bd417f2ebf120b864c7a188ad8f742d659d64e1f`
+- CUSTOMER-0193 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/RealCustomers/Commands/Update/UpdateRealCustomerCommand.cs` · `23fbad97a9a5ba580ed560d91fb7088d8e1e5b6298bdc02dc449c61b4a1f8c13`
+- CUSTOMER-0194 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/RealCustomers/Dtos/RealCustomerDto.cs` · `ea5052ec5480e62bc53e5d7d4423b20472fc720e1d44b1a18c9ee7e5a7f8aa23`
+- CUSTOMER-0195 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/RealCustomers/Queries/GetById/GetRealCustomerByIdQuery.cs` · `b3fe16023703d246192f95c229068c69978bcf33ba26d2f267943fb51ea33a94`
+- CUSTOMER-0196 · باز · `corevia-customer/src/CustomerService.Application.Contracts/Features/RealCustomers/Queries/GetPaged/GetRealCustomersPagedQuery.cs` · `0d03d5421497a1eb74de9b4c0e5439931033f45890a03a77c921e0e4c4c64243`
+- CUSTOMER-0197 · باز · `corevia-customer/src/CustomerService.Composition/CustomerApi.cs` · `07f119c95032f0d3b7d431f21d7a795ac2fe1dbc4b74330baaa7894a00c7c154`
+- CUSTOMER-0198 · باز · `corevia-customer/src/CustomerService.Composition/DependencyInjection.cs` · `44551270af7743918f4962e8278c56f94d93cfee33b4015f58f8a71ae47262c8`
+- CUSTOMER-0199 · باز · `corevia-customer/src/CustomerService.Domain/AssemblyMarker.cs` · `db917eda30deabc3884f229a1d7b989858281638fed718d6969984a6772765d5`
+- CUSTOMER-0200 · باز · `corevia-customer/src/CustomerService.Domain/Common/PagedResult.cs` · `c5d9bee9a5f3c3082ee50cad7cbeced71d55c4739c2d3f7b049f05eb3fd379d3`
+- CUSTOMER-0201 · باز · `corevia-customer/src/CustomerService.Domain/Entities/City.cs` · `b93aec863e990b27f534315fbebea6220b396376d565b7abba65cbeb01f27630`
+- CUSTOMER-0202 · باز · `corevia-customer/src/CustomerService.Domain/Entities/Country.cs` · `a6044fc7efeb00caf2e569268bed1fa2ac95563c8c1b5613c2f139d3e62221a1`
+- CUSTOMER-0203 · باز · `corevia-customer/src/CustomerService.Domain/Entities/Customer.cs` · `45ede0a59b68c78b599da9940ba0cf597d5f9cf220970fa04327a831ea5b0782`
+- CUSTOMER-0204 · باز · `corevia-customer/src/CustomerService.Domain/Entities/CustomerAddress.cs` · `8f704028ac6829be78ffebb8a626c942f14a2c7cd0ca9437996f7db60b5f8e5b`
+- CUSTOMER-0205 · باز · `corevia-customer/src/CustomerService.Domain/Entities/CustomerCategory.cs` · `b4be6809dc60745a3b68c9d9e26745e9654081a9c766bb65675b9942009372ef`
+- CUSTOMER-0206 · باز · `corevia-customer/src/CustomerService.Domain/Entities/CustomerPhone.cs` · `9a5e95f6654212de0d2fc39b9031c3e424ea99bba993e97001c2914293614a95`
+- CUSTOMER-0207 · باز · `corevia-customer/src/CustomerService.Domain/Entities/Province.cs` · `22298d5b12e0d1439d02f51ba77298010047a8f3129c008b90f950b324110542`
+- CUSTOMER-0208 · باز · `corevia-customer/src/CustomerService.Domain/Ports/ICityRepository.cs` · `0441e068e177b13b05f76a20666f536ce647af6bbfd3a9878714856319424cb3`
+- CUSTOMER-0209 · باز · `corevia-customer/src/CustomerService.Domain/Ports/ICountryRepository.cs` · `74f5b9a8259bd4e469773265605034f2fc3a67adfd17cb727c9cd72bef3d99b0`
+- CUSTOMER-0210 · باز · `corevia-customer/src/CustomerService.Domain/Ports/ICustomerAddressRepository.cs` · `21512e921bab3feec4b8407c308b500ae22a6fa35bb8fcff76e0f06ddb6d1b3a`
+- CUSTOMER-0211 · باز · `corevia-customer/src/CustomerService.Domain/Ports/ICustomerCategoryRepository.cs` · `e2c279c8278dfee338557b3dd9c2afd68967c8e7d54a5a704a878aace819832f`
+- CUSTOMER-0212 · باز · `corevia-customer/src/CustomerService.Domain/Ports/ICustomerPhoneRepository.cs` · `f29b49799b9e522cec9dbd2dcbeb5dac8e8af301e56ba056eb7e74524cbe0fc2`
+- CUSTOMER-0213 · باز · `corevia-customer/src/CustomerService.Domain/Ports/ICustomerRepository.cs` · `e9794f598a8d7c71c5239c0856ea1834b508b768d2b185318387119b9c98e36a`
+- CUSTOMER-0214 · باز · `corevia-customer/src/CustomerService.Domain/Ports/ICustomerSyncService.cs` · `a37ec959ca742d913ee0577cc784fd7866c59f2cbfb7b95b306b726ff56bea64`
+- CUSTOMER-0215 · باز · `corevia-customer/src/CustomerService.Domain/Ports/IProvinceRepository.cs` · `ede09deb43821103e83ba02f9ebe2752c7c5463fdd651b439e5a35940078f35f`
+- CUSTOMER-0216 · باز · `corevia-customer/src/CustomerService.Domain.Shared/Common/Sorting/SortDirection.cs` · `f2121267f70b22c00b5d48d5cb0f548ac9c8bf615e4d0090b322e62f324f62eb`
+- CUSTOMER-0217 · باز · `corevia-customer/src/CustomerService.Domain.Shared/Entities/CustomerPhoneType.cs` · `239259e03a93843147d31101154da86d6f75e24024bb9d3f2a7e91b32f31c98b`
+- CUSTOMER-0218 · باز · `corevia-customer/src/CustomerService.Domain.Shared/Entities/CustomerType.cs` · `ae98714a8e8e3b04d863c66c022f54484954fe188a24162aef336cf57b32ea02`
+- CUSTOMER-0219 · باز · `corevia-customer/src/CustomerService.Domain.Shared/Features/Customers/Queries/Common/CustomerSortField.cs` · `2366c72eae1c03da0993390f54c9ebd14dd3f2ff831c70b59d1606c9a7ae6d68`
+- CUSTOMER-0220 · باز · `corevia-customer/src/CustomerService.Domain.Shared/Features/LegalCustomers/Queries/GetPaged/LegalCustomerSortField.cs` · `6d84be961fa500267d288e84d87346f2298fec7c511fd362a0afc15f738a8646`
+- CUSTOMER-0221 · باز · `corevia-customer/src/CustomerService.Domain.Shared/Features/RealCustomers/Queries/GetPaged/RealCustomerSortField.cs` · `402a55c8f6b9ca7c4463527bb0d3bf67ff352ba07cd0b02ae7980eb0f4a3fec3`
+- CUSTOMER-0222 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/AddressController.cs` · `13b09fabab6854dc05623f7c835b9682482c552ea2704d7ddbbd58a2233b9e7a`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpGet("{id}")]`
+  - L40 · `[HttpGet("Paged")]`
+  - L49 · `[HttpPost]`
+  - L59 · `[HttpPut("{id}")]`
+  - L68 · `[HttpDelete("{id}")]`
+- CUSTOMER-0223 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/CityController.cs` · `2c61c17a0c16d722e002151606541fcc3dc686ccc775d4b4967dffd3492033a9`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L31 · `[HttpGet("{id}")]`
+  - L41 · `[HttpGet("Paged")]`
+  - L50 · `[HttpGet("ByProvince/{provinceId}")]`
+  - L58 · `[HttpPost]`
+  - L68 · `[HttpPut("{id}")]`
+  - L77 · `[HttpDelete("{id}")]`
+- CUSTOMER-0224 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/CountryController.cs` · `62140ca96e96beea5e96661fe4c48798157b783fa6c0a37dd0b981afbfdc08ab`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpGet]`
+  - L39 · `[HttpGet("{id}")]`
+  - L49 · `[HttpGet("Paged")]`
+  - L58 · `[HttpPost]`
+  - L68 · `[HttpPut("{id}")]`
+  - L77 · `[HttpDelete("{id}")]`
+- CUSTOMER-0225 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/CustomerCategoryController.cs` · `f1b3caa7937096e00fbe687fa1eeef7659e19e72c533e03ad43a567a1bfc7c52`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpGet]`
+  - L39 · `[HttpGet("{id}")]`
+  - L49 · `[HttpGet("Paged")]`
+  - L58 · `[HttpPost]`
+  - L68 · `[HttpPut("{id}")]`
+  - L77 · `[HttpDelete("{id}")]`
+- CUSTOMER-0226 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/CustomerController.cs` · `7aa0759016cd324f37e9e1eca7ad41dd2de4a6612055b15e40fd5e27bcdc0327`
+  - L16 · `[Route("v1/api/[controller]")]`
+  - L22 · `[HttpGet("Debug/Claims")]`
+  - L35 · `[HttpGet("{id}")]`
+  - L45 · `[HttpGet("Paged")]`
+  - L83 · `[HttpGet("ByPhone/{phoneNumber}")]`
+- CUSTOMER-0227 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/LegalCustomerController.cs` · `de2be59fe7f56471e04916acdf234a4df1199dd4e309f74eb1ed8f181d094d8f`
+  - L21 · `[Route("v1/api/[controller]")]`
+  - L32 · `[HttpGet("{id}")]`
+  - L42 · `[HttpGet("Paged")]`
+  - L72 · `[HttpPost]`
+  - L82 · `[HttpPut("{id}")]`
+  - L91 · `[HttpDelete("{id}")]`
+- CUSTOMER-0228 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/MeController.cs` · `1966991295449ac5b566489b7f807a3d9eea7b6a416c72bf3da60d527c1c31ab`
+  - L22 · `[Route("v1/api/Me")]`
+  - L33 · `[HttpGet("Customer")]`
+  - L53 · `[HttpGet("ProfileStatus")]`
+  - L92 · `[HttpPost("Customer")]`
+  - L108 · `[HttpPut("Customer")]`
+  - L174 · `[HttpGet("Addresses")]`
+  - L193 · `[HttpPost("Addresses")]`
+  - L226 · `[HttpPut("Addresses/{id:guid}")]`
+  - L259 · `[HttpDelete("Addresses/{id:guid}")]`
+- CUSTOMER-0229 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/PhoneController.cs` · `45caeaa688a911b1c929fdbb425faa612a3dcbddbd6b1ebcd6b1fb97196bd753`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet("{id}")]`
+  - L39 · `[HttpGet("Paged")]`
+  - L48 · `[HttpPost]`
+  - L58 · `[HttpPut("{id}")]`
+  - L67 · `[HttpDelete("{id}")]`
+- CUSTOMER-0230 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/ProvinceController.cs` · `4fd27139440553be91c7959975bf8b467fef6bcc5aab60d143d13a58a3194546`
+  - L19 · `[Route("v1/api/[controller]")]`
+  - L31 · `[HttpGet("{id}")]`
+  - L41 · `[HttpGet("Paged")]`
+  - L50 · `[HttpGet("ByCountry/{countryId:guid}")]`
+  - L59 · `[HttpPost]`
+  - L69 · `[HttpPut("{id}")]`
+  - L78 · `[HttpDelete("{id}")]`
+- CUSTOMER-0231 · باز · `corevia-customer/src/CustomerService.HttpApi/Controllers/RealCustomerController.cs` · `14cfbfc66b8a4244a7196cc4fdf380df67c8dd19b2448be9c72f4155d5851d70`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L24 · `[HttpGet("{id}")]`
+  - L34 · `[HttpGet("Paged")]`
+  - L64 · `[HttpPost]`
+  - L74 · `[HttpPut("{id}")]`
+  - L83 · `[HttpDelete("{id}")]`
+- CUSTOMER-0232 · باز · `corevia-customer/src/CustomerService.HttpApi/Security/CustomerAccess.cs` · `e9f919e4ece457f72d223868b0bceb3cae8dbc5c8ae4674ffa6b9ade74f768e6`
+- CUSTOMER-0233 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Address/AddressClient.cs` · `2e660adeab595aa36082c399bad9fe96f75511ec1814c9862a864c71cae49ddd`
+- CUSTOMER-0234 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Categories/CustomerCategoryClient.cs` · `e0f2dc96d743d988b5ada4f57fca3bd864fea02057723cc1d974a800d373bbd1`
+- CUSTOMER-0235 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Cities/CityClient.cs` · `f3798a448e8d9aa33a89b44d17fcb1f994943637736f8dc5103f63e40c2b455b`
+- CUSTOMER-0236 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Common/ApiRoute.cs` · `fe09ccab93c4aa2027258f1435a1d734aa4efab8d9cd3676ff47ce25032d2978`
+- CUSTOMER-0237 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Countries/CountryClient.cs` · `013b60d2607f565a2f13b255d7c88aa681aa4d68a62f8d9904a2dfad27c28973`
+- CUSTOMER-0238 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Customers/CustomerClient.cs` · `b1e72828da803a8eb3cc5d95c54fc95db5afdbab3f8cbc501cb725b8179c85ac`
+- CUSTOMER-0239 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/LegalCustomers/LegalCustomerClient.cs` · `119de1c09c8d079e504c45bda9d5cd09ec78ff1a2cb0f08355d2a84b4d40d112`
+- CUSTOMER-0240 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Me/MeClient.cs` · `d8502cae84745e17346a0404f8c819c10f1225be6e78398be6b5f4de6a845367`
+- CUSTOMER-0241 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Phones/PhoneClient.cs` · `7f5ea780b1d97cccfad2bcbdc9e0c3af1c8a781f2fc11e015fb8f0f7e16fd3e8`
+- CUSTOMER-0242 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/Provinces/ProvinceClient.cs` · `3944beb107e516ac9a520cb25111da12d1502b8be09edfb5fc714f407672328a`
+- CUSTOMER-0243 · باز · `corevia-customer/src/CustomerService.HttpApi.Client/RealCustomers/RealCustomerClient.cs` · `668f3ffbcd4f012cef2ba4b1c214891f72206363cd798b41460990090b6149da`
+- CUSTOMER-0244 · باز · `corevia-customer/src/CustomerService.Infrastructure/AssemblyMarker.cs` · `d44f9de3f7cc3ba01cececbfefe5a9f1e52de7fc3e7cdf5b104355a53fb83dfd`
+- CUSTOMER-0245 · باز · `corevia-customer/src/CustomerService.Infrastructure/Configuration/AuthenticationOptions.cs` · `22fe1abd89164030475335ac9b2836d1f4010ba526cc000cf0c1f32fc3535eff`
+- CUSTOMER-0246 · باز · `corevia-customer/src/CustomerService.Infrastructure/Configuration/KeycloakOptions.cs` · `019e2120f7d1474b82c5246c8cde294c242fb9830abcd9de6a26ec7d4335973d`
+- CUSTOMER-0247 · باز · `corevia-customer/src/CustomerService.Infrastructure/DependencyInjection.cs` · `8fb55f25ed68d8bc234ee42962d3d7cfc8385407fdc9297ee9702c3b880fb66e`
+- CUSTOMER-0248 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Connection/SepidarDbConnectionSettingsResolver.cs` · `debb38d5311ab7a2724aac77f804d90c35c37beb5b7bce42521acf2860ef3206`
+- CUSTOMER-0249 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `54c1370ebd9054d5cb45231c7141144908d9d71ebb72e204d9fb013b7f4d05da`
+- CUSTOMER-0250 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Data/SepidarDbWriteCoordinator.cs` · `069b554fad846d002f682d2cb86ed2985b947eb9136b3e211afe8cb993a12462`
+- CUSTOMER-0251 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/DependencyInjection.cs` · `fdf9d964070c3cafc0c145cbfc3975ea29a694ae40de95d306ceafa062983e2a`
+- CUSTOMER-0252 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `734a73116e5b7da2223cbcc37fdb951d930f3325ead7d06a7525be421c53e9aa`
+- CUSTOMER-0253 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Helpers/SepidarText.cs` · `8499212e79642433e64b1aede08aa0a3951c10e1066f4fc5e19bd017c26f02ee`
+- CUSTOMER-0254 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Mappers/GroupingMapper.cs` · `e35dc8fd2ff082dea954fb394496949cf1624c668d51fe9c228e4c8a266c842d`
+- CUSTOMER-0255 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Mappers/LocationMapper.cs` · `fc8025f09386c585f3e52296443af99b32f36f82a13c7aa0cc57ae0a95fd1e81`
+- CUSTOMER-0256 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Mappers/PartyMapper.cs` · `4a65fa19ef945b228642e7a52c3a250e41d4e9f5b6f516dd15e69d49feab77dc`
+- CUSTOMER-0257 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Models/DlEntity.cs` · `d92107138605f703105e813230a81b95d4b0a277307338eaec42eae370fd8fe2`
+- CUSTOMER-0258 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Models/GroupingEntity.cs` · `5960cf1eb4aad39fc8d423af5efb1fcf4df931736c647edbded7d38481ad72fc`
+- CUSTOMER-0259 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Models/LocationEntity.cs` · `5f96d5ee1835ee1c53741fd388f74f4842e7fa082e3ec78d1c34809cb55d6359`
+- CUSTOMER-0260 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Models/PartyAddressEntity.cs` · `6a0adb8d7538b9b301ac9203ab049211ce3edfb86f8f062c102ab102b01c0361`
+- CUSTOMER-0261 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Models/PartyEntity.cs` · `7b281b24adaaccf4039db1e452d45c85752b03e1dcb652dbba9052b56a52314f`
+- CUSTOMER-0262 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Models/PartyPhoneEntity.cs` · `47f32bb10ae73070aa7fbc5924deeed34de945e016648418b916febf0e24a2cb`
+- CUSTOMER-0263 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Options/SepidarDbCounterSyncOptions.cs` · `c867425159290b5504fdc9a3ac6251dc13f392137b12eceff0898086854277c0`
+- CUSTOMER-0264 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Options/SepidarDbOptions.cs` · `48354eea1c9ab3911b3d1e579501aca60f6ffd3905439272b1824383a4d15d26`
+- CUSTOMER-0265 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCityRepository.cs` · `503d8b0431f63ae7c23eeef126865651bcfb6dc20722491199a7902405011a45`
+- CUSTOMER-0266 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCountryRepository.cs` · `60df1ff662c76da6ba95b59bdd3e07fcd45280155129d9010f9214d8aca90b69`
+- CUSTOMER-0267 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerAddressRepository.cs` · `780a76b55aedab88f75d656b91a5d5219a9bf3f1394d8be803ce55bfed33d7a9`
+- CUSTOMER-0268 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerCategoryRepository.cs` · `73553ff8bde70fe6c073ec5fab0efa59d9ceee79611ef8b817af3a0c4afdbc90`
+- CUSTOMER-0269 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerPhoneRepository.cs` · `c5da87ef718bdbcd47930636331f1c0c73f89b19e892821ef3864b5a230ac7b0`
+- CUSTOMER-0270 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerRepository.cs` · `28308c31a0f0707ebcd262337cd12cf0c9c7afc45c86d596315ce5e2a9329d48`
+- CUSTOMER-0271 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbProvinceRepository.cs` · `ea79d90841e94ca05e8627a5edd1b46231f8dd6e018d5c44d1af9fea56945eb3`
+- CUSTOMER-0272 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Cache/CacheKeys.cs` · `df22c53f923be388c08410a959d4b7a63179a88cb82bc4dd889f4ce801196095`
+- CUSTOMER-0273 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Cache/Models/AdministrativeDivisionsCache.cs` · `0aed4a8253b14f4292467c123087fbe7b45206726736d949617a9c2af444d6e7`
+- CUSTOMER-0274 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Cache/SepidarDataCache.cs` · `79ee0a22afa4b6c7b4263f02e7b1cb55297a365323fcd776b773059aeee57839`
+- CUSTOMER-0275 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Clients/SepidarClient.cs` · `28e28dab8b45fd5c7348a1af4026b35310e7eec0cdca42346cbf7c7324dfee9c`
+- CUSTOMER-0276 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Clients/SepidarEndpoint.cs` · `43e4e6cb3157c252674f50f30c48a5102079eb4e432cf14910403b1ff8ab342d`
+- CUSTOMER-0277 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/DependencyInjection.cs` · `de4557374c1507edacf59e91a2e78b2963bee17116942a6311bf9a2c25b752cc`
+- CUSTOMER-0278 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Helpers/SepidarBusinessId.cs` · `d2636971dd37551b5ff9fc78cb35e90da4fc0df5ffb52098a68a70958c255611`
+- CUSTOMER-0279 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Mappers/SepidarAdministrativeDivisionsMapper.cs` · `20e778751abcac443efae13b0375d359594a4847b045a9ead11a08b162bffbc2`
+- CUSTOMER-0280 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Mappers/SepidarCategoryMapper.cs` · `263702f96e206b9a2bf12650a7ad1ad7c74c6017e1b8ed83a9c9035991353c92`
+- CUSTOMER-0281 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Mappers/SepidarCustomerMapper.cs` · `4cafccf00e070d714e290ca83ba40b74035f098b7811fb6559142daa7ce4e355`
+- CUSTOMER-0282 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Models/SepidarAdministrativeDivisionsModel.cs` · `9d8a7bda6c96639fc1524bff379c6a4a4578dc3f3ce70aa81402308170eb4b07`
+- CUSTOMER-0283 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerAddressModel.cs` · `6d7210690d9893505079c024db6a79892f396ba6addda46c2df71ce9162c1cd8`
+- CUSTOMER-0284 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerCategoryModel.cs` · `817709c24d30dc2dee15d501be22ce533034c41e3f806e59f7c74480bca5896f`
+- CUSTOMER-0285 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerCreateRequest.cs` · `697ea4c011a725808a7d79212a7975fcd2d4aaeb656fdba58c4bdf86c432492d`
+- CUSTOMER-0286 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerModel.cs` · `d0f174bc2cda209090fd86178a2fac85058664dbf10c51327d08015e6e5c7982`
+- CUSTOMER-0287 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerUpdateRequest.cs` · `85eb2fe153c9efb9580433d17d979ff59b0e5e956cd40c8c34520629906f1a4c`
+- CUSTOMER-0288 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Options/SepidarOptions.cs` · `5549a3c13df7b19762fc976bac75f3f401528d70478e3fc790316efc29bac7e3`
+- CUSTOMER-0289 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Repositories/SepidarCityRepository.cs` · `d49f690ba0080ad24657369877378488b32b89a0bb09e512d5d3d685924bbd93`
+- CUSTOMER-0290 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Repositories/SepidarCountryRepository.cs` · `15ad348c7a941d01015a26511dfe2fc83507b1ca8edb901227b29b5c6e33ad1c`
+- CUSTOMER-0291 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Repositories/SepidarCustomerAddressRepository.cs` · `b64ef4fb173f75d0ff5bc445804ffbf22056fc7fcc79f6cc0fd5d0d2dff0d33d`
+- CUSTOMER-0292 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Repositories/SepidarCustomerCategoryRepository.cs` · `0b77de818aac1bffa0b4256fde436534968f6469c21087f62dae2ba359139f65`
+- CUSTOMER-0293 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Repositories/SepidarCustomerPhoneRepository.cs` · `79323661a4f78255a044fb1e62194da5177d3292c944ec1d2bfa35703944be94`
+- CUSTOMER-0294 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Repositories/SepidarCustomerRepository.cs` · `27784c4abc47071a29ef56e48fda083596d9d5e3ea6976ea819014996810fa1d`
+- CUSTOMER-0295 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/Repositories/SepidarProvinceRepository.cs` · `2a05bb58eeb04bf832eb52772c3278327a943a33ccd2c4d91300997a8da063be`
+- CUSTOMER-0296 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/SyncJobs/AdministrativeDivisionsWarmupJob.cs` · `98ad3a796a3ac1aeb6b117aacb760e1b36e7f95b06af1a84c9a567148e0ff23f`
+- CUSTOMER-0297 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/SyncJobs/CustomerCacheWarmupJob.cs` · `798f1285343693a1b49cf24ce8f6ab0aa1190ce22ea3216afe048b5ed1ffa466`
+- CUSTOMER-0298 · باز · `corevia-customer/src/CustomerService.Infrastructure.SepidarRest/SyncJobs/CustomerSyncService.cs` · `30449477e1e35a4241a4f708fd3d223f8b76f2a27d46d1b53e23e6fa14b2da37`
+- CUSTOMER-0299 · باز · `corevia-customer/src/CustomerService.Mcp/Health/McpHealthEndpoints.cs` · `88ee0f4eedc386413ec865f815c228253ab820277df8f57bbeca10f2b972b1b2`
+- CUSTOMER-0300 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpAudit.cs` · `373cddd8ef3b68f3224aafeec393e30409b0e4a725e51fcaf86241bf809a90b6`
+- CUSTOMER-0301 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpAuthentication.cs` · `d67ade7c1755e9143c55293a6f6075b2e28357eb5b5fdb5b96c0219ce6c6282d`
+- CUSTOMER-0302 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpExecutionContext.cs` · `31f01ebf4eb0b8b167f7a09069974f11b0dd884552b27f28c95ad655e26a417e`
+- CUSTOMER-0303 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpOptions.cs` · `bdb26d0201a59318b052cacc0f28c793ffe7a383e8a16157554f434befd5e8d0`
+- CUSTOMER-0304 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpToolCatalog.cs` · `ce0136516ee0219f40c822222d7cbc1682f2447ee5f29e4ebb160db79d4023d2`
+- CUSTOMER-0305 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpToolExecutor.Tools.cs` · `6f295e00007fdb79149936bff3747d33f829f2521d011ff46827651ad1229c66`
+- CUSTOMER-0306 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpToolExecutor.cs` · `f68f19ead273c16c36ec5e6c8fe49c9a5570d36fd03c570a4060cda4aeb0a4bd`
+- CUSTOMER-0307 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/CustomerMcpTools.cs` · `2f4d780a5cd24aeb7af175ac1ecadfdf10433a6d9aa76f45a6215e63aa5b3c3d`
+- CUSTOMER-0308 · باز · `corevia-customer/src/CustomerService.Mcp/Mcp/McpTransportSelector.cs` · `dbb1670c6285c337d0057c21788c0fc3f8f7f4af8b7da883620c9d8a6c440de8`
+- CUSTOMER-0309 · باز · `corevia-customer/src/CustomerService.Mcp/Program.cs` · `9ccedf2e86aa1d15fabb7094b1fd9686777749496ec89d7cd3bd8c00ce94265e`
+- CUSTOMER-0310 · باز · `corevia-customer/test/CustomerService.Api.Tests/AccessEnforcementTests.cs` · `30d4cfe10bf9fe2061fb80ae9672c828e7beb830d5f6fdbe3b29ade45122a610`
+  - L35 · `public async Task InitializeAsync()`
+  - L53 · `public async Task DisposeAsync() => await _app.DisposeAsync();`
+  - L70 · `public void Every_action_is_public_by_design_or_asks_for_one_permission_of_the_catalog_and_every_scope_key_is_a_used_key()`
+  - L109 · `public async Task A_request_without_a_token_is_401_on_a_protected_route_and_passes_on_a_public_one()`
+  - L117 · `public async Task A_token_without_a_matching_scope_gets_403_on_protected_routes_and_still_reads_the_public_ones()`
+  - L129 · `public async Task The_read_scope_opens_the_customer_reads_and_the_real_customer_create_as_the_old_policy_did()`
+  - L137 · `public async Task The_write_scope_opens_only_the_real_customer_create()`
+  - L144 · `public async Task The_legacy_self_scope_opens_the_me_and_geography_routes_and_never_the_customer_reads()`
+  - L153 · `public async Task The_administration_routes_that_were_SuperAdmin_only_stay_operator_only()`
+- CUSTOMER-0311 · باز · `corevia-customer/test/CustomerService.Api.Tests/ContractsMappingTests.cs` · `f405f89c64c734dee3abb45c4cb97742257fbba209a714610020d8ab2d4c9382`
+  - L21 · `public void Request_Contracts_Map_Every_Field_Onto_Their_Application_Commands()`
+  - L49 · `public void Customer_Request_Contracts_Map_And_Company_Names_Are_Trimmed()`
+  - L63 · `public void Me_Signup_Request_Maps_The_Phone_Argument_And_Every_Field()`
+- CUSTOMER-0312 · باز · `corevia-customer/test/CustomerService.Api.Tests/ControllerBehaviorTests.cs` · `d289b3360ab85cf3965f938a1c48cd3927fc555d9e0daed70c4c8c1849a0c3c2`
+  - L76 · `public async Task Category_Reads_Return_Ok_Or_Not_Found()`
+  - L97 · `public async Task Category_Writes_Return_Created_With_An_Id_And_No_Content()`
+  - L119 · `public async Task City_Province_And_Country_Controllers_Map_Requests_And_Statuses()`
+  - L157 · `public async Task Customer_Controller_Maps_Paging_Filters_And_The_Fresh_Flag()`
+  - L181 · `public void The_Debug_Claims_Route_Reports_The_Callers_Claims()`
+  - L201 · `public async Task Real_Customer_Controller_Maps_Sort_Fields_And_Returns_Statuses()`
+  - L225 · `public async Task Legal_Customer_Controller_Maps_Sort_Fields_And_Trims_The_Company_Name()`
+  - L248 · `public async Task Phone_And_Address_Controllers_Map_Requests_And_Statuses()`
+- CUSTOMER-0313 · باز · `corevia-customer/test/CustomerService.Api.Tests/MeControllerTests.cs` · `e1fe4f709fcb7919e203127facf19e3b284309f8008165550bf8287335b6e865`
+  - L49 · `public async Task Get_Customer_Uses_The_Phone_Claim_And_Defaults_To_A_Fresh_Read()`
+  - L60 · `public async Task Get_Customer_Is_Not_Found_Without_A_Phone_Claim_Or_A_Customer()`
+  - L74 · `public async Task Profile_Status_Follows_The_Decision_Table(bool hasPhone, bool hasCustomer, string expected)`
+  - L89 · `public async Task Signup_Passes_The_Phone_Claim_Into_The_Command_And_Returns_Created()`
+  - L101 · `public async Task Update_Customer_Dispatches_A_Real_Or_Legal_Update_And_Keeps_Stored_Values_Where_Allowed()`
+  - L115 · `public async Task Update_Customer_Rejects_Missing_Profiles_Type_Changes_And_Unknown_Types()`
+  - L129 · `public async Task Addresses_Are_Listed_Created_Updated_And_Deleted_For_The_Phone_Customer()`
+  - L153 · `public async Task Address_Routes_Are_Not_Found_Without_A_Phone_Or_A_Customer()`
+  - L168 · `public async Task Delete_Address_Does_Not_Check_Ownership_On_The_Rest_Route()`
+- CUSTOMER-0314 · باز · `corevia-customer/test/CustomerService.Api.Tests/RouteAndPolicyContractTests.cs` · `c99549ee20d0465c391ae56b1a3222bbdf801a57038dc918cac7d5811aa635bb`
+  - L104 · `public void The_Api_Exposes_Exactly_The_Fifty_Six_Pinned_Routes()`
+  - L116 · `public void Every_Action_Has_The_Pinned_Verb_Template_And_Permission(string controller, string action, string verb, string template, string policy)`
+  - L127 · `public void Controllers_Use_The_Versioned_Api_Prefix_And_Are_Api_Controllers()`
+  - L139 · `public void Only_The_Public_Reads_Of_Categories_Cities_And_Provinces_Allow_Anonymous_Access()`
+  - L149 · `public void Every_Write_Route_Is_Protected_And_The_Documented_Quirks_Stay_Pinned()`
+- CUSTOMER-0315 · باز · `corevia-customer/test/CustomerService.Api.Tests/Support/RecordingMediator.cs` · `7fdf6894b4cd41f44e324c95852004f7fb8b62d85002de0e43d26d45dcb14b12`
+  - L19 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)`
+  - L38 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L40 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)`
+- CUSTOMER-0316 · باز · `corevia-customer/test/CustomerService.Application.Tests/CreateRealCustomerTests.cs` · `3053a1805e32f8f48f1b53459dafb691a8a1f4f09c4d8db041a804858831a9b9`
+  - L30 · `public Task DeleteAsync(string id, CancellationToken cancellationToken) => throw new NotSupportedException();`
+  - L34 · `public async Task The_national_id_and_the_address_of_the_order_reach_the_repository()`
+- CUSTOMER-0317 · باز · `corevia-customer/test/CustomerService.Application.Tests/CustomerQueryTests.cs` · `dd4169cbd16e807cd4dcbae85bf5c07ff3edc05ff24a75e10dc1c55bb1bc4d0a`
+  - L22 · `public async Task GetById_Maps_The_Domain_Customer_And_Returns_Null_When_Missing()`
+  - L50 · `public async Task GetByPhone_Normalizes_Digits_Before_Lookup_And_Forwards_The_Fresh_Flag(string input, string normalized)`
+  - L63 · `public async Task GetByPhone_Does_Not_Map_The_Plus98_Prefix_To_A_Leading_Zero_Unlike_Signup()`
+  - L75 · `public async Task GetByPhone_With_Only_Non_Digits_Looks_Up_An_Empty_Phone()`
+  - L85 · `public async Task Paged_Filters_Sorts_And_Pages_In_Memory()`
+  - L109 · `public async Task Paged_Search_Matches_Any_Field_Case_Insensitively_Including_Secondary_Phones()`
+  - L124 · `public async Task Paged_Out_Of_Range_Page_Returns_Empty_Items_But_The_Total()`
+  - L136 · `public void Sort_Field_Mapper_Maps_Real_And_Legal_Fields_And_Defaults_Unknown_Values()`
+  - L145 · `public async Task Address_Ownership_Compares_The_Customer_Id_Ordinally()`
+  - L158 · `public async Task Address_Ownership_Of_An_Address_Without_A_Customer_Is_False_Not_A_Crash()`
+- CUSTOMER-0318 · باز · `corevia-customer/test/CustomerService.Application.Tests/GetCustomersPagedQueryHandlerTests.cs` · `12e8c968af43287598b4e1ed9989f726a0a0213c56d73af87bedcd0f5708dd98`
+  - L38 · `public Task DeleteAsync(string id, CancellationToken cancellationToken) => throw new NotSupportedException();`
+  - L42 · `public async Task A_national_id_lookup_asks_the_repository_for_candidates_instead_of_loading_every_customer()`
+- CUSTOMER-0319 · باز · `corevia-customer/test/CustomerService.Application.Tests/MasterDataHandlerTests.cs` · `841f6f91c6b72b0da7be17f780c965eecab216181fc7c4d336b705a614a7d20d`
+  - L49 · `public async Task Category_Crud_Round_Trips_Through_The_Repository()`
+  - L71 · `public async Task Country_Crud_Works_And_Read_Only_Providers_Map_To_Bad_Request()`
+  - L88 · `public async Task Country_Update_Of_An_Unknown_Id_Is_Not_Found()`
+  - L112 · `public async Task City_Queries_Compose_Province_And_Country_Summaries()`
+  - L128 · `public async Task City_Create_And_Update_Keep_The_Repository_Province_Not_The_Requested_One()`
+  - L143 · `public async Task City_Writes_Map_Read_Only_Providers_To_Bad_Request_And_Unknown_Updates_To_Not_Found()`
+  - L155 · `public async Task Province_Queries_And_Writes_Follow_The_Same_Rules()`
+  - L182 · `public async Task Phone_Crud_Round_Trips_And_Update_Keeps_The_Customer_When_Not_Supplied()`
+  - L204 · `public async Task Address_Crud_Trims_Text_And_Delete_Checks_Existence()`
+  - L226 · `public async Task Address_Delete_Maps_A_Read_Only_Provider_To_Bad_Request()`
+- CUSTOMER-0320 · باز · `corevia-customer/test/CustomerService.Application.Tests/RealAndLegalCustomerTests.cs` · `f9ecb57e4e605c7be2775fa6d910d8b4715e2288a6488ec7c28fc95065ede1d0`
+  - L29 · `public async Task Create_Real_Customer_Trims_Input_Sets_Type_And_Category()`
+  - L50 · `public async Task Create_Real_Customer_Returns_The_Existing_Real_Customer_Instead_Of_Duplicating(string matchBy)`
+  - L69 · `public async Task Create_Real_Customer_Does_Not_Reuse_A_Legal_Customer_Match()`
+  - L80 · `public async Task Update_Real_Customer_Keeps_Phone_Addresses_And_Version_And_Replaces_Category()`
+  - L96 · `public async Task Update_Real_Customer_Rejects_Unknown_Ids_And_Duplicate_National_Ids()`
+  - L112 · `public async Task Delete_Real_Customer_Requires_An_Existing_Real_Customer()`
+  - L127 · `public async Task Real_Customer_Queries_Only_See_Real_Customers()`
+  - L145 · `public async Task Create_Legal_Customer_Uses_The_Company_Name_As_First_Name()`
+  - L157 · `public async Task Create_And_Update_Legal_Customer_Reject_Duplicate_Economic_Codes_And_Blank_Names()`
+  - L175 · `public async Task Delete_Legal_Customer_Requires_An_Existing_Legal_Customer()`
+  - L190 · `public async Task Legal_Customer_Queries_Only_See_Legal_Customers()`
+- CUSTOMER-0321 · باز · `corevia-customer/test/CustomerService.Application.Tests/SignupAndProfileTests.cs` · `218e27bafbb0364c71849f7f5a4b3b7068c4ea44fc80d3632dd1ff38bd279df9`
+  - L34 · `public async Task Signup_Creates_A_Real_Customer_With_A_Main_Address_By_Default()`
+  - L52 · `public async Task Signup_Normalizes_The_Phone_Including_The_98_Prefix(string input, string expected)`
+  - L63 · `public async Task Signup_Requires_A_Verified_Phone()`
+  - L73 · `public async Task Signup_Rejects_An_Existing_Profile_But_Completes_A_Real_Customer_Without_Addresses()`
+  - L90 · `public async Task Signup_Rejects_A_Legal_Customer_Already_Registered_For_The_Phone()`
+  - L99 · `public async Task Signup_Validates_The_City_And_Its_Province()`
+  - L110 · `public async Task Signup_Rejects_A_Duplicate_National_Id_Among_Real_Customers_Only()`
+  - L124 · `public async Task Signup_Honors_An_Explicit_Non_Main_Flag()`
+- CUSTOMER-0322 · باز · `corevia-customer/test/CustomerService.Application.Tests/Support/Fakes.cs` · `ceb9abe3d4ddadd71a4c6c2856cde65f5646c51b16d35f87412a696950aab7c5`
+  - L46 · `public Task DeleteAsync(Guid id, CancellationToken ct)`
+  - L113 · `public Task DeleteAsync(string id, CancellationToken ct)`
+- CUSTOMER-0323 · باز · `corevia-customer/test/CustomerService.Application.Tests/ValidatorAndBehaviorTests.cs` · `d783ca408208d36bf297ffb2f630613f71972a844fdb0b70d957e35ea14fbc06`
+  - L57 · `public void Real_Customer_First_Name_Must_Be_Persian(string name, bool valid)`
+  - L68 · `public void Real_Customer_National_Id_Is_Ten_Digits(string nationalId, bool valid)`
+  - L85 · `public void Real_Customer_Optional_Fields_Are_Checked_Only_When_Present()`
+  - L102 · `public void Legal_Customer_Economic_Code_Format(string code, bool valid)`
+  - L109 · `public void Legal_Customer_Requires_A_Non_Blank_Bounded_Company_Name()`
+  - L126 · `public void Phone_Number_Format(string number, bool valid)`
+  - L143 · `public void Phone_Create_Requires_A_Customer_And_Update_Accepts_None()`
+  - L156 · `public void Address_Postal_Code_Is_Five_To_Ten_Digits(string postalCode, bool valid)`
+  - L173 · `public void Address_Requires_Customer_Title_Address_And_City()`
+  - L188 · `public void Location_Commands_Validate_Names_Codes_And_References()`
+  - L208 · `public void Category_Requires_A_Title_And_A_Non_Negative_Code()`
+  - L223 · `public void Paged_Queries_Bound_Page_Number_And_Size(int pageNumber, int pageSize, bool valid)`
+  - L237 · `public void Customer_Paged_Query_Bounds_Filters_And_Enums()`
+  - L255 · `public void Customer_By_Phone_Query_Accepts_Latin_Persian_And_Arabic_Digits(string phone, bool valid)`
+  - L259 · `public void Id_Lookups_Reject_Empty_Guids()`
+  - L266 · `public void Signup_Validates_Phone_Names_Province_City_And_Address()`
+  - L292 · `public async Task Validation_Behavior_Passes_Through_Without_Validators_And_With_Valid_Requests()`
+  - L302 · `public async Task Validation_Behavior_Throws_And_Skips_The_Handler_On_Failures()`
+  - L314 · `public void Pagination_Request_Clamps_And_Mapper_Copies_The_Page()`
+- CUSTOMER-0324 · باز · `corevia-customer/test/CustomerService.Domain.Tests/DomainLayerTests.cs` · `b05511c31dc6a55762ac4b95a3d785ef5a936b2cd7e18d98a19c696d897f4e24`
+  - L12 · `public void Layer_does_not_reference_a_project_it_must_not_know()`
+  - L23 · `public void Layer_assembly_is_loadable() =>`
+- CUSTOMER-0325 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/AddressClientTests.cs` · `35c4332200c8f15fcd7f4ada43a8c65d75bb7d92178c6f1fc5973088241de8b5`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task Create_sends_POST_to_the_route()`
+  - L51 · `public async Task Update_sends_PUT_to_the_route()`
+  - L60 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0326 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/CityClientTests.cs` · `93ce71c766760cbc68da542353acfc1cd50372aa39d2881f45dc63478b5cb5c8`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task GetByProvince_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0327 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/CountryClientTests.cs` · `b1b3ad6ae9777122db48d079537b14bfd348702dfd81db711e3845acc1211517`
+  - L24 · `public async Task GetAll_sends_GET_to_the_route()`
+  - L33 · `public async Task GetById_sends_GET_to_the_route()`
+  - L42 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0328 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/CustomerCategoryClientTests.cs` · `61f35f87ee1ea7adf3df2554ee2cdbff453e3a9bcce011ca2bda38f2e65a34be`
+  - L24 · `public async Task GetAll_sends_GET_to_the_route()`
+  - L33 · `public async Task GetById_sends_GET_to_the_route()`
+  - L42 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0329 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/CustomerClientTests.cs` · `897f6f6aad4b9b76391f55372ce17cbd296e2d879ff7156b1946fac532f01e6c`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task GetByPhone_sends_GET_to_the_route()`
+- CUSTOMER-0330 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/LegalCustomerClientTests.cs` · `a6e7f96ce5e64b30b003900a4ade407782be252f1d0f5512c4a520c0c4412e3d`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task Create_sends_POST_to_the_route()`
+  - L51 · `public async Task Update_sends_PUT_to_the_route()`
+  - L60 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0331 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/MeClientTests.cs` · `86ec436ad1a26f503b371d4f2d1bc93f84d9316fe78297e905aed607137c22bc`
+  - L24 · `public async Task GetCustomer_sends_GET_to_the_route()`
+  - L33 · `public async Task GetProfileStatus_sends_GET_to_the_route()`
+  - L42 · `public async Task Signup_sends_POST_to_the_route()`
+  - L51 · `public async Task UpdateCustomer_sends_PUT_to_the_route()`
+  - L60 · `public async Task CreateAddress_sends_POST_to_the_route()`
+  - L69 · `public async Task UpdateAddress_sends_PUT_to_the_route()`
+  - L78 · `public async Task DeleteAddress_sends_DELETE_to_the_route()`
+- CUSTOMER-0332 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/PhoneClientTests.cs` · `493c2908f498d8d340f63a0db14533510b860d0de181d8270baf24a760e01214`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task Create_sends_POST_to_the_route()`
+  - L51 · `public async Task Update_sends_PUT_to_the_route()`
+  - L60 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0333 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/ProvinceClientTests.cs` · `d3ebd1af6c8da66e47b91ee83404c6b8371557ff087ee4054bad2f87568e5bad`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task GetByCountry_sends_GET_to_the_route()`
+  - L51 · `public async Task Create_sends_POST_to_the_route()`
+  - L60 · `public async Task Update_sends_PUT_to_the_route()`
+  - L69 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0334 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/RealCustomerClientTests.cs` · `1bceba9d789e11618febf87d06f313c12f735d29d5adf15bdb3807d3ff6cd8bc`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task Create_sends_POST_to_the_route()`
+  - L51 · `public async Task Update_sends_PUT_to_the_route()`
+  - L60 · `public async Task Delete_sends_DELETE_to_the_route()`
+- CUSTOMER-0335 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/RouteParityTests.cs` · `19786f7784a6b7da3f50198a8d274c4366e878ff9b03bfdc3786135f89ac41cb`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- CUSTOMER-0336 · باز · `corevia-customer/test/CustomerService.HttpApi.Client.Tests/Support/Recording.cs` · `ecd12df3a96c5c3a4be5c56f77979c36352f4ec4e887a6b4a2fe759976f15126`
+- CUSTOMER-0337 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/ProviderSelectionTests.cs` · `93f8082c91545deb0dff1b13baec7b076f7831d4ea534bc875bd8ea918347c76`
+  - L56 · `public void Rest_Is_The_Default_And_The_Fallback(string? configured)`
+  - L75 · `public void Db_Provider_Is_Selected_Case_Insensitively(string configured)`
+  - L91 · `public void Rest_Branch_Registers_The_Sync_Service_And_Two_Warmup_Jobs()`
+  - L100 · `public void Db_Branch_Registers_No_Sync_Service_And_No_Warmup_Jobs()`
+  - L109 · `public void The_Mcp_Host_Never_Registers_Warmup_Jobs()`
+  - L118 · `public void Rest_Branch_Wires_The_Named_Kit_Rest_Client_For_Sepidar()`
+  - L129 · `public void Db_Branch_Wires_The_Kit_SqlServer_Provider_From_The_Sqlserver_Keys()`
+  - L152 · `public void Db_Branch_Rejects_Incomplete_Credentials_When_The_Context_Is_Built()`
+  - L166 · `public void Db_Branch_Uses_Integrated_Security_Without_Credentials_And_The_Default_Database()`
+  - L181 · `public void Db_Command_Timeout_Is_Read_From_The_Service_Provider_Section_Or_The_Legacy_Root_Section(string key, int seconds)`
+  - L191 · `public void Service_Provider_Command_Timeout_Wins_Over_The_Legacy_Root_Key()`
+  - L208 · `public void Business_Id_Encoder_And_Provider_Policy_Are_Registered_For_Both_Branches()`
+  - L219 · `public void Kit_Memory_Cache_Is_Always_Registered_And_Redis_Only_When_Configured()`
+- CUSTOMER-0338 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/SepidarDb/SepidarDbHarness.cs` · `39617dae65ca87dc6ceeeddc53044e720200fd476c022990a37dc4ffcb916ec3`
+  - L44 · `public void SeedCategory(int id = 7, string title = "عمده", string? code = "3")`
+  - L82 · `public void Dispose()`
+- CUSTOMER-0339 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/SepidarDb/SepidarDbRepositoriesTests.cs` · `83e5c32a0221840f597e032133feaff3a159b6e87cafb746615918ae874a346b`
+  - L19 · `public async Task Get_By_Id_Maps_Party_Phones_Addresses_Locations_And_Category()`
+  - L38 · `public async Task Get_By_Id_Ignores_Unknown_Ids_Non_Customers_And_Malformed_Ids()`
+  - L56 · `public async Task Phone_Lookup_Matches_Across_Leading_Zero_Country_Code_And_Digit_Styles(string input)`
+  - L68 · `public async Task Phone_Lookup_Of_Blank_Unknown_Or_Vendor_Numbers_Returns_Null()`
+  - L82 · `public async Task Lookups_By_Email_National_Id_And_Name_Only_See_Customers()`
+  - L99 · `public async Task Paged_Customer_Results_Report_The_Requested_Page_And_The_Real_Total()`
+  - L116 · `public async Task Updating_An_Unknown_Customer_Is_Not_Found_With_A_Readable_Message()`
+  - L135 · `public async Task Location_Reads_Resolve_The_Hierarchy_With_Business_Ids()`
+  - L155 · `public async Task Location_Paging_Reports_The_Requested_Page_And_The_Real_Total()`
+  - L173 · `public async Task Country_Province_And_City_Crud_Works_And_Unknown_Ids_Are_Not_Found()`
+  - L207 · `public async Task Category_Crud_Reads_The_Grouping_Table()`
+  - L226 · `public async Task Address_And_Phone_Reads_Work_And_Writes_Report_Not_Implemented_With_A_Readable_Message()`
+- CUSTOMER-0340 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/SepidarDb/SepidarTextTests.cs` · `cc7c3633b3fbc2a02ddd4ba07263bed0c59efcc8cd6cfcaa373847b9a612a850`
+  - L9 · `public void Sepidar_text_uses_the_arabic_yeh_and_kaf_and_collapses_spaces()`
+- CUSTOMER-0341 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/SepidarRest/SepidarClientTests.cs` · `3844f371eeedf9660dd936dea5485563381f30c7318e9edb1339df82e05eae28`
+  - L21 · `public void Resolves_The_Named_Kit_Provider()`
+  - L29 · `public async Task Get_Returns_The_Body_And_Drops_Empty_Query_Values()`
+  - L43 · `public async Task Get_Without_Query_Passes_No_Query()`
+  - L51 · `public async Task Post_And_Put_Serialize_The_Body_With_Declared_Property_Names()`
+  - L67 · `public async Task Upstream_Failure_Status_Maps_To_ExternalServiceException_With_That_Status(HttpStatusCode status)`
+  - L79 · `public async Task Redirect_Style_Status_Below_400_Is_Reported_As_Bad_Gateway()`
+  - L89 · `public async Task Transport_Failure_Maps_To_Bad_Gateway()`
+  - L101 · `public async Task Http_Timeout_Maps_To_Gateway_Timeout()`
+  - L112 · `public async Task Caller_Cancellation_Is_Not_Wrapped()`
+- CUSTOMER-0342 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/SepidarRest/SepidarDataCacheTests.cs` · `e9867fa03fad784783b479b77eb9c2c1adfc20a09824f1a915843ac0030ae7d2`
+  - L21 · `public async Task Flat_Administrative_Divisions_Are_Split_Into_Countries_Provinces_And_Cities_With_Business_Ids()`
+  - L44 · `public async Task Administrative_Divisions_Accept_Wrapped_Flat_Arrays(string wrapper)`
+  - L58 · `public async Task Administrative_Divisions_Accept_The_Legacy_Three_Collection_Shape_And_Reject_Unknown_Payloads()`
+  - L71 · `public async Task Divisions_And_Categories_Are_Cached_After_The_First_Read()`
+  - L88 · `public async Task Customers_Are_Mapped_With_Category_Address_City_Province_And_Country()`
+  - L107 · `public async Task Legal_Customers_Use_The_Name_As_Company_Name_And_Unknown_Types_Map_To_Null()`
+  - L119 · `public async Task A_Failed_Refresh_Keeps_Serving_The_Snapshot()`
+  - L133 · `public async Task Cached_Customers_Are_Empty_Before_The_First_Warmup()`
+  - L142 · `public async Task Refreshes_Of_Categories_And_Divisions_Also_Swallow_Upstream_Failures()`
+  - L152 · `public async Task Upstream_Errors_Surface_The_Remote_Message_Or_A_Payload_Snippet()`
+  - L174 · `public async Task Remote_Error_Shapes_Are_Extracted_From_Failure_Bodies(string body, string expected)`
+  - L185 · `public async Task A_Remote_Error_In_A_Successful_Response_Is_Treated_As_A_Failure()`
+  - L196 · `public async Task Create_Posts_The_Sepidar_Shape_Then_Refreshes_And_Returns_The_Created_Customer()`
+  - L224 · `public async Task Create_Failures_Carry_The_Remote_Message()`
+  - L236 · `public async Task Update_Puts_To_The_Provider_Id_With_The_Latest_Version_Then_Returns_The_Refreshed_Customer()`
+  - L251 · `public async Task Single_Customer_Read_Bypasses_The_List_Cache_And_Includes_The_Balance()`
+  - L263 · `public async Task Single_Customer_Read_Failures_Become_External_Service_Errors()`
+- CUSTOMER-0343 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/SepidarRest/SepidarRestRepositoriesTests.cs` · `e59e7c44336761ecf45bcf64e4eba72483e66b521eba1b64d7f8b37ae680724c`
+  - L32 · `public async Task Phone_Lookup_Matches_Across_Leading_Zero_Country_Code_And_Digit_Styles(string input)`
+  - L42 · `public async Task Phone_Lookup_Of_Blank_Or_Unknown_Numbers_Returns_Null_Without_Calling_Sepidar()`
+  - L53 · `public async Task Duplicate_Phone_Matches_Prefer_The_Highest_Version_Then_Provider_Id_Then_Address_Count()`
+  - L66 · `public async Task Fresh_Phone_Lookup_Hydrates_The_Balance_From_The_Single_Customer_Endpoint_But_Default_Lookup_Stays_Cache_Only()`
+  - L82 · `public async Task A_Failing_Hydration_Falls_Back_To_The_Cached_Customer()`
+  - L94 · `public async Task Get_By_Id_Hydrates_Missing_Balances_And_Returns_Null_For_Unknown_Ids()`
+  - L105 · `public async Task Lookups_By_Email_National_Id_And_Name_Are_Case_And_Whitespace_Insensitive()`
+  - L120 · `public async Task Paging_And_Listing_Use_The_Cached_Snapshot()`
+  - L133 · `public async Task Update_Requires_A_Sepidar_Business_Id_And_Delete_Is_Not_Supported()`
+  - L145 · `public async Task Create_And_Update_Refresh_The_Customer_Cache_Afterwards()`
+  - L166 · `public async Task Address_Reads_Flatten_The_Customers_And_Delete_Is_Not_Supported()`
+  - L182 · `public async Task Address_Create_Validates_Customer_City_And_Duplicate_Postal_Codes_Then_Updates_The_Customer()`
+  - L207 · `public async Task Address_Update_Merges_Fields_And_Rejects_Unknown_Addresses_And_Duplicate_Postal_Codes()`
+  - L229 · `public async Task Phone_Reads_Flatten_And_Delete_Is_Not_Supported()`
+  - L244 · `public async Task Phone_Create_Only_Works_For_A_Customer_Without_A_Number()`
+  - L265 · `public async Task Phone_Update_Replaces_The_Customer_Number_And_Rejects_Unknown_Phones()`
+  - L285 · `public async Task Location_Repositories_Read_The_Divisions_And_Refuse_Writes()`
+  - L322 · `public async Task Category_Repository_Reads_And_Refuses_Writes()`
+- CUSTOMER-0344 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/Support/CustomerTestHost.cs` · `d6b7519de07aada388bb29f586aa925ba82a6b79b46ea056acec8177dc8339a5`
+  - L53 · `public void Dispose()`
+- CUSTOMER-0345 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/Support/FixedEndpoint.cs` · `59ec4f60dbbd55077a8d4eef5738c9af7d587bc0f4d6ffc0e45fdd7a33d780be`
+- CUSTOMER-0346 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/Support/ScriptedRestClient.cs` · `b3905efd4fdbbb69c4ef38e341ba94a1aea8ccc2d1728f64094c708a93803ea8`
+- CUSTOMER-0347 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/Support/TenantHost.cs` · `953a72e2636bf8cb46849dd77a4153c476dfd72975488874a4a7d891af3c24a6`
+  - L43 · `public void Dispose()`
+- CUSTOMER-0348 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/SyncJobs/SyncJobTests.cs` · `2f52cfc75c7da579c2372152785a0ba8529e2cc4b370fea2eeef58b5e07082a5`
+  - L27 · `public async Task Sync_Service_Refreshes_Customers_Categories_And_Divisions_Through_The_Cache()`
+  - L43 · `public async Task Customer_Warmup_Job_Syncs_Customers_Then_Categories()`
+  - L57 · `public async Task Administrative_Divisions_Warmup_Job_Syncs_The_Divisions()`
+  - L69 · `public async Task Warmup_Jobs_Do_Not_Fail_When_Sepidar_Is_Down()`
+- CUSTOMER-0349 · باز · `corevia-customer/test/CustomerService.Infrastructure.Tests/Tenancy/TenantIsolationTests.cs` · `c10fbda2aa9ed80593e791313aaf727154ffffc339bca5cb77af5b8d0642a4f3`
+  - L20 · `public void A_tenant_reaches_its_own_accounting_system_and_never_the_default_tenants()`
+  - L39 · `public async Task Each_call_goes_to_the_address_of_its_tenant_and_names_the_tenant()`
+  - L51 · `public async Task Two_tenants_on_one_cache_never_read_each_others_customers()`
+  - L75 · `public void A_tenant_reaches_its_own_database_and_the_default_tenant_keeps_the_older_keys()`
+- CUSTOMER-0350 · باز · `corevia-customer/test/CustomerService.Mcp.Tests/CustomerMcpCatalogParityTests.cs` · `f5311b6620e5e22eafe1369b14886a67cd19662b195c7d357be4f0efd7f31a42`
+  - L33 · `public void Every_Api_Route_Except_The_Prohibited_Debug_Route_Is_Covered_By_Exactly_One_Tool()`
+  - L44 · `public void Names_Permissions_And_Api_Permissions_Are_Unique_And_Namespaced()`
+  - L58 · `public void Every_Tool_Is_Exposed_By_The_Mcp_Server_Type_And_Vice_Versa()`
+  - L71 · `public void Sensitive_Tools_Are_Approval_Gated_And_Take_A_Confirm_Argument_While_Reads_Are_ReadOnly()`
+  - L105 · `public void Tools_Never_Take_A_User_Tenant_Phone_Or_Customer_Selector_On_Me_Tools()`
+  - L121 · `public void Self_Audience_Is_The_Anonymous_Public_Reads_And_The_Me_Tools()`
+  - L133 · `public void Tool_Policies_Match_The_Policy_Of_The_Rest_Routes_They_Mirror()`
+  - L163 · `public void The_Manifest_And_Permission_Catalog_Name_Every_Tool_And_Permission()`
+  - L181 · `public void The_Mcp_Project_Never_References_The_Api_Project()`
+- CUSTOMER-0351 · باز · `corevia-customer/test/CustomerService.Mcp.Tests/CustomerMcpExecutionContextResolverTests.cs` · `597c473e4cc80396a26653757661da05c80c35b6c622143fc789e380a03ff8ea`
+  - L30 · `public void Throws_Unauthenticated_WhenPrincipalIsNull()`
+  - L34 · `public void Throws_Unauthenticated_WhenIdentityNotAuthenticated()`
+  - L39 · `public void Throws_ActorMissing_WhenSubjectClaimAbsent()`
+  - L44 · `public void Throws_ScopeDenied_WhenMcpScopeMissing_EvenWithEveryApiGrant()`
+  - L54 · `public void Public_Read_Tools_Need_Only_The_Explicit_Mcp_Scope()`
+  - L64 · `public void Every_Non_Public_Tool_Throws_When_The_Mcp_Scope_Is_Granted_Without_Api_Authority()`
+  - L88 · `public void Api_Authority_Mirrors_The_Rest_Policy(string policy, string? role, string? apiScope, bool allowed)`
+  - L108 · `public void Superadmin_Is_Recognised_Through_The_Mapped_Role_Claim_Type_Too()`
+  - L117 · `public void Scope_Claims_Can_Be_Space_Separated_Or_Come_From_The_Scp_Claim()`
+  - L126 · `public void The_Phone_Claim_Becomes_The_Context_Phone_For_Me_Tools()`
+  - L139 · `public void Correlation_Id_Comes_From_The_Http_Trace_Identifier()`
+- CUSTOMER-0352 · باز · `corevia-customer/test/CustomerService.Mcp.Tests/CustomerMcpPrincipalResolverTests.cs` · `a82c3bb3fd57b57748c7d87da49292b8e14e1003085a9624bfe8dab1ddc4d7c0`
+  - L34 · `public void Http_Requests_Use_The_Authenticated_Http_User()`
+  - L42 · `public void Unauthenticated_Http_Requests_Never_Fall_Back_To_The_Stdio_Token()`
+  - L48 · `public void Stdio_Token_Is_Validated_And_Becomes_The_Principal()`
+  - L65 · `public void Expired_Stdio_Token_Is_Rejected()`
+- CUSTOMER-0353 · باز · `corevia-customer/test/CustomerService.Mcp.Tests/CustomerMcpToolExecutorTests.cs` · `3af46f37399fe6aa7de873d60ad112ed021f387b6c8086c5f02504dd9eb5781d`
+  - L40 · `public void Record(string toolName, string actor, string correlationId, McpAuditOutcome outcome, string? reason = null)`
+  - L55 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest`
+  - L69 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L70 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+  - L104 · `public async Task Every_Tool_Dispatches_Its_Application_Request_Through_Mediatr_And_Audits(string toolName)`
+  - L127 · `public async Task Read_Results_Are_Serialized_As_Web_Json_Text_Content()`
+  - L141 · `public async Task Missing_Lookups_Become_Not_Found()`
+  - L152 · `public async Task Application_Validators_Run_Before_Dispatch()`
+  - L164 · `public async Task Missing_Mcp_Scope_Is_Denied_Audited_And_Never_Dispatched()`
+  - L178 · `public async Task Unauthenticated_Calls_Are_Denied_As_Anonymous()`
+  - L194 · `public async Task Sensitive_Tools_Refuse_To_Run_Without_Confirmation(string toolName)`
+  - L216 · `public async Task Deletes_Report_Deleted()`
+  - L228 · `public async Task Handler_Failures_Are_Audited_As_Failed_And_Rethrown()`
+  - L239 · `public async Task Legal_Customer_Names_Are_Trimmed_Like_The_Rest_Request_Mapping()`
+  - L251 · `public async Task Me_Tools_Require_A_Verified_Phone_Claim()`
+  - L263 · `public async Task Me_Customer_Uses_The_Phone_Claim_And_The_Fresh_Flag()`
+  - L279 · `public async Task Profile_Status_Follows_The_Rest_Decision_Table(string scenario, string expectedAction)`
+  - L299 · `public async Task Me_Update_Dispatches_The_Real_Or_Legal_Update_By_Customer_Type_And_Rejects_Type_Changes()`
+  - L319 · `public async Task Me_Addresses_Are_Created_For_The_Phone_Customer_And_Updates_Deletes_Enforce_Ownership()`
+  - L346 · `public async Task Me_List_Addresses_Returns_Only_The_Phone_Customers_Addresses()`
+- CUSTOMER-0354 · باز · `corevia-customer/test/CustomerService.Mcp.Tests/GeneratedToolCases.cs` · `584e93276000fe2df943f8f437d312e85a22144f8b0cd5a3c13dbb746e7098b1`
+- CUSTOMER-0355 · باز · `corevia-customer/test/CustomerService.Mcp.Tests/McpTransportSelectorTests.cs` · `d10588668bec2aac1d8059582c705a34aa93b7e617c928003a0c01573835d46b`
+  - L14 · `public void Resolve_ReturnsHttp_ByDefaultOrWhenConfiguredAnyEnvironment(string? transport, string environment)`
+  - L18 · `public void Resolve_ReturnsStdio_InDevelopment()`
+  - L25 · `public void Resolve_Throws_WhenStdioRequestedOutsideDevelopment(string? environment)`
+  - L32 · `public void Resolve_Throws_ForUnsupportedTransport()`
+  - L39 · `public void Options_Default_To_Loopback_Http()`
+## corevia-market/CustomerService · 6b0aa11ef186
+
+- CUSTOMER-0356 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Addresses/CreateAddressRequest.cs` · `52faa3421cbd2d575bace5b19b9487f80925c238371836bc31e5cb5bcaa4b47b`
+- CUSTOMER-0357 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Addresses/UpdateAddressRequest.cs` · `f04b6791c04df54b720b00b6352db27667c1c31369fef2d735709b27ae60aadb`
+- CUSTOMER-0358 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Categories/CreateCategoryRequest.cs` · `e8e1487c974a2c6242dad599ebfcfee737d722358d3e38db50b258a10cb773e3`
+- CUSTOMER-0359 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Categories/UpdateCategoryRequest.cs` · `7dc7ff0c746163cf9276cf4db8e623fd49c4e08099b2f350a44ca63858f1e7fe`
+- CUSTOMER-0360 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Cities/CreateCityRequest.cs` · `c505b4f4343bdeeae17b6c9f21521bfd34481aa87111949018d086b850b45f15`
+- CUSTOMER-0361 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Cities/UpdateCityRequest.cs` · `23c640dfc4ee999a672184b96c4059a355d3ac5fcc89165f3badbd1fe390ad11`
+- CUSTOMER-0362 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Common/IdResponse.cs` · `02ca4f8873f4ddceae7d26adc9d7b959e102e789f45474ea55d4770eff3ae9ac`
+- CUSTOMER-0363 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Countries/CreateCountryRequest.cs` · `b66e8737cf33866a38d0b963fc5d29be675400977d2f749b98b5f83f4353f28c`
+- CUSTOMER-0364 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Countries/UpdateCountryRequest.cs` · `a0b5b92ba0c215c81c0f34a10b04334522f2c7d2c61662d259d61c5b791c5507`
+- CUSTOMER-0365 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/LegalCustomers/CreateLegalCustomerRequest.cs` · `aa7f119ced0c668abdfbb0dfe3463aaa530e10420fdcac0e9745e51d18996231`
+- CUSTOMER-0366 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/LegalCustomers/UpdateLegalCustomerRequest.cs` · `c9d6f62b85a4d71151261269f36bd764f2f66c35f3d15f3cb788c2669a956ff4`
+- CUSTOMER-0367 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Me/MeAddressRequest.cs` · `14544bbc3d764241087c3e3e3dd7c7b2e237769700e95c26ca992884fafe7b93`
+- CUSTOMER-0368 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Me/MeCustomerRequest.cs` · `7062c8956e2cf4306687e2989649d9f531a633cb548abbeaa92f7ed006a1ec6e`
+- CUSTOMER-0369 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Me/MeProfileStatusResponse.cs` · `3398e0afd271bd2c8b47ca5226d04ceb3c89f1ea32c760074feafc35fd08c073`
+- CUSTOMER-0370 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Me/MeSignupRequest.cs` · `554a34df72ac8c08ae481e57f810413435a263f98cfa4a1242b83e33e4a2ccab`
+- CUSTOMER-0371 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Phones/CreatePhoneRequest.cs` · `efa0755284b7018099c5a5af5e6c09856f80a3db194e218b0d3d0f19f9ad8a96`
+- CUSTOMER-0372 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Phones/UpdatePhoneRequest.cs` · `5cec5fb2f9c382d11b4abbb0d306b0e33def9afdb05a848cb2a12011652992f4`
+- CUSTOMER-0373 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Provinces/CreateProvinceRequest.cs` · `20a8f83d21b3b73c7a1214a84a3a7d5552ba0e2462af3d158a917339d9685e46`
+- CUSTOMER-0374 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/Provinces/UpdateProvinceRequest.cs` · `cc122adf8cbee8869517f1f39bf450f78531b119b7f3bffcf588d896ab92f75e`
+- CUSTOMER-0375 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/RealCustomers/CreateRealCustomerRequest.cs` · `343e3836906f766707f2b3ca32b86ab87b30927f70a695a0b6e1131b52a28411`
+- CUSTOMER-0376 · باز · `corevia-market/CustomerService/CustomerService.Api/Contracts/RealCustomers/UpdateRealCustomerRequest.cs` · `ae7e0843df4403dac18c3cc2b3bbd7835f6f962be626a65f473e4a018c4ac58f`
+- CUSTOMER-0377 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/AddressController.cs` · `0cd962d8abb9d12c2efb39284414fbc6487f98b4a4e4bbf293ba16f4867e96be`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet("{id}")]`
+  - L39 · `[HttpGet("Paged")]`
+  - L47 · `[HttpPost]`
+  - L56 · `[HttpPut("{id}")]`
+  - L64 · `[HttpDelete("{id}")]`
+- CUSTOMER-0378 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/CityController.cs` · `29c3dd79e18902445fe799e2a938a6432c44dac13af6528afc1a906344736a4a`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpGet("{id}")]`
+  - L40 · `[HttpGet("Paged")]`
+  - L49 · `[HttpGet("ByProvince/{provinceId}")]`
+  - L57 · `[HttpPost]`
+  - L66 · `[HttpPut("{id}")]`
+  - L74 · `[HttpDelete("{id}")]`
+- CUSTOMER-0379 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/CountryController.cs` · `f3d6c7823776f53ba8244f6b2dafa2bd9039ae11133f2680553f9ffab9a540b2`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet]`
+  - L37 · `[HttpGet("{id}")]`
+  - L46 · `[HttpGet("Paged")]`
+  - L54 · `[HttpPost]`
+  - L63 · `[HttpPut("{id}")]`
+  - L71 · `[HttpDelete("{id}")]`
+- CUSTOMER-0380 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/CustomerCategoryController.cs` · `a3ce805de223add57e845e00c0b815f339af1aad0598dec96e47a6d2e109c4e5`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpGet]`
+  - L38 · `[HttpGet("{id}")]`
+  - L48 · `[HttpGet("Paged")]`
+  - L57 · `[HttpPost]`
+  - L67 · `[HttpPut("{id}")]`
+  - L76 · `[HttpDelete("{id}")]`
+- CUSTOMER-0381 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/CustomerController.cs` · `0959410a56cfa03367fbb2df232682f55787f2beb7272f4f0b932b6257a245b9`
+  - L15 · `[Route("v1/api/[controller]")]`
+  - L21 · `[HttpGet("Debug/Claims")]`
+  - L34 · `[HttpGet("{id}")]`
+  - L44 · `[HttpGet("Paged")]`
+  - L82 · `[HttpGet("ByPhone/{phoneNumber}")]`
+- CUSTOMER-0382 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/LegalCustomerController.cs` · `bca6ba353bea9684aa9aced732cfd3ce3a0c4338d119c5091310e2c3e66c6538`
+  - L20 · `[Route("v1/api/[controller]")]`
+  - L31 · `[HttpGet("{id}")]`
+  - L40 · `[HttpGet("Paged")]`
+  - L69 · `[HttpPost]`
+  - L78 · `[HttpPut("{id}")]`
+  - L86 · `[HttpDelete("{id}")]`
+- CUSTOMER-0383 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/MeController.cs` · `7384a7b251a4170618c7369eaa20a5b0ea491e0f678cadd722cd75755abb4677`
+  - L21 · `[Route("v1/api/Me")]`
+  - L32 · `[HttpGet("Customer")]`
+  - L51 · `[HttpGet("ProfileStatus")]`
+  - L89 · `[HttpPost("Customer")]`
+  - L104 · `[HttpPut("Customer")]`
+  - L169 · `[HttpGet("Addresses")]`
+  - L187 · `[HttpPost("Addresses")]`
+  - L219 · `[HttpPut("Addresses/{id:guid}")]`
+  - L251 · `[HttpDelete("Addresses/{id:guid}")]`
+- CUSTOMER-0384 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/PhoneController.cs` · `6b31a5fd188a835bcd19ff63ec7efe8e0da834837b5d5ed1fb45f284b29f83c2`
+  - L17 · `[Route("v1/api/[controller]")]`
+  - L28 · `[HttpGet("{id}")]`
+  - L37 · `[HttpGet("Paged")]`
+  - L45 · `[HttpPost]`
+  - L54 · `[HttpPut("{id}")]`
+  - L62 · `[HttpDelete("{id}")]`
+- CUSTOMER-0385 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/ProvinceController.cs` · `f5f73cf7da575ff8a7c590db9029be1554f05df762e8592946b6f6fd412786c8`
+  - L18 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpGet("{id}")]`
+  - L40 · `[HttpGet("Paged")]`
+  - L49 · `[HttpGet("ByCountry/{countryId:guid}")]`
+  - L58 · `[HttpPost]`
+  - L67 · `[HttpPut("{id}")]`
+  - L75 · `[HttpDelete("{id}")]`
+- CUSTOMER-0386 · باز · `corevia-market/CustomerService/CustomerService.Api/Controllers/RealCustomerController.cs` · `4bbcf5f902fc3743f5ebcaf4334dac9d5dc0c7761c32c66f8aa5fd5226c4231a`
+  - L17 · `[Route("v1/api/[controller]")]`
+  - L23 · `[HttpGet("{id}")]`
+  - L33 · `[HttpGet("Paged")]`
+  - L63 · `[HttpPost]`
+  - L73 · `[HttpPut("{id}")]`
+  - L82 · `[HttpDelete("{id}")]`
+- CUSTOMER-0387 · باز · `corevia-market/CustomerService/CustomerService.Api/Program.cs` · `eba92d5946b6195706c7a7792d77cc0114d44a9bf4e01e6aa3fb882bf1fd8388`
+- CUSTOMER-0388 · باز · `corevia-market/CustomerService/CustomerService.Application/AssemblyMarker.cs` · `dc2b0f4cc8417458e2efcfc36823f613814bc79c82aa086ec8a23872dbe99ac6`
+- CUSTOMER-0389 · باز · `corevia-market/CustomerService/CustomerService.Application/Common/Behaviors/ValidationBehavior.cs` · `3306472d77552fd237f731744dc4dec51bb6548276a3180e985e8daa44b500e3`
+- CUSTOMER-0390 · باز · `corevia-market/CustomerService/CustomerService.Application/Common/Exceptions/NotImplementedFeatureException.cs` · `c55fd99cce396d3eaf806137399e3874b4fd900334bdce8b2fa4fadaf6fb97b2`
+- CUSTOMER-0391 · باز · `corevia-market/CustomerService/CustomerService.Application/Common/Pagination/PagedResponse.cs` · `f32fb39cae2f34e4b618f17eac775ecc2a05fc22eb72e75f54fef974283dd984`
+- CUSTOMER-0392 · باز · `corevia-market/CustomerService/CustomerService.Application/Common/Pagination/PaginationMapper.cs` · `24a305a93a787aabbc103d0d13790e7879aa290d3c994783ac56c056dffb683d`
+- CUSTOMER-0393 · باز · `corevia-market/CustomerService/CustomerService.Application/Common/Pagination/PaginationRequest.cs` · `73c051775f7a86473831bf0c3ad897b1d60f550ad7194aa13f12a163ed89aed3`
+- CUSTOMER-0394 · باز · `corevia-market/CustomerService/CustomerService.Application/Common/Sorting/SortDirection.cs` · `f2121267f70b22c00b5d48d5cb0f548ac9c8bf615e4d0090b322e62f324f62eb`
+- CUSTOMER-0395 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Create/CreateAddressCommand.cs` · `eace2745382d3f0d45a25ec894568d0a703c11aab623678a6b3d1bfc14c7c799`
+- CUSTOMER-0396 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Create/CreateAddressCommandHandler.cs` · `a064a79e520e72456a4d32bf01ac997074f3c63745a3ec6cea5c5290e87c36d1`
+- CUSTOMER-0397 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Create/CreateAddressCommandValidator.cs` · `bf93467e59551577a1fe12a3e9f97baf15c56f5a16d10dd80029fd8096232d5f`
+- CUSTOMER-0398 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Delete/DeleteAddressCommand.cs` · `157c689aaa2bbea703230833825a3e22160131afc8f3d58afa72c33d4106445a`
+- CUSTOMER-0399 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Delete/DeleteAddressCommandHandler.cs` · `fc5ec3b37bd30cb64ae9c2ffea695ef0553053164385289dc605565d9b833abc`
+  - L23 · `if (existing is null)`
+  - L24 · `throw new NotFoundException($"Address '{request.Id}' not found.");`
+  - L31 · `throw new BadRequestException("Address deletion is not available yet.", "address_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0400 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Delete/DeleteAddressCommandValidator.cs` · `e09866411903846e7ff86509f2c240b5790133e08a6125d4b3bb52ee8aa6b63f`
+- CUSTOMER-0401 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Update/UpdateAddressCommand.cs` · `7721cc927c7d8085fe9efc35eb3c65a6a86771e493ad5514e39bc59d32559cee`
+- CUSTOMER-0402 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Update/UpdateAddressCommandHandler.cs` · `db3966303a88f97043e2541cb9bfb7663e1aa1a20d1f8aa12346dcfa3c9818f5`
+- CUSTOMER-0403 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Commands/Update/UpdateAddressCommandValidator.cs` · `d5ba0d1f8f6e18b31e4d44618ac5fb44dea724f67ae6cafb0c4089e56eef2474`
+- CUSTOMER-0404 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Dtos/AddressDto.cs` · `67663c739c74ad39be9aa9f48c59811a6c832c621656c232823338d2c61ce3e7`
+- CUSTOMER-0405 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Mappers/AddressMapper.cs` · `bb5105940deb51c9fbce68eefd790e590d0c6238b12e95d6e06ff1b6ce084813`
+- CUSTOMER-0406 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/GetById/GetAddressByIdQuery.cs` · `8fdbe1d27c135754564c3be3676384f1f0f171ef0c2ed6443b15fb81ab177fc8`
+- CUSTOMER-0407 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/GetById/GetAddressByIdQueryHandler.cs` · `6f7617db9ef53e22555cdfc15e485eaca4d3f5f3800cc6fdb17eaf25fb20207d`
+  - L22 · `if (address is null) return null;`
+- CUSTOMER-0408 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/GetById/GetAddressByIdQueryValidator.cs` · `e274744b6b5eac38e5e0170e99c6455dd5fa1259cc38f46be8ca296c5c9f5f62`
+- CUSTOMER-0409 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/GetPaged/GetAddressesPagedQuery.cs` · `c360f8c44f17558f08064cf6c6ae5a27f163fd8a077202654a3b7d755d960953`
+- CUSTOMER-0410 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/GetPaged/GetAddressesPagedQueryHandler.cs` · `259f402c00b70f6601a093883a60df928863a4faef4530bfb814a8ffbc348fc8`
+- CUSTOMER-0411 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/GetPaged/GetAddressesPagedQueryValidator.cs` · `a7527ce5c78fee62a81152dd61446a4c1805de7e0b392e32d45839832c75833e`
+- CUSTOMER-0412 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/ValidateOwnership/ValidateAddressOwnershipQuery.cs` · `767b26304cef9c678919bb8cb7cc50a6e58f2ad6bcc2cb6c1f3017978f486c02`
+- CUSTOMER-0413 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Addresses/Queries/ValidateOwnership/ValidateAddressOwnershipQueryHandler.cs` · `a5f309dc6a14802fc4cc4ff74d1f4b1d968852a14f34d7a5ad427fcb5e5fdee4`
+  - L20 · `if (address is null)`
+- CUSTOMER-0414 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Commands/Create/CreateCategoryCommand.cs` · `f3dbc7b5159ef07f5c2fe4193845c94c37f4b8332c091685cd73c16d08ee4288`
+- CUSTOMER-0415 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Commands/Create/CreateCategoryCommandHandler.cs` · `3cdb0c47a260a418b5fd004b7183a3a201c300b16d082c4ccf2fee4524e8a582`
+- CUSTOMER-0416 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Commands/Delete/DeleteCategoryCommand.cs` · `9ad80e324a1301e9612d62de04b0b35bb44119e9983b33dcd6a18c1a6eaf2523`
+- CUSTOMER-0417 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Commands/Delete/DeleteCategoryCommandHandler.cs` · `516b217004fe0855556e006d796bf00154e4aa28ed3bff620073e31b98185ab1`
+- CUSTOMER-0418 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Commands/Update/UpdateCategoryCommand.cs` · `9b5aa5ac5253c1d83350b08e2fa1bd19f63888b88e31dda0c6b31d650278775b`
+- CUSTOMER-0419 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Commands/Update/UpdateCategoryCommandHandler.cs` · `32f1b3f7211686ed01887c66ed4f670967f3bfea182b89b7e7bf5ca01e694afd`
+- CUSTOMER-0420 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Dtos/CategoryDto.cs` · `18047511ed506636b7378e125a0ec8858b3928843c10a552f62a8a8bca5df880`
+- CUSTOMER-0421 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Mappers/CategoryMapper.cs` · `c3ae13ddb158533587a2601c187f4d3f60fe77a517557879a4d5f4ec4369c8c3`
+- CUSTOMER-0422 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Queries/GetAll/GetCategoriesQuery.cs` · `4d515f354455971d4e53ddcd0d172c365b19a106dd02c4dfe25992b19c68fa87`
+- CUSTOMER-0423 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Queries/GetAll/GetCategoriesQueryHandler.cs` · `61142b8d35864a614b45f8a9cee877e2ef1bb8442593e80eb0e2ae983b5b330f`
+- CUSTOMER-0424 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Queries/GetById/GetCategoryByIdQuery.cs` · `c170a3168905f2ddc7c00f5c4b4c024d0ee01b909214b1e75131b2a046723eba`
+- CUSTOMER-0425 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Queries/GetById/GetCategoryByIdQueryHandler.cs` · `ece427609a0574092dac737fe05b362aa778f7e8a6d573b685d156e2c8acb25d`
+- CUSTOMER-0426 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Queries/GetPaged/GetCategoriesPagedQuery.cs` · `de6525e3f3273a72d1acc3bd60227b6ebe2661046dca394f1671fa59c17d9a99`
+- CUSTOMER-0427 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Queries/GetPaged/GetCategoriesPagedQueryHandler.cs` · `0dcb6155aea180b9a417b65ed9c38d5b1ed97f2c119fce304530b90f567430d3`
+- CUSTOMER-0428 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Validators/CreateCategoryCommandValidator.cs` · `367810c7c1571d3ba805e87c216b2d0050df72682c3badb294b74693690cfe2b`
+- CUSTOMER-0429 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Validators/DeleteCategoryCommandValidator.cs` · `9a1da6fa9f62a731f85960ace27205fc99d7437fe775ef2bcc769372cc90f3ab`
+- CUSTOMER-0430 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Validators/GetCategoriesPagedQueryValidator.cs` · `863b184d5738b0c95ee46942b62485b14a166c4a52e3d124357dcf8f0a4088b8`
+- CUSTOMER-0431 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Validators/GetCategoryByIdQueryValidator.cs` · `ff8b32995041507f84c216462266071aa8b3d9b9ea74c3fba10d088be3f257ca`
+- CUSTOMER-0432 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Categories/Validators/UpdateCategoryCommandValidator.cs` · `98ace0205b9f534fd9c5db36291f051571cc9bec304601c87c1ee974ffa647dd`
+- CUSTOMER-0433 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Commands/Create/CreateCityCommand.cs` · `96c607bb799f58ff9d83a5391ba50118b4323cd344cfc8c94852e3eb8f5119e2`
+- CUSTOMER-0434 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Commands/Create/CreateCityCommandHandler.cs` · `fd2148967655fae75846f97fbefe91075e82ac8c868e3b4bb5f602819d147e84`
+  - L46 · `throw new BadRequestException("City creation is not available yet.", "city_creation_not_supported", innerException: ex);`
+- CUSTOMER-0435 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Commands/Delete/DeleteCityCommand.cs` · `2119197af8c4ea9f979bd36e73c5ee1cd12da9133fff453091562b04ee28e1aa`
+- CUSTOMER-0436 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Commands/Delete/DeleteCityCommandHandler.cs` · `336a2cd92516f8896952cbb9563ab4949e08444e02951a4f090a449e750b9970`
+  - L25 · `throw new BadRequestException("City deletion is not available yet.", "city_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0437 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Commands/Update/UpdateCityCommand.cs` · `bcd722ef7f7dc5334809f18589405268e6ef67f03b18af548abc47898d447d4d`
+- CUSTOMER-0438 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Commands/Update/UpdateCityCommandHandler.cs` · `0bcdb2675cf6945fbe8a41c5c84cbf88fb33e10ab5d8fe0625caca7e2d30b969`
+  - L26 · `if (existing is null)`
+  - L28 · `throw new NotFoundException($"City '{request.Id}' not found.");`
+  - L53 · `throw new BadRequestException("City update is not available yet.", "city_update_not_supported", innerException: ex);`
+- CUSTOMER-0439 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Dtos/CityDto.cs` · `e4573dc18e155c905507605262af0d967b10b23561346e0192adc985efd9b182`
+- CUSTOMER-0440 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Mappers/CityMapper.cs` · `56c4ea2836eb860f6c03f4ab5fc48c62e146d0d36bbc24a8289d2000876e211d`
+- CUSTOMER-0441 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Queries/GetById/GetCityByIdQuery.cs` · `428e120ce41e0f3540403259143a375cee0f12d52539f4548cd03012d1291e70`
+- CUSTOMER-0442 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Queries/GetById/GetCityByIdQueryHandler.cs` · `0663698a05ac944265e166c7613437e6dde8c61617693a50d175b640caffac84`
+  - L25 · `if (city is null)`
+  - L34 · `if (province is not null)`
+- CUSTOMER-0443 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Queries/GetByProvince/GetCitiesByProvinceQuery.cs` · `a202149be8310139149d8a84d1e600f1107fcd76f56b2cc00258a519d820b3be`
+- CUSTOMER-0444 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Queries/GetByProvince/GetCitiesByProvinceQueryHandler.cs` · `cb67980fcbcdae23b32e79b447350515be07f1a81f33c51a36f035aee1972a2c`
+  - L33 · `if (province is not null)`
+- CUSTOMER-0445 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Queries/GetPaged/GetCitiesPagedQuery.cs` · `22e3ae4d0b4105d77a39f46c156fe47326d20f5732c56f8743b341b7c3973929`
+- CUSTOMER-0446 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Queries/GetPaged/GetCitiesPagedQueryHandler.cs` · `efb8011da20733a53b2ac3abf35c059900b5d68ee01b2bd69f2d4eaed96f3970`
+  - L34 · `if (province is not null)`
+- CUSTOMER-0447 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Validators/CreateCityCommandValidator.cs` · `378e2cb01835723ec143ed26bfbe81fe1a71984e66da8f3f2f6187c2d2aa75fe`
+- CUSTOMER-0448 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Validators/DeleteCityCommandValidator.cs` · `3f23a635b3a7ac0a34f520156e8c2da7a170c9273561b3c454c1af0ccd19a823`
+- CUSTOMER-0449 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Validators/GetCitiesByProvinceQueryValidator.cs` · `c78be0054f14c3cd6627fc84538302ac7c97b464ee7f44b2064c7fb7e42d7009`
+- CUSTOMER-0450 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Validators/GetCitiesPagedQueryValidator.cs` · `7c6d462713fd69be404f06ffaab3ced05844a6a06a1d58cc67cf338ffe3642e0`
+- CUSTOMER-0451 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Validators/GetCityByIdQueryValidator.cs` · `e583d45ee0b845a0fd27fa5dacc03f8cc8e44dddb138b5389fa0a1ec457077c8`
+- CUSTOMER-0452 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Cities/Validators/UpdateCityCommandValidator.cs` · `8aa7a2c5fbe10dd3380e7b731b8f6523735c49dee293abb6e6afdf54d39a98a1`
+- CUSTOMER-0453 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Commands/Create/CreateCountryCommand.cs` · `2f4bf1af9b1122eccd5a42fda673abb673e69e5b7f0d4e05face9722814d401b`
+- CUSTOMER-0454 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Commands/Create/CreateCountryCommandHandler.cs` · `3da03738b8c9fab00aaa1fcad9ec229a84c2ed6c932670a8faea7d777d1088f1`
+  - L34 · `throw new BadRequestException("Country creation is not available yet.", "country_creation_not_supported", innerException: ex);`
+- CUSTOMER-0455 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Commands/Delete/DeleteCountryCommand.cs` · `ebe90d07ef1f7ba70155bab6cb444f618834a297e76ec535226c9a56e77684b0`
+- CUSTOMER-0456 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Commands/Delete/DeleteCountryCommandHandler.cs` · `6217782668af5a5c1f6cc142e1d2c48f4ba322a2010e70a26636cdab80abc628`
+  - L25 · `throw new BadRequestException("Country deletion is not available yet.", "country_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0457 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Commands/Update/UpdateCountryCommand.cs` · `f67b09686db23def62c1d146f5dda9bdd61ab188dc529689d523cd54038dcccf`
+- CUSTOMER-0458 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Commands/Update/UpdateCountryCommandHandler.cs` · `fd7d5ceb1f26cf3a5af69148f8613ab153bd3e842b44dee70d3bb4ada1efb55d`
+  - L22 · `if (existing is null)`
+  - L24 · `throw new NotFoundException($"Country '{request.Id}' not found.");`
+  - L41 · `throw new BadRequestException("Country update is not available yet.", "country_update_not_supported", innerException: ex);`
+- CUSTOMER-0459 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Dtos/CountryDto.cs` · `ba6a3b9fd686ffd5114ff35c262d92ad54368cbd9978f7cf073a07d2c2fbf809`
+- CUSTOMER-0460 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Mappers/CountryMapper.cs` · `28f0748ce89b24739fac8f776a63dd323537d2d04ebb5abe623c94a31e96cfd4`
+- CUSTOMER-0461 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Queries/GetAll/GetCountriesQuery.cs` · `62573a711c99bcdcf4b173de0150efc76079eb0ccd64f93dab1ec6ba30f5392f`
+- CUSTOMER-0462 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Queries/GetAll/GetCountriesQueryHandler.cs` · `af778e1ef43301db25194c018c2bcd0a6604dac7dab89997b539d9b5c8ba1497`
+- CUSTOMER-0463 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Queries/GetById/GetCountryByIdQuery.cs` · `a003e5f8fe230418d3b57b076e2d8791cf6eaf2a612a6aa65adb12a9d9cceaf9`
+- CUSTOMER-0464 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Queries/GetById/GetCountryByIdQueryHandler.cs` · `c032450d6f8a0a24ecae6d39f720fe98c46ac8151913c342af685231981d2988`
+- CUSTOMER-0465 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Queries/GetPaged/GetCountriesPagedQuery.cs` · `3ef90148081bf67ce06e118fc28ea1524055fbc1285b78311a58e39317430cf2`
+- CUSTOMER-0466 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Queries/GetPaged/GetCountriesPagedQueryHandler.cs` · `b7fbff519e1110ebd43a151ac7a869492b734100e0a8b56ef4f0ce56e0c43ae6`
+- CUSTOMER-0467 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Validators/CreateCountryCommandValidator.cs` · `bf3e21f477fd8544c4f2312dd2db1b6162c7baea69c16a4193e4ca6b64f4184b`
+- CUSTOMER-0468 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Validators/DeleteCountryCommandValidator.cs` · `a28e82653ae99ffe6d3c964c719696afe17d0729ceb7c651c23c13abe0f7438e`
+- CUSTOMER-0469 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Validators/GetCountriesPagedQueryValidator.cs` · `0cc4080f7e0128e9f11a078cd5bf34aa3beedd68937633408a64727213c85adf`
+- CUSTOMER-0470 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Validators/GetCountryByIdQueryValidator.cs` · `fbff1be663ed0292ba4d7c1d301b5c1bb534ab9080953b1ac95c95ba637cead0`
+- CUSTOMER-0471 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Countries/Validators/UpdateCountryCommandValidator.cs` · `36f3b2ced725def66e812af3b32c697df04a825d5002cd6912a32d1c8efc6d8b`
+- CUSTOMER-0472 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Dtos/CustomerAddressDto.cs` · `078080cee0b58b3a6f6a971e4c784f18731fa1b51da514de12b6c2b8a5007bee`
+- CUSTOMER-0473 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Dtos/CustomerDto.cs` · `8a62c049ffe5b627e7ffb9a4635cab15d57d6b0d79d3a26a5ddc20bfe7dcb9e8`
+- CUSTOMER-0474 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Dtos/CustomerPhoneDto.cs` · `b64a4f970ec577bf1317d5381268cb00d517e1fd74796ce3f5905480d1ac5d5f`
+- CUSTOMER-0475 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Mappers/CustomerMapper.cs` · `bb3e6ea7c68e09d0b1f261012d1e53c54da66c37c9c7955f9922894b91453905`
+  - L177 · `if (address.Country is not null)`
+  - L185 · `if (address.Province is not null && !string.IsNullOrWhiteSpace(address.Province.CountryId))`
+  - L193 · `if (!string.IsNullOrWhiteSpace(address.CountryId))`
+  - L208 · `if (address.Province is not null)`
+  - L217 · `if (!string.IsNullOrWhiteSpace(address.ProvinceId))`
+  - L231 · `if (address.City is not null)`
+  - L239 · `if (!string.IsNullOrWhiteSpace(address.CityId))`
+- CUSTOMER-0476 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/Common/CustomerQueryHelper.cs` · `4679d0225d7e33a6a5eb8458a919a0f1ccb3b902763347780d191885a330cb15`
+- CUSTOMER-0477 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/Common/CustomerSearchCriteria.cs` · `a07e6cbd51b2267d336f88e6b968425a2b4792d3b22bf9d37d01f8737c508f70`
+- CUSTOMER-0478 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/Common/CustomerSortField.cs` · `2366c72eae1c03da0993390f54c9ebd14dd3f2ff831c70b59d1606c9a7ae6d68`
+- CUSTOMER-0479 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/Common/SortFieldMapper.cs` · `2167bcf61b61b73fb140215139d0ac5dc27cbe531bc5a13290b20a8849b54e76`
+- CUSTOMER-0480 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/GetById/GetCustomerByIdQuery.cs` · `10d43f10bb8dfe870e9dec6d3220d8fcbd8a2f28086abd727cae98d83bead464`
+- CUSTOMER-0481 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/GetById/GetCustomerByIdQueryHandler.cs` · `f52e530bde94b114b1ac3ad7c738cbfc491b9dcf1d2189457af0d2136b92a627`
+- CUSTOMER-0482 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/GetByPhone/GetCustomerByPhoneQuery.cs` · `5934155b30754987d7b4ccd9dd8e41d5c5e6dd79b480ae186c6f445f20c1c32d`
+- CUSTOMER-0483 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/GetByPhone/GetCustomerByPhoneQueryHandler.cs` · `d2835e6d26309b05feb57ab3bea06f4db759f43a11b9ff1f340573e51e58e08b`
+  - L26 · `if (string.IsNullOrWhiteSpace(value))`
+  - L35 · `if (!char.IsDigit(ch))`
+- CUSTOMER-0484 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/GetPaged/GetCustomersPagedQuery.cs` · `1460b2f5c133e4d5125cc17ea31f6e95ed29ba006db4f42a1bfc4c995c2dbbee`
+- CUSTOMER-0485 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Queries/GetPaged/GetCustomersPagedQueryHandler.cs` · `ae5f4cf5701debda159ea19515222235b651d3da964a7036e3a4178e9a3d9413`
+- CUSTOMER-0486 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Validators/GetCustomerByIdQueryValidator.cs` · `f22901b67678a8b326842eaecfa903e0031907c4542a1cf6175f2147ddf75c82`
+- CUSTOMER-0487 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Validators/GetCustomerByPhoneQueryValidator.cs` · `6831acdcaf680cd5dc33198ee18621f2030abdb51f09aba4aa7562c1203a4e67`
+- CUSTOMER-0488 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Customers/Validators/GetCustomersPagedQueryValidator.cs` · `4854b57456f240bac8801a955396870be2b853a834ed9aafe7ba1c7ca3893e4d`
+- CUSTOMER-0489 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Commands/Create/CreateLegalCustomerCommand.cs` · `975cc08518375bc5379d27487a3ca9d99f0ab0f80ab7f3ff04437a0c96d0efa7`
+- CUSTOMER-0490 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Commands/Create/CreateLegalCustomerCommandHandler.cs` · `de6bfbabe5cc2dd448e3b385262e461ac44f6016960e8c8956f2c368568af099`
+  - L24 · `if (!string.IsNullOrWhiteSpace(economicCode))`
+  - L31 · `if (duplicate)`
+  - L33 · `throw new BadRequestException(`
+  - L40 · `if (string.IsNullOrWhiteSpace(trimmedCompanyName))`
+  - L42 · `throw new BadRequestException("Company name is required for legal customers.", "invalid_legal_customer_company_name");`
+- CUSTOMER-0491 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Commands/Delete/DeleteLegalCustomerCommand.cs` · `4e58a80fffe95de05af410cfcb81e662455b880d9396c1d4ec28a55b1bee3ce2`
+- CUSTOMER-0492 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Commands/Delete/DeleteLegalCustomerCommandHandler.cs` · `b370845f27bc239985580b8b7623e61ef00338d4b1d0ea35bd10ed0924b5579c`
+  - L21 · `if (existing is null)`
+  - L23 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L26 · `if (existing.CustomerType != CustomerType.LegalCustomer)`
+  - L28 · `throw new BadRequestException(`
+- CUSTOMER-0493 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Commands/Update/UpdateLegalCustomerCommand.cs` · `31eb16922da8712df1cf3b83300fa0e9d06b39fa37654f16d7e0cefff08890d0`
+- CUSTOMER-0494 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Commands/Update/UpdateLegalCustomerCommandHandler.cs` · `1e7b62bb6b40cda8c7b41c216777e68daf1cca592aa2b5de515fe8379a310829`
+  - L25 · `if (existing is null)`
+  - L27 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L31 · `if (!string.IsNullOrWhiteSpace(economicCode))`
+  - L39 · `if (duplicate)`
+  - L41 · `throw new BadRequestException(`
+  - L48 · `if (string.IsNullOrWhiteSpace(trimmedCompanyName))`
+  - L50 · `throw new BadRequestException("Company name is required for legal customers.", "invalid_legal_customer_company_name");`
+- CUSTOMER-0495 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Dtos/LegalCustomerDto.cs` · `57413b2ccf8454aebd2602bff29d074ff6ce56c7700ecc9c168c212c0d070cb1`
+- CUSTOMER-0496 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Mappers/LegalCustomerMapper.cs` · `cbdc502865a4065151399d8075cc3437c93a86867cdda56a9898e4ef25f8439b`
+- CUSTOMER-0497 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Queries/GetById/GetLegalCustomerByIdQuery.cs` · `04fc9d2b72224f64251a78cecf843c7e8fd29239c8d8b3fae327ebba9164052c`
+- CUSTOMER-0498 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Queries/GetById/GetLegalCustomerByIdQueryHandler.cs` · `aad2417e25970f3b82b2ab7efc240d20a5b6f2037d7b6af7f08cd907e3598331`
+  - L21 · `if (customer is null || customer.CustomerType != CustomerType.LegalCustomer)`
+- CUSTOMER-0499 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Queries/GetPaged/GetLegalCustomersPagedQuery.cs` · `5bab1bf45ca713e5f15239b4478b8be37183246ada19e552d2d2c68356b6ba9e`
+- CUSTOMER-0500 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Queries/GetPaged/GetLegalCustomersPagedQueryHandler.cs` · `d56cdbc5d86c2b8011f4f05ced626cb083faad16667971914f43d6e535713d01`
+- CUSTOMER-0501 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Queries/GetPaged/LegalCustomerSortField.cs` · `6d84be961fa500267d288e84d87346f2298fec7c511fd362a0afc15f738a8646`
+- CUSTOMER-0502 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Validators/CreateLegalCustomerCommandValidator.cs` · `277b6dc8fa268ea8cdbcfc1987bf82cf9b0d5cfbfc62fa2e4708c9398581e43d`
+- CUSTOMER-0503 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Validators/DeleteLegalCustomerCommandValidator.cs` · `1c6e6b7bae57d223083e2c4c246036a6b093c8dd38b7aeefa8e663c21c113f18`
+- CUSTOMER-0504 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Validators/GetLegalCustomerByIdQueryValidator.cs` · `ee962d92ca8625f9384084d8045f4336dd0203e79f16a8c824b4061163882973`
+- CUSTOMER-0505 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Validators/GetLegalCustomersPagedQueryValidator.cs` · `27933d2bf3514489d64a594a8a3fc16f83cc5bcebee49db4c83519d7cb0da5a0`
+- CUSTOMER-0506 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/LegalCustomers/Validators/UpdateLegalCustomerCommandValidator.cs` · `f361ced616d1e33738de20cf359cf17def3dcef0711564538bf035bb9d8a01dd`
+- CUSTOMER-0507 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Commands/Create/CreatePhoneCommand.cs` · `c33a3eeeb2a42db96a19b96579934c1a355e045c65fe53cd25862d761f90de72`
+- CUSTOMER-0508 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Commands/Create/CreatePhoneCommandHandler.cs` · `a025bb2e984e08a4436e7aaf6a6bbdc72e42a9d7e50911af1a6dd4b370077d8b`
+- CUSTOMER-0509 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Commands/Delete/DeletePhoneCommand.cs` · `169ead261d283e98f636d6a535cb46db99496c4f24c261bf22acb58e3f2154c5`
+- CUSTOMER-0510 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Commands/Delete/DeletePhoneCommandHandler.cs` · `a2e4c11dd93334893f9ede6cfbe36c41de2a79d0d3d5a96b61b314cd5a9c4b82`
+  - L25 · `throw new BadRequestException("Phone deletion is not available yet.", "phone_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0511 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Commands/Update/UpdatePhoneCommand.cs` · `b10e112c84dfd25614d5b5eccbe6b52932d3835dc9ebfaac42aa89f5c22a9419`
+- CUSTOMER-0512 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Commands/Update/UpdatePhoneCommandHandler.cs` · `bdafa7b81c47a929f9b10b7c665f1533b66f2c18ad56c6e092ebd80ebad723bd`
+  - L22 · `if (existing is null)`
+  - L24 · `throw new NotFoundException($"Phone '{request.Id}' not found.");`
+- CUSTOMER-0513 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Dtos/PhoneDto.cs` · `5140b0dd1aaefa5387a3bef3ebde7347f92c19c78dd3c9b95162ad07b84e0a51`
+- CUSTOMER-0514 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Mappers/PhoneMapper.cs` · `9aac7597a97b73073a76e772049880e2653a55745d2f2c3456656f7d33131bed`
+- CUSTOMER-0515 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Queries/GetById/GetPhoneByIdQuery.cs` · `fd7c9b7d9b48dbf58cd135baf3a0c8c59ec8d6ff03250e20cc4aa3353097dd7f`
+- CUSTOMER-0516 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Queries/GetById/GetPhoneByIdQueryHandler.cs` · `05edb421031691c0de620403354867bcbd535ec84f597e8e8a8cf3c2ea8cc01c`
+- CUSTOMER-0517 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Queries/GetPaged/GetPhonesPagedQuery.cs` · `9a2edd9eedf7adee89d7859785e727ac73deaf4ef24972f1f57e502bd07822c6`
+- CUSTOMER-0518 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Queries/GetPaged/GetPhonesPagedQueryHandler.cs` · `29014f6e0597242f8389c9799877738239165518d48db56d5728ebfea38077c2`
+- CUSTOMER-0519 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Validators/CreatePhoneCommandValidator.cs` · `be16317b8a09db44e9e859c94b48fe73117347f58b56ce1335a5049dc44857da`
+- CUSTOMER-0520 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Validators/DeletePhoneCommandValidator.cs` · `bc5df12b3b50b34d645dab5de3a39f4cc9a4f61f29bd002271c7712c553df17f`
+- CUSTOMER-0521 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Validators/GetPhoneByIdQueryValidator.cs` · `3c91e6ce355f47eb3b799b4bbf6d57929d0f82989e2c72417dab10dcd2e75bf3`
+- CUSTOMER-0522 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Validators/GetPhonesPagedQueryValidator.cs` · `3a8994d8cef150c4fb04efea2b32b80fbef2177448b44be1a9b9147569809308`
+- CUSTOMER-0523 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Phones/Validators/UpdatePhoneCommandValidator.cs` · `cec1abf9fb1c40d5f3566a61595f06fc249329609e3045e9373a25ce2c392aee`
+- CUSTOMER-0524 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Profiles/Commands/SignupRealCustomerProfile/SignupRealCustomerProfileCommand.cs` · `0d37178ec8bbf4b429177d3ee249343e6d8df0fc91b238f517772cd9000bb79f`
+- CUSTOMER-0525 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Profiles/Commands/SignupRealCustomerProfile/SignupRealCustomerProfileCommandHandler.cs` · `f286b2704b5e3805426ff2e1a164a8b81db2817aee747768199e78162ee491df`
+  - L32 · `if (string.IsNullOrWhiteSpace(phoneNumber))`
+  - L34 · `throw new BadRequestException("Verified phone number is required.", "verified_phone_required");`
+  - L38 · `if (existingCustomer is not null)`
+  - L40 · `if (existingCustomer.CustomerType == CustomerType.RealCustomer && !existingCustomer.Addresses.Any())`
+  - L51 · `throw new BadRequestException("A customer profile already exists for the verified phone.", "customer_profile_already_exists");`
+  - L55 · `if (city is null)`
+  - L57 · `throw new BadRequestException("Selected city is invalid.", "invalid_city");`
+  - L60 · `if (!string.Equals(city.ProvinceId, request.ProvinceId.ToString(), StringComparison.OrdinalIgnoreCase))`
+  - L62 · `throw new BadRequestException("Selected city does not belong to the selected province.", "invalid_city_province");`
+  - L66 · `if (!string.IsNullOrWhiteSpace(nationalId))`
+  - L73 · `if (duplicateNationalId)`
+  - L75 · `throw new BadRequestException(`
+  - L135 · `if (string.IsNullOrWhiteSpace(value))`
+  - L143 · `if (char.IsDigit(ch))`
+  - L150 · `if (digits.StartsWith("98", StringComparison.Ordinal))`
+- CUSTOMER-0526 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Profiles/Commands/SignupRealCustomerProfile/SignupRealCustomerProfileCommandValidator.cs` · `ff1dc9e2937342aade60943c117ca3b6d7a6c9f51bc4169b762152483645404c`
+- CUSTOMER-0527 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Profiles/Dtos/SignupProfileDto.cs` · `66c4f442b57fd932446658754fa35441baad50ac1a9e636335d96a9a586ed30f`
+- CUSTOMER-0528 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Commands/Create/CreateProvinceCommand.cs` · `c58fa5ac51d56a8675f4b0b73a392e627acd07657a9ca8666248af7be7a4455b`
+- CUSTOMER-0529 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Commands/Create/CreateProvinceCommandHandler.cs` · `50f0fefc9a60351e1bdbfc097ed676a085724199b6d61572130388d34936e4dd`
+  - L43 · `throw new BadRequestException("Province creation is not available yet.", "province_creation_not_supported", innerException: ex);`
+- CUSTOMER-0530 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Commands/Delete/DeleteProvinceCommand.cs` · `488f96ddf600cbd539875cb85c88737a94fe592500cc9c26d7f8559d876ba16c`
+- CUSTOMER-0531 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Commands/Delete/DeleteProvinceCommandHandler.cs` · `21254e05790129af01f3b0d30964a2a65dbb9f1464ecf4a1a4dee4d5306e6676`
+  - L25 · `throw new BadRequestException("Province deletion is not available yet.", "province_deletion_not_supported", innerException: ex);`
+- CUSTOMER-0532 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Commands/Update/UpdateProvinceCommand.cs` · `3a247beb2d47f825d044a766395b8776b5f8d61032a199264098be4c53935bbe`
+- CUSTOMER-0533 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Commands/Update/UpdateProvinceCommandHandler.cs` · `ea1091ed11bc5467d77fcf917ed468074a023e94c45bc8f75bf2983aebefe921`
+  - L25 · `if (existing is null)`
+  - L27 · `throw new NotFoundException($"Province '{request.Id}' not found.");`
+  - L50 · `throw new BadRequestException("Province update is not available yet.", "province_update_not_supported", innerException: ex);`
+- CUSTOMER-0534 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Dtos/ProvinceDto.cs` · `4ed9f48f16410775e1a300cb7d05b9f9366e24b31e95d86c01bdf9481603bc7f`
+- CUSTOMER-0535 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Mappers/ProvinceMapper.cs` · `8f57d68265f1df53912e5f19af078e9ea2c0567b266f22e67df2e3f20e817efa`
+- CUSTOMER-0536 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Queries/GetByCountry/GetProvincesByCountryQuery.cs` · `0d7b845b065a00bb4c708b411e86cc8beddf7c37c969b032c0e20cefe809880d`
+- CUSTOMER-0537 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Queries/GetByCountry/GetProvincesByCountryQueryHandler.cs` · `c1c2f3b0d8e8722012af64c1add1620543a40c4b3c9657a498fbba212a3993ac`
+  - L27 · `if (country is null)`
+  - L29 · `throw new NotFoundException($"Country '{request.CountryId}' not found.");`
+  - L33 · `if (provinces.Count == 0)`
+- CUSTOMER-0538 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Queries/GetById/GetProvinceByIdQuery.cs` · `05e2b7cc645ded2a339232fba5122b22e7f5c01fdc1226b7eb09a0828dcf10bd`
+- CUSTOMER-0539 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Queries/GetById/GetProvinceByIdQueryHandler.cs` · `c183eb420c7939c66348aaec39b970392b4cb1531e460cd6697022c91364cf6e`
+  - L23 · `if (province is null)`
+- CUSTOMER-0540 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Queries/GetPaged/GetProvincesPagedQuery.cs` · `ad3eecc424c04140c7bfee9500e1506e633085725ee8a8d15f8f8c170e78c5eb`
+- CUSTOMER-0541 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Queries/GetPaged/GetProvincesPagedQueryHandler.cs` · `4e0cd41b1b556cc9006a8726280965df6d7331e02f06fd06844bbbf82ad0da14`
+- CUSTOMER-0542 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Validators/CreateProvinceCommandValidator.cs` · `0182103693978590088e75b85eeb0e4ebc9621d11eff7a1028e35434e908f57a`
+- CUSTOMER-0543 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Validators/DeleteProvinceCommandValidator.cs` · `9fbcb0b9081e3e8d3eb5c8979229d5502c6dcc56f17a2cc8035a15625ca61adf`
+- CUSTOMER-0544 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Validators/GetProvinceByIdQueryValidator.cs` · `637f75e62e9db58692c14edf27964667f089ec672afc1423740eff7ebe05aaa7`
+- CUSTOMER-0545 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Validators/GetProvincesByCountryQueryValidator.cs` · `124565287f0a988691eb29595b7cb763ba6c6ba707cad8230ed7b81aed40e62c`
+- CUSTOMER-0546 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Validators/GetProvincesPagedQueryValidator.cs` · `e6b17466ad600848c1a60c78b430e622d1272f2ecc7e63da10fe529db74b1f9b`
+- CUSTOMER-0547 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/Provinces/Validators/UpdateProvinceCommandValidator.cs` · `7f6438a5acf9c07c9df2182434eb7b917b6661823b8c98c56738cecf321a9ac8`
+- CUSTOMER-0548 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Commands/Create/CreateRealCustomerCommand.cs` · `2a472745d291300d7212c24a3c0874e528791434faa31d682dc07d2caea693cc`
+- CUSTOMER-0549 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Commands/Create/CreateRealCustomerCommandHandler.cs` · `2a197f56a1f80d7a304689d2780ed2d0d85de881c8b1120f3d4a3eb3efd6aece`
+  - L30 · `if (!string.IsNullOrWhiteSpace(nationalId))`
+  - L35 · `if (existing is null && !string.IsNullOrWhiteSpace(phoneNumber))`
+  - L40 · `if (existing is null && !string.IsNullOrWhiteSpace(email))`
+  - L45 · `if (existing is null)`
+  - L50 · `if (existing is not null && existing.CustomerType == CustomerType.RealCustomer)`
+- CUSTOMER-0550 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Commands/Delete/DeleteRealCustomerCommand.cs` · `57c906095f6885d327a28dd8bd417f2ebf120b864c7a188ad8f742d659d64e1f`
+- CUSTOMER-0551 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Commands/Delete/DeleteRealCustomerCommandHandler.cs` · `2e7e4b2d0867117b18d6f562d89c309fc20eaf186bf2fb56a3d644831031ee67`
+  - L21 · `if (existing is null)`
+  - L23 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L26 · `if (existing.CustomerType != CustomerType.RealCustomer)`
+  - L28 · `throw new BadRequestException(`
+- CUSTOMER-0552 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Commands/Update/UpdateRealCustomerCommand.cs` · `23fbad97a9a5ba580ed560d91fb7088d8e1e5b6298bdc02dc449c61b4a1f8c13`
+- CUSTOMER-0553 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Commands/Update/UpdateRealCustomerCommandHandler.cs` · `3bfcf460333459e481033ab3c2422c3e1f84b3a0434a961590f117755d0f116b`
+  - L25 · `if (existing is null)`
+  - L27 · `throw new NotFoundException($"Customer '{request.Id}' not found.");`
+  - L31 · `if (!string.IsNullOrWhiteSpace(nationalId))`
+  - L39 · `if (duplicate)`
+  - L41 · `throw new BadRequestException(`
+- CUSTOMER-0554 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Dtos/RealCustomerDto.cs` · `ea5052ec5480e62bc53e5d7d4423b20472fc720e1d44b1a18c9ee7e5a7f8aa23`
+- CUSTOMER-0555 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Mappers/RealCustomerMapper.cs` · `08fa38ec8216bc3c5077acda85d7089938134f6bcfbb0e1ded07e22bab6b2bea`
+- CUSTOMER-0556 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Queries/GetById/GetRealCustomerByIdQuery.cs` · `b3fe16023703d246192f95c229068c69978bcf33ba26d2f267943fb51ea33a94`
+- CUSTOMER-0557 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Queries/GetById/GetRealCustomerByIdQueryHandler.cs` · `abce50a572adabc1c8ddeec60c32d9f3590a294eca6a6d2260db3c5649cd39ee`
+  - L21 · `if (customer is null || customer.CustomerType != CustomerType.RealCustomer)`
+- CUSTOMER-0558 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Queries/GetPaged/GetRealCustomersPagedQuery.cs` · `0d03d5421497a1eb74de9b4c0e5439931033f45890a03a77c921e0e4c4c64243`
+- CUSTOMER-0559 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Queries/GetPaged/GetRealCustomersPagedQueryHandler.cs` · `ae279b378147f78cc1586598f073cd8419e4714dbbf40de8bb9f4a7500873724`
+- CUSTOMER-0560 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Queries/GetPaged/RealCustomerSortField.cs` · `402a55c8f6b9ca7c4463527bb0d3bf67ff352ba07cd0b02ae7980eb0f4a3fec3`
+- CUSTOMER-0561 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Validators/CreateRealCustomerCommandValidator.cs` · `84d0e4686843dbf245c156c7d54ef99837a08bc2af98a2f50e0b5dacd48f2930`
+- CUSTOMER-0562 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Validators/DeleteRealCustomerCommandValidator.cs` · `5e86a74347aa000b14e639d558dd61c6692be9a22282fb6c343b6b3a39d4e118`
+- CUSTOMER-0563 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Validators/GetRealCustomerByIdQueryValidator.cs` · `e5cb8f8d85e063b9a4c1e16cc4cc24892dcd6c6ecf6d94e52c1e7e4f0459b0b4`
+- CUSTOMER-0564 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Validators/GetRealCustomersPagedQueryValidator.cs` · `ce130a6c4800112714d7ccd57635ca77279fd8734a43cc67c7dc150992a0a3dc`
+- CUSTOMER-0565 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Validators/PersianNameRules.cs` · `96f478cf73613b0ca62ffc313a11b6fb73838580be503f9a3c87bb42ffb70c4b`
+- CUSTOMER-0566 · باز · `corevia-market/CustomerService/CustomerService.Application/Features/RealCustomers/Validators/UpdateRealCustomerCommandValidator.cs` · `513c7a1f6c4c4a3614297f399ad4295588cf30b3d5c8c8d5a0a6ce5074c6ef5f`
+- CUSTOMER-0567 · باز · `corevia-market/CustomerService/CustomerService.Application.Tests/GetCustomersPagedQueryHandlerTests.cs` · `12e8c968af43287598b4e1ed9989f726a0a0213c56d73af87bedcd0f5708dd98`
+  - L38 · `public Task DeleteAsync(string id, CancellationToken cancellationToken) => throw new NotSupportedException();`
+  - L42 · `public async Task A_national_id_lookup_asks_the_repository_for_candidates_instead_of_loading_every_customer()`
+- CUSTOMER-0568 · باز · `corevia-market/CustomerService/CustomerService.Domain/AssemblyMarker.cs` · `db917eda30deabc3884f229a1d7b989858281638fed718d6969984a6772765d5`
+- CUSTOMER-0569 · باز · `corevia-market/CustomerService/CustomerService.Domain/Common/PagedResult.cs` · `c5d9bee9a5f3c3082ee50cad7cbeced71d55c4739c2d3f7b049f05eb3fd379d3`
+- CUSTOMER-0570 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/City.cs` · `b93aec863e990b27f534315fbebea6220b396376d565b7abba65cbeb01f27630`
+- CUSTOMER-0571 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/Country.cs` · `a6044fc7efeb00caf2e569268bed1fa2ac95563c8c1b5613c2f139d3e62221a1`
+- CUSTOMER-0572 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/Customer.cs` · `45ede0a59b68c78b599da9940ba0cf597d5f9cf220970fa04327a831ea5b0782`
+- CUSTOMER-0573 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/CustomerAddress.cs` · `8f704028ac6829be78ffebb8a626c942f14a2c7cd0ca9437996f7db60b5f8e5b`
+- CUSTOMER-0574 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/CustomerCategory.cs` · `b4be6809dc60745a3b68c9d9e26745e9654081a9c766bb65675b9942009372ef`
+- CUSTOMER-0575 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/CustomerPhone.cs` · `9a5e95f6654212de0d2fc39b9031c3e424ea99bba993e97001c2914293614a95`
+- CUSTOMER-0576 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/CustomerPhoneType.cs` · `239259e03a93843147d31101154da86d6f75e24024bb9d3f2a7e91b32f31c98b`
+- CUSTOMER-0577 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/CustomerType.cs` · `ae98714a8e8e3b04d863c66c022f54484954fe188a24162aef336cf57b32ea02`
+- CUSTOMER-0578 · باز · `corevia-market/CustomerService/CustomerService.Domain/Entities/Province.cs` · `22298d5b12e0d1439d02f51ba77298010047a8f3129c008b90f950b324110542`
+- CUSTOMER-0579 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/ICityRepository.cs` · `0441e068e177b13b05f76a20666f536ce647af6bbfd3a9878714856319424cb3`
+- CUSTOMER-0580 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/ICountryRepository.cs` · `74f5b9a8259bd4e469773265605034f2fc3a67adfd17cb727c9cd72bef3d99b0`
+- CUSTOMER-0581 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/ICustomerAddressRepository.cs` · `21512e921bab3feec4b8407c308b500ae22a6fa35bb8fcff76e0f06ddb6d1b3a`
+- CUSTOMER-0582 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/ICustomerCategoryRepository.cs` · `e2c279c8278dfee338557b3dd9c2afd68967c8e7d54a5a704a878aace819832f`
+- CUSTOMER-0583 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/ICustomerPhoneRepository.cs` · `f29b49799b9e522cec9dbd2dcbeb5dac8e8af301e56ba056eb7e74524cbe0fc2`
+- CUSTOMER-0584 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/ICustomerRepository.cs` · `20419bbca6edde6b3b82d5ff995fa888f05ca3da1cf8be85825c4ebe311c2266`
+- CUSTOMER-0585 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/ICustomerSyncService.cs` · `a37ec959ca742d913ee0577cc784fd7866c59f2cbfb7b95b306b726ff56bea64`
+- CUSTOMER-0586 · باز · `corevia-market/CustomerService/CustomerService.Domain/Ports/IProvinceRepository.cs` · `ede09deb43821103e83ba02f9ebe2752c7c5463fdd651b439e5a35940078f35f`
+- CUSTOMER-0587 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure/AssemblyMarker.cs` · `d44f9de3f7cc3ba01cececbfefe5a9f1e52de7fc3e7cdf5b104355a53fb83dfd`
+- CUSTOMER-0588 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure/DependencyInjection.cs` · `568a242f91952c1b27f517ae08c953429a2af6e860a9cd7b4025eab24e4a4db3`
+- CUSTOMER-0589 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure/SyncJobs/AdministrativeDivisionsWarmupJob.cs` · `52ef41215b23002e8950145ca477e62719316fb158b43ddc668ea1b5d5d33122`
+- CUSTOMER-0590 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure/SyncJobs/CustomerCacheWarmupJob.cs` · `f0920d90a59adea5310ad2b5dd87edbb16cf6a105545fadacb461c4361cde091`
+- CUSTOMER-0591 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure/SyncJobs/CustomerSyncService.cs` · `8deaa0508ed379b8116fd0be1e6b2dcd3e217b2f441a55ecf44273c0305b473a`
+- CUSTOMER-0592 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `8c74d9651907227710e6937e8bb33c4320b3b5d481c9293982de5d0c4909cb05`
+- CUSTOMER-0593 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Data/SepidarDbWriteCoordinator.cs` · `cf217c05d03b942b87ffb8ca7bfcb943e90f2358454c1d32f72a4cdc32c23547`
+- CUSTOMER-0594 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/DependencyInjection.cs` · `b5c308aae1b50510661221671cf307c0dc10d61cff234efac72c0db4ef667c48`
+- CUSTOMER-0595 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `688d696023b776070e328761c6da68312fcac0184f61140427ef78e454d2fd55`
+- CUSTOMER-0596 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Mappers/GroupingMapper.cs` · `9d1b4a12ab9632e60614e3b41e09a37623df770d95146dee6114232afb53c800`
+- CUSTOMER-0597 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Mappers/LocationMapper.cs` · `fce2f82f6b9a6c52f4b31622c756e8ed9ded1c3af2cac5ff2082c2363231c699`
+- CUSTOMER-0598 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Mappers/PartyMapper.cs` · `f2f7bc04503e55a5bfc20152fc274bad1ef3c0f3a99ca7bd9069078f133b4463`
+- CUSTOMER-0599 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Models/DlEntity.cs` · `d92107138605f703105e813230a81b95d4b0a277307338eaec42eae370fd8fe2`
+- CUSTOMER-0600 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Models/GroupingEntity.cs` · `6d226400915babe3cb5b43a78394d55943cca0c22e2e42bd38744ad797f8ad41`
+- CUSTOMER-0601 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Models/LocationEntity.cs` · `14182831387e1aeb6278e43630996d5984100d89828daee683653c4189bd1cce`
+- CUSTOMER-0602 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Models/PartyAddressEntity.cs` · `1aad525c5acf12793cda3821faf9783abbb05afee3253fb4e476e768f43605d0`
+- CUSTOMER-0603 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Models/PartyEntity.cs` · `2f08fbe6f485506eaa34956a3d83e52a43cc2b496250bc24b803ffc276204398`
+- CUSTOMER-0604 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Models/PartyPhoneEntity.cs` · `266b78693b82c4d0fccc387521aa4ba309314c0ac84f06c321cab12accae2f38`
+- CUSTOMER-0605 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCityRepository.cs` · `342c727e2f9b11f6af68a57bce000b4ff4a8ee7b5f6329ebb61b245a7b24b9d2`
+- CUSTOMER-0606 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCountryRepository.cs` · `73a9f3956d879c51faab40ab346c5a0e62eaf10618c989d2721d5054a4da623f`
+- CUSTOMER-0607 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerAddressRepository.cs` · `4891f4866202c324f89c9686e08af3cebd116b08e599b5d84a641cfb87ece480`
+- CUSTOMER-0608 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerCategoryRepository.cs` · `ea5791512e080b666a21deeb8e63ac0cd15147a0a6fc2f904dc2ca6d571faa21`
+- CUSTOMER-0609 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerPhoneRepository.cs` · `d25d5d65076629faec5da5910fccfa356e93c202f8bcd759780dc365dd20d18c`
+- CUSTOMER-0610 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbCustomerRepository.cs` · `3c9209c42d8d97252cd64d9e61db678de5c6095c5b194e39cac4a82df1961782`
+- CUSTOMER-0611 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/Repositories/SepidarDbProvinceRepository.cs` · `6bed228219694317d4743ff2a2b0a73125acdc1fdf61da38482d91c44a52a692`
+- CUSTOMER-0612 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/SepidarDbCounterSyncOptions.cs` · `f0a3b4f71f367b42cc1456ffc5fe0d8b602f3b1ff00064ee16a9cfb8dff71781`
+- CUSTOMER-0613 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarDB/SepidarDbOptions.cs` · `7a0fc6edec224560137317bb4a360988808e5634d4f91a68856976a06c4309f4`
+- CUSTOMER-0614 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Cache/CacheKeys.cs` · `df22c53f923be388c08410a959d4b7a63179a88cb82bc4dd889f4ce801196095`
+- CUSTOMER-0615 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Cache/Models/AdministrativeDivisionsCache.cs` · `0aed4a8253b14f4292467c123087fbe7b45206726736d949617a9c2af444d6e7`
+- CUSTOMER-0616 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Cache/SepidarDataCache.cs` · `70273e76b6ca70d107d7b3de20e61047c6b062bbb39abab0f5f12f9ca6e512d0`
+- CUSTOMER-0617 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/DependencyInjection.cs` · `62f040d009bddd2de18f7df6eab09214480a1b501ade78afebeca7839f929b34`
+- CUSTOMER-0618 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Helpers/SepidarBusinessId.cs` · `793730df248f9738de94453ea7412160662b8e97c35bc2663d160e986f50c852`
+- CUSTOMER-0619 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Mappers/SepidarAdministrativeDivisionsMapper.cs` · `20e778751abcac443efae13b0375d359594a4847b045a9ead11a08b162bffbc2`
+- CUSTOMER-0620 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Mappers/SepidarCategoryMapper.cs` · `263702f96e206b9a2bf12650a7ad1ad7c74c6017e1b8ed83a9c9035991353c92`
+- CUSTOMER-0621 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Mappers/SepidarCustomerMapper.cs` · `4cafccf00e070d714e290ca83ba40b74035f098b7811fb6559142daa7ce4e355`
+- CUSTOMER-0622 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Models/SepidarAdministrativeDivisionsModel.cs` · `9d8a7bda6c96639fc1524bff379c6a4a4578dc3f3ce70aa81402308170eb4b07`
+- CUSTOMER-0623 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerAddressModel.cs` · `6d7210690d9893505079c024db6a79892f396ba6addda46c2df71ce9162c1cd8`
+- CUSTOMER-0624 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerCategoryModel.cs` · `817709c24d30dc2dee15d501be22ce533034c41e3f806e59f7c74480bca5896f`
+- CUSTOMER-0625 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerCreateRequest.cs` · `697ea4c011a725808a7d79212a7975fcd2d4aaeb656fdba58c4bdf86c432492d`
+- CUSTOMER-0626 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerModel.cs` · `d0f174bc2cda209090fd86178a2fac85058664dbf10c51327d08015e6e5c7982`
+- CUSTOMER-0627 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/Models/SepidarCustomerUpdateRequest.cs` · `85eb2fe153c9efb9580433d17d979ff59b0e5e956cd40c8c34520629906f1a4c`
+- CUSTOMER-0628 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarCityRepository.cs` · `f894f754f4778c00e50aca35d0b735da227b770444e5b5d0d7e644d2fd72d377`
+- CUSTOMER-0629 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarClient.cs` · `9a792269f6453ed52387cb1c677f7121acd592fc667914d67b0bc6b23a493ede`
+- CUSTOMER-0630 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarCountryRepository.cs` · `534d6c0e0efc6602132f40f0ab79c93d419f9af2f041030db9378e595996cc54`
+- CUSTOMER-0631 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarCustomerAddressRepository.cs` · `b89152c882184851a8f1bc4214d59faeebf696df8492e6dcd166e9c4e44d9a85`
+- CUSTOMER-0632 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarCustomerCategoryRepository.cs` · `b2dcde7b167a7bddd719db943507b3bc86d98444bc66fc8126f3ee2bc120bd7e`
+- CUSTOMER-0633 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarCustomerPhoneRepository.cs` · `3bd7236c9e2d6d1b84369b7350947dca2368a51726f0b7c655001079ecc11b5c`
+- CUSTOMER-0634 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarCustomerRepository.cs` · `a559b6ef2e813a2ee34c27f968c85348018f3af649f49d101a5c04974d0f13ee`
+- CUSTOMER-0635 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarOptions.cs` · `5549a3c13df7b19762fc976bac75f3f401528d70478e3fc790316efc29bac7e3`
+- CUSTOMER-0636 · باز · `corevia-market/CustomerService/CustomerService.Infrastructure.SepidarRest/SepidarProvinceRepository.cs` · `a183559e2ae5df64e35f7cd9acc86eacadfb09dec4b5dc426a880a8852364fe6`

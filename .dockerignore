@@ -1,0 +1,7 @@
+*
+!bin/
+!bin/linux/
+!bin/linux/carvanak
+!packaging/
+!packaging/data/
+!packaging/data/.keep

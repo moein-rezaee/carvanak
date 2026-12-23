@@ -1,0 +1,57 @@
+import {manager} from './variants'
+import {createApp,h,ref} from 'vue'
+const {mode,unit,name}=document.body.dataset
+const setup=mode==='setup',admin=mode==='admin'
+const lang=ref(document.documentElement.lang)
+const t=(fa:string,en:string)=>lang.value==='fa'?fa:en
+const error=ref(''), busy=ref(false)
+const item=()=>({Color:'',Size:'',Price:0,Stock:0})
+const rows=ref([item()])
+const prices=ref(unit||'IRT')
+function input(label:string,key:string,type='text',extra={}){
+ return h('label',[label,h('input',{name:key,type,required:true,...extra})])
+}
+async function send(path:string,body:object){
+ busy.value=true;error.value=''
+ try{
+ const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Carvanak':'1'},body:JSON.stringify(body)})
+ if(res.ok){location.assign(path.includes('products')||path==='/logout'?'/':'/admin');return}
+ if(admin&&res.status===401){location.reload();return}
+ error.value=res.status===429?t('کمی صبر کنید و دوباره تلاش کنید.','Please wait and retry.'):admin?t('قیمت، موجودی و یکتا بودن تنوع‌ها را بررسی کنید.','Check price, stock and duplicate variants.'):t('اطلاعات ورود یا کد نصب را بررسی کنید.','Check your credentials or setup code.')
+ }catch{error.value=t('اتصال برقرار نشد.','Connection failed.')}finally{busy.value=false}
+}
+function submit(e:Event){
+ e.preventDefault()
+ const form=new FormData(e.target as HTMLFormElement)
+ if(admin){
+ const Items=rows.value.map((_,i)=>({Color:form.get('color'+i),Size:form.get('size'+i),Stock:Number(form.get('stock'+i)),Price:Number(form.get('price'+i))*(prices.value==='IRT'?10:1)}))
+ return send('/api/v1/products',{Name:form.get('Name'),Items})
+ }
+ send(setup?'/setup':'/login',Object.fromEntries(form))
+}
+function select(label:string,key:string,options:string[][],val:string,change:(v:string)=>void){
+ return h('label',[label,h('select',{name:key,value:val,onChange:(e:any)=>change(e.target.value)},options.map(([value,text])=>h('option',{value},text)))])
+}
+const money=()=>prices.value==='IRT'?t('تومان','Toman'):t('ریال','Rial')
+createApp({setup(){const panel=admin?manager(t):null;return ()=>[h('form',{onSubmit:submit},[
+ h('small',setup?'CARVANAK   /   01':name),
+ h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
+ ...setup?[
+ select(t('زبان','Language'),'Lang',[['fa','فارسی'],['en','English']],lang.value,v=>{lang.value=document.documentElement.lang=v;document.documentElement.dir=v==='fa'?'rtl':'ltr'}),
+ input(t('نام فروشگاه','Store name'),'Name'),
+ h('div',{class:'pair'},[select(t('نوع فروشگاه','Store type'),'Kind',[['physical',t('کالای فیزیکی','Physical goods')]],'physical',()=>{}),select(t('واحد نمایش','Display currency'),'Unit',[['IRT',t('تومان','Toman')],['IRR',t('ریال','Rial')]],prices.value,v=>prices.value=v)]),
+ input(t('کد نصب از فایل setup.key','Setup code from setup.key'),'Code','password',{dir:'ltr',autocomplete:'off'})
+ ]:[],
+ ...admin?[
+ input(t('نام کالا','Product name'),'Name'),
+ ...rows.value.map((r,i)=>h('fieldset',{key:i},[
+ h('legend',t('قلم ','Item ')+(i+1)),
+ h('div',{class:'pair'},[input(t('رنگ','Color'),'color'+i,'text',{required:false}),input(t('سایز','Size'),'size'+i,'text',{required:false})]),
+ h('div',{class:'pair'},[input(t('قیمت','Price')+' ('+money()+')','price'+i,'number',{min:1}),input(t('موجودی','Stock'),'stock'+i,'number',{min:0})]) ])),
+ h('button',{type:'button',class:'link',disabled:rows.value.length>=100,onClick:()=>rows.value.push(item())},t('+ افزودن تنوع','+ Add variant')),
+ rows.value.length>1?h('button',{type:'button',class:'link',onClick:()=>rows.value.pop()},t('حذف آخرین تنوع','Remove last variant')):null
+ ]:[input(t('ایمیل مدیر','Admin email'),'Email','email',{dir:'ltr',autocomplete:'username'}),input(setup?t('رمز عبور (حداقل ۱۲ نویسه)','Password (12+ characters)'):t('رمز عبور','Password'),'Password','password',{minlength:12,dir:'ltr',autocomplete:setup?'new-password':'current-password'})],
+ error.value?h('span',{role:'alert'},error.value):null,
+ h('button',{disabled:busy.value},busy.value?'…':admin?t('انتشار کالا','Publish product'):setup?t('ساخت فروشگاه','Create store'):t('ورود','Sign in')),
+ admin?h('button',{class:'link',type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):null
+]),panel?.()]}}).mount('#app')

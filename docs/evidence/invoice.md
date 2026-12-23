@@ -1,0 +1,873 @@
+# صدور و گزارش فاکتور — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-invoice · 733f82f168c3
+
+- INVOICE-0001 · باز · `corevia-invoice/src/InvoiceService.Api/Program.cs` · `f329e3bb746f1b19a6d52a1fc3ffa83afd32ba87f6d20110228050c563d72edc`
+- INVOICE-0002 · باز · `corevia-invoice/src/InvoiceService.Application/AssemblyMarker.cs` · `94da623261c82d77e724a42fba561d7c0aa302591baa8ae7d39ef3d0bec4a3bd`
+- INVOICE-0003 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Commands/BasedOnOrder/CreateInvoiceBasedOnOrderCommandHandler.cs` · `a2e50cbcd24eaf3c10320abdbc8b0c6d6b72e8a442488e63ca13f46900b60fb9`
+- INVOICE-0004 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Commands/BasedOnOrder/CreateInvoiceBasedOnOrderCommandValidator.cs` · `427b25d65ef6c4e080be04a73e5bad1e0989726b4f6a53ab718f941acbfb2620`
+- INVOICE-0005 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Commands/BasedOnQuotation/CreateInvoiceBasedOnQuotationCommandHandler.cs` · `cb71d943328a82b7320dd5271279022d628a0fdcd25ce05527a080726d16834d`
+- INVOICE-0006 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Commands/BasedOnQuotation/CreateInvoiceBasedOnQuotationCommandValidator.cs` · `69088b13e5326bd3db8daae751ad4bf6cfe7932b537af6b81eae670601b39962`
+- INVOICE-0007 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Commands/Create/CreateInvoiceCommandHandler.cs` · `12182ead61f8340ebd14482083a5835da73731083939370834e45b0ba690430b`
+- INVOICE-0008 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Commands/CreateBatch/CreateInvoicesBatchCommandHandler.cs` · `50ff2d74e5d99c7c5793680c915ff531863f8fae3f53ae1929cc1043cc18ed12`
+- INVOICE-0009 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Queries/GetById/GetInvoiceByIdQueryHandler.cs` · `84322b9b9cc9ac14e6a20964784ae0ef1c83af797123bbdc2b246a0d0b5ba7e5`
+- INVOICE-0010 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Queries/GetById/GetInvoiceByIdQueryValidator.cs` · `1098e7d0ef3cd096f87553bcf7c0500113c694f66da047ce2b5f666bcb416ace`
+- INVOICE-0011 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Queries/GetPaged/GetInvoicesPagedQueryHandler.cs` · `e04bbea88b5e68809b124b9c0abb03493c221873fcf6bed66c3fe97edc9fcaaa`
+  - L20 · `if (request.ForceRefresh)`
+- INVOICE-0012 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Queries/GetPurchaseAnalysis/GetPurchaseAnalysisQueryHandler.cs` · `82f6b38e9480abe04fb7a7246cd92bf3a89acdc17fd983b3b5d8dfdfb52b211a`
+  - L60 · `if (!invoices.Any())`
+  - L93 · `if (fullInvoice is not null && fullInvoice.Items.Any())`
+  - L122 · `if (!purchaseItems.Any())`
+- INVOICE-0013 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Queries/GetPurchaseAnalysis/GetPurchaseAnalysisQueryValidator.cs` · `5bec4aa6e796affc849cef7d8420c4572d33bb873421a037330369d5b2939174`
+- INVOICE-0014 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Validators/CreateInvoiceCommandValidator.cs` · `babbe4a0264a8aa38564b1c0b91e35cddf9eb5f6316ae04e8d5fd38b8c86e18c`
+- INVOICE-0015 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Validators/CreateInvoicesBatchCommandValidator.cs` · `99c76187a54f7cd17daadb6037a9472a631a430f437929396b96f7a96e85acc9`
+- INVOICE-0016 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Invoices/Validators/GetInvoicesPagedQueryValidator.cs` · `a40b5b7bfe9851a720ef07eb52dc8007d6b1726a4e45d751299ef8a57b0a3935`
+- INVOICE-0017 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Receipts/Commands/CreateBasedOnInvoice/CreateReceiptBasedOnInvoiceCommandHandler.cs` · `f537dc38e3810e9bf880c3ad2b5dd184e4446fd93f5b55c2852407454ffe6e58`
+- INVOICE-0018 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Receipts/Commands/CreateStandalone/CreateStandaloneReceiptCommandHandler.cs` · `f1ad970647353db24a07c277339d3f3e4f3c9a43bce9cae77e37999f2e548e54`
+  - L28 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L30 · `throw new BadRequestException("CustomerId could not be resolved for receipt.", "InvalidCustomerId");`
+  - L70 · `if (!string.IsNullOrWhiteSpace(request.CustomerId))`
+  - L72 · `if (!_customerIdValidator.IsValid(request.CustomerId))`
+  - L74 · `throw new BadRequestException("Invalid customer business ID.", "InvalidCustomerId");`
+  - L80 · `if (string.IsNullOrWhiteSpace(request.PhoneNumber))`
+- INVOICE-0019 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Receipts/Queries/GetByQuotationId/GetReceiptByQuotationIdQueryHandler.cs` · `eb037c15b8670e118781850708af7767ca0a1db701d1b9cf455f3fb47d39225d`
+- INVOICE-0020 · باز · `corevia-invoice/src/InvoiceService.Application/Features/Receipts/Validators/CreateReceiptBasedOnInvoiceCommandValidator.cs` · `920882cf65aee37e1345001778b8e324317a5c186e7c7ef23f314fcdca5324d4`
+- INVOICE-0021 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Common/Pagination/PagedResponse.cs` · `28451e9318a81a3c7258e4c1ad0e65bf45e638f136ec5abd850a112ceab908dd`
+- INVOICE-0022 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/Common/IdResponse.cs` · `9d61503a9c93876b97ee1b44980ea110928acb6147eb98189920c164577a91b5`
+- INVOICE-0023 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/Invoices/CreateInvoiceBasedOnOrderRequest.cs` · `ec5042bd2eb540470422d6c1439351b8a882d579e52592635e427a146d642fae`
+- INVOICE-0024 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/Invoices/CreateInvoiceBasedOnQuotationRequest.cs` · `6555efbfa387196cb55306f3dcf247b223074c420bd9dc05063d63ecccc235f2`
+- INVOICE-0025 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/Invoices/CreateInvoiceRequest.cs` · `4b7b3b7a71fe1a43eba4ad74859127f58d187c82e3e88a1c3a4956b14fd82247`
+- INVOICE-0026 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/Invoices/CreateInvoicesBatchRequest.cs` · `00f4563485d784991ae6eb011a8f91bf8ab8deee7b898465806772e64b95b5a2`
+- INVOICE-0027 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/PosPayments/ConfirmPosInvoicePaymentRequest.cs` · `ecd3ee2cc59b162cc41b0c8338a7d8aee46679af14295efbbc4d7cee5aa44025`
+- INVOICE-0028 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/PosPayments/PosPurchaseCallbackResult.cs` · `4fcb38dbbac01ff6868457c77ba344d7f7f861a1a3d4ade4ee8ffa90e33e2425`
+- INVOICE-0029 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/Receipts/CreateReceiptBasedOnInvoiceRequest.cs` · `e3be5171b388a9cd127a582ad6fab0ea62bfdc84f4518714e906144d4e84e941`
+- INVOICE-0030 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Contracts/Receipts/CreateStandaloneReceiptRequest.cs` · `2853ee749141dc20ef440ddfcbcf8b3f1de0c5fe66e4d7100f77a7aee767993b`
+- INVOICE-0031 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Commands/BasedOnOrder/CreateInvoiceBasedOnOrderCommand.cs` · `6ab3a97c702b75789321381100d4a34e1739684d9492154cc05ea4f52e551d38`
+- INVOICE-0032 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Commands/BasedOnQuotation/CreateInvoiceBasedOnQuotationCommand.cs` · `447a96cf8976a661eb357904a52596fd55a37d50850dedfb9b6287aa9ca927a2`
+- INVOICE-0033 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Commands/Create/CreateInvoiceCommand.cs` · `e0e55b0c7c381b36db6e97f0ffc403a0b95c2af60fc76ac0351b4214472553ef`
+- INVOICE-0034 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Commands/CreateBatch/CreateInvoicesBatchCommand.cs` · `df6618ae0f6c41f031fcb5da089bf12b1a4c843536611a8bbe455db7d622d571`
+- INVOICE-0035 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Dtos/CreateInvoiceItemDto.cs` · `a7e9200828fac3be41eea7b5f256146856949de5e300113a70c8a797e8d7021a`
+- INVOICE-0036 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Dtos/InvoiceDto.cs` · `6af073dd49f921aa28d381b24f074234a9b94ebb02b841fbc006a1bd521b24b9`
+- INVOICE-0037 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Dtos/PurchaseAnalysisDto.cs` · `0b634f080ae66905b5cf456d71973491db9676285e2a3b340f5df8cc32f5cd92`
+- INVOICE-0038 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Queries/GetById/GetInvoiceByIdQuery.cs` · `6d23edd9fa2c782c5dff971b34385ee2dcf63c6261c6242a786cd133da53cec7`
+- INVOICE-0039 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Queries/GetPaged/GetInvoicesPagedQuery.cs` · `65999835dcb7689ca3deaa49b39eece00937ebdbc5f12799805c62fefa3d4ba6`
+- INVOICE-0040 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Invoices/Queries/GetPurchaseAnalysis/GetPurchaseAnalysisQuery.cs` · `73acf3091bc11de20f4fc2b2db523910fe7a2c08c62f132f539a913348475a57`
+- INVOICE-0041 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Receipts/Commands/CreateBasedOnInvoice/CreateReceiptBasedOnInvoiceCommand.cs` · `5b0d0d6dd462120b8c2e3fb7bc3e41dfefd28dc356fd590b24935fe3b99b66ec`
+- INVOICE-0042 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Receipts/Commands/CreateStandalone/CreateStandaloneReceiptCommand.cs` · `65759d223735e4e4dd3152dbce210a3b8f60a332ccfb88415f5a75ceeea01f3c`
+- INVOICE-0043 · باز · `corevia-invoice/src/InvoiceService.Application.Contracts/Features/Receipts/Queries/GetByQuotationId/GetReceiptByQuotationIdQuery.cs` · `2b7d68be63dccd3375caf2432c9ffd69bcc422ef60c51adda4060ddfae83ebf1`
+- INVOICE-0044 · باز · `corevia-invoice/src/InvoiceService.Composition/DependencyInjection.cs` · `580807a304f660f07b71c07f2753a349a8dbae9ed54d3d5f4a4d3831cb394c85`
+- INVOICE-0045 · باز · `corevia-invoice/src/InvoiceService.Composition/InvoiceApi.cs` · `6b05629129138c878fc73da095c35a4fcfff2a0622b431a0b47b3ca1f5e87aa4`
+- INVOICE-0046 · باز · `corevia-invoice/src/InvoiceService.Contracts/Events/InvoiceApprovedIntegrationEvent.cs` · `3fbcee6c88aa4f781ebed3b624aa4ce0a6f9e525a6eec4f3630a081fb66693c5`
+- INVOICE-0047 · باز · `corevia-invoice/src/InvoiceService.Contracts/Events/PaymentNoticeApprovedIntegrationEvent.cs` · `59c09c3766611af62c92da54c297092f69bb602b3a26ab583540dfb204383676`
+- INVOICE-0048 · باز · `corevia-invoice/src/InvoiceService.Contracts/Events/WooQuotationCreated.cs` · `09e7c3977efd535453e6144e4c6099de7dd5c61ddfc4adcbf6b7dd89c1f9c543`
+- INVOICE-0049 · باز · `corevia-invoice/src/InvoiceService.Domain/Accounting/InvoiceAccountingOptions.cs` · `dc00732a9f30dae5900604463a36fba95533395eb602caaac364879e2edb2d73`
+- INVOICE-0050 · باز · `corevia-invoice/src/InvoiceService.Domain/Accounting/InvoiceApprovalOptions.cs` · `99e443ee161a08d70f43e283cf6a8cef6bc5b80bb5702db80238903a3a21576a`
+- INVOICE-0051 · باز · `corevia-invoice/src/InvoiceService.Domain/Accounting/NoopInvoiceAccountingWorkflow.cs` · `7ca3c85f445c33a551c391375340f9e9e020efa99904a559c99d99b2548651a9`
+- INVOICE-0052 · باز · `corevia-invoice/src/InvoiceService.Domain/Accounting/QuotationReceiptFlowOptions.cs` · `a9b5bfe7f147bf77497981cb974c98f2065119d5fc054dc07e91fd75cb67cead`
+- INVOICE-0053 · باز · `corevia-invoice/src/InvoiceService.Domain/AssemblyMarker.cs` · `937cf0eee033add958a5fc6b278064abb6c168f44f1ec69fb6595999b8fdaeb7`
+- INVOICE-0054 · باز · `corevia-invoice/src/InvoiceService.Domain/Clients/OrderDto.cs` · `e0ac1a49574eec795333b1f40b8b95edc81581373019ea5b30c3c66c50b2826a`
+- INVOICE-0055 · باز · `corevia-invoice/src/InvoiceService.Domain/Clients/PosInvoicePaymentRequest.cs` · `ac56ed75f0506aa8bf8271e3e30ccf74117f97b4168ec68837638eca321b5dd6`
+- INVOICE-0056 · باز · `corevia-invoice/src/InvoiceService.Domain/Clients/PosInvoicePaymentStartResult.cs` · `f50ccf6cfb2c4e665407e7ec8f2a7417380f1b349ecc8c7de249631ba8a0ec7c`
+- INVOICE-0057 · باز · `corevia-invoice/src/InvoiceService.Domain/Clients/SepidarInvoiceDto.cs` · `1cd2491528cd5a5ab3aa4553176bd2e5d94777219bd3357a35d49e20ce40cb19`
+- INVOICE-0058 · باز · `corevia-invoice/src/InvoiceService.Domain/Entities/Invoice.cs` · `fd0e12348ca6a0863fec02911ce81a164bf339262ad05bb114b77538bc66c370`
+- INVOICE-0059 · باز · `corevia-invoice/src/InvoiceService.Domain/Entities/InvoiceItem.cs` · `039bea20d49cbbcc3ee4ab5bc764cce10f17fe6cb3706c1556d49bcb1c0e440b`
+- INVOICE-0060 · باز · `corevia-invoice/src/InvoiceService.Domain/Entities/QuotationReceipt.cs` · `53d83eeb23547fa92b6560b4fe10c11d15b6ad531b22e4e0370decd307785eff`
+- INVOICE-0061 · باز · `corevia-invoice/src/InvoiceService.Domain/Entities/Receipt.cs` · `4bb30422daa0aabd8924952262be90413d2bc9e6e0654ab6b35ff87e169d8408`
+- INVOICE-0062 · باز · `corevia-invoice/src/InvoiceService.Domain/Entities/ReceiptDraft.cs` · `8314a975c897083db40dcb21c29e700f56182274cd1b27a729b0508b734adb39`
+- INVOICE-0063 · باز · `corevia-invoice/src/InvoiceService.Domain/Events/PosPaymentCallbackOptions.cs` · `4a184dabfdd2d621f05674fba71bcb74a8d0bbd7096e9d3467ee100e3a8d692d`
+- INVOICE-0064 · باز · `corevia-invoice/src/InvoiceService.Domain/Policies/ReceiptDatePolicy.cs` · `9a6a9d8fdc685cdbbe6ce02c287bba7254a94b2759d85644082b665afd1fdeee`
+- INVOICE-0065 · باز · `corevia-invoice/src/InvoiceService.Domain/Policies/SepidarDocumentDatePolicy.cs` · `a867b2de869fa497bf65f5e7c852b1cfcbb60365c270f7887327c45253d75356`
+- INVOICE-0066 · باز · `corevia-invoice/src/InvoiceService.Domain/Policies/SepidarProviderNamePolicy.cs` · `9170e111e7b7ca617851481e4f4b0a1fc296cf443d9ca9c5eefca1881fc995e1`
+- INVOICE-0067 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IApprovedInvoiceReceiptService.cs` · `87f155ce60af7a05ff8de716148a6553b6e752340b82a2beb21a7f93e87e1f6b`
+- INVOICE-0068 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/ICatalogServiceClient.cs` · `4ad1f87fccf7c9269b2321373229e299cc5e4859ca860c645422dae16c202a21`
+- INVOICE-0069 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/ICustomerBusinessIdValidator.cs` · `e6d0ecc8d1a5cb1d9f459a3b949592270ea8f7696a18b81f4d5bf8846230c35a`
+- INVOICE-0070 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/ICustomerResolver.cs` · `3fdfe6c809676c063cf1772e1146a8a72bc936a3f33770edf514d638f9b22bb9`
+- INVOICE-0071 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IInvoiceRepository.cs` · `faba269bbbf76066f28dc319b63aa9eaf0c0eb46c54c3a51eac697dab0def674`
+- INVOICE-0072 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IOrderServiceClient.cs` · `7c0f79d9845d11a3151641461bfe74023f25fc3a2aae0394b58350fab9f9a8f2`
+- INVOICE-0073 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IOrderToInvoiceMapper.cs` · `27e413ba7a9d0cbbc785fdede4f02369fc8a3f9381f2cdd2acf57a5c6e9f1f7d`
+- INVOICE-0074 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IPaymentNoticeAccountingRepository.cs` · `a6019f459541a72767b78bc70543442cd13c3fdd7f89f2ed95f4daefca084a95`
+- INVOICE-0075 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IPendingPosPaymentStore.cs` · `001b10dc0691a3de486b162428c495e817018e00ee39437e3d897c9d0ef3b45b`
+- INVOICE-0076 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IPosServiceClient.cs` · `ddd70ab78715adc5ac5190b8a03c4b2bf4df55154144064e19b682356a795780`
+- INVOICE-0077 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/IReceiptRepository.cs` · `2589c94ccd405b6c5c3364b9352d03261e4c7a31399ec5f3626070b844d1c499`
+- INVOICE-0078 · باز · `corevia-invoice/src/InvoiceService.Domain/Ports/ISepidarGatewayClient.cs` · `3501c2e8653d707f346e25a621f398320a222b91064629e08ad29c4e3a5fdb35`
+- INVOICE-0079 · باز · `corevia-invoice/src/InvoiceService.Domain/ServiceClients/ServiceClientsOptions.cs` · `cf9e5b96ccbb5203956d498fb010cc44bac19f96d790049b0a7c0b1f15b52141`
+- INVOICE-0080 · باز · `corevia-invoice/src/InvoiceService.Domain/ValueObjects/ReceiptIdempotencyKey.cs` · `6f26199074d6967b6407607b7647da4fd4c51df1a6965d258e44d97330c2cfb0`
+- INVOICE-0081 · باز · `corevia-invoice/src/InvoiceService.Domain.Shared/ValueObjects/TimeframeFilter.cs` · `48f3623772266839282cca0eaf289a8662a17ca78ed613036d728c26e8d15084`
+- INVOICE-0082 · باز · `corevia-invoice/src/InvoiceService.HttpApi/Controllers/InvoiceController.cs` · `ad75567091a4b7389eecbc5c80f3c8b8c492d6f08603ca5c123ea414ab454aa1`
+  - L17 · `[Route("v1/api/[controller]")]`
+  - L28 · `[HttpGet("{id}")]`
+  - L38 · `[HttpGet("Paged")]`
+  - L64 · `[HttpPost]`
+  - L75 · `[HttpPost("Batch")]`
+  - L85 · `[HttpPost("BasedOnOrder")]`
+  - L96 · `[HttpPost("BasedOnQuotation")]`
+- INVOICE-0083 · باز · `corevia-invoice/src/InvoiceService.HttpApi/Controllers/MeController.cs` · `079ef0bfb8aa4a7725d729843699742398e63215a035dc3b0d7a58f239ec6d74`
+  - L17 · `[Route("v1/api/Me/Invoices")]`
+  - L30 · `[HttpGet]`
+  - L63 · `[HttpGet("{id}")]`
+  - L89 · `[HttpGet("PurchaseAnalysis")]`
+- INVOICE-0084 · باز · `corevia-invoice/src/InvoiceService.HttpApi/Controllers/PosPaymentWebhookController.cs` · `c17610a04374f70b8eada5342afcc0c4bec0bb5f10a798dbed04a1306cb6004a`
+  - L16 · `[Route("v1/api/[controller]")]`
+  - L30 · `[HttpPost("Confirm")]`
+  - L100 · `[HttpPost("Callback/{callbackToken}")]`
+- INVOICE-0085 · باز · `corevia-invoice/src/InvoiceService.HttpApi/Controllers/ReceiptController.cs` · `c191ca71161287ff715a7d95e8b0f7685414e9acf9782264dd5e9213593afb1a`
+  - L12 · `[Route("v1/api/[controller]")]`
+  - L22 · `[HttpPost("BasedOnInvoice")]`
+  - L34 · `[HttpPost]`
+  - L53 · `[HttpGet("ByQuotation/{quotationId}")]`
+- INVOICE-0086 · باز · `corevia-invoice/src/InvoiceService.HttpApi.Client/Common/ApiRoute.cs` · `25dab66c8fbc422efbf2816a86b24b848725bbf26034442fd3865e18e053bfbb`
+- INVOICE-0087 · باز · `corevia-invoice/src/InvoiceService.HttpApi.Client/Invoices/InvoiceClient.cs` · `5bd88c5b8ec79dc92745af0ca3bc0bb60abf9db5c901507dcdb644f4e39389db`
+- INVOICE-0088 · باز · `corevia-invoice/src/InvoiceService.HttpApi.Client/Me/MeClient.cs` · `454d717e680dc22f346021317addcbfd65f7c54c6c1b72bbe473c9ba26738472`
+- INVOICE-0089 · باز · `corevia-invoice/src/InvoiceService.HttpApi.Client/PosPayments/PosPaymentWebhookClient.cs` · `76f42e1564280d0979dac0d85886caa4c65e52962ac00d0fd2093777cf17fdf9`
+- INVOICE-0090 · باز · `corevia-invoice/src/InvoiceService.HttpApi.Client/Receipts/ReceiptClient.cs` · `3966d549aa5112b92b3f3e920af51cd9dbd5e5af7e9e2838da4a27ff4ab77dec`
+- INVOICE-0091 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/Configuration/AuthenticationOptions.cs` · `624f24e2fd85228633748b3c0ce589a562782eaf4bf03ec34d9d31b116c38877`
+- INVOICE-0092 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/Configuration/KeycloakOptions.cs` · `8bf568a0a7ce8db6a1268bbf5715808cff6fc7af991559c1ee4139a931918d5a`
+- INVOICE-0093 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/DependencyInjection.cs` · `ffcd4ccf12d84f7729075f15768e4f59327ab10218a0f1b05797d584ff2d2d81`
+- INVOICE-0094 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/Events/ApprovedInvoiceReceiptService.cs` · `6c6573eb5a49a08b2e73256431de113f11df411e26e567ad61c02dfd0710d9a9`
+- INVOICE-0095 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/Events/CachePendingPosPaymentStore.cs` · `daa6d1750945204c307483b380e7744e826a90182a212a0a8fb612d36cdb8c61`
+- INVOICE-0096 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/Events/InvoiceApprovedReceiptHandler.cs` · `5359dbcdbaa156e88cc04745c0663c51c2d17e15f5802b8e9bc02a088bfa09c1`
+  - L30 · `if (!_accountingOptions.IsCoreviaManaged(InvoiceAccountingStages.PaymentNotice))`
+  - L44 · `if (executionMode == InvoiceApprovalExecutionMode.Disabled)`
+  - L53 · `if (executionMode == InvoiceApprovalExecutionMode.ReceiptOnly)`
+  - L55 · `if (!_options.CreateReceiptOnApproval)`
+  - L78 · `if (!_options.CreateReceiptOnApproval)`
+  - L87 · `if (posDeviceCode is null)`
+  - L100 · `if (invoice is null)`
+  - L113 · `if (amount <= 0)`
+  - L122 · `if (!_accountingOptions.AllowReceiptBeforeInvoiceVoucher)`
+  - L144 · `if (!startResult.Accepted)`
+  - L161 · `if (executionMode == InvoiceApprovalExecutionMode.PosAndPaymentGateway)`
+  - L174 · `if (string.IsNullOrWhiteSpace(description))`
+  - L179 · `if (ContainsKey(description, _options.ReceiptOnlyKey))`
+  - L184 · `if (ContainsKey(description, _options.PosOnlyKey))`
+  - L205 · `if (!string.IsNullOrWhiteSpace(selectedCode) && !string.IsNullOrWhiteSpace(selectedType))`
+  - L213 · `if (devices.Length == 0)`
+  - L216 · `if (!string.IsNullOrWhiteSpace(selectedType))`
+  - L224 · `if (!string.IsNullOrWhiteSpace(selectedCode))`
+  - L234 · `if (!string.IsNullOrWhiteSpace(selectedCode))`
+  - L238 · `if (selectedDevice is null)`
+  - L248 · `if (!string.IsNullOrWhiteSpace(selectedType))`
+  - L253 · `if (matches.Length == 1)`
+  - L265 · `if (!string.IsNullOrWhiteSpace(_options.DefaultPosDeviceCode))`
+  - L276 · `if (string.IsNullOrWhiteSpace(description) || string.IsNullOrWhiteSpace(key))`
+  - L285 · `if (start < 0)`
+- INVOICE-0097 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/Mappers/OrderToInvoiceMapper.cs` · `d1a23ee578f3334c21a672e0494516259b5ca5d1fc87e37cbb9502f38932fbfd`
+- INVOICE-0098 · باز · `corevia-invoice/src/InvoiceService.Infrastructure/Properties/AssemblyInfo.cs` · `c500112681ad86e5a997450e8a6af401960bacacfe8598428c9bf4870026a0e7`
+- INVOICE-0099 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/CT/InvoiceApprovalCTHandler.cs` · `ac0cfe17e799477456fedeb0f747e66a1597a7d3a5ef5cb375d324356d6cf7b4`
+  - L34 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L38 · `if (!currentState.HasValue || !approvedStates.Contains(currentState.Value)) continue;`
+  - L43 · `if (!await _eventBus.PublishAsync(evt, cancellationToken))`
+  - L44 · `throw new InvalidOperationException($"Could not durably publish invoice approval event for {change.EntityId}.");`
+  - L82 · `if (data.TryGetValue(key, out var value) && value is not null) return Convert.ToInt32(value);`
+- INVOICE-0100 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/CT/InvoiceCTExtensions.cs` · `c598eaeba5b5494cba36ded7228502fb895caf8063f16dc837b0c004574e1884`
+- INVOICE-0101 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/CT/PaymentNoticeApprovalCTHandler.cs` · `eeceef19650fa513288dab739f245ff0cefcb5915cb6485e44ef30203f16f13a`
+  - L33 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L37 · `if (!currentState.HasValue || currentState.Value != approvedState) continue;`
+  - L44 · `if (invoiceId is null) continue;`
+  - L48 · `if (!await _eventBus.PublishAsync(BuildEvent(change, approvedState, invoiceId), cancellationToken))`
+  - L49 · `throw new InvalidOperationException($"Could not durably publish payment notice approval event for {change.EntityId}.");`
+  - L82 · `if (string.IsNullOrWhiteSpace(receiptGuid) || !receiptGuid.StartsWith(ReceiptGuidPrefix, StringComparison.OrdinalIgnoreCase)) return null;`
+- INVOICE-0102 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Connection/SepidarDbConnectionSettingsResolver.cs` · `380cf42423cdfd2b4c9bcbfb35080a00e9f4e311ef5d44eac9f32c4c3f9dbc70`
+- INVOICE-0103 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `10371f0d0c94ba756e0cc326e8f58938ce92341c182a8184ac910291cc7124ff`
+- INVOICE-0104 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Data/SepidarDbWriteCoordinator.cs` · `bab8a1ec7ba16a7e0f3fcb7dfa7c2e2f1d6c01767b015a80abebfa65df761b03`
+- INVOICE-0105 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/DependencyInjection.cs` · `8998499b3bac26f64dea1451ef5ab506e23f68dfe922fcc451789dee31fe0677`
+- INVOICE-0106 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Events/PaymentNoticeApprovedAccountingHandler.cs` · `f4ed74a83739754978db4908d92001aab647a0046ddba90102a71d367c0702ad`
+  - L46 · `if (result.Skipped)`
+  - L57 · `if (!result.Applied)`
+- INVOICE-0107 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Events/WooQuotationReceiptHandler.cs` · `cd6230a09a512e6d014707db40ba79ecaf9ee5dac75c6c22fc73db78fa7610c0`
+  - L33 · `if (!_options.Enabled)`
+  - L42 · `if (string.Equals(paymentCaptured, "0", StringComparison.Ordinal))`
+  - L49 · `if (!string.Equals(paymentCaptured, "1", StringComparison.Ordinal))`
+  - L51 · `throw new InvalidOperationException(`
+  - L56 · `if (gatewayToken is null)`
+  - L58 · `throw new InvalidOperationException(`
+  - L62 · `if (_options.SkipUnmappedGateways && !_options.IsGatewayConfigured(gatewayToken))`
+  - L71 · `if (!_options.TryGetGateway(gatewayToken, out var gateway) || gateway is null)`
+  - L73 · `throw new InvalidOperationException(`
+  - L78 · `if (gateway.RequireTransactionId && string.IsNullOrWhiteSpace(transactionId))`
+  - L80 · `throw new InvalidOperationException(`
+  - L107 · `if (string.IsNullOrWhiteSpace(description) || string.IsNullOrWhiteSpace(key))`
+  - L116 · `if (start < 0)`
+- INVOICE-0108 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `3bc918186ea96231e27c523a782f73bb27a2f9ca4c226acc4e0cc0435cb6ac36`
+- INVOICE-0109 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Mappers/InvoiceMapper.cs` · `f8e16a74dbf17238bfb12b91c3ebcfe09b157aa1ebc227cf0f32534d623d0061`
+- INVOICE-0110 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Mappers/ReceiptMapper.cs` · `ba2c41f7473c0d12e44d82d514f324f8341cfcdbc433d65963ca66ca544fbc42`
+- INVOICE-0111 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/InvoiceEntity.cs` · `1b86e157261a53d3bac9fe66a1b48f55c88a0546655e7e7a27acf0bdd030ad73`
+- INVOICE-0112 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/InvoiceItemEntity.cs` · `c4d7938d995e7e2a57a51a23c2036d9e7c8656d1b1ebb0cb2a43147ab9995270`
+- INVOICE-0113 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/PartyAccountingEntity.cs` · `eaee8179ca556843175100a2b305c5871c5695852ed24eb7a126672ff995041c`
+- INVOICE-0114 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/PaymentNoticeAccountingApplicationEntity.cs` · `71cbee50d7319a26d1423dc673fb7a7cf031fd76d8b7ce66e384cc641fe82b13`
+- INVOICE-0115 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/QuotationSnapshot.cs` · `07ebc162da62bf73db364935e4535ad38f2f88ccb2b2a064523ab75c1a5f367f`
+- INVOICE-0116 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/ReceiptDraftEntity.cs` · `e71dcea92381b0aa7b1b04c6a98754c09f71f30408a2224c0f8f5ab951850967`
+- INVOICE-0117 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/ReceiptEntity.cs` · `eea42bb19cf3bbb95f7ba21f8555b4dc224b6cfce7147874805c2b376272dd90`
+- INVOICE-0118 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Models/ReceiptPosEntity.cs` · `8ad1414240378b2b51dad5e7a168c5d5ca7870a367d4a0646f04008d97afd9f2`
+- INVOICE-0119 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Numbering/SepidarDocumentNumbering.cs` · `21bd23cd8dda4bf7631ac9725f99f3f2f2a819c7dde832f54d0172f5208b5b4b`
+- INVOICE-0120 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Options/SepidarDbOptions.cs` · `66b88066bd1d9c3d4c093d30fab316fe7e30cd1b286d3415d76c5e6ffd77c2e1`
+- INVOICE-0121 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Repositories/SepidarDbInvoiceRepository.cs` · `42de79f46c5624d4f5c81d7553f9578c77c9460994695bdabd214ccc1041fefe`
+- INVOICE-0122 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Repositories/SepidarDbPaymentNoticeAccountingRepository.cs` · `90dd4b5931f9f76d00707be4c4e45b9b519151af9527e48020e7f82d49f71ce2`
+- INVOICE-0123 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarDB/Repositories/SepidarDbReceiptRepository.cs` · `d729ab2654891a56e23362f121fe7729bc27c346e6acd74e350947135f43a68a`
+- INVOICE-0124 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Cache/InvoiceCacheKeys.cs` · `ebc1f6c79e4566dc116ec2755734cd92109980c08918c6255ee4dcc71a674460`
+- INVOICE-0125 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Cache/InvoiceDataCache.cs` · `51310ffd674fa0e6b3e7f86a5d61b707acd7fc501294ff76c872c6f6008070fe`
+- INVOICE-0126 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Clients/SepidarClient.cs` · `f8c7c4d91406bfd0179beb68bb6651d73e6ae83b33a641a71f1bb9a1e2cb7406`
+- INVOICE-0127 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Clients/SepidarEndpoint.cs` · `09ebbe8e4992cced77a4d1ba4094b42f147038cde12ce1afd12d72d3b24125ad`
+- INVOICE-0128 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Common/SepidarFailure.cs` · `0fe4de59ae5c708c9aaa96bed4f8fc258e74cb0914d943f61b0e12a9411c911f`
+- INVOICE-0129 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/DependencyInjection.cs` · `6eff6e8b07237ffc9fef39699067e9d84eeef8e0586f111c6d007dece8e0b99b`
+- INVOICE-0130 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Models/SepidarInvoiceItemModel.cs` · `b62d26d406649a9426d366fd16abc303e4eb1d3323f956db88a51cb3ae4b84c2`
+- INVOICE-0131 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Models/SepidarInvoiceModel.cs` · `8c23114e18e925517067e0e1ac678719efa4f305c595668592a384879d9ee8da`
+- INVOICE-0132 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Models/SepidarReceiptDraftModel.cs` · `1f758e4c00aefc474e0fcca501e632f12908080dc903b6f77af85b37fbe0eb39`
+- INVOICE-0133 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Models/SepidarReceiptModel.cs` · `c4c22dab8c5877e9a952b6b53d8f7a98d691f74b18475a53a2b0e95672473912`
+- INVOICE-0134 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Options/SepidarOptions.cs` · `22263657f74229233da5d0fd65adf80b5ac554619ac349038c64f440bf48346f`
+- INVOICE-0135 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Repositories/SepidarInvoiceRepository.cs` · `f71725918a2a6c2786b035ecc1bd47ba97d1280afd7f2006c7cf18a727ce3f8b`
+- INVOICE-0136 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/Repositories/SepidarReceiptRepository.cs` · `36cb206ce06b7fe16488ca8292637ee6131820d62b2a65f1cc2654727905fab9`
+- INVOICE-0137 · باز · `corevia-invoice/src/InvoiceService.Infrastructure.SepidarRest/SyncJobs/InvoiceCacheWarmupJob.cs` · `7eb692278cbc0c94a14530557a5a02b0e264743d197a54ce87a4f3702b01e8ec`
+- INVOICE-0138 · باز · `corevia-invoice/src/InvoiceService.Link.Catalog.Rest/DependencyInjection.cs` · `79436aadfd5578d47618a828f91ed479570682dd886f6ee78c831574b25af57c`
+- INVOICE-0139 · باز · `corevia-invoice/src/InvoiceService.Link.Catalog.Rest/ServiceClients/CatalogRestAdapter.cs` · `9882aea52a3560b8c2369987d27d294e686ce0727462fbc98684a4b5efc4d519`
+- INVOICE-0140 · باز · `corevia-invoice/src/InvoiceService.Link.Customer.Rest/CustomerResolver/CustomerBusinessIdValidator.cs` · `4f597c296137f617f386d9f3d1407f17cf1d0dc06636c683e8255eb53a3fd685`
+- INVOICE-0141 · باز · `corevia-invoice/src/InvoiceService.Link.Customer.Rest/CustomerResolver/CustomerResolverOptions.cs` · `293935add5bdc3dce03b2ecdfe41701e2bd68dd8ccccb54e8eb92bc4279a9315`
+- INVOICE-0142 · باز · `corevia-invoice/src/InvoiceService.Link.Customer.Rest/CustomerResolver/CustomerRestAdapter.cs` · `2bcf904ba11678e7deac5f1f2c32ae92bec99ed1dc4e0d4e428d5d7d209bcdf5`
+- INVOICE-0143 · باز · `corevia-invoice/src/InvoiceService.Link.Customer.Rest/DependencyInjection.cs` · `ae5f157f286e37a1f4128452b3f9a9cd0860c3c6dcbc67530393aade3d13d1d4`
+- INVOICE-0144 · باز · `corevia-invoice/src/InvoiceService.Link.Order.Rest/DependencyInjection.cs` · `387d544e6f23464f72b1c5df635ace2770953667cbe1ec05dce614f32dee281d`
+- INVOICE-0145 · باز · `corevia-invoice/src/InvoiceService.Link.Order.Rest/ServiceClients/OrderRestAdapter.cs` · `f2694e00bf96d7af47662fa573d219c874939290e503d6ec8f4461d250a4c6fe`
+- INVOICE-0146 · باز · `corevia-invoice/src/InvoiceService.Link.Pos.Rest/DependencyInjection.cs` · `fbb36176a78ee3cb395a66923a95e03bbafb187525fc253050958d51ab9fb2f9`
+- INVOICE-0147 · باز · `corevia-invoice/src/InvoiceService.Link.Pos.Rest/ServiceClients/PosRestAdapter.cs` · `df9b72e3977b8a960b6f4a62b1ac2ef239c3629f4b5be2c9ee86fb2162d11ba7`
+- INVOICE-0148 · باز · `corevia-invoice/src/InvoiceService.Link.SepidarGateway.Rest/DependencyInjection.cs` · `d25385c1e1df1f5edae66dc3799e5cfe89d42af266f9b602c14eefa8d17a8afc`
+- INVOICE-0149 · باز · `corevia-invoice/src/InvoiceService.Link.SepidarGateway.Rest/ServiceClients/SepidarGatewayRestAdapter.cs` · `f47686ca15ae42366f19b73b4472aae6c5eb36c34b9c4b884e08e449456e828d`
+- INVOICE-0150 · باز · `corevia-invoice/src/InvoiceService.Mcp/Health/McpHealthEndpoints.cs` · `4db7899568eebc551441ebe5dcac7b3a72a44e02b4bd36b2403622ad600441fe`
+- INVOICE-0151 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpAudit.cs` · `5306af56a0387477cb4d3fb15648d74d9e0da01bb5c3c7a26cd9abce626157ff`
+- INVOICE-0152 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpAuthentication.cs` · `056720ea4d2eb7586a515614ea583b032fc3265f5c8e3e590d9ac6e711837158`
+- INVOICE-0153 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpExecutionContext.cs` · `56fb58af8e2dfcdc9c4564fe4fd7bb91c4dce0ce485a3e725568ec8b64a98061`
+- INVOICE-0154 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpOptions.cs` · `b387cb3e60a8937d081e0b64e131ec9ca8116a58496555524f953b977cec1c66`
+- INVOICE-0155 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpToolCatalog.cs` · `71d957931dfd410df88450df90d7d8bd17f3bfc8b6b67efe4e4f7b0103ae457c`
+- INVOICE-0156 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpToolExecutor.Tools.cs` · `39dfa6d0acba6094a7ae73d67dfee9a6c702d519a1ffa06020bc5267e0049789`
+- INVOICE-0157 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpToolExecutor.cs` · `d5e5f8546f61e3ebdbe4df4ed2662995b8e10b00800dbe3ed0c6e163c20787c5`
+- INVOICE-0158 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/InvoiceMcpTools.cs` · `fd5193f140c672051dc5e09d76b476a4c9a499349491f1190f05d2826eb68746`
+- INVOICE-0159 · باز · `corevia-invoice/src/InvoiceService.Mcp/Mcp/McpTransportSelector.cs` · `ab0bf9877bc51481f119933a9a71277c1fd91340c16b29901f4e010e398a7ab1`
+- INVOICE-0160 · باز · `corevia-invoice/src/InvoiceService.Mcp/Program.cs` · `2c39284c96000cf0b2a4679bf3ed92838ce3e74c11a24f94b98d1bdf96ef8371`
+- INVOICE-0161 · باز · `corevia-invoice/test/InvoiceService.Api.Tests/AccessEnforcementTests.cs` · `21d63e44b95462f453cdfe405bbe9081c322543b526689c1f7fb84b4e3e2f69a`
+  - L42 · `public void Every_action_is_anonymous_by_design_or_asks_for_a_catalog_permission_and_no_old_scope_policy_is_left()`
+  - L58 · `public void Reads_ask_for_the_read_permission_me_for_self_and_everything_else_for_write()`
+  - L69 · `public void Only_the_token_protected_pos_callback_is_anonymous()`
+  - L73 · `public void The_catalog_names_the_permission_each_route_asks_for()`
+  - L122 · `public async Task A_token_without_the_scope_gets_403_on_the_real_controllers(string verb, string path, string scope)`
+  - L129 · `public async Task A_request_without_a_token_is_401()`
+  - L147 · `public async Task The_realm_scope_opens_exactly_its_permission()`
+  - L161 · `public async Task An_operator_role_passes_and_a_configured_role_holds_what_it_grants_and_nothing_else()`
+- INVOICE-0162 · باز · `corevia-invoice/test/InvoiceService.Api.Tests/ControllerTests.cs` · `ed00f03390efe0f17f7687b2baafb25b782e4f1f1dd4b850283650bcb2c976a1`
+  - L36 · `public async Task GetById_Returns_404_When_Missing_And_200_When_Found()`
+  - L47 · `public async Task GetPaged_Forwards_Every_Query_Parameter()`
+  - L58 · `public async Task Create_Returns_201_With_The_New_Id_And_Maps_The_Request_To_The_Command()`
+  - L80 · `public async Task BasedOnOrder_Runs_The_Handler_And_Always_Answers_501()`
+  - L91 · `public async Task Receipts_Return_201_With_Ids_And_ByQuotation_Reports_404_Until_Created()`
+  - L123 · `public async Task My_Invoices_Are_Scoped_To_The_Customer_Resolved_From_The_Verified_Phone()`
+  - L134 · `public async Task Without_A_Customer_Or_Phone_No_Query_Runs_And_The_Page_Is_Empty_With_The_Requested_Paging_Fields()`
+  - L146 · `public async Task Another_Customers_Invoice_Is_Reported_As_Not_Found()`
+  - L159 · `public async Task Without_A_Customer_The_Single_Invoice_Is_Not_Found_Without_Reading_It()`
+  - L167 · `public async Task Purchase_Analysis_Is_Scoped_To_The_Own_Customer_Or_Empty()`
+  - L192 · `public async Task Confirm_Requires_Request_And_Invoice_Ids()`
+  - L200 · `public async Task Confirm_Is_Idempotent_For_A_Completed_Payment()`
+  - L209 · `public async Task An_Unsuccessful_Production_Payment_Is_Terminalised_Without_A_Receipt()`
+  - L221 · `public async Task Production_Confirm_Needs_A_Transaction_Reference_And_Creates_One_Strict_Receipt()`
+  - L236 · `public async Task Outside_Production_Confirm_Is_Test_Approved_With_A_Synthetic_Reference()`
+  - L246 · `public async Task Callback_Rejects_Unknown_Tokens_And_Ignores_Completed_Ones()`
+  - L258 · `public async Task Production_Callback_Requires_The_Approved_Amount_To_Equal_The_Pending_Amount_And_A_Reference()`
+  - L277 · `public async Task An_Unsuccessful_Production_Callback_Is_Terminalised()`
+- INVOICE-0163 · باز · `corevia-invoice/test/InvoiceService.Api.Tests/RouteContractTests.cs` · `afc8fc087f99e92bc78ce06ce676372b6d840931ba26c81565ca0e02cbe21963`
+  - L51 · `public void Routes_Verbs_And_Policies_Match_The_Contract_Exactly()`
+  - L55 · `public void There_Are_Fourteen_Routes()`
+  - L59 · `public void The_Receipt_By_Quotation_Route_Requires_Only_The_Read_Policy()`
+  - L73 · `public void There_Is_No_Debug_Or_Claims_Endpoint()`
+  - L77 · `public void Only_The_Token_Protected_Pos_Callback_Is_Anonymous()`
+  - L81 · `public void Every_Controller_Is_An_ApiController()`
+- INVOICE-0164 · باز · `corevia-invoice/test/InvoiceService.Api.Tests/Support.cs` · `cdcca1fc082b9ac6ff788f70262562d082f3e27be2fb2ce10f52e8e07c67e43f`
+  - L23 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest`
+  - L34 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => throw new NotSupportedException();`
+  - L35 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => throw new NotSupportedException();`
+  - L62 · `public Task SavePendingAsync(PendingPosInvoicePayment payment, TimeSpan ttl, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L64 · `public Task MarkCompletedAsync(PendingPosInvoicePayment payment, TimeSpan ttl, CancellationToken cancellationToken = default)`
+  - L70 · `public Task RemoveAsync(PendingPosInvoicePayment payment, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+- INVOICE-0165 · باز · `corevia-invoice/test/InvoiceService.Application.Tests/InvoiceCommandHandlerTests.cs` · `a9b9d473ea75cf2ee47cd50cb4a2eca62c107664fa1f8303782526c6e6afad8d`
+  - L21 · `public async Task Create_Maps_Every_Command_And_Item_Field_Onto_The_Draft()`
+  - L51 · `public async Task CreateBatch_Creates_One_Draft_Per_Command_And_Returns_Dtos_In_Order()`
+  - L62 · `public async Task BasedOnQuotation_Passes_The_Quotation_Id_And_Returns_The_Invoice()`
+  - L74 · `public async Task BasedOnOrder_Throws_NotFound_When_The_Order_Does_Not_Exist()`
+  - L84 · `public async Task BasedOnOrder_Registers_The_Gateway_Invoice_And_Stores_It_Linked_To_The_Order()`
+- INVOICE-0166 · باز · `corevia-invoice/test/InvoiceService.Application.Tests/InvoiceQueryHandlerTests.cs` · `901a7fc0eb4ba25f83d79d4125167e053651ea7c1a647bb8eedc314c08b29803`
+  - L22 · `public async Task GetById_Reads_With_Items_And_Returns_Null_When_Missing()`
+  - L37 · `public async Task GetPaged_Forwards_Every_Filter_And_Reports_Page_Number_Page_Size_Then_Total()`
+  - L56 · `public async Task GetPaged_Refreshes_The_Provider_Only_When_Asked_To()`
+  - L67 · `public async Task PurchaseAnalysis_Returns_An_Empty_Page_When_There_Are_No_Invoices()`
+  - L83 · `public async Task PurchaseAnalysis_Window_Matches_The_Requested_Timeframe(TimeframeFilter timeframe, int months)`
+  - L95 · `public async Task PurchaseAnalysis_Computes_Price_Change_Against_The_Current_Catalog_Price_Ordered_By_Largest_Change()`
+  - L122 · `public async Task PurchaseAnalysis_Falls_Back_To_Purchase_Prices_When_Catalog_Is_Down()`
+  - L135 · `public async Task PurchaseAnalysis_Loads_Items_Of_Summaries_That_Came_Without_Them()`
+  - L149 · `public async Task PurchaseAnalysis_Uses_The_Invoice_Item_Title_Then_A_Default_When_Catalog_Has_None()`
+  - L161 · `public async Task PurchaseAnalysis_Keeps_The_Endpoint_Available_On_Unexpected_Failures()`
+  - L174 · `public async Task PurchaseAnalysis_Does_Not_Swallow_A_Cancelled_Request()`
+- INVOICE-0167 · باز · `corevia-invoice/test/InvoiceService.Application.Tests/ReceiptHandlerTests.cs` · `51b3c3ffd1232a13f63ec911965089206762622f45b5bc7e5c6a77b77687552e`
+  - L17 · `public async Task BasedOnInvoice_Maps_The_Command_Onto_The_Receipt_And_The_Result_Onto_The_Dto()`
+  - L35 · `public async Task BasedOnInvoice_Reports_An_Empty_Invoice_Id_When_The_Provider_Returns_None()`
+  - L49 · `public async Task Standalone_Uses_A_Valid_Supplied_Customer_Id_Without_Resolving_The_Phone()`
+  - L64 · `public async Task Standalone_Rejects_A_Customer_Id_That_Is_Not_A_Sepidar_Customer_Business_Id()`
+  - L74 · `public async Task Standalone_Resolves_The_Customer_By_Phone_When_No_Customer_Id_Is_Supplied()`
+  - L89 · `public async Task Standalone_Fails_When_No_Customer_Can_Be_Resolved(string? customerId, string? phone)`
+  - L101 · `public async Task GetByQuotationId_Returns_The_Receipt_Id_Or_Null()`
+- INVOICE-0168 · باز · `corevia-invoice/test/InvoiceService.Application.Tests/Support/Fakes.cs` · `47a2c053fc5cda2d5295905662c15ac7aa0c62b2214f82b994ba6825ecccaf74`
+  - L60 · `public Task RefreshAsync(CancellationToken cancellationToken)`
+- INVOICE-0169 · باز · `corevia-invoice/test/InvoiceService.Application.Tests/ValidatorTests.cs` · `c5044ea313a7793a0517fbb9930103c8fcd5116099dbd4ee116cb4d9e88b36eb`
+  - L26 · `public void CreateInvoice_Accepts_A_Complete_Command()`
+  - L33 · `public void CreateInvoice_Requires_Customer_Currency_And_SaleType(string customer, string currency, string sale, string code)`
+  - L43 · `public void CreateInvoice_Rejects_Negative_Amounts(double price, double discount, double net, string code)`
+  - L50 · `public void CreateInvoice_Handles_A_Null_Items_Collection_Without_Throwing()`
+  - L57 · `public void CreateInvoice_Validates_Each_Item()`
+  - L65 · `public void Batch_Requires_At_Least_One_Valid_Invoice_And_Tolerates_Null()`
+  - L80 · `public void Paged_Query_Bounds(int page, int size, bool valid)`
+  - L84 · `public void Id_Queries_And_Commands_Require_Their_Identifier()`
+  - L99 · `public void PurchaseAnalysis_Query_Rules(string customer, TimeframeFilter timeframe, int page, int size, bool valid)`
+  - L106 · `public void Receipt_Rules()`
+  - L118 · `public void Receipt_Draft_Rules()`
+  - L130 · `public void Every_Validator_Is_Registered_By_Assembly_Scanning()`
+- INVOICE-0170 · باز · `corevia-invoice/test/InvoiceService.Domain.Tests/DomainLayerTests.cs` · `b20a70f8db684eb45f244eada22350a7e9a3f63d63deb998edd5cd47e55e7e32`
+  - L12 · `public void Layer_does_not_reference_a_project_it_must_not_know()`
+  - L23 · `public void Layer_assembly_is_loadable() =>`
+- INVOICE-0171 · باز · `corevia-invoice/test/InvoiceService.HttpApi.Client.Tests/InvoiceClientTests.cs` · `36e5ec467996de740addbb9d3051c71741028d52a76d60d2a63d5c1499a393f0`
+  - L24 · `public async Task GetById_sends_GET_to_the_route()`
+  - L33 · `public async Task GetPaged_sends_GET_to_the_route()`
+  - L42 · `public async Task Create_sends_POST_to_the_route()`
+  - L51 · `public async Task CreateBatch_sends_POST_to_the_route()`
+  - L60 · `public async Task CreateBasedOnOrder_sends_POST_to_the_route()`
+  - L69 · `public async Task CreateBasedOnQuotation_sends_POST_to_the_route()`
+- INVOICE-0172 · باز · `corevia-invoice/test/InvoiceService.HttpApi.Client.Tests/MeClientTests.cs` · `ffc86ba60ac9b46880e7c09c88e68c3e1aca51efab4409db58d3361b5903e14f`
+  - L24 · `public async Task GetMyInvoices_sends_GET_to_the_route()`
+  - L33 · `public async Task GetMyInvoiceById_sends_GET_to_the_route()`
+  - L42 · `public async Task GetPurchaseAnalysis_sends_GET_to_the_route()`
+- INVOICE-0173 · باز · `corevia-invoice/test/InvoiceService.HttpApi.Client.Tests/PosPaymentWebhookClientTests.cs` · `90856c06c10c65e9cad9b0daaaa606fade9318934263120dcadffd30f3d2ade3`
+  - L24 · `public async Task Confirm_sends_POST_to_the_route()`
+  - L33 · `public async Task Callback_sends_POST_to_the_route()`
+- INVOICE-0174 · باز · `corevia-invoice/test/InvoiceService.HttpApi.Client.Tests/ReceiptClientTests.cs` · `953b892e20ae77b39c1af725ecf0e4d3b42646d02fdb9920bd2e4d06e00f4b0e`
+  - L24 · `public async Task CreateBasedOnInvoice_sends_POST_to_the_route()`
+  - L33 · `public async Task CreateStandalone_sends_POST_to_the_route()`
+  - L42 · `public async Task GetByQuotationId_sends_GET_to_the_route()`
+- INVOICE-0175 · باز · `corevia-invoice/test/InvoiceService.HttpApi.Client.Tests/RouteParityTests.cs` · `c9c979c766155ef3bd56209f482e5e32e49bb8a99f174cf2893e6df38c355d55`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- INVOICE-0176 · باز · `corevia-invoice/test/InvoiceService.HttpApi.Client.Tests/Support/Recording.cs` · `31bb4aaa9a749ce6adda0a07f07aad24cb661acde42692caffc790f29384f880`
+- INVOICE-0177 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Ct/CtHandlerTests.cs` · `2bdd73cbfbe79bc1f0b28532b1cd5bbc87e5f6f3c8e8abe5fbed8cf4972da2e9`
+  - L39 · `public async Task Approved_Invoice_Event_Carries_The_Order_Id_Minted_With_The_Quotation_Entity_Name()`
+  - L54 · `public async Task Invoices_In_Other_States_Publish_Nothing_And_A_Failed_Publish_Keeps_The_Change_Pending()`
+  - L67 · `public async Task Payment_Notice_Is_Published_Only_For_Corevia_Receipts_In_The_Approved_State()`
+  - L86 · `public async Task Payment_Notice_Does_Not_Silently_Drop_An_Event_When_The_Publish_Fails()`
+- INVOICE-0178 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/InvoiceAccountingOptionsTests.cs` · `757d90b7f76c9a4224c831ea46a2b708b6856189e89da8046740fe7171062def`
+  - L9 · `public void Receipt_before_invoice_voucher_is_disabled_by_default()`
+  - L17 · `public void Receipt_before_invoice_voucher_is_customer_configurable()`
+  - L28 · `public void Legacy_stages_map_to_corevia_managed()`
+  - L44 · `public void Explicit_stage_mode_overrides_legacy_stage_list()`
+  - L63 · `public void Unknown_mode_is_safe_and_disables_stage()`
+- INVOICE-0179 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/InvoiceApprovalBusinessFlowTests.cs` · `97af9be952861dd454226073b07ee611ba4f06da03daf48b497e93849bccf46a`
+  - L38 · `public void SepidarDbProvider_keeps_real_accounting_workflow_registration()`
+  - L62 · `public void SepidarRestProvider_does_not_register_change_tracking()`
+  - L84 · `public async Task ApprovedInvoiceFlow_starts_pos_payment_and_creates_approved_payment_notice_only_after_webhook_confirmation()`
+  - L208 · `public async Task Registered_invoice_insert_publishes_approval_event_when_state_is_configured_as_approved()`
+  - L229 · `public async Task Approved_receipt_requests_invoice_remainder_settlement_when_customer_option_is_enabled()`
+  - L270 · `public async Task PosStart_retries_transport_failures_three_times_then_terminalizes_request()`
+  - L320 · `public async Task PosWebhookConfirmation_is_idempotent_for_same_request_transaction_and_invoice()`
+  - L373 · `public async Task PosWebhookConfirmation_rejects_paid_amount_mismatch()`
+  - L421 · `public async Task PosCallbackAdapter_creates_receipt_for_a_successful_provider_result_and_marks_pending_payment_completed(`
+  - L463 · `public async Task PosCallbackAdapter_treats_cancelled_pos_as_paid_in_development()`
+  - L501 · `public async Task PosCallbackAdapter_ignores_duplicate_completed_callback()`
+  - L536 · `public async Task PosCallbackAdapter_rejects_amount_mismatch()`
+  - L572 · `public async Task ApprovedInvoiceFlow_does_not_create_receipt_before_pos_webhook_confirmation()`
+  - L630 · `public async Task ApprovedInvoiceFlow_requires_a_configured_description_key(string? description, int expectedPosCalls)`
+  - L676 · `public async Task ApprovedInvoiceFlow_uses_default_pos_device_when_description_has_no_selector()`
+  - L687 · `public async Task ApprovedInvoiceFlow_selects_pos_device_by_type_from_description()`
+  - L698 · `public async Task ApprovedInvoiceFlow_selects_pos_device_by_code_from_description()`
+  - L753 · `public async Task DraftPaymentNotice_does_not_publish_approved_event_until_state_changes_to_approved()`
+  - L796 · `public async Task Native_approved_payment_notice_does_not_publish_a_Corevia_accounting_event()`
+  - L877 · `public void WhenPublished<TEvent>(Func<TEvent, CancellationToken, Task> handler)`
+  - L930 · `public Task RefreshAsync(CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L1061 · `public Task SavePendingAsync(`
+  - L1071 · `public Task MarkCompletedAsync(`
+  - L1082 · `public Task RemoveAsync(`
+  - L1106 · `public Task SavePendingAsync(`
+  - L1112 · `public Task MarkCompletedAsync(`
+  - L1121 · `public Task RemoveAsync(`
+  - L1175 · `public Task EnsureInvoiceStageAsync(string invoiceId, CancellationToken cancellationToken)`
+  - L1178 · `public Task EnsureReceiptStageAsync(string receiptId, string invoiceId, CancellationToken cancellationToken)`
+- INVOICE-0180 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/ProviderSelectionTests.cs` · `6f0fe2bef5803ba66cc138949dcc27f2232d724bf4447cecf815cc1081ddaf89`
+  - L46 · `public void Rest_Is_The_Default_And_The_Fallback(string? provider)`
+  - L58 · `public void Sepidar_Db_Is_Selected_Case_Insensitively_With_The_Real_Accounting_Workflow(string provider)`
+  - L68 · `public void The_Api_Host_Registers_The_Event_Handlers_And_The_Warmup_Job_And_The_Mcp_Host_Does_Not()`
+  - L80 · `public void Sepidar_Db_Registers_The_Ct_Pollers_And_Consumers_Only_For_The_Api_Host()`
+  - L99 · `public void The_Sepidar_Command_Timeout_Honors_The_Consul_Key_Before_The_Legacy_Key(string? serviceProviderKey, string? legacyKey, int expected)`
+  - L109 · `public void Sepidar_Db_Options_Bind_Both_Sections_With_The_Real_One_Winning_And_Build_The_Connection_String()`
+  - L125 · `public void The_Configured_Provider_Name_Is_Normalised_So_Encoding_And_Decoding_Agree(string? configured)`
+  - L138 · `public void An_Unknown_Provider_Name_Is_Still_Rejected_By_The_Provider_Policy()`
+  - L147 · `public void Invoice_Approval_Options_Are_Bound_For_Every_Provider_Not_Only_Sepidar_Db()`
+  - L160 · `public void Cross_Service_Clients_Are_Registered_Scoped_Over_Named_Kit_Rest_Providers()`
+  - L175 · `public void Cache_Providers_Are_Registered_Explicitly_Redis_Only_When_Configured()`
+- INVOICE-0181 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/QuotationReceiptFlowOptionsTests.cs` · `a4fa1d38e08c9a54a188a607abecac1c8fc2d2ce55df115a63b0e107356b73b5`
+  - L9 · `public void New_flow_and_all_stages_are_disabled_by_default()`
+  - L20 · `public void Gateway_requires_all_five_explicit_references()`
+  - L44 · `public void Credit_dl_may_come_from_the_receipt_party_instead_of_a_fixed_reference()`
+  - L67 · `public void Payment_registration_mode_defaults_to_receipt_pos_and_requires_matching_reference()`
+  - L95 · `public void Unknown_stage_mode_fails_closed()`
+- INVOICE-0182 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/ReceiptIdempotencyKeyTests.cs` · `07acf8cb7986b7bee6da9f064a51d32d5b8032aabae090e606cbfb70cc52148e`
+  - L14 · `public void ForInvoice_IsStableAndScopedToInvoice()`
+  - L22 · `public void ForQuotation_IsStableAndScopedToQuotation()`
+  - L30 · `public void ForStandalone_IsDeterministic_AndScopedToBothCustomerAndClientKey()`
+  - L44 · `public void AllThreeKinds_NeverCollideWithEachOther()`
+- INVOICE-0183 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Resolvers/CustomerRestAdapterTests.cs` · `df28b61e7a41bdee5fc137ba6f2cbe8d2cc6461cddb0fc0cdcc14c3dfe02ec7f`
+  - L19 · `public async Task Resolves_A_Valid_Sepidar_Customer_Id_And_Uses_The_Named_Provider()`
+  - L28 · `public async Task Blank_Phone_Short_Circuits_Without_A_Call()`
+  - L36 · `public async Task A_Customer_Id_That_Is_Not_A_Sepidar_Customer_Business_Id_Is_Rejected()`
+  - L43 · `public async Task Not_Found_Retries_Once_With_A_Fresh_Lookup()`
+  - L58 · `public async Task Server_Errors_And_Transport_Failures_Resolve_To_No_Customer_Not_An_Exception()`
+  - L67 · `public async Task The_Phone_Is_Url_Escaped()`
+  - L75 · `public void The_Business_Id_Validator_Accepts_Only_Customer_Ids()`
+- INVOICE-0184 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarDb/ConnectionSettingsResolverTests.cs` · `adfbc951d1d111aff9c7a0adb11d16075d96d843426b24ce1d5829c9301caafa`
+  - L24 · `public void Sepidar_Settings_Default_To_Localhost_1433_Sepidar01()`
+  - L36 · `public void Sepidar_Settings_Come_From_The_Historical_SQLSERVER_Keys()`
+  - L45 · `public void The_Connection_String_Is_Built_By_The_Kit_Builder()`
+- INVOICE-0185 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarDb/SepidarDbHarness.cs` · `515b2ebe70a8c50c670be6888d870ab4bc2e0a7e41b20c8be4887f44be0f517a`
+  - L64 · `public void Dispose()`
+- INVOICE-0186 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarDb/SepidarDbInvoiceRepositoryTests.cs` · `6a9d580abf03fcc3fb6304c3f8cefbc979f0f63137533d9abd26f740b9b712b6`
+  - L12 · `public void Order_Ids_Use_The_Quotation_Entity_Name_Like_OrderService_And_The_Rest_Provider()`
+  - L19 · `public async Task GetById_Maps_The_Row_And_Its_Items_To_Business_Ids()`
+  - L36 · `public async Task GetById_Returns_Null_For_Missing_Rows_And_Ids_Of_The_Wrong_Entity()`
+  - L48 · `public async Task Paged_Filters_By_Customer_Order_And_Dates_And_An_Undecodable_Filter_Yields_Nothing()`
+  - L72 · `public async Task Paged_Counts_Before_Paging_And_Newest_First()`
+  - L84 · `public async Task The_Cache_Variant_Delegates_To_The_Database_Query()`
+  - L94 · `public async Task GetAll_And_GetByIdWithItems_Read_The_Database()`
+  - L119 · `public async Task Create_Never_Books_An_Invoice_Against_The_Placeholder_Customer(string? customer, string code)`
+  - L130 · `public async Task Create_Rejects_Supplied_Ids_That_Do_Not_Decode_With_Their_Entity_Name()`
+  - L143 · `public async Task Quotation_Based_Invoice_Of_An_Undecodable_Quotation_Id_Is_Not_Found()`
+- INVOICE-0187 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarDocumentDatePolicyTests.cs` · `db6ec17710b73f6c0432b43a3c99f15c4faf667cdaef86bb17f76670958f2d4a`
+  - L9 · `public void Normalize_PreservesBusinessDayAndClearsTimeComponent()`
+- INVOICE-0188 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarDocumentNumberingTests.cs` · `5f5725095c24b6134785831b06b227dc1f85ef2b37a0d23d8e58048b682f0faa`
+  - L12 · `public void NextNumber_AdvancesBusinessSequenceIndependently(int currentMaximum, int expected)`
+  - L18 · `public void VoucherNumbers_AreAllocatedIndependentlyFromVoucherPrimaryKey()`
+  - L34 · `public void VoucherNumberAndReferenceNumberCanAdvanceFromDifferentMaxima()`
+- INVOICE-0189 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarRest/InvoiceDataCacheTests.cs` · `c2ef3e8a8ad33ff3cd653a656313cc1e4bd1bdde849c05210efb6c865d8da2a3`
+  - L13 · `public async Task The_List_Fetch_Maps_Business_Ids_With_The_Right_Entity_Names()`
+  - L36 · `public async Task Missing_References_Stay_Null_Instead_Of_Becoming_A_Bogus_Id()`
+  - L48 · `public async Task A_Single_Invoice_Fetch_Includes_Its_Items()`
+  - L66 · `public async Task A_Null_Body_Yields_No_Invoice_And_An_Unparseable_One_Is_An_External_Service_Error()`
+  - L76 · `public async Task An_Upstream_Rejection_Is_Wrapped_Without_Leaking_The_Response_Body()`
+  - L87 · `public async Task Refresh_Failures_Keep_Serving_The_Snapshot()`
+  - L97 · `public async Task Upsert_Replaces_By_Id_Orders_Newest_First_And_Fills_Both_Cache_Keys()`
+  - L113 · `public async Task Upsert_Of_Nothing_Writes_Nothing()`
+  - L121 · `public async Task Cached_Read_Falls_Back_To_The_Snapshot_And_Never_Fetches()`
+  - L132 · `public async Task Paid_State_Is_Updated_In_Place_And_Ignored_For_Unknown_Invoices()`
+  - L144 · `public async Task The_Configured_Cache_Minutes_Are_Honoured_With_A_One_Minute_Floor()`
+- INVOICE-0190 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarRest/OrderToInvoiceMapperTests.cs` · `e2f0dd9511ec6dbee39e1031a9a53ef544f6ac614edd080847f67742111fc638`
+  - L29 · `public void Maps_Business_Ids_To_Provider_References()`
+  - L42 · `public void A_Null_Items_Collection_From_The_Order_Service_Maps_To_No_Items_Instead_Of_Crashing()`
+  - L51 · `public void Missing_Or_Wrong_Entity_Ids_Are_Bad_Requests()`
+  - L65 · `public void A_Differently_Cased_Provider_Name_Still_Decodes_Canonical_Ids(string configured)`
+  - L69 · `public void The_Provider_Name_Policy_Normalises_Only_The_Sepidar_Spellings()`
+- INVOICE-0191 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarRest/SepidarClientTests.cs` · `99cfdc42b1f0340e52166f8bc5b703360b93d3fefb959bc7108f7177a923953d`
+  - L21 · `public void Resolves_The_Named_Kit_Provider()`
+  - L29 · `public async Task Get_Returns_The_Body_And_Drops_Empty_Query_Values()`
+  - L40 · `public async Task Post_Serializes_The_Body_With_Declared_Property_Names()`
+  - L53 · `public async Task Upstream_Failure_Status_Maps_To_ExternalServiceException_With_That_Status(HttpStatusCode status)`
+  - L66 · `public async Task Redirect_Style_Status_Below_400_Is_Reported_As_Bad_Gateway()`
+  - L73 · `public async Task Transport_Failure_Maps_To_Bad_Gateway_And_Timeout_To_Gateway_Timeout()`
+  - L85 · `public async Task Caller_Cancellation_Is_Not_Wrapped()`
+- INVOICE-0192 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarRest/SepidarFailureTests.cs` · `0f2b256d3ce158e00cd74f83e942ecf2217e5dc99708bc8717eeb0fcf9c06996`
+  - L12 · `public void An_Upstream_Rejection_Exposes_The_Response_Body()`
+  - L21 · `public void Transport_And_Timeout_Failures_Are_Not_Upstream_Rejections()`
+- INVOICE-0193 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarRest/SepidarInvoiceRepositoryTests.cs` · `e79add48697ca73a791862e360a5d4f4f486a8a2170cc23dd5780b032db7a39a`
+  - L25 · `public async Task Create_Posts_Provider_References_And_Caches_The_Created_Invoice()`
+  - L47 · `public async Task Create_Rejects_An_Item_Whose_Stock_Id_Is_Not_A_Stock_Business_Id()`
+  - L60 · `public async Task Create_Wraps_An_Upstream_Rejection_In_An_External_Service_Error_Without_The_Body()`
+  - L72 · `public async Task Create_Reports_An_Empty_Gateway_Payload()`
+  - L80 · `public async Task CreateBatch_Posts_All_Drafts_And_Caches_All_Results()`
+  - L92 · `public async Task BasedOnQuotation_Rejects_An_Id_Minted_With_The_Wrong_Entity_Name()`
+  - L103 · `public async Task BasedOnQuotation_Posts_The_Provider_Quotation_Id()`
+  - L115 · `public async Task BasedOnQuotation_Returns_The_Existing_Invoice_When_Sepidar_Rejects_A_Duplicate()`
+  - L127 · `public async Task BasedOnQuotation_Surfaces_The_Provider_Message_When_No_Invoice_Exists_Yet()`
+  - L139 · `public async Task BasedOnQuotation_Does_Not_Treat_A_Transport_Failure_As_A_Duplicate()`
+  - L151 · `public async Task GetById_Returns_Null_For_Unknown_And_Serves_Invoices_That_Already_Carry_Items_Directly()`
+  - L162 · `public async Task GetById_Loads_Items_From_The_Provider_And_Falls_Back_To_The_Cached_Summary_On_Failure()`
+  - L175 · `public async Task GetByIdWithItems_Goes_Straight_To_The_Provider_And_Rejects_Foreign_Ids()`
+  - L187 · `public async Task GetByIdWithItems_Wraps_An_Upstream_Rejection()`
+  - L208 · `public async Task Paged_Filters_By_Customer_Order_Paid_State_And_Date_Range_Case_Insensitively()`
+  - L224 · `public async Task Paged_Sorts_Newest_First_Paginates_And_Reports_The_Filtered_Total()`
+  - L235 · `public async Task Paged_Deduplicates_By_Id()`
+  - L247 · `public async Task Paged_Fetches_From_The_Provider_Only_When_Nothing_Is_Cached_While_FromCache_Never_Does()`
+  - L263 · `public async Task GetAll_And_Refresh_Delegate_To_The_Cache()`
+- INVOICE-0194 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/SepidarRest/SepidarReceiptRepositoryTests.cs` · `b6b910ec1bd0e8e684d5dd60f425c5ee0c0e45818d676f62f4060db5383e540f`
+  - L25 · `public async Task BasedOnInvoice_Posts_Provider_References_A_Day_Precision_Date_And_Marks_The_Invoice_Paid()`
+  - L48 · `public async Task BasedOnInvoice_Guid_Is_Deterministic_For_The_Same_Idempotency_Key_And_Differs_Otherwise()`
+  - L70 · `public async Task BasedOnInvoice_Rejects_A_Missing_Or_Malformed_Invoice_Id(string? invoiceId)`
+  - L83 · `public async Task BasedOnInvoice_Wraps_An_Upstream_Rejection_Without_The_Body_And_Does_Not_Mark_Paid()`
+  - L96 · `public async Task Receipt_Response_Drafts_Are_Read_From_Either_Spelling()`
+  - L107 · `public async Task Standalone_Requires_A_Valid_Customer_And_Posts_The_Customer_Reference()`
+  - L128 · `public async Task Quotation_Receipts_Are_Not_Implemented_On_This_Provider_And_Lookup_Reports_None()`
+- INVOICE-0195 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/ServiceClients/ServiceClientTests.cs` · `e9ec9bc6f0c3c6004fe5daf7743c7e8489fc490d73ca675c332c828816f804d9`
+  - L17 · `public async Task Order_Client_Reads_The_Order_Through_The_Named_Provider_And_Maps_404_To_Null()`
+  - L33 · `public async Task Order_Client_Wraps_Other_Failures_And_Lets_Cancellation_Through()`
+  - L47 · `public async Task Gateway_Client_Posts_The_Camel_Case_Request_And_Reads_The_Response()`
+  - L63 · `public async Task Gateway_Client_Maps_Rejections_And_Empty_Responses_To_External_Service_Errors()`
+  - L75 · `public async Task Catalog_Client_Reads_The_First_Price_Per_Item_Skipping_Items_That_Fail()`
+  - L92 · `public async Task Catalog_Client_Returns_Nothing_For_No_Ids_Without_Calling_And_Skips_Failing_Items()`
+  - L103 · `public async Task Catalog_Client_Does_Not_Swallow_Cancellation()`
+- INVOICE-0196 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Support/FixedEndpoint.cs` · `6a18cb0bdf02ce25cafef8dc3ddc12c1165b8522b80f5e8324c646a2e9b511d0`
+- INVOICE-0197 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Support/HttpClientRestFactory.cs` · `c3c04510d64577d4c23dd45d1aca60ec11b202e306399f87f90813dbcf6b6d2c`
+- INVOICE-0198 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Support/Ids.cs` · `017451a65e7e268c4304541c37860742a88eba73703e9eec2999f69779e24951`
+- INVOICE-0199 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Support/InMemoryCacheService.cs` · `ef75f2370b54609ba88c6a60257ce2564682946a64fc6aa7596de159ccc8c77c`
+  - L13 · `public Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+  - L25 · `public Task SetEncryptedAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)`
+- INVOICE-0200 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Support/RestHarness.cs` · `99c435b1e7a4ee1dc4998411a4ffd5a5731b2c01f318a2e0ecf5bdf75dfb4813`
+- INVOICE-0201 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Support/ScriptedRestClient.cs` · `ce5ddcd6dc036a658b1a738e3824d97770f14da0b46d5bf811976e720d1f612a`
+- INVOICE-0202 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Support/TenantHost.cs` · `f37b6f889448742087015cb9df938c91462c9093311f4281139a97da43e92306`
+  - L43 · `public void Dispose()`
+- INVOICE-0203 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/Tenancy/TenantIsolationTests.cs` · `63f0f388ce0b87fa853fed8e63d036a43dabc1949fbbbdcfc32503874d911c3a`
+  - L28 · `public void A_tenant_reaches_its_own_accounting_system_and_never_the_default_tenants()`
+  - L47 · `public async Task Each_call_goes_to_the_address_of_its_tenant_and_names_the_tenant()`
+  - L59 · `public async Task Two_tenants_on_one_cache_never_read_each_others_invoices()`
+  - L73 · `public void A_tenant_reaches_its_own_database_and_the_default_tenant_keeps_the_older_keys()`
+  - L90 · `public async Task A_call_to_another_service_names_the_tenant_it_acts_for()`
+- INVOICE-0204 · باز · `corevia-invoice/test/InvoiceService.Infrastructure.Tests/WooQuotationReceiptHandlerTests.cs` · `a5072c71f31a78138b80ce516ded3f6343ac19c1a5f86082dc5e54e8f6a74a30`
+  - L39 · `public async Task HandleAsync_CreatesReceipt_WhenGatewayMarkerIsPresentAndConfigured()`
+  - L56 · `public async Task HandleAsync_DecodesEscapedGatewayAndTransactionMarkers()`
+  - L74 · `public async Task HandleAsync_DoesNotCreateReceipt_WhenPaymentWasNotCaptured(string description)`
+  - L90 · `public async Task HandleAsync_ThrowsAndDoesNotCreateReceipt_WhenPaymentMarkerIsMissingOrInvalid(string description)`
+  - L104 · `public async Task HandleAsync_SkipsSilently_WhenFlowDisabled()`
+  - L120 · `public async Task HandleAsync_SkipsSilently_WhenNoGatewayMarkerFound()`
+  - L134 · `public async Task HandleAsync_SkipsSilently_WhenDescriptionIsNull()`
+  - L148 · `public async Task HandleAsync_SkipsWithoutThrowing_WhenUnmappedGatewaysAreSkippedByConfig()`
+  - L164 · `public async Task HandleAsync_SkipsSilently_WhenGatewayTokenHasNoConfiguredMapping()`
+  - L178 · `public async Task HandleAsync_SkipsSilently_WhenConfiguredMappingIsIncomplete()`
+  - L200 · `public async Task HandleAsync_RetriesByThrowing_WhenRequiredTransactionIdIsMissing()`
+  - L213 · `public async Task HandleAsync_SupportsEqualsSeparatorMarkerSyntax()`
+  - L233 · `throw new NotSupportedException();`
+  - L236 · `throw new NotSupportedException();`
+  - L246 · `throw new NotSupportedException();`
+- INVOICE-0205 · باز · `corevia-invoice/test/InvoiceService.Mcp.Tests/InvoiceMcpCatalogParityTests.cs` · `94db1eccfeaee0948d2d30e948b51769a57e1c9c37cdc7cf2a3ae5a3ae9081fd`
+  - L39 · `public void Every_Api_Route_Except_The_Two_Prohibited_Pos_Payment_Routes_Is_Covered_By_Exactly_One_Tool()`
+  - L50 · `public void Names_Permissions_And_Api_Permissions_Are_Unique_And_Namespaced()`
+  - L64 · `public void Every_Tool_Is_Exposed_By_The_Mcp_Server_Type_And_Vice_Versa_And_No_Payment_Confirmation_Tool_Exists()`
+  - L73 · `public void Sensitive_Tools_Are_Approval_Gated_And_Take_A_Confirm_Argument_While_Reads_Are_ReadOnly()`
+  - L102 · `public void Tools_Never_Take_A_User_Tenant_Or_Actor_Selector_And_Me_Tools_Never_Take_Phone_Or_Customer()`
+  - L118 · `public void Self_Audience_Is_Exactly_The_Me_Tools_With_The_Self_Policy()`
+  - L129 · `public void Tool_Policies_Match_The_Authorize_Policies_Of_The_Rest_Routes_They_Mirror()`
+  - L161 · `public void The_Manifest_And_Permission_Catalog_Name_Every_Tool_Permission_And_Prohibit_The_Pos_Payment_Routes()`
+  - L183 · `public void The_Mcp_Project_Never_References_The_Api_Project()`
+- INVOICE-0206 · باز · `corevia-invoice/test/InvoiceService.Mcp.Tests/InvoiceMcpExecutionContextResolverTests.cs` · `583af1b9112a7da06d7b113276ab4697e5c0a16e7311ec29225a4c8b166ccfb5`
+  - L30 · `public void Throws_Unauthenticated_WhenPrincipalIsNull()`
+  - L34 · `public void Throws_Unauthenticated_WhenIdentityNotAuthenticated()`
+  - L39 · `public void Throws_ActorMissing_WhenSubjectClaimAbsent()`
+  - L44 · `public void Throws_ScopeDenied_WhenMcpScopeMissing_EvenWithEveryApiGrant()`
+  - L54 · `public void A_Tool_With_Its_Mcp_Scope_And_The_Matching_Api_Authority_Resolves_The_Actor()`
+  - L66 · `public void Every_Tool_Throws_When_The_Mcp_Scope_Is_Granted_Without_Api_Authority()`
+  - L87 · `public void Api_Authority_Mirrors_The_Rest_Policy(string policy, string? role, string? apiScope, bool allowed)`
+  - L109 · `public void Receipt_By_Quotation_Requires_Only_The_Read_Rest_Policy(string apiScope, bool allowed)`
+  - L121 · `public void Superadmin_Is_Recognised_Through_The_Mapped_Role_Claim_Type_Too()`
+  - L130 · `public void Scope_Claims_Can_Be_Space_Separated_Or_Come_From_The_Scp_Claim()`
+  - L139 · `public void The_Phone_Claim_Becomes_The_Context_Phone_For_Me_Tools()`
+  - L152 · `public void Correlation_Id_Comes_From_The_Http_Trace_Identifier()`
+- INVOICE-0207 · باز · `corevia-invoice/test/InvoiceService.Mcp.Tests/InvoiceMcpPrincipalResolverTests.cs` · `a0d73ac57ceddc166ebdb7911d75687f0cdb0dc551fd03d8a69885c1d88621c6`
+  - L34 · `public void Http_Requests_Use_The_Authenticated_Http_User()`
+  - L42 · `public void Unauthenticated_Http_Requests_Never_Fall_Back_To_The_Stdio_Token()`
+  - L48 · `public void Stdio_Token_Is_Validated_And_Becomes_The_Principal()`
+  - L65 · `public void Expired_Stdio_Token_Is_Rejected()`
+- INVOICE-0208 · باز · `corevia-invoice/test/InvoiceService.Mcp.Tests/InvoiceMcpToolExecutorTests.cs` · `0d2318809f8c1ddfcdff68937d95ca98b48da7730a083934e4dcd6d19577db44`
+  - L41 · `public void Record(string toolName, string actor, string correlationId, McpAuditOutcome outcome, string? reason = null) => Records.Add((toolName, actor, outcome, reason));`
+  - L55 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L59 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L60 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+  - L111 · `public async Task Get_Invoice_Returns_The_Dto_Or_Not_Found_And_Audits_Both()`
+  - L125 · `public async Task List_Invoices_Forwards_Filters_And_Paging()`
+  - L136 · `public async Task Invalid_Arguments_Are_Rejected_Before_Dispatch_By_The_Application_Validators()`
+  - L148 · `public async Task Receipt_By_Quotation_Returns_The_Id_Or_Not_Found()`
+  - L178 · `public async Task Every_Write_Tool_Refuses_Without_Confirm_And_Dispatches_Nothing(Func<InvoiceMcpToolExecutor, bool, Task<CallToolResult>> call, string toolName)`
+  - L191 · `public async Task Every_Write_Tool_Dispatches_One_Request_When_Confirmed(Func<InvoiceMcpToolExecutor, bool, Task<CallToolResult>> call, string toolName)`
+  - L202 · `public async Task Write_Tools_Map_Arguments_Onto_The_Same_Application_Requests_As_Rest()`
+  - L219 · `public async Task Null_Collections_Fail_Validation_Instead_Of_Crashing_The_Executor()`
+  - L232 · `public async Task Unauthenticated_And_Scope_Less_Calls_Are_Denied_And_Audited_Without_Dispatch()`
+  - L249 · `public async Task My_Invoices_Resolve_The_Customer_From_The_Verified_Phone_Claim_Only()`
+  - L260 · `public async Task Without_A_Linked_Customer_My_List_Is_An_Empty_Page_And_Nothing_Is_Queried()`
+  - L272 · `public async Task Me_Tools_Need_A_Verified_Phone()`
+  - L284 · `public async Task Another_Customers_Invoice_Is_Reported_As_Not_Found_And_Own_Invoices_Are_Returned()`
+  - L298 · `public async Task My_Purchase_Analysis_Is_Scoped_To_The_Own_Customer()`
+- INVOICE-0209 · باز · `corevia-invoice/test/InvoiceService.Mcp.Tests/McpTransportSelectorTests.cs` · `bb1a81e33b71dba292a0b951ef6f426174fba8d563dfa63e24ee17f2a90edd39`
+  - L14 · `public void Resolve_ReturnsHttp_ByDefaultOrWhenConfiguredAnyEnvironment(string? transport, string environment)`
+  - L18 · `public void Resolve_ReturnsStdio_InDevelopment()`
+  - L25 · `public void Resolve_Throws_WhenStdioRequestedOutsideDevelopment(string? environment)`
+  - L32 · `public void Resolve_Throws_ForUnsupportedTransport()`
+  - L39 · `public void Options_Default_To_Loopback_Http()`
+## corevia-market/InvoiceService · 6b0aa11ef186
+
+- INVOICE-0210 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/Common/IdResponse.cs` · `9d61503a9c93876b97ee1b44980ea110928acb6147eb98189920c164577a91b5`
+- INVOICE-0211 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/Invoices/CreateInvoiceBasedOnOrderRequest.cs` · `ec5042bd2eb540470422d6c1439351b8a882d579e52592635e427a146d642fae`
+- INVOICE-0212 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/Invoices/CreateInvoiceBasedOnQuotationRequest.cs` · `6555efbfa387196cb55306f3dcf247b223074c420bd9dc05063d63ecccc235f2`
+- INVOICE-0213 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/Invoices/CreateInvoiceRequest.cs` · `4b7b3b7a71fe1a43eba4ad74859127f58d187c82e3e88a1c3a4956b14fd82247`
+- INVOICE-0214 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/Invoices/CreateInvoicesBatchRequest.cs` · `00f4563485d784991ae6eb011a8f91bf8ab8deee7b898465806772e64b95b5a2`
+- INVOICE-0215 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/PosPayments/ConfirmPosInvoicePaymentRequest.cs` · `fc74eeeea870aa51c10cfea942b9f3072a2ead0c361e5e7b965fa873fc6c3377`
+- INVOICE-0216 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/PosPayments/PosPurchaseCallbackResult.cs` · `7b3d65c2185ad207045e1231f1cd1d37cb8d1f6225f99215173a9d82f50d4c87`
+- INVOICE-0217 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/Receipts/CreateReceiptBasedOnInvoiceRequest.cs` · `e3be5171b388a9cd127a582ad6fab0ea62bfdc84f4518714e906144d4e84e941`
+- INVOICE-0218 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Contracts/Receipts/CreateStandaloneReceiptRequest.cs` · `2853ee749141dc20ef440ddfcbcf8b3f1de0c5fe66e4d7100f77a7aee767993b`
+- INVOICE-0219 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Controllers/InvoiceController.cs` · `96028cf22cd31a39581929c51f495e5a15791cc09f28f7863d1bae57c3844bb2`
+  - L16 · `[Route("v1/api/[controller]")]`
+  - L27 · `[HttpGet("{id}")]`
+  - L37 · `[HttpGet("Paged")]`
+  - L63 · `[HttpPost]`
+  - L74 · `[HttpPost("Batch")]`
+  - L84 · `[HttpPost("BasedOnOrder")]`
+  - L95 · `[HttpPost("BasedOnQuotation")]`
+- INVOICE-0220 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Controllers/MeController.cs` · `45ab512ea63c3756f01a31d9ec9d7562157b73a124edb98e19bd99af049d8f52`
+  - L16 · `[Route("v1/api/Me/Invoices")]`
+  - L29 · `[HttpGet]`
+  - L62 · `[HttpGet("{id}")]`
+  - L88 · `[HttpGet("PurchaseAnalysis")]`
+- INVOICE-0221 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Controllers/PosPaymentWebhookController.cs` · `5e6c995ad4417bb506e05193256912c023387cf589a7e9183ee0d5cdb8324b0e`
+  - L15 · `[Route("v1/api/[controller]")]`
+  - L29 · `[HttpPost("Confirm")]`
+  - L99 · `[HttpPost("Callback/{callbackToken}")]`
+- INVOICE-0222 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Controllers/ReceiptController.cs` · `511657e334b5c8ea2b951aad5219696a37dc69f2d2537a148fbccbc8961e0943`
+  - L11 · `[Route("v1/api/[controller]")]`
+  - L21 · `[HttpPost("BasedOnInvoice")]`
+  - L33 · `[HttpPost]`
+  - L52 · `[HttpGet("ByQuotation/{quotationId}")]`
+- INVOICE-0223 · باز · `corevia-market/InvoiceService/InvoiceService.Api/Program.cs` · `b6843e91ad92f470db3c72585e8801a10c96fcb5f86ee9c310d24f1a1483895e`
+- INVOICE-0224 · باز · `corevia-market/InvoiceService/InvoiceService.Application/AssemblyMarker.cs` · `94da623261c82d77e724a42fba561d7c0aa302591baa8ae7d39ef3d0bec4a3bd`
+- INVOICE-0225 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Common/Pagination/PagedResponse.cs` · `28451e9318a81a3c7258e4c1ad0e65bf45e638f136ec5abd850a112ceab908dd`
+- INVOICE-0226 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/BasedOnOrder/CreateInvoiceBasedOnOrderCommand.cs` · `6ab3a97c702b75789321381100d4a34e1739684d9492154cc05ea4f52e551d38`
+- INVOICE-0227 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/BasedOnOrder/CreateInvoiceBasedOnOrderCommandHandler.cs` · `e0e72792d195ce6225141a831b5e7277169c4713e81102710cf50c578c00e175`
+- INVOICE-0228 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/BasedOnOrder/CreateInvoiceBasedOnOrderCommandValidator.cs` · `427b25d65ef6c4e080be04a73e5bad1e0989726b4f6a53ab718f941acbfb2620`
+- INVOICE-0229 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/BasedOnQuotation/CreateInvoiceBasedOnQuotationCommand.cs` · `447a96cf8976a661eb357904a52596fd55a37d50850dedfb9b6287aa9ca927a2`
+- INVOICE-0230 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/BasedOnQuotation/CreateInvoiceBasedOnQuotationCommandHandler.cs` · `cb71d943328a82b7320dd5271279022d628a0fdcd25ce05527a080726d16834d`
+- INVOICE-0231 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/BasedOnQuotation/CreateInvoiceBasedOnQuotationCommandValidator.cs` · `69088b13e5326bd3db8daae751ad4bf6cfe7932b537af6b81eae670601b39962`
+- INVOICE-0232 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/Create/CreateInvoiceCommand.cs` · `e0e55b0c7c381b36db6e97f0ffc403a0b95c2af60fc76ac0351b4214472553ef`
+- INVOICE-0233 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/Create/CreateInvoiceCommandHandler.cs` · `12182ead61f8340ebd14482083a5835da73731083939370834e45b0ba690430b`
+- INVOICE-0234 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/CreateBatch/CreateInvoicesBatchCommand.cs` · `df6618ae0f6c41f031fcb5da089bf12b1a4c843536611a8bbe455db7d622d571`
+- INVOICE-0235 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Commands/CreateBatch/CreateInvoicesBatchCommandHandler.cs` · `50ff2d74e5d99c7c5793680c915ff531863f8fae3f53ae1929cc1043cc18ed12`
+- INVOICE-0236 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Dtos/CreateInvoiceItemDto.cs` · `a7e9200828fac3be41eea7b5f256146856949de5e300113a70c8a797e8d7021a`
+- INVOICE-0237 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Dtos/InvoiceDto.cs` · `6af073dd49f921aa28d381b24f074234a9b94ebb02b841fbc006a1bd521b24b9`
+- INVOICE-0238 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Dtos/PurchaseAnalysisDto.cs` · `0b634f080ae66905b5cf456d71973491db9676285e2a3b340f5df8cc32f5cd92`
+- INVOICE-0239 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetById/GetInvoiceByIdQuery.cs` · `6d23edd9fa2c782c5dff971b34385ee2dcf63c6261c6242a786cd133da53cec7`
+- INVOICE-0240 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetById/GetInvoiceByIdQueryHandler.cs` · `84322b9b9cc9ac14e6a20964784ae0ef1c83af797123bbdc2b246a0d0b5ba7e5`
+- INVOICE-0241 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetById/GetInvoiceByIdQueryValidator.cs` · `1098e7d0ef3cd096f87553bcf7c0500113c694f66da047ce2b5f666bcb416ace`
+- INVOICE-0242 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetPaged/GetInvoicesPagedQuery.cs` · `65999835dcb7689ca3deaa49b39eece00937ebdbc5f12799805c62fefa3d4ba6`
+- INVOICE-0243 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetPaged/GetInvoicesPagedQueryHandler.cs` · `e04bbea88b5e68809b124b9c0abb03493c221873fcf6bed66c3fe97edc9fcaaa`
+  - L20 · `if (request.ForceRefresh)`
+- INVOICE-0244 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetPurchaseAnalysis/GetPurchaseAnalysisQuery.cs` · `73acf3091bc11de20f4fc2b2db523910fe7a2c08c62f132f539a913348475a57`
+- INVOICE-0245 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetPurchaseAnalysis/GetPurchaseAnalysisQueryHandler.cs` · `273bb51ca5e6e4bc9db358f10c720260b28d10d8ade26cb2ccbbeca6a6a76e82`
+  - L60 · `if (!invoices.Any())`
+  - L93 · `if (fullInvoice is not null && fullInvoice.Items.Any())`
+  - L122 · `if (!purchaseItems.Any())`
+- INVOICE-0246 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Queries/GetPurchaseAnalysis/GetPurchaseAnalysisQueryValidator.cs` · `5bec4aa6e796affc849cef7d8420c4572d33bb873421a037330369d5b2939174`
+- INVOICE-0247 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Validators/CreateInvoiceCommandValidator.cs` · `babbe4a0264a8aa38564b1c0b91e35cddf9eb5f6316ae04e8d5fd38b8c86e18c`
+- INVOICE-0248 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Validators/CreateInvoicesBatchCommandValidator.cs` · `99c76187a54f7cd17daadb6037a9472a631a430f437929396b96f7a96e85acc9`
+- INVOICE-0249 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Invoices/Validators/GetInvoicesPagedQueryValidator.cs` · `a40b5b7bfe9851a720ef07eb52dc8007d6b1726a4e45d751299ef8a57b0a3935`
+- INVOICE-0250 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Receipts/Commands/CreateBasedOnInvoice/CreateReceiptBasedOnInvoiceCommand.cs` · `5b0d0d6dd462120b8c2e3fb7bc3e41dfefd28dc356fd590b24935fe3b99b66ec`
+- INVOICE-0251 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Receipts/Commands/CreateBasedOnInvoice/CreateReceiptBasedOnInvoiceCommandHandler.cs` · `683dd211b256acd92b21cbe3b577ea175e519194218074e9c916882f7d1c2993`
+- INVOICE-0252 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Receipts/Commands/CreateStandalone/CreateStandaloneReceiptCommand.cs` · `65759d223735e4e4dd3152dbce210a3b8f60a332ccfb88415f5a75ceeea01f3c`
+- INVOICE-0253 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Receipts/Commands/CreateStandalone/CreateStandaloneReceiptCommandHandler.cs` · `3f5609ae8ec84e42d9662d92c0c5eb61424dea4c7699a571b00d4504914ca83c`
+  - L26 · `if (string.IsNullOrWhiteSpace(customerId))`
+  - L28 · `throw new BadRequestException("CustomerId could not be resolved for receipt.", "InvalidCustomerId");`
+  - L68 · `if (!string.IsNullOrWhiteSpace(request.CustomerId))`
+  - L75 · `if (!providerCustomerId.HasValue)`
+  - L77 · `throw new BadRequestException("Invalid customer business ID.", "InvalidCustomerId");`
+  - L83 · `if (string.IsNullOrWhiteSpace(request.PhoneNumber))`
+- INVOICE-0254 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Receipts/Queries/GetByQuotationId/GetReceiptByQuotationIdQuery.cs` · `2b7d68be63dccd3375caf2432c9ffd69bcc422ef60c51adda4060ddfae83ebf1`
+- INVOICE-0255 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Receipts/Queries/GetByQuotationId/GetReceiptByQuotationIdQueryHandler.cs` · `eb037c15b8670e118781850708af7767ca0a1db701d1b9cf455f3fb47d39225d`
+- INVOICE-0256 · باز · `corevia-market/InvoiceService/InvoiceService.Application/Features/Receipts/Validators/CreateReceiptBasedOnInvoiceCommandValidator.cs` · `920882cf65aee37e1345001778b8e324317a5c186e7c7ef23f314fcdca5324d4`
+- INVOICE-0257 · باز · `corevia-market/InvoiceService/InvoiceService.Contracts/Events/InvoiceApprovedIntegrationEvent.cs` · `5db12a6752e81b33e17a48c047de7e3dac5f2371e30b86ec5cd604776b1f1d9f`
+- INVOICE-0258 · باز · `corevia-market/InvoiceService/InvoiceService.Contracts/Events/PaymentNoticeApprovedIntegrationEvent.cs` · `4006b66aeb7e92c6eca67f619c4893e5dd08cd10c97d7b2656094868dd1734ed`
+- INVOICE-0259 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Accounting/InvoiceAccountingOptions.cs` · `856b381da0f94dfb8032d4ec15927d884cce2b82e0ff2b38c764949cab5c89b9`
+- INVOICE-0260 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Accounting/NoopInvoiceAccountingWorkflow.cs` · `81cdad9487fb2c6bb1d3ace361102eb5ae424dadcb14299761267645581e2318`
+- INVOICE-0261 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Accounting/QuotationReceiptFlowOptions.cs` · `a8135bb960ae81d3b824d0414e6ed608b9c9b597355278929cd895072a8632db`
+- INVOICE-0262 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/AssemblyMarker.cs` · `937cf0eee033add958a5fc6b278064abb6c168f44f1ec69fb6595999b8fdaeb7`
+- INVOICE-0263 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Clients/OrderDto.cs` · `e0ac1a49574eec795333b1f40b8b95edc81581373019ea5b30c3c66c50b2826a`
+- INVOICE-0264 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Clients/PosInvoicePaymentRequest.cs` · `ac56ed75f0506aa8bf8271e3e30ccf74117f97b4168ec68837638eca321b5dd6`
+- INVOICE-0265 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Clients/PosInvoicePaymentStartResult.cs` · `f50ccf6cfb2c4e665407e7ec8f2a7417380f1b349ecc8c7de249631ba8a0ec7c`
+- INVOICE-0266 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Clients/SepidarInvoiceDto.cs` · `1cd2491528cd5a5ab3aa4553176bd2e5d94777219bd3357a35d49e20ce40cb19`
+- INVOICE-0267 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Entities/Invoice.cs` · `fd0e12348ca6a0863fec02911ce81a164bf339262ad05bb114b77538bc66c370`
+- INVOICE-0268 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Entities/InvoiceItem.cs` · `039bea20d49cbbcc3ee4ab5bc764cce10f17fe6cb3706c1556d49bcb1c0e440b`
+- INVOICE-0269 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Entities/QuotationReceipt.cs` · `1cc4934fe905fb14d08f9099da6c1570f71403c6e616b03ce2f728d4c21ef1cd`
+- INVOICE-0270 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Entities/Receipt.cs` · `6c3d0cff781513ef9239a4ace767cfd9bad21a6906fd4e7b6cbfc7b199b27fd7`
+- INVOICE-0271 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Entities/ReceiptDraft.cs` · `8314a975c897083db40dcb21c29e700f56182274cd1b27a729b0508b734adb39`
+- INVOICE-0272 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Policies/ReceiptDatePolicy.cs` · `9a6a9d8fdc685cdbbe6ce02c287bba7254a94b2759d85644082b665afd1fdeee`
+- INVOICE-0273 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Policies/SepidarDocumentDatePolicy.cs` · `a4b793c1066083ff24a9b868f6a058c48fa4fc446e92987ea81819a6f8d22204`
+- INVOICE-0274 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IApprovedInvoiceReceiptService.cs` · `c213a69974af897ab8455c6f4f43eafbec09e0c9c367fdc53b1f4666c069bab4`
+- INVOICE-0275 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/ICatalogServiceClient.cs` · `4ad1f87fccf7c9269b2321373229e299cc5e4859ca860c645422dae16c202a21`
+- INVOICE-0276 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/ICustomerResolver.cs` · `3fdfe6c809676c063cf1772e1146a8a72bc936a3f33770edf514d638f9b22bb9`
+- INVOICE-0277 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IInvoiceRepository.cs` · `fa4ffc59738808d68361fa51bab3a5ea867b6687f20412328397e0a40222e625`
+- INVOICE-0278 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IOrderServiceClient.cs` · `7c0f79d9845d11a3151641461bfe74023f25fc3a2aae0394b58350fab9f9a8f2`
+- INVOICE-0279 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IOrderToInvoiceMapper.cs` · `27e413ba7a9d0cbbc785fdede4f02369fc8a3f9381f2cdd2acf57a5c6e9f1f7d`
+- INVOICE-0280 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IPaymentNoticeAccountingRepository.cs` · `8506431701d247b1b6acf404ff87872528e7e51f748a8e104d003aaab8b61f6b`
+- INVOICE-0281 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IPendingPosPaymentStore.cs` · `b369f0b2a02669baf47d3ad53d77561676b2f8cb41764e978d17c4507581a8cd`
+- INVOICE-0282 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IPosServiceClient.cs` · `73207f12de28bf1b0f9dba96c2cc88a8fb73d56c247241ba670fd366912337f8`
+- INVOICE-0283 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/IReceiptRepository.cs` · `2589c94ccd405b6c5c3364b9352d03261e4c7a31399ec5f3626070b844d1c499`
+- INVOICE-0284 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/Ports/ISepidarGatewayClient.cs` · `3501c2e8653d707f346e25a621f398320a222b91064629e08ad29c4e3a5fdb35`
+- INVOICE-0285 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/ValueObjects/ReceiptIdempotencyKey.cs` · `8841a5e17a29fb5c878fff333332ab593916cc8a10549c8cd4d59d188bd6a9a4`
+- INVOICE-0286 · باز · `corevia-market/InvoiceService/InvoiceService.Domain/ValueObjects/TimeframeFilter.cs` · `48f3623772266839282cca0eaf289a8662a17ca78ed613036d728c26e8d15084`
+- INVOICE-0287 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/CT/InvoiceApprovalCTHandler.cs` · `9a27ed567f47cef1c606f363084fc1c113724c79e2fbd16c27a007447527f74c`
+  - L30 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L34 · `if (!currentState.HasValue || !approvedStates.Contains(currentState.Value)) continue;`
+  - L39 · `if (!await _eventBus.PublishAsync(evt, cancellationToken))`
+  - L40 · `throw new InvalidOperationException($"Could not durably publish invoice approval event for {change.EntityId}.");`
+  - L77 · `if (data.TryGetValue(key, out var value) && value is not null) return Convert.ToInt32(value);`
+- INVOICE-0288 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/CT/InvoiceApprovalOptions.cs` · `beb6641a52af33c5a4839080a27a199ef86556f5d470ab1613f220b77a0df911`
+- INVOICE-0289 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/CT/InvoiceCTExtensions.cs` · `c2729a0a8e6c20025d38c0c80f3a6bc3f5688561b15fdd87fb0bd8a93f3882b8`
+- INVOICE-0290 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/CT/PaymentNoticeApprovalCTHandler.cs` · `1821e7ac11d5866392925394985b910ccb1d374800e895d695cabca64cc74299`
+  - L29 · `if (cancellationToken.IsCancellationRequested) break;`
+  - L33 · `if (!currentState.HasValue || currentState.Value != approvedState) continue;`
+  - L40 · `if (invoiceId is null) continue;`
+  - L74 · `if (string.IsNullOrWhiteSpace(receiptGuid) || !receiptGuid.StartsWith(ReceiptGuidPrefix, StringComparison.OrdinalIgnoreCase)) return null;`
+- INVOICE-0291 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/CustomerResolver/CustomerResolverOptions.cs` · `cad19df78192f2e19651a3760469a99626de1f75d76cc5c444b135fe0ddbb32c`
+- INVOICE-0292 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/CustomerResolver/HttpCustomerResolver.cs` · `840ede256b0f3ab4a33672a0c8238b3aa70660a2f04d4ab4f2733df5384dd5f1`
+- INVOICE-0293 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/DependencyInjection.cs` · `92e6cd2bbe1ea5223e5f7d9f9055c6ddec40e9fed39dd52bc9574335d57a9b24`
+- INVOICE-0294 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/Events/ApprovedInvoiceReceiptService.cs` · `2e0d3e93a5f589553063009bfc16d38382721296a5e277416b862360d7e04e38`
+- INVOICE-0295 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/Events/CachePendingPosPaymentStore.cs` · `33c43837876e6d1443819393c1ead652615037a55dca27e99eb1d536e8dec426`
+- INVOICE-0296 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/Events/InvoiceApprovedReceiptHandler.cs` · `3c47f97fc85c285a944f9c4efacdca378789a7ad93f471aed38a48571d64f140`
+  - L31 · `if (!_accountingOptions.IsCoreviaManaged(InvoiceAccountingStages.PaymentNotice))`
+  - L45 · `if (executionMode == InvoiceApprovalExecutionMode.Disabled)`
+  - L54 · `if (executionMode == InvoiceApprovalExecutionMode.ReceiptOnly)`
+  - L56 · `if (!_options.CreateReceiptOnApproval)`
+  - L79 · `if (!_options.CreateReceiptOnApproval)`
+  - L88 · `if (posDeviceCode is null)`
+  - L101 · `if (invoice is null)`
+  - L114 · `if (amount <= 0)`
+  - L123 · `if (!_accountingOptions.AllowReceiptBeforeInvoiceVoucher)`
+  - L145 · `if (!startResult.Accepted)`
+  - L162 · `if (executionMode == InvoiceApprovalExecutionMode.PosAndPaymentGateway)`
+  - L175 · `if (string.IsNullOrWhiteSpace(description))`
+  - L180 · `if (ContainsKey(description, _options.ReceiptOnlyKey))`
+  - L185 · `if (ContainsKey(description, _options.PosOnlyKey))`
+  - L206 · `if (!string.IsNullOrWhiteSpace(selectedCode) && !string.IsNullOrWhiteSpace(selectedType))`
+  - L214 · `if (devices.Length == 0)`
+  - L217 · `if (!string.IsNullOrWhiteSpace(selectedType))`
+  - L225 · `if (!string.IsNullOrWhiteSpace(selectedCode))`
+  - L235 · `if (!string.IsNullOrWhiteSpace(selectedCode))`
+  - L239 · `if (selectedDevice is null)`
+  - L249 · `if (!string.IsNullOrWhiteSpace(selectedType))`
+  - L254 · `if (matches.Length == 1)`
+  - L266 · `if (!string.IsNullOrWhiteSpace(_options.DefaultPosDeviceCode))`
+  - L277 · `if (string.IsNullOrWhiteSpace(description) || string.IsNullOrWhiteSpace(key))`
+  - L286 · `if (start < 0)`
+- INVOICE-0297 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/Events/PaymentNoticeApprovedAccountingHandler.cs` · `a35c55d3465ad3b39bdff2c67d9787d186ee62ff49541f5781c553148e0484c9`
+  - L46 · `if (result.Skipped)`
+  - L57 · `if (!result.Applied)`
+- INVOICE-0298 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/Events/PosPaymentCallbackOptions.cs` · `47238e48ba4cfaf63b0977b23116f1b0b17e8df0c7c30e58e742a44c1cbca17a`
+- INVOICE-0299 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/Events/WooQuotationReceiptHandler.cs` · `c9d2f1607ff3c4ba019e723fb924eaca01a79bcb7a978b3f47d58f236a74555f`
+  - L33 · `if (!_options.Enabled)`
+  - L42 · `if (string.Equals(paymentCaptured, "0", StringComparison.Ordinal))`
+  - L49 · `if (!string.Equals(paymentCaptured, "1", StringComparison.Ordinal))`
+  - L51 · `throw new InvalidOperationException(`
+  - L56 · `if (gatewayToken is null)`
+  - L58 · `throw new InvalidOperationException(`
+  - L62 · `if (_options.SkipUnmappedGateways && !_options.IsGatewayConfigured(gatewayToken))`
+  - L71 · `if (!_options.TryGetGateway(gatewayToken, out var gateway) || gateway is null)`
+  - L73 · `throw new InvalidOperationException(`
+  - L78 · `if (gateway.RequireTransactionId && string.IsNullOrWhiteSpace(transactionId))`
+  - L80 · `throw new InvalidOperationException(`
+  - L107 · `if (string.IsNullOrWhiteSpace(description) || string.IsNullOrWhiteSpace(key))`
+  - L116 · `if (start < 0)`
+- INVOICE-0300 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/Properties/AssemblyInfo.cs` · `c500112681ad86e5a997450e8a6af401960bacacfe8598428c9bf4870026a0e7`
+- INVOICE-0301 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/ServiceClients/CatalogServiceClient.cs` · `1a52e8b4ebbe35d2b6ae63394f4c397edd97fcdd0b26633de9b2c69aa05729cf`
+- INVOICE-0302 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/ServiceClients/OrderServiceClient.cs` · `1ba0a79e2f379b42cc79d90e23e03c5c57603a9667a85ef2c1fd4161baf64640`
+- INVOICE-0303 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/ServiceClients/PosServiceClient.cs` · `1f095f7195a71456a3d64fb6185e34f1cb3aee7d4e56d4f74672b2c5a2c0c1d5`
+- INVOICE-0304 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/ServiceClients/SepidarGatewayClient.cs` · `7a48c0f003a0aa8e759cddae52941aa450d6fe80e99830797b27b6cdb9e55d5c`
+- INVOICE-0305 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure/ServiceClients/ServiceClientsOptions.cs` · `a3b6d94956e367e9a19b2e948d99d3e061634f9b5e426c88e013c37edd0b900f`
+- INVOICE-0306 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Data/SepidarDbContext.cs` · `7aff67ee6069d59627cd328444730a23a294ca1404cad29bb9e90989938e64e2`
+- INVOICE-0307 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Data/SepidarDbWriteCoordinator.cs` · `67e53a581ecf01f4fda8b7fd0ecfe54bd78c03cab9b7f451d6fd9f51e84e523f`
+- INVOICE-0308 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/DependencyInjection.cs` · `e872c813fd443a1088cbc0ade3111c589b65d4bb8a449d5362bcba48f06c410a`
+- INVOICE-0309 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Helpers/SepidarBusinessId.cs` · `fb8c1e182478150d1e064cd148304286e157bb889e1b183f7f203d3c15b63f73`
+- INVOICE-0310 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Mappers/InvoiceMapper.cs` · `f7b5f4d1d302563f401c8b67ed04ef210b9888b21afae010444a44875736ccda`
+- INVOICE-0311 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Mappers/ReceiptMapper.cs` · `bcafade89ce1a19995bb62860d30d56bbaa2f404e03540083a54f86951e564a7`
+- INVOICE-0312 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/InvoiceEntity.cs` · `dc169d9b934171cd3d2dd4fa1b593a4e7b8840fb99c3b678fed8eab734744c39`
+- INVOICE-0313 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/InvoiceItemEntity.cs` · `aaf0cd21bb535a0cef2c2785d861b1a7b6cc08d81855b3a21239e881563b558b`
+- INVOICE-0314 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/PartyAccountingEntity.cs` · `9a530b02c8fb4f1f3eddd65c19dbad230a3d9ee78c8af6f7f4182389e3ea7a39`
+- INVOICE-0315 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/PaymentNoticeAccountingApplicationEntity.cs` · `d89581b519c83dbd1138a8b82131276dc2fae858e5483b359c47f9be90340968`
+- INVOICE-0316 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/QuotationSnapshot.cs` · `577e4f1715c5df31b19c55b8004144f6e64503a7f242db0f739f3660e103a2bf`
+- INVOICE-0317 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/ReceiptDraftEntity.cs` · `dda7e086c6142386eacaea7b720de6f54d57c719e5a6aae01a28784b15308724`
+- INVOICE-0318 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/ReceiptEntity.cs` · `cb5561bc2d6c03eb55b7d8b59d71f71eb8d63da577e70b81edd713e5d5b5cfc9`
+- INVOICE-0319 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Models/ReceiptPosEntity.cs` · `9664496141d521ac17f3dc38689e98fd7d88d8f855bb59678566828476d30c82`
+- INVOICE-0320 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Numbering/SepidarDocumentNumbering.cs` · `17a29db3f5530ed5dc6f057e5f129b2502aef820fc1f9609fa8c49e07c4f4ff3`
+- INVOICE-0321 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Properties/AssemblyInfo.cs` · `c500112681ad86e5a997450e8a6af401960bacacfe8598428c9bf4870026a0e7`
+- INVOICE-0322 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Repositories/SepidarDbInvoiceRepository.cs` · `a852e41ac6968f28612dc2da115f2827d6cacd1ef8a0d50dc11843c96bbe1aad`
+- INVOICE-0323 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Repositories/SepidarDbPaymentNoticeAccountingRepository.cs` · `0f6e4bfbd830cb68541aeca8c69d996856c7a94cf4d09ed8bf6c47ddf30baa2f`
+- INVOICE-0324 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/Repositories/SepidarDbReceiptRepository.cs` · `4033bb8eed776dd3ba2338b8f7c61568723cc4f1d97aaa331e0f77bb9a7b595f`
+- INVOICE-0325 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarDB/SepidarDbOptions.cs` · `fada84dc03cc9b5ea1175929bd771840fce4451ebc99c83c225d60cfe79e1a97`
+- INVOICE-0326 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/Cache/InvoiceCacheKeys.cs` · `ebc1f6c79e4566dc116ec2755734cd92109980c08918c6255ee4dcc71a674460`
+- INVOICE-0327 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/Cache/InvoiceDataCache.cs` · `0b58094b5f157b81fb2837e79ff3f7f868a347a2190d5daf084ebfcab433c47b`
+- INVOICE-0328 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/DependencyInjection.cs` · `5e8504519ea569e3045061fceeddcd1a846bfb7c64976b839988e59177fb4d3f`
+- INVOICE-0329 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/Mappers/OrderToInvoiceMapper.cs` · `34df2fd5b40506bb5c41a421e41016aaefa63fd533955cb03c1e77eed477c096`
+- INVOICE-0330 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/Models/SepidarInvoiceItemModel.cs` · `b62d26d406649a9426d366fd16abc303e4eb1d3323f956db88a51cb3ae4b84c2`
+- INVOICE-0331 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/Models/SepidarInvoiceModel.cs` · `8c23114e18e925517067e0e1ac678719efa4f305c595668592a384879d9ee8da`
+- INVOICE-0332 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/Models/SepidarReceiptDraftModel.cs` · `1f758e4c00aefc474e0fcca501e632f12908080dc903b6f77af85b37fbe0eb39`
+- INVOICE-0333 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/Models/SepidarReceiptModel.cs` · `c4c22dab8c5877e9a952b6b53d8f7a98d691f74b18475a53a2b0e95672473912`
+- INVOICE-0334 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/SepidarClient.cs` · `fb0f1f21a186fd073ba9be6bdf2f70e600da14c7f6b4dd7488e9bcd29d625dfd`
+- INVOICE-0335 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/SepidarInvoiceRepository.cs` · `ea0058a5c926f765c3a0fe2f9e2d431242c0f9b2a8373ab79cb7f633cea41677`
+- INVOICE-0336 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/SepidarOptions.cs` · `def4efa47a93475457fc23b159f6e1f1e524cc8adfa4840a9a4684e6a34acb90`
+- INVOICE-0337 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/SepidarReceiptRepository.cs` · `ae68d90572b2294f5fea0d212017b828eefe37106166e333b9f54a7e44cfe400`
+- INVOICE-0338 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.SepidarRest/SyncJobs/InvoiceCacheWarmupJob.cs` · `1d79b4842028c06827deae76e7480ccfdebd1efd0b1a28420f62ec2000a09826`
+- INVOICE-0339 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.Tests/InvoiceAccountingOptionsTests.cs` · `303333f11c08bc5d6cdaeba8d0186fb5078bd1407b48899cbc2c3c015ae40075`
+  - L9 · `public void Receipt_before_invoice_voucher_is_disabled_by_default()`
+  - L17 · `public void Receipt_before_invoice_voucher_is_customer_configurable()`
+  - L28 · `public void Legacy_stages_map_to_corevia_managed()`
+  - L44 · `public void Explicit_stage_mode_overrides_legacy_stage_list()`
+  - L63 · `public void Unknown_mode_is_safe_and_disables_stage()`
+- INVOICE-0340 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.Tests/InvoiceApprovalBusinessFlowTests.cs` · `67f57597755927b0fe1c21363762aa447921b8eab8c3223da53d8e062f3e97a3`
+  - L33 · `public void SepidarDbProvider_keeps_real_accounting_workflow_registration()`
+  - L57 · `public void SepidarRestProvider_does_not_register_change_tracking()`
+  - L79 · `public async Task ApprovedInvoiceFlow_starts_pos_payment_and_creates_approved_payment_notice_only_after_webhook_confirmation()`
+  - L201 · `public async Task Registered_invoice_insert_publishes_approval_event_when_state_is_configured_as_approved()`
+  - L221 · `public async Task Approved_receipt_requests_invoice_remainder_settlement_when_customer_option_is_enabled()`
+  - L262 · `public async Task PosStart_retries_transport_failures_three_times_then_terminalizes_request()`
+  - L312 · `public async Task PosWebhookConfirmation_is_idempotent_for_same_request_transaction_and_invoice()`
+  - L365 · `public async Task PosWebhookConfirmation_rejects_paid_amount_mismatch()`
+  - L413 · `public async Task PosCallbackAdapter_creates_receipt_for_a_successful_provider_result_and_marks_pending_payment_completed(`
+  - L455 · `public async Task PosCallbackAdapter_treats_cancelled_pos_as_paid_in_development()`
+  - L493 · `public async Task PosCallbackAdapter_ignores_duplicate_completed_callback()`
+  - L528 · `public async Task PosCallbackAdapter_rejects_amount_mismatch()`
+  - L564 · `public async Task ApprovedInvoiceFlow_does_not_create_receipt_before_pos_webhook_confirmation()`
+  - L622 · `public async Task ApprovedInvoiceFlow_requires_a_configured_description_key(string? description, int expectedPosCalls)`
+  - L668 · `public async Task ApprovedInvoiceFlow_uses_default_pos_device_when_description_has_no_selector()`
+  - L679 · `public async Task ApprovedInvoiceFlow_selects_pos_device_by_type_from_description()`
+  - L690 · `public async Task ApprovedInvoiceFlow_selects_pos_device_by_code_from_description()`
+  - L745 · `public async Task DraftPaymentNotice_does_not_publish_approved_event_until_state_changes_to_approved()`
+  - L787 · `public async Task Native_approved_payment_notice_does_not_publish_a_Corevia_accounting_event()`
+  - L867 · `public void WhenPublished<TEvent>(Func<TEvent, CancellationToken, Task> handler)`
+  - L920 · `public Task RefreshAsync(CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L1051 · `public Task SavePendingAsync(`
+  - L1061 · `public Task MarkCompletedAsync(`
+  - L1072 · `public Task RemoveAsync(`
+  - L1096 · `public Task SavePendingAsync(`
+  - L1102 · `public Task MarkCompletedAsync(`
+  - L1111 · `public Task RemoveAsync(`
+  - L1165 · `public Task EnsureInvoiceStageAsync(string invoiceId, CancellationToken cancellationToken)`
+  - L1168 · `public Task EnsureReceiptStageAsync(string receiptId, string invoiceId, CancellationToken cancellationToken)`
+- INVOICE-0341 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.Tests/QuotationReceiptFlowOptionsTests.cs` · `b274e637c5d9cb357d528d7ed8816ce76350ce0991da944483f529c8b82656a6`
+  - L9 · `public void New_flow_and_all_stages_are_disabled_by_default()`
+  - L20 · `public void Gateway_requires_all_five_explicit_references()`
+  - L44 · `public void Payment_registration_mode_defaults_to_receipt_pos_and_requires_matching_reference()`
+  - L72 · `public void Unknown_stage_mode_fails_closed()`
+- INVOICE-0342 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.Tests/ReceiptIdempotencyKeyTests.cs` · `9b142f57cd7e094d8ebbc9e0c6abf88251064bebd16d2e2627b4120989e911dd`
+  - L14 · `public void ForInvoice_IsStableAndScopedToInvoice()`
+  - L22 · `public void ForQuotation_IsStableAndScopedToQuotation()`
+  - L30 · `public void ForStandalone_IsDeterministic_AndScopedToBothCustomerAndClientKey()`
+  - L44 · `public void AllThreeKinds_NeverCollideWithEachOther()`
+- INVOICE-0343 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.Tests/SepidarDocumentDatePolicyTests.cs` · `7d041324e5eaa3c2a0ad191370ec6e96f69df5d006b5d006dd7cfa29597008a6`
+  - L9 · `public void Normalize_PreservesBusinessDayAndClearsTimeComponent()`
+- INVOICE-0344 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.Tests/SepidarDocumentNumberingTests.cs` · `c16deb7eb88179981bb76d28ffb5e7254ed886fb5a2565d7b63c5dc0da8b188b`
+  - L11 · `public void NextNumber_AdvancesBusinessSequenceIndependently(int currentMaximum, int expected)`
+  - L17 · `public void VoucherNumbers_AreAllocatedIndependentlyFromVoucherPrimaryKey()`
+  - L33 · `public void VoucherNumberAndReferenceNumberCanAdvanceFromDifferentMaxima()`
+- INVOICE-0345 · باز · `corevia-market/InvoiceService/InvoiceService.Infrastructure.Tests/WooQuotationReceiptHandlerTests.cs` · `9abbadc10fae7aa24b5b3244e9793262f7afe7bd531bf45f31933a957b0c7ad7`
+  - L39 · `public async Task HandleAsync_CreatesReceipt_WhenGatewayMarkerIsPresentAndConfigured()`
+  - L56 · `public async Task HandleAsync_DecodesEscapedGatewayAndTransactionMarkers()`
+  - L74 · `public async Task HandleAsync_DoesNotCreateReceipt_WhenPaymentWasNotCaptured(string description)`
+  - L90 · `public async Task HandleAsync_ThrowsAndDoesNotCreateReceipt_WhenPaymentMarkerIsMissingOrInvalid(string description)`
+  - L104 · `public async Task HandleAsync_SkipsSilently_WhenFlowDisabled()`
+  - L120 · `public async Task HandleAsync_SkipsSilently_WhenNoGatewayMarkerFound()`
+  - L134 · `public async Task HandleAsync_SkipsSilently_WhenDescriptionIsNull()`
+  - L148 · `public async Task HandleAsync_SkipsWithoutThrowing_WhenUnmappedGatewaysAreSkippedByConfig()`
+  - L164 · `public async Task HandleAsync_SkipsSilently_WhenGatewayTokenHasNoConfiguredMapping()`
+  - L178 · `public async Task HandleAsync_SkipsSilently_WhenConfiguredMappingIsIncomplete()`
+  - L200 · `public async Task HandleAsync_RetriesByThrowing_WhenRequiredTransactionIdIsMissing()`
+  - L213 · `public async Task HandleAsync_SupportsEqualsSeparatorMarkerSyntax()`
+  - L233 · `throw new NotSupportedException();`
+  - L236 · `throw new NotSupportedException();`
+  - L246 · `throw new NotSupportedException();`

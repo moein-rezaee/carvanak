@@ -1,0 +1,513 @@
+# شروع و تأیید پرداخت — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-payment · 290f9e6a0434
+
+- PAYMENT-0001 · باز · `corevia-payment/src/PaymentService.Api/Program.cs` · `fa7a266657564b5dceb40b77dd799056a8a12f835747f2be83859c75cb4c19f6`
+- PAYMENT-0002 · باز · `corevia-payment/src/PaymentService.Application/AssemblyMarker.cs` · `f2d39c4c97d74c35878b6bbc539e56c77ca67f6a3c7953dc9a4a3e86508616de`
+- PAYMENT-0003 · باز · `corevia-payment/src/PaymentService.Application/Common/BusinessIds/PaymentBusinessIdGuards.cs` · `977943d01f631cc92a2bd923a74e85ffff4dfb4f68316fa6d5267270f0396ff9`
+- PAYMENT-0004 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Commands/Refund/RefundPaymentCommandHandler.cs` · `6e38acfe1744e9acb9eb43e831fb62e49fead6212ac650f043601fbac504c723`
+  - L20 · `if (payment is null)`
+  - L22 · `throw new NotFoundException("Payment not found.");`
+  - L25 · `if (payment.Status != PaymentStatus.Succeeded)`
+  - L27 · `throw new ConflictException(`
+  - L32 · `throw new ConflictException(`
+- PAYMENT-0005 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Commands/Start/StartPaymentCommandHandler.cs` · `c821fad180f943ede76abc5adf5a2b9e11ee8326583d403a54b1b8fa8cb3bc5c`
+  - L36 · `if (!Enum.IsDefined(typeof(PaymentProvider), request.Provider))`
+  - L38 · `throw new BadRequestException("Invalid payment provider.", "InvalidPaymentProvider");`
+  - L41 · `if (request.Purpose == PaymentPurpose.Checkout &&`
+  - L45 · `throw new BadRequestException("InvoiceId or OrderId is required.", "InvoiceOrOrderRequired");`
+  - L48 · `if (!string.IsNullOrWhiteSpace(request.InvoiceId) &&`
+  - L51 · `throw new BadRequestException("InvoiceId must be a valid Sepidar invoice business ID.", "InvalidInvoiceId");`
+  - L54 · `if (!string.IsNullOrWhiteSpace(request.OrderId) &&`
+  - L57 · `throw new BadRequestException("OrderId must be a valid OrderService local id or Sepidar quotation business ID.", "InvalidOrderId");`
+  - L60 · `if (request.Amount < MinAmount)`
+  - L62 · `throw new BadRequestException($"Amount must be at least {MinAmount} Rials.", "AmountTooSmall");`
+  - L65 · `if (request.Amount > MaxAmount)`
+  - L67 · `throw new BadRequestException($"Amount cannot exceed {MaxAmount} Rials.", "AmountTooLarge");`
+  - L70 · `if (!string.IsNullOrWhiteSpace(request.OrderId))`
+  - L76 · `if (openPayment is not null)`
+  - L83 · `throw new ConflictException(`
+  - L89 · `if (!string.IsNullOrWhiteSpace(request.ReferenceId))`
+  - L95 · `if (openPayment is not null)`
+  - L103 · `throw new ConflictException(`
+  - L137 · `if (!result.Success)`
+  - L144 · `throw new ExternalServiceException($"Payment initialization failed: {result.ErrorMessage}", HttpStatusCode.BadGateway, "PaymentStartFailed");`
+- PAYMENT-0006 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Commands/StartTopUp/StartWalletTopUpCommandHandler.cs` · `6b9009535f379b657bba8346e4770de22191153bd0ab05e7148f5c6f58b82e99`
+  - L28 · `if (request.TopUpIntentId == Guid.Empty)`
+  - L30 · `throw new BadRequestException("TopUpIntentId is required.", "InvalidTopUpIntentId");`
+  - L33 · `if (string.IsNullOrWhiteSpace(request.PhoneNumber))`
+  - L35 · `throw new BadRequestException("PhoneNumber is required for wallet top-up.", "PhoneNumberRequired");`
+  - L38 · `if (!request.Confirmed)`
+  - L40 · `throw new BadRequestException("Wallet top-up must be confirmed before payment starts.", "TopUpConfirmationRequired");`
+  - L43 · `if (request.Amount < MinAmount)`
+  - L45 · `throw new BadRequestException($"Amount must be at least {MinAmount} Rials.", "AmountTooSmall");`
+  - L48 · `if (request.Amount > MaxAmount)`
+  - L50 · `throw new BadRequestException($"Amount cannot exceed {MaxAmount} Rials.", "AmountTooLarge");`
+- PAYMENT-0007 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Commands/Verify/VerifyPaymentCommandHandler.cs` · `41200d1e49ac80dd906f2837762cbb98eb349c9af7caff57d28f2226b6666ba7`
+  - L59 · `if (payment is null)`
+  - L61 · `throw new NotFoundException($"Payment '{request.PaymentId}' not found.", "PaymentNotFound");`
+  - L64 · `if (!string.IsNullOrWhiteSpace(request.CallerUserId) &&`
+  - L67 · `throw new NotFoundException($"Payment '{request.PaymentId}' not found.", "PaymentNotFound");`
+  - L70 · `if (payment.Status == PaymentStatus.Succeeded)`
+  - L73 · `if (request.RunPostProcessing && NeedsPostPaymentOrchestration(payment))`
+  - L85 · `if (payment.Status != PaymentStatus.PendingVerification)`
+  - L104 · `if (string.IsNullOrWhiteSpace(request.ReferenceNumber))`
+  - L106 · `throw new BadRequestException("ReferenceNumber is required.", "ReferenceNumberRequired");`
+  - L114 · `if (result.Success)`
+  - L125 · `if (request.RunPostProcessing)`
+  - L144 · `if (!string.IsNullOrWhiteSpace(payment.OrderId))`
+  - L168 · `if (payment.Purpose == PaymentPurpose.WalletTopUp)`
+  - L179 · `if (!_walletTopUpOptions.Enabled)`
+  - L197 · `if (string.IsNullOrWhiteSpace(payment.ReceiptId))`
+  - L214 · `if (string.IsNullOrWhiteSpace(payment.OrderId))`
+  - L233 · `if (order == null)`
+  - L235 · `if (!_businessIdGuards.IsSepidarOrderBusinessId(payment.OrderId))`
+  - L247 · `if (order is null)`
+  - L263 · `if (string.IsNullOrWhiteSpace(payment.ReceiptId))`
+  - L274 · `if (!HasInvoice(payment))`
+  - L284 · `if (!_businessIdGuards.IsSepidarInvoiceBusinessId(invoice.Id))`
+  - L309 · `if (!orderClosed)`
+  - L335 · `if (string.Equals(order.Id, quotationId, StringComparison.OrdinalIgnoreCase))`
+  - L342 · `if (quotationOrder is not null && quotationOrder.Items.Count > 0)`
+  - L356 · `if (string.IsNullOrWhiteSpace(order.CustomerId))`
+  - L358 · `throw new InvalidOperationException("Order CustomerId is required to create direct invoice.");`
+  - L361 · `if (string.IsNullOrWhiteSpace(order.CurrencyId))`
+  - L363 · `throw new InvalidOperationException("Order CurrencyId is required to create direct invoice.");`
+  - L366 · `if (string.IsNullOrWhiteSpace(order.SaleTypeId))`
+  - L368 · `throw new InvalidOperationException("Order SaleTypeId is required to create direct invoice.");`
+  - L371 · `if (order.Items.Count == 0)`
+  - L373 · `throw new InvalidOperationException("Order items are required to create direct invoice.");`
+  - L389 · `if (string.IsNullOrWhiteSpace(i.ItemId))`
+  - L391 · `throw new InvalidOperationException("Order item ItemId is required to create direct invoice.");`
+  - L457 · `if (!string.IsNullOrWhiteSpace(localOrderId))`
+  - L461 · `if (localClosed)`
+  - L467 · `if (string.IsNullOrWhiteSpace(quotationId) ||`
+  - L484 · `if (string.IsNullOrWhiteSpace(_receiptOptions.DefaultBankAccountId))`
+  - L486 · `throw new InvalidOperationException("ReceiptOrchestration:DefaultBankAccountId is required to create payment receipts.");`
+  - L489 · `if (string.IsNullOrWhiteSpace(payment.CustomerPhoneNumber))`
+  - L491 · `throw new InvalidOperationException("CustomerPhoneNumber is required to create standalone payment receipt.");`
+  - L521 · `if (string.IsNullOrWhiteSpace(defaults?.DefaultCurrencyId))`
+  - L523 · `throw new InvalidOperationException("CatalogService defaults must provide DefaultCurrencyId to create payment receipts.");`
+  - L551 · `if (lastOrder is null)`
+  - L553 · `if (_orderSyncWaitOptions.MaxWait == TimeSpan.Zero)`
+  - L562 · `if (!string.IsNullOrWhiteSpace(lastOrder.ProviderOrderId) ||`
+  - L568 · `if (string.Equals(lastOrder.SepidarSyncStatus, "Failed", StringComparison.OrdinalIgnoreCase))`
+  - L570 · `throw new ExternalServiceException(`
+  - L574 · `if (_orderSyncWaitOptions.MaxWait == TimeSpan.Zero)`
+  - L583 · `if (lastOrder is not null)`
+  - L585 · `throw new ExternalServiceException("Order Sepidar quotation sync is still pending.");`
+  - L593 · `if (!string.IsNullOrWhiteSpace(order?.ProviderOrderId))`
+  - L598 · `if (_businessIdGuards.IsSepidarOrderBusinessId(order?.Id))`
+  - L608 · `if (!ShouldSendNotification(payment))`
+  - L613 · `if (string.IsNullOrWhiteSpace(payment.ReceiptId))`
+  - L619 · `if (customer is null)`
+  - L652 · `if (!ShouldSendNotification(payment))`
+  - L657 · `if (string.IsNullOrWhiteSpace(payment.ReceiptId) || string.IsNullOrWhiteSpace(payment.InvoiceId))`
+  - L665 · `if (invoice is null)`
+  - L682 · `if (customer is null)`
+  - L729 · `if (!_notificationOptions.Enabled)`
+  - L745 · `if (string.IsNullOrWhiteSpace(payment.CustomerPhoneNumber))`
+  - L758 · `if (attempt > 1 && freshReadDelay is { } delay && delay > TimeSpan.Zero)`
+  - L766 · `if (customer is not null && attempts == 1)`
+  - L772 · `if (customer is not null)`
+  - L774 · `if (attempts > 1)`
+  - L827 · `if (result.Success)`
+  - L846 · `if (!string.IsNullOrWhiteSpace(customer.CompanyName))`
+  - L867 · `if (value < 0)`
+  - L872 · `if (value > 0)`
+- PAYMENT-0008 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Queries/GetById/GetPaymentByIdQueryHandler.cs` · `41bc823ff1ae354875ee5428fbe8f054406e10fd063f3149fb1a0e460121ca8f`
+  - L19 · `if (payment is null)`
+- PAYMENT-0009 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Queries/GetById/GetPaymentByIdQueryValidator.cs` · `3341a541790b96c8e5993cbfb437c3af13fede461c00472c5e9746f23f902526`
+- PAYMENT-0010 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Queries/GetPaged/GetPaymentsPagedQueryHandler.cs` · `f11d4a1184cb56e50d9b58aaea84d0f1f3074b51efa14a36ac1d8bd2772d95be`
+- PAYMENT-0011 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Validators/GetPaymentsPagedQueryValidator.cs` · `f4351bae38893d66b44fab2373f1916c0baeca7aa9c5bd6135afc7e178ce87a8`
+- PAYMENT-0012 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Validators/RefundPaymentCommandValidator.cs` · `7dec717039d0ca25415f7a4c7a7e798164e0858cb7195b245227bc9fb7c2fd6c`
+- PAYMENT-0013 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Validators/StartPaymentCommandValidator.cs` · `233ace3c30892a796c47c3e9dfbcaf25730e2ca0e39826c5067a78c43d5c93e9`
+- PAYMENT-0014 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Validators/StartWalletTopUpCommandValidator.cs` · `d40d1ba1b8223e475687c2a4a18dc22cf059634bcfc51b8a809cb368e1b05b88`
+- PAYMENT-0015 · باز · `corevia-payment/src/PaymentService.Application/Features/Payments/Validators/VerifyPaymentCommandValidator.cs` · `9875e0685742dd228658a13c006f9719b8311c5daa0c606d002916f7bfe7fff9`
+- PAYMENT-0016 · باز · `corevia-payment/src/PaymentService.Application/Options/IranTarakoneshGatewayOptions.cs` · `ee77f5417ecea8f52b81f98feae6aa7147369ea90e28a8b996660800ca0f445c`
+- PAYMENT-0017 · باز · `corevia-payment/src/PaymentService.Application/Options/OrderSepidarSyncWaitOptions.cs` · `02bb5c94ab3b6487a34359d2dfded519c7d0007d02141df4577f6eab34d3d6a8`
+- PAYMENT-0018 · باز · `corevia-payment/src/PaymentService.Application/Options/PaymentPostProcessingRetryOptions.cs` · `c3f3d50c2f7275b219ceeed110dfedc1ac8d62117984a8e000366bc13572d5ef`
+- PAYMENT-0019 · باز · `corevia-payment/src/PaymentService.Application/Options/PaymentReceiptOptions.cs` · `db9015ee70cb20b3c49b99cf1b679edc4515165b70fb7d22ed6474e22ae54fbb`
+- PAYMENT-0020 · باز · `corevia-payment/src/PaymentService.Application/Options/PaymentSuccessNotificationOptions.cs` · `d1307f1dcbecd264c8e80078775aa8f692e3a533716ab59b2f2b3c428f26ae70`
+- PAYMENT-0021 · باز · `corevia-payment/src/PaymentService.Application/Options/ReceiptOrchestrationOptions.cs` · `2f6b63638224ab8b995e2101e94bf8d4779a24756d4b6a51ab745fe8a399045f`
+- PAYMENT-0022 · باز · `corevia-payment/src/PaymentService.Application/Options/SepGatewayOptions.cs` · `4d5e7434bc3a1ea38026f4075182737b32e19bdadbf727710d894e4de9a86673`
+- PAYMENT-0023 · باز · `corevia-payment/src/PaymentService.Application/Options/WalletTopUpOptions.cs` · `7d32bddce5a04cedbb8157253e84ac875ec12cc451649a62f502654b472bf82d`
+- PAYMENT-0024 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Common/Pagination/PagedResponse.cs` · `611d1dd66a6660feb2a82f4ccd911058cefee4a53a4d7628d8039f4c20811bba`
+- PAYMENT-0025 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Contracts/Common/IdResponse.cs` · `efc870681b97b112ed4ba5b2be0b69413282d693daae2a3eda26a222ad575cc2`
+- PAYMENT-0026 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Contracts/Payments/IranTarakoneshCallbackRequest.cs` · `f0052b1858d1db71cd6513e192e167597f0b2192a3a01487e0c66a94948a6181`
+- PAYMENT-0027 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Contracts/Payments/RefundPaymentRequest.cs` · `53e19dc6e11870accad1bf9ec7b19fe93a8a8cee1187e01d4c9010539df8e764`
+- PAYMENT-0028 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Contracts/Payments/SepCallbackRequest.cs` · `668056d20b609ee63425f28fcb38d9c0e675130d09dea2e3f9ba78de54703d90`
+- PAYMENT-0029 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Contracts/Payments/StartPaymentRequest.cs` · `b3927a66bd3fdb3494e5182cb8f96712f21e3b4f2b6ed7537894e6aaa70189e8`
+- PAYMENT-0030 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Contracts/Payments/StartWalletTopUpRequest.cs` · `943b78e1d0ededee8e0d7d6a653dd477d9e899c13db118a7986ae8799dd849e0`
+- PAYMENT-0031 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Contracts/Payments/VerifyPaymentRequest.cs` · `90e00652cd40d17534eeba8ba155783a60eaff5d4b71ac80738eab68b1415dd6`
+- PAYMENT-0032 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Commands/Refund/RefundPaymentCommand.cs` · `ef1c8ca5d8cb548ca74172d1b1837e432c76d67181fd03c33d50789974e74d51`
+- PAYMENT-0033 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Commands/Start/StartPaymentCommand.cs` · `32fc48525986f0a6e29a8192195c826465d16e964ae077c1a3aece74c7b0416f`
+- PAYMENT-0034 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Commands/StartTopUp/StartWalletTopUpCommand.cs` · `0f8476df5a6a5634c20dd4933ec4a02904780ae7e44df59b275868d774deaab5`
+- PAYMENT-0035 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Commands/Verify/VerifyPaymentCommand.cs` · `33eeb7260bef27979a9aa3b4b9f6d6e8883e23bd0bd1321076b4dd0f6853cbff`
+- PAYMENT-0036 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Commands/Verify/VerifyPaymentResultDto.cs` · `3d59f3add4c2e6795a4ef2d114515d8ccbafb71988d67f28d3672653b7192e97`
+- PAYMENT-0037 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Dtos/PaymentDto.cs` · `db6e16c648593023c16a2cb558d610f125507aeabdddaaa87f16a66f3b071b82`
+- PAYMENT-0038 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Dtos/PaymentStartResultDto.cs` · `b8ba757e38ee4a4ff8b7cd6e552e9cae2a5336971cb445548933d28a0d23ab9f`
+- PAYMENT-0039 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Queries/GetById/GetPaymentByIdQuery.cs` · `ab36fcd1448bf85fe215ab81f3b81cae10d55019888c786cd6c0b57911da64fc`
+- PAYMENT-0040 · باز · `corevia-payment/src/PaymentService.Application.Contracts/Features/Payments/Queries/GetPaged/GetPaymentsPagedQuery.cs` · `9e180fa2413b3728b945da2018009f00972d43821e1cac7a883e85886109342f`
+- PAYMENT-0041 · باز · `corevia-payment/src/PaymentService.BankGateway.IranTarakonesh/Common/IranTarakoneshTokenCache.cs` · `1760035498a91b3234ebb2f74edb6e4e07cccc2b9280fc8646eda56c1a81f4e5`
+- PAYMENT-0042 · باز · `corevia-payment/src/PaymentService.BankGateway.IranTarakonesh/DependencyInjection.cs` · `870276307ed64bf8279f065d054b40a5d402094de782fab29ffebd3b099cf901`
+- PAYMENT-0043 · باز · `corevia-payment/src/PaymentService.BankGateway.IranTarakonesh/Payments/IranTarakoneshPaymentGateway.cs` · `c4596178ccc4ecb7687648889061d5b9da04db4046b3ccee715d32484daedbe6`
+- PAYMENT-0044 · باز · `corevia-payment/src/PaymentService.BankGateway.Sep/DependencyInjection.cs` · `154b977a5811d3885a4495e8ab6b24ce39b4d0f18615a363acad8a851aa1896e`
+- PAYMENT-0045 · باز · `corevia-payment/src/PaymentService.BankGateway.Sep/Payments/SepPaymentProvider.cs` · `e38d35991af819dd1d01fe8ebefac3526a2a4fd0c66f67b98177241dc2a1c48b`
+- PAYMENT-0046 · باز · `corevia-payment/src/PaymentService.Composition/DependencyInjection.cs` · `448dc72979d5c0bbca6b89f8c882f3fbb7c756607b07c6381c4adf2fd6f3a104`
+- PAYMENT-0047 · باز · `corevia-payment/src/PaymentService.Composition/PaymentApi.cs` · `d11feb8bc0bef203072358900da8b52d5fcd54502a7232b27c5c8ce43d5eba89`
+- PAYMENT-0048 · باز · `corevia-payment/src/PaymentService.Domain/AssemblyMarker.cs` · `2cb36b6e0d336e4668f7659a85606866ccdc3ce7e8891d8140941bde5aaa5ba6`
+- PAYMENT-0049 · باز · `corevia-payment/src/PaymentService.Domain/Clients/CatalogDefaultsDto.cs` · `d5cdde49dec39e23f22b70f2456e76b53517c66ae4e6cfb136e026a03d08399c`
+- PAYMENT-0050 · باز · `corevia-payment/src/PaymentService.Domain/Clients/CustomerDto.cs` · `7bbf6ead36c05f89d437db87bddb4a6ce9b776f355e56ef60cddddc0f6bdbebf`
+- PAYMENT-0051 · باز · `corevia-payment/src/PaymentService.Domain/Clients/InvoiceDtos.cs` · `50b674b5511de47685d91a68ace1be4fef06504de4a2d9b78804dca0efbb77cb`
+- PAYMENT-0052 · باز · `corevia-payment/src/PaymentService.Domain/Clients/OrderDto.cs` · `5520638919218851e0c70b993131087f15e8483d9ec3f6973be73160c51658fe`
+- PAYMENT-0053 · باز · `corevia-payment/src/PaymentService.Domain/Entities/Payment.cs` · `3d49cf4bb0771a5117005d7436ef58864cf8d847007b4cd2828f18d3a0885a01`
+- PAYMENT-0054 · باز · `corevia-payment/src/PaymentService.Domain/Ports/IBusinessIdGuards.cs` · `d03162e514db5ef4cd74baa5f59eb2a3f5a9ba7cd64fb6140116832ac91fc22f`
+- PAYMENT-0055 · باز · `corevia-payment/src/PaymentService.Domain/Ports/ICatalogServiceClient.cs` · `fde9726c57f6bf79086a03ed479c2e1f34f942c999116baa8e15d478c5e10064`
+- PAYMENT-0056 · باز · `corevia-payment/src/PaymentService.Domain/Ports/ICustomerServiceClient.cs` · `5781e4897c723a166dec01f607682c3a03a0037a0dd5c51f833c2fa9d9116788`
+- PAYMENT-0057 · باز · `corevia-payment/src/PaymentService.Domain/Ports/IDbInitializer.cs` · `f90d22bb48c0e220b94cc29096c7234afd853f19bfa25199caedc4bf86955cb8`
+- PAYMENT-0058 · باز · `corevia-payment/src/PaymentService.Domain/Ports/IInvoiceServiceClient.cs` · `39e4a51373047745c67ff8d6df8805ea5087bb202b514c61eb9635d5ae7f6aa4`
+- PAYMENT-0059 · باز · `corevia-payment/src/PaymentService.Domain/Ports/INotificationServiceClient.cs` · `8a9d959330f02bc7343b80b17700cfd22bc819678a15393105fcf2e651d71c37`
+- PAYMENT-0060 · باز · `corevia-payment/src/PaymentService.Domain/Ports/IOrderServiceClient.cs` · `6e2af52c063778fca6d239cc27fe5343554f9714434376196a35aa604abaff95`
+- PAYMENT-0061 · باز · `corevia-payment/src/PaymentService.Domain/Ports/IPaymentProvider.cs` · `8c5be43b3f2a5d5fca028d55b0074059c9cba0b0a1b6f471f3db9c6e4a6bb9c4`
+- PAYMENT-0062 · باز · `corevia-payment/src/PaymentService.Domain/Ports/IPaymentProviderFactory.cs` · `86612359781a1b30b260a03d20b9a06eb23e72282b3078301db566b501ebcc1b`
+- PAYMENT-0063 · باز · `corevia-payment/src/PaymentService.Domain/Ports/IPaymentRepository.cs` · `1edf9779b3e60947b89303257389bf1593a938afc5a0be2c9450b5b3f7d18bdd`
+- PAYMENT-0064 · باز · `corevia-payment/src/PaymentService.Domain/Tenancy/ITenantOwned.cs` · `271cb57329a2ea498b702ba533b8d587e9b385d00e5a9dcd6430bddf571b4441`
+- PAYMENT-0065 · باز · `corevia-payment/src/PaymentService.Domain.Shared/Entities/PaymentNotificationStatus.cs` · `44cbcd6931e5b58a71340dddf4d24b9174e2a26775ac16f1d2d2950623e15c16`
+- PAYMENT-0066 · باز · `corevia-payment/src/PaymentService.Domain.Shared/Entities/PaymentProvider.cs` · `8e0823dceea1598d8393638d88384881de0f801bc3e3b769cc8002b9058deb9f`
+- PAYMENT-0067 · باز · `corevia-payment/src/PaymentService.Domain.Shared/Entities/PaymentPurpose.cs` · `f3df7ab5f261ba2575ddbb82ae2926b1f4c585547a6a9fc3b6103c0a9051b115`
+- PAYMENT-0068 · باز · `corevia-payment/src/PaymentService.Domain.Shared/Entities/PaymentStatus.cs` · `f20316c484958a1ab01e34a9c447ecaca5284ec2415fe783def8087062812edf`
+- PAYMENT-0069 · باز · `corevia-payment/src/PaymentService.HttpApi/Controllers/MePaymentsController.cs` · `bcaacdbbf407b029a52ccd923949d0f535c85d6d79a5874cffa2491d20e37a7d`
+  - L15 · `[Route("v1/api/Me/Payments")]`
+  - L26 · `[HttpGet]`
+  - L58 · `[HttpGet("{id:guid}")]`
+- PAYMENT-0070 · باز · `corevia-payment/src/PaymentService.HttpApi/Controllers/PaymentController.cs` · `9aa778b5dcf7dd5583a2edf17acdc6b10c48f017d7917507d02dc04a9feb8393`
+  - L26 · `[Route("v1/api/[controller]")]`
+  - L53 · `[HttpPost]`
+  - L71 · `[HttpPost("WalletTopUps")]`
+  - L98 · `[HttpPost("Verify")]`
+  - L110 · `[HttpPost("Callback/Sep")]`
+  - L157 · `[HttpPost("~/Callback/IranTarakonesh")]`
+  - L239 · `[HttpPost("Refund")]`
+  - L250 · `[HttpGet("{id:guid}")]`
+  - L260 · `[HttpGet("Paged")]`
+- PAYMENT-0071 · باز · `corevia-payment/src/PaymentService.HttpApi/Health/HealthEndpoints.cs` · `7c6ecb4df05d90bea245a91a50b169ac8b506402802558def426b40c80d746d8`
+- PAYMENT-0072 · باز · `corevia-payment/src/PaymentService.HttpApi/Security/PaymentAuthorization.cs` · `5b82b228d5e1e5628e89c42fdbc688c17bfc2a03ec58343b2048f2022418ec3a`
+- PAYMENT-0073 · باز · `corevia-payment/src/PaymentService.HttpApi/StaticPages/ResultPage.cs` · `f409dffbf28ff7bdce98e95bae3a1798b376b1e5c400bf425a3d12240712ce9c`
+- PAYMENT-0074 · باز · `corevia-payment/src/PaymentService.HttpApi.Client/Common/ApiRoute.cs` · `74c70af58813bd4445e574e84538c9d9574184f18bbbc072cd1ed8fa34141574`
+- PAYMENT-0075 · باز · `corevia-payment/src/PaymentService.HttpApi.Client/MePayments/MePaymentsClient.cs` · `2c2fb0dca2c18073608277b961204a58a8767df3758ca7d5f83c65dfc40e397a`
+- PAYMENT-0076 · باز · `corevia-payment/src/PaymentService.HttpApi.Client/Payments/PaymentClient.cs` · `c29193a174ee6494a1cf15cfe0c45abf9a61d5235d677168096511d5c932b73e`
+- PAYMENT-0077 · باز · `corevia-payment/src/PaymentService.Infrastructure/BusinessIds/SepidarBusinessIdGuards.cs` · `e4c2fe188ad86b94b06c3d10132896bf2df3229511f8040144e93dbc0b080f6d`
+- PAYMENT-0078 · باز · `corevia-payment/src/PaymentService.Infrastructure/Configuration/AuthenticationOptions.cs` · `6a6ac9676a5e66b678d89df25eb56155a9c75beca95cb6b7edeecabbb63531e4`
+- PAYMENT-0079 · باز · `corevia-payment/src/PaymentService.Infrastructure/Configuration/KeycloakOptions.cs` · `9535109756b42a31188978b611a0be5b868ead4b96549b7635ba321ada76b2bc`
+- PAYMENT-0080 · باز · `corevia-payment/src/PaymentService.Infrastructure/DependencyInjection.cs` · `17da3cbb6bd3ab56d4660de1775ffb2d2bc7ef140f02ab6575209bd28ef82b87`
+- PAYMENT-0081 · باز · `corevia-payment/src/PaymentService.Infrastructure/Payments/PaymentGatewayFactory.cs` · `5dba5395f9827b7f3b2ba1d6562bf6ae09cbe2a13cbb7aecaed5e1a13a2eb586`
+- PAYMENT-0082 · باز · `corevia-payment/src/PaymentService.Infrastructure/PostProcessing/PaymentPostProcessingRetryWorker.cs` · `ec249dc3ff1628a64b455d5936afc994e2ef05c9f728421e18bff3aad1d3d2b5`
+- PAYMENT-0083 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Context/PaymentDbContext.cs` · `b52e87d2ed0c5fd0a2104588853b855db4daed206d356f8a7dcf9e47c8e527d1`
+- PAYMENT-0084 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Context/PaymentDbContextFactory.cs` · `16ee7836d1d439d38a98ccd8eb24d81512b1d9359a55e39f71597fdac67271a8`
+- PAYMENT-0085 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/DependencyInjection.cs` · `10f05b14c017d2a0d77808078a7423e46ae5bb7cc8e490aa26b433bbb05b7bf6`
+- PAYMENT-0086 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Initialization/DatabaseReadiness.cs` · `d69bc8ba96cf5878c479101bcfa02dd91e567709a54d059e773f56010e3b145d`
+- PAYMENT-0087 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Initialization/DbInitializer.cs` · `c2305dd2345471aab6d301ce8b79aa1597bf8446b19ca8710d0ef3003ee8d96b`
+- PAYMENT-0088 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/20260617073026_InitialPaymentSchema.Designer.cs` · `0518aef09571efa32297c546ee67344dc2d61817c462409abf9211c3112a642b`
+- PAYMENT-0089 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/20260617073026_InitialPaymentSchema.cs` · `c751522c4fa8e1689ef142bc55d2f6fe4dd3e80d84d8ebe0f6142b00aabc1ed4`
+- PAYMENT-0090 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/20260629090000_UseInvoiceBusinessId.Designer.cs` · `2c1a737c61bd017aa7d134b30aadd22992f825f88deacccba845fec12bc42381`
+- PAYMENT-0091 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/20260629090000_UseInvoiceBusinessId.cs` · `af3021ea152b6c3cf551a318be25e6f2f8e646188c89a7817c9f3851a156d25a`
+- PAYMENT-0092 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/20260630090000_AddPaymentPurposeAndReference.cs` · `8530cca0d265945b4f7fe68fd46774446f42b563de7f34568b3f6cd302dbe075`
+- PAYMENT-0093 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/20261028055821_AddTenantId.Designer.cs` · `10236a511de9d5c58e5deb4f632f55bac598aa196e513ba4ebdb582ad8058332`
+- PAYMENT-0094 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/20261028055821_AddTenantId.cs` · `c5b39c24a69d98562451ecf55ab19f94af109f2c81b40e9b59128772e90614df`
+- PAYMENT-0095 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Migrations/PaymentDbContextModelSnapshot.cs` · `114fcc46e49e3e9d41a24e7b2bc9ad6af1a62c05274aa0f319caedb35a833fef`
+- PAYMENT-0096 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Providers/RequiredPasswordDatabaseProvider.cs` · `3edd4659a814d42d11f279d708ed710aaaf30d3b8e2760903555ba085f9f879e`
+- PAYMENT-0097 · باز · `corevia-payment/src/PaymentService.Infrastructure.Database/Repositories/PaymentRepository.cs` · `3f95c1d7b6ad2dc17465d982a1a88d769422cabeb4dfdd3160faefc116bc6fd4`
+- PAYMENT-0098 · باز · `corevia-payment/src/PaymentService.Link.Events.RabbitMQ/ConfirmedRabbitMqPublisher.cs` · `d1154329aad4de6cf26f9862e1db4192f85df1270ade6b978e5aebed18758b19`
+- PAYMENT-0099 · باز · `corevia-payment/src/PaymentService.Link.Events.RabbitMQ/DependencyInjection.cs` · `443a9f506b31f56c9a6c3ad63956061dcc3c7886b5325f7b7d40c9b6395b37aa`
+- PAYMENT-0100 · باز · `corevia-payment/src/PaymentService.Link.Events.RabbitMQ/EventsRabbitMqOptions.cs` · `309c5a997a85da4ab753839acbc808cc63c8d0fc82ad959bf59295fa2bca4ac4`
+- PAYMENT-0101 · باز · `corevia-payment/src/PaymentService.Link.Events.RabbitMQ/IPaymentEventPublisher.cs` · `ef3b0bee50e05bb6196c7202338112a4f44e37e6e59442f795752a1ce0f5c6fa`
+- PAYMENT-0102 · باز · `corevia-payment/src/PaymentService.Link.Events.RabbitMQ/NotificationEventsClient.cs` · `2e9ea47a20f981ffc97247e8bf77282e2d26630bdb9b343eb3e73ce135145615`
+- PAYMENT-0103 · باز · `corevia-payment/src/PaymentService.Link.Events.RabbitMQ/PaymentNotificationRequested.cs` · `e82a02fa04632e169a5296dbfebfb42bd7c0216032699affc0a5d0a9e0fb73ce`
+- PAYMENT-0104 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/DependencyInjection.cs` · `5e882660c407cd7b37f54a590a95ecdbc51406c68dc01b1ae2837c29681a4fdc`
+- PAYMENT-0105 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/ServiceClients/CatalogServiceClient.cs` · `909b42364ddd9fc98102fc19c826108090653a04ff19753e1bb2595f9cf5f565`
+- PAYMENT-0106 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/ServiceClients/CustomerServiceClient.cs` · `da8467eef85bad85bdd243ad766d0183b56390addf372767b2461cbc8612ac8b`
+- PAYMENT-0107 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/ServiceClients/InvoiceServiceClient.cs` · `72438fe9ff6f455c49e280e7add3122f1559ae6a4b45a1f25a5661cd5a93926d`
+- PAYMENT-0108 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/ServiceClients/NotificationServiceClient.cs` · `29c3b7bb5bd14faca350bd93ff2452e884ac545aba773bb8830758f3814be69b`
+- PAYMENT-0109 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/ServiceClients/OrderServiceClient.cs` · `e23a9c69edecfa6b3a7139a3c6198fc3e9802fa8ea0477fe5af440b20d0238fa`
+- PAYMENT-0110 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/ServiceClients/ServiceClientsOptions.cs` · `1f3ac8686a790ff7152f985e6064a1fca35ae538df842dbce7df7f7a9128a46e`
+- PAYMENT-0111 · باز · `corevia-payment/src/PaymentService.Link.Peers.Rest/ServiceClients/ServiceRestClient.cs` · `605a7186778db1ac71e22857f0c93c95cc7f9d1ee3a7302bcd3dd5eeaadb6177`
+- PAYMENT-0112 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/McpApprovalVerifier.cs` · `ed8b78bbb65e2c0964a6b557948863a067979e9e699c493768f74ab8d183df34`
+- PAYMENT-0113 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/McpAudit.cs` · `d35a54b33d6d64cab815dd658dd34fb0c3faf585dc382429f601eb19e39acf40`
+- PAYMENT-0114 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/McpAuthentication.cs` · `42cfcd1cdbabf7f815498d40c9f76254b39b070cfdf8b8e01e2fac9cc0637721`
+- PAYMENT-0115 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/McpExecutionContext.cs` · `c104bbeb40715d91b36c6d55e14c67cab8c4608d44add334a871a69018bd6b25`
+- PAYMENT-0116 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/McpSignedEnvelope.cs` · `032cf81cb523bccf0331a77fea6f0a790bfbf5cc1ff38476bff447e7691a17ee`
+- PAYMENT-0117 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/McpTransportSelector.cs` · `a0130a53f5998a7984aabd3fab77c16a64af98f5127eb165a202eed3b01e1d0f`
+- PAYMENT-0118 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/PaymentMcpExecutionContextResolver.cs` · `ea795ba450d92ee624b22a45a76d9b86771cc13c35ef7ef79970601af4fc3d55`
+- PAYMENT-0119 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/PaymentMcpOptions.cs` · `1dc5e0a6ae2e94c5a41ccb5925a296154c80ed3426eb83ffffac62f8c464a3c5`
+- PAYMENT-0120 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/PaymentMcpToolCatalog.cs` · `8fcda358723c7fde06e8ba845674a99acc1ace912da2b9698fa5d9138f047a89`
+- PAYMENT-0121 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/PaymentMcpToolExecutor.cs` · `3963a819c4af65399b0ef80d0ab62081ddafdc71ec4130079053cc4153e22e57`
+- PAYMENT-0122 · باز · `corevia-payment/src/PaymentService.Mcp/Mcp/PaymentMcpTools.cs` · `eeccc63c3cd220ef68c62ded11342750c8794cae5057abf59de68868b0e18933`
+- PAYMENT-0123 · باز · `corevia-payment/src/PaymentService.Mcp/Program.cs` · `ec583b8f3943021e89598203023cede9dbd6757c2c7971300ef6034dd641fec8`
+- PAYMENT-0124 · باز · `corevia-payment/test/PaymentService.Api.Tests/AccessEnforcementTests.cs` · `87dc8c5c52eeaed41e576c75966218dd4452b368eea5dce7106784996f54ea7a`
+  - L37 · `public void Every_action_is_anonymous_by_design_or_asks_for_a_known_permission_and_no_old_policy_is_left()`
+  - L51 · `public void The_routes_ask_for_the_permission_the_contract_names()`
+  - L70 · `public void The_catalog_names_the_permission_each_route_asks_for()`
+  - L98 · `public async Task A_token_without_the_scope_gets_403_on_the_real_controllers(string verb, string path, string scopes)`
+  - L110 · `public async Task A_request_without_a_token_is_401(string verb, string path)`
+  - L117 · `public async Task The_read_scope_reads_the_write_scope_still_reads_and_an_operator_passes()`
+  - L127 · `public async Task Verify_stays_open_to_payment_self_and_payment_write_and_closed_to_the_others()`
+  - L146 · `public async Task Scopes_open_exactly_their_permissions_and_a_configured_role_holds_what_it_grants()`
+- PAYMENT-0125 · باز · `corevia-payment/test/PaymentService.Api.Tests/CallbackTests.cs` · `30f61b99d5a122e7039c58daffda6e91e5a9685bc2b72363afe0296f4011345a`
+  - L20 · `public async Task Successful_callback_verifies_with_the_bank_and_redirects_to_the_receipt_page()`
+  - L35 · `public async Task A_repeated_callback_is_idempotent_and_never_verifies_twice()`
+  - L49 · `public async Task Callback_state_other_than_ok_marks_the_payment_failed_without_calling_the_bank()`
+  - L66 · `public async Task Callback_state_canceled_marks_the_payment_cancelled(string state)`
+  - L77 · `public async Task A_late_failure_callback_never_downgrades_a_succeeded_payment()`
+  - L89 · `public async Task A_missing_reference_number_is_treated_as_a_failure_callback()`
+  - L102 · `public async Task Bank_verification_rejection_redirects_as_failed_and_fails_the_payment()`
+  - L115 · `public async Task An_invalid_payment_reference_is_a_bad_request()`
+  - L123 · `public async Task Without_a_configured_receipt_url_the_callback_answers_bad_request()`
+  - L132 · `public async Task The_callback_endpoint_is_anonymous()`
+  - L180 · `public async Task Confirmed_callback_verifies_the_payment_and_runs_post_processing()`
+  - L194 · `public async Task A_repeated_confirmed_callback_is_idempotent()`
+  - L210 · `public async Task Gateway_failure_cancel_status_marks_the_payment_cancelled()`
+  - L226 · `public async Task Awaiting_or_unexpected_statuses_acknowledge_without_changing_the_payment(int status)`
+  - L239 · `public async Task Unknown_or_missing_reference_numbers_are_acknowledged_and_ignored()`
+  - L253 · `public async Task A_sep_payment_with_the_same_reference_is_never_touched_by_the_irantarakonesh_callback()`
+  - L264 · `public async Task The_callback_is_served_at_the_short_public_path_only()`
+- PAYMENT-0126 · باز · `corevia-payment/test/PaymentService.Api.Tests/GlobalUsings.cs` · `50436eb3a60162e0cfad749eddfb06f8908f821a90ca44532df946a53e071359`
+- PAYMENT-0127 · باز · `corevia-payment/test/PaymentService.Api.Tests/HealthEndpointsTests.cs` · `236129f28d68d932e9167c8d902ce9d1b87269a91d1720782ec1d830dad436d8`
+  - L25 · `public Task InitializeAsync() => Task.CompletedTask;`
+  - L27 · `public async Task DisposeAsync()`
+  - L67 · `public async Task Ready_returns_200_when_the_database_is_reachable()`
+  - L78 · `public async Task Ready_returns_503_when_the_database_check_fails()`
+  - L88 · `public async Task Liveness_stays_cheap_and_returns_200_even_when_the_database_is_down()`
+- PAYMENT-0128 · باز · `corevia-payment/test/PaymentService.Api.Tests/OpenApiSnapshotTests.cs` · `411a105bd358708a4c62bdfb63e04bf134f4b9ce3307e49fa73d1a1459028a00`
+  - L23 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- PAYMENT-0129 · باز · `corevia-payment/test/PaymentService.Api.Tests/PaymentEndpointsTests.cs` · `5b53c220ea6cf99fcaef2956b505714dcc7ec1d12ca5724c90f07944de40616f`
+  - L18 · `public async Task Every_protected_route_requires_authentication()`
+  - L39 · `public async Task Start_requires_the_self_scope_and_returns_the_gateway_redirect()`
+  - L56 · `public async Task SuperAdmin_passes_every_policy()`
+  - L64 · `public async Task Start_uses_the_requested_provider_and_a_gateway_failure_is_a_502_with_the_error_code()`
+  - L78 · `public async Task Start_domain_errors_are_mapped_by_the_kit_error_contract()`
+  - L95 · `public async Task Wallet_top_up_is_a_404_when_the_deployment_has_it_disabled_and_works_when_enabled()`
+  - L115 · `public async Task A_self_caller_can_verify_only_their_own_payment_while_a_service_caller_can_verify_any()`
+  - L131 · `public async Task Sep_style_verify_aliases_resnum_and_refnum_are_accepted()`
+  - L144 · `public async Task Admin_routes_require_the_write_scope()`
+  - L163 · `public async Task Refund_is_a_409_not_supported_for_succeeded_payments_and_not_allowed_otherwise()`
+  - L179 · `public async Task Me_payments_only_expose_the_callers_own_payments()`
+- PAYMENT-0130 · باز · `corevia-payment/test/PaymentService.Api.Tests/Support/ApiFixture.cs` · `10e91c099d203dc13d883e924c1bd2bb0eb28441725dd4e9b90a8a9185483f2b`
+  - L91 · `public Task UpdateAsync(Payment payment, CancellationToken cancellationToken) => Task.CompletedTask;`
+  - L237 · `public Task UpdateOrderStatusAsync(string orderId, int status, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L238 · `public Task CloseOrderAsync(string orderId, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+- PAYMENT-0131 · باز · `corevia-payment/test/PaymentService.Application.Tests/GlobalUsings.cs` · `50436eb3a60162e0cfad749eddfb06f8908f821a90ca44532df946a53e071359`
+- PAYMENT-0132 · باز · `corevia-payment/test/PaymentService.Application.Tests/QueriesRefundAndValidatorTests.cs` · `682ff6d4403b4b2afc598c91b3fedc5a6a25848d62f5475031c8e45b22a20f48`
+  - L17 · `public async Task Refund_of_an_unknown_payment_is_not_found()`
+  - L28 · `public async Task Refund_is_only_allowed_for_succeeded_payments(PaymentStatus status)`
+  - L38 · `public async Task Refund_of_a_succeeded_payment_reports_that_the_gateway_does_not_support_it()`
+  - L51 · `public async Task GetById_maps_the_payment_and_returns_null_when_absent()`
+  - L67 · `public async Task GetPaged_maps_items_and_reports_paging_metadata()`
+  - L94 · `public void A_valid_start_command_passes()`
+  - L99 · `public void Missing_user_is_rejected(string user, string code)`
+  - L103 · `public void Checkout_needs_invoice_or_order()`
+  - L107 · `public void Wrong_invoice_and_order_formats_are_rejected()`
+  - L117 · `public void Amount_range_is_enforced(long amount, string code)`
+  - L121 · `public void Urls_must_be_absolute_http_or_https()`
+  - L130 · `public void Undefined_provider_is_rejected()`
+  - L134 · `public void Command_validator_currently_accepts_only_the_sep_provider()`
+  - L144 · `public void Verify_refund_and_query_validators_enforce_ids_and_paging()`
+- PAYMENT-0133 · باز · `corevia-payment/test/PaymentService.Application.Tests/StartPaymentTests.cs` · `935c8a972f8b8c2a110e867ecc4b55cb5681ff5283484c6f1f992dde867d944e`
+  - L24 · `public async Task Start_creates_a_pending_payment_and_returns_the_gateway_redirect()`
+  - L42 · `public async Task Provider_switching_routes_the_start_to_the_matching_gateway()`
+  - L57 · `public async Task Undefined_provider_is_a_bad_request()`
+  - L67 · `public async Task Checkout_requires_an_invoice_or_an_order()`
+  - L76 · `public async Task Invalid_sepidar_invoice_id_is_rejected()`
+  - L85 · `public async Task Order_reference_must_be_a_local_guid()`
+  - L99 · `public async Task Amount_outside_the_allowed_range_is_rejected(long amount, string code)`
+  - L108 · `public async Task Amount_boundaries_are_accepted()`
+  - L117 · `public async Task An_open_payment_for_the_same_order_blocks_a_duplicate_gateway_redirect()`
+  - L132 · `public async Task A_finished_payment_for_the_same_order_does_not_block_a_new_attempt()`
+  - L144 · `public async Task An_open_payment_for_the_same_reference_blocks_a_duplicate()`
+  - L159 · `public async Task Gateway_failure_marks_the_payment_failed_and_surfaces_a_bad_gateway_error()`
+  - L183 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : MediatR.IRequest`
+  - L193 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L195 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : MediatR.INotification`
+  - L208 · `public async Task Top_up_starts_a_wallet_top_up_payment_keyed_by_the_intent_without_order_or_invoice()`
+  - L230 · `public async Task Invalid_top_up_requests_are_bad_requests(string scenario, string code)`
+- PAYMENT-0134 · باز · `corevia-payment/test/PaymentService.Application.Tests/Support/Fakes.cs` · `c8585bc68b98d856811f176e5b25431646194006c15928de7cd1ef3c35eef114`
+  - L52 · `public Task UpdateAsync(Payment payment, CancellationToken cancellationToken)`
+  - L124 · `public Task UpdateOrderStatusAsync(string orderId, int status, CancellationToken cancellationToken = default)`
+  - L131 · `public Task CloseOrderAsync(string orderId, CancellationToken cancellationToken = default)`
+- PAYMENT-0135 · باز · `corevia-payment/test/PaymentService.Application.Tests/VerifyPaymentTests.cs` · `75745a8ba1ccb28bd13f7403a575324606193aaf988c2b7e8f5bc642a1685a3b`
+  - L16 · `public async Task Unknown_payment_is_not_found()`
+  - L24 · `public async Task A_caller_cannot_verify_someone_elses_payment()`
+  - L36 · `public async Task Successful_verification_marks_the_payment_succeeded_and_records_the_tracking_code()`
+  - L53 · `public async Task Notifications_disabled_marks_success_notification_not_required()`
+  - L65 · `public async Task Verification_is_routed_to_the_gateway_of_the_payment_provider()`
+  - L77 · `public async Task Verification_is_idempotent_once_the_payment_has_succeeded()`
+  - L96 · `public async Task Verify_on_a_non_pending_payment_reports_its_state_without_calling_the_gateway(PaymentStatus status, string message)`
+  - L111 · `public async Task A_missing_reference_number_is_a_bad_request(string? reference)`
+  - L122 · `public async Task Rejected_verification_fails_the_payment_and_flags_the_order_as_payment_failed()`
+  - L138 · `public async Task Order_service_outage_does_not_change_the_failed_outcome()`
+  - L152 · `public async Task Callback_style_verification_defers_post_payment_orchestration()`
+  - L174 · `public async Task Checkout_orchestration_creates_receipt_and_invoice_confirms_and_closes_the_order()`
+  - L197 · `public async Task Orchestration_failure_never_fails_a_payment_the_bank_confirmed()`
+  - L211 · `public async Task A_failed_order_close_is_flagged_for_background_retry_but_payment_stays_succeeded()`
+  - L225 · `public async Task Wallet_top_up_creates_a_standalone_receipt()`
+  - L238 · `public async Task Wallet_top_up_is_skipped_when_the_deployment_has_it_disabled()`
+  - L254 · `public async Task Wallet_top_up_without_a_default_bank_account_records_the_error_and_keeps_the_payment_succeeded()`
+  - L267 · `public async Task Already_succeeded_checkout_with_incomplete_orchestration_is_retried_on_verify()`
+- PAYMENT-0136 · باز · `corevia-payment/test/PaymentService.Domain.Tests/DomainLayerTests.cs` · `f1db392ca373d25a95536db73f7930e5a429ba9b9792bec75011f509ce50f5b2`
+  - L12 · `public void Layer_does_not_reference_a_project_it_must_not_know()`
+  - L23 · `public void Layer_assembly_is_loadable() =>`
+- PAYMENT-0137 · باز · `corevia-payment/test/PaymentService.HttpApi.Client.Tests/MePaymentsClientTests.cs` · `3ab610b632b78ec119283ec5136bdd1a5ebf73f9a65811e09fc1b2e9465b437c`
+  - L24 · `public async Task GetMyPayments_sends_GET_to_the_route()`
+  - L33 · `public async Task GetMyPaymentById_sends_GET_to_the_route()`
+- PAYMENT-0138 · باز · `corevia-payment/test/PaymentService.HttpApi.Client.Tests/PaymentClientTests.cs` · `65d49027d091772b8384ba88969f02249152cb3c545b1e0ba763110de251016a`
+  - L24 · `public async Task Start_sends_POST_to_the_route()`
+  - L33 · `public async Task StartWalletTopUp_sends_POST_to_the_route()`
+  - L42 · `public async Task Verify_sends_POST_to_the_route()`
+  - L51 · `public async Task IranTarakoneshCallback_sends_POST_to_the_route()`
+  - L60 · `public async Task Refund_sends_POST_to_the_route()`
+  - L69 · `public async Task GetById_sends_GET_to_the_route()`
+  - L78 · `public async Task GetPaged_sends_GET_to_the_route()`
+- PAYMENT-0139 · باز · `corevia-payment/test/PaymentService.HttpApi.Client.Tests/RouteParityTests.cs` · `7a3387be81e75e14568f8f0fd057c01b61be12a2e8c6534d6512b9e75deba15c`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- PAYMENT-0140 · باز · `corevia-payment/test/PaymentService.HttpApi.Client.Tests/Support/Recording.cs` · `c19e84a9f3f731cad4fae77d1dd70117d07fba67148418de865c7fafdb3e1360`
+- PAYMENT-0141 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/Database/DatabaseTests.cs` · `014d7d3f0f46b96ef643ffeecbfca3ab5b48db3e879322b5a3a28bc9986d25a9`
+  - L48 · `public void Configured_keys_are_used_and_payment_db_wins_over_postgres_db()`
+  - L66 · `public void Postgres_db_is_the_fallback_database_key()`
+  - L73 · `public void Blank_values_fall_back_to_the_defaults_instead_of_producing_an_invalid_host()`
+  - L91 · `public void The_repository_and_initializer_ports_are_registered()`
+  - L126 · `public void Migrations_live_in_the_database_assembly_so_the_kit_provider_finds_them()`
+  - L139 · `public async Task Reachable_database_is_ready()`
+  - L148 · `public async Task Unreachable_database_is_not_ready_and_never_throws()`
+  - L188 · `public async Task Add_get_and_update_round_trip()`
+  - L203 · `public async Task Provider_payment_id_lookup_is_scoped_to_the_provider_and_returns_the_newest()`
+  - L217 · `public async Task Open_lookups_consider_only_created_or_pending_payments_of_the_same_user()`
+  - L234 · `public async Task Paging_filters_orders_newest_first_and_counts_the_total()`
+  - L251 · `public async Task Post_processing_candidates_are_succeeded_payments_only_and_bounded_by_the_batch_size()`
+- PAYMENT-0142 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/Database/PaymentTenancyTests.cs` · `5fbded679033d2b83744066d02772edfb2b008691f4cb21c0a158806f85b2cb9`
+  - L30 · `public async Task A_new_payment_gets_the_tenant_of_the_caller()`
+  - L38 · `public async Task A_caller_sees_only_the_payments_of_their_tenant()`
+  - L52 · `public async Task A_caller_without_a_tenant_sees_nothing_and_cannot_create()`
+  - L63 · `public async Task An_operator_sees_every_tenant_and_must_name_the_tenant_of_a_new_payment()`
+  - L75 · `public async Task The_system_paths_cross_tenants_and_the_normal_lookup_does_not()`
+  - L90 · `public async Task A_context_without_a_caller_is_unfiltered_for_reads_such_as_a_migration_or_a_tool()`
+- PAYMENT-0143 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/EventsRabbitMq/CompositionSelectionTests.cs` · `3ab798ad2654f47270fa3e289544873530aa82f19c9824dd53206ed39d342e00`
+  - L26 · `public void Default_selection_keeps_the_rest_notification_client()`
+  - L34 · `public void Events_selector_replaces_only_the_notification_client()`
+- PAYMENT-0144 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/EventsRabbitMq/NotificationEventsClientTests.cs` · `bbdcc6cf57c9ee12ede877cd73d01cd8bf23077745af67d1191d5514a02736ee`
+  - L18 · `public Task PublishAsync(string exchange, string routingKey, string messageId, ReadOnlyMemory<byte> body, CancellationToken ct = default)`
+  - L30 · `public async Task Publishes_camelCase_event_to_the_payment_exchange_and_returns_event_id()`
+  - L53 · `public async Task Port_method_publishes_without_payment_id()`
+  - L64 · `public async Task Each_call_gets_a_new_event_id()`
+  - L74 · `public async Task Broker_failure_returns_failed_result_not_exception()`
+  - L83 · `public async Task Cancellation_is_not_swallowed()`
+- PAYMENT-0145 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/Gateways/IranTarakoneshGatewayTests.cs` · `e5e174b08a2c316d1b614b95e49f45d66ee69c59c3d46faea5e04d734a5eeffb`
+  - L59 · `public async Task Start_acquires_a_token_then_issues_the_invoice_and_returns_the_payment_link_and_ref_number()`
+  - L87 · `public async Task Production_environment_switches_the_base_url()`
+  - L95 · `public async Task The_access_token_is_cached_across_start_calls()`
+  - L110 · `public async Task Start_without_gateway_credentials_fails_without_calling_the_bank(string missingKey)`
+  - L122 · `public async Task Start_requires_a_mobile_number(string? phone)`
+  - L131 · `public async Task A_mobile_that_already_has_a_leading_zero_is_not_prefixed_again()`
+  - L140 · `public async Task Rejected_invoice_surfaces_the_bank_message()`
+  - L149 · `public async Task Success_flag_without_a_reference_number_is_a_failure()`
+  - L156 · `public async Task Response_casing_and_a_string_ref_number_are_both_accepted()`
+  - L165 · `public async Task Invoice_http_failure_is_reported_as_a_connection_failure()`
+  - L181 · `public async Task A_token_endpoint_failure_is_reported_not_thrown()`
+  - L196 · `public async Task Network_failure_and_timeout_are_reported_not_thrown()`
+  - L213 · `public async Task Verify_accepts_only_the_reference_number_the_invoice_was_issued_with()`
+  - L231 · `public async Task Both_gateways_registered_together_each_call_their_own_bank_host()`
+- PAYMENT-0146 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/Gateways/SepGatewayTests.cs` · `24024f8149d1496bc4d7533d4b61eac0dc8fccb5d67f17c7416098fdbd0c5856`
+  - L44 · `public async Task Start_posts_the_token_request_and_returns_the_send_token_redirect()`
+  - L65 · `public async Task Start_without_a_terminal_id_fails_without_calling_the_bank()`
+  - L80 · `public async Task Start_with_an_invalid_callback_url_fails_without_calling_the_bank(string callback)`
+  - L92 · `public async Task Start_http_failure_is_reported_as_a_connection_failure()`
+  - L106 · `public async Task Start_rejection_codes_are_mapped_to_readable_messages(int code, string message)`
+  - L115 · `public async Task Start_unknown_rejection_falls_back_to_the_bank_description()`
+  - L123 · `public async Task Start_status_one_without_a_token_is_a_failure()`
+  - L130 · `public async Task Start_network_failure_is_reported_not_thrown()`
+  - L144 · `public async Task Start_timeout_is_reported_as_a_gateway_timeout()`
+  - L157 · `public async Task Verify_success_returns_the_trace_number_and_a_masked_card()`
+  - L175 · `public async Task Verify_rejects_an_amount_that_differs_from_the_stored_payment()`
+  - L189 · `public async Task Verify_result_codes_are_mapped(int code, string message)`
+  - L200 · `public async Task Verify_requires_a_reference_number_and_does_not_call_the_bank(string reference)`
+  - L210 · `public async Task Verify_http_failure_and_empty_body_are_failures()`
+  - L220 · `public async Task Verify_network_failure_is_reported_not_thrown()`
+  - L233 · `public async Task Verify_without_a_terminal_id_fails_without_calling_the_bank()`
+- PAYMENT-0147 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/GlobalUsings.cs` · `50436eb3a60162e0cfad749eddfb06f8908f821a90ca44532df946a53e071359`
+- PAYMENT-0148 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/PostProcessingWorkerTests.cs` · `f6c9a4a20f65cb7f10bb5164d61493ea978482d3a4ff29469039e81d69624d8b`
+  - L27 · `public Task UpdateAsync(Payment payment, CancellationToken cancellationToken) => throw new NotSupportedException();`
+  - L52 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotSupportedException();`
+  - L56 · `public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;`
+  - L57 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification => Task.CompletedTask;`
+  - L72 · `public async Task Each_pending_payment_is_retried_through_verify_without_a_reference_number_and_one_failure_does_not_stop_the_batch()`
+  - L92 · `public async Task A_disabled_worker_does_nothing()`
+- PAYMENT-0149 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/ServiceClients/ServiceClientTests.cs` · `3396a32dc8b0f813ea0667ef405f84a22df144042ee757f28bef8524f99d773b`
+  - L54 · `public async Task Order_get_returns_the_order_and_calls_the_expected_route()`
+  - L68 · `public async Task Order_get_maps_404_to_null()`
+  - L75 · `public async Task Order_get_server_error_becomes_an_external_service_exception()`
+  - L83 · `public async Task Order_wallet_top_up_posts_the_intent_and_returns_the_order_id()`
+  - L104 · `public async Task Order_wallet_top_up_with_an_empty_response_is_an_external_failure(string json)`
+  - L111 · `public async Task Order_status_update_uses_put_and_failures_are_external_service_errors()`
+  - L128 · `public async Task Order_close_posts_an_empty_body_and_failures_are_external_service_errors()`
+  - L141 · `public async Task Order_network_failure_is_an_external_service_exception_with_the_cause_attached()`
+  - L151 · `public async Task Invoice_get_returns_the_invoice_and_escapes_the_id()`
+  - L160 · `public async Task Invoice_get_404_is_null_and_other_failures_are_external_errors()`
+  - L168 · `public async Task Invoice_based_on_quotation_returns_the_new_invoice_id()`
+  - L179 · `public async Task Invoice_failure_surfaces_the_public_error_message_from_the_service()`
+  - L187 · `public async Task Invoice_create_direct_posts_the_draft_then_reads_the_created_invoice_back()`
+  - L206 · `public async Task Invoice_create_direct_fails_when_the_created_invoice_cannot_be_read_back()`
+  - L216 · `public async Task Invoice_receipts_return_ids_and_use_the_expected_routes()`
+  - L229 · `public async Task Invoice_receipt_failures_are_external_service_errors()`
+  - L240 · `public async Task Notification_success_returns_the_message_id()`
+  - L256 · `public async Task Notification_rejection_is_reported_without_throwing()`
+  - L266 · `public async Task Notification_outage_never_throws_so_it_cannot_fail_a_payment()`
+  - L276 · `public async Task Customer_lookup_passes_fresh_and_returns_balances()`
+  - L286 · `public async Task Customer_404_is_null_and_server_error_is_external()`
+  - L294 · `public async Task Catalog_defaults_are_read_and_failures_are_external()`
+- PAYMENT-0150 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/Support/KitGuardsTests.cs` · `e4998a2592c48d172614a6a351fd0b8572e042bee183988b82cde9aa2d3fea16`
+  - L15 · `public void Real_kit_generated_business_ids_are_recognized_per_entity()`
+  - L31 · `public void Garbage_is_rejected(string? value)`
+  - L38 · `public void A_random_guid_is_not_a_sepidar_business_id()`
+  - L52 · `public void Factory_resolves_the_gateway_of_the_requested_provider_and_lists_all()`
+  - L64 · `public void An_unregistered_provider_is_an_argument_error()`
+- PAYMENT-0151 · باز · `corevia-payment/test/PaymentService.Infrastructure.Tests/Support/Stubs.cs` · `943144b8ef7b34da0b393dc91c9a112983a3570d670c12cf0d903f2e82248bb4`
+- PAYMENT-0152 · باز · `corevia-payment/test/PaymentService.Mcp.Tests/GlobalUsings.cs` · `50436eb3a60162e0cfad749eddfb06f8908f821a90ca44532df946a53e071359`
+- PAYMENT-0153 · باز · `corevia-payment/test/PaymentService.Mcp.Tests/McpTests.cs` · `28dee15ca55b9a33a4f4a5762bd3155a518b894b5c8d8a7aba8e2924ca886a14`
+  - L90 · `public void Http_is_the_default_and_allowed_everywhere(string? configured, string environment)`
+  - L96 · `public void Stdio_is_allowed_only_in_development(string configured, string environment)`
+  - L103 · `public void Stdio_outside_development_is_rejected_with_bad_request(string? environment)`
+  - L111 · `public void Unknown_transport_is_rejected_with_bad_request()`
+  - L118 · `public void The_options_default_transport_is_http()`
+  - L125 · `public void Every_active_tool_has_a_scope_a_permission_and_a_known_audience()`
+  - L139 · `public void Sensitive_and_destructive_tools_require_an_approval_and_reads_do_not()`
+  - L153 · `public void Provider_callbacks_are_cataloged_but_never_exposable_as_tools()`
+  - L166 · `public void The_code_catalog_matches_the_checked_in_manifest_and_api_permission_catalog()`
+  - L195 · `public void Tool_names_are_unique_and_match_their_dictionary_key()`
+  - L202 · `public void Rest_policies_map_to_the_documented_tools()`
+  - L215 · `public void A_correctly_signed_approval_envelope_is_read_back()`
+  - L227 · `public void Malformed_input_fails_closed(string? compact, string code)`
+  - L234 · `public void Tampered_payload_or_a_wrong_key_is_rejected()`
+  - L251 · `public void A_missing_or_short_signing_key_disables_approvals(string? key)`
+  - L259 · `public void Only_the_approval_type_is_accepted()`
+  - L269 · `public void Oversized_input_is_rejected_before_any_crypto()`
+  - L276 · `public void The_nonce_store_consumes_a_nonce_once_per_purpose()`
+  - L292 · `public void An_exact_approval_is_accepted_once_and_a_replay_is_denied()`
+  - L309 · `public void Missing_approval_fails_closed()`
+  - L317 · `public void An_approval_for_another_resource_or_action_is_denied()`
+  - L330 · `public void An_approval_issued_for_another_actor_or_tool_is_denied()`
+  - L345 · `public void Stale_or_overlong_approvals_are_denied(int issuedMinutesAgo, int ttlMinutes)`
+  - L355 · `public void Approval_is_read_from_the_http_header_when_no_argument_is_given()`
+  - L367 · `public void Without_a_verification_the_last_result_is_a_closed_default()`
+  - L382 · `public async Task Self_tools_take_the_subject_from_the_token_only()`
+  - L392 · `public async Task Admin_tools_have_no_subject()`
+  - L400 · `public async Task A_rest_scope_alone_does_not_grant_mcp_access()`
+  - L409 · `public async Task SuperAdmin_short_circuits_the_scope_requirement()`
+  - L416 · `public async Task The_operator_role_of_the_Kit_Authorization_package_short_circuits_like_SuperAdmin()`
+  - L424 · `public async Task Unauthenticated_callers_are_denied()`
+  - L435 · `public async Task A_principal_without_a_subject_claim_is_denied()`
+  - L443 · `public void Authorization_denials_are_kit_service_exceptions_with_a_forbidden_status()`
+  - L470 · `public void Http_requests_trust_only_the_authenticated_aspnet_principal()`
+  - L481 · `public void Stdio_validates_the_launcher_token_with_the_kit_jwt_parameters()`
+  - L493 · `public void Invalid_launcher_tokens_resolve_to_no_principal(string defect)`
+## corevia-market/PaymentService · 6b0aa11ef186

@@ -1,0 +1,119 @@
+package main
+
+import (
+	"carvanak/internal/catalog"
+	"carvanak/internal/customer"
+	"carvanak/internal/identity"
+	"carvanak/internal/platform/localmedia"
+	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/web"
+	"context"
+	"crypto/rand"
+	"errors"
+	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
+	"time"
+)
+
+func main() {
+	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
+	dir := flag.String("data", "data", "persistent directory")
+	secure := flag.Bool("secure", false, "require secure cookies behind HTTPS")
+	enabled := flag.Bool("product-media", true, "discover product images by SKU")
+	issue := flag.Bool("issue-customer-session", false, "read an independently verified phone from stdin and issue a one-hour personal token")
+	flag.Parse()
+	if e := os.MkdirAll(*dir, 0700); e != nil {
+		log.Fatal(e)
+	}
+	db, e := sqlite.Open(filepath.Join(*dir, "shop.db"))
+	if e != nil {
+		log.Fatal(e)
+	}
+	defer db.Close()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	shop, e := db.Shop(ctx)
+	if e != nil {
+		log.Fatal(e)
+	}
+	if *issue {
+		if shop.Name == "" {
+			log.Fatal("install shop first")
+		}
+		var phone string
+		if _, e = fmt.Fscanln(os.Stdin, &phone); e != nil {
+			log.Fatal(e)
+		}
+		token, err := identity.IssueVerified(ctx, db, phone)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(token)
+		return
+	}
+	code := ""
+	path := filepath.Join(*dir, "setup.key")
+	if shop.Name == "" {
+		code = rand.Text()
+		if e = os.WriteFile(path, []byte(code), 0600); e != nil {
+			log.Fatal(e)
+		}
+		log.Print("Setup key file: ", path)
+	} else {
+		os.Remove(path)
+	}
+	mediaDir := filepath.Join(*dir, "media")
+	if e = os.MkdirAll(mediaDir, 0700); e != nil {
+		log.Fatal(e)
+	}
+	root, e := os.OpenRoot(mediaDir)
+	if e != nil {
+		log.Fatal(e)
+	}
+	defer root.Close()
+	images := localmedia.Files{Root: root}
+	mux := http.NewServeMux()
+	mux.Handle("GET /media/", images)
+	products := catalog.Service{Store: db}
+	if *enabled {
+		products.Media = catalog.NewMedia(images)
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			ticker := time.NewTicker(time.Minute)
+			defer ticker.Stop()
+			offset := 0
+			for {
+				next, err := products.Media.WarmPage(ctx, db, offset)
+				if err != nil && ctx.Err() == nil {
+					log.Print("media warmup: ", err)
+				}
+				offset = next
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+				}
+			}
+		}()
+		defer func() { stop(); <-done }()
+	}
+	mux.Handle("/", web.New(identity.Service{Store: db}, products, code, *secure, customer.Service{Store: db}, web.LocalCustomer(db)))
+	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	go func() {
+		<-ctx.Done()
+		c, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		srv.Shutdown(c)
+	}()
+	log.Print("Carvanak ", *addr)
+	if e = srv.ListenAndServe(); !errors.Is(e, http.ErrServerClosed) {
+		log.Fatal(e)
+	}
+}

@@ -1,0 +1,203 @@
+package web
+
+import (
+	"carvanak/internal/catalog"
+	"carvanak/internal/customer"
+	"carvanak/internal/identity"
+	"crypto/sha256"
+	"crypto/subtle"
+	"embed"
+	"encoding/json"
+	"fmt"
+	"html/template"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed assets page.html
+var files embed.FS
+
+func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier) http.Handler {
+	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"display": func(n *catalog.Number, unit string) string {
+		if unit == "IRT" {
+			return n.Shift(-1).String()
+		}
+		return n.String()
+	}}).ParseFS(files, "page.html"))
+	mux := http.NewServeMux()
+	editor := variants(products, ownerSession(auth.Store))
+	mux.HandleFunc("GET /api/v1/catalog/variants", editor)
+	mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
+	mux.HandleFunc("/v1/api/", customerHTTP(customers, verify, ownerSession(auth.Store), catalogHTTP(products, ownerSession(auth.Store))))
+	mux.Handle("GET /assets/", http.FileServerFS(files))
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		if _, e := auth.Store.Shop(r.Context()); e != nil {
+			w.WriteHeader(503)
+			return
+		}
+		fmt.Fprint(w, "ok")
+	})
+	var lock sync.Mutex
+	var next time.Time
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		c := r.Context()
+		s, e := auth.Store.Shop(c)
+		if e != nil {
+			w.WriteHeader(503)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		cookie, _ := r.Cookie("carvanak")
+		var key [32]byte
+		if cookie != nil {
+			key = sha256.Sum256([]byte(cookie.Value))
+		}
+		set := func(value string, age int) {
+			http.SetCookie(w, &http.Cookie{Name: "carvanak", Value: value, Path: "/", HttpOnly: true, Secure: secure || r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: age})
+		}
+		if r.Method == "POST" {
+			if r.Header.Get("X-Carvanak") != "1" || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+				w.WriteHeader(403)
+				return
+			}
+			dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
+			dec.DisallowUnknownFields()
+			switch r.URL.Path {
+			case "/setup", "/login":
+				lock.Lock()
+				defer lock.Unlock()
+				if time.Now().Before(next) {
+					w.WriteHeader(429)
+					return
+				}
+				var input struct{ Name, Lang, Unit, Email, Password, Code, Kind string }
+				if dec.Decode(&input) != nil {
+					w.WriteHeader(400)
+					return
+				}
+				if r.URL.Path == "/setup" {
+					if s.Name != "" || code == "" || subtle.ConstantTimeCompare([]byte(code), []byte(input.Code)) != 1 {
+						w.WriteHeader(403)
+						return
+					}
+					if input.Kind != "physical" || auth.Setup(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password) != nil {
+						w.WriteHeader(400)
+						return
+					}
+				}
+				token, err := auth.Login(c, input.Email, input.Password)
+				if err != nil {
+					next = time.Now().Add(time.Second)
+					w.WriteHeader(401)
+					return
+				}
+				set(token, 43200)
+			case "/logout":
+				if auth.Store.Revoke(c, key) != nil {
+					w.WriteHeader(500)
+					return
+				}
+				set("", -1)
+			case "/api/v1/products":
+				if !auth.Store.Valid(c, key, time.Now().Unix()) {
+					w.WriteHeader(401)
+					return
+				}
+				var p catalog.Product
+				if dec.Decode(&p) != nil || products.Create(c, p) != nil {
+					w.WriteHeader(400)
+					return
+				}
+				w.WriteHeader(201)
+				return
+			}
+			w.WriteHeader(204)
+			return
+		}
+		if s.Name == "" && r.URL.Path != "/setup" {
+			http.Redirect(w, r, "/setup", 303)
+			return
+		}
+		if s.Name != "" && r.URL.Path == "/setup" {
+			http.Redirect(w, r, "/admin", 303)
+			return
+		}
+		if s.Lang == "" {
+			s.Lang = "fa"
+		}
+		mode := "store"
+		var list []catalog.Product
+		switch r.URL.Path {
+		case "/setup":
+			mode = "setup"
+		case "/admin":
+			mode = "login"
+			if auth.Store.Valid(c, key, time.Now().Unix()) {
+				mode = "admin"
+			}
+		default:
+			if r.URL.Path == "/" {
+				snap, err := products.Store.Snapshot(c)
+				if err != nil {
+					w.WriteHeader(503)
+					return
+				}
+				f, code := filter(r.URL.Query())
+				if code != "" {
+					bad(w, code)
+					return
+				}
+				f.IncludeInactive = false
+
+				if r.URL.Query().Get("sku") != "" {
+					product := snap.Product(r.URL.Query().Get("sku"), true)
+					if product == nil {
+						w.WriteHeader(404)
+						return
+					}
+					list = snap.Group(product.Id)
+				} else {
+					list = snap.StorefrontFiltered(f)
+				}
+			} else {
+				list, e = products.Store.List(c)
+			}
+			if e != nil {
+				w.WriteHeader(500)
+				return
+			}
+			if products.Media != nil {
+				var cards []catalog.ProductDTO
+				for _, g := range list {
+					for _, v := range g.Items {
+						cards = append(cards, catalog.ProductDTO{Code: v.Code, Media: v.Media})
+					}
+				}
+				products.Media.Fill(c, cards, r.URL.Query().Get("sku") != "")
+				for _, g := range list {
+					for i := range g.Items {
+						g.Items[i].Media = cards[0].Media
+						cards = cards[1:]
+					}
+				}
+			}
+			if r.URL.Path == "/api/v1/products" {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(list)
+				return
+			}
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		page.Execute(w, map[string]any{"Shop": s, "Mode": mode, "List": list, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
+	}
+	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /setup", "POST /login", "POST /logout", "POST /api/v1/products"} {
+		mux.HandleFunc(route, handler)
+	}
+	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		mux.ServeHTTP(w, r)
+	}))
+}

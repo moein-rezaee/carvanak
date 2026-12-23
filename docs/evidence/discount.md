@@ -1,0 +1,325 @@
+# ارزیابی و مصرف کوپن — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-discount · 3c267fc4e5de
+
+- DISCOUNT-0001 · باز · `corevia-discount/src/DiscountService.Api/Configuration/ApiServiceCollectionExtensions.cs` · `4b32d0903e0fed30eb12cdc05c4d6e90fe306792c093782eee76e56e5020c0c9`
+- DISCOUNT-0002 · باز · `corevia-discount/src/DiscountService.Api/Configuration/ConfigurationContract.cs` · `fbd96d649701a522d529ac3fde5aa420f91246f757b112adf8c7d129c87ae346`
+- DISCOUNT-0003 · باز · `corevia-discount/src/DiscountService.Api/Configuration/KitRegistrations.cs` · `4b8c138bc4d74015dfe32ecc9bbf6bc117823a836d2b913d0df6f19ad57d96e4`
+- DISCOUNT-0004 · باز · `corevia-discount/src/DiscountService.Api/Endpoints/EndpointExtensions.cs` · `4077fc66132814e19e0570dc060a3e8b775cafa1371a4b204aad7b264e413e8b`
+- DISCOUNT-0005 · باز · `corevia-discount/src/DiscountService.Api/Endpoints/IEndpoint.cs` · `d98e26d9009f13812f684dd28aa9f1dbaba399977bf73f2623e32db7348a64b4`
+- DISCOUNT-0006 · باز · `corevia-discount/src/DiscountService.Api/Program.cs` · `08f685318a939c54b7785d7a6b0a117d5652f9f4e4b76ad42aeef8c4180876e2`
+- DISCOUNT-0007 · باز · `corevia-discount/src/DiscountService.Application/Abstractions/Messaging/IDomainEventDispatcher.cs` · `1784d7833ba7872c5a9cf4cb8658d41c1cf4a490ea5802a4e130e7e1a9caf81d`
+- DISCOUNT-0008 · باز · `corevia-discount/src/DiscountService.Application/Abstractions/Persistence/IRepository.cs` · `ed0322d4c2b3d6399135747456f79b7427ad22e3e152fb48d98921dfc60fcbdb`
+- DISCOUNT-0009 · باز · `corevia-discount/src/DiscountService.Application/Abstractions/Persistence/IUnitOfWork.cs` · `9027db0cc40b9b2e53827e68234a1368ecef02a920dbad3c3afbd64c0bbca1ac`
+- DISCOUNT-0010 · باز · `corevia-discount/src/DiscountService.Application/AssemblyMarker.cs` · `e2f8e9d5556606b5da2d64ae175499f4bd53b652480b067045191d2e374710e8`
+- DISCOUNT-0011 · باز · `corevia-discount/src/DiscountService.Application/Common/Behaviors/ValidationBehavior.cs` · `5effc5ed7c3c70e53266bc0088438bea15d96e5f390e7210619f41a59bec0002`
+- DISCOUNT-0012 · باز · `corevia-discount/src/DiscountService.Application/Common/Exceptions/NotFoundException.cs` · `e7a803f6d7caa5d24de5583e68ce313b6cf5a6a6b2623ce44af837b871120d71`
+- DISCOUNT-0013 · باز · `corevia-discount/src/DiscountService.Application/Common/Notifications/DomainEventNotification.cs` · `0b5c04d237ea86c22cca8381af9e94365ff1a69b43f5e69ab2ced7b924acf48e`
+- DISCOUNT-0014 · باز · `corevia-discount/src/DiscountService.Application/Common/Pagination/PagedResult.cs` · `c6eddfa78ec64ead799c3dc0d476ac91676c021929fef27832849341d590e097`
+- DISCOUNT-0015 · باز · `corevia-discount/src/DiscountService.Application/DependencyInjection.cs` · `bb56e58cb4304ee79e76da2c76a267ae1803d107383d401cb57e35e777e6cea7`
+- DISCOUNT-0016 · باز · `corevia-discount/src/DiscountService.Application/Features/CouponRedemptions/Actions/CommitCouponRedemption/CommitCouponRedemptionCommandHandler.cs` · `299704c07762d77b0ab5d36cd2b06eedcb2e54a5b6b133e5cd975180fcbaf9cc`
+- DISCOUNT-0017 · باز · `corevia-discount/src/DiscountService.Application/Features/CouponRedemptions/Actions/CommitCouponRedemption/CommitCouponRedemptionCommandValidator.cs` · `8e28ec1bffb5d6a3aad4c95381000fd4dbc058d6928b26094c876c02a8041207`
+- DISCOUNT-0018 · باز · `corevia-discount/src/DiscountService.Application/Features/CouponRedemptions/Actions/ReleaseCouponRedemption/ReleaseCouponRedemptionCommandHandler.cs` · `a99df54a87788e6dcf70e68e7fd8346446bd7a546d9f416cadcbf07777b9e6da`
+  - L16 · `if (redemption.Status == RedemptionStatus.Released)`
+- DISCOUNT-0019 · باز · `corevia-discount/src/DiscountService.Application/Features/CouponRedemptions/Actions/ReleaseCouponRedemption/ReleaseCouponRedemptionCommandValidator.cs` · `ffd706b4fcb1f588aa0755703b9462145f8183a46ac6d2b7f73f5a761683d00b`
+- DISCOUNT-0020 · باز · `corevia-discount/src/DiscountService.Application/Features/CouponRedemptions/Actions/SearchCouponRedemption/SearchCouponRedemptionQueryHandler.cs` · `2e6673760ce3648357267c210a7b032ac5eb8a17e3cf0611b89ad04d9797b68e`
+- DISCOUNT-0021 · باز · `corevia-discount/src/DiscountService.Application/Features/CouponRedemptions/Actions/SearchCouponRedemption/SearchCouponRedemptionQueryValidator.cs` · `f39cd5859795866e3e97b8bc1ff55bf5902285b8bea1a692d03d4661ba6d4144`
+- DISCOUNT-0022 · باز · `corevia-discount/src/DiscountService.Application/Features/CouponRedemptions/Mappings/CouponRedemptionMappings.cs` · `d57e0d284818f3cdb9a6cabf64765286bdbc8200834cb7285983c3b9e20baded`
+- DISCOUNT-0023 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/CreateCoupon/CreateCouponCommandHandler.cs` · `d9c74302d1f64ab348c9768366a11ee82d446fc848ddbab0bf798cdc7a03a1bf`
+  - L18 · `if (await unitOfWork.Repository<Coupon>().AnyAsync(existing => existing.TenantId == tenantId && existing.Code == code, cancellationToken))`
+  - L19 · `throw new DomainException($"The code '{code}' already exists in this tenant.");`
+- DISCOUNT-0024 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/CreateCoupon/CreateCouponCommandValidator.cs` · `d59d42a29cc89985f465751211f09b76e1452357c5f4f4385999fa53621299e0`
+- DISCOUNT-0025 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/DisableCoupon/DisableCouponCommandHandler.cs` · `719c21bcd807d69bb1f08ad654280f72183546e3af50a18ae4b7290efbf55a63`
+- DISCOUNT-0026 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/DisableCoupon/DisableCouponCommandValidator.cs` · `40a4bd7f70604a5c47b0e2319c1f1daf26078d8a388ad0af1b70f82b3716061e`
+- DISCOUNT-0027 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/EnableCoupon/EnableCouponCommandHandler.cs` · `5ed62946dd254ffaa3aacbe9844254c680626cb8967c03fa1d7139058b0223df`
+- DISCOUNT-0028 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/EnableCoupon/EnableCouponCommandValidator.cs` · `a0d1d99e0026ee64ee04b47ec149117caab471bac99c2352795d481a6348f861`
+- DISCOUNT-0029 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/FindCoupon/FindCouponQueryHandler.cs` · `3fd1ec53552da6cb547d7d7d1fc2cc91b5555d79e7b426f2b1c6f173da5ee4ea`
+- DISCOUNT-0030 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/FindCoupon/FindCouponQueryValidator.cs` · `992495d39f6ac66071bca85a1d2da1c3946dfa10aa1e537472ebe8ce6e888532`
+- DISCOUNT-0031 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/QuoteCoupon/QuoteCouponCommandHandler.cs` · `cf4afafb94f9cc776bbacffd2461e64efaf700617e87794dacb0708c7cedf602`
+- DISCOUNT-0032 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/QuoteCoupon/QuoteCouponCommandValidator.cs` · `d772da4fc5016abc1474467cb4d97b49dcc544954bd01f0f5908918d680d41cd`
+- DISCOUNT-0033 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/RedeemCoupon/RedeemCouponCommandHandler.cs` · `47ce58519d2458937fc55c0395c928e6ee9feac3c363d104eababe28ff140835`
+  - L28 · `if (existing is not null)`
+  - L32 · `if (!quote.Valid)`
+  - L33 · `throw new DomainException($"The code '{key}' does not apply: {quote.Reason}.");`
+- DISCOUNT-0034 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/RedeemCoupon/RedeemCouponCommandValidator.cs` · `beb071e5ee8b342db531625a9279fadc0245c6b7f021ac08cc58a24cace69eef`
+- DISCOUNT-0035 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/SearchCoupon/SearchCouponQueryHandler.cs` · `46dfb657f673b32e100739e08a1efa29eeb92edbdd3dca5b51a2eb331fccb7ff`
+- DISCOUNT-0036 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/SearchCoupon/SearchCouponQueryValidator.cs` · `14c6d42ca12f4616ab6b3d156a44dc8d53c14c00da5922431e2b6f4db6ba5280`
+- DISCOUNT-0037 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/UpdateCoupon/UpdateCouponCommandHandler.cs` · `d9e1d081842033e7658bb7dd06f81fb15d5e1c7e763a001a4b2cca4f9c1ee848`
+- DISCOUNT-0038 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Actions/UpdateCoupon/UpdateCouponCommandValidator.cs` · `d041b561ff063774d343263ca195e6f14b5d57a9813e0b8a8c24d087a51bfcd8`
+- DISCOUNT-0039 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Mappings/CouponMappings.cs` · `1656cdcfae3ee7131ad473aa11722d4ecee91ca173d6f85f93f2cbff004443fe`
+- DISCOUNT-0040 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Services/CouponAccess.cs` · `49e934f01cf1560f12f27ff72897e00752300065668babbce221468d77814b25`
+- DISCOUNT-0041 · باز · `corevia-discount/src/DiscountService.Application/Features/Coupons/Services/DiscountCalculator.cs` · `62aab48a3a9d744908e65d9f6cf9ca53f02fc2bd6435d4b8bf59b09d1d284976`
+  - L25 · `if (coupon is null)`
+- DISCOUNT-0042 · باز · `corevia-discount/src/DiscountService.Application/Features/MyCoupons/Actions/QuoteMyCoupon/QuoteMyCouponCommandHandler.cs` · `3d64da7b900562ebe107a33601e2606e29c8e5fd461b2acc2c38b31b823f0d8f`
+- DISCOUNT-0043 · باز · `corevia-discount/src/DiscountService.Application/Features/MyCoupons/Actions/QuoteMyCoupon/QuoteMyCouponCommandValidator.cs` · `e2b759e39a90213439b301709c1314a38a6f5b3725b3348c3ef201fa3bd4422c`
+- DISCOUNT-0044 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/CouponRedemptions/Actions/CommitCouponRedemption/CommitCouponRedemptionCommand.cs` · `58f45a1e1cfbc73ea7143d97481001767503d89b30e04fdd0b78ad5f4e8cb06b`
+- DISCOUNT-0045 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/CouponRedemptions/Actions/ReleaseCouponRedemption/ReleaseCouponRedemptionCommand.cs` · `fb2fac75a0b7753ce31b8712a49b831c420821351571e7e2707cddbbf576005e`
+- DISCOUNT-0046 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/CouponRedemptions/Actions/SearchCouponRedemption/SearchCouponRedemptionQuery.cs` · `b6cb0f2a5de4710ffd8085d25a7a9b2aaf8e7a6c4a1e9c532de8f3f5fac425ec`
+- DISCOUNT-0047 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/CouponRedemptions/Actions/SearchCouponRedemption/SearchCouponRedemptionResult.cs` · `5fe7d68e7bbecdbd7d35ba25ca61784e0b739557e80c050f28f1aba31882698f`
+- DISCOUNT-0048 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/CouponRedemptions/Dtos/CouponRedemptionDto.cs` · `174cb810caa715a7da2faf64e8cc2a627ded9e49c2be36b44794121d4db59df6`
+- DISCOUNT-0049 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/CreateCoupon/CreateCouponCommand.cs` · `b79ece0a9210358ff8df7f3d0aef367a12de1d3345c2fc743e9083d9a0940199`
+- DISCOUNT-0050 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/CreateCoupon/CreateCouponResult.cs` · `bfabb162dee927b18b861449038752d619e43f6f05b792f053111a6349ead4cd`
+- DISCOUNT-0051 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/DisableCoupon/DisableCouponCommand.cs` · `83b2fb2a685b08b6ae0ec97c1976945f5c771471a763f6a2ac59dc6f62e1d2ec`
+- DISCOUNT-0052 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/EnableCoupon/EnableCouponCommand.cs` · `fe35eb717c55d6b62d48013f8a5bd8d0cc6b0820c45a55636a92c9126c61ba20`
+- DISCOUNT-0053 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/FindCoupon/FindCouponQuery.cs` · `28e37788670ad754ca8a17bd839cf8e087e152d2cb466dfe04877b50027a6fcc`
+- DISCOUNT-0054 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/FindCoupon/FindCouponResult.cs` · `989268c6d5c83739b69c8620a895f0aac05bbbe3a5c2fcebd9774b54b4a8ced3`
+- DISCOUNT-0055 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/QuoteCoupon/QuoteCouponCommand.cs` · `a860d8191e9965892b9e8fd2b8f6a749b17dff8826396e37eeb41ec29eb03865`
+- DISCOUNT-0056 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/QuoteCoupon/QuoteCouponResult.cs` · `ef9ba4320bdb1b58f8d2a5a07ed210cc013431f9fcaa28ef408d7df2279a7f9a`
+- DISCOUNT-0057 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/RedeemCoupon/RedeemCouponCommand.cs` · `87f94bb32b521ef1d85dc71b8b50f043c24e5cbb5ae209d729e98ce7ba948909`
+- DISCOUNT-0058 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/RedeemCoupon/RedeemCouponResult.cs` · `da02959abd5166e1071f6c95c954ad7441ce0b6750dbec850e40d6d010d3a130`
+- DISCOUNT-0059 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/SearchCoupon/SearchCouponQuery.cs` · `ba4ac21038a4c62df2db650587b9399f3dba16fbba2027ab1dda02125ce0b656`
+- DISCOUNT-0060 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/SearchCoupon/SearchCouponResult.cs` · `8c290a6ed6426d4103fc14983984fca57c308383c8b5ac732302e2914b26c198`
+- DISCOUNT-0061 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Actions/UpdateCoupon/UpdateCouponCommand.cs` · `b70842a66392688333ff5d256c5c770b010a02dd4d68967b45a5c7f5a3acf82e`
+- DISCOUNT-0062 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/Coupons/Dtos/CouponDto.cs` · `920b44bbae2e3c081d1f8b7e983ed2d05d2fea7486ba5dc7022474359cfc5892`
+- DISCOUNT-0063 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/MyCoupons/Actions/QuoteMyCoupon/QuoteMyCouponCommand.cs` · `aa536dde287228bb4c284123b1a3bd1953766c685dea8696b733278766c1ec5f`
+- DISCOUNT-0064 · باز · `corevia-discount/src/DiscountService.Application.Contracts/Features/MyCoupons/Actions/QuoteMyCoupon/QuoteMyCouponResult.cs` · `21797e97a24a95ff68fa9fd94817752c3511d3f3110af6ee1454b116ea4ec66c`
+- DISCOUNT-0065 · باز · `corevia-discount/src/DiscountService.Composition/DependencyInjection.cs` · `5053d126b295848e049a6ac4722377198740991ccef8dee2b057aed2eef5fe14`
+- DISCOUNT-0066 · باز · `corevia-discount/src/DiscountService.Composition/DiscountApi.cs` · `f24173eff4fb8581c72112de9b6d8ddb3d0e1306afd201ce3115c3db2f32d1d3`
+- DISCOUNT-0067 · باز · `corevia-discount/src/DiscountService.Domain/Common/DomainException.cs` · `fbfdfe0e970bbb56a24970443ded0eee3e9757fc6e7b5ca4f2d0214c6f550254`
+- DISCOUNT-0068 · باز · `corevia-discount/src/DiscountService.Domain/Common/Entity.cs` · `c82cb4e678852e03cbf72f66d4dc1b7047043153cf47d2c41e148a641623cf4a`
+- DISCOUNT-0069 · باز · `corevia-discount/src/DiscountService.Domain/Common/IDomainEvent.cs` · `898176e38e3b7907a04659608d9b6a26e6d3721f5b630fbf13b90094919b3bb5`
+- DISCOUNT-0070 · باز · `corevia-discount/src/DiscountService.Domain/Entities/Coupon.Behavior.cs` · `85e403d996d1c8a77e8daa8fcfbbddbb64e8017127a5eeb1183b7135f3620a42`
+  - L35 · `if (!CodePattern.IsMatch(key))`
+  - L36 · `throw new DomainException("Code must be 3-40 characters: letters, digits, dashes and underscores.");`
+  - L47 · `if (maxRedemptions is not null && maxRedemptions < RedeemedCount)`
+  - L48 · `throw new DomainException("MaxRedemptions cannot be lower than the uses already made.");`
+  - L76 · `if (subtotal <= 0)`
+  - L77 · `throw new DomainException("Subtotal must be greater than zero.");`
+  - L78 · `if (!IsActive)`
+  - L79 · `return CouponEvaluation.Refused(CouponRefusal.Disabled);`
+  - L80 · `if (StartsAtUtc is not null && nowUtc < StartsAtUtc)`
+  - L81 · `return CouponEvaluation.Refused(CouponRefusal.NotStarted);`
+  - L82 · `if (EndsAtUtc is not null && nowUtc >= EndsAtUtc)`
+  - L83 · `return CouponEvaluation.Refused(CouponRefusal.Expired);`
+  - L84 · `if (ProductSlug is not null && !string.Equals(ProductSlug, productSlug, StringComparison.OrdinalIgnoreCase))`
+  - L85 · `return CouponEvaluation.Refused(CouponRefusal.ProductMismatch);`
+  - L86 · `if (MinSubtotal is not null && subtotal < MinSubtotal)`
+  - L87 · `return CouponEvaluation.Refused(CouponRefusal.BelowMinimum);`
+  - L88 · `if (MaxRedemptions is not null && RedeemedCount >= MaxRedemptions)`
+  - L89 · `return CouponEvaluation.Refused(CouponRefusal.Exhausted);`
+  - L90 · `if (PerCustomerLimit is not null && customerUses >= PerCustomerLimit)`
+  - L91 · `return CouponEvaluation.Refused(CouponRefusal.CustomerLimit);`
+  - L94 · `if (Kind == CouponKind.Percent && MaxDiscount is not null)`
+  - L110 · `if (RedeemedCount > 0)`
+  - L117 · `if (value <= 0)`
+  - L118 · `throw new DomainException("Value must be greater than zero.");`
+  - L119 · `if (kind == CouponKind.Percent && value > 100)`
+  - L120 · `throw new DomainException("A percent coupon cannot take more than 100 percent.");`
+  - L121 · `if (maxDiscount is <= 0)`
+  - L122 · `throw new DomainException("MaxDiscount must be greater than zero.");`
+  - L123 · `if (minSubtotal is < 0)`
+  - L124 · `throw new DomainException("MinSubtotal cannot be negative.");`
+  - L125 · `if (startsAtUtc is not null && endsAtUtc is not null && endsAtUtc <= startsAtUtc)`
+  - L126 · `throw new DomainException("The end of the validity must be after its start.");`
+  - L127 · `if (maxRedemptions is < 1)`
+  - L128 · `throw new DomainException("MaxRedemptions must be at least 1.");`
+  - L129 · `if (perCustomerLimit is < 1)`
+  - L130 · `throw new DomainException("PerCustomerLimit must be at least 1.");`
+  - L136 · `if (!Enum.IsDefined(value))`
+  - L137 · `throw new DomainException($"{name} is not a known value.");`
+- DISCOUNT-0071 · باز · `corevia-discount/src/DiscountService.Domain/Entities/Coupon.cs` · `c1c4015785019209a3d71eaada31578398ccab85efb34505f8f826cff9580f94`
+- DISCOUNT-0072 · باز · `corevia-discount/src/DiscountService.Domain/Entities/CouponRedemption.Behavior.cs` · `252aac321d4eafdfc8d72d00ab3f5cc277e34785ff6c472589aafccfc1afcd78`
+  - L13 · `if (amount <= 0)`
+  - L14 · `throw new DomainException("Amount must be greater than zero.");`
+  - L22 · `if (Status == RedemptionStatus.Committed)`
+  - L24 · `if (Status == RedemptionStatus.Released)`
+  - L25 · `throw new DomainException("A released use cannot be committed.");`
+  - L34 · `if (Status == RedemptionStatus.Released)`
+  - L36 · `if (Status == RedemptionStatus.Committed)`
+  - L37 · `throw new DomainException("A committed use is final and cannot be released.");`
+- DISCOUNT-0073 · باز · `corevia-discount/src/DiscountService.Domain/Entities/CouponRedemption.cs` · `76182cd52cc20fbcd96419aa1ca8d43bcffcc16fcbd4b14fc8d888a5040b9dd4`
+- DISCOUNT-0074 · باز · `corevia-discount/src/DiscountService.Domain.Shared/Enums/CouponKind.cs` · `1d282eb9ebe0a55be16b245a64a5f0421c4c5f34a21ad5ce2258995c3b926002`
+- DISCOUNT-0075 · باز · `corevia-discount/src/DiscountService.Domain.Shared/Enums/CouponStatus.cs` · `a80160c6d0fcdb21e787ebc2c8dcc535587298d1df6801c7a7c40404831323c8`
+- DISCOUNT-0076 · باز · `corevia-discount/src/DiscountService.Domain.Shared/Enums/RedemptionStatus.cs` · `6edffbde7aad9ff1dfadd34f2ea172a59160857531a501fc2f21bf339c52bf29`
+- DISCOUNT-0077 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/CouponRedemptions/CouponRedemptionsController.Commit.cs` · `297cbd2997ee7d654a0bb39a97aa75e715a0c4b46d8e61d35a6be7bccd780a4b`
+  - L12 · `[HttpPost("commit")]`
+- DISCOUNT-0078 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/CouponRedemptions/CouponRedemptionsController.Release.cs` · `cdaedd0b9380dd374c46ac98448b7dfa92e297105504cc494e843fd396381b98`
+  - L12 · `[HttpPost("release")]`
+- DISCOUNT-0079 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/CouponRedemptions/CouponRedemptionsController.Search.cs` · `71f5b4e4e87441105dca6be0f5bded695c46cb04271771b08e8e6b763b105c54`
+  - L13 · `[HttpGet("search")]`
+- DISCOUNT-0080 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/CouponRedemptions/CouponRedemptionsController.cs` · `2df6831a23ef4db28db550323545737bc5ee5e022047a0c4e8774cb1850c31d6`
+  - L8 · `[Route("api/coupon-redemptions")]`
+- DISCOUNT-0081 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Create.cs` · `fe7b8baf3511a0105c10d27306c13035ea4d16cf43d0a6f2a081f90bad842735`
+  - L13 · `[HttpPost("create")]`
+- DISCOUNT-0082 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Disable.cs` · `1c50930769eedeeca070490a0a39e14075c4b64a46ca8679b99684426f99730d`
+  - L12 · `[HttpPost("disable")]`
+- DISCOUNT-0083 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Enable.cs` · `11fedc5fe8f3adcf8d08d2360d3294cc3ce61337dbdd993c78cd0e630a970917`
+  - L12 · `[HttpPost("enable")]`
+- DISCOUNT-0084 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Find.cs` · `aaf3a8277b49ccd92d354e1b7e92b4bb53fe1c9d039c4bdcddfa095ee5433e75`
+  - L13 · `[HttpGet("find")]`
+- DISCOUNT-0085 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Quote.cs` · `4a8f8484a3f6ae61e98e1c766426903aa48ec965c7d48c13f4432816deb24cdd`
+  - L12 · `[HttpPost("quote")]`
+- DISCOUNT-0086 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Redeem.cs` · `b0350c68cecfe6830472af5413ef576ef197ffc181bad0b8f24dacf6ca6f3e78`
+  - L12 · `[HttpPost("redeem")]`
+- DISCOUNT-0087 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Search.cs` · `545e183d22eaa8ec3bf6853d92002d4f0b287bb55a63fe8a271559ec7c609196`
+  - L14 · `[HttpGet("search")]`
+- DISCOUNT-0088 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.Update.cs` · `83789c34e44b4ef61797ecfc0194adae0c07ebf81edece290b6d038d40e2cca8`
+  - L12 · `[HttpPut("update")]`
+- DISCOUNT-0089 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/Coupons/CouponsController.cs` · `6bdec3fdeff01ca0dd674d0979a23f113155f3c37cdfb3c5de022ea528d9fffa`
+  - L8 · `[Route("api/coupons")]`
+- DISCOUNT-0090 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/MyCoupons/MyCouponsController.Quote.cs` · `2f704e1201dd109cabb953f23da72d06ba8741d2bcddfc250e7244f731d87ce6`
+  - L12 · `[HttpPost("quote")]`
+- DISCOUNT-0091 · باز · `corevia-discount/src/DiscountService.HttpApi/Controllers/MyCoupons/MyCouponsController.cs` · `af7a6fcee7f3f121ef6cfed0ab892c5cde567dabd83d5df8f37b67f0b184d549`
+  - L8 · `[Route("api/my-coupons")]`
+- DISCOUNT-0092 · باز · `corevia-discount/src/DiscountService.HttpApi.Client/Common/ApiRoute.cs` · `fde70acdf96c5ad938999fd619e33dda8ec85320334799ab0847342494f4f7a9`
+- DISCOUNT-0093 · باز · `corevia-discount/src/DiscountService.HttpApi.Client/Coupons/CouponRedemptionsClient.cs` · `5fdb9091a484de731dfa0fb280903eb39711a1f4006a6abf9370f2a5a4897d4d`
+- DISCOUNT-0094 · باز · `corevia-discount/src/DiscountService.HttpApi.Client/Coupons/CouponsClient.cs` · `ff1c2c7e64f35a2cd43c89fdeb6ad763c2e87ef91ca2d2b52d027d2efe318ecf`
+- DISCOUNT-0095 · باز · `corevia-discount/src/DiscountService.HttpApi.Client/MyCoupons/MyCouponsClient.cs` · `63bf8b9f9049f2b68dfc22f155a81ef618096768a54555d98144f587365697b4`
+- DISCOUNT-0096 · باز · `corevia-discount/src/DiscountService.Infrastructure/Configuration/AppConfigurationExtensions.cs` · `d0b607a5fe783cec20678e7bb1d2c7d78750d443f63ae85231a006ffd2bafccd`
+- DISCOUNT-0097 · باز · `corevia-discount/src/DiscountService.Infrastructure/Configuration/AuthenticationOptions.cs` · `28c305e1a360fbf2004f67157f6649e19bf57b1edd801bfc2b12718ca40899e9`
+- DISCOUNT-0098 · باز · `corevia-discount/src/DiscountService.Infrastructure/Configuration/EnvFile.cs` · `18bc0be5162960d6553fccc454ef4c20628b19737eeb621f51606b37c417bb49`
+- DISCOUNT-0099 · باز · `corevia-discount/src/DiscountService.Infrastructure/Configuration/KeycloakOptions.cs` · `a8a7ff61499e38b9174e2830a5850f0472dad47553e9aacb99b1ee3b62a2beab`
+- DISCOUNT-0100 · باز · `corevia-discount/src/DiscountService.Infrastructure/DependencyInjection.cs` · `bd6b9896060b9afa64517db8a723867f301e46ef531659f4107f154a34586284`
+- DISCOUNT-0101 · باز · `corevia-discount/src/DiscountService.Infrastructure/Messaging/MediatorDomainEventDispatcher.cs` · `32bd4055e6100c64585ea9baaebc53bdbc1b19f3e0977210b4627b8a3a9e966c`
+- DISCOUNT-0102 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/AppDbContext.cs` · `9195311519e7badb9f6eb54d814bb66364e8da68edb4eb1919401b86d46b783e`
+- DISCOUNT-0103 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Configurations/CouponConfiguration.cs` · `8b5c8efd0b491a3760f7d968d6c2c38d2e7fd58826646ef1f13e8a925c7ef4fa`
+- DISCOUNT-0104 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Configurations/CouponRedemptionConfiguration.cs` · `7d8901af0fc7a6fa8ab0afe520aa3209813150d5e52537f647b3f8e6d0cdcde6`
+- DISCOUNT-0105 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/DatabaseOptions.cs` · `b737ccf4573ce55558b7934591e5fe7572597c4ae6bf2f79e0c64a84b4c93d57`
+- DISCOUNT-0106 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/DesignTimeDbContextFactory.cs` · `2ebeee49b4b82256ca8c06608f8f6460b0cb1772ee839097abfad26a1a937818`
+- DISCOUNT-0107 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/EntityConfiguration.cs` · `3dcddfc7c37a75bf23ccef29d36186764d212a5d97918d6644b6d4374f1cb5fa`
+- DISCOUNT-0108 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Migrations/20261028053043_Auto_Coupon.Designer.cs` · `789c24d82304b25ee060b06792cf8320c238b916eff6d515f0f0453a604e4acd`
+- DISCOUNT-0109 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Migrations/20261028053043_Auto_Coupon.cs` · `75a5619a29e7853a805bbeaf03e0dee59a27af27acb27373cca66c8b7283d975`
+- DISCOUNT-0110 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Migrations/20261028053047_Auto_CouponRedemption.Designer.cs` · `1c200ae8c121108b6fc26e8588c021d6c1b923c6042b4fbbde5d70a8b721803b`
+- DISCOUNT-0111 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Migrations/20261028053047_Auto_CouponRedemption.cs` · `64419013744c205cd9ee965784efcd31e11888e3f38a1e19692e8199de0ce799`
+- DISCOUNT-0112 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Migrations/20261028053316_InitialCreate.Designer.cs` · `3d57d296272ab15b9459589a015c24c3ee633c11c85e2e688708510cad067de6`
+- DISCOUNT-0113 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Migrations/20261028053316_InitialCreate.cs` · `52e64e25affe7312158d1fd95372e020e8dd2e060fef32f4dfb7178aa23a11b0`
+- DISCOUNT-0114 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs` · `54740e9ca4977c55a7a8fb694f6c3255aca82db8f0fe1efa5320b970cea92f79`
+- DISCOUNT-0115 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Repositories/EfRepository.cs` · `4f8eb053b46ca14f360751fe93f1698dd8914cb3dbdbe8b5e61c4f0c975c70e0`
+- DISCOUNT-0116 · باز · `corevia-discount/src/DiscountService.Infrastructure/Persistence/Repositories/UnitOfWork.cs` · `81258598746e35b386692d71833fb8f8b667e1d0455dad615ce8ce169f4c5f21`
+- DISCOUNT-0117 · باز · `corevia-discount/src/DiscountService.Mcp/Authentication/McpAuthOptions.cs` · `d589545cf64689acf971bfecb06ed039bcaccfe64a4aeb42a1872857b5d0a62d`
+- DISCOUNT-0118 · باز · `corevia-discount/src/DiscountService.Mcp/Authentication/StaticTokenAuthenticationHandler.cs` · `06f6b7723bc539cc6b2c10c43c1823e524d575bc976202f82a42d190120580a2`
+  - L23 · `if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))`
+  - L28 · `if (!CryptographicOperations.FixedTimeEquals(provided, expected))`
+- DISCOUNT-0119 · باز · `corevia-discount/src/DiscountService.Mcp/Configuration/McpHostExtensions.cs` · `fee562de14007dd23f57fafa3285f0f511ecc2fce9a446a645c31fefffc3723f`
+- DISCOUNT-0120 · باز · `corevia-discount/src/DiscountService.Mcp/Program.cs` · `5bfd9cfb1481be097bf16caaa7661faad8beab95daba78bdbdcb902efeb6b1af`
+- DISCOUNT-0121 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/CouponRedemptions/CouponRedemptionsTools.Commit.cs` · `2c8a2a75ba6fba486fd5a73ed1784f26808c787fc4f201c164e577bc2f4e182d`
+- DISCOUNT-0122 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/CouponRedemptions/CouponRedemptionsTools.Release.cs` · `f28e56e74849d2b6ab1dba96a53c7069491a5504b4ce06511913297de0a8075e`
+- DISCOUNT-0123 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/CouponRedemptions/CouponRedemptionsTools.Search.cs` · `aea28606cad2e8aebe8bdec02538c65882aed980a1af446dcbeaab104d9592fe`
+- DISCOUNT-0124 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/CouponRedemptions/CouponRedemptionsTools.cs` · `05646c9332baebdebca1d598e48e2fdb24ab5f9389cf26cbbe48ae2aa0d43607`
+- DISCOUNT-0125 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Create.cs` · `9b718157bccb2efc345bffd8030ce3c5cd226843a85641dee1b30ea7ce8f60ce`
+- DISCOUNT-0126 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Disable.cs` · `1b031d95b38605012a3636b17d1779a1327929b9d064a87adb4d324d948665e5`
+- DISCOUNT-0127 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Enable.cs` · `3c8fc8a228abd3d81d29f672c404716b3a8a5482cc462eb82d9549983ae93797`
+- DISCOUNT-0128 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Find.cs` · `387c3bd03d560c04cdfa64b545fe181bc549c69f2cc31ad78ea5e4eb0e6a0ef7`
+- DISCOUNT-0129 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Quote.cs` · `675a9a4da5a27df162c26957386cfc22efdbc840baab301becefd1b7061c424e`
+- DISCOUNT-0130 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Redeem.cs` · `917e866fe36bdc1c01126ba57ff669b53e54986e55746652334b4b2af486a96a`
+- DISCOUNT-0131 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Search.cs` · `bf77309ba06e5713b8819bdc610d975b7d9e6100357fc9d59e9f29c13b22706d`
+- DISCOUNT-0132 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.Update.cs` · `05a82833eec308d6dd9ddfa142107a4e3c202d34bb3f22c16da883e9f5519469`
+- DISCOUNT-0133 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/Coupons/CouponsTools.cs` · `4ce79f101ac4d8c5bb4f0735ae64156ec671dd60800fb1cbe1a54bc341c9d335`
+- DISCOUNT-0134 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/MyCoupons/MyCouponsTools.Quote.cs` · `e67278b75bd33197390986334c1bde0b9b7a77a2ec6b63a859e5687595aecdd8`
+- DISCOUNT-0135 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/MyCoupons/MyCouponsTools.cs` · `3143b64f538c48aaf947d112e3415a54884350a7e3301836cf0508b1f3764fc5`
+- DISCOUNT-0136 · باز · `corevia-discount/src/DiscountService.Mcp/Tools/ToolRunner.cs` · `29c77a3e1fed4b1ff7666a3dbff804f63e6e5e332e1be8cbff530e930f30ed68`
+- DISCOUNT-0137 · باز · `corevia-discount/test/DiscountService.Api.Tests/AccessEnforcementTests.cs` · `3f1aa38ebd35d7916f599949ff528060e1622b4e52bff5bf9b969db48fcda5d3`
+  - L43 · `public void Every_action_is_anonymous_by_design_or_asks_for_a_permission_of_the_catalog()`
+  - L57 · `public void Reads_ask_for_the_read_permission_and_everything_else_for_the_write_permission()`
+  - L81 · `public async Task A_token_without_the_scope_gets_403_on_a_read_and_on_a_write()`
+  - L89 · `public async Task The_read_scope_does_not_open_a_write_and_the_write_scope_does_not_open_a_read()`
+  - L96 · `public async Task A_token_with_the_scope_passes_authorization()`
+  - L103 · `public async Task A_request_without_a_token_is_401()`
+- DISCOUNT-0138 · باز · `corevia-discount/test/DiscountService.Api.Tests/Configuration/ConfigurationExamplesTests.cs` · `fef6e6779ef93d05ef43fcc3a96d0b7b2081de75b6a62fd30a75148e9980902b`
+  - L51 · `public void Appsettings_example_mirrors_appsettings() =>`
+- DISCOUNT-0139 · باز · `corevia-discount/test/DiscountService.Api.Tests/HealthAndErrorTests.cs` · `8aa8aefa23ed80a690277ba25d8e7fc422381eb5e9373ab3440d547228c0976e`
+  - L9 · `public async Task Health_endpoint_reports_healthy()`
+  - L18 · `public async Task Unknown_routes_are_not_served()`
+- DISCOUNT-0140 · باز · `corevia-discount/test/DiscountService.Api.Tests/OpenApiSnapshotTests.cs` · `d405db1a4a614203adfe0b61d8ef03980adb2828758f86810e2d71c7ed59a13f`
+  - L15 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- DISCOUNT-0141 · باز · `corevia-discount/test/DiscountService.Api.Tests/Support/ApiFactory.cs` · `4d107b7f1157235b3b3948cba6c25ec79d92a7112442a5e654d507f592c69528`
+  - L21 · `public void EnsureDatabase()`
+- DISCOUNT-0142 · باز · `corevia-discount/test/DiscountService.Application.Tests/Common/ValidationBehaviorTests.cs` · `9c3ef7385b00814da76b73277071da368070cbd3df1a81f85c361a7d8d4eb4fd`
+  - L16 · `public async Task Runs_the_handler_when_the_request_is_valid()`
+  - L26 · `public async Task Throws_before_the_handler_when_the_request_is_invalid()`
+  - L44 · `public async Task Passes_through_when_no_validator_is_registered()`
+- DISCOUNT-0143 · باز · `corevia-discount/test/DiscountService.Application.Tests/Features/DiscountHandlerTests.cs` · `e8e7d8a41f71c3a47137b12227f4bcc5355c0e826491b1e05a1a72855a5cceca`
+  - L41 · `public async Task A_tenant_administrator_defines_a_coupon_and_a_code_exists_once_whatever_its_case()`
+  - L49 · `public async Task The_management_side_is_closed_to_a_customer_and_to_another_tenants_administrator()`
+  - L56 · `public async Task A_quote_calculates_without_using_the_coupon()`
+  - L70 · `public async Task An_unknown_code_is_a_quote_that_is_not_valid_not_an_error()`
+  - L80 · `public async Task Redeeming_reserves_a_use_and_repeating_the_same_order_returns_the_same_reservation()`
+  - L93 · `public async Task A_code_that_does_not_apply_is_refused_with_its_reason_and_nothing_is_stored()`
+  - L105 · `public async Task The_limit_per_customer_counts_the_live_uses_of_that_customer_only()`
+  - L116 · `public async Task Releasing_gives_the_use_back_and_a_committed_use_stays()`
+  - L132 · `public async Task Disabled_coupons_do_not_apply_and_search_and_find_see_only_the_tenant()`
+  - L150 · `public async Task Update_changes_the_rules_and_the_redemption_search_lists_the_uses()`
+  - L163 · `public async Task A_customer_previews_a_code_for_their_own_purchase_in_the_tenant_of_their_token()`
+- DISCOUNT-0144 · باز · `corevia-discount/test/DiscountService.Application.Tests/Support/FakeCaller.cs` · `5b5c3f6ef5137ad9011258942da997b031ee69e4a5f1c0e8a60e2927aa9f1f3e`
+- DISCOUNT-0145 · باز · `corevia-discount/test/DiscountService.Application.Tests/Support/FakeUnitOfWork.cs` · `cea1b2921cb547434398f0faec2accece5ac7e5926f689471d74c9f1171e1a5d`
+  - L66 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L72 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- DISCOUNT-0146 · باز · `corevia-discount/test/DiscountService.Application.Tests/Support/FixedTimeProvider.cs` · `12933ec867257ee8712cc9d2bc876507aaad328cac5f014d50036b65e64cf75d`
+- DISCOUNT-0147 · باز · `corevia-discount/test/DiscountService.Application.Tests/Support/SteppingTimeProvider.cs` · `30cf0e996046f960e9c79ba2fd7da606dc6c68c2cf906a04d91170157fb3da9c`
+- DISCOUNT-0148 · باز · `corevia-discount/test/DiscountService.Domain.Tests/Common/DomainExceptionTests.cs` · `8c57155aabcc40c24cb8b4cbdb1bd30a1340f2a7d83726ae76f009279f9fe218`
+  - L8 · `public void RequireText_trims_valid_values() =>`
+  - L15 · `public void RequireText_rejects_blank_values(string? value) =>`
+  - L19 · `public void RequireText_rejects_values_that_are_too_long() =>`
+- DISCOUNT-0149 · باز · `corevia-discount/test/DiscountService.Domain.Tests/Entities/CouponBehaviorTests.cs` · `105d90b2884235958d1a92331fb66324e7d6b803f9bd9b937a2e0197971b116a`
+  - L15 · `public void A_code_is_stored_in_upper_case_and_a_new_coupon_is_active_and_unused()`
+  - L28 · `public void A_code_that_is_not_typeable_is_refused(string code) =>`
+  - L32 · `public void A_percent_takes_that_share_of_the_amount()`
+  - L41 · `public void A_percent_stops_at_its_cap()`
+  - L47 · `public void A_fixed_amount_never_takes_more_than_the_amount()`
+  - L58 · `public void A_value_that_takes_nothing_is_refused(decimal value) =>`
+  - L62 · `public void A_percent_over_one_hundred_is_refused() =>`
+  - L66 · `public void The_end_must_be_after_the_start() =>`
+  - L80 · `public void A_coupon_that_does_not_apply_says_why(string reason, Func<DateTime, Coupon> make, string product, int customerUses)`
+  - L90 · `public void A_coupon_is_exhausted_after_its_last_use_and_a_given_back_use_frees_it()`
+  - L102 · `public void A_disabled_coupon_is_refused_until_it_is_enabled()`
+  - L114 · `public void The_limit_cannot_be_lowered_under_the_uses_already_made()`
+  - L126 · `public void An_amount_of_zero_is_not_a_purchase() =>`
+  - L137 · `public void A_reserved_use_is_committed_once_and_repeating_changes_nothing()`
+  - L148 · `public void A_committed_use_is_final()`
+  - L157 · `public void A_released_use_cannot_be_committed_and_releasing_again_changes_nothing()`
+  - L168 · `public void A_use_that_takes_nothing_is_refused() =>`
+- DISCOUNT-0150 · باز · `corevia-discount/test/DiscountService.Domain.Tests/Entities/CouponRedemptionTests.cs` · `88163a46b5bb71def1c31aa7eaf938477a76809c65b554e68b42228c6bad4a28`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L31 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L35 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- DISCOUNT-0151 · باز · `corevia-discount/test/DiscountService.Domain.Tests/Entities/CouponTests.cs` · `7d28e947befd70472ea60688be726684651cf54b21cb3edf2a0016281689918a`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L38 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L42 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- DISCOUNT-0152 · باز · `corevia-discount/test/DiscountService.HttpApi.Client.Tests/CouponRedemptionsClientTests.cs` · `50aa42b2c2e52b410b82b7168cc96691129b36890057eabe727ab44e00ce8e9c`
+  - L24 · `public async Task Commit_sends_POST_to_the_route()`
+  - L33 · `public async Task Release_sends_POST_to_the_route()`
+  - L42 · `public async Task Search_sends_GET_to_the_route()`
+- DISCOUNT-0153 · باز · `corevia-discount/test/DiscountService.HttpApi.Client.Tests/CouponsClientTests.cs` · `a81b2bb95d73186d950d7bb656a22cddc825a2aff959d7111aeca854830a774f`
+  - L24 · `public async Task Create_sends_POST_to_the_route()`
+  - L33 · `public async Task Disable_sends_POST_to_the_route()`
+  - L42 · `public async Task Enable_sends_POST_to_the_route()`
+  - L51 · `public async Task Find_sends_GET_to_the_route()`
+  - L60 · `public async Task Quote_sends_POST_to_the_route()`
+  - L69 · `public async Task Redeem_sends_POST_to_the_route()`
+  - L78 · `public async Task Search_sends_GET_to_the_route()`
+  - L87 · `public async Task Update_sends_PUT_to_the_route()`
+- DISCOUNT-0154 · باز · `corevia-discount/test/DiscountService.HttpApi.Client.Tests/MyCouponsClientTests.cs` · `2c39ce1c634f03108124ac7f65ff5b750a92d5155a57def8c16974582f8f225f`
+  - L24 · `public async Task Quote_sends_POST_to_the_route()`
+- DISCOUNT-0155 · باز · `corevia-discount/test/DiscountService.HttpApi.Client.Tests/RouteParityTests.cs` · `ae14657ba1e5bf334cb85e4feb04d125e966cb88aa076d4e68cdf71d7f45a3ab`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- DISCOUNT-0156 · باز · `corevia-discount/test/DiscountService.HttpApi.Client.Tests/Support/Recording.cs` · `07d2f1f6f580d81cea4edfc29979e0157c20dd23e26954a413838f03affa867b`
+- DISCOUNT-0157 · باز · `corevia-discount/test/DiscountService.Infrastructure.Tests/Configuration/EnvFileTests.cs` · `d40fbb6d66aeb0ad276ae4e841f5a84c550ce8ccfff9ce72fa67ce3f7fa00bdc`
+  - L9 · `public void Dispose()`
+  - L16 · `public void Reads_values_comments_quotes_and_section_separators()`
+  - L30 · `public void A_missing_file_yields_no_values() =>`
+- DISCOUNT-0158 · باز · `corevia-discount/test/DiscountService.Infrastructure.Tests/DependencyInjectionTests.cs` · `77901bc1cf0fd783d67a39a925b73358e384b4c0f1deb4a9bacdb2c13420fd8d`
+  - L25 · `public void Resolves_the_unit_of_work_when_the_connection_string_comes_from_the_environment_key()`
+  - L35 · `public void A_missing_connection_string_fails_options_validation_with_the_key_name()`
+- DISCOUNT-0159 · باز · `corevia-discount/test/DiscountService.Infrastructure.Tests/Persistence/CouponPersistenceTests.cs` · `cb2e7196108f44af5aba89af90e58b628bdf9f5447e89f5d4429155e426a177c`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- DISCOUNT-0160 · باز · `corevia-discount/test/DiscountService.Infrastructure.Tests/Persistence/CouponRedemptionPersistenceTests.cs` · `fa52c02edf0cc572f58df640a57010e4cfd8b144defb751bac3c3c92c09e4cc2`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- DISCOUNT-0161 · باز · `corevia-discount/test/DiscountService.Infrastructure.Tests/Support/SqliteTestDatabase.cs` · `68044a52db2d6785fc12fc00f9d286886c3ec79901f2c7c65c9585b4db9a7ef9`
+  - L27 · `public void Dispose() => _connection.Dispose();`
+  - L34 · `public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)`
+- DISCOUNT-0162 · باز · `corevia-discount/test/DiscountService.Mcp.Tests/McpEndpointTests.cs` · `b7be06800eeb69aa950053048c68edffbb51afcb2f333db66aa15efe50a17ee7`
+  - L32 · `public async Task Health_is_open() =>`
+  - L36 · `public async Task The_mcp_endpoint_requires_the_bearer_token()`
+  - L44 · `public async Task A_wrong_token_is_rejected()`
+  - L53 · `public async Task An_authorised_client_can_initialize_and_list_tools()`
+- DISCOUNT-0163 · باز · `corevia-discount/test/DiscountService.Mcp.Tests/McpFactory.cs` · `1a0f54b67c886daa6bf9db7e61d29b53dc4b6b057815375c4c709788b01addbb`
+- DISCOUNT-0164 · باز · `corevia-discount/test/DiscountService.Mcp.Tests/McpGateTests.cs` · `12cc70bfd3c0bd84f730ae89073338c30f6fc037ff0ca241abd3ff66c7479a05`
+  - L19 · `public void Every_tool_declares_risk_approval_permission_and_scope()`
+- DISCOUNT-0165 · باز · `corevia-discount/test/DiscountService.Mcp.Tests/Support/FakeUnitOfWork.cs` · `d5d00aec963711b3279e1a8de3fb1ba9cd8ed5b2b4f7124f56fa566589c48e28`
+  - L55 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L61 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`

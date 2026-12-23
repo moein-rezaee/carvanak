@@ -1,0 +1,105 @@
+[
+  {
+    "scope": null,
+    "path": "Currency",
+    "status": 401,
+    "body": null
+  },
+  {
+    "scope": "none",
+    "path": "Currency",
+    "status": 403,
+    "body": null
+  },
+  {
+    "scope": "catalog.read",
+    "path": "Product/WithoutImageExcel",
+    "status": 403,
+    "body": null
+  },
+  {
+    "scope": null,
+    "path": "Item/Paged?pageSize=wrong",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "pageSize": [
+          "The value 'wrong' is not valid."
+        ]
+      }
+    }
+  },
+  {
+    "scope": null,
+    "path": "Item/not-found",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": null,
+    "path": "Price/not-found",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": "catalog.read",
+    "path": "Currency/not-found",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": "catalog.validate",
+    "path": "Unit/not-found",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": "catalog.write",
+    "path": "Stock/not-found",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": "other.read catalog.read",
+    "path": "Stock/not-found",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": "CATALOG.READ",
+    "path": "Stock/not-found",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  }
+]

@@ -1,0 +1,359 @@
+# معرف و انتساب — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-referral · 6a4aadbe1718
+
+- REFERRAL-0001 · باز · `corevia-referral/src/ReferralService.Api/Configuration/ApiServiceCollectionExtensions.cs` · `4630fc352bf78b7e1bfe9c22b78cf7c953a7b603f57e8e0bd1a6f34926aba55c`
+- REFERRAL-0002 · باز · `corevia-referral/src/ReferralService.Api/Configuration/ConfigurationContract.cs` · `87b21cd0be30bc9bc52e987c9d051e0b3acc33094a5010b5d4da1370aac816a4`
+- REFERRAL-0003 · باز · `corevia-referral/src/ReferralService.Api/Configuration/KitRegistrations.cs` · `b4d2c7d264bdd7d129b679fde6914029f59ad51bbb5cb7d5ed84af18b3356890`
+- REFERRAL-0004 · باز · `corevia-referral/src/ReferralService.Api/Endpoints/EndpointExtensions.cs` · `7c4a3a386e80e285c795cf30727ca40e0aab586b1c45a642e7cf06f19698e26e`
+- REFERRAL-0005 · باز · `corevia-referral/src/ReferralService.Api/Endpoints/IEndpoint.cs` · `598deb2853ed7076d1c51d6e74e54fc720563da48db2d71741ca94562bfb210c`
+- REFERRAL-0006 · باز · `corevia-referral/src/ReferralService.Api/Program.cs` · `4374fd589f61af6b387fcaa2b4cbb193d3e6b42e19fec1a3013ce0ae1ca708e9`
+- REFERRAL-0007 · باز · `corevia-referral/src/ReferralService.Application/Abstractions/Messaging/IDomainEventDispatcher.cs` · `e666ae898c5f1adb85138808ace7aa04977e5e064a42a2ea30a9d8ff5f9f0fbb`
+- REFERRAL-0008 · باز · `corevia-referral/src/ReferralService.Application/Abstractions/Persistence/IRepository.cs` · `adc4c8051c8a0f86bac55926d942db8b0344a0cd7d574f76663ff4287001d0b5`
+- REFERRAL-0009 · باز · `corevia-referral/src/ReferralService.Application/Abstractions/Persistence/IUnitOfWork.cs` · `7e70197fe5f5b54d71d73eb5ea1136aa59478f3ed588dc6de446b705ce1ab3a2`
+- REFERRAL-0010 · باز · `corevia-referral/src/ReferralService.Application/AssemblyMarker.cs` · `f85dc9a6f7d5ea5ead4303e2fd0913dbcbaaea09563941e5022851152acf9e6c`
+- REFERRAL-0011 · باز · `corevia-referral/src/ReferralService.Application/Common/Behaviors/ValidationBehavior.cs` · `41083eb54fa1e051edebcf0a5fe6757db3ec577ab1d6938bb375edb719059133`
+- REFERRAL-0012 · باز · `corevia-referral/src/ReferralService.Application/Common/Exceptions/NotFoundException.cs` · `3644187e49e7a6121c691ced5f175449e2371c9f1d6cda0524f732b16f521466`
+- REFERRAL-0013 · باز · `corevia-referral/src/ReferralService.Application/Common/Notifications/DomainEventNotification.cs` · `8605c75267a82ada2fa7f08f53f9cf50e7534e0d4ea36b54452f7ab83c384520`
+- REFERRAL-0014 · باز · `corevia-referral/src/ReferralService.Application/Common/Pagination/PagedResult.cs` · `a8be4e83fcfacca9a70a3631dee3670ce03227f44cb8f5646764714695a18906`
+- REFERRAL-0015 · باز · `corevia-referral/src/ReferralService.Application/DependencyInjection.cs` · `4a4689f5d31bf1ac1accb4419fba11c365455663e5679ad4544971e9d7b5edd2`
+- REFERRAL-0016 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/CancelAttribution/CancelAttributionCommandHandler.cs` · `062f29a9d6c1b8edff7680f08f237745e90739ccd2ae6bf30ee0bbbef3bd60e6`
+- REFERRAL-0017 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/CancelAttribution/CancelAttributionCommandValidator.cs` · `22f20ae8302ee4c79387cb7e33fc7b842be34eca0e9f199cecb18f33a2ae7f46`
+- REFERRAL-0018 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/RecordAttribution/RecordAttributionCommandHandler.cs` · `b02dca90c73c6dc105210766b89bb8f3a30af05b8a61251dad47498aa4433bf9`
+  - L23 · `if (existing is not null)`
+- REFERRAL-0019 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/RecordAttribution/RecordAttributionCommandValidator.cs` · `ae3342bdc705017bd1ebd39bb0e945cd983ad81b0828bb03a0435ee1f0aa51ad`
+- REFERRAL-0020 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/SearchAttribution/SearchAttributionQueryHandler.cs` · `6d77c1443e6c22ff08837d42ff804c4046656dd0c5a83c7bdcdf34b09ea44c0b`
+- REFERRAL-0021 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/SearchAttribution/SearchAttributionQueryValidator.cs` · `3c8fddc21640b29e46b48eb4384a249396a5281f4429d2a01f97efff2941f21d`
+- REFERRAL-0022 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/SettleAttribution/SettleAttributionCommandHandler.cs` · `c677f3c6f77f816908188769ae51334ba15cac0abb4e21b2bd24546301670107`
+- REFERRAL-0023 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/SettleAttribution/SettleAttributionCommandValidator.cs` · `45538ce6098fe96af686ca8cbe62af18ed221875843eeb4130e734fefc350a4f`
+- REFERRAL-0024 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/SummaryAttribution/SummaryAttributionQueryHandler.cs` · `5a7b08fa1b048c9265eaac61b7a70204d66d559cd43c441d8fc30cef7fc6ea87`
+- REFERRAL-0025 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Actions/SummaryAttribution/SummaryAttributionQueryValidator.cs` · `5c3c5bf053fd33d0638d0fc5f59860c87479c315789ddd167bb63343c1f5b93e`
+- REFERRAL-0026 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Mappings/AttributionMappings.cs` · `b87d1d21b02c8dccb1c73c793d024bd671a16e7cf3ce2d22ab5f760843ec8aed`
+- REFERRAL-0027 · باز · `corevia-referral/src/ReferralService.Application/Features/Attributions/Services/AttributionTotals.cs` · `1345a5a7821128fe0f9cfa659668f8a5b00529ffaa24e3448629e51bae9ee0f6`
+- REFERRAL-0028 · باز · `corevia-referral/src/ReferralService.Application/Features/MyAttributions/Actions/SearchMyAttribution/SearchMyAttributionQueryHandler.cs` · `59cb0da1cf25b5c83f4901d53f6f280f9727e554f1f3df9499b7454aa99534f7`
+  - L19 · `if (mine is null)`
+- REFERRAL-0029 · باز · `corevia-referral/src/ReferralService.Application/Features/MyAttributions/Actions/SearchMyAttribution/SearchMyAttributionQueryValidator.cs` · `bdaf143e59746e4b989942490063652189269b300b53d393285ff8c38d6cbbc6`
+- REFERRAL-0030 · باز · `corevia-referral/src/ReferralService.Application/Features/MyAttributions/Actions/SummaryMyAttribution/SummaryMyAttributionQueryHandler.cs` · `ca3657c5f195f87a20daa2c0c214f9f83594b07e1537e10a19b2d9bce02068a2`
+  - L14 · `if (mine is null)`
+- REFERRAL-0031 · باز · `corevia-referral/src/ReferralService.Application/Features/MyAttributions/Actions/SummaryMyAttribution/SummaryMyAttributionQueryValidator.cs` · `bd9153cb847c101cf92bda31a3c4e488ba25d26c578667044493eb8673c5eb12`
+- REFERRAL-0032 · باز · `corevia-referral/src/ReferralService.Application/Features/MyReferrers/Actions/FindMyReferrer/FindMyReferrerQueryHandler.cs` · `c52aad6d0bbb94738944cb0c8ac7877b64a94c75afd527997653e0f777039293`
+- REFERRAL-0033 · باز · `corevia-referral/src/ReferralService.Application/Features/MyReferrers/Actions/FindMyReferrer/FindMyReferrerQueryValidator.cs` · `9446342ffdedca4ca753ed0cee332aca46afcd32cb3a2d9ba4c76dc3aa285896`
+- REFERRAL-0034 · باز · `corevia-referral/src/ReferralService.Application/Features/MyReferrers/Actions/RegisterMyReferrer/RegisterMyReferrerCommandHandler.cs` · `f264b5668e60c85a96e1b16d3199bc4723bfd27d53bfdabd0e13d686f0d2d6c6`
+  - L17 · `if (await unitOfWork.FindMineAsync(caller, cancellationToken) is not null)`
+  - L18 · `throw new DomainException("You are already a referrer.");`
+  - L21 · `if (type is null || type.TenantId != tenantId)`
+  - L22 · `throw new NotFoundException(nameof(ReferrerType), request.TypeId);`
+  - L23 · `if (!type.Active)`
+  - L24 · `throw new DomainException("This referrer type is not open for registration.");`
+- REFERRAL-0035 · باز · `corevia-referral/src/ReferralService.Application/Features/MyReferrers/Actions/RegisterMyReferrer/RegisterMyReferrerCommandValidator.cs` · `8b17ab7898a1731f04521cc2b9d066e0156101fc4d02366239836ecf2df41986`
+- REFERRAL-0036 · باز · `corevia-referral/src/ReferralService.Application/Features/ReferrerTypes/Actions/CreateReferrerType/CreateReferrerTypeCommandHandler.cs` · `9b9bee6b54fb17c4728bb063640dc4f849986ef402d5ee91b53c6ce6c6afc3a0`
+  - L18 · `if (await unitOfWork.Repository<ReferrerType>().AnyAsync(existing => existing.TenantId == tenantId && existing.Key == key, cancellationToken))`
+  - L19 · `throw new DomainException($"The type '{key}' already exists in this tenant.");`
+- REFERRAL-0037 · باز · `corevia-referral/src/ReferralService.Application/Features/ReferrerTypes/Actions/CreateReferrerType/CreateReferrerTypeCommandValidator.cs` · `216fd96c43fe994949d7d1dd5e6c39c550dbce009bd05e389d1ffbddcfef2b5e`
+- REFERRAL-0038 · باز · `corevia-referral/src/ReferralService.Application/Features/ReferrerTypes/Actions/SearchReferrerType/SearchReferrerTypeQueryHandler.cs` · `5ad11b1fcbe85c4a870acf2533fa2a2bd011e4c595af45a26d31270fdb187d9a`
+- REFERRAL-0039 · باز · `corevia-referral/src/ReferralService.Application/Features/ReferrerTypes/Actions/SearchReferrerType/SearchReferrerTypeQueryValidator.cs` · `08200342fdadbd4c1399632266d1f9a4e3dbec532bfec673354703196a1f3a19`
+- REFERRAL-0040 · باز · `corevia-referral/src/ReferralService.Application/Features/ReferrerTypes/Actions/UpdateReferrerType/UpdateReferrerTypeCommandHandler.cs` · `7665537ebbd8819a3edbc8e78942525d101fc44daffd438e17b649e8f7d36998`
+- REFERRAL-0041 · باز · `corevia-referral/src/ReferralService.Application/Features/ReferrerTypes/Actions/UpdateReferrerType/UpdateReferrerTypeCommandValidator.cs` · `c91b156ddd000176c504b79622b55b58a112759428275328c3a22d25644d3323`
+- REFERRAL-0042 · باز · `corevia-referral/src/ReferralService.Application/Features/ReferrerTypes/Mappings/ReferrerTypeMappings.cs` · `4bb21e109199655893fe6be5c55c9d575937aa9dce3d302f64a4b8dcece10f81`
+- REFERRAL-0043 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/ActivateReferrer/ActivateReferrerCommandHandler.cs` · `c365d0aec82b93524b2b25d48ab38aa8f228704689de9cecd215642d75a89b5c`
+- REFERRAL-0044 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/ActivateReferrer/ActivateReferrerCommandValidator.cs` · `76fae79ae941348e6dc48841e8ebea4e39709436e1f8ae0d05ae44a465a3c978`
+- REFERRAL-0045 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/FindReferrer/FindReferrerQueryHandler.cs` · `b4e0db169ba3bbf2d3160720d1b5fbb92ac4fd8c5ff64aec2bf52a4b1026092c`
+- REFERRAL-0046 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/FindReferrer/FindReferrerQueryValidator.cs` · `eeeceaaf75d30bdfb2cee7092d2515722c2048c0f556a1198c19a5f10f5683f1`
+- REFERRAL-0047 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/ResolveReferrer/ResolveReferrerQueryHandler.cs` · `419116641925908b320151fc52d8ecc09af91e7984a6e28445f1fb0ae0145735`
+  - L17 · `if (referrer is null || !referrer.IsActive)`
+- REFERRAL-0048 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/ResolveReferrer/ResolveReferrerQueryValidator.cs` · `8a45812e87742e09dbe8a5d26fbe66dd2e5b8cb63ff778e1427ca5668cbdedca`
+- REFERRAL-0049 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/SearchReferrer/SearchReferrerQueryHandler.cs` · `81b2317fa10b1eba2e95c29e5c4bdcce2e1ea626540f118387f4b3e98c18c6f0`
+- REFERRAL-0050 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/SearchReferrer/SearchReferrerQueryValidator.cs` · `56cee3de83b5c92fed6c8227d2ca1b519a2cfa49dc56922f8358f8dd0475c3ec`
+- REFERRAL-0051 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/SuspendReferrer/SuspendReferrerCommandHandler.cs` · `c5952706d971beb10a320c81245c0b4be8dce98253698f3c7a45d2662e87fbb5`
+- REFERRAL-0052 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Actions/SuspendReferrer/SuspendReferrerCommandValidator.cs` · `b9497c4900fa5c0ead546803069b2ded27bc4b87f93d23da8d77ac257b516935`
+- REFERRAL-0053 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Mappings/ReferrerMappings.cs` · `af64c4672a50cdcfa891b604e5efb8772a9a46cbcaebca45abc44ea8aaebdb2d`
+- REFERRAL-0054 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Services/ReferralAccess.cs` · `7ba42cab3d5e35207959c95ec9214ba0bba5154e70a852d6951246f7f56e11ac`
+- REFERRAL-0055 · باز · `corevia-referral/src/ReferralService.Application/Features/Referrers/Services/ReferralCodeService.cs` · `9d66e023d6420c610fbb682d832210819ea9f56296764989d394b81276299f62`
+  - L30 · `if (!await unitOfWork.Repository<Referrer>().AnyAsync(referrer => referrer.TenantId == tenantId && referrer.Code == code, cancellationToken))`
+  - L34 · `throw new DomainException("A free referral code could not be made; try again.");`
+- REFERRAL-0056 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/CancelAttribution/CancelAttributionCommand.cs` · `a904043e1dd1cd0d5790b52b5763596042868e00998d4875a883bd4d35aeebb5`
+- REFERRAL-0057 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/RecordAttribution/RecordAttributionCommand.cs` · `fb348b41570837b1ae807470cba9bc5f0abaf2e511488642bce9cf105e897d33`
+- REFERRAL-0058 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/RecordAttribution/RecordAttributionResult.cs` · `a4fe6f3fa1dbc11ac80ccf5fd79e21320d78c2ee7df1af76101a3d731ebc9e92`
+- REFERRAL-0059 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/SearchAttribution/SearchAttributionQuery.cs` · `36db01b7085019d092d5ed4004ed68542d649d2c64b46e69a15c729d7cffc824`
+- REFERRAL-0060 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/SearchAttribution/SearchAttributionResult.cs` · `989e7b93e8265ca02d799b172439681bf7d4f81607279a9947814103094dcf4e`
+- REFERRAL-0061 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/SettleAttribution/SettleAttributionCommand.cs` · `ba40abeca7484d425fc05b23025076dd4dbea1765ac74a1bd86fa3d2bec57993`
+- REFERRAL-0062 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/SummaryAttribution/SummaryAttributionQuery.cs` · `9c75f3a8afc2b1f1dedeecebd8cb348a671aebf3bd8146daafeb12ee1bd30eff`
+- REFERRAL-0063 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Actions/SummaryAttribution/SummaryAttributionResult.cs` · `883c45f3823843f44c63a7c78467193db52b10ce2fe5588cf84b783678759ccc`
+- REFERRAL-0064 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Attributions/Dtos/AttributionDto.cs` · `2b3bc55986d6dd1ec53cacde3065b9e654750d40c41814d143e39a5f7bc3c661`
+- REFERRAL-0065 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyAttributions/Actions/SearchMyAttribution/SearchMyAttributionQuery.cs` · `800ae9f3a8610fe0150202e7b3e2f7bf3295131c103eb290c559a18a202bc36f`
+- REFERRAL-0066 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyAttributions/Actions/SearchMyAttribution/SearchMyAttributionResult.cs` · `133848cd8be4c22ac9f96f62ae7169aaba124fce6486010c1534785ac4fafcba`
+- REFERRAL-0067 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyAttributions/Actions/SummaryMyAttribution/SummaryMyAttributionQuery.cs` · `4d97f2dab85ee0cecae1d2205be3bb0cf31dadbc3782a996b16924db85e07c42`
+- REFERRAL-0068 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyAttributions/Actions/SummaryMyAttribution/SummaryMyAttributionResult.cs` · `68f0b4c946923e6a5ff5f802d687d61e00f35f2ef63fa04a2264d337cc5ef0a8`
+- REFERRAL-0069 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyReferrers/Actions/FindMyReferrer/FindMyReferrerQuery.cs` · `0b6278cccd4e8c7e0d7d5a9b601c70750b87fa4e323257135be34fa4c7507c88`
+- REFERRAL-0070 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyReferrers/Actions/FindMyReferrer/FindMyReferrerResult.cs` · `f75998d4cccf694eb53e50260a71c976e2b45edad918b42a96cd2722e840dddd`
+- REFERRAL-0071 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyReferrers/Actions/RegisterMyReferrer/RegisterMyReferrerCommand.cs` · `8f079d55c250c560c4633a7a4bb6482daa2675e5e63f389b753e67b4c7585da0`
+- REFERRAL-0072 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/MyReferrers/Actions/RegisterMyReferrer/RegisterMyReferrerResult.cs` · `01914fd7f60273d9d2bc1547af1625b2703dc5551bd41858f598176f00539fb6`
+- REFERRAL-0073 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/ReferrerTypes/Actions/CreateReferrerType/CreateReferrerTypeCommand.cs` · `919b6b3e9c005cfed243c15a9524fdd376bbebab552cf52d67ae7802976742d1`
+- REFERRAL-0074 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/ReferrerTypes/Actions/CreateReferrerType/CreateReferrerTypeResult.cs` · `a89e0699ede740fcf918439464eaeb9f4dac71d55e5f4ec8d521c0613eef94ff`
+- REFERRAL-0075 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/ReferrerTypes/Actions/SearchReferrerType/SearchReferrerTypeQuery.cs` · `608d1dc0c9bf9aeda51e21162608ae4cceb1b06d9aeb5dbc61d55cfd8b8898ae`
+- REFERRAL-0076 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/ReferrerTypes/Actions/SearchReferrerType/SearchReferrerTypeResult.cs` · `493d7e86bd10c1e0aec679e5303c3d1feb8327c2a84799f341b80ff1cd275a55`
+- REFERRAL-0077 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/ReferrerTypes/Actions/UpdateReferrerType/UpdateReferrerTypeCommand.cs` · `935689c7a9a11b21e9d318327c00573358545b29a320df03bfa2d21ec4f79b44`
+- REFERRAL-0078 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/ReferrerTypes/Dtos/ReferrerTypeDto.cs` · `adc9b288b7525677201152a75f69519d88c2dee6a06b072611c3852427f8ffe5`
+- REFERRAL-0079 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/ActivateReferrer/ActivateReferrerCommand.cs` · `ecabea82f41b8e5110ea3a70576a75872527275e7e831dc6a30e4d5d3aafdba5`
+- REFERRAL-0080 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/FindReferrer/FindReferrerQuery.cs` · `d72dd53995e42b0d7f10835aae4755a2531067017b379817a7274b86304c7fe6`
+- REFERRAL-0081 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/FindReferrer/FindReferrerResult.cs` · `233017e07241d97d4105d207e46eb92c4c616c2a8e1bfecdf72b4b7f41d0c294`
+- REFERRAL-0082 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/ResolveReferrer/ResolveReferrerQuery.cs` · `62e5dc91ed7c096f2d28332aece7e30307990d9265e746675c2d84e0d910ca1f`
+- REFERRAL-0083 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/ResolveReferrer/ResolveReferrerResult.cs` · `1a6c406e67b2e375ef45de4ba8fa34e0997ad30c3a750d2989f02ba6a0e3596c`
+- REFERRAL-0084 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/SearchReferrer/SearchReferrerQuery.cs` · `3bf3f1530555ee29996d1802e65de4d078fe43e71c6c4d8978c7462e2139479f`
+- REFERRAL-0085 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/SearchReferrer/SearchReferrerResult.cs` · `68b81b4e8dd3b7b5fd1115a053dae973b9ba62cf47e89f9e7a414874d3257cf1`
+- REFERRAL-0086 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Actions/SuspendReferrer/SuspendReferrerCommand.cs` · `5137672024b7040cfe2351ff7b669a90d506c3bfdb80d7101f11ab020d8bbd23`
+- REFERRAL-0087 · باز · `corevia-referral/src/ReferralService.Application.Contracts/Features/Referrers/Dtos/ReferrerDto.cs` · `3785769d3109a6ec662c876f1f7db48d321ca3ab7a29d83438817a4d3cdc93e2`
+- REFERRAL-0088 · باز · `corevia-referral/src/ReferralService.Composition/DependencyInjection.cs` · `a1c8167c3d0a9459758c5a3d5ef1fcecfca3c544a1bfeb24173f3d09bfa7c327`
+- REFERRAL-0089 · باز · `corevia-referral/src/ReferralService.Composition/ReferralApi.cs` · `debc31f14dbad314b12e9cf41b8079ec2117840f09828c4d1452f77fe1d6f6cb`
+- REFERRAL-0090 · باز · `corevia-referral/src/ReferralService.Domain/Common/DomainException.cs` · `d1d758784b9662e08d991691042ec7193ff719964331274695bab6693d8171c0`
+- REFERRAL-0091 · باز · `corevia-referral/src/ReferralService.Domain/Common/Entity.cs` · `c2da4cd2e7e56e57d1fe36803cbcc52cd98ac687dcaabc3ffe62c1bad52bba3e`
+- REFERRAL-0092 · باز · `corevia-referral/src/ReferralService.Domain/Common/IDomainEvent.cs` · `b504a53dad465c036667d18057c6eabaed2f4c9b91543cf46027f8c1fa222339`
+- REFERRAL-0093 · باز · `corevia-referral/src/ReferralService.Domain/Entities/Attribution.Behavior.cs` · `ad4798a774ef6e391a8d81999c5e908af05d51af9152400e78b6e65f66bcde38`
+  - L11 · `if (amount <= 0)`
+  - L12 · `throw new DomainException("Amount must be greater than zero.");`
+  - L13 · `if (string.Equals(referrer.OwnerId, customerId, StringComparison.Ordinal))`
+  - L14 · `throw new DomainException("A referrer cannot earn on their own purchase.");`
+  - L15 · `if (!referrer.IsActive || !type.Active)`
+  - L16 · `throw new DomainException("This referrer is not earning.");`
+  - L25 · `if (Status == AttributionStatus.Cancelled)`
+  - L27 · `if (Status == AttributionStatus.Settled)`
+  - L28 · `throw new DomainException("A settled commission has been paid and cannot be cancelled.");`
+  - L38 · `if (Status == AttributionStatus.Settled && SettlementRef == reference)`
+  - L40 · `if (Status != AttributionStatus.Accrued)`
+  - L41 · `throw new DomainException("Only an accrued commission can be settled.");`
+- REFERRAL-0094 · باز · `corevia-referral/src/ReferralService.Domain/Entities/Attribution.cs` · `5f751613f16473639a03b77b5ffb0b39382d8f19b16cc06f0d48206d535e2646`
+- REFERRAL-0095 · باز · `corevia-referral/src/ReferralService.Domain/Entities/Referrer.Behavior.cs` · `0aebd4902cde774badd1c73c9080c13ad86624fca7d1164eba9b75d02bc76dca`
+- REFERRAL-0096 · باز · `corevia-referral/src/ReferralService.Domain/Entities/Referrer.cs` · `c6853d76b9f991335189720e117a26e9aea5d847521b321006efe5930034472a`
+- REFERRAL-0097 · باز · `corevia-referral/src/ReferralService.Domain/Entities/ReferrerType.Behavior.cs` · `a4356e881b442b9c5b4f915b14e50678d286010b7f872707d8325a8ea1611e53`
+  - L15 · `if (!KeyPattern.IsMatch(slug))`
+  - L16 · `throw new DomainException("Key must be 2-40 characters: lowercase letters, digits and dashes.");`
+  - L37 · `if (percent < 0 || percent > 100)`
+  - L38 · `throw new DomainException("CommissionPercent must be between 0 and 100.");`
+  - L43 · `if (!Enum.IsDefined(reward))`
+  - L44 · `throw new DomainException("Reward is not a known value.");`
+- REFERRAL-0098 · باز · `corevia-referral/src/ReferralService.Domain/Entities/ReferrerType.cs` · `6bc946da8e9f97c67a924cc43d47d9ae579863088686440faa128dcda9c58614`
+- REFERRAL-0099 · باز · `corevia-referral/src/ReferralService.Domain.Shared/Enums/AttributionStatus.cs` · `a605d55899e2a78d72cd3ee1dcc287ed6b3fac64f5aed484020e78a0664e7f98`
+- REFERRAL-0100 · باز · `corevia-referral/src/ReferralService.Domain.Shared/Enums/ReferrerStatus.cs` · `8460b194ef2e18ab786d32fd22dbe29fc52f5e12f49609e19bf2fb6be197e40f`
+- REFERRAL-0101 · باز · `corevia-referral/src/ReferralService.Domain.Shared/Enums/RewardKind.cs` · `636e1e35311cd87a857fc51388792290f06e6fbcc4b7328cee7d13abab4b6fa6`
+- REFERRAL-0102 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Attributions/AttributionsController.Cancel.cs` · `ccf296c8f231a1640c1560fad334727bad69af75ec3ead8ee479760c7d6f12f7`
+  - L12 · `[HttpPost("cancel")]`
+- REFERRAL-0103 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Attributions/AttributionsController.Record.cs` · `21df7edf249397b8f42bbd3bfa1fff113e9b0f6691411943de1dba602c3ed548`
+  - L12 · `[HttpPost("record")]`
+- REFERRAL-0104 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Attributions/AttributionsController.Search.cs` · `7300a2171c7efeb748fd45fd4f438f70f8360fdd33a2ed61960e069920708738`
+  - L14 · `[HttpGet("search")]`
+- REFERRAL-0105 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Attributions/AttributionsController.Settle.cs` · `0cba3154c512843ce72c4cd879c8d4594438faed5a1df667030d2bdd109293b4`
+  - L12 · `[HttpPost("settle")]`
+- REFERRAL-0106 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Attributions/AttributionsController.Summary.cs` · `1ce57db36d33a5405e70604c911a19776ba202fce09e6b7ebdc7e1ef50439781`
+  - L12 · `[HttpGet("summary")]`
+- REFERRAL-0107 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Attributions/AttributionsController.cs` · `9db45c7a7e9981b0363fa5118725d8bd6159fc07e63fea4d744911e02e0d2313`
+  - L8 · `[Route("api/attributions")]`
+- REFERRAL-0108 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/MyAttributions/MyAttributionsController.Search.cs` · `178879480960c07e3b5aa56d84f08d4b10ef47c07f271979d5f27ed87fac5766`
+  - L14 · `[HttpGet("search")]`
+- REFERRAL-0109 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/MyAttributions/MyAttributionsController.Summary.cs` · `8599e41402df4c43b105cb1a2fea38edca9c8d90549554e7eee48e67386cfc2d`
+  - L12 · `[HttpGet("summary")]`
+- REFERRAL-0110 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/MyAttributions/MyAttributionsController.cs` · `0b1962d17deea7a8053259de015cb3c2682f1815d81fef20e5c218f9ffc497de`
+  - L8 · `[Route("api/my-attributions")]`
+- REFERRAL-0111 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/MyReferrers/MyReferrersController.Find.cs` · `7b7c2e3660869832ef887a2b068bffd41c62a62afc8eae2e22a19e2979c8b78e`
+  - L13 · `[HttpGet("find")]`
+- REFERRAL-0112 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/MyReferrers/MyReferrersController.Register.cs` · `5427d71c7b1d56e3f3593e47a78e4cdcc0ec1fd8d521249d6454bbac379f6380`
+  - L12 · `[HttpPost("register")]`
+- REFERRAL-0113 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/MyReferrers/MyReferrersController.cs` · `a4c595557dc4876a8cf180f38cd86a6de19653d289e16e76b11433e6324eb205`
+  - L8 · `[Route("api/my-referrers")]`
+- REFERRAL-0114 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/ReferrerTypes/ReferrerTypesController.Create.cs` · `48d80961b5cdfc6a382249d27cb3bba90454215f3278f7d9bf4af919ec44544c`
+  - L13 · `[HttpPost("create")]`
+- REFERRAL-0115 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/ReferrerTypes/ReferrerTypesController.Search.cs` · `b0f2a155cbb763f6a51405aedaa09fdc68b7d1fc750c9ebbac3a2291b89ebfb4`
+  - L13 · `[HttpGet("search")]`
+- REFERRAL-0116 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/ReferrerTypes/ReferrerTypesController.Update.cs` · `3c68a68a909eba3650b0f70c7fcf4df1bfbe2be1153d466e944b6c590f719c09`
+  - L13 · `[HttpPut("update")]`
+- REFERRAL-0117 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/ReferrerTypes/ReferrerTypesController.cs` · `5ac864a6da2cb805ecaf472e92c6392bf5266f9452ccfd990bb1f375fba92d96`
+  - L8 · `[Route("api/referrer-types")]`
+- REFERRAL-0118 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Referrers/ReferrersController.Activate.cs` · `3cd680ba58b5bb1785be634b5ca7d59c24218c7b6509a9c0825c89ec841b336d`
+  - L12 · `[HttpPost("activate")]`
+- REFERRAL-0119 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Referrers/ReferrersController.Find.cs` · `68f4f04ad9bd83824ef2118a78f1e81a3eaf4d72d0724daacc9eca7273d5183a`
+  - L13 · `[HttpGet("find")]`
+- REFERRAL-0120 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Referrers/ReferrersController.Resolve.cs` · `2fd991a43117c5b7dfd9cf3e5e2349b0b6f1f5289c47f4246999ab41879a65c8`
+  - L12 · `[HttpGet("resolve")]`
+- REFERRAL-0121 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Referrers/ReferrersController.Search.cs` · `50091f4a22626971ac00e081f958632c70bb892ea75fdbb4adbfa2c0a043f97e`
+  - L14 · `[HttpGet("search")]`
+- REFERRAL-0122 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Referrers/ReferrersController.Suspend.cs` · `8add2c8c35f8c923141752ad36cf5589b2ac3e1f55b6e5aad82cb2d126ed366d`
+  - L12 · `[HttpPost("suspend")]`
+- REFERRAL-0123 · باز · `corevia-referral/src/ReferralService.HttpApi/Controllers/Referrers/ReferrersController.cs` · `b00a8d0e69c9cf3f9161ede9aff010f941e751e6a315b3aa515db65a661faa59`
+  - L8 · `[Route("api/referrers")]`
+- REFERRAL-0124 · باز · `corevia-referral/src/ReferralService.HttpApi.Client/Attributions/AttributionsClient.cs` · `3d724764bb59a53e646222ebec3b91f4e0cb9dc40f5645bc9d26d1b334974640`
+- REFERRAL-0125 · باز · `corevia-referral/src/ReferralService.HttpApi.Client/Common/ApiRoute.cs` · `0c052d212579a2d6ae5ce61ea1dd32cbf35278e99840f89aca827e247653b8b4`
+- REFERRAL-0126 · باز · `corevia-referral/src/ReferralService.HttpApi.Client/MyAttributions/MyAttributionsClient.cs` · `097d13a6fe1dd6f0a0157ad13d8c53cf58801d0dd2384da56b30473014f13ff5`
+- REFERRAL-0127 · باز · `corevia-referral/src/ReferralService.HttpApi.Client/MyReferrers/MyReferrersClient.cs` · `9d8c274629e0a33a533717c4429663640c8f268d6987d064346c8ab58f54b763`
+- REFERRAL-0128 · باز · `corevia-referral/src/ReferralService.HttpApi.Client/Referrers/ReferrerTypesClient.cs` · `3ec178fbf2e6d41e3dea8921afe5945f45dca2cca2713f5d85cae1c8827868f4`
+- REFERRAL-0129 · باز · `corevia-referral/src/ReferralService.HttpApi.Client/Referrers/ReferrersClient.cs` · `b57e37ad4e2e54ac08a8da90118607d3d13fb96f7070e2c2765cf2b08c072c15`
+- REFERRAL-0130 · باز · `corevia-referral/src/ReferralService.Infrastructure/Configuration/AppConfigurationExtensions.cs` · `9f73c7360aa725c30449d371a0f77aee8774615f58b0cebe656d8877042716c3`
+- REFERRAL-0131 · باز · `corevia-referral/src/ReferralService.Infrastructure/Configuration/AuthenticationOptions.cs` · `dcbac4c7fc8048a10729c40bab4532d33ebc338caad248929d70ba48a499d4c6`
+- REFERRAL-0132 · باز · `corevia-referral/src/ReferralService.Infrastructure/Configuration/EnvFile.cs` · `966827d17378cefe5d4b7de1290ba9c8bdbc2eecd61d57c204688ea1e2150add`
+- REFERRAL-0133 · باز · `corevia-referral/src/ReferralService.Infrastructure/Configuration/KeycloakOptions.cs` · `9c51a8a84a78f7e24f39188ef95062c7cbf7ea8f67f8b20cad7b6701fa2c6924`
+- REFERRAL-0134 · باز · `corevia-referral/src/ReferralService.Infrastructure/DependencyInjection.cs` · `50ee5d1ff0594ffdd9a0c339c8689a5fa2b99e15955bde6a9ba9ba55e26f842d`
+- REFERRAL-0135 · باز · `corevia-referral/src/ReferralService.Infrastructure/Messaging/MediatorDomainEventDispatcher.cs` · `9a9ebd6c0c711aa2e0bebaef292a8635ba29f9746cc1d77d9005d2d4fa649619`
+- REFERRAL-0136 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/AppDbContext.cs` · `198ce9a99e0a9c2536a6509a42a2e0afd27b0397fc3fcef69e865f0ad2cdc709`
+- REFERRAL-0137 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Configurations/AttributionConfiguration.cs` · `580a267d0d0521fb023485f1c732a510fdcfe2c11a3edc7cd236b15f3bb85c4c`
+- REFERRAL-0138 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Configurations/ReferrerConfiguration.cs` · `3221fa46ed939d8cb28a82acb69f2e7abf64ec2c306c07b3c4304bbf8b2c1e80`
+- REFERRAL-0139 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Configurations/ReferrerTypeConfiguration.cs` · `c376c4e169cd968baa11ec9ba327ded57f462fac9d10699dd6fb07ad7dc1fa2f`
+- REFERRAL-0140 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/DatabaseOptions.cs` · `d2ffccdf5cd8cf2a71ff0bdc250f7102d2a2ddcefb4d37dd302fc1f28030e3df`
+- REFERRAL-0141 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/DesignTimeDbContextFactory.cs` · `2188fd5cabc5c29e796934df3f261cf832ca72187ef5c763dfa795da1787d00c`
+- REFERRAL-0142 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/EntityConfiguration.cs` · `d3c9762f0bd31e4952b7c819f272f4a3d3ec74a57c1c27682c2027bac86a2e88`
+- REFERRAL-0143 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053504_Auto_ReferrerType.Designer.cs` · `c83b62a022e257d0fa5e62d6b1dd9b2817fdcdcd81bf7ceb9e26556a3a668f00`
+- REFERRAL-0144 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053504_Auto_ReferrerType.cs` · `0d4b0c9316860fac25f865fa1c57ef323cdf3e52173c5de28555fdde19c869f5`
+- REFERRAL-0145 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053508_Auto_Referrer.Designer.cs` · `694435ed5d61d33d75a1b2d227c923b5f4b13c45517fa963e8303e361128d74d`
+- REFERRAL-0146 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053508_Auto_Referrer.cs` · `53fedb8048ea67e0dec9dbcdd76a6dbf37f362e98055df4cc05e713efe8fd578`
+- REFERRAL-0147 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053511_Auto_Attribution.Designer.cs` · `63da17526c1186b445d4bcadd1aa4e95d78c8fab2cef0be43c278ae304387659`
+- REFERRAL-0148 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053511_Auto_Attribution.cs` · `2dcea6e354ba96629909574ee7ae277ed9a39b6422991fc2251093aa69f39254`
+- REFERRAL-0149 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053738_InitialCreate.Designer.cs` · `d29b6fc100af3457528929ad890a9e693ac6e852ddcf38a255ebf94da14a718b`
+- REFERRAL-0150 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/20261028053738_InitialCreate.cs` · `39a2233c5be9b7a6883fc88e662026b7a6224b819a78c68dc251a7efc20b614d`
+- REFERRAL-0151 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs` · `b47b969b4728ada392b4b8af328e429538d4b49dbdc5ce87716b8f0d7921f0cd`
+- REFERRAL-0152 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Repositories/EfRepository.cs` · `d79aad963e933121d505f51f4ec850f5a4febeb6687feab9ea5e96c9a22f8422`
+- REFERRAL-0153 · باز · `corevia-referral/src/ReferralService.Infrastructure/Persistence/Repositories/UnitOfWork.cs` · `29faaab4e018c3b10841bce312c686b3f77425501125a815ffa53bf95e0439fa`
+- REFERRAL-0154 · باز · `corevia-referral/src/ReferralService.Mcp/Authentication/McpAuthOptions.cs` · `dd80265fafa26b490dea8f1f9635c7befdfcb2daadc38424ccb2338340010ae2`
+- REFERRAL-0155 · باز · `corevia-referral/src/ReferralService.Mcp/Authentication/StaticTokenAuthenticationHandler.cs` · `3e08f862c104029b87df69a14a6c74ffbe297b19efec5224b11672c4ee9ac670`
+  - L23 · `if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))`
+  - L28 · `if (!CryptographicOperations.FixedTimeEquals(provided, expected))`
+- REFERRAL-0156 · باز · `corevia-referral/src/ReferralService.Mcp/Configuration/McpHostExtensions.cs` · `763d201ff4a8d967c8a049fc9b5d1fdc1c93df5b7bc48e10bf947e5f28fa2671`
+- REFERRAL-0157 · باز · `corevia-referral/src/ReferralService.Mcp/Program.cs` · `2db387664ec12a4e66950792ff186841d82d4f72fbd79ba0ed6148b1ac74dccd`
+- REFERRAL-0158 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Attributions/AttributionsTools.Cancel.cs` · `6d0e0a2be6f34e7e85703322b21179046d3deadb3e28dddfb187b632dde72989`
+- REFERRAL-0159 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Attributions/AttributionsTools.Record.cs` · `66cb1891903797c392c94566c0fcc5afe8de498fc1bc4f83e9668b688543a5ed`
+- REFERRAL-0160 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Attributions/AttributionsTools.Search.cs` · `dece6f52a49724d833d5308d11f496606fe5fea31c2cee88a23f66b8afc43667`
+- REFERRAL-0161 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Attributions/AttributionsTools.Settle.cs` · `effee63132dfa1f14f67e72d848abd84c7e095599132850452a7aa4a3db0bf5b`
+- REFERRAL-0162 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Attributions/AttributionsTools.Summary.cs` · `045e8a4c0b5e7395993e6d12b3d844b72dedc32467bc6615b109659b6a7b6513`
+- REFERRAL-0163 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Attributions/AttributionsTools.cs` · `3f2ae31bbf33c45666c6ca2645a8f726d398a078be04140dbddd05582d3eaad4`
+- REFERRAL-0164 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/MyAttributions/MyAttributionsTools.Search.cs` · `e80346ecaa4085cdfb9eb09b837192025513dfe00a97478845854158fcdaf88e`
+- REFERRAL-0165 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/MyAttributions/MyAttributionsTools.Summary.cs` · `e90fc194e3a7fb443d7ecd514349888f4d54ea8832467d212356c5c5684161e8`
+- REFERRAL-0166 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/MyAttributions/MyAttributionsTools.cs` · `a9ce54ab67f30f6c63320c45b1604592ff4af627c64d10f339877e25044546de`
+- REFERRAL-0167 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/MyReferrers/MyReferrersTools.Find.cs` · `b284b81781817b4341af868f9a542c5467d31d0656eb76e65fa8f6f7fa3e5e31`
+- REFERRAL-0168 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/MyReferrers/MyReferrersTools.Register.cs` · `8e94cb7f8bc9c4d33aa255318d08994a388b120196521ef40c205d221b9942cd`
+- REFERRAL-0169 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/MyReferrers/MyReferrersTools.cs` · `9388d66ac1bbf8691a61e5cc7b4a3d07044089b25f4d97583932c42bcdde84e8`
+- REFERRAL-0170 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/ReferrerTypes/ReferrerTypesTools.Create.cs` · `8852c64c953b660ac8613ba01dd35cead855ea48e9f7490bde5034ad974c655d`
+- REFERRAL-0171 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/ReferrerTypes/ReferrerTypesTools.Search.cs` · `67fbc5790137366121f20b9cba5b786f6a3f22960e2668f518938879b6bb9f1a`
+- REFERRAL-0172 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/ReferrerTypes/ReferrerTypesTools.Update.cs` · `36aeb10c41ed3126c051baa027be720a7c9aa72e7629d34315c1e3606d14b837`
+- REFERRAL-0173 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/ReferrerTypes/ReferrerTypesTools.cs` · `5cadd3dc97b0d1784cadd328a2ca86b310607c890333855372cd46790504ec59`
+- REFERRAL-0174 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Referrers/ReferrersTools.Activate.cs` · `4b527d7ee2db25d7ea448836eb078133f11098fddde908d7855718974ffd8cca`
+- REFERRAL-0175 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Referrers/ReferrersTools.Find.cs` · `c7a69a0d7651c83c0056e26c79670b763db0f76cef3504b3cd621d76e4004969`
+- REFERRAL-0176 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Referrers/ReferrersTools.Resolve.cs` · `e647126b4ae3b1f1909bc8440ded51b8e49b28f607d7e334a053019e93d7857d`
+- REFERRAL-0177 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Referrers/ReferrersTools.Search.cs` · `dd280b81ad5ce1e03efaf2e2afb21b7d4fdd45a57de89c933c770b7b4f500a00`
+- REFERRAL-0178 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Referrers/ReferrersTools.Suspend.cs` · `62c03ac1a8ee56209d07a1910e45831605254189089f7e4c37900cd56dece06d`
+- REFERRAL-0179 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/Referrers/ReferrersTools.cs` · `2bd6132f271fbf501df6757d49b4519d19e8e2c0f8295ce98e339ddbfd8030e7`
+- REFERRAL-0180 · باز · `corevia-referral/src/ReferralService.Mcp/Tools/ToolRunner.cs` · `e69dca5f4b4054da9dc7285784b29a7c07f6eeea7c1ac493af4a7b57a22f01d1`
+- REFERRAL-0181 · باز · `corevia-referral/test/ReferralService.Api.Tests/AccessEnforcementTests.cs` · `e871d12699dae41f0b1d865ef1e4b706e1073b3acf54d875806186b8a7d279b6`
+  - L43 · `public void Every_action_is_anonymous_by_design_or_asks_for_a_permission_of_the_catalog()`
+  - L57 · `public void Reads_ask_for_the_read_permission_and_everything_else_for_the_write_permission()`
+  - L81 · `public async Task A_token_without_the_scope_gets_403_on_a_read_and_on_a_write()`
+  - L89 · `public async Task The_read_scope_does_not_open_a_write_and_the_write_scope_does_not_open_a_read()`
+  - L96 · `public async Task A_token_with_the_scope_passes_authorization()`
+  - L103 · `public async Task A_request_without_a_token_is_401()`
+- REFERRAL-0182 · باز · `corevia-referral/test/ReferralService.Api.Tests/Configuration/ConfigurationExamplesTests.cs` · `3e768496f73b6fbedbca52c7e5964d8ea0cff307703cdb740c2fef805813f38c`
+  - L51 · `public void Appsettings_example_mirrors_appsettings() =>`
+- REFERRAL-0183 · باز · `corevia-referral/test/ReferralService.Api.Tests/HealthAndErrorTests.cs` · `d665baab7902ce69425b9341a32372bdd627c89a4bacf5cf45d91433861774a6`
+  - L9 · `public async Task Health_endpoint_reports_healthy()`
+  - L18 · `public async Task Unknown_routes_are_not_served()`
+- REFERRAL-0184 · باز · `corevia-referral/test/ReferralService.Api.Tests/OpenApiSnapshotTests.cs` · `cdc1b28b5e444a9fc4d05d12eca8e21955ed3f4a794f30c377f8008e400eba73`
+  - L15 · `public async Task The_openapi_document_matches_the_committed_snapshot()`
+- REFERRAL-0185 · باز · `corevia-referral/test/ReferralService.Api.Tests/Support/ApiFactory.cs` · `1b8526f4cdc57e4746cc98705453b0f45349e753cd8d324f2cb5eac039df2d97`
+  - L21 · `public void EnsureDatabase()`
+- REFERRAL-0186 · باز · `corevia-referral/test/ReferralService.Application.Tests/Common/ValidationBehaviorTests.cs` · `f5a9904e498448468739597617993cade59a7b42fb1c70a5091b63104892612d`
+  - L16 · `public async Task Runs_the_handler_when_the_request_is_valid()`
+  - L26 · `public async Task Throws_before_the_handler_when_the_request_is_invalid()`
+  - L44 · `public async Task Passes_through_when_no_validator_is_registered()`
+- REFERRAL-0187 · باز · `corevia-referral/test/ReferralService.Application.Tests/Features/ReferralHandlerTests.cs` · `1fda49ad0de445e98d8c42dc89912a5730bd96b6ce377ffaacfec5366d49d16c`
+  - L50 · `public async Task A_type_key_exists_once_per_tenant_and_the_management_side_is_closed_to_customers()`
+  - L60 · `public async Task A_person_registers_once_and_gets_a_code_of_their_own()`
+  - L74 · `public async Task Registration_needs_a_type_of_the_callers_own_tenant_that_is_open()`
+  - L86 · `public async Task A_purchase_with_a_code_earns_the_commission_of_the_type_and_is_recorded_once()`
+  - L100 · `public async Task A_referrer_does_not_earn_on_their_own_purchase_and_an_unknown_code_is_refused()`
+  - L110 · `public async Task Resolve_answers_for_earning_referrers_only()`
+  - L126 · `public async Task Settling_records_the_payment_and_cancelling_stops_a_commission_and_the_totals_follow()`
+  - L148 · `public async Task A_cancelled_purchase_can_be_recorded_again_for_another_referrer()`
+  - L162 · `public async Task A_member_reads_only_their_own_commissions_and_a_non_referrer_has_none()`
+  - L181 · `public async Task Search_and_find_see_only_the_tenant_and_the_types_list_is_paged()`
+- REFERRAL-0188 · باز · `corevia-referral/test/ReferralService.Application.Tests/Support/FakeCaller.cs` · `d7d824afbefc2fb638b6810217b7487a1ed7df2748e3b392e37d8f8bfe216ca0`
+- REFERRAL-0189 · باز · `corevia-referral/test/ReferralService.Application.Tests/Support/FakeUnitOfWork.cs` · `9fa67b3666dfa412c9be8d4106a4a056e37716e69c8d313bcd77b2403db64cb8`
+  - L66 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L72 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`
+- REFERRAL-0190 · باز · `corevia-referral/test/ReferralService.Application.Tests/Support/FixedTimeProvider.cs` · `ec655cfb2754b4402e3d6bc02fa545da948371c79e0ec61b90052ecfc00ebf0a`
+- REFERRAL-0191 · باز · `corevia-referral/test/ReferralService.Application.Tests/Support/SteppingTimeProvider.cs` · `ef85c5c272415050103db1de5e7adeb85acc2194fb879467d654de3e9bcb61c0`
+- REFERRAL-0192 · باز · `corevia-referral/test/ReferralService.Domain.Tests/Common/DomainExceptionTests.cs` · `9d15fbce5bcd56bff04f902ca50a6698a3fb9e60407074586ac882361ea8c5f4`
+  - L8 · `public void RequireText_trims_valid_values() =>`
+  - L15 · `public void RequireText_rejects_blank_values(string? value) =>`
+  - L19 · `public void RequireText_rejects_values_that_are_too_long() =>`
+- REFERRAL-0193 · باز · `corevia-referral/test/ReferralService.Domain.Tests/Entities/AttributionTests.cs` · `8c5cff76cb06859fa46b3701abb701280db25995b963957c06d4a9db11b961b1`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L36 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L40 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- REFERRAL-0194 · باز · `corevia-referral/test/ReferralService.Domain.Tests/Entities/ReferralBehaviorTests.cs` · `b25f88d19fbabe852cd331c9353ab47cca7ede0d1df7d9b5348e6fc0bf970118`
+  - L18 · `public void A_type_key_is_lowercase_and_the_rate_is_a_percent()`
+  - L27 · `public void A_referrer_code_is_stored_in_upper_case_and_starts_active()`
+  - L36 · `public void A_commission_is_the_share_of_the_purchase_at_the_rate_of_the_type_and_keeps_that_rate()`
+  - L51 · `public void A_referrer_never_earns_on_their_own_purchase() =>`
+  - L55 · `public void A_suspended_referrer_or_an_inactive_type_earns_nothing()`
+  - L67 · `public void An_accrued_commission_is_settled_once_with_a_reference_and_then_cannot_be_cancelled()`
+  - L82 · `public void A_cancelled_commission_cannot_be_settled_and_cancelling_again_changes_nothing()`
+  - L94 · `public void A_purchase_of_nothing_earns_nothing() =>`
+- REFERRAL-0195 · باز · `corevia-referral/test/ReferralService.Domain.Tests/Entities/ReferrerTests.cs` · `80f4b843ffca4b35f2422fffa7d2596a0b8bc429f42da8f29fbfb2efd7bb9410`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L34 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- REFERRAL-0196 · باز · `corevia-referral/test/ReferralService.Domain.Tests/Entities/ReferrerTypeTests.cs` · `e24e52fea8b0b4e17946270719639812777cd69cf827135afd110bbb404cd92b`
+  - L12 · `public void Create_sets_state_and_audit_timestamp()`
+  - L30 · `public void Create_rejects_a_blank_tenantId(string value) =>`
+  - L34 · `public void Create_rejects_a_tenantId_longer_than_the_limit() =>`
+- REFERRAL-0197 · باز · `corevia-referral/test/ReferralService.HttpApi.Client.Tests/AttributionsClientTests.cs` · `8e18f9c9c1aaeb5cda6f6acdb0b42248bd3859e0cdbeea006db32c06fb044e77`
+  - L24 · `public async Task Cancel_sends_POST_to_the_route()`
+  - L33 · `public async Task Record_sends_POST_to_the_route()`
+  - L42 · `public async Task Search_sends_GET_to_the_route()`
+  - L51 · `public async Task Settle_sends_POST_to_the_route()`
+  - L60 · `public async Task Summary_sends_GET_to_the_route()`
+- REFERRAL-0198 · باز · `corevia-referral/test/ReferralService.HttpApi.Client.Tests/MyAttributionsClientTests.cs` · `7fce818be38a6a33e65f4d45e9aa1430a96ecd58376483e41fa9e5f38b5ecf68`
+  - L24 · `public async Task Search_sends_GET_to_the_route()`
+  - L33 · `public async Task Summary_sends_GET_to_the_route()`
+- REFERRAL-0199 · باز · `corevia-referral/test/ReferralService.HttpApi.Client.Tests/MyReferrersClientTests.cs` · `f842d58fd317415c84ae5d157a78d941725125e22004b847804278b607f7e990`
+  - L24 · `public async Task Find_sends_GET_to_the_route()`
+  - L33 · `public async Task Register_sends_POST_to_the_route()`
+- REFERRAL-0200 · باز · `corevia-referral/test/ReferralService.HttpApi.Client.Tests/ReferrerTypesClientTests.cs` · `3b7c4289fa964fa2db26531b3992fa6848593dcb68432a7c4bc850c67ff219ab`
+  - L24 · `public async Task Create_sends_POST_to_the_route()`
+  - L33 · `public async Task Search_sends_GET_to_the_route()`
+  - L42 · `public async Task Update_sends_PUT_to_the_route()`
+- REFERRAL-0201 · باز · `corevia-referral/test/ReferralService.HttpApi.Client.Tests/ReferrersClientTests.cs` · `052b533d6bda38953dc84b32af440d3b8ce90e4becc71b05588dffb2fc60f0f9`
+  - L24 · `public async Task Activate_sends_POST_to_the_route()`
+  - L33 · `public async Task Find_sends_GET_to_the_route()`
+  - L42 · `public async Task Resolve_sends_GET_to_the_route()`
+  - L51 · `public async Task Search_sends_GET_to_the_route()`
+  - L60 · `public async Task Suspend_sends_POST_to_the_route()`
+- REFERRAL-0202 · باز · `corevia-referral/test/ReferralService.HttpApi.Client.Tests/RouteParityTests.cs` · `20b1c97eaace2563e3f85a313cfdb150afbabbc5c54dbaf1a9c865145a35a4f8`
+  - L14 · `public void Every_controller_route_has_a_client_method()`
+- REFERRAL-0203 · باز · `corevia-referral/test/ReferralService.HttpApi.Client.Tests/Support/Recording.cs` · `44bbfe8ea3dbde076f9cc45c5758757b793c00bc101d637b01ad70ea83089393`
+- REFERRAL-0204 · باز · `corevia-referral/test/ReferralService.Infrastructure.Tests/Configuration/EnvFileTests.cs` · `c193128ba3f5a01f7dee58f1303a472c581509108888ae782ba67c017b19c6d3`
+  - L9 · `public void Dispose()`
+  - L16 · `public void Reads_values_comments_quotes_and_section_separators()`
+  - L30 · `public void A_missing_file_yields_no_values() =>`
+- REFERRAL-0205 · باز · `corevia-referral/test/ReferralService.Infrastructure.Tests/DependencyInjectionTests.cs` · `167759154392ad996e92aaa5bd40b45cae130963359f0dc776867cc9261af6c1`
+  - L25 · `public void Resolves_the_unit_of_work_when_the_connection_string_comes_from_the_environment_key()`
+  - L35 · `public void A_missing_connection_string_fails_options_validation_with_the_key_name()`
+- REFERRAL-0206 · باز · `corevia-referral/test/ReferralService.Infrastructure.Tests/Persistence/AttributionPersistenceTests.cs` · `761feffd7a1075e19d477ede6c2382c83b6dcf401a4a0116e29028ddcc2f94ca`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- REFERRAL-0207 · باز · `corevia-referral/test/ReferralService.Infrastructure.Tests/Persistence/ReferrerPersistenceTests.cs` · `7032721cae610569b6ec5016e3960aa1b94488935d0860dcdba7787f8f0444f4`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- REFERRAL-0208 · باز · `corevia-referral/test/ReferralService.Infrastructure.Tests/Persistence/ReferrerTypePersistenceTests.cs` · `0879fca624631639a440cbf1a2f64dee553cdb85eee323648cbe0d6535a14e34`
+  - L13 · `public void Dispose() => _database.Dispose();`
+  - L16 · `public async Task Saved_entities_survive_a_round_trip_through_the_database()`
+- REFERRAL-0209 · باز · `corevia-referral/test/ReferralService.Infrastructure.Tests/Support/SqliteTestDatabase.cs` · `5fd69054771c36241aca2c62918968f154122b36edbac01c281e6cdff6850b70`
+  - L27 · `public void Dispose() => _connection.Dispose();`
+  - L34 · `public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)`
+- REFERRAL-0210 · باز · `corevia-referral/test/ReferralService.Mcp.Tests/McpEndpointTests.cs` · `5d8b8f4d4dcbb9bd845b728c89d2ebe9fde57d918828f23202a47aa83e0e18bc`
+  - L32 · `public async Task Health_is_open() =>`
+  - L36 · `public async Task The_mcp_endpoint_requires_the_bearer_token()`
+  - L44 · `public async Task A_wrong_token_is_rejected()`
+  - L53 · `public async Task An_authorised_client_can_initialize_and_list_tools()`
+- REFERRAL-0211 · باز · `corevia-referral/test/ReferralService.Mcp.Tests/McpFactory.cs` · `42c7673111202d5197e6dc655b9e8263b3b41a32726e298b6de2383d7c5e4f04`
+- REFERRAL-0212 · باز · `corevia-referral/test/ReferralService.Mcp.Tests/McpGateTests.cs` · `77b805aabce6ae6d595fb82036ff5e40a49d1aafa2fa4e6b8383176471ef42f8`
+  - L19 · `public void Every_tool_declares_risk_approval_permission_and_scope()`
+- REFERRAL-0213 · باز · `corevia-referral/test/ReferralService.Mcp.Tests/Support/FakeUnitOfWork.cs` · `6d570ed45a90e773abad7ab086fd68fc9f9fe693101cdfaf0d3f5f721c235a1e`
+  - L55 · `public Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)`
+  - L61 · `public Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)`

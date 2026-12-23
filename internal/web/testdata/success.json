@@ -1,0 +1,5353 @@
+[
+  {
+    "path": "Item/Paged",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "barcode": "001",
+          "title": "دفتر",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 12,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "barcode": null,
+          "title": "کتاب",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "totalInventory": 2,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "saleGroupId": "G",
+          "codingGroupId": "C",
+          "purchaseGroupId": "P"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "barcode": null,
+          "title": "مداد",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 0,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?pageNumber=2&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "barcode": null,
+          "title": "کتاب",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "totalInventory": 2,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "saleGroupId": "G",
+          "codingGroupId": "C",
+          "purchaseGroupId": "P"
+        }
+      ],
+      "pageNumber": 2,
+      "pageSize": 1,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?pageNumber=3&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "barcode": null,
+          "title": "مداد",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 0,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        }
+      ],
+      "pageNumber": 3,
+      "pageSize": 1,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/10000000-0000-4000-8000-000000000001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "code": "1",
+      "barcode": "001",
+      "title": "دفتر",
+      "isActive": true,
+      "isSellable": true,
+      "type": 1,
+      "primaryUnit": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "عدد"
+      },
+      "secondaryUnit": null,
+      "unitsRatio": null,
+      "isUnitRatioConstant": false,
+      "weight": 1.25,
+      "volume": null,
+      "consumerFee": null,
+      "totalInventory": 12,
+      "isTaxExempt": false,
+      "taxRate": 0.1,
+      "dutyRate": null,
+      "brokerSellable": true,
+      "saleGroupId": null,
+      "codingGroupId": null,
+      "purchaseGroupId": null
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/10000000-0000-4000-8000-000000000002",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "code": "2",
+      "barcode": null,
+      "title": "کتاب",
+      "isActive": true,
+      "isSellable": true,
+      "type": 1,
+      "primaryUnit": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "عدد"
+      },
+      "secondaryUnit": null,
+      "unitsRatio": null,
+      "isUnitRatioConstant": false,
+      "weight": null,
+      "volume": 2.5,
+      "consumerFee": 450,
+      "totalInventory": 2,
+      "isTaxExempt": true,
+      "taxRate": null,
+      "dutyRate": 3,
+      "brokerSellable": false,
+      "saleGroupId": "G",
+      "codingGroupId": "C",
+      "purchaseGroupId": "P"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000001",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 150,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000005",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": "T",
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 179.75,
+          "customerCategoryId": "retail",
+          "canChangeInvoiceFee": true,
+          "canChangeInvoiceDiscount": true,
+          "upperMargin": 15,
+          "lowerMargin": 1,
+          "additionRate": 0.25
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000002",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000002",
+            "code": "2",
+            "barcode": null,
+            "title": "کتاب",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": null,
+            "volume": 2.5,
+            "consumerFee": 450,
+            "totalInventory": 2,
+            "isTaxExempt": true,
+            "taxRate": null,
+            "dutyRate": 3,
+            "brokerSellable": false,
+            "saleGroupId": "G",
+            "codingGroupId": "C",
+            "purchaseGroupId": "P"
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 310,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000003",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000003",
+            "code": "3",
+            "barcode": null,
+            "title": "پنهان",
+            "isActive": false,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": null,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 8,
+            "isTaxExempt": false,
+            "taxRate": null,
+            "dutyRate": null,
+            "brokerSellable": false,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 310,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 4
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged?pageNumber=2&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000005",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": "T",
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 179.75,
+          "customerCategoryId": "retail",
+          "canChangeInvoiceFee": true,
+          "canChangeInvoiceDiscount": true,
+          "upperMargin": 15,
+          "lowerMargin": 1,
+          "additionRate": 0.25
+        }
+      ],
+      "pageNumber": 2,
+      "pageSize": 1,
+      "totalCount": 4
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged?pageNumber=3&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000002",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000002",
+            "code": "2",
+            "barcode": null,
+            "title": "کتاب",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": null,
+            "volume": 2.5,
+            "consumerFee": 450,
+            "totalInventory": 2,
+            "isTaxExempt": true,
+            "taxRate": null,
+            "dutyRate": 3,
+            "brokerSellable": false,
+            "saleGroupId": "G",
+            "codingGroupId": "C",
+            "purchaseGroupId": "P"
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 310,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        }
+      ],
+      "pageNumber": 3,
+      "pageSize": 1,
+      "totalCount": 4
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/20000000-0000-4000-8000-000000000001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "saleType": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "title": "نقدی",
+        "market": 1,
+        "isAvailable": true
+      },
+      "item": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "code": "1",
+        "barcode": "001",
+        "title": "دفتر",
+        "isActive": true,
+        "isSellable": true,
+        "type": 1,
+        "primaryUnit": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "عدد"
+        },
+        "secondaryUnit": null,
+        "unitsRatio": null,
+        "isUnitRatioConstant": false,
+        "weight": 1.25,
+        "volume": null,
+        "consumerFee": null,
+        "totalInventory": 12,
+        "isTaxExempt": false,
+        "taxRate": 0.1,
+        "dutyRate": null,
+        "brokerSellable": true,
+        "saleGroupId": null,
+        "codingGroupId": null,
+        "purchaseGroupId": null
+      },
+      "tracingId": null,
+      "currency": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "title": "ریال",
+        "isMain": true,
+        "precisionCount": 0
+      },
+      "unit": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "عدد"
+      },
+      "fee": 150,
+      "customerCategoryId": null,
+      "canChangeInvoiceFee": false,
+      "canChangeInvoiceDiscount": false,
+      "upperMargin": null,
+      "lowerMargin": null,
+      "additionRate": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/20000000-0000-4000-8000-000000000002",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "saleType": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "title": "نقدی",
+        "market": 1,
+        "isAvailable": true
+      },
+      "item": {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "code": "2",
+        "barcode": null,
+        "title": "کتاب",
+        "isActive": true,
+        "isSellable": true,
+        "type": 1,
+        "primaryUnit": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "عدد"
+        },
+        "secondaryUnit": null,
+        "unitsRatio": null,
+        "isUnitRatioConstant": false,
+        "weight": null,
+        "volume": 2.5,
+        "consumerFee": 450,
+        "totalInventory": 2,
+        "isTaxExempt": true,
+        "taxRate": null,
+        "dutyRate": 3,
+        "brokerSellable": false,
+        "saleGroupId": "G",
+        "codingGroupId": "C",
+        "purchaseGroupId": "P"
+      },
+      "tracingId": null,
+      "currency": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "title": "ریال",
+        "isMain": true,
+        "precisionCount": 0
+      },
+      "unit": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "عدد"
+      },
+      "fee": 310,
+      "customerCategoryId": null,
+      "canChangeInvoiceFee": false,
+      "canChangeInvoiceDiscount": false,
+      "upperMargin": null,
+      "lowerMargin": null,
+      "additionRate": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?pageNumber=2&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 2,
+      "pageSize": 1,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?pageNumber=3&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 3,
+      "pageSize": 1,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/10000000-0000-4000-8000-000000000001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "code": "1",
+      "title": "دفتر",
+      "isActive": true,
+      "prices": [
+        {
+          "value": 179.75,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        },
+        {
+          "value": 150,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "unit": "عدد",
+      "stock": 12,
+      "weight": 1.25,
+      "volume": null,
+      "consumerFee": null,
+      "isTaxExempt": false,
+      "taxRate": 0.1,
+      "dutyRate": null,
+      "brokerSellable": true,
+      "media": [
+        {
+          "url": "/media/front.webp"
+        }
+      ],
+      "hasStockSourceValue": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/10000000-0000-4000-8000-000000000002",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "code": "2",
+      "title": "کتاب",
+      "isActive": true,
+      "prices": [
+        {
+          "value": 310,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "unit": "عدد",
+      "stock": 2,
+      "weight": null,
+      "volume": 2.5,
+      "consumerFee": 450,
+      "isTaxExempt": true,
+      "taxRate": null,
+      "dutyRate": 3,
+      "brokerSellable": false,
+      "media": [],
+      "hasStockSourceValue": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/ByCode/1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "code": "1",
+      "title": "دفتر",
+      "isActive": true,
+      "prices": [
+        {
+          "value": 179.75,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        },
+        {
+          "value": 150,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "unit": "عدد",
+      "stock": 12,
+      "weight": 1.25,
+      "volume": null,
+      "consumerFee": null,
+      "isTaxExempt": false,
+      "taxRate": 0.1,
+      "dutyRate": null,
+      "brokerSellable": true,
+      "media": [
+        {
+          "url": "/media/front.webp"
+        }
+      ],
+      "hasStockSourceValue": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "products/1/verify",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "sku": "1",
+      "exists": true,
+      "active": true,
+      "stock": 12,
+      "productId": "10000000-0000-4000-8000-000000000001",
+      "title": "دفتر"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/ByCode/2",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "code": "2",
+      "title": "کتاب",
+      "isActive": true,
+      "prices": [
+        {
+          "value": 310,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "unit": "عدد",
+      "stock": 2,
+      "weight": null,
+      "volume": 2.5,
+      "consumerFee": 450,
+      "isTaxExempt": true,
+      "taxRate": null,
+      "dutyRate": 3,
+      "brokerSellable": false,
+      "media": [],
+      "hasStockSourceValue": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "products/2/verify",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "sku": "2",
+      "exists": true,
+      "active": true,
+      "stock": 2,
+      "productId": "10000000-0000-4000-8000-000000000002",
+      "title": "کتاب"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "products/absent/verify",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "sku": "absent",
+      "exists": false,
+      "active": false,
+      "stock": 0,
+      "productId": null,
+      "title": null
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Defaults",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "defaultCurrencyId": "00000000-0000-4000-8000-000000000002",
+      "defaultStockId": "00000000-0000-4000-8000-000000000004",
+      "defaultSaleTypeId": "00000000-0000-4000-8000-000000000003",
+      "defaultWalletTopUpItemId": "10000000-0000-4000-8000-000000000001"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/ValidateBatch",
+    "method": "POST",
+    "data": [
+      "10000000-0000-4000-8000-000000000001",
+      " کتاب ",
+      "none",
+      "",
+      null,
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "body": [
+      {
+        "itemId": "10000000-0000-4000-8000-000000000001",
+        "exists": true,
+        "title": "دفتر"
+      },
+      {
+        "itemId": " کتاب ",
+        "exists": true,
+        "title": "کتاب"
+      },
+      {
+        "itemId": "none",
+        "exists": false,
+        "title": null
+      },
+      {
+        "itemId": "",
+        "exists": false,
+        "title": null
+      },
+      {
+        "itemId": null,
+        "exists": false,
+        "title": null
+      },
+      {
+        "itemId": "10000000-0000-4000-8000-000000000001",
+        "exists": true,
+        "title": "دفتر"
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        }
+      ]
+    },
+    "body": [
+      {
+        "itemId": "10000000-0000-4000-8000-000000000001",
+        "unitId": null,
+        "quantity": 3,
+        "available": true,
+        "availableQuantity": 12
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000002",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000003",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        }
+      ]
+    },
+    "body": [
+      {
+        "itemId": "10000000-0000-4000-8000-000000000001",
+        "unitId": null,
+        "quantity": 3,
+        "available": true,
+        "availableQuantity": 12
+      },
+      {
+        "itemId": "10000000-0000-4000-8000-000000000002",
+        "unitId": null,
+        "quantity": 3,
+        "available": false,
+        "availableQuantity": 2
+      },
+      {
+        "itemId": "10000000-0000-4000-8000-000000000003",
+        "unitId": null,
+        "quantity": 3,
+        "available": false,
+        "availableQuantity": null
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        }
+      ]
+    },
+    "body": [
+      {
+        "saleTypeId": "00000000-0000-4000-8000-000000000003",
+        "itemId": "10000000-0000-4000-8000-000000000001",
+        "unitId": "00000000-0000-4000-8000-000000000001",
+        "currencyId": "00000000-0000-4000-8000-000000000002",
+        "fee": 179.75,
+        "found": true
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000002",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000003",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        }
+      ]
+    },
+    "body": [
+      {
+        "saleTypeId": "00000000-0000-4000-8000-000000000003",
+        "itemId": "10000000-0000-4000-8000-000000000001",
+        "unitId": "00000000-0000-4000-8000-000000000001",
+        "currencyId": "00000000-0000-4000-8000-000000000002",
+        "fee": 179.75,
+        "found": true
+      },
+      {
+        "saleTypeId": "00000000-0000-4000-8000-000000000003",
+        "itemId": "10000000-0000-4000-8000-000000000002",
+        "unitId": "00000000-0000-4000-8000-000000000001",
+        "currencyId": "00000000-0000-4000-8000-000000000002",
+        "fee": 310,
+        "found": true
+      },
+      {
+        "saleTypeId": "00000000-0000-4000-8000-000000000003",
+        "itemId": "10000000-0000-4000-8000-000000000003",
+        "unitId": "00000000-0000-4000-8000-000000000001",
+        "currencyId": "00000000-0000-4000-8000-000000000002",
+        "fee": 310,
+        "found": true
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        }
+      ]
+    },
+    "body": {
+      "isValid": true,
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "stockId": "00000000-0000-4000-8000-000000000004",
+          "requestedQty": 3,
+          "availableQty": 12,
+          "unitPrice": 179.75,
+          "taxRate": 0.1,
+          "taxAmount": 53.925,
+          "totalPrice": 593.175,
+          "isAvailable": true,
+          "currencyId": "00000000-0000-4000-8000-000000000002"
+        }
+      ],
+      "errors": []
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000002",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000003",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 3,
+          "quantity": 3
+        }
+      ]
+    },
+    "body": {
+      "isValid": false,
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "stockId": "00000000-0000-4000-8000-000000000004",
+          "requestedQty": 3,
+          "availableQty": 12,
+          "unitPrice": 179.75,
+          "taxRate": 0.1,
+          "taxAmount": 53.925,
+          "totalPrice": 593.175,
+          "isAvailable": true,
+          "currencyId": "00000000-0000-4000-8000-000000000002"
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000002",
+          "stockId": "00000000-0000-4000-8000-000000000004",
+          "requestedQty": 3,
+          "availableQty": 2,
+          "unitPrice": 310,
+          "taxRate": 0,
+          "taxAmount": 0,
+          "totalPrice": 930,
+          "isAvailable": false,
+          "currencyId": "00000000-0000-4000-8000-000000000002"
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000003",
+          "stockId": "00000000-0000-4000-8000-000000000004",
+          "requestedQty": 3,
+          "availableQty": 0,
+          "unitPrice": 0,
+          "taxRate": 0,
+          "taxAmount": 0,
+          "totalPrice": 0,
+          "isAvailable": false,
+          "currencyId": null
+        }
+      ],
+      "errors": [
+        "Item 10000000-0000-4000-8000-000000000002: requested 3, available 2",
+        "Item 10000000-0000-4000-8000-000000000003: requested 3, available 0"
+      ]
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "عدد"
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit/Paged",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "عدد"
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit/00000000-0000-4000-8000-000000000001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "عدد"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": {
+      "title": "تازه"
+    },
+    "location": "/v1/api/Unit/u2",
+    "body": {
+      "id": "u2"
+    },
+    "status": 201,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "u2",
+      "title": "تازه"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit/{created}",
+    "method": "PUT",
+    "data": {
+      "title": "ویرایش"
+    },
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "Unit/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "u2",
+      "title": "ویرایش"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit/{created}",
+    "method": "DELETE",
+    "data": null,
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "Unit",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "عدد"
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "title": "ریال",
+        "isMain": true,
+        "precisionCount": 0
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency/Paged",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "ریال",
+          "isMain": true,
+          "precisionCount": 0
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency/00000000-0000-4000-8000-000000000002",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "title": "ریال",
+      "isMain": true,
+      "precisionCount": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency",
+    "method": "POST",
+    "data": {
+      "title": "تازه",
+      "precisionCount": 2,
+      "isMain": false
+    },
+    "location": "/v1/api/Currency/c2",
+    "body": {
+      "id": "c2"
+    },
+    "status": 201,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "c2",
+      "title": "تازه",
+      "isMain": false,
+      "precisionCount": 2
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency/{created}",
+    "method": "PUT",
+    "data": {
+      "title": "ویرایش",
+      "precisionCount": 2,
+      "isMain": false
+    },
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "Currency/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "c2",
+      "title": "ویرایش",
+      "isMain": false,
+      "precisionCount": 2
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency/{created}",
+    "method": "DELETE",
+    "data": null,
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "Currency",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "title": "ریال",
+        "isMain": true,
+        "precisionCount": 0
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "title": "نقدی",
+        "market": 1,
+        "isAvailable": true
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType/Paged",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "نقدی",
+          "market": 1,
+          "isAvailable": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType/00000000-0000-4000-8000-000000000003",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "title": "نقدی",
+      "market": 1,
+      "isAvailable": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType",
+    "method": "POST",
+    "data": {
+      "title": "تازه",
+      "market": 2,
+      "isAvailable": true
+    },
+    "location": "/v1/api/SaleType/t2",
+    "body": {
+      "id": "t2"
+    },
+    "status": 201,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "t2",
+      "title": "تازه",
+      "market": 2,
+      "isAvailable": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType/{created}",
+    "method": "PUT",
+    "data": {
+      "title": "ویرایش",
+      "market": 2,
+      "isAvailable": true
+    },
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "SaleType/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "t2",
+      "title": "ویرایش",
+      "market": 2,
+      "isAvailable": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType/{created}",
+    "method": "DELETE",
+    "data": null,
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "SaleType",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "title": "نقدی",
+        "market": 1,
+        "isAvailable": true
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "code": 1,
+        "title": "انبار اصلی",
+        "isActive": true
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/Paged",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "code": 1,
+          "title": "انبار اصلی",
+          "isActive": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/00000000-0000-4000-8000-000000000004",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "code": 1,
+      "title": "انبار اصلی",
+      "isActive": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock",
+    "method": "POST",
+    "data": {
+      "title": "تازه",
+      "code": 7,
+      "isActive": true
+    },
+    "location": "/v1/api/Stock/s2",
+    "body": {
+      "id": "s2"
+    },
+    "status": 201,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "s2",
+      "code": 7,
+      "title": "تازه",
+      "isActive": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/{created}",
+    "method": "PUT",
+    "data": {
+      "title": "ویرایش",
+      "code": 7,
+      "isActive": true
+    },
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "Stock/{created}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "s2",
+      "code": 7,
+      "title": "ویرایش",
+      "isActive": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/{created}",
+    "method": "DELETE",
+    "data": null,
+    "status": 204,
+    "mime": null
+  },
+  {
+    "path": "Stock",
+    "method": "GET",
+    "data": null,
+    "body": [
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "code": 1,
+        "title": "انبار اصلی",
+        "isActive": true
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/WithoutImageExcel",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "trackId": "20487f6c32e341278300eb9df92999d3",
+      "status": "pending",
+      "message": "درخواست ثبت شد. گزارش در حال تولید است.",
+      "downloadUrl": null,
+      "requestedAtUtc": "2026-12-23T17:02:56.453601+00:00",
+      "completedAtUtc": null
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/WithoutImageExcel?trackId={track}",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "trackId": "20487f6c32e341278300eb9df92999d3",
+      "status": "success",
+      "message": "گزارش آماده دانلود است.",
+      "downloadUrl": "http://example.com/v1/api/Product/WithoutImageExcel/Download/20487f6c32e341278300eb9df92999d3",
+      "requestedAtUtc": "2026-12-23T17:02:56.453601+00:00",
+      "completedAtUtc": "2026-12-23T17:02:56.457026+00:00"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/WithoutImageExcel/Download/{track}",
+    "method": "GET",
+    "data": null,
+    "xml": "<?xml version=\"1.0\"?>\n<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"\n xmlns:o=\"urn:schemas-microsoft-com:office:office\"\n xmlns:x=\"urn:schemas-microsoft-com:office:excel\"\n xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\">\n <Worksheet ss:Name=\"ProductsWithoutImage\">\n  <Table>\n   <Row>\n    <Cell><Data ss:Type=\"String\">Product Name</Data></Cell>\n    <Cell><Data ss:Type=\"String\">Product Code</Data></Cell>\n    <Cell><Data ss:Type=\"String\">Stock Quantity</Data></Cell>\n    <Cell><Data ss:Type=\"String\">Image Count</Data></Cell>\n   </Row>\n   <Row>\n    <Cell><Data ss:Type=\"String\">کتاب</Data></Cell>\n    <Cell><Data ss:Type=\"String\">2</Data></Cell>\n    <Cell><Data ss:Type=\"String\">2</Data></Cell>\n    <Cell><Data ss:Type=\"String\">0</Data></Cell>\n   </Row>\n   <Row>\n    <Cell><Data ss:Type=\"String\">مداد</Data></Cell>\n    <Cell><Data ss:Type=\"String\">4</Data></Cell>\n    <Cell><Data ss:Type=\"String\">0</Data></Cell>\n    <Cell><Data ss:Type=\"String\">0</Data></Cell>\n   </Row>\n  </Table>\n </Worksheet>\n</Workbook>\n",
+    "disposition": "attachment; filename=catalog-products-without-images-{date}.xls; filename*=UTF-8''catalog-products-without-images-{date}.xls",
+    "status": 200,
+    "mime": "application/vnd.ms-excel"
+  },
+  {
+    "path": "Product?title=كتاب",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?category=دفتر",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?code=۲",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?minPrice=200",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?maxPrice=150",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?saleTypeIds=00000000-0000-4000-8000-000000000003",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 2
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?saleTypeIds=10000000-0000-4000-8000-000000000001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?title=ناموجود",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?includeInactive=true",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "code": "3",
+          "title": "پنهان",
+          "isActive": false,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 8,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 4
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=title&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=title&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=code&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=code&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=price.value&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=price.value&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=weight&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=weight&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=volume&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=volume&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=tax_rate&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=tax_rate&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=duty&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=duty&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=stock&order=asc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?sort=stock&order=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "title": "کتاب",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 2,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "title": "مداد",
+          "isActive": true,
+          "prices": [],
+          "unit": "عدد",
+          "stock": 0,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?barcode=001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "barcode": "001",
+          "title": "دفتر",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 12,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?title=دفتر",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "barcode": "001",
+          "title": "دفتر",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 12,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?code=2",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "barcode": null,
+          "title": "کتاب",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "totalInventory": 2,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "saleGroupId": "G",
+          "codingGroupId": "C",
+          "purchaseGroupId": "P"
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?sortBy=code&sortDirection=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "barcode": null,
+          "title": "مداد",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 0,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "barcode": null,
+          "title": "کتاب",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "totalInventory": 2,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "saleGroupId": "G",
+          "codingGroupId": "C",
+          "purchaseGroupId": "P"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "barcode": "001",
+          "title": "دفتر",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 12,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?sortBy=barcode",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "barcode": null,
+          "title": "کتاب",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "totalInventory": 2,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "saleGroupId": "G",
+          "codingGroupId": "C",
+          "purchaseGroupId": "P"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "barcode": null,
+          "title": "مداد",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 0,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "barcode": "001",
+          "title": "دفتر",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 12,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?sortBy=barcode&sortDirection=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "barcode": "001",
+          "title": "دفتر",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 12,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "code": "2",
+          "barcode": null,
+          "title": "کتاب",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": 2.5,
+          "consumerFee": 450,
+          "totalInventory": 2,
+          "isTaxExempt": true,
+          "taxRate": null,
+          "dutyRate": 3,
+          "brokerSellable": false,
+          "saleGroupId": "G",
+          "codingGroupId": "C",
+          "purchaseGroupId": "P"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000004",
+          "code": "4",
+          "barcode": null,
+          "title": "مداد",
+          "isActive": true,
+          "isSellable": true,
+          "type": 1,
+          "primaryUnit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "secondaryUnit": null,
+          "unitsRatio": null,
+          "isUnitRatioConstant": false,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "totalInventory": 0,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "saleGroupId": null,
+          "codingGroupId": null,
+          "purchaseGroupId": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged?itemId=10000000-0000-4000-8000-000000000001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000001",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 150,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000005",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": "T",
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 179.75,
+          "customerCategoryId": "retail",
+          "canChangeInvoiceFee": true,
+          "canChangeInvoiceDiscount": true,
+          "upperMargin": 15,
+          "lowerMargin": 1,
+          "additionRate": 0.25
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 2
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged?saleTypeId=00000000-0000-4000-8000-000000000003",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000001",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 150,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000005",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": "T",
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 179.75,
+          "customerCategoryId": "retail",
+          "canChangeInvoiceFee": true,
+          "canChangeInvoiceDiscount": true,
+          "upperMargin": 15,
+          "lowerMargin": 1,
+          "additionRate": 0.25
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000002",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000002",
+            "code": "2",
+            "barcode": null,
+            "title": "کتاب",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": null,
+            "volume": 2.5,
+            "consumerFee": 450,
+            "totalInventory": 2,
+            "isTaxExempt": true,
+            "taxRate": null,
+            "dutyRate": 3,
+            "brokerSellable": false,
+            "saleGroupId": "G",
+            "codingGroupId": "C",
+            "purchaseGroupId": "P"
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 310,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000003",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000003",
+            "code": "3",
+            "barcode": null,
+            "title": "پنهان",
+            "isActive": false,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": null,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 8,
+            "isTaxExempt": false,
+            "taxRate": null,
+            "dutyRate": null,
+            "brokerSellable": false,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 310,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 4
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged?sortDirection=desc",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000002",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000002",
+            "code": "2",
+            "barcode": null,
+            "title": "کتاب",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": null,
+            "volume": 2.5,
+            "consumerFee": 450,
+            "totalInventory": 2,
+            "isTaxExempt": true,
+            "taxRate": null,
+            "dutyRate": 3,
+            "brokerSellable": false,
+            "saleGroupId": "G",
+            "codingGroupId": "C",
+            "purchaseGroupId": "P"
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 310,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000003",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000003",
+            "code": "3",
+            "barcode": null,
+            "title": "پنهان",
+            "isActive": false,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": null,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 8,
+            "isTaxExempt": false,
+            "taxRate": null,
+            "dutyRate": null,
+            "brokerSellable": false,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 310,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000005",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": "T",
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 179.75,
+          "customerCategoryId": "retail",
+          "canChangeInvoiceFee": true,
+          "canChangeInvoiceDiscount": true,
+          "upperMargin": 15,
+          "lowerMargin": 1,
+          "additionRate": 0.25
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000001",
+          "saleType": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "title": "نقدی",
+            "market": 1,
+            "isAvailable": true
+          },
+          "item": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "code": "1",
+            "barcode": "001",
+            "title": "دفتر",
+            "isActive": true,
+            "isSellable": true,
+            "type": 1,
+            "primaryUnit": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "title": "عدد"
+            },
+            "secondaryUnit": null,
+            "unitsRatio": null,
+            "isUnitRatioConstant": false,
+            "weight": 1.25,
+            "volume": null,
+            "consumerFee": null,
+            "totalInventory": 12,
+            "isTaxExempt": false,
+            "taxRate": 0.1,
+            "dutyRate": null,
+            "brokerSellable": true,
+            "saleGroupId": null,
+            "codingGroupId": null,
+            "purchaseGroupId": null
+          },
+          "tracingId": null,
+          "currency": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "title": "ریال",
+            "isMain": true,
+            "precisionCount": 0
+          },
+          "unit": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "عدد"
+          },
+          "fee": 150,
+          "customerCategoryId": null,
+          "canChangeInvoiceFee": false,
+          "canChangeInvoiceDiscount": false,
+          "upperMargin": null,
+          "lowerMargin": null,
+          "additionRate": 0
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 4
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged?saleTypeId=10000000-0000-4000-8000-000000000001",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Unit/Paged?pageNumber=2",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 2,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/Paged?pageNumber=2",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 2,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "SaleType/Paged?pageNumber=2",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 2,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Currency/Paged?pageNumber=2",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 2,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/ByCode/4",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "code": "4",
+      "title": "مداد",
+      "isActive": true,
+      "prices": [],
+      "unit": "عدد",
+      "stock": 0,
+      "weight": null,
+      "volume": null,
+      "consumerFee": null,
+      "isTaxExempt": false,
+      "taxRate": null,
+      "dutyRate": null,
+      "brokerSellable": false,
+      "media": [],
+      "hasStockSourceValue": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "products/3/verify",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "sku": "3",
+      "exists": false,
+      "active": false,
+      "stock": 0,
+      "productId": null,
+      "title": null
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "products/4/verify",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "sku": "4",
+      "exists": true,
+      "active": true,
+      "stock": 0,
+      "productId": "10000000-0000-4000-8000-000000000004",
+      "title": "مداد"
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?minPrice=179.75&maxPrice=179.75",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "code": "1",
+          "title": "دفتر",
+          "isActive": true,
+          "prices": [
+            {
+              "value": 179.75,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            },
+            {
+              "value": 150,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 12,
+          "weight": 1.25,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": 0.1,
+          "dutyRate": null,
+          "brokerSellable": true,
+          "media": [
+            {
+              "url": "/media/front.webp"
+            }
+          ],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?pageNumber=4&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 4,
+      "pageSize": 1,
+      "totalCount": 3
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/Paged?pageNumber=5&pageSize=1",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 5,
+      "pageSize": 1,
+      "totalCount": 4
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/20000000-0000-4000-8000-000000000005",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "20000000-0000-4000-8000-000000000005",
+      "saleType": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "title": "نقدی",
+        "market": 1,
+        "isAvailable": true
+      },
+      "item": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "code": "1",
+        "barcode": "001",
+        "title": "دفتر",
+        "isActive": true,
+        "isSellable": true,
+        "type": 1,
+        "primaryUnit": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "عدد"
+        },
+        "secondaryUnit": null,
+        "unitsRatio": null,
+        "isUnitRatioConstant": false,
+        "weight": 1.25,
+        "volume": null,
+        "consumerFee": null,
+        "totalInventory": 12,
+        "isTaxExempt": false,
+        "taxRate": 0.1,
+        "dutyRate": null,
+        "brokerSellable": true,
+        "saleGroupId": null,
+        "codingGroupId": null,
+        "purchaseGroupId": null
+      },
+      "tracingId": "T",
+      "currency": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "title": "ریال",
+        "isMain": true,
+        "precisionCount": 0
+      },
+      "unit": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "عدد"
+      },
+      "fee": 179.75,
+      "customerCategoryId": "retail",
+      "canChangeInvoiceFee": true,
+      "canChangeInvoiceDiscount": true,
+      "upperMargin": 15,
+      "lowerMargin": 1,
+      "additionRate": 0.25
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?includeInactive=true&code=3",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "code": "3",
+          "title": "پنهان",
+          "isActive": false,
+          "prices": [
+            {
+              "value": 310,
+              "currency": "ریال",
+              "saleType": "نقدی",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "unit": "عدد",
+          "stock": 8,
+          "weight": null,
+          "volume": null,
+          "consumerFee": null,
+          "isTaxExempt": false,
+          "taxRate": null,
+          "dutyRate": null,
+          "brokerSellable": false,
+          "media": [],
+          "hasStockSourceValue": true
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product?code=3",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Item/Paged?title=پنهان",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "items": [],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 0
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Product/ByCode/۱",
+    "method": "GET",
+    "data": null,
+    "body": {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "code": "1",
+      "title": "دفتر",
+      "isActive": true,
+      "prices": [
+        {
+          "value": 179.75,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        },
+        {
+          "value": 150,
+          "currency": "ریال",
+          "saleType": "نقدی",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": "00000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "unit": "عدد",
+      "stock": 12,
+      "weight": 1.25,
+      "volume": null,
+      "consumerFee": null,
+      "isTaxExempt": false,
+      "taxRate": 0.1,
+      "dutyRate": null,
+      "brokerSellable": true,
+      "media": [
+        {
+          "url": "/media/front.webp"
+        }
+      ],
+      "hasStockSourceValue": true
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000004",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 1,
+          "quantity": 1
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000005",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 1,
+          "quantity": 1
+        }
+      ]
+    },
+    "body": [
+      {
+        "itemId": "10000000-0000-4000-8000-000000000004",
+        "unitId": null,
+        "quantity": 1,
+        "available": false,
+        "availableQuantity": 0
+      },
+      {
+        "itemId": "10000000-0000-4000-8000-000000000005",
+        "unitId": null,
+        "quantity": 1,
+        "available": false,
+        "availableQuantity": null
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000004",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 1,
+          "quantity": 1
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000005",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 1,
+          "quantity": 1
+        }
+      ]
+    },
+    "body": [
+      {
+        "saleTypeId": "00000000-0000-4000-8000-000000000003",
+        "itemId": "10000000-0000-4000-8000-000000000004",
+        "unitId": null,
+        "currencyId": null,
+        "fee": null,
+        "found": false
+      },
+      {
+        "saleTypeId": "00000000-0000-4000-8000-000000000003",
+        "itemId": "10000000-0000-4000-8000-000000000005",
+        "unitId": null,
+        "currencyId": null,
+        "fee": null,
+        "found": false
+      }
+    ],
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": {
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000004",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 1,
+          "quantity": 1
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000005",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "requestedQty": 1,
+          "quantity": 1
+        }
+      ]
+    },
+    "body": {
+      "isValid": false,
+      "items": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000004",
+          "stockId": "00000000-0000-4000-8000-000000000004",
+          "requestedQty": 1,
+          "availableQty": 0,
+          "unitPrice": 0,
+          "taxRate": 0,
+          "taxAmount": 0,
+          "totalPrice": 0,
+          "isAvailable": false,
+          "currencyId": null
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000005",
+          "stockId": "00000000-0000-4000-8000-000000000004",
+          "requestedQty": 1,
+          "availableQty": 0,
+          "unitPrice": 0,
+          "taxRate": 0,
+          "taxAmount": 0,
+          "totalPrice": 0,
+          "isAvailable": false,
+          "currencyId": null
+        }
+      ],
+      "errors": [
+        "Item 10000000-0000-4000-8000-000000000004: requested 1, available 0",
+        "Item 10000000-0000-4000-8000-000000000005: requested 1, available 0"
+      ]
+    },
+    "status": 200,
+    "mime": "application/json; charset=utf-8"
+  }
+]

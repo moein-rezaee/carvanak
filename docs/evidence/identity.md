@@ -1,0 +1,470 @@
+# ورود، نقش‌ها و دسترسی — شواهد
+
+مسیرها نسبت به والد مخزن هستند. شناسه‌ها برای همین برداشت معتبرند. باز یعنی هنوز تطبیق رفتاری اجرا نشده است.
+
+## corevia-market/IdentityService · 6b0aa11ef186
+
+- IDENTITY-0001 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/ClientScopesController.cs` · `56d0c456f5167687b97be3fd8597880a08118619472658e4368feff39c0c7acf`
+  - L17 · `[Route("v1/api/Clients/{clientId:guid}/Scopes")]`
+  - L24 · `[HttpGet]`
+  - L32 · `[HttpPost]`
+  - L40 · `[HttpDelete("{scopeId:guid}")]`
+- IDENTITY-0002 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/ClientsController.cs` · `e3e25fa323ad2b6daa041f7348bd4919910968d6131749a2e04783d7b3aadfc5`
+  - L23 · `[Route("v1/api/Clients")]`
+  - L30 · `[HttpGet]`
+  - L41 · `[HttpGet("{id:guid}")]`
+  - L49 · `[HttpPost]`
+  - L58 · `[HttpPut("{id:guid}")]`
+- IDENTITY-0003 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/IdentityController.cs` · `680c219ee16a62495a75a500b004ac2a59d1e2184f36d91bc4c888d16fd057e0`
+  - L13 · `[Route("v1/api/Identity")]`
+  - L20 · `[HttpPost("Send")]`
+  - L28 · `[HttpPost("Verify")]`
+  - L38 · `[HttpPost("Refresh")]`
+  - L46 · `[HttpPost("Logout")]`
+- IDENTITY-0004 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/OidcController.cs` · `29adc8d908fa0eec7db80c8700d19d94a7c282eeab8754f1eda8e8a871e392f8`
+  - L42 · `[HttpGet]`
+  - L44 · `[Route(".well-known/openid-configuration")]`
+  - L66 · `[HttpGet]`
+  - L68 · `[Route(".well-known/jwks.json")]`
+  - L76 · `[HttpGet]`
+  - L78 · `[Route("authorize")]`
+  - L86 · `[HttpPost]`
+  - L88 · `[Route("token")]`
+  - L204 · `[HttpPost]`
+  - L206 · `[Route("revoke")]`
+  - L220 · `[HttpPost]`
+  - L222 · `[Route("introspect")]`
+  - L305 · `[HttpGet]`
+  - L307 · `[Route("userinfo")]`
+- IDENTITY-0005 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/PermissionsController.cs` · `c00f4c8069956d80c5aae14f5585ff492b13508de11b9389df3179fe3d65f9aa`
+  - L20 · `[Route("v1/api/Permissions")]`
+  - L27 · `[HttpGet]`
+  - L38 · `[HttpGet("{id:guid}")]`
+  - L46 · `[HttpPost]`
+  - L55 · `[HttpPut("{id:guid}")]`
+  - L63 · `[HttpDelete("{id:guid}")]`
+- IDENTITY-0006 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/ProfileController.cs` · `5dd0f26fbb903d2585fb063fd5aad0658a982bdc69c60f96d95cb70798ddf856`
+  - L15 · `[Route("v1/api/Profile")]`
+  - L22 · `[HttpGet]`
+  - L30 · `[HttpPut]`
+- IDENTITY-0007 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/RolePermissionsController.cs` · `c72483e8f3b76331ee0ec6007c979ca03ecfd9b649ccb239805e7a56c70825d5`
+  - L17 · `[Route("v1/api/Roles/{roleId:guid}/Permissions")]`
+  - L24 · `[HttpGet]`
+  - L32 · `[HttpPost]`
+  - L40 · `[HttpDelete("{permissionId:guid}")]`
+- IDENTITY-0008 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/RoleUsersController.cs` · `583b0b905f8b334fe8aa1f2cfd5eb2a9487aac800b7274d4eb2cccc46b46f03b`
+  - L15 · `[Route("v1/api/Roles/{roleId:guid}/Users")]`
+  - L22 · `[HttpGet]`
+- IDENTITY-0009 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/RolesController.cs` · `f9ccf8ed772223b992af4303cea9f9c172358ee160ba1f6e39e281aeac106ec4`
+  - L20 · `[Route("v1/api/Roles")]`
+  - L27 · `[HttpGet]`
+  - L38 · `[HttpGet("{id:guid}")]`
+  - L46 · `[HttpPost]`
+  - L55 · `[HttpPut("{id:guid}")]`
+  - L63 · `[HttpDelete("{id:guid}")]`
+- IDENTITY-0010 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/ScopePermissionsController.cs` · `411a9bfbc40dfa87348e913d8fefd6874c7fe39bfb26df1d5f900e4ef8ffa040`
+  - L17 · `[Route("v1/api/Scopes/{scopeId:guid}/Permissions")]`
+  - L24 · `[HttpGet]`
+  - L32 · `[HttpPost]`
+  - L40 · `[HttpDelete("{permissionId:guid}")]`
+- IDENTITY-0011 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/ScopesController.cs` · `19083002d4e1ca1aff08fd34ddeed01298fe284266b3c3b70b1bb61c405355f0`
+  - L20 · `[Route("v1/api/Scopes")]`
+  - L27 · `[HttpGet]`
+  - L38 · `[HttpGet("{id:guid}")]`
+  - L46 · `[HttpPost]`
+  - L55 · `[HttpPut("{id:guid}")]`
+  - L63 · `[HttpDelete("{id:guid}")]`
+- IDENTITY-0012 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/SessionsController.cs` · `50f72f319c5d000d2169411f2ef75969d4099e1395121d786de19af03c3927d2`
+  - L17 · `[Route("v1/api/Sessions")]`
+  - L24 · `[HttpGet]`
+  - L32 · `[HttpDelete("{id:guid}")]`
+  - L40 · `[HttpDelete]`
+- IDENTITY-0013 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/TenantUsersController.cs` · `9439ecee8ba34e12aedcab49a2383784d6ec77f6f932b76fafa1440eb7cd8e04`
+  - L15 · `[Route("v1/api/Tenants/{tenantId:guid}/Users")]`
+  - L22 · `[HttpGet]`
+- IDENTITY-0014 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/TenantsController.cs` · `7aece2bfe50be48d59d78fe82f24678e778b5c31550c611a173299b909ecd540`
+  - L20 · `[Route("v1/api/Tenants")]`
+  - L27 · `[HttpGet]`
+  - L38 · `[HttpGet("{id:guid}")]`
+  - L46 · `[HttpPost]`
+  - L55 · `[HttpPut("{id:guid}")]`
+  - L63 · `[HttpDelete("{id:guid}")]`
+- IDENTITY-0015 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/UserRolesController.cs` · `ca02ff7b8a3e63f25d2a09d2fadc567f67e13ebce3f4ca7ae65445b78af9e76c`
+  - L17 · `[Route("v1/api/Users/{userId:guid}/Roles")]`
+  - L24 · `[HttpGet]`
+  - L32 · `[HttpPost]`
+  - L40 · `[HttpDelete("{roleId:guid}")]`
+- IDENTITY-0016 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/UserTenantsController.cs` · `5ccf6e323dc16c371073d916ecc8d7facbb830e468ee7af5e58d2e704b5f966e`
+  - L17 · `[Route("v1/api/Users/{userId:guid}/Tenants")]`
+  - L24 · `[HttpGet]`
+  - L32 · `[HttpPost]`
+  - L40 · `[HttpDelete("{tenantId:guid}")]`
+- IDENTITY-0017 · باز · `corevia-market/IdentityService/IdentityService.Api/Controllers/UsersController.cs` · `7e880a376ea46b9e79cea7d5996618d1008a10c7bffe3697b628654476edc07f`
+  - L20 · `[Route("v1/api/Users")]`
+  - L27 · `[HttpGet]`
+  - L41 · `[HttpGet("{id:guid}")]`
+  - L49 · `[HttpPost]`
+  - L58 · `[HttpPut("{id:guid}")]`
+  - L66 · `[HttpDelete("{id:guid}")]`
+- IDENTITY-0018 · باز · `corevia-market/IdentityService/IdentityService.Api/Program.cs` · `efbfba2c7278523c22cf811ee11822f5eca09fd054db78eaf17eeb866065bda6`
+- IDENTITY-0019 · باز · `corevia-market/IdentityService/IdentityService.Application/AssemblyMarker.cs` · `ac0f23b5d25ab82c389c8045ebcde50f8f84bbd82ef58f284f53a79a4e8146a5`
+- IDENTITY-0020 · باز · `corevia-market/IdentityService/IdentityService.Application/Common/Pagination/PagedResponse.cs` · `5d751bd9786b7889d457be7e6aa6620f5e375fecc0336d5b9816debd0d1ad9f4`
+- IDENTITY-0021 · باز · `corevia-market/IdentityService/IdentityService.Application/Common/Responses/CreatedIdResponse.cs` · `97b8fe83a57c4ee462aa575fb5649ce03e52e9d0b42a055a13e69956bd8b05cc`
+- IDENTITY-0022 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Commands/AddClientScope/AddClientScopeCommand.cs` · `0589386aaa7549ae93a113ef9cac80696489268dfd5d2b986842b6c149b8b9b6`
+- IDENTITY-0023 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Commands/AddClientScope/AddClientScopeCommandHandler.cs` · `80c075322e8f270e8d8a1151f7c85dfe02f70df5f73c67b9c82bd170dc1a631b`
+  - L35 · `if (existing is null)`
+- IDENTITY-0024 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Commands/RemoveClientScope/RemoveClientScopeCommand.cs` · `e51a03b91cd9ea61d7a7a0354825eeb60d31bcbbe64fbccedb0e4a1c813432d7`
+- IDENTITY-0025 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Commands/RemoveClientScope/RemoveClientScopeCommandHandler.cs` · `f0729e8d0df8482b6b10bcec5f4ef833563d5f42c445afbcc4643b8656d2b120`
+  - L21 · `if (mapping is not null)`
+- IDENTITY-0026 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Dtos/ClientScopeDtos.cs` · `5e81ac960678f5c13e25fcd21fc85d20565a2dd37c04b89d001ac0cd6770848e`
+- IDENTITY-0027 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Queries/GetClientScopes/GetClientScopesQuery.cs` · `eaaa0be2034c0b909e8301bbba39a8c2e56f098e261960381f7abee42d1cdc34`
+- IDENTITY-0028 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Queries/GetClientScopes/GetClientScopesQueryHandler.cs` · `55a6b76072b219c9c8b1d275b1d0e62daefe48998a960d8f2186d636edbe2532`
+- IDENTITY-0029 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ClientScopes/Validators/ClientScopeRequestValidator.cs` · `ae1e0e3007ecfb0408870069d950be3edee8746d8c1535fb1f19bd1f51c2d5c6`
+- IDENTITY-0030 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/CreateClient/CreateClientCommand.cs` · `80d0334aa25cbf8256844252c2c1f87b03e7ddb24bc6aa17624d710433832987`
+- IDENTITY-0031 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/CreateClient/CreateClientCommandHandler.cs` · `91ac276fe946ad3d77387b15a082ddbdf57af7f69cb2d3d036374ba2c8dc94e6`
+- IDENTITY-0032 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/CreateClientSecret/CreateClientSecretCommand.cs` · `ec172d9980d1542e059e4e92694459694b47bd95a813c4211dfdef6cd080d196`
+- IDENTITY-0033 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/CreateClientSecret/CreateClientSecretCommandHandler.cs` · `fa2efdbc44007207da3aa0d8f929ac40454c26219354d19d9cf3299da2000b2b`
+- IDENTITY-0034 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/RevokeClientSecret/RevokeClientSecretCommand.cs` · `21c839346019abdab22a01282a174c670629f920a8ec0d5ea94d952e1b3bea45`
+- IDENTITY-0035 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/RevokeClientSecret/RevokeClientSecretCommandHandler.cs` · `281d9c123d91933cc6a8292ba15934e5513805686915eaf2c8ef8a57ecd07bce`
+- IDENTITY-0036 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/UpdateClient/UpdateClientCommand.cs` · `78c6b292c0f7fe2205995fb6470cafabf31fed85f28204de3034c128900af6ee`
+- IDENTITY-0037 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Commands/UpdateClient/UpdateClientCommandHandler.cs` · `96aca7d30cb1439713fad916041a8d17229ddab046eec30c1a09ec7fd3673d23`
+- IDENTITY-0038 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Dtos/ClientDtos.cs` · `26ca6a87dbc4907ef52c7a998fd3bb92ac8f0c270d4e4e3146d9813a9c308d68`
+- IDENTITY-0039 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Queries/GetClientById/GetClientByIdQuery.cs` · `36bdb655f2cef01eaa5660eedee73ad4bc571e755f1aa04975ff8546d90d6e10`
+- IDENTITY-0040 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Queries/GetClientById/GetClientByIdQueryHandler.cs` · `f1ce281b2400e6c385f999d87b3970ebf84ca2f4b6b6b14a0ba1a322b7b353fc`
+  - L25 · `if (client is null)`
+  - L27 · `throw new NotFoundException("Client not found.");`
+- IDENTITY-0041 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Queries/GetClientSecrets/GetClientSecretsQuery.cs` · `c36c9f8ff02a201f8158b32765de15c46c3e28b54ba2d193289cdd544c862306`
+- IDENTITY-0042 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Queries/GetClientSecrets/GetClientSecretsQueryHandler.cs` · `e6fdbff9674f86237a9e8c60e2df62e47b9a5321f300ec0b096827f1ad0b5920`
+- IDENTITY-0043 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Queries/GetClientsPaged/GetClientsPagedQuery.cs` · `8a11db953e2d5f0e3c1b58f8c8a1d1d6529d1b77e48c114721d269c607a1d1c4`
+- IDENTITY-0044 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Queries/GetClientsPaged/GetClientsPagedQueryHandler.cs` · `62d7c7bb6f5fc86ed97b76f417a18bd11b9ccc0667b1a41f99e459eebb3f53dd`
+- IDENTITY-0045 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Validators/CreateClientRequestValidator.cs` · `e1830bc5b18804c04e118051a3d0cdb9c97583c0a8d6b4e3c0c4476a74a23c19`
+- IDENTITY-0046 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Validators/GetClientsPagedQueryValidator.cs` · `26a3c2ee0e64ef9cfbe130210073f3cc996c191ea61d7b264aba988c51b76064`
+- IDENTITY-0047 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Clients/Validators/UpdateClientRequestValidator.cs` · `0eb6f11d93c9264ca5130bae1ca3c1b8fdba8521be3dc17ef04f0067b950a304`
+- IDENTITY-0048 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Logout/LogoutCommand.cs` · `be80191e9d5b8d2b36e60a59293313c5c4e652a3bb78392636b3e2dd937d6380`
+- IDENTITY-0049 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Logout/LogoutCommandHandler.cs` · `13e511a5c7994a5e23ca7266edcf5cd1d52efa5c01f8c3e9dc4da868609a11c8`
+  - L16 · `if (token != null)`
+  - L20 · `if (token.UserSessionId.HasValue)`
+  - L23 · `if (session is not null && !session.IsRevoked)`
+- IDENTITY-0050 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Refresh/RefreshCommand.cs` · `312055b702e57ac25c8287009b7636968645a2a7d01728472fb6f8b31467ac84`
+- IDENTITY-0051 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Refresh/RefreshCommandHandler.cs` · `ec9b8dc6d023eca86cb6bb5437cb1b08b48ebff5b5c95dec38804d819e34b656`
+  - L29 · `if (token is not null && token.RevokedAt is not null)`
+  - L32 · `if (withinGraceWindow && token.ReplacedByTokenId.HasValue)`
+  - L36 · `if (replacement is not null)`
+  - L42 · `throw new UnauthorizedException("Refresh token is invalid or has expired.", "invalid_refresh_token");`
+  - L45 · `if (token is null || (token.ExpiresAt.HasValue && token.ExpiresAt.Value <= DateTime.UtcNow))`
+  - L47 · `throw new UnauthorizedException("Refresh token is invalid or has expired.", "invalid_refresh_token");`
+  - L96 · `if (isSuperAdmin)`
+  - L114 · `if (scopeIds.Count > 0)`
+  - L137 · `if (mappings.Count == 1)`
+- IDENTITY-0052 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Send/SendCommand.cs` · `7b49fbac5d17f26ad329ba510060025a3357a32034b0fe51b9f09668d43d9643`
+- IDENTITY-0053 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Send/SendCommandHandler.cs` · `588e707934437e4267561a74bab428ae094f9811413c399d7cd3c8f2e2d683c1`
+- IDENTITY-0054 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Verify/VerifyCommand.cs` · `6e003cfe84698bee802bfe1d712c44769acb55c18d8a6c04cdd1d211283172a3`
+- IDENTITY-0055 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Commands/Verify/VerifyCommandHandler.cs` · `ca3cc28b90252979c60d0404af17e1bbfaef2549422aab96d9722f8f207c22bb`
+  - L29 · `if (!ok)`
+  - L31 · `throw new UnauthorizedException("Verification code is invalid.", "invalid_verification_code");`
+  - L36 · `if (user is null)`
+  - L61 · `if (!string.IsNullOrWhiteSpace(defaultClientPublicId))`
+  - L67 · `if (client is null)`
+  - L69 · `throw new UnauthorizedException("Client is invalid or inactive.", "invalid_client");`
+  - L82 · `if (scopeIds.Count > 0)`
+  - L94 · `if (isSuperAdmin)`
+  - L142 · `if (mappings.Count == 1)`
+  - L153 · `if (string.IsNullOrWhiteSpace(_rootAdmin.PhoneNumber))`
+  - L158 · `if (!string.Equals(user.PhoneNumber, _rootAdmin.PhoneNumber, StringComparison.Ordinal))`
+  - L167 · `if (superAdmin is null)`
+  - L182 · `if (!hasMapping)`
+  - L191 · `if (customerRole is null)`
+- IDENTITY-0056 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Models/IdentityDtos.cs` · `3ffc66a8b271bf455b11ace676056ee036f622434c54d089ff54ab787445b8ec`
+- IDENTITY-0057 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Options/IdentityClientOptions.cs` · `b9cdfce5f9d14904d9f2aece8d5fe6d881e59ed2f6513203f08bb276bb90f783`
+- IDENTITY-0058 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Options/JwtOptions.cs` · `2552b8dd373076151fbe20b618d68d1f43c895ffd30638fc660779b11b87c9e1`
+- IDENTITY-0059 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Options/RootAdminOptions.cs` · `af7a2e968c909b5556c7f1f97667d4c25d6880f58d70cbee413c369fe93907d2`
+- IDENTITY-0060 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Services/IdentitySeedService.cs` · `0d35eac802636bec5fc95f1ae980a8bf63103eb2177fe377cb8e355575ffbc98`
+- IDENTITY-0061 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Services/JwtService.cs` · `cd02e26ccd67938219c3e101264f5535b597e47312d561fb256f8bdc99a33e2f`
+- IDENTITY-0062 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Validators/LogoutRequestValidator.cs` · `af7e30ffd9f3a73dc6b0fd0c809058df6d114ceb7decc47eb941c201b148322c`
+- IDENTITY-0063 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Validators/RefreshRequestValidator.cs` · `c36826362d4ec9204c9553f9edc03e174dc7bf8f40454194d6a0395f54d2b9b9`
+- IDENTITY-0064 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Validators/SendCodeRequestValidator.cs` · `f0d4951842203f014b833cc1d4acd5e4fea41771bf89b00b05cba443e701620d`
+- IDENTITY-0065 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Validators/ValidationConstants.cs` · `d9ce34ba7829072292470e254b603a064d2cc3e44b7e29d826b18e0030822ffa`
+- IDENTITY-0066 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Identity/Validators/VerifyCodeRequestValidator.cs` · `98403298b7f92fb3aea7c906a4f889a9935791f4aacd1de2f47e3c6311c44595`
+- IDENTITY-0067 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Commands/CreatePermission/CreatePermissionCommand.cs` · `be1725568270dea673b42018fc32af45b0b593c5e4f209cddbfbde9759421fba`
+- IDENTITY-0068 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Commands/CreatePermission/CreatePermissionCommandHandler.cs` · `352003f8ffc181ba230367537241c48fbe0007493bc4c86268d19f9ef2d847fd`
+  - L23 · `if (permissionRepo.Query().Any(p => p.Key == key))`
+  - L25 · `throw new BadRequestException("Permission key already exists.", "duplicate_permission_key");`
+- IDENTITY-0069 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Commands/DeletePermission/DeletePermissionCommand.cs` · `34ce85d8825a4b03d196087f32bd5dfd3f213597730230fbf4f41b7dad44f509`
+- IDENTITY-0070 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Commands/DeletePermission/DeletePermissionCommandHandler.cs` · `ae08af183b3e6ef67d12e12ffab02e361669d2c25243a4b4067adfb515945f32`
+  - L19 · `if (permission is null)`
+  - L21 · `throw new NotFoundException("Permission not found.");`
+- IDENTITY-0071 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Commands/UpdatePermission/UpdatePermissionCommand.cs` · `980b091fe865ee0a03daaa6a33489705e8f643cf507a3c0d05465e1b61dc8137`
+- IDENTITY-0072 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Commands/UpdatePermission/UpdatePermissionCommandHandler.cs` · `09b45a9dc80a9765c38b799ab7fa1a62f8420dea3f1c393a3988b39b2e8919d6`
+  - L26 · `if (!string.Equals(permission.Key, key, StringComparison.Ordinal) &&`
+  - L29 · `throw new BadRequestException("Permission key already exists.", "duplicate_permission_key");`
+- IDENTITY-0073 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Queries/GetPermissionById/GetPermissionByIdQuery.cs` · `23d795e4470c654b7699ce69124dc4cad0f79bfd2c4955749768ef3113994900`
+- IDENTITY-0074 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Queries/GetPermissionById/GetPermissionByIdQueryHandler.cs` · `dff957cdb5a57e1e91ed25c5b2e91df963bd29219478659dbd3fb9270f61db63`
+- IDENTITY-0075 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Queries/GetPermissionsPaged/GetPermissionsPagedQuery.cs` · `baf5bb025606b5ac3cd423a01c690b9bf31408011f3c1d3ddac3f6d548749970`
+- IDENTITY-0076 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Queries/GetPermissionsPaged/GetPermissionsPagedQueryHandler.cs` · `04aed1d1701e6d11d79dd63165442dd6f3f716b3ffe3879f353e0e3317fd7b6c`
+- IDENTITY-0077 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Validators/CreatePermissionRequestValidator.cs` · `3e9f2af5596b205ad4c14152bda815dfb456de5cfc6501ddeba8c778dfc11728`
+- IDENTITY-0078 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Validators/GetPermissionsPagedQueryValidator.cs` · `152df653c56c9003ef8b0438bdb01f5631a6062a2c49a5352ab004f505cb702f`
+- IDENTITY-0079 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Permissions/Validators/UpdatePermissionRequestValidator.cs` · `b7da5e259aa6d9e1576b0dcce43d1fd832c5c9f9d87cd174e91ff6642248ee9c`
+- IDENTITY-0080 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Profile/Commands/UpdateProfile/UpdateProfileCommand.cs` · `0935a63f09262fc9a9571c6beb5b9ef735d2ee7a2f67e4f795ec45f81afeffb4`
+- IDENTITY-0081 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Profile/Commands/UpdateProfile/UpdateProfileCommandHandler.cs` · `9cff8b61a3a54ed0ff55bd7fee428e33bea08381523df1b66a1da1044927b4ed`
+  - L25 · `if (profile is null)`
+- IDENTITY-0082 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Profile/Models/ProfileDtos.cs` · `d1fd092065d36b953379a43f1ea0ef2f053748c97c848ef1dba70010a3dc99c0`
+- IDENTITY-0083 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Profile/Queries/GetProfile/GetProfileQuery.cs` · `4956c67831040df989f5183f740972f45f2bce893500e0248691e2c57bb81b2a`
+- IDENTITY-0084 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Profile/Queries/GetProfile/GetProfileQueryHandler.cs` · `f55efe3c6623491999907f7356e83fdb29393db3b265f3b5fb88ec2a0c58cdc6`
+- IDENTITY-0085 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Profile/Validators/UpdateProfileRequestValidator.cs` · `79718a5cef5639160d7f680a8a1d2090ec31e6e624a47f510e022c5ee7b40071`
+- IDENTITY-0086 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Commands/AddRolePermission/AddRolePermissionCommand.cs` · `fe5aad2f7419995e5929e257e840911c405fb63a55f6f43180f5968ef2ad2aa3`
+- IDENTITY-0087 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Commands/AddRolePermission/AddRolePermissionCommandHandler.cs` · `caaf2b2c84db3f200987765443be833fbf15138927392e7906627e2ca6896442`
+  - L34 · `if (existing is null)`
+- IDENTITY-0088 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Commands/RemoveRolePermission/RemoveRolePermissionCommand.cs` · `e8043d5367db396a2b225036890f469862bf298b9e929f2249f20fdc4a64660c`
+- IDENTITY-0089 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Commands/RemoveRolePermission/RemoveRolePermissionCommandHandler.cs` · `164c57318bd37f65c0cb28c89376834db9dff6fe0daeb1a87177ea017e93f9e6`
+  - L21 · `if (mapping is not null)`
+- IDENTITY-0090 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Dtos/RolePermissionDtos.cs` · `a73ccf1cde80b3255d641674bfc325d9c593367eda727896a56183c29e16965c`
+- IDENTITY-0091 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Queries/GetRolePermissions/GetRolePermissionsQuery.cs` · `4b365e329b2dfd55bcb9c8e83d6eaba8a2c3c9c65bc3c2013f0c0476b86892cd`
+- IDENTITY-0092 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Queries/GetRolePermissions/GetRolePermissionsQueryHandler.cs` · `8070d8f4b16825f513ead374825560157595a810dae7c52dfb096624fd362ad9`
+- IDENTITY-0093 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/RolePermissions/Validators/RolePermissionRequestValidator.cs` · `506068aceb93a04f0eb2297a8010a35fabc02e0912445ef67fab53dfa43561a8`
+- IDENTITY-0094 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Commands/CreateRole/CreateRoleCommand.cs` · `77520fb42a0138bbb0e66095cfd1c6aea39fb80129319fc47dadb542de05f236`
+- IDENTITY-0095 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Commands/CreateRole/CreateRoleCommandHandler.cs` · `5ba7ead738793644dc49191ac3274182a6be57480bbf12417eda09c14deb22dc`
+  - L25 · `if (roleRepo.Query().Any(r => r.Name == normalizedName))`
+  - L27 · `throw new BadRequestException("Role name already exists.", "duplicate_role_name");`
+- IDENTITY-0096 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Commands/DeleteRole/DeleteRoleCommand.cs` · `4f8cdc34175153931629d0c5d6fa9e2c7a141c987725324ca9fdd742883b7caf`
+- IDENTITY-0097 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Commands/DeleteRole/DeleteRoleCommandHandler.cs` · `e555592c32530ed3c514deb3f114ca38e7a472f66aa4e86612c14b32df526fbf`
+  - L21 · `if (string.Equals(role.Name, "SuperAdmin", System.StringComparison.Ordinal))`
+  - L23 · `throw new BadRequestException("SuperAdmin role cannot be deleted.", "superadmin_delete_forbidden");`
+  - L28 · `if (anyUser)`
+  - L30 · `throw new BadRequestException("Role is assigned to users and cannot be deleted.", "role_has_users");`
+- IDENTITY-0098 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Commands/UpdateRole/UpdateRoleCommand.cs` · `678d614074611dc8bbdd3c0de8b6ce1e1e92ae6282f0acecd6cff49312fafafb`
+- IDENTITY-0099 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Commands/UpdateRole/UpdateRoleCommandHandler.cs` · `3295a65b76daf2f77704a8476aea838e79ce7a0226a7350f46af3114a6b8a048`
+  - L25 · `if (string.Equals(role.Name, "SuperAdmin", StringComparison.Ordinal))`
+  - L27 · `throw new BadRequestException("SuperAdmin role cannot be modified.", "superadmin_update_forbidden");`
+  - L31 · `if (!string.Equals(role.Name, normalizedName, StringComparison.Ordinal)`
+  - L34 · `throw new BadRequestException("Role name already exists.", "duplicate_role_name");`
+- IDENTITY-0100 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Dtos/RoleDtos.cs` · `07a774e0f4ff75fc16d741843d7c60579145c7eabef48f4ec86585b7f8d75200`
+- IDENTITY-0101 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Queries/GetRoleById/GetRoleByIdQuery.cs` · `1b3e7491c53b5e5820b8b99e26001b8db458f62effa279c7d1bce7b14d85ebe8`
+- IDENTITY-0102 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Queries/GetRoleById/GetRoleByIdQueryHandler.cs` · `73ea485564aa24a1ec4fffa03c0d28199c2d955047d789ed8aff843322b6359c`
+  - L21 · `if (role is null)`
+  - L23 · `throw new NotFoundException("Role not found.");`
+- IDENTITY-0103 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Queries/GetRolesPaged/GetRolesPagedQuery.cs` · `7b944d7fdfe9bce854f21137e2de2edf1ecd6cdfdfcd0535cdb8059a64b273cc`
+- IDENTITY-0104 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Queries/GetRolesPaged/GetRolesPagedQueryHandler.cs` · `340b1574fa30d21f7c2d404532b9620e63ef97442858add8230a62fe2215b8cb`
+- IDENTITY-0105 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Validators/CreateRoleRequestValidator.cs` · `c516cd450217f9a88c075faa75fffd0954f4af382131c093bf2467a14989e0fe`
+- IDENTITY-0106 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Validators/GetRolesPagedQueryValidator.cs` · `0fc732932b8df9f2c8c3eff1f7d0b38c63ef1dad1d0d2f6967cbbead075d5a26`
+- IDENTITY-0107 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Roles/Validators/UpdateRoleRequestValidator.cs` · `09de0864154884685eee96c6c74cd6300b78a077fd9d6355e39a328b02d5cb3e`
+- IDENTITY-0108 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Commands/AddScopePermission/AddScopePermissionCommand.cs` · `4d6957b9a5005f74f1a9d843457a05396a7eb58f891fdb1f772fb0b7228580cc`
+- IDENTITY-0109 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Commands/AddScopePermission/AddScopePermissionCommandHandler.cs` · `80611eae59d57bb7e85c57cc8f4e513e0751f8fbafa7fb36a9b94b7da0d74906`
+  - L34 · `if (existing is null)`
+- IDENTITY-0110 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Commands/RemoveScopePermission/RemoveScopePermissionCommand.cs` · `9b837b96b0c435a39d3e28d14146ea3ba20e7077115c42209bac36946b7c0d54`
+- IDENTITY-0111 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Commands/RemoveScopePermission/RemoveScopePermissionCommandHandler.cs` · `04325b57170bf2c69e1226a060fdb3131d99ea9364cd05b9222cb110ed83d2fc`
+  - L21 · `if (mapping is not null)`
+- IDENTITY-0112 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Dtos/ScopePermissionDtos.cs` · `abb620291fce3f94e4c1d54773ee3ecd78cb45a10e32ac81eaa8b15c25381ac8`
+- IDENTITY-0113 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Queries/GetScopePermissions/GetScopePermissionsQuery.cs` · `acbee08aed28308d7e456192910de4deacb5096a141dbab398625bc2a1423bee`
+- IDENTITY-0114 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Queries/GetScopePermissions/GetScopePermissionsQueryHandler.cs` · `ad20288301ec0ad304202864b6aff02bb88726fc754c7eb89a21bff4ef5c6b61`
+- IDENTITY-0115 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/ScopePermissions/Validators/ScopePermissionRequestValidator.cs` · `aaa85338708132875578679f7914620c760ee60e998be73bba14452460b28e23`
+- IDENTITY-0116 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Commands/CreateScope/CreateScopeCommand.cs` · `0a0431c1719018ef73080b0faa54460e787718ea618a4a6a09a55ace35470a5f`
+- IDENTITY-0117 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Commands/CreateScope/CreateScopeCommandHandler.cs` · `c47daf34479f58a26df7bfeab287e0c69990241ec023942f52edd60b0a08a2e5`
+  - L26 · `if (scopeRepo.Query().Any(s => s.Name == normalizedName))`
+  - L28 · `throw new BadRequestException("Scope name already exists.", "duplicate_scope_name");`
+- IDENTITY-0118 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Commands/DeleteScope/DeleteScopeCommand.cs` · `a7c37e8efadec07cfc539ba2ee2a3da2862c511dd4c078bf5a8d68076dd55619`
+- IDENTITY-0119 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Commands/DeleteScope/DeleteScopeCommandHandler.cs` · `d88d4890492304988a474fa2c72b049042d285fdd464bb55577735af313ef3c9`
+  - L22 · `if (scope is null)`
+  - L24 · `throw new NotFoundException("Scope not found.");`
+  - L28 · `if (anyClient)`
+  - L30 · `throw new BadRequestException("Scope is assigned to clients and cannot be deleted.", "scope_has_clients");`
+- IDENTITY-0120 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Commands/UpdateScope/UpdateScopeCommand.cs` · `962bb5f020d46513f608365cd2a2a06cf5964a7f3780c761a742ad686acce404`
+- IDENTITY-0121 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Commands/UpdateScope/UpdateScopeCommandHandler.cs` · `9ef7671eae0a35d99771e124c0ecce6a10fa961d852218d3f775f1f095034d9e`
+  - L28 · `if (!string.Equals(scope.Name, normalizedName, StringComparison.Ordinal) &&`
+  - L31 · `throw new BadRequestException("Scope name already exists.", "duplicate_scope_name");`
+- IDENTITY-0122 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Dtos/ScopeDtos.cs` · `7315d643a7fc2abeb68dc24fd644ef70a8de321698a008cbd845ed903198cc0d`
+- IDENTITY-0123 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Queries/GetScopeById/GetScopeByIdQuery.cs` · `41b7b84285745da78267f4d8c75aa4b5e340d5f379a90e9e9387e2ec0220e55f`
+- IDENTITY-0124 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Queries/GetScopeById/GetScopeByIdQueryHandler.cs` · `0945929219bf40c05c3f56089de856f1c85cb9e1221e2f7104d60fb7f90241e2`
+  - L25 · `if (scope is null)`
+  - L27 · `throw new NotFoundException("Scope not found.");`
+- IDENTITY-0125 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Queries/GetScopesPaged/GetScopesPagedQuery.cs` · `e19a826b5313f2db9fa2651ead771689c69fefd2e35be8aac6c64ad7574d7432`
+- IDENTITY-0126 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Queries/GetScopesPaged/GetScopesPagedQueryHandler.cs` · `2d5889a70259d5ee32e9e4e3a6db3ef5dbf5fa7ed6da79bc1ec0e4030ac28a17`
+- IDENTITY-0127 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Validators/CreateScopeRequestValidator.cs` · `8b7fb225e8b53da69470343586e7168989d0486941357f1aabdc892b22b5ffcf`
+- IDENTITY-0128 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Validators/GetScopesPagedQueryValidator.cs` · `4eae5b68c4d0365cd1aff820136e2ec4a7a40f03ee2fdc52f95d24743f0527e9`
+- IDENTITY-0129 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Scopes/Validators/UpdateScopeRequestValidator.cs` · `a135e2e8c439b59d2684b8f55739a07a792dcc3b36567ae42605c351251dba4c`
+- IDENTITY-0130 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Sessions/Commands/RevokeOtherSessions/RevokeOtherSessionsCommand.cs` · `2fee1d4be0ffeeab7038d42bc9a371cd93333a0a1ada8db4f37c8357365dafe4`
+- IDENTITY-0131 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Sessions/Commands/RevokeOtherSessions/RevokeOtherSessionsCommandHandler.cs` · `96245cb21422fb6598ab8574f6ae96a651339008f8304fdcc35481f761b0d316`
+- IDENTITY-0132 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Sessions/Commands/RevokeSession/RevokeSessionCommand.cs` · `ca0d644f4b4fa91ad864fabdfb2b085bb31a7f1ebb1cdfd17a05434842439060`
+- IDENTITY-0133 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Sessions/Commands/RevokeSession/RevokeSessionCommandHandler.cs` · `c2137a1717ea5f2292a8676497e3017f7421642fdc4a6f90f4fee1ff8f77348f`
+  - L21 · `if (session is null || session.UserId != request.UserId)`
+  - L23 · `throw new NotFoundException("Session not found.");`
+  - L26 · `if (!session.IsRevoked)`
+- IDENTITY-0134 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Sessions/Dtos/SessionDtos.cs` · `2fb7d5538f68cbd24c939be7b8a2d709d0155d7fced6d0cdf8ff7dd137be5267`
+- IDENTITY-0135 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Sessions/Queries/GetCurrentUserSessions/GetCurrentUserSessionsQuery.cs` · `41b9642f2a8d97e56f62ddfba55fe318cdece9fd30d6cdff095310389c47c76c`
+- IDENTITY-0136 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Sessions/Queries/GetCurrentUserSessions/GetCurrentUserSessionsQueryHandler.cs` · `8f8d79fddc75f3d3e1c80edde188f823f80a0d4f009e737e7ba931776fdd8e26`
+- IDENTITY-0137 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Commands/CreateTenant/CreateTenantCommand.cs` · `102fd33760299ebc6df32cc75dd6715d405904a391ab0349c79930a40215afe0`
+- IDENTITY-0138 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Commands/CreateTenant/CreateTenantCommandHandler.cs` · `a9a4de6e4878ad5cb879956efee3bda6499880a873d0dcb4a1987aaa886df54e`
+  - L23 · `if (tenantRepo.Query().Any(t => t.Name == normalizedName))`
+  - L25 · `throw new BadRequestException("Tenant name already exists.", "duplicate_tenant_name");`
+- IDENTITY-0139 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Commands/DeleteTenant/DeleteTenantCommand.cs` · `845ab86f37d1878763d118ad8f31599d56bc2812b67adce1b338e2874d976fa2`
+- IDENTITY-0140 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Commands/DeleteTenant/DeleteTenantCommandHandler.cs` · `abfe3a1c32d0aaa502ec228aee512860f64c77bb7d111a6c21d185feb56ddcd2`
+  - L19 · `if (tenant is null)`
+  - L21 · `throw new NotFoundException("Tenant not found.");`
+  - L26 · `if (anyUser)`
+  - L28 · `throw new BadRequestException("Tenant has users and cannot be deleted.", "tenant_has_users");`
+- IDENTITY-0141 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Commands/UpdateTenant/UpdateTenantCommand.cs` · `acb765c12faf5c142e7506a4435a9a15fdc28c5562590ce5e302e2aa928b727e`
+- IDENTITY-0142 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Commands/UpdateTenant/UpdateTenantCommandHandler.cs` · `f3d58c3292f08e012e89e237c7541a5046f76c43dadd6894aa380b2f9c3e7c6a`
+  - L26 · `if (!string.Equals(tenant.Name, normalizedName, StringComparison.Ordinal) &&`
+  - L29 · `throw new BadRequestException("Tenant name already exists.", "duplicate_tenant_name");`
+- IDENTITY-0143 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Dtos/TenantDtos.cs` · `a52e9826a158d6bdc6874b8cd6fc6f071c7d773c50bdfb44e47109e79ab22826`
+- IDENTITY-0144 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Queries/GetTenantById/GetTenantByIdQuery.cs` · `df9650375990c9cf16bc7f43de8ece47cc40585c6e3d5ce6b5ba62a228b56772`
+- IDENTITY-0145 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Queries/GetTenantById/GetTenantByIdQueryHandler.cs` · `4a544dfc8c84ee9867d645c661763c6b76118c36810dcf2e7348af28c58716e7`
+- IDENTITY-0146 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Queries/GetTenantsPaged/GetTenantsPagedQuery.cs` · `a3c5ecbf04928c67e52e676c59567ee77b613fed656eaad1cd9c0c7abf5734a8`
+- IDENTITY-0147 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Queries/GetTenantsPaged/GetTenantsPagedQueryHandler.cs` · `eecef5990b560f264b4970fd1ce938129d0a2fa2ad35a1093335ba363f60b637`
+- IDENTITY-0148 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Validators/CreateTenantRequestValidator.cs` · `802774e6a01a4d9abccc5ff2a1bb3edd2159a89f5d9ae791aecc2fb6a7a40c52`
+- IDENTITY-0149 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Validators/GetTenantsPagedQueryValidator.cs` · `abd7273df5250535d0dbde82a43d4f8bdb9dcc71f05a35e0cc8d215b15bc8f45`
+- IDENTITY-0150 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Tenants/Validators/UpdateTenantRequestValidator.cs` · `d5047e0d8687676499668c7494b527fea44999190a102d504de0c333fe44a18c`
+- IDENTITY-0151 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Commands/AddUserRole/AddUserRoleCommand.cs` · `1afe627499d98d54756e40bcf6197435fe69bfe5dd9486b79c6928a7e86a0de9`
+- IDENTITY-0152 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Commands/AddUserRole/AddUserRoleCommandHandler.cs` · `262896a6fb70935eb4ab2697b779b8656a76d66c5436aef027647d705bd2023b`
+  - L35 · `if (string.Equals(role.Name, "SuperAdmin", StringComparison.Ordinal))`
+  - L37 · `if (string.IsNullOrWhiteSpace(_rootAdmin.PhoneNumber) ||`
+  - L40 · `throw new BadRequestException(`
+  - L49 · `if (existing is null)`
+- IDENTITY-0153 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Commands/RemoveUserRole/RemoveUserRoleCommand.cs` · `73bdf9ef679f31e4481797057c3dd31c0968cb1f4160a21391eae6de3a75f59f`
+- IDENTITY-0154 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Commands/RemoveUserRole/RemoveUserRoleCommandHandler.cs` · `3c1a2952169cf51a8f2655ff8d4ca885968d6939240ebf15dc0a8038f6117f07`
+  - L26 · `if (mapping is not null)`
+  - L34 · `if (role is not null`
+  - L40 · `throw new BadRequestException(`
+- IDENTITY-0155 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Dtos/UserRoleDtos.cs` · `eda02d60154c16afddb9c6c3f3de41aa4e9f2fcc9088f2992c5b90b7a53ddea5`
+- IDENTITY-0156 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Queries/GetUserRoles/GetUserRolesQuery.cs` · `3a0ed424b9da24a025c77fcf3ba131b15585967450996221ab6fa85065c5f93e`
+- IDENTITY-0157 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Queries/GetUserRoles/GetUserRolesQueryHandler.cs` · `01b37f6871d06dafa8eb43d2c07ca46745be36e5382b05c2614f7d8be125d32d`
+- IDENTITY-0158 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserRoles/Validators/UserRoleRequestValidator.cs` · `bc6d071a49ae9c68c707ac7c7e79b33d5ffa27f7d49cf2025d9e846ccaf2edcd`
+- IDENTITY-0159 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Commands/AddUserTenant/AddUserTenantCommand.cs` · `439ae42040eae8e01a8dc152c95bbf56cfb318e7f09ba43938de999d4c744a3d`
+- IDENTITY-0160 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Commands/AddUserTenant/AddUserTenantCommandHandler.cs` · `691d3956cde01be7db5a0a890ff6094dcbd649630fbd8737361f056ca7534191`
+  - L36 · `if (existing is null)`
+  - L50 · `if (request.Request.IsDefault)`
+- IDENTITY-0161 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Commands/RemoveUserTenant/RemoveUserTenantCommand.cs` · `39014eecd5eeafbf20d67f3c7d6c2791a181b8030e64c72170012d58e99270f1`
+- IDENTITY-0162 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Commands/RemoveUserTenant/RemoveUserTenantCommandHandler.cs` · `e36b53c64c1c2fe548bd77e2cf6b780d2dc7b5a4eabc546620bf6c0690c7499c`
+  - L22 · `if (mapping is not null)`
+- IDENTITY-0163 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Dtos/UserTenantDtos.cs` · `9964a2efac3f780f410b858a5dab9e53894ea02c6aa85d7d56bf1af09767d51a`
+- IDENTITY-0164 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Queries/GetUserTenants/GetUserTenantsQuery.cs` · `a2fefa1c90ddc9c8ba1c38e8dd4468e0382f98e726730076a451dc1f3e5e2db4`
+- IDENTITY-0165 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Queries/GetUserTenants/GetUserTenantsQueryHandler.cs` · `6671e3ba6c1cfac91646961c88b6991047e9a7f896dab196c1c79ab4f105d651`
+- IDENTITY-0166 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/UserTenants/Validators/UserTenantRequestValidator.cs` · `63babbaf170e62d36b7de76b12bd0cdf3abbcf766a2c66b5dac9161df7523a03`
+- IDENTITY-0167 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Commands/CreateUser/CreateUserCommand.cs` · `7371c9a61cdc139d0d67fc5e821af7a4094101b217ace5a850ca2369ebbdfab1`
+- IDENTITY-0168 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Commands/CreateUser/CreateUserCommandHandler.cs` · `256d4a2ddfb40774a9faf0f5c52c7c9eacb1cdc886b35ebcf75ca13244dac97f`
+  - L25 · `if (userRepo.Query().Any(u => u.PhoneNumber == phone))`
+  - L27 · `throw new BadRequestException("Phone number already exists.", "duplicate_phone_number");`
+- IDENTITY-0169 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Commands/DeleteUser/DeleteUserCommand.cs` · `accef2c14de7a0b23d7ec0abc75cf660627373ad43239ad04a48e27bd1dd42f2`
+- IDENTITY-0170 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Commands/DeleteUser/DeleteUserCommandHandler.cs` · `c41fcc9cc66e3b78a4b45aed43288fb241a13622a9cfe19f642b67a8957418ee`
+  - L18 · `if (user is null)`
+  - L20 · `throw new NotFoundException("User not found.");`
+  - L24 · `if (user.IsActive)`
+- IDENTITY-0171 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Commands/UpdateUser/UpdateUserCommand.cs` · `32b21c7f63f358e3721b492b9688f83a3f2f54013091d57518cce88d81373e47`
+- IDENTITY-0172 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Commands/UpdateUser/UpdateUserCommandHandler.cs` · `528770f23cfaf3333a4c8c2c40d64ba97c296e86be60da4c09d17dd5772280c0`
+  - L27 · `if (!string.Equals(user.PhoneNumber, phone, StringComparison.Ordinal))`
+  - L29 · `if (userRepo.Query().Any(u => u.PhoneNumber == phone))`
+  - L31 · `throw new BadRequestException("Phone number already exists.", "duplicate_phone_number");`
+- IDENTITY-0173 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Dtos/UserDtos.cs` · `5ef39fd82b396778abf0632bbd829d1c6fbf7022a3bd560e0bad7206c8589e9a`
+- IDENTITY-0174 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Queries/GetUserById/GetUserByIdQuery.cs` · `adcce70c5fa08f0bd9371d1e6b9cfb45eb8924ec125baa5b92e7258c37683326`
+- IDENTITY-0175 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Queries/GetUserById/GetUserByIdQueryHandler.cs` · `7c824c6738e9921f96b47f24813c728a5d5a1341447ff6139c94635c49230d83`
+- IDENTITY-0176 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Queries/GetUsersPaged/GetUsersPagedQuery.cs` · `93a8c7ca7646e33bb92b5a376556976d7a88142445a3fe8d8f5ae860119468e7`
+- IDENTITY-0177 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Queries/GetUsersPaged/GetUsersPagedQueryHandler.cs` · `f46887c22dfe0e874ba21a7432d9f035071b1407103b4664f2a0ae836a22e392`
+  - L26 · `if (!string.IsNullOrWhiteSpace(request.Phone))`
+  - L32 · `if (request.TenantId.HasValue)`
+  - L43 · `if (request.RoleId.HasValue)`
+- IDENTITY-0178 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Validators/CreateUserRequestValidator.cs` · `eb2a5547d9afa869e47c6d3d8a0dcb1f091e333f5b1e767a5018756f2063c3e2`
+- IDENTITY-0179 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Validators/GetUsersPagedQueryValidator.cs` · `025035f6cd16ec606609829eb9e9a872fc656184b4a00575eb8a3fa8d1ecf2af`
+- IDENTITY-0180 · باز · `corevia-market/IdentityService/IdentityService.Application/Features/Users/Validators/UpdateUserRequestValidator.cs` · `dbd34a327780cb4b39ddff273d013c6c6cf39dfd542414bb76fa811d43223432`
+- IDENTITY-0181 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/Client.cs` · `c47bae829af11359a0cf0c8618390e67ec17a924588fa02f46cfb1d2ba5771f3`
+- IDENTITY-0182 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/ClientScope.cs` · `b6e8c7376a6fe0e776d267b99b279b4cbbfec8caf72857d9dfcfd178a8e2e19d`
+- IDENTITY-0183 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/ClientSecret.cs` · `d89784c7e6c6516808fe3fa237f968797b3e4c1bbb6bdd414b7a46ac0801ad3c`
+- IDENTITY-0184 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/Permission.cs` · `6a760f3463a58aeeb9e0ec483b9483f00da194b907610716d6ca9dd4aa7d6f16`
+- IDENTITY-0185 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/RefreshToken.cs` · `acbb9bca2a0a2d05229eb9fe46c8ba181a45517c2e7c06681bfc240b0f09a444`
+- IDENTITY-0186 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/Role.cs` · `b8eb7eb1c5a22eceb6108e55a934f5eafd6a528f517f47b7ce8acfc4cfeb2eb6`
+- IDENTITY-0187 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/RolePermission.cs` · `65af0abce5532998cb0489a284c6a680b844cd0e33d42b1bbe074f5baf2c3464`
+- IDENTITY-0188 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/Scope.cs` · `76493a7bba245fc3dfa98e06c0ac96c53ca0d2723e44dab56a28505ab745e5d0`
+- IDENTITY-0189 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/ScopePermission.cs` · `925ba7fe8d0cfae8f8aca5573c1c606bf1d5d206f4ac61f2030be6a3fb2ce462`
+- IDENTITY-0190 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/Tenant.cs` · `be938adad95bd2abc12658c8c6bb6d7b6b7c75ce75254c76012292a5e7c3b758`
+- IDENTITY-0191 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/User.cs` · `4a540469572e7c26eafc4c041b56625fc092dba464b6f99537ab2e867c221f46`
+- IDENTITY-0192 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/UserProfile.cs` · `71f470f808eef5f9965183fca1cb57073cd6c478ca08c7b8f86e35427840e278`
+- IDENTITY-0193 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/UserRole.cs` · `ab5b71360f111b38313aa8a6d38b4ceb36ed2efe3db959dbf3f7f3d4f5838419`
+- IDENTITY-0194 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/UserSession.cs` · `4d637699e30413d90eae9a69a5b4baeef3167e0d9e6da8868bec4eb181ff29d0`
+- IDENTITY-0195 · باز · `corevia-market/IdentityService/IdentityService.Domain/Entities/UserTenant.cs` · `9f02dbd5acd485a708ae98e93b3f07b4f4dfb095592630e86dca077aacf791fd`
+- IDENTITY-0196 · باز · `corevia-market/IdentityService/IdentityService.Domain/Interfaces/IDbInitializer.cs` · `63105e519e59fefceed77a0e9cc4ad011a3ff1dee2a1a2e1ac66613cc054add5`
+- IDENTITY-0197 · باز · `corevia-market/IdentityService/IdentityService.Domain/Interfaces/IIdentitySeedService.cs` · `f73824cb2a9fdce0052e4705b86c762af138af06fd8f19169265886fec24e624`
+- IDENTITY-0198 · باز · `corevia-market/IdentityService/IdentityService.Domain/Interfaces/IOtpClient.cs` · `492b033c37c2cb176f9b4a0f0081652880212decc930d77057eb53be415d207e`
+- IDENTITY-0199 · باز · `corevia-market/IdentityService/IdentityService.Domain/Interfaces/IRepository.cs` · `7eda3042198164567d05f41cec2c5393c1b85121b07382efdf20a5ab680e26af`
+- IDENTITY-0200 · باز · `corevia-market/IdentityService/IdentityService.Domain/Interfaces/IUnitOfWork.cs` · `9e32f25dde323d1e5c5daff83e863b49571f26b2084830a1129465c74c58da07`
+- IDENTITY-0201 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure/DependencyInjection.cs` · `323932f91a84c40fb54c3871e514ebe43700853e9e68e880a985cef35a8b2e51`
+- IDENTITY-0202 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure/Otp/OtpHttpClient.cs` · `30eee235099c482934b3657e7304cf1f9652f3f919e28954e5674a3b16c7d036`
+- IDENTITY-0203 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/DbInitializer.cs` · `15eb3b93c939bf8a35994e379e7eac0de0dab3fe735b7f707a969a829539c430`
+- IDENTITY-0204 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/DependencyInjection.cs` · `c5e33a22417a2eef21215003a80ea852253008d943bd4ac4f802604bdeaad53d`
+- IDENTITY-0205 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/EfRepository.cs` · `6cf48a7e444edd81a2146a2fd8a608a7cccc102172aaf2ae22f044c7da6fd598`
+- IDENTITY-0206 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/IdentityDbContext.cs` · `6d902577e3e848e229d50df5081a7dd3d7c73fa3061e0a73700923901c171b9d`
+- IDENTITY-0207 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/IdentityDbContextFactory.cs` · `a833defe8cc223565f655e8eca21a39da0b5a8e0befc23203af6c2e2936d8185`
+- IDENTITY-0208 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/Migrations/20260102190711_InitialCreate.Designer.cs` · `60428a4d4936f3ba5d85a45b2f76976be1152c0b3a6ed129f4821f6604c1e240`
+- IDENTITY-0209 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/Migrations/20260102190711_InitialCreate.cs` · `0e0f321da921951a62f674c2ec9a7fc714bbee9e4cbf7a4c5489550b2af19ffe`
+- IDENTITY-0210 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/Migrations/20260411173000_StandardizeOrderWriteScopeFormat.cs` · `45bdb1903680ec2d8502faf8dbaf9cc40faaaad9b44bcd3dc9c2e30a82118ec4`
+- IDENTITY-0211 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/Migrations/20260727100000_MakeCustomerRefreshTokensNonExpiring.cs` · `3c0a4158d888fb3ab679557f1519f3f1aec0077a6fa83f597328ce1e3a6284af`
+- IDENTITY-0212 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/Migrations/20260918083443_AddRefreshTokenReplacedByTokenId.cs` · `f4a9a729230f7c1e85252e30b952448ad004c8e12714539afe8e2fd47eb6b36b`
+- IDENTITY-0213 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/Migrations/IdentityDbContextModelSnapshot.cs` · `87850d83bd6db456d0d911adec53dbdb8b91fcae8ca09c608c9988743e72c8fd`
+- IDENTITY-0214 · باز · `corevia-market/IdentityService/IdentityService.Infrastructure.Database/UnitOfWork.cs` · `d316f5b1eb04d443026b49844cd88d3c03cc688fbd97e6f3733aa5a05d62a772`
+- IDENTITY-0215 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/IdentityMcpAdminTools.cs` · `ab37759e8ff9066e991451c463de6e595529ee204ac9db871174ef06bfc881ed`
+- IDENTITY-0216 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/IdentityMcpOptions.cs` · `f4c82fd1f15e1df6317e4221c893a959e3400d58714b6a0bab80fc8fd17c5c84`
+- IDENTITY-0217 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/IdentityMcpResults.cs` · `d1fd2bbb748f1410c341ee49ae33b760f325de6bb055ebd5cda29aaf395a4276`
+- IDENTITY-0218 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/IdentityMcpToolCatalog.cs` · `c75994b190883fb2c14b2ca2611cb02d2d1f06b06a19c862ad4a009cdb9347a3`
+- IDENTITY-0219 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/IdentityMcpToolExecutor.cs` · `0a3d3465efbfbcc1a9a37b5eb0adc7094e8bcf3f180fcde1a0668eb25be45488`
+- IDENTITY-0220 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/IdentityMcpTools.cs` · `293ef21dc1091d654cf987f78200a6e8a7e9c86f44ea82d1e6d887fed363bbd8`
+- IDENTITY-0221 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/McpApprovalVerifier.cs` · `6bce0d928f50c8325c3866e7cd1e2eb20506fca58d5f617f676250d62ca64720`
+- IDENTITY-0222 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/McpAudit.cs` · `1405b81bef21f9a5d3ff31f8821fc9eef375ef92ff38713e4346fec6e04c55df`
+- IDENTITY-0223 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/McpAuthentication.cs` · `8bd6c0c2ac9d32d014e2cf340624a8cc7dfb7bab0087ba064bb71b65b01a1358`
+- IDENTITY-0224 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/McpExecutionContext.cs` · `68811065c25ebfb4953857bab5fabca6ece9e84489dc1e78f7c239b942c21776`
+- IDENTITY-0225 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/McpExecutionContextResolver.cs` · `c93c21bb9ead9fc9e7070adf403033feb1c7edfebd9249eb232d1794d2f6ef15`
+- IDENTITY-0226 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Mcp/McpSignedEnvelope.cs` · `a46c087f9edaa289908aaabc29b9726746347ff392e7a11eed6465dc58f9ac9b`
+- IDENTITY-0227 · باز · `corevia-market/IdentityService/IdentityService.Mcp/Program.cs` · `b02b9a021e99de54286ff50ff80df287daa1778ff9f7e039fb6950b554d27c2b`
+- IDENTITY-0228 · باز · `corevia-market/IdentityService/IdentityService.Mcp.Tests/GlobalUsings.cs` · `50436eb3a60162e0cfad749eddfb06f8908f821a90ca44532df946a53e071359`
+- IDENTITY-0229 · باز · `corevia-market/IdentityService/IdentityService.Mcp.Tests/McpApprovalTests.cs` · `97280b2949bd59bc8a4cf4dbbcd5216190599b6546e6a8e180fa233f53804119`
+  - L9 · `public void Approval_is_bound_to_tool_action_resource_audience_and_nonce()`
+  - L40 · `public void Wrong_resource_or_missing_approval_fails_closed()`
+  - L65 · `public void Other_sessions_approval_is_bound_to_the_authenticated_current_session()`
+  - L113 · `public void Other_sessions_for_the_actor_require_a_server_resolved_current_session()`
+- IDENTITY-0230 · باز · `corevia-market/IdentityService/IdentityService.Mcp.Tests/McpAuthorizationTests.cs` · `89b0cc59c244c06065e7909ae7fa0460a9a8de1210d40b9560543a01f34216af`
+  - L10 · `public async Task Self_context_uses_authenticated_subject_and_rejects_selector_injection()`
+  - L36 · `public async Task Delegated_context_is_signed_short_lived_tenant_bound_and_scope_intersected()`
+  - L64 · `public async Task Delegated_context_rejects_subject_outside_signed_tenant()`
+  - L89 · `public async Task Admin_context_checks_scope_before_target_lookup_and_enforces_tenant_boundary()`
+  - L118 · `public async Task Current_session_is_server_resolved_only_when_actor_is_the_target_user()`
+- IDENTITY-0231 · باز · `corevia-market/IdentityService/IdentityService.Mcp.Tests/McpPrincipalResolverTests.cs` · `52c961b96017837fec47b5395b48be75541eb9c376dec28e526c2cd94e86f2a9`
+  - L16 · `public void Stdio_token_is_validated_and_http_never_falls_back_to_process_credential()`
+  - L48 · `public void Invalid_stdio_token_is_rejected()`
+- IDENTITY-0232 · باز · `corevia-market/IdentityService/IdentityService.Mcp.Tests/McpSignedEnvelopeTests.cs` · `4fff66e522df56d14635295a0b638998c82ced5b9aaa37550c37a3bd0a89ae91`
+  - L10 · `public void Reads_valid_envelope_and_rejects_wrong_signature_or_purpose()`
+  - L31 · `public void Nonce_store_is_one_shot_per_purpose()`
+- IDENTITY-0233 · باز · `corevia-market/IdentityService/IdentityService.Mcp.Tests/McpTestHelpers.cs` · `5f2f1156807572c3c0b496c181aa60a4413e7de71f1f9bbe6efd370e500f527c`
+  - L188 · `public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)`
+  - L205 · `public Task Publish(object notification, CancellationToken cancellationToken = default)`
+  - L208 · `public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)`
+- IDENTITY-0234 · باز · `corevia-market/IdentityService/IdentityService.Mcp.Tests/McpToolCatalogTests.cs` · `970b4cd25ffa4f79d4b617475f0c971453acc9d44b4d8923c7011879acfbb9ae`
+  - L10 · `public void Catalog_contains_curated_atomic_and_business_tools_with_explicit_policy()`
+  - L37 · `public void Every_active_catalog_tool_is_registered_with_the_mcp_server()`
+  - L60 · `public void Protocol_operations_are_inventory_only_and_never_exposable()`
+## corevia-identity-otp · a8c1d7fc20b0
+
+- IDENTITY-0235 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/adapter/NotificationCodeSender.java` · `7f1c0877fb6cc56f23289ae9328f5916715de9396419f633519c113bbd360a0b`
+- IDENTITY-0236 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/app/DirectGrantCodes.java` · `efa2fa18eeac7c65f9a85e44c156dee12f58b23c72858398ccef0709aceb3282`
+- IDENTITY-0237 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/domain/CodeChallenge.java` · `7d8ee5b3f6b456668adfa6f4ea1c71f1657b8d0511186de105109cdd9703db1d`
+  - L58 · `if (attempts >= maxAttempts) return new Attempt(Result.LOCKED, this);`
+  - L59 · `if (nowMillis > expiresAtMillis) return new Attempt(Result.EXPIRED, this);`
+  - L62 · `if (MessageDigest.isEqual(hash.getBytes(StandardCharsets.UTF_8),`
+  - L81 · `if (note == null) return null;`
+  - L83 · `if (p.length != 7) return null;`
+  - L105 · `throw new IllegalStateException(e);`
+- IDENTITY-0238 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/domain/CodePolicy.java` · `246e03ea1fa4112697488cc963d4946c5c71323458197a3c21457428aaddca41`
+- IDENTITY-0239 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/domain/Recipient.java` · `e68b3ac1667947f75035db734ceb8bbded53b13cf9c5414ce30d4168e76cf8a7`
+- IDENTITY-0240 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CodeSettings.java` · `10db1fb518670fde7d6b97f7a82ab9b3cc1da22732eed0bb93edd40205a83cf4`
+- IDENTITY-0241 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeAuthenticator.java` · `5dbc4c651e3fd5b20065bcd3c9f5686134838f6e8799d1cbb4472fdd64f628c7`
+- IDENTITY-0242 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeAuthenticatorFactory.java` · `e143bd8a12e1a03df13b5c8b79a3a49a853f117392b5aec57c599278c5df7938`
+- IDENTITY-0243 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeDirectGrantAuthenticator.java` · `c08a60b86dfd22e6575ef75258cfc3ca82ce64cdf678c4bb1a8e327178c6bf23`
+- IDENTITY-0244 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeRealmResource.java` · `a279155fdeddd0031e29e4fcfa14bf4d354ec52dc37e21c2fb91693787292361`
+- IDENTITY-0245 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/CoreviaCodeRealmResourceFactory.java` · `f6cd4a19ed5c3db550d568ab488741e46658ed0536b59b0d541bba9d10d117e1`
+- IDENTITY-0246 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/DirectGrantWiring.java` · `68dbd9a39c50a05727a0f10ea6bf0c4af3270947ee15fdaaced1619b434094b5`
+- IDENTITY-0247 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/KeycloakUserDirectory.java` · `8d9805b742d66fc240f2a66c686ea52f0d2d561ecdc32df4b7fbbb9f68dedb35`
+- IDENTITY-0248 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/keycloak/SingleUseChallengeStore.java` · `9780651165aed76b1f7ebbc0e3a4e7293197b1be2a5338381c85cfe0f2bcb5e3`
+- IDENTITY-0249 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/port/ChallengeStore.java` · `a5e6904ef4b49ee9a63fddda1402e2e1f9b51e048bf1678d76c194359e4c1345`
+- IDENTITY-0250 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/port/CodeSender.java` · `2fc3d525b1389680d85902e4e934c98e33f7fc38dcf5a2d2bd31e46b4adfb79a`
+- IDENTITY-0251 · باز · `corevia-identity-otp/src/main/java/com/corevia/identity/code/port/UserDirectory.java` · `e2bc91bef93705562d94da0becaed28dc5c4494f892ac369e4134bcf5cbbb3c1`
+- IDENTITY-0252 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/CodeChallengeTest.java` · `05c53a163357b8be3aa21cab60aaa8b76ef3b3df6cce0f2272e866877ac73fa8`
+- IDENTITY-0253 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/NotificationCodeSenderTest.java` · `61db9ed61358aebd63e3f4d393f2ba28a32f7482ed3f79eb1d2dc7567ce764a1`
+- IDENTITY-0254 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/RecipientTest.java` · `b7ba2f66816553a4c3d5a648f574f02a4888055c43c5291eea098661f79f3e5c`
+- IDENTITY-0255 · باز · `corevia-identity-otp/src/test/java/com/corevia/identity/code/app/DirectGrantCodesTest.java` · `e8915c88c3af5ed0b030e64101650772cd2cc1a06c291805ba9f600890792414`
+  - L25 · `public void put(String k, long l, Map<String, String> v) { data.put(k, v); }`
+  - L28 · `public void remove(String k) { data.remove(k); taken.remove(k); }`

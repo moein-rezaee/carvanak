@@ -1,0 +1,2766 @@
+[
+ {
+  "method": "GET",
+  "path": "Country/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Country/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Country/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/Country/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Country/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "Country",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Name: 'Name' must not be empty.",
+   "instance": "/v1/api/Country",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Country/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Name: 'Name' must not be empty.",
+   "instance": "/v1/api/Country/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Country",
+  "input": "{\"name\": \"ایران\", \"isoCode\": \"IR\"}",
+  "status": 201,
+  "body": {
+   "id": "16f78d8a-7958-4cd2-8bc0-333f2bbefd04"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Country/11111111-2222-3333-4444-555555555555",
+  "input": "{\"name\": \"ایران\", \"isoCode\": \"IR\"}",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Country '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Country '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/Country/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Country/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "16f78d8a-7958-4cd2-8bc0-333f2bbefd04",
+     "name": "ایران",
+     "isoCode": "IR"
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Country",
+  "input": "",
+  "status": 200,
+  "body": [
+   {
+    "id": "16f78d8a-7958-4cd2-8bc0-333f2bbefd04",
+    "name": "ایران",
+    "isoCode": "IR"
+   }
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "Province/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Province/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Province/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/Province/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Province/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "Province",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Name: 'Name' must not be empty. | CountryId: 'Country Id' must not be empty.",
+   "instance": "/v1/api/Province",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Province/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Name: 'Name' must not be empty. | CountryId: 'Country Id' must not be empty.",
+   "instance": "/v1/api/Province/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Province",
+  "input": "{\"name\": \"تهران\", \"countryId\": \"11111111-2222-3333-4444-555555555555\", \"code\": \"1\"}",
+  "status": 201,
+  "body": {
+   "id": "cea13224-d28b-43f6-a0e4-62512c70acf8"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Province/11111111-2222-3333-4444-555555555555",
+  "input": "{\"name\": \"تهران\", \"countryId\": \"11111111-2222-3333-4444-555555555555\", \"code\": \"1\"}",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Province '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Province '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/Province/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Province/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "cea13224-d28b-43f6-a0e4-62512c70acf8",
+     "name": "تهران",
+     "code": "1",
+     "country": {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "name": "",
+      "isoCode": null
+     }
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "City/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "City/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "City/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/City/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "City/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "City",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Name: 'Name' must not be empty. | ProvinceId: 'Province Id' must not be empty. | CountryId: 'Country Id' must not be empty.",
+   "instance": "/v1/api/City",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "City/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Name: 'Name' must not be empty. | ProvinceId: 'Province Id' must not be empty. | CountryId: 'Country Id' must not be empty.",
+   "instance": "/v1/api/City/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "City",
+  "input": "{\"name\": \"تهران\", \"provinceId\": \"11111111-2222-3333-4444-555555555555\", \"countryId\": \"11111111-2222-3333-4444-555555555555\"}",
+  "status": 201,
+  "body": {
+   "id": "dd515ada-dc5f-4bf1-90ee-3c912fd89f50"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "City/11111111-2222-3333-4444-555555555555",
+  "input": "{\"name\": \"تهران\", \"provinceId\": \"11111111-2222-3333-4444-555555555555\", \"countryId\": \"11111111-2222-3333-4444-555555555555\"}",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "City '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "City '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/City/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "City/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "dd515ada-dc5f-4bf1-90ee-3c912fd89f50",
+     "name": "تهران",
+     "province": {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "name": "",
+      "code": null,
+      "country": {
+       "id": "00000000-0000-0000-0000-000000000000",
+       "name": "",
+       "isoCode": null
+      }
+     }
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/CustomerCategory/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "CustomerCategory/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "CustomerCategory",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Title: 'Title' must not be empty.",
+   "instance": "/v1/api/CustomerCategory",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "CustomerCategory/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Title: 'Title' must not be empty.",
+   "instance": "/v1/api/CustomerCategory/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "CustomerCategory",
+  "input": "{\"title\": \" همکار \", \"code\": 22}",
+  "status": 201,
+  "body": {
+   "id": "4b9c33be-9633-445d-b289-1d26975e15a2"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "CustomerCategory/11111111-2222-3333-4444-555555555555",
+  "input": "{\"title\": \" همکار \", \"code\": 22}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "4b9c33be-9633-445d-b289-1d26975e15a2",
+     "title": "همکار",
+     "code": 22
+    },
+    {
+     "id": "11111111-2222-3333-4444-555555555555",
+     "title": "همکار",
+     "code": 22
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 2
+  }
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory",
+  "input": "",
+  "status": 200,
+  "body": [
+   {
+    "id": "4b9c33be-9633-445d-b289-1d26975e15a2",
+    "title": "همکار",
+    "code": 22
+   },
+   {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "title": "همکار",
+    "code": 22
+   }
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/RealCustomer/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "RealCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/RealCustomer/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "FirstName: 'First Name' must not be empty., Name must contain Persian letters and spaces only.",
+   "instance": "/v1/api/RealCustomer",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "RealCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "FirstName: 'First Name' must not be empty., Name must contain Persian letters and spaces only.",
+   "instance": "/v1/api/RealCustomer/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{\"firstName\": \"علی\", \"lastName\": \"رضایی\", \"nationalId\": \"1234567890\", \"phoneNumber\": \"09121111111\"}",
+  "status": 201,
+  "body": {
+   "id": "6a712a74-c936-479e-931f-89a9a97d39c2"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "RealCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "{\"firstName\": \"علی\", \"lastName\": \"رضایی\", \"nationalId\": \"1234567890\", \"phoneNumber\": \"09121111111\"}",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/RealCustomer/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+     "firstName": "علی",
+     "lastName": "رضایی",
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": "1234567890",
+     "email": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{\"firstName\": \"علی\", \"lastName\": \"رضایی\", \"nationalId\": \"1234567890\", \"phoneNumber\": \"09121111111\"}",
+  "status": 201,
+  "body": {
+   "id": "6a712a74-c936-479e-931f-89a9a97d39c2"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/LegalCustomer/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "LegalCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/LegalCustomer/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "LegalCustomer",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CompanyName: 'Company Name' must not be empty., Company name cannot be blank.",
+   "instance": "/v1/api/LegalCustomer",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "LegalCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CompanyName: 'Company Name' must not be empty., Company name cannot be blank.",
+   "instance": "/v1/api/LegalCustomer/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "LegalCustomer",
+  "input": "{\"companyName\": \" تست \", \"economicCode\": \"Test1\"}",
+  "status": 201,
+  "body": {
+   "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "LegalCustomer/11111111-2222-3333-4444-555555555555",
+  "input": "{\"companyName\": \" تست \", \"economicCode\": \"Test1\"}",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Customer '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/LegalCustomer/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+     "title": "",
+     "companyName": "تست",
+     "code": null,
+     "economicCode": "Test1",
+     "email": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "POST",
+  "path": "LegalCustomer",
+  "input": "{\"companyName\": \" تست \", \"economicCode\": \"Test1\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "A legal customer with EconomicCode 'Test1' already exists.",
+   "status": 400,
+   "detail": "A legal customer with EconomicCode 'Test1' already exists.",
+   "instance": "/v1/api/LegalCustomer",
+   "errorCode": "duplicate_legal_customer_economic_code"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Phone/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Phone/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Phone/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/Phone/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Phone/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "Phone",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CustomerId: 'Customer Id' must not be empty. | Number: 'Number' must not be empty., Phone number format is invalid.",
+   "instance": "/v1/api/Phone",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Phone/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Number: 'Number' must not be empty., Phone number format is invalid.",
+   "instance": "/v1/api/Phone/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Phone",
+  "input": "{\"customerId\": \"11111111-2222-3333-4444-555555555555\", \"number\": \"09122222222\", \"isPrimary\": true, \"type\": 2}",
+  "status": 201,
+  "body": {
+   "id": "de4c9982-ac4c-40f9-a877-2dfad96825f2"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Phone/11111111-2222-3333-4444-555555555555",
+  "input": "{\"customerId\": \"11111111-2222-3333-4444-555555555555\", \"number\": \"09122222222\", \"isPrimary\": true, \"type\": 2}",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Phone '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Phone '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/Phone/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Phone/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "de4c9982-ac4c-40f9-a877-2dfad96825f2",
+     "customerId": "11111111-2222-3333-4444-555555555555",
+     "number": "09122222222",
+     "isPrimary": true,
+     "description": null,
+     "type": 2
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Address/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Address/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 0
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Address/Paged?pageSize=101&pageNumber=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+   "instance": "/v1/api/Address/Paged",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Address/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Address '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Address '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/Address/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Address",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CustomerId: 'Customer Id' must not be empty. | Title: 'Title' must not be empty. | Address: 'Address' must not be empty. | CityId: 'City Id' must not be empty.",
+   "instance": "/v1/api/Address",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Address/11111111-2222-3333-4444-555555555555",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CustomerId: 'Customer Id' must not be empty. | Title: 'Title' must not be empty. | Address: 'Address' must not be empty. | CityId: 'City Id' must not be empty.",
+   "instance": "/v1/api/Address/11111111-2222-3333-4444-555555555555",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Address",
+  "input": "{\"title\": \" خانه \", \"address\": \" خیابان \", \"cityId\": \"11111111-2222-3333-4444-555555555555\", \"customerId\": \"11111111-2222-3333-4444-555555555555\", \"postalCode\": \"12345\"}",
+  "status": 201,
+  "body": {
+   "id": "d429e965-6255-4f9c-9143-ffd18f075b9e"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Address/11111111-2222-3333-4444-555555555555",
+  "input": "{\"title\": \" خانه \", \"address\": \" خیابان \", \"cityId\": \"11111111-2222-3333-4444-555555555555\", \"customerId\": \"11111111-2222-3333-4444-555555555555\", \"postalCode\": \"12345\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Address/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "d429e965-6255-4f9c-9143-ffd18f075b9e",
+     "customerId": "11111111-2222-3333-4444-555555555555",
+     "title": "خانه",
+     "isMain": null,
+     "city": {
+      "id": "11111111-2222-3333-4444-555555555555",
+      "name": "",
+      "province": null
+     },
+     "address": "خیابان",
+     "postalCode": "12345",
+     "description": null,
+     "latitude": null,
+     "longitude": null
+    },
+    {
+     "id": "11111111-2222-3333-4444-555555555555",
+     "customerId": "11111111-2222-3333-4444-555555555555",
+     "title": "خانه",
+     "isMain": null,
+     "city": {
+      "id": "11111111-2222-3333-4444-555555555555",
+      "name": "",
+      "province": null
+     },
+     "address": "خیابان",
+     "postalCode": "12345",
+     "description": null,
+     "latitude": null,
+     "longitude": null
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 2
+  }
+ },
+ {
+  "method": "GET",
+  "path": "City/ByProvince/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 200,
+  "body": []
+ },
+ {
+  "method": "GET",
+  "path": "Province/ByCountry/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://httpstatuses.io/404",
+   "title": "Country '11111111-2222-3333-4444-555555555555' not found.",
+   "status": 404,
+   "detail": "Country '11111111-2222-3333-4444-555555555555' not found.",
+   "instance": "/v1/api/Province/ByCountry/11111111-2222-3333-4444-555555555555",
+   "errorCode": "not_found"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/11111111-2222-3333-4444-555555555555",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+     "firstName": "تست",
+     "lastName": null,
+     "companyName": "تست",
+     "customerType": 2,
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": null,
+     "economicCode": "Test1",
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "email": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    },
+    {
+     "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+     "firstName": "علی",
+     "lastName": "رضایی",
+     "companyName": null,
+     "customerType": 1,
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": "1234567890",
+     "economicCode": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "email": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 2
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/ByPhone/۰۹۱۲۱۱۱۱۱۱۱",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+   "firstName": "علی",
+   "lastName": "رضایی",
+   "companyName": null,
+   "customerType": 1,
+   "title": null,
+   "code": null,
+   "birthDate": null,
+   "nationalId": "1234567890",
+   "economicCode": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "email": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/ByPhone/no",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "PhoneNumber: Phone number format is invalid.",
+   "instance": "/v1/api/Customer/ByPhone/no",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Me/ProfileStatus",
+  "input": "",
+  "status": 200,
+  "body": {
+   "phoneVerified": true,
+   "hasCustomer": false,
+   "isProfileComplete": false,
+   "requiredAction": "signup",
+   "customerType": null,
+   "isCustomerTypeEditable": false
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Me/Customer",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Me/Addresses",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Me/Customer",
+  "input": "{}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "FirstName: 'First Name' must not be empty., Name must contain Persian letters and spaces only. | ProvinceId: 'Province Id' must not be empty. | CityId: 'City Id' must not be empty. | AddressTitle: 'Address Title' must not be empty. | Address: 'Address' must not be empty.",
+   "instance": "/v1/api/Me/Customer",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Me/Addresses",
+  "input": "{}",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Me/Customer",
+  "input": "{\"firstName\": \"علی\", \"provinceId\": \"11111111-2222-3333-4444-555555555555\", \"cityId\": \"11111111-2222-3333-4444-555555555555\", \"addressTitle\": \"خانه\", \"address\": \"خانه\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Selected city is invalid.",
+   "status": 400,
+   "detail": "Selected city is invalid.",
+   "instance": "/v1/api/Me/Customer",
+   "errorCode": "invalid_city"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Me/Customer",
+  "input": "{}",
+  "status": 404,
+  "body": {
+   "message": "پروفایل مشتری برای شماره تماس حساب شما پیدا نشد. لطفاً تکمیل پروفایل را انجام دهید یا با پشتیبانی تماس بگیرید."
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Country/@Country",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "16f78d8a-7958-4cd2-8bc0-333f2bbefd04",
+   "name": "ایران",
+   "isoCode": "IR"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Country/@Country",
+  "input": "{\"name\": \"ایران\", \"isoCode\": \"IRN\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Country/@Country",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "16f78d8a-7958-4cd2-8bc0-333f2bbefd04",
+   "name": "ایران",
+   "isoCode": "IRN"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Province/@Province",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "cea13224-d28b-43f6-a0e4-62512c70acf8",
+   "name": "تهران",
+   "code": "1",
+   "country": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "name": "",
+    "isoCode": null
+   }
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Province/@Province",
+  "input": "{\"name\": \"خراسان\", \"countryId\": \"11111111-2222-3333-4444-555555555555\", \"code\": \"2\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Province/@Province",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "cea13224-d28b-43f6-a0e4-62512c70acf8",
+   "name": "خراسان",
+   "code": "2",
+   "country": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "name": "",
+    "isoCode": null
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "City/@City",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "dd515ada-dc5f-4bf1-90ee-3c912fd89f50",
+   "name": "تهران",
+   "province": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "name": "",
+    "code": null,
+    "country": {
+     "id": "00000000-0000-0000-0000-000000000000",
+     "name": "",
+     "isoCode": null
+    }
+   }
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "City/@City",
+  "input": "{\"name\": \"مشهد\", \"provinceId\": \"11111111-2222-3333-4444-555555555555\", \"countryId\": \"11111111-2222-3333-4444-555555555555\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "City/@City",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "dd515ada-dc5f-4bf1-90ee-3c912fd89f50",
+   "name": "مشهد",
+   "province": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "name": "",
+    "code": null,
+    "country": {
+     "id": "00000000-0000-0000-0000-000000000000",
+     "name": "",
+     "isoCode": null
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory/@CustomerCategory",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "4b9c33be-9633-445d-b289-1d26975e15a2",
+   "title": "همکار",
+   "code": 22
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "CustomerCategory/@CustomerCategory",
+  "input": "{\"title\": \" فروشنده \", \"code\": 24}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory/@CustomerCategory",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "4b9c33be-9633-445d-b289-1d26975e15a2",
+   "title": "فروشنده",
+   "code": 24
+  }
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/@RealCustomer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+   "firstName": "علی",
+   "lastName": "رضایی",
+   "title": null,
+   "code": null,
+   "birthDate": null,
+   "nationalId": "1234567890",
+   "email": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "RealCustomer/@RealCustomer",
+  "input": "{\"firstName\": \"رضا\", \"nationalId\": \"1234567890\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/@RealCustomer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+   "firstName": "رضا",
+   "lastName": null,
+   "title": null,
+   "code": null,
+   "birthDate": null,
+   "nationalId": "1234567890",
+   "email": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/@LegalCustomer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+   "title": "",
+   "companyName": "تست",
+   "code": null,
+   "economicCode": "Test1",
+   "email": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "LegalCustomer/@LegalCustomer",
+  "input": "{\"companyName\": \" کاروانک \", \"economicCode\": \"Test2\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/@LegalCustomer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+   "title": "",
+   "companyName": "کاروانک",
+   "code": null,
+   "economicCode": "Test2",
+   "email": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Phone/@Phone",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "de4c9982-ac4c-40f9-a877-2dfad96825f2",
+   "customerId": "11111111-2222-3333-4444-555555555555",
+   "number": "09122222222",
+   "isPrimary": true,
+   "description": null,
+   "type": 2
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Phone/@Phone",
+  "input": "{\"number\": \"09122222223\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Phone/@Phone",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "de4c9982-ac4c-40f9-a877-2dfad96825f2",
+   "customerId": "11111111-2222-3333-4444-555555555555",
+   "number": "09122222223",
+   "isPrimary": false,
+   "description": null,
+   "type": null
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Address/@Address",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "d429e965-6255-4f9c-9143-ffd18f075b9e",
+   "customerId": "11111111-2222-3333-4444-555555555555",
+   "title": "خانه",
+   "isMain": null,
+   "city": {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "name": "",
+    "province": null
+   },
+   "address": "خیابان",
+   "postalCode": "12345",
+   "description": null,
+   "latitude": null,
+   "longitude": null
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Address/@Address",
+  "input": "{\"title\": \" منزل \", \"address\": \" شهر \", \"cityId\": \"11111111-2222-3333-4444-555555555555\", \"customerId\": \"11111111-2222-3333-4444-555555555555\", \"postalCode\": \"54321\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Address/@Address",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "d429e965-6255-4f9c-9143-ffd18f075b9e",
+   "customerId": "11111111-2222-3333-4444-555555555555",
+   "title": "منزل",
+   "isMain": null,
+   "city": {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "name": "",
+    "province": null
+   },
+   "address": "شهر",
+   "postalCode": "54321",
+   "description": null,
+   "latitude": null,
+   "longitude": null
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/@RealCustomer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+   "firstName": "رضا",
+   "lastName": null,
+   "companyName": null,
+   "customerType": 1,
+   "title": null,
+   "code": null,
+   "birthDate": null,
+   "nationalId": "1234567890",
+   "economicCode": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "email": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/@LegalCustomer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+   "firstName": "کاروانک",
+   "lastName": null,
+   "companyName": "کاروانک",
+   "customerType": 2,
+   "title": null,
+   "code": null,
+   "birthDate": null,
+   "nationalId": null,
+   "economicCode": "Test2",
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "email": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/@LegalCustomer",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/@RealCustomer",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged?sortBy=1&sortDirection=2",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+     "firstName": "کاروانک",
+     "lastName": null,
+     "companyName": "کاروانک",
+     "customerType": 2,
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": null,
+     "economicCode": "Test2",
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "email": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    },
+    {
+     "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+     "firstName": "رضا",
+     "lastName": null,
+     "companyName": null,
+     "customerType": 1,
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": "1234567890",
+     "economicCode": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "email": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 2
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged?firstName=رض",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+     "firstName": "رضا",
+     "lastName": null,
+     "companyName": null,
+     "customerType": 1,
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": "1234567890",
+     "economicCode": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "email": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged?phone=111",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+     "firstName": "رضا",
+     "lastName": null,
+     "companyName": null,
+     "customerType": 1,
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": "1234567890",
+     "economicCode": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "email": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/Paged?nationalId=12",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "6a712a74-c936-479e-931f-89a9a97d39c2",
+     "firstName": "رضا",
+     "lastName": null,
+     "title": null,
+     "code": null,
+     "birthDate": null,
+     "nationalId": "1234567890",
+     "email": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/Paged?companyName=کار",
+  "input": "",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+     "title": "",
+     "companyName": "کاروانک",
+     "code": null,
+     "economicCode": "Test2",
+     "email": null,
+     "discountRate": null,
+     "accountingRemainder": null,
+     "remainderWithoutCheque": null,
+     "quantityCreditRemainder": null,
+     "creditRemainder": null,
+     "version": null,
+     "category": null,
+     "addresses": [],
+     "phones": []
+    }
+   ],
+   "pageNumber": 1,
+   "pageSize": 20,
+   "totalCount": 1
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged?sortBy=99",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Customer/Paged",
+   "errors": {
+    "sortBy": [
+     "The value '99' is invalid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Country/Paged?pageSize=abc",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Country/Paged",
+   "errors": {
+    "pageSize": [
+     "The value 'abc' is not valid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Address/no",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Address/no",
+   "errors": {
+    "id": [
+     "The value 'no' is not valid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "City/ByProvince/no",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/City/ByProvince/no",
+   "errors": {
+    "provinceId": [
+     "The value 'no' is not valid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged?exact=1",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Customer/Paged",
+   "errors": {
+    "exact": [
+     "The value '1' is not valid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/ByPhone/123456?fresh=no",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Customer/ByPhone/123456",
+   "errors": {
+    "fresh": [
+     "The value 'no' is not valid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Country",
+  "input": "{\"name\": \"X\", \"isoCode\": \"123\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "IsoCode: ISO code must contain 2 or 3 letters.",
+   "instance": "/v1/api/Country",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "City",
+  "input": "{\"name\": \"\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Name: 'Name' must not be empty. | ProvinceId: 'Province Id' must not be empty. | CountryId: 'Country Id' must not be empty.",
+   "instance": "/v1/api/City",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{\"firstName\": \"xxx\", \"lastName\": \"John\", \"nationalId\": \"۱۲۳\", \"email\": \"bad\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "FirstName: Name must contain Persian letters and spaces only. | LastName: Name must contain Persian letters and spaces only. | NationalId: National ID must contain exactly 10 digits. | Email: 'Email' is not a valid email address.",
+   "instance": "/v1/api/RealCustomer",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "LegalCustomer",
+  "input": "{\"companyName\": \" \", \"email\": \"bad\", \"economicCode\": \"1\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CompanyName: 'Company Name' must not be empty., Company name cannot be blank. | EconomicCode: Economic code format is invalid. | Email: 'Email' is not a valid email address.",
+   "instance": "/v1/api/LegalCustomer",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "CustomerCategory",
+  "input": "{\"title\": \" \", \"code\": -1}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Title: 'Title' must not be empty. | Code: 'Code' must be greater than or equal to '0'.",
+   "instance": "/v1/api/CustomerCategory",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Phone",
+  "input": "{\"number\": \"۰۹۱۲\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CustomerId: 'Customer Id' must not be empty. | Number: Phone number format is invalid.",
+   "instance": "/v1/api/Phone",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Address",
+  "input": "{\"postalCode\": \"xx\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CustomerId: 'Customer Id' must not be empty. | Title: 'Title' must not be empty. | Address: 'Address' must not be empty. | CityId: 'City Id' must not be empty. | PostalCode: Postal code must contain 5 to 10 digits.",
+   "instance": "/v1/api/Address",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "RealCustomer/@LegalCustomer",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Customer '1e2b6a99-c348-46d5-9d53-01249ee46e0b' is not a real customer.",
+   "status": 400,
+   "detail": "Customer '1e2b6a99-c348-46d5-9d53-01249ee46e0b' is not a real customer.",
+   "instance": "/v1/api/RealCustomer/1e2b6a99-c348-46d5-9d53-01249ee46e0b",
+   "errorCode": "customer_type_mismatch"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "LegalCustomer/@RealCustomer",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Customer '6a712a74-c936-479e-931f-89a9a97d39c2' is not a legal customer.",
+   "status": 400,
+   "detail": "Customer '6a712a74-c936-479e-931f-89a9a97d39c2' is not a legal customer.",
+   "instance": "/v1/api/LegalCustomer/6a712a74-c936-479e-931f-89a9a97d39c2",
+   "errorCode": "customer_type_mismatch"
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Address/@Address",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Address/@Address",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Phone/@Phone",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Phone/@Phone",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "RealCustomer/@RealCustomer",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/@RealCustomer",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "LegalCustomer/@LegalCustomer",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "LegalCustomer/@LegalCustomer",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "CustomerCategory/@CustomerCategory",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "CustomerCategory/@CustomerCategory",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "City/@City",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "City/@City",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Province/@Province",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Province/@Province",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Country/@Country",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Country/@Country",
+  "input": "",
+  "status": 404,
+  "body": {
+   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+   "title": "Not Found",
+   "status": 404
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Address",
+  "input": "{\"cityId\":\"abc\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Address",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.cityId": [
+     "The JSON value could not be converted to System.Nullable`1[System.Guid]. Path: $.cityId | LineNumber: 0 | BytePositionInLine: 15."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{\"firstName\":null}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/RealCustomer",
+   "errors": {
+    "FirstName": [
+     "The FirstName field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{\"firstName\":3}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/RealCustomer",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.firstName": [
+     "The JSON value could not be converted to System.String. Path: $.firstName | LineNumber: 0 | BytePositionInLine: 14."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{\"birthDate\":\"bad\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/RealCustomer",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.birthDate": [
+     "The JSON value could not be converted to System.Nullable`1[System.DateTimeOffset]. Path: $.birthDate | LineNumber: 0 | BytePositionInLine: 18."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "CustomerCategory",
+  "input": "{\"code\":\"4\",\"title\":\"A\"}",
+  "status": 201,
+  "body": {
+   "id": "30238661-c805-4379-b0f8-725b2daf2e4c"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Phone",
+  "input": "{\"type\":\"xx\"}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Phone",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.type": [
+     "The JSON value could not be converted to System.Nullable`1[CustomerService.Domain.Entities.CustomerPhoneType]. Path: $.type | LineNumber: 0 | BytePositionInLine: 12."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Phone",
+  "input": "{\"isPrimary\":null}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Phone",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.isPrimary": [
+     "The JSON value could not be converted to System.Boolean. Path: $.isPrimary | LineNumber: 0 | BytePositionInLine: 17."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Country",
+  "input": "null",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Country",
+   "errors": {
+    "": [
+     "A non-empty request body is required."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Country",
+  "input": "{",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Country",
+   "errors": {
+    "$": [
+     "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Me/Customer",
+  "input": "{\"cityId\":null}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Me/Customer",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.cityId": [
+     "The JSON value could not be converted to System.Guid. Path: $.cityId | LineNumber: 0 | BytePositionInLine: 14."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged?sortBy=zzz",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Customer/Paged",
+   "errors": {
+    "sortBy": [
+     "The value 'zzz' is not valid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Paged?sortDirection=0",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Customer/Paged",
+   "errors": {
+    "sortDirection": [
+     "The value '0' is invalid."
+    ]
+   },
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Province/ByCountry/00000000-0000-0000-0000-000000000000",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "CountryId: countryId is required.",
+   "instance": "/v1/api/Province/ByCountry/00000000-0000-0000-0000-000000000000",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "RealCustomer/00000000-0000-0000-0000-000000000000",
+  "input": "",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Id: 'Id' must not be empty.",
+   "instance": "/v1/api/RealCustomer/00000000-0000-0000-0000-000000000000",
+   "errorCode": "validation_error"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "RealCustomer",
+  "input": "{\"firstName\":\"سارا\",\"phoneNumber\":\"09120000000\",\"nationalId\":\"0999999999\",\"birthDate\":\"1990-01-02T00:00:00Z\"}",
+  "status": 201,
+  "body": {
+   "id": "3695059a-8cb9-40a4-9c03-00207699f9c6"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Me/ProfileStatus",
+  "input": "",
+  "status": 200,
+  "body": {
+   "phoneVerified": true,
+   "hasCustomer": true,
+   "isProfileComplete": false,
+   "requiredAction": "complete_profile",
+   "customerType": 1,
+   "isCustomerTypeEditable": false
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Me/Customer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "3695059a-8cb9-40a4-9c03-00207699f9c6",
+   "firstName": "سارا",
+   "lastName": null,
+   "companyName": null,
+   "customerType": 1,
+   "title": null,
+   "code": null,
+   "birthDate": "1990-01-02T00:00:00+00:00",
+   "nationalId": "0999999999",
+   "economicCode": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "email": null,
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Me/Addresses",
+  "input": "",
+  "status": 200,
+  "body": []
+ },
+ {
+  "method": "PUT",
+  "path": "Me/Customer",
+  "input": "{\"customerType\":2}",
+  "status": 400,
+  "body": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Customer type cannot be changed from profile edit.",
+   "status": 400,
+   "detail": "Customer type cannot be changed from profile edit.",
+   "instance": "/v1/api/Me/Customer",
+   "errorCode": "customer_type_immutable"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Me/Customer",
+  "input": "{\"firstName\":\"مینا\",\"email\":\"a@example.net\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Me/Customer",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "3695059a-8cb9-40a4-9c03-00207699f9c6",
+   "firstName": "مینا",
+   "lastName": null,
+   "companyName": null,
+   "customerType": 1,
+   "title": null,
+   "code": null,
+   "birthDate": "1990-01-02T00:00:00+00:00",
+   "nationalId": null,
+   "economicCode": null,
+   "discountRate": null,
+   "accountingRemainder": null,
+   "remainderWithoutCheque": null,
+   "quantityCreditRemainder": null,
+   "creditRemainder": null,
+   "email": "a@example.net",
+   "version": null,
+   "category": null,
+   "addresses": [],
+   "phones": []
+  }
+ },
+ {
+  "method": "POST",
+  "path": "Me/Addresses",
+  "input": "{\"title\":\"خانه\",\"address\":\"خیابان\",\"cityId\":\"11111111-2222-3333-4444-555555555555\"}",
+  "status": 201,
+  "body": {
+   "id": "8997ed76-9164-44d3-bd3c-ff15a1b838e8"
+  }
+ },
+ {
+  "method": "PUT",
+  "path": "Me/Addresses/@Me/Addresses",
+  "input": "{\"title\":\"دفتر\",\"address\":\"خیابان دوم\",\"cityId\":\"11111111-2222-3333-4444-555555555555\"}",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "Address/@Me/Addresses",
+  "input": "",
+  "status": 200,
+  "body": {
+   "id": "8997ed76-9164-44d3-bd3c-ff15a1b838e8",
+   "customerId": "3695059a-8cb9-40a4-9c03-00207699f9c6",
+   "title": "دفتر",
+   "isMain": null,
+   "city": {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "name": "",
+    "province": null
+   },
+   "address": "خیابان دوم",
+   "postalCode": null,
+   "description": null,
+   "latitude": null,
+   "longitude": null
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "Me/Addresses/@Me/Addresses",
+  "input": "",
+  "status": 204,
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "Me/Customer",
+  "input": "{\"firstName\":\"سارا\",\"provinceId\":\"11111111-2222-3333-4444-555555555555\",\"cityId\":\"11111111-2222-3333-4444-555555555555\",\"addressTitle\":\"خانه\",\"address\":\"خیابان\"}",
+  "status": 201,
+  "body": {
+   "customer": {
+    "id": "3695059a-8cb9-40a4-9c03-00207699f9c6",
+    "firstName": "مینا",
+    "lastName": null,
+    "companyName": null,
+    "customerType": 1,
+    "title": null,
+    "code": null,
+    "birthDate": "1990-01-02T00:00:00+00:00",
+    "nationalId": null,
+    "economicCode": null,
+    "discountRate": null,
+    "accountingRemainder": null,
+    "remainderWithoutCheque": null,
+    "quantityCreditRemainder": null,
+    "creditRemainder": null,
+    "email": "a@example.net",
+    "version": null,
+    "category": null,
+    "addresses": [
+     {
+      "id": "4b11294a-ca2c-4269-8b98-a957f1c8c762",
+      "customerId": "3695059a-8cb9-40a4-9c03-00207699f9c6",
+      "title": "خانه",
+      "isMain": true,
+      "city": {
+       "id": "11111111-2222-3333-4444-555555555555",
+       "name": "",
+       "province": null
+      },
+      "address": "خیابان",
+      "postalCode": null,
+      "description": null,
+      "latitude": null,
+      "longitude": null
+     }
+    ],
+    "phones": []
+   },
+   "address": {
+    "id": "4b11294a-ca2c-4269-8b98-a957f1c8c762",
+    "customerId": "3695059a-8cb9-40a4-9c03-00207699f9c6",
+    "title": "خانه",
+    "isMain": true,
+    "city": {
+     "id": "11111111-2222-3333-4444-555555555555",
+     "name": "",
+     "province": null
+    },
+    "address": "خیابان",
+    "postalCode": null,
+    "description": null,
+    "latitude": null,
+    "longitude": null
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "Customer/Debug/Claims",
+  "input": "",
+  "status": 200,
+  "body": {
+   "isAuthenticated": true,
+   "claims": [
+    {
+     "type": "phone",
+     "value": "09120000000"
+    },
+    {
+     "type": "sub",
+     "value": "svc-test"
+    },
+    {
+     "type": "scope",
+     "value": "customer.self"
+    },
+    {
+     "type": "tenant",
+     "value": "club"
+    },
+    {
+     "type": "role",
+     "value": "SuperAdmin"
+    }
+   ],
+   "hasRoleClaim": true,
+   "hasScopeClaim": false
+  }
+ }
+]

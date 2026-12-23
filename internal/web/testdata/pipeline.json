@@ -1,0 +1,2241 @@
+[
+  {
+    "path": "Item/Paged?pageNumber=0&pageSize=101",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Item/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/Paged?pageNumber=0&pageSize=101",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Price/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit/Paged?pageNumber=0&pageSize=101",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Unit/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType/Paged?pageNumber=0&pageSize=101",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/SaleType/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/Paged?pageNumber=0&pageSize=101",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Stock/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency/Paged?pageNumber=0&pageSize=101",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Currency/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?pageNumber=0&pageSize=101",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0. | PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Product",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?minPrice=2&maxPrice=1",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "General: minPrice must be less than or equal to maxPrice.",
+      "instance": "/v1/api/Product",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?minPrice=-1&maxPrice=-2",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "MinPrice: minPrice must be greater than or equal to 0. | MaxPrice: maxPrice must be greater than or equal to 0. | General: minPrice must be less than or equal to maxPrice.",
+      "instance": "/v1/api/Product",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?sort=bad",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "sort": [
+          "The input was not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?order=bad",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "order": [
+          "The value 'bad' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/Paged?sortBy=bad",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "sortBy": [
+          "The value 'bad' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/Paged?itemId=bad&saleTypeId=bad",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "SaleTypeId: saleTypeId must be a valid GUID. | ItemId: itemId must be a valid GUID.",
+      "instance": "/v1/api/Price/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?includeInactive=1",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "includeInactive": [
+          "The value '1' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?minPrice=bad",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "minPrice": [
+          "The value 'bad' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?SaleTypeIds=xyz",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "saleTypeIds": [
+          "The value 'xyz' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product/ByCode/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Code: The length of 'Code' must be 128 characters or fewer. You entered 129 characters.",
+      "instance": "/v1/api/Product/ByCode/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?title=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&code=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: title cannot exceed 200 characters. | Code: code cannot exceed 100 characters.",
+      "instance": "/v1/api/Product",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?applyCurrentFiscalYear=bad",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "applyCurrentFiscalYear": [
+          "The value 'bad' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?sort=99",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "sort": [
+          "The value '99' is invalid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty. | Code: 'Code' must not be empty.",
+      "instance": "/v1/api/Item",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{\"code\":\"\",\"title\":\"\",\"type\":9,\"weight\":-1,\"unitsRatio\":0,\"taxRate\":110}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty. | Code: 'Code' must not be empty. | Type: 'Type' has a range of values which does not include '9'. | UnitsRatio: 'Units Ratio' must be greater than '0'. | Weight: 'Weight' must be greater than or equal to '0'. | TaxRate: 'Tax Rate' must be between 0 and 100. You entered 110.",
+      "instance": "/v1/api/Item",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/abc",
+    "method": "PUT",
+    "data": "{\"code\":\"\",\"title\":\"\",\"type\":9,\"weight\":-1,\"unitsRatio\":0,\"taxRate\":110}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty. | Code: 'Code' must not be empty. | Type: 'Type' has a range of values which does not include '9'. | UnitsRatio: 'Units Ratio' must be greater than '0'. | Weight: 'Weight' must be greater than or equal to '0'. | TaxRate: 'Tax Rate' must be between 0 and 100. You entered 110.",
+      "instance": "/v1/api/Item/abc",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "SaleTypeId: 'Sale Type Id' must not be empty. | ItemId: 'Item Id' must not be empty. | CurrencyId: 'Currency Id' must not be empty. | UnitId: 'Unit Id' must not be empty.",
+      "instance": "/v1/api/Price",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "{\"saleTypeId\":\"\",\"itemId\":\"\",\"unitId\":\"\",\"currencyId\":\"\",\"fee\":-1,\"additionRate\":-1}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "SaleTypeId: 'Sale Type Id' must not be empty. | ItemId: 'Item Id' must not be empty. | CurrencyId: 'Currency Id' must not be empty. | UnitId: 'Unit Id' must not be empty. | Fee: 'Fee' must be greater than or equal to '0'. | AdditionRate: 'Addition Rate' must be greater than or equal to '0'.",
+      "instance": "/v1/api/Price",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/abc",
+    "method": "PUT",
+    "data": "{\"saleTypeId\":\"\",\"itemId\":\"\",\"unitId\":\"\",\"currencyId\":\"\",\"fee\":-1,\"additionRate\":-1}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "SaleTypeId: 'Sale Type Id' must not be empty. | ItemId: 'Item Id' must not be empty. | CurrencyId: 'Currency Id' must not be empty. | UnitId: 'Unit Id' must not be empty. | Fee: 'Fee' must be greater than or equal to '0'. | AdditionRate: 'Addition Rate' must be greater than or equal to '0'.",
+      "instance": "/v1/api/Price/abc",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Title": [
+          "The Title field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock",
+    "method": "POST",
+    "data": "{\"code\":-1,\"title\":\"\"}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Code: 'Code' must be greater than or equal to '0'. | Title: 'Title' must not be empty.",
+      "instance": "/v1/api/Stock",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/abc",
+    "method": "PUT",
+    "data": "{\"code\":-1,\"title\":\"\"}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Code: 'Code' must be greater than or equal to '0'. | Title: 'Title' must not be empty.",
+      "instance": "/v1/api/Stock/abc",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Title": [
+          "The Title field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType",
+    "method": "POST",
+    "data": "{\"market\":9,\"title\":\"\"}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty. | Market: 'Market' has a range of values which does not include '9'.",
+      "instance": "/v1/api/SaleType",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType/abc",
+    "method": "PUT",
+    "data": "{\"market\":9,\"title\":\"\"}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty. | Market: 'Market' has a range of values which does not include '9'.",
+      "instance": "/v1/api/SaleType/abc",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Title": [
+          "The Title field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency",
+    "method": "POST",
+    "data": "{\"title\":\"\",\"precisionCount\":-1}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty. | PrecisionCount: 'Precision Count' must be greater than or equal to '0'.",
+      "instance": "/v1/api/Currency",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency/abc",
+    "method": "PUT",
+    "data": "{\"title\":\"\",\"precisionCount\":-1}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty. | PrecisionCount: 'Precision Count' must be greater than or equal to '0'.",
+      "instance": "/v1/api/Currency/abc",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Title": [
+          "The Title field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "{\"title\":\" \"}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty.",
+      "instance": "/v1/api/Unit",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit/abc",
+    "method": "PUT",
+    "data": "{\"title\":\" \"}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: 'Title' must not be empty.",
+      "instance": "/v1/api/Unit/abc",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{\"title\":\"t\",\"code\":\"c\",\"type\":1}",
+    "body": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Item creation is not supported yet.",
+      "status": 501,
+      "detail": "Item creation is not supported yet.",
+      "instance": "/v1/api/Item",
+      "errorCode": "feature_not_implemented"
+    },
+    "status": 501,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/abc",
+    "method": "PUT",
+    "data": "{\"title\":\"t\",\"code\":\"c\",\"type\":1}",
+    "body": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Item update is not supported yet.",
+      "status": 501,
+      "detail": "Item update is not supported yet.",
+      "instance": "/v1/api/Item/abc",
+      "errorCode": "feature_not_implemented"
+    },
+    "status": 501,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/abc",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Item deletion is not supported yet.",
+      "status": 501,
+      "detail": "Item deletion is not supported yet.",
+      "instance": "/v1/api/Item/abc",
+      "errorCode": "feature_not_implemented"
+    },
+    "status": 501,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "{\"itemId\":\"i\",\"saleTypeId\":\"s\",\"currencyId\":\"c\",\"unitId\":\"u\",\"fee\":100}",
+    "body": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Price creation is not supported yet.",
+      "status": 501,
+      "detail": "Price creation is not supported yet.",
+      "instance": "/v1/api/Price",
+      "errorCode": "feature_not_implemented"
+    },
+    "status": 501,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/abc",
+    "method": "PUT",
+    "data": "{\"itemId\":\"i\",\"saleTypeId\":\"s\",\"currencyId\":\"c\",\"unitId\":\"u\",\"fee\":100}",
+    "body": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Price update is not supported yet.",
+      "status": 501,
+      "detail": "Price update is not supported yet.",
+      "instance": "/v1/api/Price/abc",
+      "errorCode": "feature_not_implemented"
+    },
+    "status": 501,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/abc",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Price deletion is not supported yet.",
+      "status": 501,
+      "detail": "Price deletion is not supported yet.",
+      "instance": "/v1/api/Price/abc",
+      "errorCode": "feature_not_implemented"
+    },
+    "status": 501,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items: Items list cannot be empty.",
+      "instance": "/v1/api/Catalog/CheckoutValidate",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{\"items\":[]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items: Items list cannot be empty.",
+      "instance": "/v1/api/Catalog/CheckoutValidate",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{\"items\":[{}]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items[0].ItemId: Item ID is required. | Items[0].RequestedQty: Requested quantity must be greater than 0.",
+      "instance": "/v1/api/Catalog/CheckoutValidate",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{\"items\":[{\"itemId\":\"\",\"saleTypeId\":\"\",\"requestedQty\":0,\"quantity\":0},{\"itemId\":\" \",\"saleTypeId\":\" \",\"quantity\":-1,\"requestedQty\":-1}]}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.items[0].itemId": [
+          "The JSON value could not be converted to System.Guid. Path: $.items[0].itemId | LineNumber: 0 | BytePositionInLine: 22."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items: Items must not be empty.",
+      "instance": "/v1/api/Stock/CheckAvailabilityBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{\"items\":[]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items: Items must not be empty.",
+      "instance": "/v1/api/Stock/CheckAvailabilityBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{\"items\":[{}]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items[0].ItemId: 'Item Id' must not be empty. | Items[0].Quantity: 'Quantity' must be greater than '0'.",
+      "instance": "/v1/api/Stock/CheckAvailabilityBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{\"items\":[{\"itemId\":\"\",\"saleTypeId\":\"\",\"requestedQty\":0,\"quantity\":0},{\"itemId\":\" \",\"saleTypeId\":\" \",\"quantity\":-1,\"requestedQty\":-1}]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items[0].ItemId: 'Item Id' must not be empty. | Items[0].Quantity: 'Quantity' must be greater than '0'. | Items[1].ItemId: 'Item Id' must not be empty. | Items[1].Quantity: 'Quantity' must be greater than '0'.",
+      "instance": "/v1/api/Stock/CheckAvailabilityBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items: Items must not be empty.",
+      "instance": "/v1/api/Price/ResolveBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{\"items\":[]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items: Items must not be empty.",
+      "instance": "/v1/api/Price/ResolveBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{\"items\":[{}]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items[0].SaleTypeId: 'Sale Type Id' must not be empty. | Items[0].ItemId: 'Item Id' must not be empty.",
+      "instance": "/v1/api/Price/ResolveBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{\"items\":[{\"itemId\":\"\",\"saleTypeId\":\"\",\"requestedQty\":0,\"quantity\":0},{\"itemId\":\" \",\"saleTypeId\":\" \",\"quantity\":-1,\"requestedQty\":-1}]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items[0].SaleTypeId: 'Sale Type Id' must not be empty. | Items[0].ItemId: 'Item Id' must not be empty. | Items[1].SaleTypeId: 'Sale Type Id' must not be empty. | Items[1].ItemId: 'Item Id' must not be empty.",
+      "instance": "/v1/api/Price/ResolveBatch",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "null",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "$": [
+          "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "null",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "{",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "$": [
+          "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "null",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "{",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "$": [
+          "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/ValidateBatch",
+    "method": "POST",
+    "data": "null",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "itemIds": [
+          "The itemIds field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/ValidateBatch",
+    "method": "POST",
+    "data": "{",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "$": [
+          "The JSON value could not be converted to System.String[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "itemIds": [
+          "The itemIds field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/ValidateBatch",
+    "method": "POST",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "itemIds": [
+          "The itemIds field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "null",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "$": [
+          "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "null",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "$": [
+          "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "null",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "$": [
+          "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{\"items\":null}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Items": [
+          "The Items field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{\"items\":[null]}",
+    "body": {
+      "type": "https://httpstatuses.io/500",
+      "title": "Unexpected server error.",
+      "status": 500,
+      "detail": "An unexpected error occurred. Please try again later.",
+      "instance": "/v1/api/Stock/CheckAvailabilityBatch",
+      "errorCode": "server_error"
+    },
+    "status": 500,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{\"items\":null}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Items": [
+          "The Items field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{\"items\":[null]}",
+    "body": {
+      "type": "https://httpstatuses.io/500",
+      "title": "Unexpected server error.",
+      "status": 500,
+      "detail": "An unexpected error occurred. Please try again later.",
+      "instance": "/v1/api/Price/ResolveBatch",
+      "errorCode": "server_error"
+    },
+    "status": 500,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{\"items\":null}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Items": [
+          "The Items field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{\"items\":[null]}",
+    "body": {
+      "type": "https://httpstatuses.io/500",
+      "title": "Unexpected server error.",
+      "status": 500,
+      "detail": "An unexpected error occurred. Please try again later.",
+      "instance": "/v1/api/Catalog/CheckoutValidate",
+      "errorCode": "server_error"
+    },
+    "status": 500,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{\"title\":null,\"code\":null}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Code": [
+          "The Code field is required."
+        ],
+        "Title": [
+          "The Title field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "{\"itemId\":null,\"unitId\":null}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "ItemId": [
+          "The ItemId field is required."
+        ],
+        "UnitId": [
+          "The UnitId field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{\"title\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"code\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"barcode\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"type\":0,\"consumerFee\":-2,\"volume\":-3,\"dutyRate\":-2}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: The length of 'Title' must be 256 characters or fewer. You entered 257 characters. | Code: The length of 'Code' must be 128 characters or fewer. You entered 129 characters. | Barcode: The length of 'Barcode' must be 128 characters or fewer. You entered 129 characters. | Type: 'Type' has a range of values which does not include '0'. | Volume: 'Volume' must be greater than or equal to '0'. | ConsumerFee: 'Consumer Fee' must be greater than or equal to '0'. | DutyRate: 'Duty Rate' must be between 0 and 100. You entered -2.",
+      "instance": "/v1/api/Item",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{\"title\":\"test\",\"code\":\"x\"}",
+    "body": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Item creation is not supported yet.",
+      "status": 501,
+      "detail": "Item creation is not supported yet.",
+      "instance": "/v1/api/Item",
+      "errorCode": "feature_not_implemented"
+    },
+    "status": 501,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "{\"upperMargin\":-1,\"lowerMargin\":-1}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "SaleTypeId: 'Sale Type Id' must not be empty. | ItemId: 'Item Id' must not be empty. | CurrencyId: 'Currency Id' must not be empty. | UnitId: 'Unit Id' must not be empty. | UpperMargin: 'Upper Margin' must be greater than or equal to '0'. | LowerMargin: 'Lower Margin' must be greater than or equal to '0'.",
+      "instance": "/v1/api/Price",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "{\"title\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Title: The length of 'Title' must be 200 characters or fewer. You entered 201 characters.",
+      "instance": "/v1/api/Unit",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{\"items\":[{\"itemId\":\"00000000-0000-0000-0000-000000000000\",\"requestedQty\":0}]}",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Items[0].ItemId: Item ID is required. | Items[0].RequestedQty: Requested quantity must be greater than 0.",
+      "instance": "/v1/api/Catalog/CheckoutValidate",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?order=98",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "order": [
+          "The value '98' is invalid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/Paged?sortBy=99",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "sortBy": [
+          "The value '99' is invalid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?sort=1&order=99",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "order": [
+          "The value '99' is invalid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?pageSize=2147483648",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "pageSize": [
+          "The value '2147483648' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?minPrice=xxx&includeInactive=haha&order=nah",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "order": [
+          "The value 'nah' is not valid."
+        ],
+        "minPrice": [
+          "The value 'xxx' is not valid."
+        ],
+        "includeInactive": [
+          "The value 'haha' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/Paged?itemId=bad",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "ItemId: itemId must be a valid GUID.",
+      "instance": "/v1/api/Price/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "{}",
+    "content": "text/plain",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.16",
+      "title": "Unsupported Media Type",
+      "status": 415
+    },
+    "status": 415,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item",
+    "method": "POST",
+    "data": "{\"type\":\"abc\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.type": [
+          "The JSON value could not be converted to CatalogService.Domain.Entities.ItemType. Path: $.type | LineNumber: 0 | BytePositionInLine: 13."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price",
+    "method": "POST",
+    "data": "{\"fee\":\"bad\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.fee": [
+          "The JSON value could not be converted to System.Decimal. Path: $.fee | LineNumber: 0 | BytePositionInLine: 12."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit",
+    "method": "POST",
+    "data": "{\"title\":42}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.title": [
+          "The JSON value could not be converted to CatalogService.Api.Contracts.Units.CreateUnitRequest. Path: $.title | LineNumber: 0 | BytePositionInLine: 11."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock",
+    "method": "POST",
+    "data": "{\"code\":\"bad\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.code": [
+          "The JSON value could not be converted to CatalogService.Api.Contracts.Stocks.CreateStockRequest. Path: $.code | LineNumber: 0 | BytePositionInLine: 13."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency",
+    "method": "POST",
+    "data": "{\"isMain\":\"no\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.isMain": [
+          "The JSON value could not be converted to CatalogService.Api.Contracts.Currencies.CreateCurrencyRequest. Path: $.isMain | LineNumber: 0 | BytePositionInLine: 14."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType",
+    "method": "POST",
+    "data": "{\"market\":\"bad\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.market": [
+          "The JSON value could not be converted to CatalogService.Api.Contracts.SaleTypes.CreateSaleTypeRequest. Path: $.market | LineNumber: 0 | BytePositionInLine: 15."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/CheckAvailabilityBatch",
+    "method": "POST",
+    "data": "{\"items\":[{\"quantity\":\"bad\"}]}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.items[0].quantity": [
+          "The JSON value could not be converted to System.Decimal. Path: $.items[0].quantity | LineNumber: 0 | BytePositionInLine: 27."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Catalog/CheckoutValidate",
+    "method": "POST",
+    "data": "{\"items\":[{\"requestedQty\":\"bad\"}]}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.items[0].requestedQty": [
+          "The JSON value could not be converted to System.Int32. Path: $.items[0].requestedQty | LineNumber: 0 | BytePositionInLine: 31."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/ResolveBatch",
+    "method": "POST",
+    "data": "{\"items\":[{\"itemId\":1}]}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.items[0].itemId": [
+          "The JSON value could not be converted to System.String. Path: $.items[0].itemId | LineNumber: 0 | BytePositionInLine: 21."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/ValidateBatch",
+    "method": "POST",
+    "data": "[42]",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "itemIds": [
+          "The itemIds field is required."
+        ],
+        "$[0]": [
+          "The JSON value could not be converted to System.String. Path: $[0] | LineNumber: 0 | BytePositionInLine: 3."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/%20",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/%20",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/%20",
+    "method": "PUT",
+    "data": "{\"title\":\"ok\",\"code\":\"x\",\"market\":1,\"itemId\":\"i\",\"unitId\":\"u\",\"currencyId\":\"c\",\"saleTypeId\":\"s\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/%20",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/%20",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Price/%20",
+    "method": "PUT",
+    "data": "{\"title\":\"ok\",\"code\":1,\"market\":1,\"itemId\":\"i\",\"unitId\":\"u\",\"currencyId\":\"c\",\"saleTypeId\":\"s\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/%20",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/%20",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Stock/%20",
+    "method": "PUT",
+    "data": "{\"title\":\"ok\",\"code\":1,\"market\":1,\"itemId\":\"i\",\"unitId\":\"u\",\"currencyId\":\"c\",\"saleTypeId\":\"s\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency/%20",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency/%20",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Currency/%20",
+    "method": "PUT",
+    "data": "{\"title\":\"ok\",\"code\":1,\"market\":1,\"itemId\":\"i\",\"unitId\":\"u\",\"currencyId\":\"c\",\"saleTypeId\":\"s\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType/%20",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType/%20",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "SaleType/%20",
+    "method": "PUT",
+    "data": "{\"title\":\"ok\",\"code\":1,\"market\":1,\"itemId\":\"i\",\"unitId\":\"u\",\"currencyId\":\"c\",\"saleTypeId\":\"s\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit/%20",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit/%20",
+    "method": "DELETE",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Unit/%20",
+    "method": "PUT",
+    "data": "{\"title\":\"ok\",\"code\":1,\"market\":1,\"itemId\":\"i\",\"unitId\":\"u\",\"currencyId\":\"c\",\"saleTypeId\":\"s\"}",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "id": [
+          "The id field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product/ByCode/%20",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "code": [
+          "The code field is required."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?minPrice=1e2&pageSize=0",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Product",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?minPrice=79228162514264337593543950336&pageSize=0",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "minPrice": [
+          "The value '79228162514264337593543950336' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?order=DESC&pageSize=0",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageSize: Page size must be between 1 and 100.",
+      "instance": "/v1/api/Product",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Item/Paged?barcode=11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Barcode: barcode cannot exceed 100 characters.",
+      "instance": "/v1/api/Item/Paged",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?sort=price.value&pageNumber=-1",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "PageNumber: Page number must be greater than 0.",
+      "instance": "/v1/api/Product",
+      "errorCode": "validation_error"
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  },
+  {
+    "path": "Product?pageNumber=bad&pageSize=xxx",
+    "method": "GET",
+    "data": "",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "pageSize": [
+          "The value 'xxx' is not valid."
+        ],
+        "pageNumber": [
+          "The value 'bad' is not valid."
+        ]
+      }
+    },
+    "status": 400,
+    "mime": "application/problem+json"
+  }
+]
