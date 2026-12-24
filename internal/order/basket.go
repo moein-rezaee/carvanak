@@ -1,0 +1,31 @@
+package order
+
+import (
+	"carvanak/internal/basket"
+	"context"
+	"errors"
+	"github.com/google/uuid"
+)
+
+// CreateOrder implements the basket port. IDs here have already been resolved by checkout.
+func (s Service) CreateOrder(ctx context.Context, q basket.OrderRequest) (uuid.UUID, error) {
+	c := q.Basket
+	r := Request{CustomerID: q.CustomerID, CurrencyID: &q.CurrencyID, SaleTypeID: &q.SaleTypeID, DeliveryMethod: &c.Delivery, PaymentMethod: &c.Payment, TotalAmount: c.Total}
+	if c.Address != nil {
+		a := c.Address.String()
+		r.AddressID = &a
+	}
+	for _, l := range c.Items {
+		stock := q.StockIDs[l.ItemID]
+		r.Items = append(r.Items, Line{ItemID: l.ItemID.String(), StockID: &stock, Quantity: l.Quantity, Fee: l.Price, Price: l.Net, Net: l.Net})
+	}
+	id, e := s.create(ctx, r, "", Claim{"checkout:" + c.ID.String(), q.CustomerID, ""}, true)
+	if e != nil {
+		var f *Fault
+		if errors.As(e, &f) {
+			return uuid.Nil, &basket.Fault{Status: f.Status, Code: f.Code, Detail: f.Detail}
+		}
+		return uuid.Nil, e
+	}
+	return uuid.Parse(id)
+}

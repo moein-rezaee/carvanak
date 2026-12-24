@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
+	"carvanak/internal/order"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/web"
@@ -109,7 +110,16 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	mux.Handle("/", web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, customer.Service{Store: db}, web.LocalCustomer(db), basketJWT, basket.Service{Store: db, Products: products.Store, Profiles: customer.Service{Store: db}}))
+	orderJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_ORDER_JWT_ISSUER"), os.Getenv("CARVANAK_ORDER_JWT_AUDIENCE"), os.Getenv("CARVANAK_ORDER_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid order JWT configuration")
+	}
+	profiles := customer.Service{Store: db}
+	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
+	verify := web.LocalCustomer(db)
+	carts := basket.Service{Store: db, Products: products.Store, Profiles: profiles, Orders: orders}
+	shopHandler := web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, profiles, verify, basketJWT, carts)
+	mux.Handle("/", web.WithOrders(shopHandler, orders, db, verify, orderJWT))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()

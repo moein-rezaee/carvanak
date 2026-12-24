@@ -1,0 +1,1077 @@
+[
+  {
+    "scope": "order.self",
+    "case": "badrole",
+    "path": "Order/Paged",
+    "method": "GET",
+    "body": "",
+    "status": 403,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.write",
+    "case": "readself",
+    "path": "Me/Orders",
+    "method": "GET",
+    "body": "",
+    "status": 403,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.write",
+    "case": "missing",
+    "path": "Order/none",
+    "method": "GET",
+    "body": "",
+    "status": 404,
+    "challenge": "",
+    "result": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": "order.self",
+    "case": "missingMe",
+    "path": "Me/Orders/none",
+    "method": "GET",
+    "body": "",
+    "status": 404,
+    "challenge": "",
+    "result": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "scope": "order.self",
+    "case": "emptyMe",
+    "path": "Me/Orders",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "items": [],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 0
+    }
+  },
+  {
+    "scope": "order.self",
+    "case": "noCustomer",
+    "path": "Me/Orders",
+    "method": "POST",
+    "body": "{}",
+    "status": 404,
+    "challenge": "",
+    "result": {
+      "title": "مشتری یافت نشد",
+      "status": 404,
+      "detail": "مشتری مرتبط با این حساب کاربری پیدا نشد."
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "empty",
+    "path": "Order",
+    "method": "POST",
+    "body": "{}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Order must have at least one item.",
+      "status": 400,
+      "detail": "Order must have at least one item.",
+      "instance": "/v1/api/Order",
+      "errorCode": "EmptyOrder"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "blank",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"items\": [{\"productCode\": \" \"}]}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "ProductCode must not be empty.",
+      "status": 400,
+      "detail": "ProductCode must not be empty.",
+      "instance": "/v1/api/Order",
+      "errorCode": "InvalidProductCode"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "notfound",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"items\": [{\"productCode\": \"404\"}]}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "The supplied ProductCode does not match a Catalog product.",
+      "status": 400,
+      "detail": "The supplied ProductCode does not match a Catalog product.",
+      "instance": "/v1/api/Order",
+      "errorCode": "ProductCodeNotFound"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "nocontact",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"items\": [{\"itemId\": \"abc\"}]}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Customer phone or email is required when CustomerId is missing.",
+      "status": 400,
+      "detail": "Customer phone or email is required when CustomerId is missing.",
+      "instance": "/v1/api/Order",
+      "errorCode": "InvalidCustomerIdentity"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "batch",
+    "path": "Order/Batch",
+    "method": "POST",
+    "body": "{}",
+    "status": 501,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Creating orders in batch is not implemented yet.",
+      "status": 501,
+      "detail": "Creating orders in batch is not implemented yet.",
+      "instance": "/v1/api/Order/Batch",
+      "errorCode": "feature_not_implemented"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "delete",
+    "path": "Order/x",
+    "method": "DELETE",
+    "body": "",
+    "status": 501,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Deleting orders is not implemented for the current provider.",
+      "status": 501,
+      "detail": "Deleting orders is not implemented for the current provider.",
+      "instance": "/v1/api/Order/x",
+      "errorCode": "feature_not_implemented"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "closeMissing",
+    "path": "Order/x/Close",
+    "method": "POST",
+    "body": "",
+    "status": 404,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/404",
+      "title": "Order 'x' not found.",
+      "status": 404,
+      "detail": "Order 'x' not found.",
+      "instance": "/v1/api/Order/x/Close",
+      "errorCode": "OrderNotFound"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "updateMissing",
+    "path": "Order/x",
+    "method": "PUT",
+    "body": "{}",
+    "status": 404,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/404",
+      "title": "سفارش با شناسه 'x' یافت نشد",
+      "status": 404,
+      "detail": "سفارش با شناسه 'x' یافت نشد",
+      "instance": "/v1/api/Order/x",
+      "errorCode": "not_found"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "emptybatch",
+    "path": "Order/CloseBatch",
+    "method": "POST",
+    "body": "{}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "At least one order ID must be provided.",
+      "status": 400,
+      "detail": "At least one order ID must be provided.",
+      "instance": "/v1/api/Order/CloseBatch",
+      "errorCode": "EmptyOrderIds"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "create",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"basketId\": \"aaaaaaaa-1111-4000-8000-000000000001\", \"customerId\": \"customer\", \"stockId\": \"stock\", \"notes\": \"test\", \"totalAmount\": 34, \"items\": [{\"productCode\": \"1\", \"quantity\": 2, \"fee\": 15, \"price\": 30, \"netPrice\": 34, \"tax\": 2, \"duty\": 1, \"addition\": 1}], \"paymentMethod\": 2, \"deliveryMethod\": 1}",
+    "status": 201,
+    "challenge": "",
+    "result": {
+      "id": "7f3e8633-d41a-4b0b-8146-dd3379543f4e"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "repeat",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"basketId\": \"aaaaaaaa-1111-4000-8000-000000000001\", \"customerId\": \"customer\", \"stockId\": \"stock\", \"notes\": \"test\", \"totalAmount\": 34, \"items\": [{\"productCode\": \"1\", \"quantity\": 2, \"fee\": 15, \"price\": 30, \"netPrice\": 34, \"tax\": 2, \"duty\": 1, \"addition\": 1}], \"paymentMethod\": 2, \"deliveryMethod\": 1}",
+    "status": 201,
+    "challenge": "",
+    "result": {
+      "id": "7f3e8633-d41a-4b0b-8146-dd3379543f4e"
+    }
+  },
+  {
+    "scope": "orders.read",
+    "case": "read",
+    "path": "Order/7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+      "number": null,
+      "date": "2026-12-24T08:11:42.140288Z",
+      "closed": false,
+      "currencyId": null,
+      "customerId": "customer",
+      "addressId": null,
+      "saleTypeId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "discountOnCustomer": null,
+      "price": 34,
+      "discount": 0,
+      "tax": 2,
+      "duty": 1,
+      "addition": 1,
+      "netPrice": 34,
+      "description": "test",
+      "expirationDate": "2027-01-23T08:11:42.140288Z",
+      "items": [
+        {
+          "id": "79df93c1-3e62-433a-9016-6993b73c6a3f",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "itemTitle": null,
+          "tracingId": null,
+          "stockId": "stock",
+          "saleTypeId": null,
+          "unitId": null,
+          "quantity": 2,
+          "secondaryQuantity": null,
+          "fee": 15,
+          "price": 30,
+          "discount": 0,
+          "tax": 2,
+          "duty": 1,
+          "addition": 1,
+          "netPrice": 34
+        }
+      ],
+      "providerOrderId": null,
+      "sepidarSyncStatus": null,
+      "sepidarSyncError": null
+    }
+  },
+  {
+    "scope": "order.self",
+    "case": "mine",
+    "path": "Me/Orders/7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+      "number": null,
+      "date": "2026-12-24T08:11:42.140288Z",
+      "closed": false,
+      "currencyId": null,
+      "customerId": "customer",
+      "addressId": null,
+      "saleTypeId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "discountOnCustomer": null,
+      "price": 34,
+      "discount": 0,
+      "tax": 2,
+      "duty": 1,
+      "addition": 1,
+      "netPrice": 34,
+      "description": "test",
+      "expirationDate": "2027-01-23T08:11:42.140288Z",
+      "items": [
+        {
+          "id": "79df93c1-3e62-433a-9016-6993b73c6a3f",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "itemTitle": null,
+          "tracingId": null,
+          "stockId": "stock",
+          "saleTypeId": null,
+          "unitId": null,
+          "quantity": 2,
+          "secondaryQuantity": null,
+          "fee": 15,
+          "price": 30,
+          "discount": 0,
+          "tax": 2,
+          "duty": 1,
+          "addition": 1,
+          "netPrice": 34
+        }
+      ],
+      "providerOrderId": null,
+      "sepidarSyncStatus": null,
+      "sepidarSyncError": null
+    }
+  },
+  {
+    "scope": "orders.status",
+    "case": "status",
+    "path": "Order/7f3e8633-d41a-4b0b-8146-dd3379543f4e/Status",
+    "method": "PUT",
+    "body": "{\"status\": 3}",
+    "status": 204,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.write",
+    "case": "filter",
+    "path": "Order/Paged?status=Confirmed&customerId=customer",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "items": [
+        {
+          "id": "7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+          "number": null,
+          "date": "2026-12-24T08:11:42.140288Z",
+          "closed": false,
+          "currencyId": null,
+          "customerId": "customer",
+          "addressId": null,
+          "saleTypeId": null,
+          "deliveryMethod": 1,
+          "paymentMethod": 2,
+          "discountOnCustomer": null,
+          "price": 34,
+          "discount": 0,
+          "tax": 2,
+          "duty": 1,
+          "addition": 1,
+          "netPrice": 34,
+          "description": "test",
+          "expirationDate": "2027-01-23T08:11:42.140288Z",
+          "items": [
+            {
+              "id": "79df93c1-3e62-433a-9016-6993b73c6a3f",
+              "itemId": "10000000-0000-4000-8000-000000000001",
+              "itemTitle": null,
+              "tracingId": null,
+              "stockId": "stock",
+              "saleTypeId": null,
+              "unitId": null,
+              "quantity": 2,
+              "secondaryQuantity": null,
+              "fee": 15,
+              "price": 30,
+              "discount": 0,
+              "tax": 2,
+              "duty": 1,
+              "addition": 1,
+              "netPrice": 34
+            }
+          ],
+          "providerOrderId": null,
+          "sepidarSyncStatus": null,
+          "sepidarSyncError": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "update",
+    "path": "Order/7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+    "method": "PUT",
+    "body": "{\"totalAmount\": 55, \"addressId\": \"addr\", \"deliveryMethod\": 2, \"paymentMethod\": 1}",
+    "status": 204,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.write",
+    "case": "close",
+    "path": "Order/7f3e8633-d41a-4b0b-8146-dd3379543f4e/Close",
+    "method": "POST",
+    "body": "",
+    "status": 204,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.write",
+    "case": "closed",
+    "path": "Order/7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+      "number": null,
+      "date": "2026-12-24T08:11:42.140288Z",
+      "closed": true,
+      "currencyId": null,
+      "customerId": "customer",
+      "addressId": "addr",
+      "saleTypeId": null,
+      "deliveryMethod": 2,
+      "paymentMethod": 1,
+      "discountOnCustomer": null,
+      "price": 34,
+      "discount": 0,
+      "tax": 2,
+      "duty": 1,
+      "addition": 1,
+      "netPrice": 55,
+      "description": "test",
+      "expirationDate": "2027-01-23T08:11:42.140288Z",
+      "items": [
+        {
+          "id": "79df93c1-3e62-433a-9016-6993b73c6a3f",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "itemTitle": null,
+          "tracingId": null,
+          "stockId": "stock",
+          "saleTypeId": null,
+          "unitId": null,
+          "quantity": 2,
+          "secondaryQuantity": null,
+          "fee": 15,
+          "price": 30,
+          "discount": 0,
+          "tax": 2,
+          "duty": 1,
+          "addition": 1,
+          "netPrice": 34
+        }
+      ],
+      "providerOrderId": null,
+      "sepidarSyncStatus": null,
+      "sepidarSyncError": null
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "unclose",
+    "path": "Order/7f3e8633-d41a-4b0b-8146-dd3379543f4e/UnClose",
+    "method": "POST",
+    "body": "",
+    "status": 204,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.self",
+    "case": "createMe",
+    "path": "Me/Orders",
+    "method": "POST",
+    "body": "{\"customerId\": \"other\", \"stockId\": \"stock\", \"notes\": \"test\", \"totalAmount\": 34, \"items\": [{\"productCode\": \"1\", \"quantity\": 2, \"fee\": 15, \"price\": 30, \"netPrice\": 34, \"tax\": 2, \"duty\": 1, \"addition\": 1}], \"paymentMethod\": 2, \"deliveryMethod\": 1}",
+    "status": 201,
+    "challenge": "",
+    "result": {
+      "id": "1515bca0-6824-4437-86f7-869169d4652f"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "closeBatch",
+    "path": "Order/CloseBatch",
+    "method": "POST",
+    "body": "{\"ids\": [\"7f3e8633-d41a-4b0b-8146-dd3379543f4e\", \"1515bca0-6824-4437-86f7-869169d4652f\"]}",
+    "status": 204,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.self",
+    "case": "list",
+    "path": "Me/Orders?fresh=true&pageSize=1",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "items": [
+        {
+          "id": "1515bca0-6824-4437-86f7-869169d4652f",
+          "number": null,
+          "date": "2026-12-24T08:11:42.172105Z",
+          "closed": true,
+          "currencyId": null,
+          "customerId": "customer",
+          "addressId": null,
+          "saleTypeId": null,
+          "deliveryMethod": 1,
+          "paymentMethod": 2,
+          "discountOnCustomer": null,
+          "price": 34,
+          "discount": 0,
+          "tax": 2,
+          "duty": 1,
+          "addition": 1,
+          "netPrice": 34,
+          "description": null,
+          "expirationDate": "2027-01-23T08:11:42.172105Z",
+          "items": [
+            {
+              "id": "a49b66f3-7436-42e2-8e73-d260fe01225d",
+              "itemId": "10000000-0000-4000-8000-000000000001",
+              "itemTitle": null,
+              "tracingId": null,
+              "stockId": "stock",
+              "saleTypeId": null,
+              "unitId": null,
+              "quantity": 2,
+              "secondaryQuantity": null,
+              "fee": 15,
+              "price": 30,
+              "discount": 0,
+              "tax": 2,
+              "duty": 1,
+              "addition": 1,
+              "netPrice": 34
+            }
+          ],
+          "providerOrderId": null,
+          "sepidarSyncStatus": null,
+          "sepidarSyncError": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 1,
+      "totalCount": 2
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "uncloseBatch",
+    "path": "Order/UnCloseBatch",
+    "method": "POST",
+    "body": "{\"ids\": [\"7f3e8633-d41a-4b0b-8146-dd3379543f4e\", \"1515bca0-6824-4437-86f7-869169d4652f\"]}",
+    "status": 204,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "scope": "order.write",
+    "case": "listAll",
+    "path": "Order/Paged",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "items": [
+        {
+          "id": "1515bca0-6824-4437-86f7-869169d4652f",
+          "number": null,
+          "date": "2026-12-24T08:11:42.172105Z",
+          "closed": false,
+          "currencyId": null,
+          "customerId": "customer",
+          "addressId": null,
+          "saleTypeId": null,
+          "deliveryMethod": 1,
+          "paymentMethod": 2,
+          "discountOnCustomer": null,
+          "price": 34,
+          "discount": 0,
+          "tax": 2,
+          "duty": 1,
+          "addition": 1,
+          "netPrice": 34,
+          "description": null,
+          "expirationDate": "2027-01-23T08:11:42.172105Z",
+          "items": [
+            {
+              "id": "a49b66f3-7436-42e2-8e73-d260fe01225d",
+              "itemId": "10000000-0000-4000-8000-000000000001",
+              "itemTitle": null,
+              "tracingId": null,
+              "stockId": "stock",
+              "saleTypeId": null,
+              "unitId": null,
+              "quantity": 2,
+              "secondaryQuantity": null,
+              "fee": 15,
+              "price": 30,
+              "discount": 0,
+              "tax": 2,
+              "duty": 1,
+              "addition": 1,
+              "netPrice": 34
+            }
+          ],
+          "providerOrderId": null,
+          "sepidarSyncStatus": null,
+          "sepidarSyncError": null
+        },
+        {
+          "id": "7f3e8633-d41a-4b0b-8146-dd3379543f4e",
+          "number": null,
+          "date": "2026-12-24T08:11:42.140288Z",
+          "closed": false,
+          "currencyId": null,
+          "customerId": "customer",
+          "addressId": "addr",
+          "saleTypeId": null,
+          "deliveryMethod": 2,
+          "paymentMethod": 1,
+          "discountOnCustomer": null,
+          "price": 34,
+          "discount": 0,
+          "tax": 2,
+          "duty": 1,
+          "addition": 1,
+          "netPrice": 55,
+          "description": "test",
+          "expirationDate": "2027-01-23T08:11:42.140288Z",
+          "items": [
+            {
+              "id": "79df93c1-3e62-433a-9016-6993b73c6a3f",
+              "itemId": "10000000-0000-4000-8000-000000000001",
+              "itemTitle": null,
+              "tracingId": null,
+              "stockId": "stock",
+              "saleTypeId": null,
+              "unitId": null,
+              "quantity": 2,
+              "secondaryQuantity": null,
+              "fee": 15,
+              "price": 30,
+              "discount": 0,
+              "tax": 2,
+              "duty": 1,
+              "addition": 1,
+              "netPrice": 34
+            }
+          ],
+          "providerOrderId": null,
+          "sepidarSyncStatus": null,
+          "sepidarSyncError": null
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 2
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "intent",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "TopUpIntentId is required.",
+      "status": 400,
+      "detail": "TopUpIntentId is required.",
+      "instance": "/v1/api/Order/WalletTopUps",
+      "errorCode": "InvalidTopUpIntentId"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "low",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{\"topUpIntentId\": \"bbbbbbbb-1111-4000-8000-000000000001\", \"amount\": 10, \"userId\": \"user\"}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Amount must be at least 1000 Rials.",
+      "status": 400,
+      "detail": "Amount must be at least 1000 Rials.",
+      "instance": "/v1/api/Order/WalletTopUps",
+      "errorCode": "AmountTooSmall"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "high",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{\"topUpIntentId\": \"bbbbbbbb-1111-4000-8000-000000000001\", \"amount\": 500000000001, \"userId\": \"user\"}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Amount cannot exceed 500000000000 Rials.",
+      "status": 400,
+      "detail": "Amount cannot exceed 500000000000 Rials.",
+      "instance": "/v1/api/Order/WalletTopUps",
+      "errorCode": "AmountTooLarge"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "phone",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{\"topUpIntentId\": \"bbbbbbbb-1111-4000-8000-000000000001\", \"amount\": 1000.5, \"userId\": \"user\"}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "PhoneNumber is required for wallet top-up order creation.",
+      "status": 400,
+      "detail": "PhoneNumber is required for wallet top-up order creation.",
+      "instance": "/v1/api/Order/WalletTopUps",
+      "errorCode": "PhoneNumberRequired"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "wallet",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{\"topUpIntentId\": \"bbbbbbbb-1111-4000-8000-000000000001\", \"amount\": 1000.5, \"userId\": \"user\", \"phoneNumber\": \"09120000000\"}",
+    "status": 201,
+    "challenge": "",
+    "result": {
+      "id": "293e1dc9-2bd1-466e-940e-c62d7c2b2109"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "repeatWallet",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{\"topUpIntentId\": \"bbbbbbbb-1111-4000-8000-000000000001\", \"amount\": 1000.5, \"userId\": \"user\", \"phoneNumber\": \"09120000000\"}",
+    "status": 201,
+    "challenge": "",
+    "result": {
+      "id": "293e1dc9-2bd1-466e-940e-c62d7c2b2109"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "conflictWallet",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{\"topUpIntentId\": \"bbbbbbbb-1111-4000-8000-000000000001\", \"amount\": 2000, \"userId\": \"user\", \"phoneNumber\": \"09120000000\"}",
+    "status": 409,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/409",
+      "title": "TopUpIntentId was already used with different wallet top-up data.",
+      "status": 409,
+      "detail": "TopUpIntentId was already used with different wallet top-up data.",
+      "instance": "/v1/api/Order/WalletTopUps",
+      "errorCode": "WalletTopUpIntentConflict"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "walletRead",
+    "path": "Order/293e1dc9-2bd1-466e-940e-c62d7c2b2109",
+    "method": "GET",
+    "body": "",
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "293e1dc9-2bd1-466e-940e-c62d7c2b2109",
+      "number": null,
+      "date": "2026-12-24T08:11:42.184943Z",
+      "closed": false,
+      "currencyId": "00000000-0000-4000-8000-000000000002",
+      "customerId": "customer",
+      "addressId": null,
+      "saleTypeId": "00000000-0000-4000-8000-000000000003",
+      "deliveryMethod": null,
+      "paymentMethod": 1,
+      "discountOnCustomer": null,
+      "price": 1001,
+      "discount": 0,
+      "tax": 0,
+      "duty": 0,
+      "addition": 0,
+      "netPrice": 1001,
+      "description": null,
+      "expirationDate": "2027-01-23T08:11:42.184943Z",
+      "items": [
+        {
+          "id": "90a6fd2d-621e-496c-9264-63969d1449ca",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "itemTitle": null,
+          "tracingId": null,
+          "stockId": "00000000-0000-4000-8000-000000000004",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 1,
+          "secondaryQuantity": null,
+          "fee": 1001,
+          "price": 1001,
+          "discount": 0,
+          "tax": 0,
+          "duty": 0,
+          "addition": 0,
+          "netPrice": 1001
+        }
+      ],
+      "providerOrderId": null,
+      "sepidarSyncStatus": null,
+      "sepidarSyncError": null
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badBasket",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"basketId\": \"abc\"}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.basketId": [
+          "The JSON value could not be converted to System.Nullable`1[System.Guid]. Path: $.basketId | LineNumber: 0 | BytePositionInLine: 18."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badAmount",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"totalAmount\": \"no\"}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.totalAmount": [
+          "The JSON value could not be converted to System.Decimal. Path: $.totalAmount | LineNumber: 0 | BytePositionInLine: 20."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badItems",
+    "path": "Order",
+    "method": "POST",
+    "body": "{\"items\": null}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order",
+      "errors": {
+        "Items": [
+          "The Items field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badBatch",
+    "path": "Order/CloseBatch",
+    "method": "POST",
+    "body": "{\"ids\": [\"xx\"]}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order/CloseBatch",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.ids[0]": [
+          "The JSON value could not be converted to System.Guid. Path: $.ids[0] | LineNumber: 0 | BytePositionInLine: 13."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badWallet",
+    "path": "Order/WalletTopUps",
+    "method": "POST",
+    "body": "{\"topUpIntentId\": \"x\"}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order/WalletTopUps",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.topUpIntentId": [
+          "The JSON value could not be converted to System.Guid. Path: $.topUpIntentId | LineNumber: 0 | BytePositionInLine: 21."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badPage",
+    "path": "Order/Paged?pageNumber=x&pageSize=y",
+    "method": "GET",
+    "body": "",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order/Paged",
+      "errors": {
+        "pageSize": [
+          "The value 'y' is not valid."
+        ],
+        "pageNumber": [
+          "The value 'x' is not valid."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badStatus",
+    "path": "Order/Paged?status=other",
+    "method": "GET",
+    "body": "",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order/Paged",
+      "errors": {
+        "status": [
+          "The value 'other' is not valid."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badUpdate",
+    "path": "Order/x/Status",
+    "method": "PUT",
+    "body": "{\"status\": \"bad\"}",
+    "status": 400,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Order/x/Status",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.status": [
+          "The JSON value could not be converted to OrderService.Domain.Entities.OrderStatus. Path: $.status | LineNumber: 0 | BytePositionInLine: 16."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "scope": "order.write",
+    "case": "badmethod",
+    "path": "Order/x",
+    "method": "PATCH",
+    "body": "",
+    "status": 405,
+    "challenge": "",
+    "result": {}
+  }
+]

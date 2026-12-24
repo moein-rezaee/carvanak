@@ -1,0 +1,275 @@
+package web
+
+import (
+	"carvanak/internal/basket"
+	"carvanak/internal/catalog"
+	"carvanak/internal/customer"
+	"carvanak/internal/order"
+	"carvanak/internal/platform/sqlite"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
+)
+
+func orderFixture(t *testing.T) (sqlite.DB, order.Service) {
+	d := customerDB(t)
+	if e := d.Save(t.Context(), catalog.Product{Name: "آزمون", Items: []catalog.Item{{Stock: 10, Price: 150000}}}); e != nil {
+		t.Fatal(e)
+	}
+	if e := d.CustomerTransaction(t.Context(), func(r customer.Repository) error {
+		return r.Save("Customer", customer.Row{"id": "customer", "normalized": customer.Phone(testPhone)})
+	}); e != nil {
+		t.Fatal(e)
+	}
+	return d, order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
+}
+func TestOrderMarketHTTP(t *testing.T) {
+	d, s := orderFixture(t)
+	secret := strings.Repeat("x", 64)
+	auth, e := NewBasketJWT("market-test", "basket-test", secret)
+	if e != nil {
+		t.Fatal(e)
+	}
+	h := WithOrders(http.NotFoundHandler(), s, d, nil, auth)
+	raw, e := os.ReadFile("testdata/order.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var cases []struct {
+		Case, Path, Method, Scope string
+		Body                      string
+		Result                    json.RawMessage
+		Status                    int
+	}
+	if e = json.Unmarshal(raw, &cases); e != nil || len(cases) != 47 {
+		t.Fatal(e, len(cases))
+	}
+	ids := map[string]string{}
+	replace := func(v string) string {
+		for a, b := range ids {
+			v = strings.ReplaceAll(v, a, b)
+		}
+		return v
+	}
+	for _, c := range cases {
+		phone := testPhone
+		if c.Case == "emptyMe" || c.Case == "noCustomer" || c.Case == "nocontact" {
+			phone = ""
+		}
+		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"sub": "a", "iss": "market-test", "aud": "basket-test", "scope": c.Scope, "phone": phone, "exp": time.Now().Unix() + 3600}).SignedString([]byte(secret))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := httptest.NewRequest(c.Method, "/v1/api/"+replace(c.Path), strings.NewReader(replace(string(c.Body))))
+		r.Header.Set("Authorization", "Bearer "+token)
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != c.Status {
+			t.Fatalf("%s got %d want %d %s", c.Case, w.Code, c.Status, w.Body.String())
+		}
+		if w.Code == 204 || w.Code == 403 || w.Code == 405 {
+			if w.Body.Len() != 0 {
+				t.Fatal(c.Case)
+			}
+			continue
+		}
+		var got, want map[string]any
+		if err = json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		if err = json.Unmarshal(c.Result, &want); err != nil {
+			t.Fatal(err)
+		}
+		delete(got, "traceId")
+		var compare func(any, any)
+		compare = func(x, y any) {
+			switch v := x.(type) {
+			case map[string]any:
+				actual, ok := y.(map[string]any)
+				if !ok {
+					return
+				}
+				for k, ref := range v {
+					switch k {
+					case "id":
+						key := ref.(string)
+						id := actual[k].(string)
+						if _, err := uuid.Parse(id); err != nil {
+							t.Fatal(err)
+						}
+						if ids[key] == "" {
+							ids[key] = id
+						}
+						v[k] = ids[key]
+					case "date", "expirationDate":
+						if _, err := time.Parse(time.RFC3339Nano, actual[k].(string)); err != nil {
+							t.Fatal(err)
+						}
+						v[k] = actual[k]
+					default:
+						compare(ref, actual[k])
+					}
+				}
+			case []any:
+				a, ok := y.([]any)
+				if ok && len(a) == len(v) {
+					for i := range v {
+						compare(v[i], a[i])
+					}
+				}
+			}
+		}
+		compare(want, got)
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s got %v want %v", c.Case, got, want)
+		}
+	}
+}
+func TestOrderBasketIntegration(t *testing.T) {
+	d, b, form, addr := basketFixture(t)
+	s := order.Service{Store: d, Products: d, Customers: b.Profiles.(customer.Service)}
+	b.Orders = s
+	h := basketHandler(b, "a", "basket.self")
+	cart := callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
+	out := callBasket(t, h, "POST", selfPath+"/Checkout", validCheckout, 200)
+	o, e := d.FindOrder(t.Context(), out["orderId"].(string))
+	if e != nil || o == nil || o.Net.String() != "300000" || *o.AddressID != addr || len(o.Items) != 1 || o.Status != 2 {
+		t.Fatal(o, e)
+	}
+	var stock, events int
+	if e = d.QueryRow("SELECT stock,(SELECT count(*) FROM order_events) FROM catalog_items").Scan(&stock, &events); e != nil || stock != 8 || events != 1 {
+		t.Fatal(e, stock, events)
+	}
+	if cart["id"] == callBasket(t, h, "GET", selfPath, "", 200)["id"] {
+		t.Fatal("old basket still active")
+	}
+	other := WithOrders(http.NotFoundHandler(), s, d, func(*http.Request) (CustomerIdentity, bool) {
+		return CustomerIdentity{VerifiedPhone: testPhone, Scopes: []string{"order.self"}}, true
+	}, nil)
+	r := httptest.NewRequest("GET", "/v1/api/Me/Orders/"+o.ID, nil)
+	w := httptest.NewRecorder()
+	other.ServeHTTP(w, r)
+	if w.Code != 200 {
+		t.Fatal(w.Code)
+	}
+	o2, e := s.Create(t.Context(), order.Request{CustomerID: "other", Items: []order.Line{{ItemID: "1"}}}, "")
+	if e != nil {
+		t.Fatal(e)
+	}
+	r = httptest.NewRequest("GET", "/v1/api/Me/Orders/"+o2, nil)
+	w = httptest.NewRecorder()
+	other.ServeHTTP(w, r)
+	if w.Code != 404 {
+		t.Fatal(w.Code)
+	}
+	if e = s.Close(t.Context(), []string{o.ID, uuid.NewString()}, true); e == nil {
+		t.Fatal("missing order")
+	}
+	o, e = d.FindOrder(t.Context(), o.ID)
+	if e != nil || o.Closed {
+		t.Fatal("batch not rolled back")
+	}
+}
+func TestOrderReserveAndRetry(t *testing.T) {
+	d, s := orderFixture(t)
+	ctx := t.Context()
+	item := uuid.MustParse("10000000-0000-4000-8000-000000000001")
+	q := basket.OrderRequest{CustomerID: "customer", Basket: basket.Cart{ID: uuid.New(), Items: []basket.Line{{Input: basket.Input{ItemID: item, Quantity: catalog.Num(6)}}}}}
+	type result struct {
+		id uuid.UUID
+		e  error
+	}
+	results := make(chan result, 8)
+	for range 8 {
+		go func() { id, e := s.CreateOrder(ctx, q); results <- result{id, e} }()
+	}
+	var first uuid.UUID
+	for range 8 {
+		v := <-results
+		if v.e != nil || first != uuid.Nil && v.id != first {
+			t.Fatal(v)
+		}
+		first = v.id
+	}
+	q.Basket.ID = uuid.New()
+	if _, e := s.CreateOrder(ctx, q); e == nil {
+		t.Fatal("oversold")
+	}
+	var count, stock int
+	if e := d.QueryRow("SELECT stock,(SELECT count(*) FROM order_orders) FROM catalog_items").Scan(&stock, &count); e != nil || count != 1 || stock != 4 {
+		t.Fatal(count, stock, e)
+	}
+}
+
+func TestCheckoutOrderFailureRollsBack(t *testing.T) {
+	d, b, form, _ := basketFixture(t)
+	b.Orders = order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
+	h := basketHandler(b, "a", "basket.self")
+	cart := callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "3"), 200)
+	if _, e := d.Exec("CREATE TRIGGER fail_event BEFORE INSERT ON order_events BEGIN SELECT RAISE(ABORT,'test failure'); END"); e != nil {
+		t.Fatal(e)
+	}
+	callBasket(t, h, "POST", selfPath+"/Checkout", validCheckout, 502)
+	var count, stock, claims int
+	if e := d.QueryRow("SELECT stock,(SELECT count(*) FROM order_orders),(SELECT count(*) FROM order_claims) FROM catalog_items").Scan(&stock, &count, &claims); e != nil || stock != 10 || count != 0 || claims != 0 {
+		t.Fatal(e, stock, count, claims)
+	}
+	after := callBasket(t, h, "GET", selfPath, "", 200)
+	if after["id"] != cart["id"] || after["status"] != float64(basket.Active) {
+		t.Fatal(after)
+	}
+	if _, e := d.Exec("DROP TRIGGER fail_event"); e != nil {
+		t.Fatal(e)
+	}
+	callBasket(t, h, "POST", selfPath+"/Checkout", validCheckout, 200)
+}
+
+func TestOrderAnonymousAndCustomerLookup(t *testing.T) {
+	d, s := orderFixture(t)
+	h := WithOrders(http.NotFoundHandler(), s, d, nil, nil)
+	for _, path := range []string{"Order", "Order/Paged", "Me/Orders", "Order/WalletTopUps", "Order/test/Close"} {
+		method := "POST"
+		if path == "Order/Paged" || path == "Me/Orders" {
+			method = "GET"
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(method, "/v1/api/"+path, nil))
+		if w.Code != 401 || w.Header().Get("WWW-Authenticate") != "Bearer" {
+			t.Fatal(path, w.Code)
+		}
+	}
+	q := order.Request{CustomerPhone: "09123334444", CustomerEmail: "guest@example.org", BillingAddress: "test", Items: []order.Line{{ItemID: "1"}}}
+	id, e := s.Create(t.Context(), q, "")
+	if e != nil {
+		t.Fatal(e)
+	}
+	o, e := d.FindOrder(t.Context(), id)
+	if e != nil || o.CustomerID == "" {
+		t.Fatal(e, o)
+	}
+	q.CustomerPhone = testPhone
+	for _, tc := range []struct {
+		fields []string
+		want   string
+	}{{nil, o.CustomerID}, {[]string{"Phone", "Email"}, "customer"}} {
+		q.CustomerLookupFields = tc.fields
+		id, e = s.Create(t.Context(), q, "")
+		if e != nil {
+			t.Fatal(e)
+		}
+		got, e := d.FindOrder(t.Context(), id)
+		if e != nil || got.CustomerID != tc.want {
+			t.Fatal(e, got)
+		}
+	}
+}
