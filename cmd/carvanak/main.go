@@ -6,6 +6,7 @@ import (
 	"carvanak/internal/customer"
 	"carvanak/internal/discount"
 	"carvanak/internal/identity"
+	"carvanak/internal/integration"
 	"carvanak/internal/invoice"
 	"carvanak/internal/licensing"
 	"carvanak/internal/notification"
@@ -164,6 +165,8 @@ func main() {
 		log.Fatal("invalid referral JWT configuration")
 	}
 	referrals := referral.Service{Store: db, Purchases: invoices}
+	handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
+	handler = web.WithIntegrationDocs(handler, db, web.Scalar{})
 	mux.Handle("/", web.WithReferrals(web.WithDiscounts(handler, coupons, db), referrals, db, profiles, verify, referralJWT))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {

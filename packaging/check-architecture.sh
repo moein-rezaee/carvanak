@@ -10,7 +10,7 @@ grep -q '^FROM scratch$' Dockerfile
 grep -q '^ENTRYPOINT .*"/carvanak"' Dockerfile
 if grep -Ei '^(FROM .*node|RUN .*npm|CMD )' Dockerfile; then exit 1; fi
 deps=$(go list -deps ./cmd/carvanak)
-for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/payment carvanak/internal/invoice carvanak/internal/referral carvanak/internal/ticketing carvanak/internal/licensing carvanak/internal/discount carvanak/internal/notification carvanak/internal/platform/notify carvanak/internal/platform/bank carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity; do
+for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/payment carvanak/internal/invoice carvanak/internal/referral carvanak/internal/ticketing carvanak/internal/licensing carvanak/internal/integration carvanak/internal/discount carvanak/internal/notification carvanak/internal/platform/notify carvanak/internal/platform/bank carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity; do
   echo "$deps" | grep -Fxq "$pkg" || { echo "Missing runtime dependency $pkg"; exit 1; }
 done
 imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/basket)
@@ -63,5 +63,10 @@ fi
 imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/licensing)
 if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/)'; then
   echo 'Licensing must use ports for persistence, purchases and secrets'
+  exit 1
+fi
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/integration)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/)'; then
+  echo 'Integration must use ports for credentials, feed and catalog'
   exit 1
 fi

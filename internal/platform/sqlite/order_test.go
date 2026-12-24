@@ -50,7 +50,7 @@ func TestOrderUpgradeReopen(t *testing.T) {
 	}
 	var version int
 	var value string
-	if e = d.QueryRow("PRAGMA user_version").Scan(&version); e != nil || version != 13 {
+	if e = d.QueryRow("PRAGMA user_version").Scan(&version); e != nil || version != 14 {
 		t.Fatal(version, e)
 	}
 	if e = d.QueryRow("SELECT v FROM legacy").Scan(&value); e != nil || value != "keep" {
