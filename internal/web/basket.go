@@ -1,19 +1,22 @@
 package web
 
 import (
-	"carvanak/internal/basket"
+	"context"
+	"encoding/json"
 	"errors"
-
-	"github.com/google/uuid"
-	"mime"
 	"net/http"
-	"net/url"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
+
+	"carvanak/internal/basket"
+	"github.com/google/uuid"
 )
 
 func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc) http.HandlerFunc {
+	var locks sync.Map
 	return catalogRecovery(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/api/"), "/"))
 		root, tail, _ := strings.Cut(path, "/")
@@ -27,9 +30,7 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 			return
 		}
 		method := r.Method
-		if method == "HEAD" {
-			method = "GET"
-		}
+
 		var q basket.Command
 		var err error
 		if admin {
@@ -41,6 +42,7 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 				}
 			}
 			if method != "GET" {
+				w.Header().Set("Allow", "GET")
 				w.WriteHeader(405)
 				return
 			}
@@ -78,6 +80,13 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 				}
 			}
 			if q.Operation == "" {
+				allow := "POST"
+				if op == "" {
+					allow = "DELETE, GET"
+				} else if strings.HasPrefix(op, "items/") {
+					allow = "DELETE, PUT"
+				}
+				w.Header().Set("Allow", allow)
 				w.WriteHeader(405)
 				return
 			}
@@ -117,7 +126,7 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 				return
 			}
 			if c == nil {
-				w.WriteHeader(404)
+				problem(w, nil)
 				return
 			}
 			reply(w, 200, c)
@@ -125,33 +134,32 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 		}
 		q.User = p.Subject
 		q.Phone = p.VerifiedPhone
+		if (method == "POST" || method == "PUT") && !bindBasket(w, r, &q) {
+			return
+		}
 		if strings.TrimSpace(q.User) == "" {
+			w.Header().Set("Content-Type", "application/problem+json")
 			w.WriteHeader(401)
+			json.NewEncoder(w).Encode(map[string]any{"type": "https://tools.ietf.org/html/rfc9110#section-15.5.2", "status": 401, "title": "Unauthorized", "traceId": uuid.NewString()})
 			return
 		}
-		if method == "POST" || method == "PUT" {
-			typ, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
-			if typ != "application/json" && !strings.HasSuffix(typ, "+json") {
-				w.WriteHeader(415)
-				return
-			}
-			input := &q
-			if !body(w, r, &input) {
-				return
-			}
-			if input == nil {
-				bad(w, "InvalidBody")
-				return
-			}
-		}
-		if basketRules(q).reject(w, r) {
+		release, ok := lockBasket(r.Context(), &locks, q.User)
+		if !ok {
+			msg := "یک عملیات دیگر روی سبد خرید در حال انجام است. لطفاً چند لحظه بعد دوباره تلاش کنید."
+			serviceProblem(w, r, 409, "BasketMutationInProgress", msg, msg)
 			return
 		}
+		defer release()
 		result, e := s.Execute(r.Context(), q)
+		if errors.Is(e, basket.Conflict) {
+			msg := "یک عملیات همزمان روی سبد خرید رخ داد. لطفاً دوباره تلاش کنید."
+			serviceProblem(w, r, 409, "BasketMutationInProgress", msg, msg)
+			return
+		}
 		if e != nil {
 			var f *basket.Fault
 			if errors.As(e, &f) {
-				serviceProblem(w, r, f.Status, f.Code, http.StatusText(f.Status), f.Detail)
+				serviceProblem(w, r, f.Status, f.Code, f.Detail, f.Detail)
 			} else {
 				unexpected(w, r)
 			}
@@ -161,12 +169,13 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 	})
 }
 func basketPage(w http.ResponseWriter, r *http.Request, s basket.Service) {
-	var v violations
+	fields := map[string][]string{}
 	read := func(name string, def int) int {
 		for k, a := range r.URL.Query() {
 			if strings.EqualFold(name, k) {
-				n, e := strconv.ParseInt(a[0], 10, 32)
+				n, e := strconv.ParseInt(strings.TrimSpace(a[0]), 10, 32)
 				if e != nil {
+					fields[name] = []string{"The value '" + a[0] + "' is not valid."}
 					return 0
 				}
 				return int(n)
@@ -175,13 +184,12 @@ func basketPage(w http.ResponseWriter, r *http.Request, s basket.Service) {
 		return def
 	}
 	page, size := read("pageNumber", 1), read("pageSize", 20)
-	if page < 1 {
-		v.add("PageNumber", "Page number must be greater than 0.")
+	if len(fields) > 0 {
+		customerBinding(w, r, fields)
+		return
 	}
-	if size < 1 || size > 100 {
-		v.add("PageSize", "Page size must be between 1 and 100.")
-	}
-	if v.reject(w, r) {
+	if size < 0 || (page-1)*size < 0 {
+		unexpected(w, r)
 		return
 	}
 	items, total, e := s.Store.BasketPage(r.Context(), page, size)
@@ -191,64 +199,22 @@ func basketPage(w http.ResponseWriter, r *http.Request, s basket.Service) {
 	}
 	reply(w, 200, map[string]any{"items": items, "totalCount": total, "pageNumber": page, "pageSize": size})
 }
-func basketRules(q basket.Command) violations {
-	var v violations
-	switch q.Operation {
-	case "add", "update":
-		key := q.ItemID
-		if q.Operation == "update" {
-			key = q.LineID
-		}
-		for _, f := range basket.ValidateAddItem(q.User, key, q.Quantity.Decimal) {
-			if f == "ItemId" {
-				v.add(f, "'Item Id' must not be empty.")
-			} else {
-				v.add(f, "'Quantity' must be greater than or equal to '0'.")
-			}
-		}
-	case "remove":
-		if q.LineID == uuid.Nil {
-			v.add("ItemId", "Item ID is required.")
-		}
-	case "setaddress":
-		if q.AddressID == uuid.Nil {
-			v.add("AddressId", "Address ID is required.")
-		}
-	case "applycoupon":
-		if strings.TrimSpace(q.CouponCode) == "" {
-			v.add("CouponCode", "Coupon code is required.")
-		}
-		if length(q.CouponCode) > 50 {
-			v.add("CouponCode", "Coupon code cannot exceed 50 characters.")
-		}
-	case "setdeliverymethod", "setpaymentmethod", "checkout":
-		checkout := q.Operation == "checkout"
-		if checkout && q.Phone == "" {
-			v.add("PhoneNumber", "Phone number is required.")
-		}
-		if !checkout && q.Operation != "setpaymentmethod" && (q.DeliveryMethod < 1 || q.DeliveryMethod > 2) {
-			v.add("DeliveryMethod", "Invalid delivery method.")
-		}
-		if !checkout && q.Operation != "setdeliverymethod" && (q.PaymentMethod < 1 || q.PaymentMethod > 2) {
-			v.add("PaymentMethod", "Payment method must be a valid value.")
-		}
-		if checkout {
 
-			check := func(label, raw string) {
-				field := label + "Url"
-				if strings.TrimSpace(raw) == "" {
-					v.add(field, label+" URL is required.")
-				}
-				if length(raw) > 2000 {
-					v.add(field, label+" URL cannot exceed 2000 characters.")
-				}
-				if u, e := url.Parse(raw); e != nil || !u.IsAbs() {
-					v.add(field, label+" URL must be a valid absolute URL.")
-				}
-			}
-			check("Return", q.ReturnURL)
-			check("Callback", q.CallbackURL)
+// Waiters compete again after release. Delete the entry before waking them
+// so an idle user retains no process-local state.
+func lockBasket(ctx context.Context, locks *sync.Map, user string) (func(), bool) {
+	wait, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	done := make(chan struct{})
+	for wait.Err() == nil {
+		current, busy := locks.LoadOrStore(user, done)
+		if !busy {
+			return func() { locks.Delete(user); close(done) }, true
+		}
+		select {
+		case <-current.(chan struct{}):
+		case <-wait.Done():
 		}
 	}
-	return v
+	return nil, false
 }

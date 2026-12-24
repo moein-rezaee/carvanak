@@ -1,0 +1,1113 @@
+[
+  {
+    "path": "/v1/api/Me/Basket",
+    "body": "",
+    "method": "GET",
+    "scope": "",
+    "user": "u",
+    "media": "application/json",
+    "status": 401,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "www-authenticate": "Bearer"
+    },
+    "result": {}
+  },
+  {
+    "path": "/v1/api/Me/Basket",
+    "body": "",
+    "method": "GET",
+    "scope": "basket.write",
+    "user": "u",
+    "media": "application/json",
+    "status": 403,
+    "headers": {
+      "access-control-allow-origin": "*"
+    },
+    "result": {}
+  },
+  {
+    "path": "/v1/api/Me/Basket",
+    "body": "",
+    "method": "HEAD",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 405,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "allow": "DELETE, GET"
+    },
+    "result": {}
+  },
+  {
+    "path": "/v1/api/Me/Basket",
+    "body": "",
+    "method": "OPTIONS",
+    "scope": "",
+    "user": "u",
+    "media": "application/json",
+    "status": 204,
+    "headers": {
+      "access-control-allow-headers": "authorization,content-type",
+      "access-control-allow-methods": "POST",
+      "access-control-allow-origin": "*"
+    },
+    "result": {}
+  },
+  {
+    "path": "/v1/api/Me/Basket",
+    "body": "",
+    "method": "PATCH",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 405,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "allow": "DELETE, GET"
+    },
+    "result": {}
+  },
+  {
+    "path": "/v1/api/Me/Basket",
+    "body": "",
+    "method": "GET",
+    "scope": "basket.self",
+    "user": "",
+    "media": "application/json",
+    "status": 401,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+      "title": "Unauthorized",
+      "status": 401
+    }
+  },
+  {
+    "path": "/v1/api/Basket/10000000-0000-4000-8000-000000000001",
+    "body": "",
+    "method": "GET",
+    "scope": "basket.write",
+    "user": "u",
+    "media": "application/json",
+    "status": 404,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Not Found",
+      "status": 404
+    }
+  },
+  {
+    "path": "/v1/api/Basket/Paged?pageNumber=x&pageSize=abc",
+    "body": "",
+    "method": "GET",
+    "scope": "basket.write",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Basket/Paged",
+      "errors": {
+        "pageSize": [
+          "The value 'abc' is not valid."
+        ],
+        "pageNumber": [
+          "The value 'x' is not valid."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items/bad",
+    "body": "",
+    "method": "DELETE",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 404,
+    "headers": {
+      "access-control-allow-origin": "*"
+    },
+    "result": {}
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items/10000000-0000-4000-8000-000000000001",
+    "body": "",
+    "method": "GET",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 405,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "allow": "DELETE, PUT"
+    },
+    "result": {}
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "text/plain",
+    "status": 415,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.16",
+      "title": "Unsupported Media Type",
+      "status": 415
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "null",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "": [
+          "A non-empty request body is required."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "$": [
+          "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "[]",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "$": [
+          "The JSON value could not be converted to BasketService.Api.Contracts.Me.MeBasketItemRequest. Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "ItemId is required.",
+      "status": 400,
+      "detail": "ItemId is required.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errorCode": "InvalidItemId"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{\"itemId\":null}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.itemId": [
+          "The JSON value could not be converted to System.Guid. Path: $.itemId | LineNumber: 0 | BytePositionInLine: 14."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{\"itemId\":\"x\"}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.itemId": [
+          "The JSON value could not be converted to System.Guid. Path: $.itemId | LineNumber: 0 | BytePositionInLine: 13."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{\"saleTypeId\":\"x\"}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.saleTypeId": [
+          "The JSON value could not be converted to System.Nullable`1[System.Guid]. Path: $.saleTypeId | LineNumber: 0 | BytePositionInLine: 17."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{\"unitId\":false}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.unitId": [
+          "The JSON value could not be converted to System.Nullable`1[System.Guid]. Path: $.unitId | LineNumber: 0 | BytePositionInLine: 15."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{\"quantity\":\"x\"}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.quantity": [
+          "The JSON value could not be converted to System.Decimal. Path: $.quantity | LineNumber: 0 | BytePositionInLine: 15."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{\"quantity\":null}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Items",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.quantity": [
+          "The JSON value could not be converted to System.Decimal. Path: $.quantity | LineNumber: 0 | BytePositionInLine: 16."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/SetAddress",
+    "body": "{\"addressId\":false}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/SetAddress",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.addressId": [
+          "The JSON value could not be converted to System.Guid. Path: $.addressId | LineNumber: 0 | BytePositionInLine: 18."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/SetDeliveryMethod",
+    "body": "{\"deliveryMethod\":false}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/SetDeliveryMethod",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.deliveryMethod": [
+          "The JSON value could not be converted to BasketService.Domain.Enums.DeliveryMethodType. Path: $.deliveryMethod | LineNumber: 0 | BytePositionInLine: 23."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/SetPaymentMethod",
+    "body": "{\"paymentMethod\":false}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/SetPaymentMethod",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.paymentMethod": [
+          "The JSON value could not be converted to BasketService.Domain.Entities.PaymentMethod. Path: $.paymentMethod | LineNumber: 0 | BytePositionInLine: 22."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/ApplyCoupon",
+    "body": "{\"couponCode\":false}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/ApplyCoupon",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.couponCode": [
+          "The JSON value could not be converted to System.String. Path: $.couponCode | LineNumber: 0 | BytePositionInLine: 19."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Merge",
+    "body": "{}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Merge",
+      "errors": {
+        "GuestBasketItems": [
+          "The GuestBasketItems field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Merge",
+    "body": "{\"guestBasketItems\":null}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Merge",
+      "errors": {
+        "GuestBasketItems": [
+          "The GuestBasketItems field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Merge",
+    "body": "{\"guestBasketItems\":[{\"quantity\":\"x\"}]}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Merge",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.guestBasketItems[0].quantity": [
+          "The JSON value could not be converted to BasketService.Api.Contracts.Me.MeBasketMergeItemRequest. Path: $.guestBasketItems[0].quantity | LineNumber: 0 | BytePositionInLine: 36."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Merge",
+    "body": "{\"guestBasketItems\":[{\"itemId\":\"x\"}]}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Merge",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.guestBasketItems[0].itemId": [
+          "The JSON value could not be converted to BasketService.Api.Contracts.Me.MeBasketMergeItemRequest. Path: $.guestBasketItems[0].itemId | LineNumber: 0 | BytePositionInLine: 34."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Merge",
+    "body": "{\"guestBasketItems\":{}}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Merge",
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.guestBasketItems": [
+          "The JSON value could not be converted to System.Collections.Generic.IReadOnlyCollection`1[BasketService.Api.Contracts.Me.MeBasketMergeItemRequest]. Path: $.guestBasketItems | LineNumber: 0 | BytePositionInLine: 21."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Checkout",
+    "body": "{}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errors": {
+        "$": [
+          "JSON deserialization for type 'BasketService.Api.Contracts.Me.MeBasketCheckoutRequest' was missing required properties including: 'returnUrl', 'callbackUrl'."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Checkout",
+    "body": "{\"returnUrl\":\"x\"}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errors": {
+        "$": [
+          "JSON deserialization for type 'BasketService.Api.Contracts.Me.MeBasketCheckoutRequest' was missing required properties including: 'callbackUrl'."
+        ],
+        "request": [
+          "The request field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Checkout",
+    "body": "{\"returnUrl\":null,\"callbackUrl\":null}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errors": {
+        "ReturnUrl": [
+          "The ReturnUrl field is required."
+        ],
+        "CallbackUrl": [
+          "The CallbackUrl field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Checkout",
+    "body": "{\"returnUrl\":\"\",\"callbackUrl\":\"\"}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Invalid delivery method.",
+      "status": 400,
+      "detail": "Invalid delivery method.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errorCode": "InvalidDeliveryMethod"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Checkout",
+    "body": "{\"returnUrl\":\"x\",\"callbackUrl\":\"y\"}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Invalid delivery method.",
+      "status": 400,
+      "detail": "Invalid delivery method.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errorCode": "InvalidDeliveryMethod"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Checkout",
+    "body": "{\"returnUrl\":\"x\",\"callbackUrl\":\"y\",\"deliveryMethod\":1}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Invalid payment method.",
+      "status": 400,
+      "detail": "Invalid payment method.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errorCode": "InvalidPaymentMethod"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Checkout",
+    "body": "{\"returnUrl\":\"x\",\"callbackUrl\":\"y\",\"deliveryMethod\":1,\"paymentMethod\":2}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 404,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/404",
+      "title": "Basket not found for current user.",
+      "status": 404,
+      "detail": "Basket not found for current user.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errorCode": "BasketNotFound"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/ApplyCoupon",
+    "body": "{}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 501,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Coupon functionality is not yet available. Please try again later.",
+      "status": 501,
+      "detail": "Coupon functionality is not yet available. Please try again later.",
+      "instance": "/v1/api/Me/Basket/ApplyCoupon",
+      "errorCode": "feature_not_implemented"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/ApplyCoupon",
+    "body": "{\"couponCode\":null}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 400,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Refer to the errors collection for additional details.",
+      "instance": "/v1/api/Me/Basket/ApplyCoupon",
+      "errors": {
+        "CouponCode": [
+          "The CouponCode field is required."
+        ]
+      },
+      "errorCode": "validation_error"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items/10000000-0000-4000-8000-000000000001",
+    "body": "{}",
+    "method": "PUT",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 404,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/404",
+      "title": "Basket not found.",
+      "status": 404,
+      "detail": "Basket not found.",
+      "instance": "/v1/api/Me/Basket/Items/10000000-0000-4000-8000-000000000001",
+      "errorCode": "basket_not_found"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items/10000000-0000-4000-8000-000000000001",
+    "body": "",
+    "method": "DELETE",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 404,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/404",
+      "title": "Basket not found.",
+      "status": 404,
+      "detail": "Basket not found.",
+      "instance": "/v1/api/Me/Basket/Items/10000000-0000-4000-8000-000000000001",
+      "errorCode": "basket_not_found"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/Items",
+    "body": "{\"itemId\":\"10000000-0000-4000-8000-000000000001\",\"quantity\":-1}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "status": 1,
+      "userId": "u",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/SetAddress",
+    "body": "{}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "status": 1,
+      "userId": "u",
+      "couponCode": null,
+      "addressId": "00000000-0000-0000-0000-000000000000",
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/SetDeliveryMethod",
+    "body": "{\"deliveryMethod\":99}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 404,
+    "headers": {
+      "content-type": "application/problem+json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "type": "https://httpstatuses.io/404",
+      "title": "DeliveryMethod '99' not found in configuration",
+      "status": 404,
+      "detail": "DeliveryMethod '99' not found in configuration",
+      "instance": "/v1/api/Me/Basket/SetDeliveryMethod",
+      "errorCode": "not_found"
+    }
+  },
+  {
+    "path": "/v1/api/Me/Basket/SetPaymentMethod",
+    "body": "{\"paymentMethod\":99}",
+    "method": "POST",
+    "scope": "basket.self",
+    "user": "u",
+    "media": "application/json",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "access-control-allow-origin": "*"
+    },
+    "result": {
+      "status": 1,
+      "userId": "u",
+      "couponCode": null,
+      "addressId": "00000000-0000-0000-0000-000000000000",
+      "deliveryMethod": 1,
+      "paymentMethod": 99,
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  }
+]

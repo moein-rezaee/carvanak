@@ -35,6 +35,7 @@ const (
 	Active     = 1
 	Locked     = 2
 	CheckedOut = 3
+	Expired    = 4
 )
 
 type Cart struct {
@@ -113,6 +114,12 @@ func (s Service) Execute(ctx context.Context, q Command) (any, error) {
 	if q.User == "" {
 		return nil, &Fault{401, "Unauthorized", ""}
 	}
+	if q.Operation == "add" && q.ItemID == uuid.Nil {
+		return nil, invalid("InvalidItemId", "ItemId is required.")
+	}
+	if q.Operation == "setdeliverymethod" && (q.DeliveryMethod < 1 || q.DeliveryMethod > 2) {
+		return nil, &Fault{404, "not_found", fmt.Sprintf("DeliveryMethod '%d' not found in configuration", q.DeliveryMethod)}
+	}
 	if q.Operation == "applycoupon" {
 		return nil, &Fault{501, "feature_not_implemented", "Coupon functionality is not yet available. Please try again later."}
 	}
@@ -150,7 +157,7 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 		}
 		c = fresh(q.User)
 	} else if q.Operation == "get" {
-		return c, nil
+		return s.current(ctx, c)
 	}
 	if c.Status == Locked {
 		if time.Since(c.Updated) < 5*time.Minute {
@@ -190,7 +197,7 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 			}
 			return nil, &Fault{404, "basket_item_not_found", "Basket item not found."}
 		}
-		if q.Operation == "remove" || q.Quantity.IsZero() {
+		if q.Operation == "remove" || !q.Quantity.IsPositive() {
 			c.Items = append(c.Items[:idx], c.Items[idx+1:]...)
 		} else if err := c.Items[idx].set(q.Quantity, false); err != nil {
 			return nil, err

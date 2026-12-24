@@ -5,6 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/google/uuid"
+	"slices"
+	"strings"
+	"time"
 )
 
 type key struct {
@@ -54,7 +57,7 @@ func (s Service) merge(ctx context.Context, c *Cart, q Command) error {
 	var snap *catalog.Snapshot
 	for _, v := range inputs {
 		j, exists := positions[v.key()]
-		if v.Quantity.IsZero() {
+		if !v.Quantity.IsPositive() {
 			if exists {
 				c.Items = append(c.Items[:j], c.Items[j+1:]...)
 			}
@@ -112,11 +115,19 @@ func priced(s catalog.Snapshot, v Input) (Line, error) {
 	} else {
 		return l, invalid("ProductPriceNotAvailable", "قیمت این محصول در دسترس نیست.")
 	}
-	if p.Stock.IsPositive() {
-		l.Max = &Amount{Decimal: p.Stock.Floor()}
-	}
 	if p.TaxRate != nil && p.TaxRate.IsPositive() {
 		l.Tax = &Amount{Decimal: l.Price.Mul(p.TaxRate.Decimal).Shift(-2)}
+	}
+	if err := l.snapshot(p, base); err != nil {
+		return l, err
+	}
+	return l, l.set(v.Quantity, false)
+}
+func (l *Line) snapshot(p *catalog.ProductDTO, base *Amount) error {
+	l.Image = nil
+	l.URL = nil
+	if p.Stock.IsPositive() {
+		l.Max = &Amount{Decimal: p.Stock.Floor()}
 	}
 	l.Title = p.Title
 	if len(p.Media) > 0 {
@@ -131,9 +142,54 @@ func priced(s catalog.Snapshot, v Input) (Line, error) {
 		ImageUrl        *string
 	}{p.Id, p.Title, p.Code, base, &p.Stock, nil, p.TaxRate, l.Image})
 	if e != nil {
-		return l, e
+		return e
 	}
 	l.Snapshot = string(data)
-	e = l.set(v.Quantity, false)
-	return l, e
+	return nil
+}
+
+func (s Service) current(ctx context.Context, c *Cart) (*Cart, error) {
+	if c.Guest && c.Status == Active && time.Since(c.Created) > 7*24*time.Hour {
+		c.Status = Expired
+		c.Updated = time.Now().UTC()
+		next := fresh(c.User)
+		return next, s.Store.SaveBasket(ctx, c, next)
+	}
+	before := len(c.Items)
+	c.Items = slices.DeleteFunc(c.Items, func(l Line) bool { return l.ItemID == uuid.Nil || !l.Quantity.IsPositive() })
+	changed := len(c.Items) != before
+	var snap *catalog.Snapshot
+	for i := range c.Items {
+		l := &c.Items[i]
+		title := strings.TrimSpace(l.Title)
+		if title != "" && title != "کالا" && strings.TrimSpace(l.Snapshot) != "" {
+			continue
+		}
+		if snap == nil {
+			data, err := s.Products.Snapshot(ctx)
+			if err != nil {
+				break
+			}
+			snap = &data
+		}
+		p := snap.Product(l.ItemID.String(), false)
+		if p == nil {
+			continue
+		}
+		var base *Amount
+		for _, a := range p.Prices {
+			if base == nil || a.Value.LessThan(base.Decimal) {
+				base = &a.Value
+			}
+		}
+		if l.snapshot(p, base) == nil {
+			changed = true
+		}
+	}
+	if changed {
+		c.totals()
+		c.Updated = time.Now().UTC()
+		return c, s.Store.SaveBasket(ctx, c, nil)
+	}
+	return c, nil
 }

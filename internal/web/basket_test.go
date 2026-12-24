@@ -16,6 +16,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -69,7 +70,7 @@ func TestBasketHTTP(t *testing.T) {
 	callBasket(t, basketHandler(s, "", ""), "GET", selfPath, "", 401)
 	callBasket(t, admin, "GET", selfPath, "", 403)
 	callBasket(t, h, "GET", "Basket/Paged", "", 403)
-	callBasket(t, admin, "GET", "Basket/Paged?pageSize=101", "", 400)
+	callBasket(t, admin, "GET", "Basket/Paged?pageSize=101", "", 200)
 	c := callBasket(t, h, "GET", selfPath, "", 200)
 	id := c["id"].(string)
 	if c["paymentMethod"] != 2.0 || c["deliveryMethod"] != 1.0 || c["currency"] != "IRR" {
@@ -77,7 +78,7 @@ func TestBasketHTTP(t *testing.T) {
 	}
 	callBasket(t, h, "POST", selfPath+"/Checkout", validCheckout, 400)
 	post := func(op, body string, w int) map[string]any { return callBasket(t, h, "POST", selfPath+"/"+op, body, w) }
-	post("Items", fmt.Sprintf(form, "-1"), 400)
+	post("Items", fmt.Sprintf(form, "-1"), 200)
 	post("Items", fmt.Sprintf(form, "1"), 200)
 	c = post("Items", fmt.Sprintf(form, "2.5"), 200)
 	if c["totalPrice"] != 375000.0 || len(c["items"].([]any)) != 1 {
@@ -154,6 +155,8 @@ func TestBasketCheckout(t *testing.T) {
 	s.Payments = probe
 	h := basketHandler(s, "a", "basket.self")
 	probe.during = func() {
+		// A second process has its own HTTP lock and must respect the persisted checkout lock.
+		h := basketHandler(s, "a", "basket.self")
 		callBasket(t, h, "POST", selfPath+"/Checkout", validCheckout, 409)
 		callBasket(t, h, "DELETE", selfPath, "", 409)
 	}
@@ -384,5 +387,111 @@ func TestBasketMarketReference(t *testing.T) {
 	post("Checkout", validCheckout)
 	if n != len(ref) {
 		t.Fatal(n)
+	}
+}
+
+func TestBasketMarketHTTP(t *testing.T) {
+	_, s, _, _ := basketFixture(t)
+	var cases []struct {
+		Path, Body, Method, Scope, User, Media string
+		Status                                 int
+		Headers                                map[string]string
+		Result                                 map[string]any
+	}
+	raw, err := os.ReadFile("testdata/basket_http.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal(raw, &cases); err != nil || len(cases) != 46 {
+		t.Fatal(err, len(cases))
+	}
+	for i, c := range cases {
+		t.Run(fmt.Sprintf("%02d_%s_%s", i, c.Method, c.Path), func(t *testing.T) {
+			r := httptest.NewRequest(c.Method, c.Path, strings.NewReader(c.Body))
+			r.Header.Set("Content-Type", c.Media)
+			r.Header.Set("Origin", "https://example.org")
+			if c.Method == "OPTIONS" {
+				r.Header.Set("Access-Control-Request-Method", "POST")
+				r.Header.Set("Access-Control-Request-Headers", "authorization, content-type")
+			}
+			w := httptest.NewRecorder()
+			basketHandler(s, c.User, c.Scope)(w, r)
+			got := map[string]any{}
+			if w.Body.Len() > 0 {
+				if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+					t.Fatal(err)
+				}
+				if w.Code >= 400 && got["traceId"] == nil {
+					t.Error("missing traceId")
+				}
+				delete(got, "traceId")
+				if w.Code == 200 {
+					for _, k := range []string{"id", "createdAt", "updatedAt"} {
+						if got[k] == nil {
+							t.Error(k)
+						}
+						delete(got, k)
+					}
+				}
+			}
+			headers := map[string]string{}
+			for k := range w.Header() {
+				key := strings.ToLower(k)
+				if strings.HasPrefix(key, "access-control-") || key == "allow" || key == "www-authenticate" || key == "content-type" {
+					headers[key], _, _ = strings.Cut(w.Header().Get(k), ";")
+				}
+			}
+			if w.Code != c.Status || !reflect.DeepEqual(got, c.Result) || !reflect.DeepEqual(headers, c.Headers) {
+				t.Errorf("got %d %v %v want %d %v %v", w.Code, headers, got, c.Status, c.Headers, c.Result)
+			}
+		})
+	}
+}
+
+func TestBasketReadRepairAndExpiry(t *testing.T) {
+	d, s, form, _ := basketFixture(t)
+	h := basketHandler(s, "u", "basket.self")
+	ctx := t.Context()
+	callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
+	c, err := d.CurrentBasket(ctx, "u")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Items[0].Title = "کالا"
+	c.Items[0].Snapshot = ""
+	c.Items = append(c.Items, basket.Line{})
+	if err = d.SaveBasket(ctx, c, nil); err != nil {
+		t.Fatal(err)
+	}
+	callBasket(t, h, "GET", selfPath, "", 200)
+	c, err = d.CurrentBasket(ctx, "u")
+	if err != nil || len(c.Items) != 1 || c.Items[0].Title != "آزمون" || c.Items[0].Snapshot == "" || c.Total.String() != "300000" {
+		t.Fatal(c, err)
+	}
+	c.Guest = true
+	c.Created = time.Now().Add(-8 * 24 * time.Hour)
+	if err = d.SaveBasket(ctx, c, nil); err != nil {
+		t.Fatal(err)
+	}
+	fresh := callBasket(t, h, "GET", selfPath, "", 200)
+	old, err := d.BasketByID(ctx, c.ID.String())
+	if err != nil || old.Status != basket.Expired || fresh["id"] == c.ID.String() || fresh["totalPrice"] != 0.0 {
+		t.Fatal(old, err, fresh)
+	}
+}
+
+func TestBasketNegativeQuantityRemovesLine(t *testing.T) {
+	_, s, form, _ := basketFixture(t)
+	h := basketHandler(s, "u", "basket.self")
+	for _, method := range []string{"POST", "PUT"} {
+		path := selfPath + "/Items"
+		c := callBasket(t, h, "POST", path, fmt.Sprintf(form, "2"), 200)
+		if method == "PUT" {
+			path += "/" + c["items"].([]any)[0].(map[string]any)["id"].(string)
+		}
+		out := callBasket(t, h, method, path, fmt.Sprintf(form, "-0.01"), 200)
+		if len(out["items"].([]any)) != 0 || out["totalPrice"] != 0.0 {
+			t.Fatal(method, out)
+		}
 	}
 }
