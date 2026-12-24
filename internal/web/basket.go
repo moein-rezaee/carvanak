@@ -59,9 +59,19 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 				if method == "POST" {
 					q.Operation = "add"
 				}
+			case "quotecoupon":
+				if s.Coupons == nil {
+					w.WriteHeader(404)
+					return
+				}
+				if method == "POST" {
+					q.Operation = op
+				}
 			case "setaddress", "setpaymentmethod", "setdeliverymethod", "applycoupon", "merge", "checkout":
 				if method == "POST" {
 					q.Operation = op
+				} else if method == "DELETE" && op == "applycoupon" && s.Coupons != nil {
+					q.Operation = "removecoupon"
 				}
 			default:
 				if !strings.HasPrefix(op, "items/") {
@@ -81,7 +91,9 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 			}
 			if q.Operation == "" {
 				allow := "POST"
-				if op == "" {
+				if op == "applycoupon" && s.Coupons != nil {
+					allow = "DELETE, POST"
+				} else if op == "" {
 					allow = "DELETE, GET"
 				} else if strings.HasPrefix(op, "items/") {
 					allow = "DELETE, PUT"

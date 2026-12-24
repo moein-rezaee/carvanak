@@ -116,6 +116,11 @@ func (d DB) InsertOrder(ctx context.Context, o order.Order, c order.Claim, reser
 			return "", err
 		}
 	}
+	if c.Coupon != nil {
+		if e = redeemCoupon(ctx, tx, o.ID, o.CustomerID, *c.Coupon); e != nil {
+			return "", e
+		}
+	}
 	if reserve {
 		for _, l := range o.Items {
 			ok, err := reserveCatalogItem(ctx, tx, l.ItemID, l.Quantity)

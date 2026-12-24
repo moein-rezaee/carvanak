@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"carvanak/internal/catalog"
+	"carvanak/internal/discount"
 	"github.com/google/uuid"
 )
 
@@ -31,6 +32,7 @@ type Line struct {
 	ProductCode *string `json:"productCode,omitempty"`
 }
 type Order struct {
+	Coupon           string    `json:"couponCode,omitempty"`
 	ID               string    `json:"id"`
 	Number           *int      `json:"number"`
 	Date             time.Time `json:"date"`
@@ -90,6 +92,7 @@ type Page struct {
 	Total int     `json:"totalCount"`
 }
 type Claim struct {
+	Coupon            *discount.Use
 	Key, Owner, Value string
 	BasketVersion     int64
 }
@@ -231,6 +234,11 @@ func (s Service) persist(ctx context.Context, r Request, claim Claim, reserve bo
 		r.Description = r.Notes
 	}
 	o := Order{ID: uuid.NewString(), Date: now, Expires: now.AddDate(0, 0, 30), Status: 2, CustomerID: r.CustomerID, AddressID: r.AddressID, SaleTypeID: r.SaleTypeID, CurrencyID: r.CurrencyID, Delivery: r.DeliveryMethod, Payment: r.PaymentMethod, Price: r.TotalAmount, Net: r.TotalAmount, Description: r.Description, Items: r.Items}
+	if claim.Coupon != nil {
+		if err := o.applyCoupon(*claim.Coupon); err != nil {
+			return "", err
+		}
+	}
 	for i := range o.Items {
 		l := &o.Items[i]
 		l.ID = uuid.NewString()

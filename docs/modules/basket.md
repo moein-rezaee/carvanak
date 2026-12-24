@@ -21,7 +21,7 @@
 | POST Me/Basket/SetAddress | ذخیرهٔ انتخاب، بررسی و اصلاح از پروفایل هنگام تسویه |
 | POST Me/Basket/SetDeliveryMethod | فروشگاه ۱، پس‌کرایه ۲ |
 | POST Me/Basket/SetPaymentMethod | آنلاین ۱، پرداخت در فروشگاه ۲ |
-| POST Me/Basket/ApplyCoupon | قابلیت غیرفعال با خطای ۵۰۱ برای کد معتبر |
+| POST Me/Basket/ApplyCoupon | در مارکت ۵۰۱، در کاروانک [اعمال کوپن](discount.md) فعال است |
 | POST Me/Basket/Merge | حذف ورودی نامعتبر و ادغام با بیشترین تعداد برای هر کلید |
 | POST Me/Basket/Checkout | بررسی روش‌ها، نشانی، سقف‌ها، نوع فروش، موجودی، قیمت و ارز، سپس فراخوانی سفارش و در صورت نیاز پرداخت |
 | GET Basket/{id} | دریافت سبد مدیریتی |

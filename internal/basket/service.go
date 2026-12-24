@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"carvanak/internal/catalog"
@@ -67,6 +68,7 @@ type Profiles interface {
 	BasketProfile(context.Context, string) (string, []string, error)
 }
 type Service struct {
+	Coupons  Coupons
 	Store    Store
 	Products catalog.Reader
 	Profiles Profiles
@@ -120,7 +122,7 @@ func (s Service) Execute(ctx context.Context, q Command) (any, error) {
 	if q.Operation == "setdeliverymethod" && (q.DeliveryMethod < 1 || q.DeliveryMethod > 2) {
 		return nil, &Fault{404, "not_found", fmt.Sprintf("DeliveryMethod '%d' not found in configuration", q.DeliveryMethod)}
 	}
-	if q.Operation == "applycoupon" {
+	if (q.Operation == "applycoupon" || q.Operation == "quotecoupon") && s.Coupons == nil {
 		return nil, &Fault{501, "feature_not_implemented", "Coupon functionality is not yet available. Please try again later."}
 	}
 	if q.Operation == "checkout" {
@@ -158,7 +160,7 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 			}
 			if id != uuid.Nil {
 				if q.Operation == "get" {
-					return s.current(ctx, c)
+					return c, nil
 				}
 				if q.Operation != "checkout" || q.PaymentMethod != 1 || q.DeliveryMethod != c.Delivery {
 					return nil, Conflict
@@ -207,7 +209,7 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 		}
 		c = fresh(q.User)
 	} else if q.Operation == "get" {
-		return s.current(ctx, c)
+		return s.current(ctx, c, q.Phone)
 	}
 	if c.Status == Locked {
 		if time.Since(c.Updated) < 5*time.Minute {
@@ -224,6 +226,26 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 	}
 	switch q.Operation {
 	case "get":
+	case "applycoupon", "quotecoupon":
+		if strings.TrimSpace(q.CouponCode) == "" {
+			return nil, invalid("InvalidCouponCode", "Coupon code is required.")
+		}
+		if len([]rune(q.CouponCode)) > 50 {
+			return nil, invalid("InvalidCouponCode", "Coupon code cannot exceed 50 characters.")
+		}
+		if q.Operation == "quotecoupon" {
+			customer, _, err := s.Profiles.BasketProfile(ctx, q.Phone)
+			if err != nil {
+				return nil, err
+			}
+			if customer == "" {
+				return nil, invalid("CustomerProfileNotFound", "Customer profile is required for a coupon.")
+			}
+			return s.Coupons.Quote(ctx, couponInput(c, customer, q.CouponCode))
+		}
+		c.Coupon = &q.CouponCode
+	case "removecoupon":
+		c.Coupon = nil
 	case "clear":
 		c.Items = []Line{}
 		c.Coupon = nil
@@ -265,7 +287,9 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 	default:
 		return nil, errors.New("unknown basket operation")
 	}
-	c.totals()
+	if e := s.refreshCoupon(ctx, c, q.Phone, q.Operation == "applycoupon"); e != nil {
+		return nil, e
+	}
 	c.Updated = time.Now().UTC()
 	return c, s.Store.SaveBasket(ctx, c, nil)
 }

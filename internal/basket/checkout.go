@@ -2,6 +2,7 @@ package basket
 
 import (
 	"carvanak/internal/catalog"
+	"carvanak/internal/discount"
 	"context"
 	"errors"
 	"github.com/google/uuid"
@@ -12,6 +13,7 @@ import (
 // Orders must reserve stock atomically and deduplicate by basket ID.
 // Payments must deduplicate by order ID. Both run outside SQLite transactions.
 type OrderRequest struct {
+	Coupon                             *discount.Use
 	Basket                             Cart
 	CustomerID, CurrencyID, SaleTypeID string
 	StockIDs                           map[uuid.UUID]string
@@ -63,7 +65,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 	if c.Guest {
 		return nil, invalid("GuestBasketCheckoutNotAllowed", "Guest baskets cannot be checked out. Please log in.")
 	}
-	if c.Coupon != nil && strings.TrimSpace(*c.Coupon) != "" {
+	if s.Coupons == nil && c.Coupon != nil && strings.TrimSpace(*c.Coupon) != "" {
 		return nil, invalid("CouponFeatureInactive", "Coupon functionality is not yet available. Please remove the coupon code and try again.")
 	}
 	adjusted := false
@@ -75,7 +77,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 		}
 	}
 	if adjusted {
-		return nil, s.adjust(ctx, c, "Quantity exceeds allowed maximum for one or more items.")
+		return nil, s.adjust(ctx, c, customer, "Quantity exceeds allowed maximum for one or more items.")
 	}
 	count, total := s.MaxItems, s.MaxTotal
 	if count <= 0 {
@@ -144,10 +146,30 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 		l.Net = Amount{Decimal: l.Price.Mul(l.Quantity.Decimal)}
 		kept = append(kept, l)
 	}
+	previousTotal := c.Total
 	c.Items = kept
 	c.totals()
 	if !checked.IsValid || adjusted || len(kept) != len(lines) {
-		return nil, s.adjust(ctx, c, strings.Join(checked.Errors, "; "))
+		return nil, s.adjust(ctx, c, customer, strings.Join(checked.Errors, "; "))
+	}
+	if c.Coupon != nil && s.Coupons != nil {
+		if c.Total.GreaterThan(total.Decimal) {
+			return nil, invalid("BasketTotalPriceLimitExceeded", "مبلغ از سقف مجاز بیشتر است.")
+		}
+		req.Coupon, e = s.priceCoupon(ctx, c, customer, true)
+		if e != nil {
+			return nil, e
+		}
+		if !previousTotal.Equal(c.Total.Decimal) {
+			c.Updated = time.Now().UTC()
+			if e = s.Store.SaveBasket(ctx, c, nil); e != nil {
+				return nil, e
+			}
+			return nil, &Fault{409, "CouponChanged", "Discounted total changed. Refresh the basket before checkout."}
+		}
+		if q.PaymentMethod == 1 && (!c.Total.IsInteger() || c.Total.LessThan(catalog.Num(1000).Decimal)) {
+			return nil, invalid("InvalidDiscountedPaymentAmount", "Online payment requires at least 1000 whole Rials.")
+		}
 	}
 	if s.Orders == nil {
 		return nil, &Fault{503, "OrderServiceUnavailable", "Order service is not configured."}
@@ -193,8 +215,10 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 	c.Status = CheckedOut
 	return result, s.Store.SaveBasket(finish, c, fresh(c.User))
 }
-func (s Service) adjust(ctx context.Context, c *Cart, detail string) error {
-	c.totals()
+func (s Service) adjust(ctx context.Context, c *Cart, customer, detail string) error {
+	if _, err := s.priceCoupon(ctx, c, customer, false); err != nil {
+		return err
+	}
 	c.Updated = time.Now().UTC()
 	if e := s.Store.SaveBasket(ctx, c, nil); e != nil {
 		return e

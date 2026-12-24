@@ -15,7 +15,7 @@ import (
 
 const basketDTO = "BasketService.Api.Contracts.Me.MeBasket"
 
-var basketRequests = map[string]string{"add": "Item", "update": "ItemUpdate", "merge": "Merge", "checkout": "Checkout", "applycoupon": "Coupon", "setaddress": "Address", "setdeliverymethod": "DeliveryMethod", "setpaymentmethod": "PaymentMethod"}
+var basketRequests = map[string]string{"add": "Item", "update": "ItemUpdate", "merge": "Merge", "checkout": "Checkout", "applycoupon": "Coupon", "quotecoupon": "Coupon", "setaddress": "Address", "setdeliverymethod": "DeliveryMethod", "setpaymentmethod": "PaymentMethod"}
 
 // Bind only the fields of the selected MVC request. Preserve wire names and
 // UTF-8 token offsets for System.Text.Json conversion errors.
@@ -136,7 +136,7 @@ func bindBasket(w http.ResponseWriter, r *http.Request, q *basket.Command) bool 
 			case "checkout/callbackurl":
 				target = &q.CallbackURL
 				typ = "System.String"
-			case "applycoupon/couponcode":
+			case "applycoupon/couponcode", "quotecoupon/couponcode":
 				target = &q.CouponCode
 				typ = "System.String"
 			}

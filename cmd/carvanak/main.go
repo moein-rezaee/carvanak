@@ -4,6 +4,7 @@ import (
 	"carvanak/internal/basket"
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
+	"carvanak/internal/discount"
 	"carvanak/internal/identity"
 	"carvanak/internal/invoice"
 	"carvanak/internal/order"
@@ -119,7 +120,8 @@ func main() {
 	profiles := customer.Service{Store: db}
 	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
 	verify := web.LocalCustomer(db)
-	carts := basket.Service{Store: db, Products: products.Store, Profiles: profiles, Orders: orders}
+	coupons := discount.Service{Store: db}
+	carts := basket.Service{Coupons: coupons, Store: db, Products: products.Store, Profiles: profiles, Orders: orders}
 	invoices := invoice.Service{Store: db, Orders: orders, Customers: profiles, Products: products.Store}
 	invoiceJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_INVOICE_JWT_ISSUER"), os.Getenv("CARVANAK_INVOICE_JWT_AUDIENCE"), os.Getenv("CARVANAK_INVOICE_JWT_SECRET"))
 	if err != nil {
@@ -141,7 +143,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	mux.Handle("/", handler)
+	mux.Handle("/", web.WithDiscounts(handler, coupons, db))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
