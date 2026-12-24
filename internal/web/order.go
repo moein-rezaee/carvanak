@@ -250,6 +250,9 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 	})
 }
 func orderBody(w http.ResponseWriter, r *http.Request, out any) bool {
+	return contractBody(w, r, out, orderTypes)
+}
+func contractBody(w http.ResponseWriter, r *http.Request, out any, check func(http.ResponseWriter, *http.Request, []byte, any) bool) bool {
 	media, _, e := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if e != nil || media != "application/json" && media != "text/json" && !(strings.HasPrefix(media, "application/") && strings.HasSuffix(media, "+json")) {
 		w.Header().Set("Content-Type", "application/problem+json")
@@ -272,7 +275,7 @@ func orderBody(w http.ResponseWriter, r *http.Request, out any) bool {
 			msg = "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | " + position(raw)
 		}
 		fields["$"] = []string{msg}
-	} else if !orderTypes(w, r, raw, out) {
+	} else if !check(w, r, raw, out) {
 		return false
 	} else if json.Unmarshal(raw, out) != nil {
 		fields["$"] = []string{"The input was not valid."}

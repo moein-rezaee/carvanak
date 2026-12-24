@@ -18,6 +18,9 @@ type Sep struct {
 var _ payment.Gateway = (*Sep)(nil)
 
 func (s *Sep) Start(ctx context.Context, p payment.Payment, _ string) (string, string, error) {
+	if !p.Amount.IsInteger() {
+		return "", "", errors.New("Amount must be in whole Rials.")
+	}
 	if !HTTPS(s.Base) || s.Terminal == "" || !HTTPS(s.Callback) {
 		return "", "", errors.New("Gateway configuration error")
 	}

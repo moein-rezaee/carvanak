@@ -2,7 +2,6 @@ package web
 
 import (
 	"crypto/subtle"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -17,6 +16,7 @@ import (
 )
 
 type PaymentAPI struct {
+	Origins                []string
 	Service                *payment.Service
 	JWT                    *BasketJWT
 	IranSecret, ReceiptURL string
@@ -35,7 +35,7 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		if catalogCORS(w, r) {
+		if a.cors(w, r) {
 			return
 		}
 		op := strings.TrimPrefix(strings.TrimPrefix(path, root), "/")
@@ -47,7 +47,7 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 		} else if iran {
 			op = "iran"
 		}
-		if op == "iran" && !iran {
+		if op == "iran" && !iran || me && op == "paged" && path != mine {
 			w.WriteHeader(404)
 			return
 		}
@@ -66,6 +66,11 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			var err error
 			id, err = uuid.Parse(op)
 			if err != nil {
+				if !strings.Contains(op, "/") && r.Method != "GET" {
+					w.Header().Set("Allow", "GET")
+					w.WriteHeader(405)
+					return
+				}
 				w.WriteHeader(404)
 				return
 			}
@@ -129,8 +134,9 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			w.WriteHeader(403)
 			return
 		}
-		if (scope == "payment.self" || scope == "payment.verify" && !admin) && strings.TrimSpace(p.Subject) == "" {
-			w.WriteHeader(401)
+		missingSubject := strings.TrimSpace(p.Subject) == ""
+		if me && missingSubject {
+			paymentUnauthorized(w)
 			return
 		}
 		ctx := r.Context()
@@ -153,12 +159,16 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			wallet := op == "wallettopups"
 			if wallet {
 				q.Provider = payment.Sep
-				if !s.WalletEnabled {
-					reply(w, 404, map[string]string{"message": "Wallet top-up is not available for this deployment"})
-					return
-				}
 			}
-			if !body(w, r, &q) {
+			if !contractBody(w, r, &q, paymentTypes) {
+				return
+			}
+			if wallet && !s.WalletEnabled {
+				reply(w, 404, map[string]string{"message": "Wallet top-up is not available for this deployment"})
+				return
+			}
+			if missingSubject {
+				paymentUnauthorized(w)
 				return
 			}
 			respond(s.Start(ctx, p.Subject, p.VerifiedPhone, q, wallet))
@@ -167,7 +177,7 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 				PaymentID                       uuid.UUID
 				ReferenceNumber, RefNum, ResNum string
 			}
-			if !body(w, r, &q) {
+			if !contractBody(w, r, &q, paymentTypes) {
 				return
 			}
 			if q.PaymentID == uuid.Nil {
@@ -176,6 +186,10 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			if strings.TrimSpace(q.ReferenceNumber) == "" {
 				q.ReferenceNumber = q.RefNum
 			}
+			if !admin && missingSubject {
+				respond(nil, payment.Missing(q.PaymentID))
+				return
+			}
 			user := p.Subject
 			if admin {
 				user = ""
@@ -183,7 +197,7 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			respond(s.Verify(ctx, q.PaymentID, user, q.ReferenceNumber, 0))
 		case "refund":
 			var q struct{ PaymentID uuid.UUID }
-			if !body(w, r, &q) {
+			if !contractBody(w, r, &q, paymentTypes) {
 				return
 			}
 			respond(nil, s.Refund(ctx, q.PaymentID))
@@ -216,6 +230,9 @@ func paymentFilter(w http.ResponseWriter, r *http.Request) (payment.Filter, bool
 	for key, vals := range r.URL.Query() {
 		v := vals[0]
 		k := strings.ToLower(key)
+		if canonical, ok := map[string]string{"pagenumber": "pageNumber", "pagesize": "pageSize", "status": "status", "provider": "provider", "fromdate": "fromDate", "todate": "toDate"}[k]; ok {
+			key = canonical
+		}
 		switch k {
 		case "userid":
 			f.User = v
@@ -237,7 +254,7 @@ func paymentFilter(w http.ResponseWriter, r *http.Request) (payment.Filter, bool
 				f.To = &t
 			}
 		case "provider", "status", "pagenumber", "pagesize":
-			n, e := strconv.ParseInt(v, 10, 32)
+			n, e := strconv.ParseInt(strings.TrimSpace(v), 10, 32)
 			var names []string
 			if k == "provider" {
 				names = []string{"Sep", "IranTarakonesh"}
@@ -255,7 +272,11 @@ func paymentFilter(w http.ResponseWriter, r *http.Request) (payment.Filter, bool
 					}
 				}
 			}
-			if e != nil || n < 1 || len(names) > 0 && n > int64(len(names)) || k == "pagesize" && n > 100 {
+			if v == "" || e == nil && len(names) > 0 && (n < 1 || n > int64(len(names))) {
+				fields[key] = []string{"The value '" + v + "' is invalid."}
+				continue
+			}
+			if e != nil {
 				fields[key] = []string{"The value '" + v + "' is not valid."}
 				continue
 			}
@@ -278,31 +299,19 @@ func paymentFilter(w http.ResponseWriter, r *http.Request) (payment.Filter, bool
 	return f, true
 }
 func (a PaymentAPI) iran(w http.ResponseWriter, r *http.Request) {
-	if a.IranSecret == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+a.IranSecret)) != 1 {
-		w.Header().Set("Content-Type", "application/problem+json")
-		w.WriteHeader(401)
-		json.NewEncoder(w).Encode(map[string]any{"type": "https://tools.ietf.org/html/rfc9110#section-15.5.2", "status": 401, "title": "Unauthorized", "traceId": uuid.NewString()})
-		return
-	}
 	var q struct {
-		RefNum json.RawMessage
-		Status int
-		Amount *int64
+		RefNum string
+		Status nullableBankInt
+		Amount *nullableBankInt
 	}
-	if !body(w, r, &q) {
+	if !contractBody(w, r, &q, paymentTypes) {
 		return
 	}
-	var ref string
-	if len(q.RefNum) > 0 && string(q.RefNum) != "null" {
-		if json.Unmarshal(q.RefNum, &ref) != nil {
-			var n int64
-			if json.Unmarshal(q.RefNum, &n) != nil {
-				bad(w, "InvalidBody")
-				return
-			}
-			ref = strconv.FormatInt(n, 10)
-		}
+	if a.IranSecret == "" || len(r.Header.Values("Authorization")) != 1 || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+a.IranSecret)) != 1 {
+		paymentUnauthorized(w)
+		return
 	}
+	ref := q.RefNum
 	ack := func(msg string) { reply(w, 200, map[string]any{"status": 200, "message": msg}) }
 	if strings.TrimSpace(ref) == "" {
 		ack("Missing refNum, ignored")
@@ -319,7 +328,7 @@ func (a PaymentAPI) iran(w http.ResponseWriter, r *http.Request) {
 		ack("Unknown refNum, ignored")
 		return
 	}
-	if q.Amount != nil && *q.Amount != p.Amount.IntPart() {
+	if q.Amount != nil && int64(*q.Amount) != p.Amount.IntPart() {
 		bad(w, "AmountMismatch")
 		return
 	}
@@ -353,6 +362,19 @@ func (a PaymentAPI) sep(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		return ""
+	}
+	fields := map[string][]string{}
+	for _, name := range []string{"Amount", "Wage"} {
+		v := read(name)
+		if strings.TrimSpace(v) != "" {
+			if _, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64); err != nil {
+				fields[name] = []string{"The value '" + v + "' is not valid for " + name + "."}
+			}
+		}
+	}
+	if len(fields) > 0 {
+		customerBinding(w, r, fields)
+		return
 	}
 	id, e := uuid.Parse(read("ResNum"))
 	if e != nil {

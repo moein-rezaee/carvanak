@@ -21,6 +21,11 @@ func configurePayments(s *payment.Service, get func(string) string) (web.Payment
 		return web.PaymentAPI{}, errors.New("invalid payment JWT configuration")
 	}
 	api := web.PaymentAPI{Service: s, JWT: auth, ReceiptURL: env("PAYMENT_RECEIPT_URL"), IranSecret: env("IRANTARAKONESH_CALLBACK_SHARED_SECRET")}
+	for _, origin := range strings.Split(env("PAYMENT_CORS_ORIGINS"), ",") {
+		if value := strings.TrimSpace(origin); value != "" {
+			api.Origins = append(api.Origins, value)
+		}
+	}
 	s.Gateways = map[payment.Provider]payment.Gateway{}
 	s.WalletEnabled = false // No live top-ups before a durable wallet ledger exists.
 	if id := env("SEP_TERMINAL_ID"); id != "" {

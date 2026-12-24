@@ -325,7 +325,10 @@ func catalogCORS(w http.ResponseWriter, r *http.Request) bool {
 	if r.Header.Get("Origin") == "" {
 		return false
 	}
-	w.Header().Set("Access-Control-Allow-Origin", "*")
+	return allowOrigin(w, r, "*")
+}
+func allowOrigin(w http.ResponseWriter, r *http.Request, origin string) bool {
+	w.Header().Set("Access-Control-Allow-Origin", origin)
 	method := r.Header.Get("Access-Control-Request-Method")
 	if r.Method != "OPTIONS" || method == "" {
 		return false

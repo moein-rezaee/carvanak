@@ -84,3 +84,15 @@ func TestSep(t *testing.T) {
 		t.Fatal("wrong payment")
 	}
 }
+
+func TestBankDoesNotTruncateRials(t *testing.T) {
+	var p payment.Payment
+	if err := json.Unmarshal([]byte(`{"amount":5000.5}`), &p); err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range []payment.Gateway{&Sep{}, &IranTarakonesh{}} {
+		if _, _, err := g.Start(t.Context(), p, ""); err == nil || err.Error() != "Amount must be in whole Rials." {
+			t.Fatal(err)
+		}
+	}
+}

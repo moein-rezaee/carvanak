@@ -113,7 +113,7 @@ func (d DB) Payments(ctx context.Context, f payment.Filter) (payment.Page, error
 	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+where, args...).Scan(&page.Total); e != nil {
 		return page, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT document,version"+where+" ORDER BY created DESC LIMIT ? OFFSET ?", append(args, f.Size, (f.Page-1)*f.Size)...)
+	rows, e := tx.QueryContext(ctx, "SELECT document,version"+where+" ORDER BY created DESC LIMIT ? OFFSET ?", append(args, max(0, f.Size), max(0, (f.Page-1)*f.Size))...)
 	if e != nil {
 		return page, e
 	}

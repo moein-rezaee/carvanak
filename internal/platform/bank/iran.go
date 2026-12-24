@@ -64,6 +64,9 @@ func (g *IranTarakonesh) access(ctx context.Context) (string, error) {
 	return g.token, nil
 }
 func (g *IranTarakonesh) Start(ctx context.Context, p payment.Payment, phone string) (string, string, error) {
+	if !p.Amount.IsInteger() {
+		return "", "", errors.New("Amount must be in whole Rials.")
+	}
 	if !HTTPS(g.Base) || g.ClientID == "" || g.Secret == "" || g.Basic == "" || g.AccessKey == "" || g.Merchant == "" {
 		return "", "", errors.New("Gateway configuration error")
 	}

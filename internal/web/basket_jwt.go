@@ -14,8 +14,8 @@ import (
 // BasketJWT is opt-in. When enabled only the configured issuer can supply
 // basket identities. Local cookies and sessions are not fallback credentials.
 type BasketJWT struct {
-	key    []byte
-	parser *jwt.Parser
+	key                   []byte
+	parser, paymentParser *jwt.Parser
 }
 
 func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
@@ -25,7 +25,14 @@ func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
 	if strings.TrimSpace(issuer) == "" || strings.TrimSpace(audience) == "" || len(secret) < 32 || strings.TrimSpace(secret) == "" {
 		return nil, errors.New("basket JWT requires issuer, audience and a secret of at least 32 bytes")
 	}
-	return &BasketJWT{[]byte(secret), jwt.NewParser(jwt.WithValidMethods([]string{"HS256", "HS384", "HS512"}), jwt.WithIssuer(issuer), jwt.WithAudience(audience), jwt.WithExpirationRequired(), jwt.WithLeeway(time.Minute))}, nil
+	parser := func(aud ...string) *jwt.Parser {
+		return jwt.NewParser(jwt.WithValidMethods([]string{"HS256", "HS384", "HS512"}), jwt.WithIssuer(issuer), jwt.WithAudience(aud...), jwt.WithExpirationRequired(), jwt.WithLeeway(time.Minute))
+	}
+	alternate := audience + "/"
+	if strings.HasSuffix(audience, "/") && len(audience) > 1 {
+		alternate = strings.TrimSuffix(audience, "/")
+	}
+	return &BasketJWT{key: []byte(secret), parser: parser(audience), paymentParser: parser(audience, alternate)}, nil
 }
 
 type basketClaims struct {
@@ -76,12 +83,30 @@ func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bo
 		return CustomerIdentity{}, "Bearer"
 	}
 	var c basketClaims
-	_, err := a.parser.ParseWithClaims(raw, &c, func(t *jwt.Token) (any, error) {
+	parser := a.parser
+	if paymentPolicy {
+		parser = a.paymentParser
+	}
+	_, err := parser.ParseWithClaims(raw, &c, func(t *jwt.Token) (any, error) {
 		if len(a.key) < t.Method.(*jwt.SigningMethodHMAC).Hash.Size() {
 			return nil, jwt.ErrTokenSignatureInvalid
 		}
 		return a.key, nil
 	})
+	if paymentPolicy && (err == nil || errors.Is(err, jwt.ErrTokenInvalidClaims)) {
+		if c.NotBefore != nil && c.ExpiresAt != nil && c.NotBefore.After(c.ExpiresAt.Time) {
+			const layout = "01/02/2006 15:04:05"
+			return CustomerIdentity{}, invalidBearer + `, error_description="The token lifetime is invalid; NotBefore: '` + c.NotBefore.UTC().Format(layout) + `', Expires: '` + c.ExpiresAt.UTC().Format(layout) + `'"`
+		}
+		if errors.Is(err, jwt.ErrTokenRequiredClaimMissing) && c.ExpiresAt != nil {
+			if len(c.Audience) == 0 {
+				c.Audience = jwt.ClaimStrings{"empty"}
+				err = jwt.ErrTokenInvalidAudience
+			} else if c.Issuer == "" {
+				err = jwt.ErrTokenInvalidIssuer
+			}
+		}
+	}
 	if err != nil {
 		return CustomerIdentity{}, jwtChallenge(err, c)
 	}
@@ -100,8 +125,17 @@ func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bo
 		role = "SuperAdmin"
 	}
 	if paymentPolicy {
-		if role != "SuperAdmin" && (slices.Contains(c.Role, "operator") || slices.Contains(c.LegacyRoles, "operator")) {
-			role = "operator"
+		// Kit grants permissions from short role claims only. The controller's
+		// ownership override requires exact SuperAdmin casing.
+		role = ""
+		for _, v := range c.Role {
+			if v == "SuperAdmin" {
+				role = v
+				break
+			}
+			if strings.EqualFold(v, "SuperAdmin") || strings.EqualFold(v, "operator") {
+				role = "operator"
+			}
 		}
 		var granted []string
 		for _, scope := range c.Scope {

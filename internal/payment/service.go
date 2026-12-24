@@ -111,6 +111,9 @@ type Orders interface {
 	PaymentStatus(context.Context, string, int) error
 	ClosePaid(context.Context, string) error
 }
+type InvoiceValidator interface {
+	ValidInvoice(context.Context, string) bool
+}
 type Documents interface {
 	Receipt(context.Context, Record) (string, error)
 	Invoice(context.Context, Record) (string, error)
@@ -158,9 +161,6 @@ func amount(a Amount) error {
 	if a.GreaterThan(catalog.Num(500000000000).Decimal) {
 		return bad("AmountTooLarge", "Amount cannot exceed 500000000000 Rials.")
 	}
-	if !a.IsInteger() {
-		return bad("InvalidAmount", "Amount must be in whole Rials.")
-	}
 	return nil
 }
 func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet bool) (Started, error) {
@@ -204,7 +204,7 @@ func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet
 			return empty, bad("InvoiceOrOrderRequired", "InvoiceId or OrderId is required.")
 		}
 		if text(p.Invoice) != "" {
-			if _, e := uuid.Parse(text(p.Invoice)); e != nil {
+			if validator, ok := s.Documents.(InvoiceValidator); !ok || !validator.ValidInvoice(ctx, text(p.Invoice)) {
 				return empty, bad("InvalidInvoiceId", "InvoiceId must be a valid Sepidar invoice business ID.")
 			}
 		}
@@ -220,6 +220,9 @@ func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet
 			return empty, e
 		}
 		if text(p.Order) != "" {
+			if !p.Amount.IsInteger() {
+				return empty, bad("InvalidAmount", "Amount must be in whole Rials.")
+			}
 			if e := s.Orders.CheckPayment(ctx, *p.Order, phone, p.Amount); e != nil {
 				return empty, e
 			}
