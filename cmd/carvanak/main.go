@@ -1,6 +1,7 @@
 package main
 
 import (
+	"carvanak/internal/basket"
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
@@ -104,7 +105,7 @@ func main() {
 		}()
 		defer func() { stop(); <-done }()
 	}
-	mux.Handle("/", web.New(identity.Service{Store: db}, products, code, *secure, customer.Service{Store: db}, web.LocalCustomer(db)))
+	mux.Handle("/", web.New(identity.Service{Store: db}, products, code, *secure, customer.Service{Store: db}, web.LocalCustomer(db), basket.Service{Store: db, Products: products.Store, Profiles: customer.Service{Store: db}}))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()

@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+for file in go.mod go.sum cmd/carvanak/main.go internal/platform/sqlite/store.go Dockerfile Makefile; do
+  test -s "$file" || { echo "Missing required file $file"; exit 1; }
+done
+for file in package.json package-lock.json server.js server.ts; do
+  test ! -e "$file" || { echo "Unexpected root runtime file $file"; exit 1; }
+done
+grep -q '^FROM scratch$' Dockerfile
+grep -q '^ENTRYPOINT .*"/carvanak"' Dockerfile
+if grep -Ei '^(FROM .*node|RUN .*npm|CMD )' Dockerfile; then exit 1; fi
+deps=$(go list -deps ./cmd/carvanak)
+for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity; do
+  echo "$deps" | grep -Fxq "$pkg" || { echo "Missing runtime dependency $pkg"; exit 1; }
+done
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/basket)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web))'; then
+  echo 'Basket must use ports for infrastructure'
+  exit 1
+fi

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"carvanak/internal/basket"
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
@@ -19,7 +20,7 @@ import (
 //go:embed assets page.html
 var files embed.FS
 
-func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier) http.Handler {
+func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, carts ...basket.Service) http.Handler {
 	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"display": func(n *catalog.Number, unit string) string {
 		if unit == "IRT" {
 			return n.Shift(-1).String()
@@ -30,7 +31,11 @@ func New(auth identity.Service, products catalog.Service, code string, secure bo
 	editor := variants(products, ownerSession(auth.Store))
 	mux.HandleFunc("GET /api/v1/catalog/variants", editor)
 	mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
-	mux.HandleFunc("/v1/api/", customerHTTP(customers, verify, ownerSession(auth.Store), catalogHTTP(products, ownerSession(auth.Store))))
+	api := customerHTTP(customers, verify, ownerSession(auth.Store), catalogHTTP(products, ownerSession(auth.Store)))
+	if len(carts) > 0 {
+		api = basketHTTP(carts[0], verify, ownerSession(auth.Store), api)
+	}
+	mux.HandleFunc("/v1/api/", api)
 	mux.Handle("GET /assets/", http.FileServerFS(files))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if _, e := auth.Store.Shop(r.Context()); e != nil {

@@ -43,7 +43,7 @@ func migrate(db *sql.DB) error {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 4 {
+	if v > 5 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -70,6 +70,11 @@ func migrate(db *sql.DB) error {
 	}
 	if v < 4 {
 		if _, e = tx.Exec("CREATE TABLE identity_customer_sessions(hash BLOB PRIMARY KEY,phone TEXT NOT NULL,expires INTEGER NOT NULL); PRAGMA user_version=4;"); e != nil {
+			return e
+		}
+	}
+	if v < 5 {
+		if _, e = tx.Exec(basketSchema); e != nil {
 			return e
 		}
 	}
