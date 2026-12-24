@@ -1,0 +1,1561 @@
+[
+ {
+  "path": "/v1/api/Push/vapid-public-key",
+  "method": "GET",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 200,
+  "result": {
+   "publicKey": "fixture"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "OPTIONS",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 204,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Methods": "POST",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "OPTIONS",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 204,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Methods": "POST",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "OPTIONS",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 204,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Methods": "POST",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/unsubscribe",
+  "method": "OPTIONS",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 204,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Methods": "POST",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "OPTIONS",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 204,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Methods": "POST",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/vapid-public-key",
+  "method": "OPTIONS",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 204,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Methods": "POST",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "operator",
+  "overrides": null,
+  "body": "",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "superadmin",
+  "overrides": null,
+  "body": "",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "",
+  "status": 200,
+  "result": {
+   "id": "00000000-0000-0000-0000-000000000000",
+   "userId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+   "orders": true,
+   "discounts": true,
+   "stock": false,
+   "news": false,
+   "updatedAt": "2026-12-24T15:19:05.055328Z"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/send",
+   "errors": {
+    "$": [
+     "JSON deserialization for type 'NotificationService.Api.Controllers.SendPushRequest' was missing required properties including: 'title', 'body'."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/subscribe",
+   "errors": {
+    "$": [
+     "JSON deserialization for type 'NotificationService.Api.Controllers.SubscribeRequest' was missing required properties including: 'endpoint', 'keys'."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/unsubscribe",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/unsubscribe",
+   "errors": {
+    "$": [
+     "JSON deserialization for type 'NotificationService.Api.Controllers.UnsubscribeRequest' was missing required properties including: 'endpoint'."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Notifications/Send",
+   "errors": {
+    "Parameters": [
+     "At least one template parameter is required."
+    ],
+    "PhoneNumber": [
+     "The PhoneNumber field is required.",
+     "'Phone Number' must not be empty."
+    ],
+    "TemplateKey": [
+     "The TemplateKey field is required.",
+     "'Template Key' must not be empty."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"title\": \"t\", \"body\": \"b\"}",
+  "status": 200,
+  "result": {
+   "success": false,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "باید UserId یا Broadcast مشخص شود"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": \"https://push.example/device\", \"keys\": {}}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/subscribe",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.keys": [
+     "JSON deserialization for type 'NotificationService.Api.Controllers.SubscriptionKeys' was missing required properties including: 'p256dh', 'auth'."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": \"https://push.example/device\", \"keys\": {\"auth\": \"a\", \"p256dh\": \"b\"}}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "message": "اشتراک با موفقیت ثبت شد",
+   "subscriptionId": "722e5859-5fdc-4ba2-b5e6-2c979f7ff2a4"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"endpoint\": \"https://push.example/device\", \"keys\": {\"auth\": \"a\", \"p256dh\": \"b\"}}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "message": "اشتراک به‌روزرسانی شد",
+   "subscriptionId": "722e5859-5fdc-4ba2-b5e6-2c979f7ff2a4"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"news\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "PUT",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{}",
+  "status": 200,
+  "result": {
+   "id": "03f3ffc7-8637-41b2-a0c5-d1aa849098b7",
+   "userId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+   "orders": true,
+   "discounts": true,
+   "stock": false,
+   "news": false,
+   "updatedAt": "2026-12-24T15:19:05.110921Z"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"news\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "کاربر این نوع اعلان را غیرفعال کرده است"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"update\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "کاربر این نوع اعلان را غیرفعال کرده است"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"stock\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "کاربر این نوع اعلان را غیرفعال کرده است"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"availability\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "کاربر این نوع اعلان را غیرفعال کرده است"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"order\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"orders\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"promotion\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"discount\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"discounts\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"other\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "PUT",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"orders\": false, \"stock\": true}",
+  "status": 200,
+  "result": {
+   "id": "70cd8a69-ae83-47a0-b721-2423549c86a2",
+   "userId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+   "orders": false,
+   "discounts": true,
+   "stock": true,
+   "news": false,
+   "updatedAt": "2026-12-24T15:19:05.11539Z"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "",
+  "status": 200,
+  "result": {
+   "id": "70cd8a69-ae83-47a0-b721-2423549c86a2",
+   "userId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+   "orders": false,
+   "discounts": true,
+   "stock": true,
+   "news": false,
+   "updatedAt": "2026-12-24T15:19:05.11539Z"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"Order\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "کاربر این نوع اعلان را غیرفعال کرده است"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\", \"category\": \"order\", \"broadcast\": true}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "sentCount": 1,
+   "failedCount": 0,
+   "message": "1 اعلان ارسال شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/unsubscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": \"https://push.example/device\"}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "message": "اشتراک با موفقیت لغو شد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/unsubscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": \"https://push.example/device\"}",
+  "status": 404,
+  "result": {
+   "success": false,
+   "message": "اشتراکی یافت نشد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 200,
+  "result": {
+   "success": false,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "هیچ اشتراک فعالی یافت نشد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"x\", \"templateKey\": \"Otp\", \"parameters\": []}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Notifications/Send",
+   "errors": {
+    "Parameters": [
+     "At least one template parameter is required."
+    ],
+    "PhoneNumber": [
+     "Phone number must follow the Iranian mobile format (09xxxxxxxxx)."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"09120000000\", \"templateKey\": \"Otp\", \"parameters\": [\"\"]}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Notifications/Send",
+   "errors": {
+    "Parameters[0]": [
+     "'Parameters' must not be empty."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"09120000000\", \"templateKey\": \"none\", \"parameters\": [\"1\"]}",
+  "status": 502,
+  "result": {
+   "success": false,
+   "messageId": null,
+   "errorCode": "template_not_configured",
+   "errorMessage": "Notification template 'none' is not configured."
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"09120000000\", \"templateKey\": \"otp\", \"parameters\": [\"123\"]}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "messageId": "123",
+   "errorCode": null,
+   "errorMessage": null
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"09120000000\", \"templateKey\": \"Otp\", \"parameters\": [\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Notifications/Send",
+   "errors": {
+    "Parameters[0]": [
+     "The length of 'Parameters' must be 200 characters or fewer. You entered 201 characters."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "PUT",
+  "role": "",
+  "overrides": null,
+  "body": "{}",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "PUT",
+  "role": "Admin",
+  "overrides": null,
+  "body": "{}",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "PUT",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{}",
+  "status": 200,
+  "result": {
+   "id": "10dc091a-4c7e-48e9-b2d1-c10474c6d707",
+   "userId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+   "orders": true,
+   "discounts": true,
+   "stock": false,
+   "news": false,
+   "updatedAt": "2026-12-24T15:19:05.124807Z"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{}",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "Admin",
+  "overrides": null,
+  "body": "{}",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/send",
+   "errors": {
+    "$": [
+     "JSON deserialization for type 'NotificationService.Api.Controllers.SendPushRequest' was missing required properties including: 'title', 'body'."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "DELETE",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 405,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "Allow": "GET, PUT"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "DELETE",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 405,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "Allow": "POST"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "DELETE",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 405,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "Allow": "POST"
+  }
+ },
+ {
+  "path": "/v1/api/Push/unsubscribe",
+  "method": "DELETE",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 405,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "Allow": "POST"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "DELETE",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 405,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "Allow": "POST"
+  }
+ },
+ {
+  "path": "/v1/api/Push/vapid-public-key",
+  "method": "DELETE",
+  "role": "",
+  "overrides": null,
+  "body": "",
+  "status": 405,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "Allow": "GET"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": null}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/subscribe",
+   "errors": {
+    "$": [
+     "JSON deserialization for type 'NotificationService.Api.Controllers.SubscribeRequest' was missing required properties including: 'keys'."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": \" \"}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/subscribe",
+   "errors": {
+    "$": [
+     "JSON deserialization for type 'NotificationService.Api.Controllers.SubscribeRequest' was missing required properties including: 'keys'."
+    ],
+    "request": [
+     "The request field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": \"a\", \"keys\": null}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/subscribe",
+   "errors": {
+    "Keys": [
+     "The Keys field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"endpoint\": \"a\", \"keys\": {\"auth\": null, \"p256dh\": null}}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/subscribe",
+   "errors": {
+    "Keys.Auth": [
+     "The Auth field is required."
+    ],
+    "Keys.P256dh": [
+     "The P256dh field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/subscribe",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"userId\": \"bad\", \"endpoint\": \"a\", \"keys\": {\"auth\": \"a\", \"p256dh\": \"b\"}}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/subscribe",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.userId": [
+     "The JSON value could not be converted to System.Nullable`1[System.Guid]. Path: $.userId | LineNumber: 0 | BytePositionInLine: 16."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"title\": null, \"body\": null}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/send",
+   "errors": {
+    "Body": [
+     "The Body field is required."
+    ],
+    "Title": [
+     "The Title field is required."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"title\": \"t\", \"body\": \"b\", \"userId\": \"bad\"}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/send",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.userId": [
+     "The JSON value could not be converted to System.Nullable`1[System.Guid]. Path: $.userId | LineNumber: 0 | BytePositionInLine: 43."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"title\": \"t\", \"body\": \"b\", \"actions\": [{}]}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/send",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.actions[0]": [
+     "JSON deserialization for type 'NotificationService.Domain.Entities.NotificationAction' was missing required properties including: 'action', 'title'."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": null,
+  "body": "{\"title\": \"t\", \"body\": \"b\", \"broadcast\": \"yes\"}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Push/send",
+   "errors": {
+    "request": [
+     "The request field is required."
+    ],
+    "$.broadcast": [
+     "The JSON value could not be converted to System.Boolean. Path: $.broadcast | LineNumber: 0 | BytePositionInLine: 46."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"\", \"templateKey\": \"\", \"parameters\": [\" \"]}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Notifications/Send",
+   "errors": {
+    "PhoneNumber": [
+     "'Phone Number' must not be empty.",
+     "Phone number must follow the Iranian mobile format (09xxxxxxxxx)."
+    ],
+    "TemplateKey": [
+     "'Template Key' must not be empty."
+    ],
+    "Parameters[0]": [
+     "'Parameters' must not be empty."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"09120000000\", \"templateKey\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"parameters\": [\"x\"]}",
+  "status": 400,
+  "result": {
+   "type": "https://httpstatuses.io/400",
+   "title": "Validation failed.",
+   "status": 400,
+   "detail": "Refer to the errors collection for additional details.",
+   "instance": "/v1/api/Notifications/Send",
+   "errors": {
+    "TemplateKey": [
+     "The length of 'Template Key' must be 64 characters or fewer. You entered 65 characters."
+    ]
+   },
+   "errorCode": "validation_error"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"09120000000\", \"templateKey\": \"Otp\", \"parameters\": [\"1\", \"2\", \"3\", \"4\"]}",
+  "status": 200,
+  "result": {
+   "success": true,
+   "messageId": "123",
+   "errorCode": null,
+   "errorMessage": null
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Notifications/Send",
+  "method": "POST",
+  "role": "",
+  "overrides": null,
+  "body": "{\"phoneNumber\": \"09120000000\", \"templateKey\": \"Otp\", \"parameters\": null}",
+  "status": 500,
+  "result": {
+   "type": "https://httpstatuses.io/500",
+   "title": "Unexpected server error.",
+   "status": 500,
+   "detail": "An unexpected error occurred. Please try again later.",
+   "instance": "/v1/api/Notifications/Send",
+   "errorCode": "server_error"
+  },
+  "headers": {
+   "Content-Type": "application/problem+json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": {
+   "iss": "other"
+  },
+  "body": "",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The issuer 'other' is invalid\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": {
+   "iss": "other"
+  },
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The issuer 'other' is invalid\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": {
+   "aud": "other"
+  },
+  "body": "",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The audience 'other' is invalid\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": {
+   "aud": "other"
+  },
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The audience 'other' is invalid\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": {
+   "exp": 1000000000
+  },
+  "body": "",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The token expired at '09/09/2001 01:46:40'\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": {
+   "exp": 1000000000
+  },
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The token expired at '09/09/2001 01:46:40'\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": {
+   "nbf": 2000000000
+  },
+  "body": "",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The token is not valid before '05/18/2033 03:33:20'\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": {
+   "nbf": 2000000000
+  },
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 401,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*",
+   "WWW-Authenticate": "Bearer error=\"invalid_token\", error_description=\"The token is not valid before '05/18/2033 03:33:20'\""
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": {
+   "role": [
+    "Member",
+    "SuperAdmin"
+   ]
+  },
+  "body": "",
+  "status": 200,
+  "result": {
+   "id": "10dc091a-4c7e-48e9-b2d1-c10474c6d707",
+   "userId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+   "orders": true,
+   "discounts": true,
+   "stock": false,
+   "news": false,
+   "updatedAt": "2026-12-24T15:19:05.124807Z"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": {
+   "role": [
+    "Member",
+    "SuperAdmin"
+   ]
+  },
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 200,
+  "result": {
+   "success": false,
+   "sentCount": 0,
+   "failedCount": 0,
+   "message": "هیچ اشتراک فعالی یافت نشد"
+  },
+  "headers": {
+   "Content-Type": "application/json",
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": {
+   "role": "Member",
+   "scope": "notification.write"
+  },
+  "body": "",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": {
+   "role": "Member",
+   "scope": "notification.write"
+  },
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/preferences/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "method": "GET",
+  "role": "SuperAdmin",
+  "overrides": {
+   "role": "Member",
+   "http://schemas.microsoft.com/ws/2008/06/identity/claims/role": "SuperAdmin"
+  },
+  "body": "",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ },
+ {
+  "path": "/v1/api/Push/send",
+  "method": "POST",
+  "role": "SuperAdmin",
+  "overrides": {
+   "role": "Member",
+   "http://schemas.microsoft.com/ws/2008/06/identity/claims/role": "SuperAdmin"
+  },
+  "body": "{\"userId\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\", \"title\": \"hi\", \"body\": \"test\"}",
+  "status": 403,
+  "result": null,
+  "headers": {
+   "Access-Control-Allow-Origin": "*"
+  }
+ }
+]

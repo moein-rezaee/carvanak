@@ -37,6 +37,7 @@ func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
 
 type basketClaims struct {
 	jwt.RegisteredClaims
+	SubjectID   json.RawMessage  `json:"id"`
 	Permissions jwt.ClaimStrings `json:"permission"`
 	Mobile      string           `json:"mobile"`
 	PhoneNumber string           `json:"phone_number"`
@@ -57,7 +58,7 @@ func (c *basketClaims) UnmarshalJSON(data []byte) error {
 	}
 	for k := range fields {
 		switch k {
-		case "permission", "mobile", "phone_number", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
+		case "id", "permission", "mobile", "phone_number", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
 		default:
 			delete(fields, k)
 		}
@@ -87,6 +88,7 @@ const (
 	orderPolicyJWT
 	paymentPolicyJWT
 	invoicePolicyJWT
+	notificationPolicyJWT
 )
 
 func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerIdentity, string) {
@@ -97,7 +99,7 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 	}
 	var c basketClaims
 	parser := a.parser
-	compatible := policy == paymentPolicyJWT || policy == invoicePolicyJWT
+	compatible := policy == paymentPolicyJWT || policy == invoicePolicyJWT || policy == notificationPolicyJWT
 	if compatible {
 		parser = a.compatibleParser
 	}
@@ -127,6 +129,9 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 	if c.NotBefore != nil && c.NotBefore.After(c.ExpiresAt.Time) {
 		return CustomerIdentity{}, invalidBearer
 	}
+	if policy == notificationPolicyJWT && c.Subject == "" {
+		_ = json.Unmarshal(c.SubjectID, &c.Subject)
+	}
 	if c.Subject == "" {
 		c.Subject = c.NameID
 	}
@@ -137,6 +142,16 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 	// OrderService checks all role claims. BasketService checks only the first short role.
 	if policy != basketPolicyJWT && (slices.Contains(c.Role, "SuperAdmin") || slices.Contains(c.LegacyRoles, "SuperAdmin")) {
 		role = "SuperAdmin"
+	}
+	if policy == notificationPolicyJWT {
+		if !slices.Contains(c.Role, "SuperAdmin") {
+			role = ""
+		}
+		if c.PhoneNumber != "" {
+			c.Phone = c.PhoneNumber
+		} else if c.Phone == "" {
+			c.Phone = c.LegacyPhone
+		}
 	}
 	if policy == paymentPolicyJWT {
 		// Kit grants permissions from short role claims only. The controller's

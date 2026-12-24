@@ -43,7 +43,7 @@ func migrate(db *sql.DB) error {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 8 {
+	if v > 9 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -90,6 +90,11 @@ func migrate(db *sql.DB) error {
 	}
 	if v < 8 {
 		if _, e = tx.Exec(invoiceSchema + invoicePaymentIndex + receiptSchema); e != nil {
+			return e
+		}
+	}
+	if v < 9 {
+		if _, e = tx.Exec(notificationSchema); e != nil {
 			return e
 		}
 	}
