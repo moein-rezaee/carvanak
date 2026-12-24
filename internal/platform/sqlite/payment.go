@@ -11,6 +11,11 @@ import (
 	"github.com/google/uuid"
 )
 
+const invoicePaymentIndex = `
+UPDATE payment_payments SET done=0,document=json_set(document,'$.Done',json('false'))
+ WHERE status=3 AND EXISTS(SELECT 1 FROM payment_documents d WHERE d.payment_id=payment_payments.id AND d.kind='invoice-draft' AND d.id=payment_payments.invoice_id);
+CREATE UNIQUE INDEX payment_active_invoice ON payment_payments(invoice_id COLLATE NOCASE) WHERE invoice_id IS NOT NULL AND status IN(1,2,3);`
+
 const paymentSchema = `
 CREATE TABLE payment_payments(id TEXT PRIMARY KEY, user_id TEXT NOT NULL,order_id TEXT,invoice_id TEXT,purpose INTEGER NOT NULL,reference TEXT NOT NULL,provider INTEGER NOT NULL,token TEXT,bank_ref TEXT,status INTEGER NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL,done INTEGER NOT NULL,version INTEGER NOT NULL,document TEXT NOT NULL CHECK(json_valid(document)));
 CREATE UNIQUE INDEX payment_open ON payment_payments(purpose,reference,user_id) WHERE status IN (1,2);

@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// A local login only opens the eight personal actions, never geography administration.
+// A local customer login only grants personal actions.
 func LocalCustomer(s identity.CustomerSessions) CustomerVerifier {
 	return func(r *http.Request) (CustomerIdentity, bool) {
 		scheme, token, ok := strings.Cut(r.Header.Get("Authorization"), " ")
@@ -19,7 +19,7 @@ func LocalCustomer(s identity.CustomerSessions) CustomerVerifier {
 		if e != nil || p == "" {
 			return CustomerIdentity{}, false
 		}
-		principal := CustomerIdentity{VerifiedPhone: p, Subject: p, Scopes: []string{"basket.self", "order.self", "payment.self"}}
+		principal := CustomerIdentity{VerifiedPhone: p, Subject: p, Scopes: []string{"basket.self", "order.self", "payment.self", "invoice.self"}}
 		for _, route := range customerRoutes {
 			if route.Kind == "Me" {
 				principal.Permissions = append(principal.Permissions, route.Permission)

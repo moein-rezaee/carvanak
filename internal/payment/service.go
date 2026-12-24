@@ -111,8 +111,10 @@ type Orders interface {
 	PaymentStatus(context.Context, string, int) error
 	ClosePaid(context.Context, string) error
 }
-type InvoiceValidator interface {
-	ValidInvoice(context.Context, string) bool
+type Billing interface {
+	OrderPayable(context.Context, string, Amount) (bool, error)
+	PaymentTarget(context.Context, string, string, Amount) (string, bool, error)
+	Settle(context.Context, string, string, string, string, Amount) (string, error)
 }
 type Documents interface {
 	Receipt(context.Context, Record) (string, error)
@@ -122,6 +124,7 @@ type Service struct {
 	Store         Store
 	Orders        Orders
 	Documents     Documents
+	Billing       Billing
 	Gateways      map[Provider]Gateway
 	Default       Provider
 	WalletEnabled bool
@@ -204,9 +207,27 @@ func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet
 			return empty, bad("InvoiceOrOrderRequired", "InvoiceId or OrderId is required.")
 		}
 		if text(p.Invoice) != "" {
-			if validator, ok := s.Documents.(InvoiceValidator); !ok || !validator.ValidInvoice(ctx, text(p.Invoice)) {
-				return empty, bad("InvalidInvoiceId", "InvoiceId must be a valid Sepidar invoice business ID.")
+			invalid := bad("InvalidInvoiceId", "InvoiceId must be a valid Sepidar invoice business ID.")
+			id, err := uuid.Parse(text(p.Invoice))
+			if err != nil || s.Billing == nil {
+				return empty, invalid
 			}
+			p.Invoice = ptr(id.String())
+			order, ok, err := s.Billing.PaymentTarget(ctx, *p.Invoice, phone, p.Amount)
+			if err != nil {
+				return empty, err
+			}
+			if !ok || text(p.Order) != "" && !strings.EqualFold(text(p.Order), order) {
+				return empty, invalid
+			}
+			p.Reference = *p.Invoice
+			if order != "" {
+				p.Order = ptr(order)
+			} else {
+				p.Order = nil
+			}
+		} else {
+			p.Invoice = nil
 		}
 		if text(p.Order) != "" {
 			id, e := uuid.Parse(text(p.Order))
@@ -226,10 +247,17 @@ func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet
 			if e := s.Orders.CheckPayment(ctx, *p.Order, phone, p.Amount); e != nil {
 				return empty, e
 			}
+			if s.Billing != nil {
+				ok, e := s.Billing.OrderPayable(ctx, *p.Order, p.Amount)
+				if e != nil {
+					return empty, e
+				}
+				if !ok {
+					return empty, &Fault{409, "InvoiceNotPayable", "Invoice is not payable."}
+				}
+			}
 		}
-		if text(p.Invoice) != "" {
-			return empty, &Fault{503, "InvoiceServiceUnavailable", "Invoice payment is not configured."}
-		}
+
 	}
 	gateway := s.Gateways[q.Provider]
 	if gateway == nil {
@@ -349,6 +377,13 @@ func (s *Service) complete(ctx context.Context, p *Record) error {
 			return fail("ReceiptCreationFailed")
 		}
 		p.Receipt = &id
+	}
+	if p.Purpose == Checkout && s.Billing != nil {
+		id, e := s.Billing.Settle(ctx, text(p.Order), text(p.Invoice), p.ID.String(), *p.Receipt, p.Amount)
+		if e != nil {
+			return fail("InvoiceCreationFailed")
+		}
+		p.Invoice = &id
 	}
 	if p.Order != nil {
 		if p.Invoice == nil {

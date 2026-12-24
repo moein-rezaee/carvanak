@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
+	"carvanak/internal/invoice"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/localmedia"
@@ -119,7 +120,12 @@ func main() {
 	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
 	verify := web.LocalCustomer(db)
 	carts := basket.Service{Store: db, Products: products.Store, Profiles: profiles, Orders: orders}
-	payments := &payment.Service{Store: db, Documents: db, Orders: orders}
+	invoices := invoice.Service{Store: db, Orders: orders, Customers: profiles, Products: products.Store}
+	invoiceJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_INVOICE_JWT_ISSUER"), os.Getenv("CARVANAK_INVOICE_JWT_AUDIENCE"), os.Getenv("CARVANAK_INVOICE_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid invoice JWT configuration")
+	}
+	payments := &payment.Service{Billing: invoices, Store: db, Documents: db, Orders: orders}
 	paymentAPI, err := configurePayments(payments, os.Getenv)
 	if err != nil {
 		log.Fatal(err)
@@ -131,7 +137,7 @@ func main() {
 	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
 	defer func() { stop(); <-paymentDone }()
 	shopHandler := web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, profiles, verify, basketJWT, carts)
-	mux.Handle("/", paymentAPI.Wrap(web.WithOrders(shopHandler, orders, db, verify, orderJWT), db, verify))
+	mux.Handle("/", paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()

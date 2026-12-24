@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"carvanak/internal/customer"
+	"carvanak/internal/invoice"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
 	"github.com/google/uuid"
@@ -113,7 +114,8 @@ func TestPaymentCheckoutBothProviders(t *testing.T) {
 			ctx := t.Context()
 			orders := order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
 			g := &recordingBank{}
-			s := &payment.Service{Store: d, Documents: d, Orders: orders, Default: provider, Gateways: map[payment.Provider]payment.Gateway{provider: g}}
+			billing := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
+			s := &payment.Service{Billing: billing, Store: d, Documents: d, Orders: orders, Default: provider, Gateways: map[payment.Provider]payment.Gateway{provider: g}}
 			b.Orders = orders
 			b.Payments = s
 			h := basketHandler(b, "owner", "basket.self")
@@ -166,8 +168,16 @@ func TestPaymentCheckoutBothProviders(t *testing.T) {
 			if e != nil || o.Status != 3 || !o.Closed {
 				t.Fatal(o, e)
 			}
+			doc, err := d.FindInvoice(ctx, *after.Invoice)
+			if err != nil || doc == nil || !doc.Paid || doc.Order == nil || *doc.Order != id || doc.Net.String() != "300000" || len(doc.Items) != 1 {
+				t.Fatal(doc, err)
+			}
+			again, err := billing.FromOrder(ctx, id, false)
+			if err != nil || again.ID != doc.ID {
+				t.Fatal(again, err)
+			}
 			var count int
-			if e = d.QueryRow("SELECT count(*) FROM payment_documents").Scan(&count); e != nil || count != 2 || g.checks.Load() != 1 || g.starts.Load() != 1 {
+			if e = d.QueryRow("SELECT count(*) FROM payment_documents").Scan(&count); e != nil || count != 1 || g.checks.Load() != 1 || g.starts.Load() != 1 {
 				t.Fatal(e, count, g.checks.Load())
 			}
 			if _, e = s.Start(ctx, "owner", testPhone, payment.Start{OrderID: &id, Amount: p.Amount, Provider: provider}, false); e == nil {

@@ -24,3 +24,9 @@ func (s Service) BasketProfile(ctx context.Context, phone string) (id string, id
 	})
 	return
 }
+
+func (s Service) CustomerExists(ctx context.Context, id string) (bool, error) {
+	found := false
+	err := s.Store.CustomerTransaction(ctx, func(r Repository) error { rows, e := r.Find("Customer", "id", id); found = len(rows) > 0; return e })
+	return found, err
+}

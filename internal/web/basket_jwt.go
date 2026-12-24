@@ -37,6 +37,9 @@ func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
 
 type basketClaims struct {
 	jwt.RegisteredClaims
+	TokenType   string           `json:"token_type"`
+	ClientID    string           `json:"client_id"`
+	SCP         jwt.ClaimStrings `json:"scp"`
 	Permissions jwt.ClaimStrings `json:"permission"`
 	Mobile      string           `json:"mobile"`
 	PhoneNumber string           `json:"phone_number"`
@@ -57,7 +60,7 @@ func (c *basketClaims) UnmarshalJSON(data []byte) error {
 	}
 	for k := range fields {
 		switch k {
-		case "permission", "mobile", "phone_number", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
+		case "token_type", "client_id", "scp", "permission", "mobile", "phone_number", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
 		default:
 			delete(fields, k)
 		}
@@ -157,7 +160,15 @@ func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bo
 			c.Phone = c.LegacyPhone
 		}
 	}
-	return CustomerIdentity{Subject: c.Subject, VerifiedPhone: c.Phone, Role: role, Scopes: c.Scope}, ""
+	pos := false
+	if c.TokenType == "service" && c.ClientID == "pos-service" {
+		for _, v := range append(slices.Clone(c.Scope), c.SCP...) {
+			if slices.Contains(strings.Fields(v), "invoice.payment.confirm") {
+				pos = true
+			}
+		}
+	}
+	return CustomerIdentity{POSConfirmation: pos, Subject: c.Subject, VerifiedPhone: c.Phone, Role: role, Scopes: c.Scope}, ""
 }
 
 const invalidBearer = `Bearer error="invalid_token"`
