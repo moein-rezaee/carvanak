@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-func notifications(next http.Handler, db sqlite.DB, verify web.CustomerVerifier, get func(string) string) (http.Handler, error) {
+func notifications(next http.Handler, db sqlite.DB, verify web.CustomerVerifier, get func(string) string, out *notification.Service) (http.Handler, error) {
 	env := func(k string) string { return get("CARVANAK_NOTIFICATION_" + k) }
 	auth, e := web.NewBasketJWT(env("JWT_ISSUER"), env("JWT_AUDIENCE"), env("JWT_SECRET"))
 	if e != nil {
@@ -61,6 +61,9 @@ func notifications(next http.Handler, db sqlite.DB, verify web.CustomerVerifier,
 			return nil, errors.New("invalid notification VAPID key pair or contact")
 		}
 		s.Push = notify.WebPush{Public: pub, Private: priv, Subscriber: strings.TrimPrefix(contact, "mailto:"), Client: client}
+	}
+	if out != nil {
+		*out = s
 	}
 	return web.WithNotifications(next, s, db, verify, auth, key), nil
 }

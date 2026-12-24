@@ -7,11 +7,13 @@ import (
 	"carvanak/internal/discount"
 	"carvanak/internal/identity"
 	"carvanak/internal/invoice"
+	"carvanak/internal/notification"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/referral"
+	"carvanak/internal/ticketing"
 	"carvanak/internal/web"
 	"context"
 	"crypto/rand"
@@ -140,10 +142,16 @@ func main() {
 	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
 	defer func() { stop(); <-paymentDone }()
 	shopHandler := web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, profiles, verify, basketJWT, carts)
-	handler, err := notifications(paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify), db, verify, os.Getenv)
+	var alerts notification.Service
+	handler, err := notifications(paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify), db, verify, os.Getenv, &alerts)
 	if err != nil {
 		log.Fatal(err)
 	}
+	ticketJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_TICKETING_JWT_ISSUER"), os.Getenv("CARVANAK_TICKETING_JWT_AUDIENCE"), os.Getenv("CARVANAK_TICKETING_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid ticketing JWT configuration")
+	}
+	handler = web.WithTickets(handler, ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}, db, profiles, verify, ticketJWT)
 	referralJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_REFERRAL_JWT_ISSUER"), os.Getenv("CARVANAK_REFERRAL_JWT_AUDIENCE"), os.Getenv("CARVANAK_REFERRAL_JWT_SECRET"))
 	if err != nil {
 		log.Fatal("invalid referral JWT configuration")
@@ -160,5 +168,22 @@ func main() {
 	log.Print("Carvanak ", *addr)
 	if e = srv.ListenAndServe(); !errors.Is(e, http.ErrServerClosed) {
 		log.Fatal(e)
+	}
+}
+
+type ticketAlerts struct {
+	profiles customer.Service
+	alerts   notification.Service
+}
+
+func (a ticketAlerts) TicketReply(ctx context.Context, id string, number int64) {
+	if a.alerts.Push == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	phone, e := a.profiles.TicketPhone(ctx, id)
+	if e != nil || a.alerts.TicketReply(ctx, phone, number) != nil {
+		log.Print("ticket notification failed")
 	}
 }

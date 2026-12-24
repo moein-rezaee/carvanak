@@ -18,12 +18,12 @@ func TestNotificationConfiguration(t *testing.T) {
 	defer db.Close()
 	env := map[string]string{}
 	get := func(key string) string { return env[strings.TrimPrefix(key, "CARVANAK_NOTIFICATION_")] }
-	if _, e = notifications(http.NotFoundHandler(), db, nil, get); e != nil {
+	if _, e = notifications(http.NotFoundHandler(), db, nil, get, nil); e != nil {
 		t.Fatal(e)
 	}
 	env["FARAPAYAMAK_USERNAME"] = "fixture"
 	env["FARAPAYAMAK_PASSWORD"] = "fixture"
-	if _, e = notifications(http.NotFoundHandler(), db, nil, get); e == nil {
+	if _, e = notifications(http.NotFoundHandler(), db, nil, get, nil); e == nil {
 		t.Fatal("unprotected paid SMS")
 	}
 	env["INTERNAL_KEY"] = strings.Repeat("x", 32)
@@ -38,7 +38,7 @@ func TestNotificationConfiguration(t *testing.T) {
 	env["VAPID_PUBLIC"] = pub
 	env["VAPID_PRIVATE"] = priv
 	env["VAPID_SUBSCRIBER"] = "test@example.com"
-	h, e := notifications(http.NotFoundHandler(), db, nil, get)
+	h, e := notifications(http.NotFoundHandler(), db, nil, get, nil)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -53,7 +53,7 @@ func TestNotificationConfiguration(t *testing.T) {
 		}
 	}
 	env["VAPID_PUBLIC"] = "wrong"
-	if _, e = notifications(http.NotFoundHandler(), db, nil, get); e == nil {
+	if _, e = notifications(http.NotFoundHandler(), db, nil, get, nil); e == nil {
 		t.Fatal("mismatched VAPID keys")
 	}
 }

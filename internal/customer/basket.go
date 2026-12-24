@@ -30,3 +30,14 @@ func (s Service) CustomerExists(ctx context.Context, id string) (bool, error) {
 	err := s.Store.CustomerTransaction(ctx, func(r Repository) error { rows, e := r.Find("Customer", "id", id); found = len(rows) > 0; return e })
 	return found, err
 }
+
+func (s Service) TicketPhone(ctx context.Context, id string) (phone string, err error) {
+	err = s.Store.CustomerTransaction(ctx, func(repo Repository) error {
+		r, e := one(repo, "Customer", "id", id)
+		if e == nil && r != nil {
+			phone = r.Text("normalized")
+		}
+		return e
+	})
+	return
+}

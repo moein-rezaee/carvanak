@@ -225,3 +225,11 @@ func format(v string, args []string) (string, bool) {
 	}
 	return b.String(), true
 }
+
+func (s Service) TicketReply(ctx context.Context, phone string, number int64) error {
+	if phone == "" {
+		return nil
+	}
+	_, e := s.deliver(ctx, nil, phone, Payload{Title: "پشتیبانی", Body: "پشتیبانی به تیکت شما پاسخ داد.", Category: "ticket", Data: map[string]any{"number": number}})
+	return e
+}

@@ -37,6 +37,8 @@ func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
 
 type basketClaims struct {
 	jwt.RegisteredClaims
+	Tenant      json.RawMessage  `json:"tenant"`
+	DisplayName json.RawMessage  `json:"name"`
 	SubjectID   json.RawMessage  `json:"id"`
 	Permissions jwt.ClaimStrings `json:"permission"`
 	Mobile      string           `json:"mobile"`
@@ -58,7 +60,7 @@ func (c *basketClaims) UnmarshalJSON(data []byte) error {
 	}
 	for k := range fields {
 		switch k {
-		case "id", "permission", "mobile", "phone_number", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
+		case "tenant", "name", "id", "permission", "mobile", "phone_number", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
 		default:
 			delete(fields, k)
 		}
@@ -90,6 +92,7 @@ const (
 	invoicePolicyJWT
 	notificationPolicyJWT
 	referralPolicyJWT
+	ticketPolicyJWT
 )
 
 func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerIdentity, string) {
@@ -153,6 +156,21 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 		} else if c.Phone == "" {
 			c.Phone = c.LegacyPhone
 		}
+	}
+	if policy == ticketPolicyJWT {
+		p := CustomerIdentity{Subject: c.Subject, Permissions: c.Permissions}
+		_ = json.Unmarshal(c.Tenant, &p.Tenant)
+		_ = json.Unmarshal(c.DisplayName, &p.DisplayName)
+		for _, scope := range c.Scope {
+			p.Scopes = append(p.Scopes, strings.Fields(scope)...)
+		}
+		for _, candidate := range []string{"SuperAdmin", "operator", "tenant-admin", "admin"} {
+			if slices.Contains(c.Role, candidate) {
+				p.Role = candidate
+				break
+			}
+		}
+		return p, ""
 	}
 	if policy == referralPolicyJWT {
 		role = ""
