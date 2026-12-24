@@ -148,6 +148,28 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 	if e != nil {
 		return nil, e
 	}
+	// A committed pay-in-store order is authoritative even when the process
+	// stopped before SaveBasket finalized the old basket. Never repeat payment.
+	if c != nil && c.Status == Locked && c.Payment == 2 {
+		if recovery, ok := s.Orders.(CheckoutRecovery); ok {
+			id, err := recovery.CommittedCheckout(ctx, c.ID)
+			if err != nil {
+				return nil, err
+			}
+			if id != uuid.Nil {
+				c.Status = CheckedOut
+				c.Updated = time.Now().UTC()
+				next := fresh(c.User)
+				if err = s.Store.SaveBasket(ctx, c, next); err != nil {
+					return nil, err
+				}
+				if q.Operation == "checkout" {
+					return Result{BasketID: c.ID, OrderID: id}, nil
+				}
+				c = next
+			}
+		}
+	}
 	if c == nil {
 		switch q.Operation {
 		case "checkout":
@@ -167,6 +189,10 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 			return nil, &Fault{409, "BasketMutationInProgress", "یک عملیات دیگر روی سبد خرید در حال انجام است. لطفاً چند لحظه بعد دوباره تلاش کنید."}
 		}
 		c.Status = Active
+		c.Updated = time.Now().UTC()
+		if err := s.Store.SaveBasket(ctx, c, nil); err != nil {
+			return nil, err
+		}
 	}
 	switch q.Operation {
 	case "get":

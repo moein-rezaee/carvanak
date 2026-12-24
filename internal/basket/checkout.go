@@ -201,3 +201,8 @@ func (s Service) adjust(ctx context.Context, c *Cart, detail string) error {
 	}
 	return invalid("CheckoutValidationFailed", "Checkout validation failed: "+detail)
 }
+
+// CheckoutRecovery resolves the durable receipt without replaying CreateOrder.
+type CheckoutRecovery interface {
+	CommittedCheckout(context.Context, uuid.UUID) (uuid.UUID, error)
+}

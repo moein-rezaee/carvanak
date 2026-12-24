@@ -111,6 +111,11 @@ func (d DB) InsertOrder(ctx context.Context, o order.Order, c order.Claim, reser
 			return id, e
 		}
 	}
+	if reserve && c.BasketVersion > 0 {
+		if err := checkBasketLock(ctx, tx, strings.TrimPrefix(c.Key, "checkout:"), c.BasketVersion); err != nil {
+			return "", err
+		}
+	}
 	if reserve {
 		for _, l := range o.Items {
 			ok, err := reserveCatalogItem(ctx, tx, l.ItemID, l.Quantity)
@@ -178,4 +183,16 @@ func (d DB) ChangeOrders(ctx context.Context, ids []string, change func(*order.O
 		}
 	}
 	return tx.Commit()
+}
+
+func (d DB) CheckoutOrderID(ctx context.Context, basketID string) (string, error) {
+	return checkoutReceipt(ctx, d, basketID)
+}
+func checkoutReceipt(ctx context.Context, d orderReader, basketID string) (string, error) {
+	var id string
+	err := d.QueryRowContext(ctx, "SELECT order_id FROM order_claims WHERE key=?", "checkout:"+basketID).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return id, err
 }

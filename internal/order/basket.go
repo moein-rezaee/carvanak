@@ -19,13 +19,21 @@ func (s Service) CreateOrder(ctx context.Context, q basket.OrderRequest) (uuid.U
 		stock := q.StockIDs[l.ItemID]
 		r.Items = append(r.Items, Line{ItemID: l.ItemID.String(), StockID: &stock, Quantity: l.Quantity, Fee: l.Price, Price: l.Net, Net: l.Net})
 	}
-	id, e := s.create(ctx, r, "", Claim{"checkout:" + c.ID.String(), q.CustomerID, ""}, true)
+	id, e := s.create(ctx, r, "", Claim{Key: "checkout:" + c.ID.String(), Owner: q.CustomerID, BasketVersion: c.Version}, true)
 	if e != nil {
 		var f *Fault
 		if errors.As(e, &f) {
 			return uuid.Nil, &basket.Fault{Status: f.Status, Code: f.Code, Detail: f.Detail}
 		}
 		return uuid.Nil, e
+	}
+	return uuid.Parse(id)
+}
+
+func (s Service) CommittedCheckout(ctx context.Context, basketID uuid.UUID) (uuid.UUID, error) {
+	id, err := s.Store.CheckoutOrderID(ctx, basketID.String())
+	if err != nil || id == "" {
+		return uuid.Nil, err
 	}
 	return uuid.Parse(id)
 }

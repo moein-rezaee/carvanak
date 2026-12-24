@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"mime"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -61,10 +61,11 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 		default:
 			switch strings.ToLower(id) {
 			case "paged":
-				op = "page"
-				allowed = "GET"
+				allowed = "DELETE, GET, PUT"
+				op = map[string]string{"GET": "page", "PUT": "update", "DELETE": "delete"}[r.Method]
 			case "batch", "wallettopups", "closebatch", "unclosebatch":
-				op = strings.ToLower(id)
+				allowed = "DELETE, GET, POST, PUT"
+				op = map[string]string{"GET": "read", "PUT": "update", "DELETE": "delete", "POST": strings.ToLower(id)}[r.Method]
 			default:
 				allowed = "DELETE, GET, PUT"
 				op = map[string]string{"GET": "read", "PUT": "update", "DELETE": "delete"}[r.Method]
@@ -81,7 +82,7 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 		var p CustomerIdentity
 		if auth != nil {
 			var challenge string
-			p, challenge = auth.authenticate(r)
+			p, challenge = auth.authenticateFor(r, true)
 			if challenge != "" {
 				w.Header().Set("WWW-Authenticate", challenge)
 				w.WriteHeader(401)
@@ -143,7 +144,12 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 				fail(e)
 				return
 			}
-			w.Header().Set("Location", "/v1/api/"+base+"/"+key)
+			scheme := "http"
+			if r.TLS != nil {
+				scheme = "https"
+			}
+			location := url.URL{Scheme: scheme, Host: r.Host, Path: "/v1/api/" + base + "/" + key}
+			w.Header().Set("Location", location.String())
 			reply(w, 201, map[string]string{"id": key})
 		}
 		var err error
@@ -246,16 +252,26 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 func orderBody(w http.ResponseWriter, r *http.Request, out any) bool {
 	media, _, e := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if e != nil || media != "application/json" && media != "text/json" && !(strings.HasPrefix(media, "application/") && strings.HasSuffix(media, "+json")) {
+		w.Header().Set("Content-Type", "application/problem+json")
 		w.WriteHeader(415)
+		json.NewEncoder(w).Encode(map[string]any{"type": "https://tools.ietf.org/html/rfc9110#section-15.5.16", "status": 415, "title": "Unsupported Media Type", "traceId": uuid.NewString()})
 		return false
 	}
-	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
-	var raw json.RawMessage
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	if err != nil {
+		w.WriteHeader(413)
+		return false
+	}
 	fields := map[string][]string{}
-	if err := d.Decode(&raw); errors.Is(err, io.EOF) || string(raw) == "null" {
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 || string(trimmed) == "null" {
 		fields[""] = []string{"A non-empty request body is required."}
-	} else if err != nil || d.Decode(new(any)) != io.EOF {
-		fields["$"] = []string{"The input was not valid."}
+	} else if !json.Valid(raw) {
+		msg := "The input was not valid."
+		if err = json.Unmarshal(raw, new(json.RawMessage)); err != nil && err.Error() == "unexpected end of JSON input" && (trimmed[0] == '{' || trimmed[0] == '[') {
+			msg = "Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | " + position(raw)
+		}
+		fields["$"] = []string{msg}
 	} else if !orderTypes(w, r, raw, out) {
 		return false
 	} else if json.Unmarshal(raw, out) != nil {
@@ -299,7 +315,11 @@ func orderFilter(w http.ResponseWriter, r *http.Request) (order.Filter, bool) {
 				}
 			}
 		}
-		if e != nil || key == "status" && (n < 1 || n > 5) {
+		if key == "status" && e == nil && (n < 1 || n > 5) {
+			fields[name] = []string{"The value '" + v + "' is invalid."}
+			continue
+		}
+		if e != nil {
 			fields[name] = []string{"The value '" + v + "' is not valid."}
 			continue
 		}
@@ -322,80 +342,4 @@ func orderFilter(w http.ResponseWriter, r *http.Request) (order.Filter, bool) {
 		return f, false
 	}
 	return f, true
-}
-
-// MVC reports the JSON path and UTF-8 byte position, including array indexes.
-func orderTypes(w http.ResponseWriter, r *http.Request, raw []byte, out any) bool {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	if x, _ := d.Token(); x != json.Delim('{') {
-		return true
-	}
-	_, create := out.(*order.Request)
-	_, wallet := out.(*order.TopUp)
-	_, patch := out.(*order.Patch)
-	batch := strings.HasSuffix(strings.ToLower(strings.TrimSuffix(r.URL.Path, "/")), "batch")
-	fields := map[string][]string{}
-	convert := func(path, typ string) bool {
-		fields[path] = []string{"The JSON value could not be converted to " + typ + ". Path: " + path + " | " + position(raw[:d.InputOffset()])}
-		requireField(fields, "request")
-		customerBinding(w, r, fields)
-		return false
-	}
-	for d.More() {
-		key, _ := d.Token()
-		name := key.(string)
-		k := strings.ToLower(name)
-		path := "$." + name
-		if batch && k == "ids" {
-			token, _ := d.Token()
-			if token == nil {
-				requireField(fields, "Ids")
-				continue
-			}
-			if token != json.Delim('[') {
-				return convert(path, "System.Collections.Generic.IReadOnlyCollection\x601[System.Guid]")
-			}
-			for i := 0; d.More(); i++ {
-				var val json.RawMessage
-				d.Decode(&val)
-				var id uuid.UUID
-				if len(val) != 38 || json.Unmarshal(val, &id) != nil {
-					return convert(fmt.Sprintf("%s[%d]", path, i), "System.Guid")
-				}
-			}
-			d.Token()
-			continue
-		}
-		var v json.RawMessage
-		d.Decode(&v)
-		null := string(v) == "null"
-		switch {
-		case create && k == "items" && null:
-			requireField(fields, "Items")
-		case create && k == "basketid" && !null, wallet && k == "topupintentid":
-			var id uuid.UUID
-			if len(v) != 38 || json.Unmarshal(v, &id) != nil {
-				if create {
-					return convert(path, "System.Nullable\x601[System.Guid]")
-				}
-				return convert(path, "System.Guid")
-			}
-		case (create || patch) && k == "totalamount" && !(patch && null), wallet && k == "amount":
-			var n order.Amount
-			if json.Unmarshal(v, &n) != nil {
-				return convert(path, "System.Decimal")
-			}
-		case !create && !wallet && k == "status" && !(patch && null):
-			var n int32
-			if null || json.Unmarshal(v, &n) != nil {
-				return convert(path, "OrderService.Domain.Entities.OrderStatus")
-			}
-		}
-	}
-	if len(fields) > 0 {
-		customerBinding(w, r, fields)
-		return false
-	}
-	return true
 }

@@ -89,10 +89,14 @@ type Page struct {
 	Size  int     `json:"pageSize"`
 	Total int     `json:"totalCount"`
 }
-type Claim struct{ Key, Owner, Value string }
+type Claim struct {
+	Key, Owner, Value string
+	BasketVersion     int64
+}
 type Store interface {
 	FindOrder(context.Context, string) (*Order, error)
 	ListOrders(context.Context, Filter) (Page, error)
+	CheckoutOrderID(context.Context, string) (string, error)
 	PreviousOrder(context.Context, Claim) (string, error)
 	InsertOrder(context.Context, Order, Claim, bool) (string, error)
 	ChangeOrders(context.Context, []string, func(*Order), bool) error
@@ -149,7 +153,7 @@ func blank(v *string) bool { return v == nil || strings.TrimSpace(*v) == "" }
 func (s Service) Create(ctx context.Context, r Request, phone string) (string, error) {
 	var claim Claim
 	if r.BasketID != nil {
-		claim = Claim{"api:" + r.BasketID.String(), r.CustomerID, ""}
+		claim = Claim{Key: "api:" + r.BasketID.String(), Owner: r.CustomerID}
 	}
 	return s.create(ctx, r, phone, claim, false)
 }
@@ -258,7 +262,7 @@ func (s Service) Wallet(ctx context.Context, q TopUp) (string, error) {
 		return "", bad("AmountTooLarge", "Amount cannot exceed 500000000000 Rials.")
 	}
 	a := Amount{Decimal: q.Amount.Round(0)}
-	claim := Claim{"wallet:" + q.TopUpIntentID.String(), q.UserID, a.String()}
+	claim := Claim{Key: "wallet:" + q.TopUpIntentID.String(), Owner: q.UserID, Value: a.String()}
 	if id, e := s.Store.PreviousOrder(ctx, claim); e != nil || id != "" {
 		return id, e
 	}

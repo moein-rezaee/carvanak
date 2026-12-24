@@ -45,12 +45,14 @@ func TestOrderMarketHTTP(t *testing.T) {
 		t.Fatal(e)
 	}
 	var cases []struct {
-		Case, Path, Method, Scope string
+		Case, Path, Method, Media string
+		Scope                     any
+		Headers                   map[string]string
 		Body                      string
 		Result                    json.RawMessage
 		Status                    int
 	}
-	if e = json.Unmarshal(raw, &cases); e != nil || len(cases) != 47 {
+	if e = json.Unmarshal(raw, &cases); e != nil || len(cases) != 117 {
 		t.Fatal(e, len(cases))
 	}
 	ids := map[string]string{}
@@ -65,19 +67,66 @@ func TestOrderMarketHTTP(t *testing.T) {
 		if c.Case == "emptyMe" || c.Case == "noCustomer" || c.Case == "nocontact" {
 			phone = ""
 		}
-		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"sub": "a", "iss": "market-test", "aud": "basket-test", "scope": c.Scope, "phone": phone, "exp": time.Now().Unix() + 3600}).SignedString([]byte(secret))
+		claims := jwt.MapClaims{"sub": "a", "iss": "market-test", "aud": "basket-test", "scope": c.Scope, "phone": phone, "exp": time.Now().Unix() + 3600}
+		if c.Case == "uriRole" {
+			claims["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] = "SuperAdmin"
+		}
+		if c.Case == "roleArray" {
+			claims["role"] = []string{"Guest", "SuperAdmin"}
+		}
+		if c.Case == "admin" {
+			claims["role"] = "SuperAdmin"
+		}
+		if c.Case == "no-exp" {
+			delete(claims, "exp")
+		}
+		key := secret
+		if c.Case == "wrong-key" {
+			key = strings.Repeat("y", 64)
+		}
+		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(key))
 		if err != nil {
 			t.Fatal(err)
 		}
-		r := httptest.NewRequest(c.Method, "/v1/api/"+replace(c.Path), strings.NewReader(replace(string(c.Body))))
-		r.Header.Set("Authorization", "Bearer "+token)
-		r.Header.Set("Content-Type", "application/json")
+		if c.Case == "malformed" {
+			token = "bad"
+		}
+		r := httptest.NewRequest(c.Method, "http://127.0.0.1:48942/v1/api/"+replace(c.Path), strings.NewReader(replace(c.Body)))
+		if !strings.HasPrefix(c.Case, "anon") && c.Case != "preflight" {
+			r.Header.Set("Authorization", "Bearer "+token)
+		}
+		r.Header.Set("Content-Type", c.Media)
+		r.Header.Set("Origin", "https://example.org")
+		if c.Case == "preflight" {
+			r.Header.Set("Access-Control-Request-Method", "POST")
+			r.Header.Set("Access-Control-Request-Headers", "authorization, content-type")
+		}
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		if w.Code != c.Status {
 			t.Fatalf("%s got %d want %d %s", c.Case, w.Code, c.Status, w.Body.String())
 		}
-		if w.Code == 204 || w.Code == 403 || w.Code == 405 {
+		headers := map[string]string{}
+		for k := range w.Header() {
+			key := strings.ToLower(k)
+			if strings.HasPrefix(key, "access-control-") || key == "allow" || key == "www-authenticate" || key == "content-type" || key == "location" {
+				headers[key], _, _ = strings.Cut(w.Header().Get(k), ";")
+			}
+		}
+		if w.Code == 201 {
+			var a, b struct{ ID string }
+			if json.Unmarshal(c.Result, &a) != nil || json.Unmarshal(w.Body.Bytes(), &b) != nil {
+				t.Fatal(c.Case)
+			}
+			if ids[a.ID] == "" {
+				ids[a.ID] = b.ID
+			}
+			c.Headers["location"] = replace(c.Headers["location"])
+		}
+		if !reflect.DeepEqual(headers, c.Headers) {
+			t.Errorf("%s headers %v want %v", c.Case, headers, c.Headers)
+		}
+		if w.Code == 401 || w.Code == 204 || w.Code == 403 || w.Code == 405 {
 			if w.Body.Len() != 0 {
 				t.Fatal(c.Case)
 			}

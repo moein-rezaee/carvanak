@@ -90,6 +90,16 @@ func (d DB) SaveBasket(ctx context.Context, c, next *basket.Cart) error {
 		if n != 1 {
 			return basket.Conflict
 		}
+		// Close the race between checking a receipt and reactivating a stale cart.
+		if v.Status == basket.Active && v.Payment == 2 && v.Version > 0 {
+			id, err := checkoutReceipt(ctx, tx, v.ID.String())
+			if err != nil {
+				return err
+			}
+			if id != "" {
+				return basket.Conflict
+			}
+		}
 	}
 	if e = tx.Commit(); e == nil {
 		c.Version++
@@ -98,4 +108,17 @@ func (d DB) SaveBasket(ctx context.Context, c, next *basket.Cart) error {
 		}
 	}
 	return e
+}
+
+// A late order writer must still own the same checkout lock.
+func checkBasketLock(ctx context.Context, tx *sql.Tx, id string, version int64) error {
+	var held bool
+	err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM basket_baskets WHERE id=? AND version=? AND status=?)", id, version, basket.Locked).Scan(&held)
+	if err != nil {
+		return err
+	}
+	if !held {
+		return basket.Conflict
+	}
+	return nil
 }

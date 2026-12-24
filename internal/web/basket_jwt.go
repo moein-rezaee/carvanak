@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -29,10 +30,11 @@ func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
 
 type basketClaims struct {
 	jwt.RegisteredClaims
-	Phone  string           `json:"phone"`
-	Role   string           `json:"role"`
-	Scope  jwt.ClaimStrings `json:"scope"`
-	NameID string           `json:"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"`
+	Phone       string           `json:"phone"`
+	Role        jwt.ClaimStrings `json:"role"`
+	LegacyRoles jwt.ClaimStrings `json:"http://schemas.microsoft.com/ws/2008/06/identity/claims/role"`
+	Scope       jwt.ClaimStrings `json:"scope"`
+	NameID      string           `json:"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"`
 }
 
 // JWT claim names are case-sensitive. Go struct decoding otherwise accepts
@@ -44,7 +46,7 @@ func (c *basketClaims) UnmarshalJSON(data []byte) error {
 	}
 	for k := range fields {
 		switch k {
-		case "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
+		case "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
 		default:
 			delete(fields, k)
 		}
@@ -58,6 +60,9 @@ func (c *basketClaims) UnmarshalJSON(data []byte) error {
 }
 
 func (a *BasketJWT) authenticate(r *http.Request) (CustomerIdentity, string) {
+	return a.authenticateFor(r, false)
+}
+func (a *BasketJWT) authenticateFor(r *http.Request, orderPolicy bool) (CustomerIdentity, string) {
 	scheme, raw, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 	raw = strings.TrimSpace(raw)
 	if !strings.EqualFold(scheme, "Bearer") || raw == "" {
@@ -79,7 +84,15 @@ func (a *BasketJWT) authenticate(r *http.Request) (CustomerIdentity, string) {
 	if c.Subject == "" {
 		c.Subject = c.NameID
 	}
-	return CustomerIdentity{Subject: c.Subject, VerifiedPhone: c.Phone, Role: c.Role, Scopes: c.Scope}, ""
+	role := ""
+	if len(c.Role) > 0 {
+		role = c.Role[0]
+	}
+	// OrderService checks all role claims. BasketService checks only the first short role.
+	if orderPolicy && (slices.Contains(c.Role, "SuperAdmin") || slices.Contains(c.LegacyRoles, "SuperAdmin")) {
+		role = "SuperAdmin"
+	}
+	return CustomerIdentity{Subject: c.Subject, VerifiedPhone: c.Phone, Role: role, Scopes: c.Scope}, ""
 }
 
 const invalidBearer = `Bearer error="invalid_token"`
