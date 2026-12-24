@@ -143,7 +143,7 @@ func checkInvoicePayment(t *testing.T, ctx context.Context, s invoice.Service, i
 	}
 }
 
-func TestReceiptAndPOS(t *testing.T) {
+func TestInvoiceReceipts(t *testing.T) {
 	d, orders := orderFixture(t)
 	ctx := t.Context()
 	s := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
@@ -163,11 +163,6 @@ func TestReceiptAndPOS(t *testing.T) {
 		r.Header.Set("Content-Type", "application/json")
 		if scope != "" {
 			claims := jwt.MapClaims{"sub": "a", "iss": "fixture", "aud": "invoices", "scope": scope, "exp": time.Now().Unix() + 120}
-			if scope == "pos" {
-				claims["client_id"] = "pos-service"
-				claims["token_type"] = "service"
-				claims["scp"] = "a invoice.payment.confirm"
-			}
 			token, e := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
 			if e != nil {
 				t.Fatal(e)
@@ -206,20 +201,4 @@ func TestReceiptAndPOS(t *testing.T) {
 	if call("Receipt", standalone, "invoice.write", 201) != call("Receipt", standalone, "invoice.write", 201) {
 		t.Fatal("duplicate standalone")
 	}
-	id = makeInvoice("q2")
-	cb := "PosPaymentWebhook/Callback/"
-	token := strings.Repeat("z", 36)
-	if e = d.RegisterPOS(ctx, invoice.Pending{RequestID: "p", InvoiceID: id, Amount: catalog.Num(5000)}, token, time.Now().Add(time.Hour)); e != nil {
-		t.Fatal(e)
-	}
-	call(cb+"unknown", "{}", "", 404)
-	call(cb+token, `{"isSuccessful":true,"approvedAmount":"50"}`, "", 400)
-	msg := `{"isSuccessful":true,"approvedAmount":"5,000","traceNumber":"abc"}`
-	call(cb+token, msg, "", 201)
-	call(cb+token, msg, "", 202)
-	confirm := "PosPaymentWebhook/Confirm"
-	body = `{"requestId":"c","invoiceId":"` + makeInvoice("q3") + `","amount":5000,"transactionReference":"ref"}`
-	call(confirm, body, "invoice.write", 403)
-	call(confirm, body, "invoice.payment.confirm", 403)
-	call(confirm, body, "pos", 201)
 }

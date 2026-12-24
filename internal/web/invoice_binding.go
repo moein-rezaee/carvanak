@@ -14,17 +14,13 @@ import (
 func invoiceTypes(w http.ResponseWriter, r *http.Request, raw []byte, _ any) bool {
 	const prefix = "InvoiceService.Api.Contracts."
 	name := map[string]string{
-		"/v1/api/invoice":                   "Invoices.CreateInvoiceRequest",
-		"/v1/api/invoice/batch":             "Invoices.CreateInvoicesBatchRequest",
-		"/v1/api/invoice/basedonorder":      "Invoices.CreateInvoiceBasedOnOrderRequest",
-		"/v1/api/invoice/basedonquotation":  "Invoices.CreateInvoiceBasedOnQuotationRequest",
-		"/v1/api/receipt":                   "Receipts.CreateStandaloneReceiptRequest",
-		"/v1/api/receipt/basedoninvoice":    "Receipts.CreateReceiptBasedOnInvoiceRequest",
-		"/v1/api/pospaymentwebhook/confirm": "PosPayments.ConfirmPosInvoicePaymentRequest",
+		"/v1/api/invoice":                  "Invoices.CreateInvoiceRequest",
+		"/v1/api/invoice/batch":            "Invoices.CreateInvoicesBatchRequest",
+		"/v1/api/invoice/basedonorder":     "Invoices.CreateInvoiceBasedOnOrderRequest",
+		"/v1/api/invoice/basedonquotation": "Invoices.CreateInvoiceBasedOnQuotationRequest",
+		"/v1/api/receipt":                  "Receipts.CreateStandaloneReceiptRequest",
+		"/v1/api/receipt/basedoninvoice":   "Receipts.CreateReceiptBasedOnInvoiceRequest",
 	}[strings.ToLower(strings.TrimSuffix(r.URL.Path, "/"))]
-	if name == "" {
-		name = "PosPayments.PosPurchaseCallbackResult"
-	}
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.UseNumber()
 	invalid := func(path, typ string) bool {
@@ -84,7 +80,7 @@ func invoiceTypes(w http.ResponseWriter, r *http.Request, raw []byte, _ any) boo
 				if lower == "amount" {
 					typ = "System.Decimal"
 				}
-				if lower == "tax" || lower == "duty" || lower == "addition" || lower == "secondaryquantity" || lower == "amount" && strings.HasPrefix(dto, "PosPayments.") {
+				if lower == "tax" || lower == "duty" || lower == "addition" || lower == "secondaryquantity" {
 					if null {
 						continue
 					}
@@ -93,11 +89,7 @@ func invoiceTypes(w http.ResponseWriter, r *http.Request, raw []byte, _ any) boo
 				if json.Unmarshal(v, new(invoice.Amount)) != nil {
 					return invalid(p, typ)
 				}
-			case "issuccessful":
-				if null || json.Unmarshal(v, new(bool)) != nil {
-					return invalid(p, "System.Boolean")
-				}
-			case "orderid", "quotationid", "itemid", "customerid", "currencyid", "saletypeid", "stockid", "tracingid", "addressid", "invoiceid", "bankaccountid", "number", "requestid", "phonenumber", "approvedamount", "transactionreference", "tracenumber", "retrievalreferencenumber":
+			case "orderid", "quotationid", "itemid", "customerid", "currencyid", "saletypeid", "stockid", "tracingid", "addressid", "invoiceid", "bankaccountid", "number", "phonenumber":
 				if json.Unmarshal(v, new(string)) != nil {
 					return invalid(p, "System.String")
 				}

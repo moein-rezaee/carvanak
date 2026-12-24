@@ -16,7 +16,6 @@ import (
 )
 
 type CustomerIdentity struct {
-	POSConfirmation                      bool
 	VerifiedPhone, Role, Subject, Tenant string
 	Scopes, Permissions                  []string
 }

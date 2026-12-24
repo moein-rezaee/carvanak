@@ -3,20 +3,19 @@ package sqlite
 import (
 	"carvanak/internal/invoice"
 	"context"
-	"crypto/sha256"
+
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"github.com/google/uuid"
 	"strings"
-	"time"
 )
 
 const receiptSchema = `
-CREATE TABLE invoice_receipts(id TEXT PRIMARY KEY,invoice_id TEXT UNIQUE COLLATE NOCASE REFERENCES invoice_invoices(id),claim TEXT NOT NULL UNIQUE,reference TEXT UNIQUE,document TEXT NOT NULL CHECK(json_valid(document)));
-CREATE TABLE invoice_pos(request TEXT PRIMARY KEY,invoice_id TEXT NOT NULL REFERENCES invoice_invoices(id),amount TEXT NOT NULL,token BLOB NOT NULL UNIQUE,expires INTEGER NOT NULL,completed INTEGER NOT NULL DEFAULT 0);`
+CREATE TABLE invoice_receipts(id TEXT PRIMARY KEY,invoice_id TEXT UNIQUE COLLATE NOCASE REFERENCES invoice_invoices(id),claim TEXT NOT NULL UNIQUE,document TEXT NOT NULL CHECK(json_valid(document)));
+`
 
-func (d DB) SaveReceipt(ctx context.Context, r invoice.Receipt, request, ref string) (string, error) {
+func (d DB) SaveReceipt(ctx context.Context, r invoice.Receipt) (string, error) {
 	tx, e := d.BeginTx(ctx, nil)
 	if e != nil {
 		return "", e
@@ -57,17 +56,12 @@ func (d DB) SaveReceipt(ctx context.Context, r invoice.Receipt, request, ref str
 	if e != nil {
 		return "", e
 	}
-	res, e := tx.ExecContext(ctx, "INSERT INTO invoice_receipts VALUES(?,nullif(?,''),?,nullif(?,''),?) ON CONFLICT DO NOTHING", id, r.InvoiceID, r.IdempotencyKey, ref, string(raw))
+	res, e := tx.ExecContext(ctx, "INSERT INTO invoice_receipts(id,invoice_id,claim,document) VALUES(?,nullif(?,''),?,?) ON CONFLICT DO NOTHING", id, r.InvoiceID, r.IdempotencyKey, string(raw))
 	if e != nil {
 		return "", e
 	}
 	if n, e := res.RowsAffected(); e != nil || n != 1 {
 		return "", &invoice.Fault{Status: 409, Code: "ReceiptConflict", Detail: "Duplicate receipt reference."}
-	}
-	if request != "" {
-		if _, e = tx.ExecContext(ctx, "UPDATE invoice_pos SET completed=1,expires=? WHERE request=?", time.Now().Unix()+86400, request); e != nil {
-			return "", e
-		}
 	}
 	return id, tx.Commit()
 }
@@ -78,31 +72,4 @@ func (d DB) ReceiptForQuotation(ctx context.Context, id string) (string, error) 
 		return "", nil
 	}
 	return out, e
-}
-func (d DB) RegisterPOS(ctx context.Context, p invoice.Pending, token string, expires time.Time) error {
-	if len(token) < 32 || p.RequestID == "" || !p.Amount.IsPositive() || !expires.After(time.Now()) {
-		return errors.New("invalid POS registration")
-	}
-	digest := sha256.Sum256([]byte(token))
-	_, e := d.ExecContext(ctx, "INSERT INTO invoice_pos(request,invoice_id,amount,token,expires) VALUES(?,?,?,?,?)", p.RequestID, p.InvoiceID, p.Amount.String(), digest[:], expires.Unix())
-	return e
-}
-func (d DB) PendingPOS(ctx context.Context, id, token string) (*invoice.Pending, error) {
-	key := "request"
-	var val any = id
-	if token != "" {
-		key = "token"
-		digest := sha256.Sum256([]byte(token))
-		val = digest[:]
-	}
-	var v invoice.Pending
-	e := d.QueryRowContext(ctx, "SELECT request,invoice_id,amount,completed FROM invoice_pos WHERE "+key+"=? AND expires>?", val, time.Now().Unix()).Scan(&v.RequestID, &v.InvoiceID, &v.Amount.Decimal, &v.Completed)
-	if errors.Is(e, sql.ErrNoRows) {
-		return nil, nil
-	}
-	return &v, e
-}
-func (d DB) FinishPOS(ctx context.Context, id string) error {
-	_, e := d.ExecContext(ctx, "UPDATE invoice_pos SET completed=1,expires=? WHERE request=?", time.Now().Unix()+86400, id)
-	return e
 }

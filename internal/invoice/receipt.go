@@ -20,21 +20,9 @@ type Receipt struct {
 	Discount                                                 Amount
 	Drafts                                                   []Draft
 }
-type Pending struct {
-	RequestID, InvoiceID string
-	Amount               Amount
-	Completed            bool
-}
 type Receipts interface {
-	SaveReceipt(context.Context, Receipt, string, string) (string, error)
+	SaveReceipt(context.Context, Receipt) (string, error)
 	ReceiptForQuotation(context.Context, string) (string, error)
-	PendingPOS(context.Context, string, string) (*Pending, error)
-	FinishPOS(context.Context, string) error
-}
-type POS struct {
-	RequestID, InvoiceID, TransactionReference, RetrievalReferenceNumber, TraceNumber, ApprovedAmount, PaidAt string
-	Amount                                                                                                    *Amount
-	IsSuccessful                                                                                              bool
 }
 
 func validDate(v string) bool {
@@ -110,64 +98,7 @@ func (s Service) Receipt(ctx context.Context, r Receipt, based bool) (string, er
 	if len(issues) > 0 {
 		return "", &Fault{400, "validation_error", strings.Join(issues, " | ")}
 	}
-	return s.Store.SaveReceipt(ctx, r, "", "")
-}
-func (s Service) Confirm(ctx context.Context, q POS, token string) (string, error) {
-	pending, e := s.Store.PendingPOS(ctx, q.RequestID, token)
-	if e != nil {
-		return "", e
-	}
-	if token != "" && pending == nil {
-		return "", &Fault{404, "PosCallbackTokenNotFound", "POS payment callback token was not found or has expired."}
-	}
-	if pending != nil {
-		if pending.Completed {
-			return "", nil
-		}
-		if token == "" && !strings.EqualFold(q.InvoiceID, pending.InvoiceID) {
-			return "", &Fault{400, "InvalidInvoiceId", "Invoice does not match pending payment."}
-		}
-		q.RequestID = pending.RequestID
-		q.InvoiceID = pending.InvoiceID
-	}
-	if !q.IsSuccessful {
-		if pending != nil {
-			return "", s.Store.FinishPOS(ctx, q.RequestID)
-		}
-		return "", nil
-	}
-	if token != "" {
-		var a Amount
-		if a.UnmarshalJSON([]byte(strings.ReplaceAll(strings.TrimSpace(q.ApprovedAmount), ",", ""))) != nil || !a.IsPositive() {
-			return "", &Fault{400, "PosApprovedAmountRequired", "A positive POS approved amount is required."}
-		}
-		if !a.Equal(pending.Amount.Decimal) {
-			return "", &Fault{400, "PosPaidAmountMismatch", "POS approved amount does not match the pending invoice payment amount."}
-		}
-		q.Amount = &a
-		q.TransactionReference = strings.TrimSpace(q.RetrievalReferenceNumber)
-		if q.TransactionReference == "" {
-			q.TransactionReference = strings.TrimSpace(q.TraceNumber)
-		}
-	}
-	if strings.TrimSpace(q.TransactionReference) == "" {
-		return "", &Fault{400, "PosTransactionReferenceRequired", "POS transaction reference is required."}
-	}
-	v, e := s.Store.FindInvoice(ctx, q.InvoiceID)
-	if e != nil {
-		return "", e
-	}
-	if v == nil {
-		return "", &Fault{404, "InvoiceNotFound", fmt.Sprintf("Invoice '%s' was not found.", q.InvoiceID)}
-	}
-	if q.Amount == nil || !q.Amount.IsPositive() || v.Net == nil || !q.Amount.Equal(v.Net.Decimal) {
-		return "", &Fault{400, "PosPaidAmountMismatch", fmt.Sprintf("Paid amount does not match invoice '%s'.", q.InvoiceID)}
-	}
-	if q.PaidAt == "" {
-		q.PaidAt = time.Now().UTC().Format(time.RFC3339Nano)
-	}
-	r := Receipt{InvoiceID: v.ID, Date: q.PaidAt, CustomerID: v.Customer, IdempotencyKey: "pos:" + q.RequestID, Drafts: []Draft{{Number: q.TransactionReference, Date: q.PaidAt, Amount: *q.Amount}}}
-	return s.Store.SaveReceipt(ctx, r, q.RequestID, q.TransactionReference)
+	return s.Store.SaveReceipt(ctx, r)
 }
 func (r Receipt) Total() Amount {
 	total := catalog.Num(0)

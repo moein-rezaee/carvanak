@@ -24,11 +24,8 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 			base = mine
 		}
 		receipt := lower == "/v1/api/receipt" || strings.HasPrefix(lower, "/v1/api/receipt/")
-		pos := strings.HasPrefix(lower, "/v1/api/pospaymentwebhook/")
 		if receipt {
 			base = "/v1/api/receipt"
-		} else if pos {
-			base = "/v1/api/pospaymentwebhook"
 		}
 		if lower != base && !strings.HasPrefix(lower, base+"/") {
 			next.ServeHTTP(w, r)
@@ -41,14 +38,13 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 		id := strings.TrimPrefix(path[len(base):], "/")
 		op := strings.ToLower(id)
 		read := r.Method == "GET"
-		callback := pos && strings.HasPrefix(op, "callback/") && len(id) > len("callback/") && !strings.Contains(id[len("callback/"):], "/")
 		byQuotation := receipt && strings.HasPrefix(op, "byquotation/") && len(id) > len("byquotation/") && !strings.Contains(id[len("byquotation/"):], "/")
-		if pos && !callback && op != "confirm" || receipt && !byQuotation && op != "" && op != "basedoninvoice" || !pos && !receipt && strings.Contains(id, "/") {
+		if receipt && !byQuotation && op != "" && op != "basedoninvoice" || !receipt && strings.Contains(id, "/") {
 			w.WriteHeader(404)
 			return
 		}
-		writeRoute := !me && (pos || receipt && !byQuotation || id == "" || op == "batch" || op == "basedonorder" || op == "basedonquotation")
-		canRead := byQuotation || !receipt && !pos && (me || id != "")
+		writeRoute := !me && (receipt && !byQuotation || id == "" || op == "batch" || op == "basedonorder" || op == "basedonquotation")
+		canRead := byQuotation || !receipt && (me || id != "")
 		if !(read && canRead || r.Method == "POST" && writeRoute) {
 			allow := "GET"
 			if writeRoute {
@@ -64,9 +60,7 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 		var p CustomerIdentity
 		var ok bool
 		challenge := "Bearer"
-		if callback {
-			ok = true
-		} else if auth != nil {
+		if auth != nil {
 			p, challenge = auth.authenticateFor(r, true)
 			ok = challenge == ""
 		} else {
@@ -94,9 +88,7 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 		if me {
 			allowed = has("invoice.self")
 		}
-		if pos {
-			allowed = callback || p.POSConfirmation
-		} else if p.Role == "SuperAdmin" {
+		if p.Role == "SuperAdmin" {
 			allowed = true
 		}
 		if !allowed {
@@ -138,37 +130,6 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 				return
 			}
 			reply(w, 201, map[string]string{"id": v})
-			return
-		}
-		if pos {
-			q := invoice.POS{IsSuccessful: !callback}
-			if !invoiceBody(w, r, &q) {
-				return
-			}
-			token := ""
-			if callback {
-				token = id[len("callback/"):]
-			} else {
-				if strings.TrimSpace(q.RequestID) == "" || strings.TrimSpace(q.InvoiceID) == "" {
-					reply(w, 400, map[string]string{"error": "RequestId and InvoiceId are required."})
-					return
-				}
-			}
-			v, e := s.Confirm(ctx, q, token)
-			if e != nil {
-				var f *invoice.Fault
-				if !callback && errors.As(e, &f) && f.Code == "PosTransactionReferenceRequired" {
-					reply(w, 400, map[string]string{"error": "TransactionReference is required."})
-					return
-				}
-				fail(e)
-				return
-			}
-			if v == "" {
-				w.WriteHeader(202)
-			} else {
-				reply(w, 201, map[string]string{"id": v})
-			}
 			return
 		}
 		if read {
