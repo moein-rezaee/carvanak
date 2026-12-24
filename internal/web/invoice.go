@@ -3,7 +3,9 @@ package web
 import (
 	"carvanak/internal/identity"
 	"carvanak/internal/invoice"
+	"encoding/json"
 	"errors"
+	"github.com/google/uuid"
 	"net/http"
 	"net/url"
 	"slices"
@@ -61,7 +63,7 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 		var ok bool
 		challenge := "Bearer"
 		if auth != nil {
-			p, challenge = auth.authenticateFor(r, true)
+			p, challenge = auth.parseIdentity(r, invoicePolicyJWT)
 			ok = challenge == ""
 		} else {
 			if verify != nil {
@@ -160,24 +162,6 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 				f.Customer = customer
 			}
 			if page {
-				var issues violations
-				if f.Page < 1 {
-					msg := "Page number must be greater than 0."
-					if analysis {
-						msg = "شماره صفحه باید بزرگتر یا مساوی ۱ باشد"
-					}
-					issues.add("PageNumber", msg)
-				}
-				if f.Size < 1 || f.Size > 100 {
-					msg := "Page size must be between 1 and 100."
-					if analysis {
-						msg = "اندازه صفحه باید بین ۱ تا ۱۰۰ باشد"
-					}
-					issues.add("PageSize", msg)
-				}
-				if issues.reject(w, r) {
-					return
-				}
 				if analysis {
 					reply(w, 200, s.Analysis(ctx, f, months, time.Now()))
 					return
@@ -220,7 +204,9 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 				return
 			}
 			if !quotation {
+				w.Header().Set("Content-Type", "application/problem+json")
 				w.WriteHeader(501)
+				json.NewEncoder(w).Encode(map[string]any{"type": "https://tools.ietf.org/html/rfc9110#section-15.6.2", "status": 501, "title": "Not Implemented", "traceId": uuid.NewString()})
 				return
 			}
 			result = v
@@ -248,7 +234,12 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 			}
 			result = rows[0]
 		}
-		w.Header().Set("Location", "/v1/api/Invoice/"+url.PathEscape(result.ID))
+		scheme := "http"
+		if r.TLS != nil {
+			scheme = "https"
+		}
+		location := url.URL{Scheme: scheme, Host: r.Host, Path: "/v1/api/Invoice/" + result.ID}
+		w.Header().Set("Location", location.String())
 		reply(w, 201, map[string]string{"id": result.ID})
 	})
 }
@@ -262,7 +253,13 @@ func invoiceFilter(w http.ResponseWriter, r *http.Request, me, analysis bool) (i
 	for key, vs := range r.URL.Query() {
 		v := vs[0]
 		k := strings.ToLower(key)
-		invalid := func(field string) { fields[field] = []string{"The value '" + v + "' is not valid."} }
+		invalid := func(field string) {
+			msg := "is not valid."
+			if _, e := strconv.ParseInt(v, 10, 32); v == "" || field == "timeframe" && e == nil {
+				msg = "is invalid."
+			}
+			fields[field] = []string{"The value '" + v + "' " + msg}
+		}
 		switch k {
 		case "pagenumber", "pagesize":
 			n, e := strconv.ParseInt(strings.TrimSpace(v), 10, 32)

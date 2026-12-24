@@ -14,8 +14,8 @@ import (
 // BasketJWT is opt-in. When enabled only the configured issuer can supply
 // basket identities. Local cookies and sessions are not fallback credentials.
 type BasketJWT struct {
-	key                   []byte
-	parser, paymentParser *jwt.Parser
+	key                      []byte
+	parser, compatibleParser *jwt.Parser
 }
 
 func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
@@ -32,7 +32,7 @@ func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
 	if strings.HasSuffix(audience, "/") && len(audience) > 1 {
 		alternate = strings.TrimSuffix(audience, "/")
 	}
-	return &BasketJWT{key: []byte(secret), parser: parser(audience), paymentParser: parser(audience, alternate)}, nil
+	return &BasketJWT{key: []byte(secret), parser: parser(audience), compatibleParser: parser(audience, alternate)}, nil
 }
 
 type basketClaims struct {
@@ -74,9 +74,22 @@ func (a *BasketJWT) authenticate(r *http.Request) (CustomerIdentity, string) {
 	return a.authenticateFor(r, false)
 }
 func (a *BasketJWT) authenticateFor(r *http.Request, orderPolicy bool) (CustomerIdentity, string) {
-	return a.parseIdentity(r, orderPolicy, false)
+	if orderPolicy {
+		return a.parseIdentity(r, orderPolicyJWT)
+	}
+	return a.parseIdentity(r, basketPolicyJWT)
 }
-func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bool) (CustomerIdentity, string) {
+
+type jwtPolicy int
+
+const (
+	basketPolicyJWT jwtPolicy = iota
+	orderPolicyJWT
+	paymentPolicyJWT
+	invoicePolicyJWT
+)
+
+func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerIdentity, string) {
 	scheme, raw, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 	raw = strings.TrimSpace(raw)
 	if !strings.EqualFold(scheme, "Bearer") || raw == "" {
@@ -84,8 +97,9 @@ func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bo
 	}
 	var c basketClaims
 	parser := a.parser
-	if paymentPolicy {
-		parser = a.paymentParser
+	compatible := policy == paymentPolicyJWT || policy == invoicePolicyJWT
+	if compatible {
+		parser = a.compatibleParser
 	}
 	_, err := parser.ParseWithClaims(raw, &c, func(t *jwt.Token) (any, error) {
 		if len(a.key) < t.Method.(*jwt.SigningMethodHMAC).Hash.Size() {
@@ -93,7 +107,7 @@ func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bo
 		}
 		return a.key, nil
 	})
-	if paymentPolicy && (err == nil || errors.Is(err, jwt.ErrTokenInvalidClaims)) {
+	if compatible && (err == nil || errors.Is(err, jwt.ErrTokenInvalidClaims)) {
 		if c.NotBefore != nil && c.ExpiresAt != nil && c.NotBefore.After(c.ExpiresAt.Time) {
 			const layout = "01/02/2006 15:04:05"
 			return CustomerIdentity{}, invalidBearer + `, error_description="The token lifetime is invalid; NotBefore: '` + c.NotBefore.UTC().Format(layout) + `', Expires: '` + c.ExpiresAt.UTC().Format(layout) + `'"`
@@ -121,10 +135,10 @@ func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bo
 		role = c.Role[0]
 	}
 	// OrderService checks all role claims. BasketService checks only the first short role.
-	if orderPolicy && (slices.Contains(c.Role, "SuperAdmin") || slices.Contains(c.LegacyRoles, "SuperAdmin")) {
+	if policy != basketPolicyJWT && (slices.Contains(c.Role, "SuperAdmin") || slices.Contains(c.LegacyRoles, "SuperAdmin")) {
 		role = "SuperAdmin"
 	}
-	if paymentPolicy {
+	if policy == paymentPolicyJWT {
 		// Kit grants permissions from short role claims only. The controller's
 		// ownership override requires exact SuperAdmin casing.
 		role = ""

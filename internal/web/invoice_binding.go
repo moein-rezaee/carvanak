@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Walk in wire order so conversion failures identify the original field and
@@ -33,6 +34,10 @@ func invoiceTypes(w http.ResponseWriter, r *http.Request, raw []byte, _ any) boo
 	var walk func(string, string, string) bool
 	walk = func(dto, path, field string) bool {
 		if t, _ := d.Token(); t != json.Delim('{') {
+			if t == nil && field != "" {
+				unexpected(w, r)
+				return false
+			}
 			return invalid(path, prefix+dto)
 		}
 		for d.More() {
@@ -74,7 +79,30 @@ func invoiceTypes(w http.ResponseWriter, r *http.Request, raw []byte, _ any) boo
 				return invalid(p, prefix+dto)
 			}
 			null := string(v) == "null"
+			if null {
+				required := map[string]string{"orderid": "OrderId", "quotationid": "QuotationId", "itemid": "ItemId", "currencyid": "CurrencyId", "saletypeid": "SaleTypeId", "customerid": "CustomerId", "invoiceid": "InvoiceId", "number": "Number", "bankaccountid": "BankAccountId", "phonenumber": "PhoneNumber"}
+				if label := required[lower]; label != "" && !(dto == "Receipts.CreateStandaloneReceiptRequest" && (lower == "customerid" || lower == "currencyid")) {
+					fields[field+label] = []string{"The " + label + " field is required."}
+				}
+			}
 			switch lower {
+			case "date":
+				if strings.HasPrefix(dto, "Receipts.") {
+					var date string
+					if json.Unmarshal(v, &date) != nil {
+						return invalid(p, "System.DateTime")
+					}
+					ok := false
+					for _, layout := range []string{time.RFC3339Nano, "2006-01-02T15:04:05", "2006-01-02"} {
+						if _, err := time.Parse(layout, date); err == nil {
+							ok = true
+							break
+						}
+					}
+					if !ok {
+						return invalid(p, "System.DateTime")
+					}
+				}
 			case "price", "discount", "netprice", "quantity", "fee", "tax", "duty", "addition", "secondaryquantity", "amount":
 				typ := "System.Double"
 				if lower == "amount" {

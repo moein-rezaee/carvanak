@@ -74,7 +74,7 @@ func TestInvoiceRoutes(t *testing.T) {
 	if got["isPaid"] != false || got["tax"] != float64(0) || got["duty"] != nil || got["number"] != nil {
 		t.Fatal(got)
 	}
-	call("GET", "Invoice/Paged?pageSize=101", "", 400)
+	call("GET", "Invoice/Paged?pageSize=101", "", 200)
 	call("POST", "Invoice/Batch", `{"invoices":[`+body+`,{}]}`, 400)
 	scope = "invoice.self"
 	if n := call("GET", "Me/Invoices?fresh=true&isPaid=false", "", 200)["totalCount"]; n != float64(1) {

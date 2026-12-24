@@ -122,3 +122,39 @@ func TestConcurrentInvoice(t *testing.T) {
 		t.Fatal(ok, e)
 	}
 }
+
+// Both settlement paths must converge on one durable receipt even when
+// the bank confirmation and the operator's request reach SQLite together.
+func TestInvoiceManualAndBankRace(t *testing.T) {
+	d, e := Open(filepath.Join(t.TempDir(), "shop.sqlite"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer d.Close()
+	ctx := t.Context()
+	amount := catalog.Num(5000)
+	for range 12 {
+		id := uuid.NewString()
+		if _, e = d.InsertInvoices(ctx, []invoice.Document{{ID: id, Customer: "c", Net: &amount}}); e != nil {
+			t.Fatal(e)
+		}
+		manual := invoice.Receipt{InvoiceID: id, IdempotencyKey: "invoice:" + id, Drafts: []invoice.Draft{{Amount: amount}}}
+		start := make(chan struct{})
+		result := make(chan error, 2)
+		go func() { <-start; _, err := d.SaveReceipt(ctx, manual); result <- err }()
+		go func() { <-start; result <- d.SettleInvoice(ctx, id, uuid.NewString(), uuid.NewString(), amount) }()
+		close(start)
+		a, b := <-result, <-result
+		if (a == nil) == (b == nil) {
+			t.Fatalf("expected one winner: %v / %v", a, b)
+		}
+		var count int
+		if e = d.QueryRowContext(ctx, "SELECT count(*) FROM invoice_receipts WHERE invoice_id=?", id).Scan(&count); e != nil || count != 1 {
+			t.Fatal(count, e)
+		}
+		doc, err := d.FindInvoice(ctx, id)
+		if err != nil || doc == nil || !doc.Paid {
+			t.Fatal(doc, err)
+		}
+	}
+}

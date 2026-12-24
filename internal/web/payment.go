@@ -101,7 +101,7 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 		var p CustomerIdentity
 		if a.JWT != nil {
 			var challenge string
-			p, challenge = a.JWT.parseIdentity(r, true, true)
+			p, challenge = a.JWT.parseIdentity(r, paymentPolicyJWT)
 			if challenge != "" {
 				w.Header().Set("WWW-Authenticate", challenge)
 				w.WriteHeader(401)

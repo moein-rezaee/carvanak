@@ -139,7 +139,7 @@ func (d DB) ListInvoices(ctx context.Context, f invoice.Filter) (invoice.Page[in
 	if e = tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM invoice_invoices"+where, args...).Scan(&p.Total); e != nil {
 		return p, e
 	}
-	rows, e := tx.QueryContext(ctx, invoiceSelect+where+" ORDER BY issued DESC,seq DESC LIMIT ? OFFSET ?", append(args, f.Size, (f.Page-1)*f.Size)...)
+	rows, e := tx.QueryContext(ctx, invoiceSelect+where+" ORDER BY issued DESC,seq DESC LIMIT ? OFFSET ?", append(args, max(0, f.Size), max(0, (f.Page-1)*f.Size))...)
 	if e != nil {
 		return p, e
 	}
