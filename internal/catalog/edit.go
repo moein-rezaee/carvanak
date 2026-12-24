@@ -25,7 +25,7 @@ type Editor interface {
 
 func (s Service) Edit(ctx context.Context, id string, v VariantEdit) error {
 	v.Code = strings.TrimSpace(v.Code)
-	if uuid.Validate(id) != nil || v.Revision < 1 || blank(v.Code) || len(utf16.Encode([]rune(v.Code))) > 128 || v.Barcode != nil && len(utf16.Encode([]rune(*v.Barcode))) > 128 || v.Stock < 0 || v.Stock > 2147483647 || v.Price <= 0 || v.Price > 9007199254740991 {
+	if uuid.Validate(id) != nil || v.Revision < 1 || blank(v.Code) || len(utf16.Encode([]rune(v.Code))) > 128 || v.Barcode != nil && len(utf16.Encode([]rune(*v.Barcode))) > 128 || v.Stock < 0 || v.Stock > 2147483647 || !ValidNativePrice(v.Price) {
 		return Invalid
 	}
 	if v.UnitsRatio != nil && !v.UnitsRatio.IsPositive() {

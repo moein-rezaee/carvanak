@@ -2,6 +2,7 @@
 !bin/
 !bin/linux/
 !bin/linux/carvanak
+!bin/linux/ca-certificates.crt
 !packaging/
 !packaging/data/
 !packaging/data/.keep

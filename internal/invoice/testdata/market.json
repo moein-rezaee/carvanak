@@ -1,0 +1,323 @@
+{
+    "input": {
+        "customerId": "customer",
+        "currencyId": "irr",
+        "saleTypeId": "retail",
+        "addressId": null,
+        "price": 5000,
+        "tax": 0,
+        "duty": null,
+        "discount": 25,
+        "addition": null,
+        "netPrice": 4975,
+        "items": [
+            {
+                "itemId": "product",
+                "stockId": "warehouse",
+                "tracingId": null,
+                "quantity": 2,
+                "secondaryQuantity": null,
+                "fee": 2500,
+                "price": 5000,
+                "discount": 25,
+                "tax": 0,
+                "duty": null,
+                "addition": null,
+                "netPrice": 4975
+            }
+        ]
+    },
+    "created": {
+        "id": "inv",
+        "number": null,
+        "date": "2026-12-24T14:40:22.98705Z",
+        "quotationId": null,
+        "orderId": null,
+        "customerId": "customer",
+        "currencyId": "irr",
+        "rate": null,
+        "saleTypeId": "retail",
+        "addressId": null,
+        "price": 5000,
+        "tax": 0,
+        "duty": null,
+        "discount": 25,
+        "addition": null,
+        "netPrice": 4975,
+        "isPaid": false,
+        "statusCode": 0,
+        "items": [
+            {
+                "id": "line",
+                "itemId": "product",
+                "itemTitle": null,
+                "tracingId": null,
+                "stockId": "warehouse",
+                "quantity": 2,
+                "secondaryQuantity": null,
+                "fee": 2500,
+                "price": 5000,
+                "discount": 25,
+                "tax": 0,
+                "duty": null,
+                "addition": null,
+                "netPrice": 4975
+            }
+        ]
+    },
+    "detail": {
+        "id": "inv",
+        "number": null,
+        "date": "2026-12-24T14:40:22.98705Z",
+        "quotationId": null,
+        "orderId": null,
+        "customerId": "customer",
+        "currencyId": "irr",
+        "rate": null,
+        "saleTypeId": "retail",
+        "addressId": null,
+        "price": 5000,
+        "tax": 0,
+        "duty": null,
+        "discount": 25,
+        "addition": null,
+        "netPrice": 4975,
+        "isPaid": false,
+        "statusCode": 0,
+        "items": [
+            {
+                "id": "line",
+                "itemId": "product",
+                "itemTitle": null,
+                "tracingId": null,
+                "stockId": "warehouse",
+                "quantity": 2,
+                "secondaryQuantity": null,
+                "fee": 2500,
+                "price": 5000,
+                "discount": 25,
+                "tax": 0,
+                "duty": null,
+                "addition": null,
+                "netPrice": 4975
+            }
+        ]
+    },
+    "paged": {
+        "items": [
+            {
+                "id": "inv",
+                "number": null,
+                "date": "2026-12-24T14:40:22.98705Z",
+                "quotationId": null,
+                "orderId": null,
+                "customerId": "customer",
+                "currencyId": "irr",
+                "rate": null,
+                "saleTypeId": "retail",
+                "addressId": null,
+                "price": 5000,
+                "tax": 0,
+                "duty": null,
+                "discount": 25,
+                "addition": null,
+                "netPrice": 4975,
+                "isPaid": false,
+                "statusCode": 0,
+                "items": [
+                    {
+                        "id": "line",
+                        "itemId": "product",
+                        "itemTitle": null,
+                        "tracingId": null,
+                        "stockId": "warehouse",
+                        "quantity": 2,
+                        "secondaryQuantity": null,
+                        "fee": 2500,
+                        "price": 5000,
+                        "discount": 25,
+                        "tax": 0,
+                        "duty": null,
+                        "addition": null,
+                        "netPrice": 4975
+                    }
+                ]
+            }
+        ],
+        "pageNumber": 1,
+        "pageSize": 20,
+        "totalCount": 1
+    },
+    "analysis": {
+        "items": [
+            {
+                "itemId": "product",
+                "itemTitle": "sample",
+                "itemCode": null,
+                "purchasedPrice": 2500,
+                "currentPrice": 3000,
+                "priceChangeAmount": 500,
+                "priceChangePercent": 20.0,
+                "purchasedDate": "2026-12-24T14:40:22.98705+00:00",
+                "invoiceId": "inv"
+            }
+        ],
+        "pageNumber": 1,
+        "pageSize": 20,
+        "totalCount": 1
+    },
+    "batch": [
+        {
+            "id": "inv",
+            "number": null,
+            "date": "2026-12-24T14:40:23.005701Z",
+            "quotationId": null,
+            "orderId": null,
+            "customerId": "customer",
+            "currencyId": "irr",
+            "rate": null,
+            "saleTypeId": "retail",
+            "addressId": null,
+            "price": 5000,
+            "tax": 0,
+            "duty": null,
+            "discount": 25,
+            "addition": null,
+            "netPrice": 4975,
+            "isPaid": false,
+            "statusCode": 0,
+            "items": [
+                {
+                    "id": "line",
+                    "itemId": "product",
+                    "itemTitle": null,
+                    "tracingId": null,
+                    "stockId": "warehouse",
+                    "quantity": 2,
+                    "secondaryQuantity": null,
+                    "fee": 2500,
+                    "price": 5000,
+                    "discount": 25,
+                    "tax": 0,
+                    "duty": null,
+                    "addition": null,
+                    "netPrice": 4975
+                }
+            ]
+        },
+        {
+            "id": "inv",
+            "number": null,
+            "date": "2026-12-24T14:40:23.005705Z",
+            "quotationId": null,
+            "orderId": null,
+            "customerId": "customer",
+            "currencyId": "irr",
+            "rate": null,
+            "saleTypeId": "retail",
+            "addressId": null,
+            "price": 5000,
+            "tax": 0,
+            "duty": null,
+            "discount": 25,
+            "addition": null,
+            "netPrice": 4975,
+            "isPaid": false,
+            "statusCode": 0,
+            "items": [
+                {
+                    "id": "line",
+                    "itemId": "product",
+                    "itemTitle": null,
+                    "tracingId": null,
+                    "stockId": "warehouse",
+                    "quantity": 2,
+                    "secondaryQuantity": null,
+                    "fee": 2500,
+                    "price": 5000,
+                    "discount": 25,
+                    "tax": 0,
+                    "duty": null,
+                    "addition": null,
+                    "netPrice": 4975
+                }
+            ]
+        }
+    ],
+    "quotation": {
+        "id": "inv",
+        "number": null,
+        "date": "2026-12-24T14:40:23.005705Z",
+        "quotationId": "quotation",
+        "orderId": null,
+        "customerId": "customer",
+        "currencyId": "irr",
+        "rate": null,
+        "saleTypeId": "retail",
+        "addressId": null,
+        "price": 5000,
+        "tax": 0,
+        "duty": null,
+        "discount": 25,
+        "addition": null,
+        "netPrice": 4975,
+        "isPaid": false,
+        "statusCode": 0,
+        "items": [
+            {
+                "id": "line",
+                "itemId": "product",
+                "itemTitle": null,
+                "tracingId": null,
+                "stockId": "warehouse",
+                "quantity": 2,
+                "secondaryQuantity": null,
+                "fee": 2500,
+                "price": 5000,
+                "discount": 25,
+                "tax": 0,
+                "duty": null,
+                "addition": null,
+                "netPrice": 4975
+            }
+        ]
+    },
+    "order": {
+        "id": "inv",
+        "number": 44,
+        "date": "2026-01-02T03:04:05",
+        "quotationId": null,
+        "orderId": "order",
+        "customerId": "customer",
+        "currencyId": "irr",
+        "rate": 1.5,
+        "saleTypeId": "retail",
+        "addressId": null,
+        "price": 5000,
+        "tax": 0,
+        "duty": 0,
+        "discount": 25,
+        "addition": 0,
+        "netPrice": 4975,
+        "isPaid": false,
+        "statusCode": 0,
+        "items": [
+            {
+                "id": "line",
+                "itemId": "product",
+                "itemTitle": null,
+                "tracingId": null,
+                "stockId": "warehouse",
+                "quantity": 2,
+                "secondaryQuantity": null,
+                "fee": 2500,
+                "price": 5000,
+                "discount": 25,
+                "tax": 0,
+                "duty": null,
+                "addition": null,
+                "netPrice": 4975
+            }
+        ]
+    }
+}

@@ -16,8 +16,8 @@ import (
 )
 
 type CustomerIdentity struct {
-	VerifiedPhone, Role, Subject, Tenant string
-	Scopes, Permissions                  []string
+	VerifiedPhone, Role, Subject, Tenant, DisplayName string
+	Scopes, Permissions                               []string
 }
 type CustomerVerifier func(*http.Request) (CustomerIdentity, bool)
 

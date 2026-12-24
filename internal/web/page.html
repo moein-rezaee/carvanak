@@ -6,7 +6,7 @@
 <body data-mode="{{.Mode}}" data-unit="{{.Shop.Unit}}" data-name="{{.Shop.Name}}">
 {{$fa := eq .Shop.Lang "fa"}}
 <header><a href="/" class="brand"><svg viewBox="0 0 42 42" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M5 33V17Q5 10 21 4Q37 10 37 17V33H28V20Q28 16 21 13Q14 16 14 20V33Z"/><path d="M21 23v12"/></svg>{{if $fa}}کاروانک{{else}}Carvanak{{end}}</a>
-{{if ne .Mode "setup"}}{{if eq .Mode "store"}}<a href="/admin">{{if $fa}}ورود مدیر{{else}}Admin{{end}}</a>{{else}}<a href="/">{{if $fa}}مشاهده فروشگاه{{else}}Storefront{{end}}</a>{{end}}{{end}}</header>
+{{if ne .Mode "setup"}}{{if eq .Mode "store"}}<a href="/admin">{{if $fa}}ورود مدیر{{else}}Admin{{end}}</a>{{else}}<a href="/">{{if $fa}}مشاهده فروشگاه{{else}}Storefront{{end}}</a>{{end}}{{end}}{{if eq .Mode "admin"}}<a href="/admin/docs/integration">{{if $fa}}راهنمای اتصال{{else}}Integration API{{end}}</a>{{end}}</header>
 {{if eq .Mode "store"}}<main><h1>{{.Shop.Name}}</h1>{{if .Detail}}<a href="/">{{if $fa}}بازگشت به همه کالاها{{else}}All products{{end}}</a>{{else}}
 <form class="search" method="get" action="/"><input type="search" name="title" value="{{.Query}}" aria-label="{{if $fa}}جست‌وجوی کالا{{else}}Product search{{end}}" placeholder="{{if $fa}}نام کالا را بنویسید{{else}}Search products{{end}}"><button>{{if $fa}}جست‌وجو{{else}}Search{{end}}</button></form>{{end}}
 <section>{{range .List}}<article><h2><a href="/?sku={{(index .Items 0).Code}}">{{.Name}}</a></h2>

@@ -1,11 +1,22 @@
 package main
 
 import (
+	"carvanak/internal/basket"
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
+	"carvanak/internal/discount"
 	"carvanak/internal/identity"
+	"carvanak/internal/integration"
+	"carvanak/internal/invoice"
+	"carvanak/internal/licensing"
+	"carvanak/internal/notification"
+	"carvanak/internal/order"
+	"carvanak/internal/payment"
+	"carvanak/internal/platform/licensekeys"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/referral"
+	"carvanak/internal/ticketing"
 	"carvanak/internal/web"
 	"context"
 	"crypto/rand"
@@ -104,7 +115,59 @@ func main() {
 		}()
 		defer func() { stop(); <-done }()
 	}
-	mux.Handle("/", web.New(identity.Service{Store: db}, products, code, *secure, customer.Service{Store: db}, web.LocalCustomer(db)))
+	basketJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_BASKET_JWT_ISSUER"), os.Getenv("CARVANAK_BASKET_JWT_AUDIENCE"), os.Getenv("CARVANAK_BASKET_JWT_SECRET"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	orderJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_ORDER_JWT_ISSUER"), os.Getenv("CARVANAK_ORDER_JWT_AUDIENCE"), os.Getenv("CARVANAK_ORDER_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid order JWT configuration")
+	}
+	profiles := customer.Service{Store: db}
+	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
+	verify := web.LocalCustomer(db)
+	coupons := discount.Service{Store: db}
+	carts := basket.Service{Coupons: coupons, Store: db, Products: products.Store, Profiles: profiles, Orders: orders}
+	invoices := invoice.Service{Store: db, Orders: orders, Customers: profiles, Products: products.Store}
+	invoiceJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_INVOICE_JWT_ISSUER"), os.Getenv("CARVANAK_INVOICE_JWT_AUDIENCE"), os.Getenv("CARVANAK_INVOICE_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid invoice JWT configuration")
+	}
+	payments := &payment.Service{TopUps: orders, Billing: invoices, Store: db, Documents: db, Orders: orders}
+	paymentAPI, err := configurePayments(payments, os.Getenv)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if len(payments.Gateways) > 0 {
+		carts.Payments = payments
+	}
+	paymentDone := make(chan struct{})
+	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
+	defer func() { stop(); <-paymentDone }()
+	shopHandler := web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, profiles, verify, basketJWT, carts)
+	var alerts notification.Service
+	handler, err := notifications(paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify), db, verify, os.Getenv, &alerts)
+	if err != nil {
+		log.Fatal(err)
+	}
+	licenseJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_LICENSING_JWT_ISSUER"), os.Getenv("CARVANAK_LICENSING_JWT_AUDIENCE"), os.Getenv("CARVANAK_LICENSING_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid licensing JWT configuration")
+	}
+	handler = web.WithLicensing(handler, licensing.Service{Store: db, Secrets: licensekeys.Local{Dir: filepath.Join(*dir, "licensing-secrets")}, Purchases: invoices}, db, licenseJWT)
+	ticketJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_TICKETING_JWT_ISSUER"), os.Getenv("CARVANAK_TICKETING_JWT_AUDIENCE"), os.Getenv("CARVANAK_TICKETING_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid ticketing JWT configuration")
+	}
+	handler = web.WithTickets(handler, ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}, db, profiles, verify, ticketJWT)
+	referralJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_REFERRAL_JWT_ISSUER"), os.Getenv("CARVANAK_REFERRAL_JWT_AUDIENCE"), os.Getenv("CARVANAK_REFERRAL_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid referral JWT configuration")
+	}
+	referrals := referral.Service{Store: db, Purchases: invoices}
+	handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
+	handler = web.WithIntegrationDocs(handler, db, web.Scalar{})
+	mux.Handle("/", web.WithReferrals(web.WithDiscounts(handler, coupons, db), referrals, db, profiles, verify, referralJWT))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
@@ -115,5 +178,22 @@ func main() {
 	log.Print("Carvanak ", *addr)
 	if e = srv.ListenAndServe(); !errors.Is(e, http.ErrServerClosed) {
 		log.Fatal(e)
+	}
+}
+
+type ticketAlerts struct {
+	profiles customer.Service
+	alerts   notification.Service
+}
+
+func (a ticketAlerts) TicketReply(ctx context.Context, id string, number int64) {
+	if a.alerts.Push == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	phone, e := a.profiles.TicketPhone(ctx, id)
+	if e != nil || a.alerts.TicketReply(ctx, phone, number) != nil {
+		log.Print("ticket notification failed")
 	}
 }

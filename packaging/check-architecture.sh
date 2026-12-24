@@ -1,0 +1,72 @@
+#!/bin/sh
+set -eu
+for file in go.mod go.sum cmd/carvanak/main.go internal/platform/sqlite/store.go Dockerfile Makefile; do
+  test -s "$file" || { echo "Missing required file $file"; exit 1; }
+done
+for file in package.json package-lock.json server.js server.ts; do
+  test ! -e "$file" || { echo "Unexpected root runtime file $file"; exit 1; }
+done
+grep -q '^FROM scratch$' Dockerfile
+grep -q '^ENTRYPOINT .*"/carvanak"' Dockerfile
+if grep -Ei '^(FROM .*node|RUN .*npm|CMD )' Dockerfile; then exit 1; fi
+deps=$(go list -deps ./cmd/carvanak)
+for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/payment carvanak/internal/invoice carvanak/internal/referral carvanak/internal/ticketing carvanak/internal/licensing carvanak/internal/integration carvanak/internal/discount carvanak/internal/notification carvanak/internal/platform/notify carvanak/internal/platform/bank carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity; do
+  echo "$deps" | grep -Fxq "$pkg" || { echo "Missing runtime dependency $pkg"; exit 1; }
+done
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/basket)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web))'; then
+  echo 'Basket must use ports for infrastructure'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/order)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web))'; then
+  echo 'Order must use ports for infrastructure'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/payment)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web|order))'; then
+  echo 'Payment relies on gateway, document, storage and order ports'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/invoice)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web|order|payment))'; then
+  echo 'Invoice must use ports for orders, payments and infrastructure'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/notification)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|github.com/SherClockHolmes/|carvanak/internal/)'; then
+  echo 'Notification must use ports for providers and persistence'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/discount)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web|basket|order))'; then
+  echo 'Discount must use ports for persistence'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/referral)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web|basket|order|payment|invoice))'; then
+  echo 'Referral must use ports for purchases and persistence'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/ticketing)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/)'; then
+  echo 'Ticketing must use ports for persistence, orders and alerts'
+  exit 1
+fi
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/licensing)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/)'; then
+  echo 'Licensing must use ports for persistence, purchases and secrets'
+  exit 1
+fi
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/integration)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/)'; then
+  echo 'Integration must use ports for credentials, feed and catalog'
+  exit 1
+fi
