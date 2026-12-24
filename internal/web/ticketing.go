@@ -62,7 +62,7 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 		fail := func(e error) { ticketError(w, r, e) }
 		challenge := "Bearer"
 		if auth != nil {
-			p, ch := auth.parseIdentity(r, ticketPolicyJWT)
+			p, ch := auth.parseIdentity(r, tenantPolicyJWT)
 			challenge = ch
 			if ch == "" {
 				perm := "ticketing.read"

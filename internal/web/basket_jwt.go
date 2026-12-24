@@ -92,7 +92,7 @@ const (
 	invoicePolicyJWT
 	notificationPolicyJWT
 	referralPolicyJWT
-	ticketPolicyJWT
+	tenantPolicyJWT
 )
 
 func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerIdentity, string) {
@@ -157,7 +157,7 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 			c.Phone = c.LegacyPhone
 		}
 	}
-	if policy == ticketPolicyJWT {
+	if policy == tenantPolicyJWT {
 		p := CustomerIdentity{Subject: c.Subject, Permissions: c.Permissions}
 		_ = json.Unmarshal(c.Tenant, &p.Tenant)
 		_ = json.Unmarshal(c.DisplayName, &p.DisplayName)

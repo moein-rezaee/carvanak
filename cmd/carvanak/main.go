@@ -7,9 +7,11 @@ import (
 	"carvanak/internal/discount"
 	"carvanak/internal/identity"
 	"carvanak/internal/invoice"
+	"carvanak/internal/licensing"
 	"carvanak/internal/notification"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/licensekeys"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/referral"
@@ -147,6 +149,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	licenseJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_LICENSING_JWT_ISSUER"), os.Getenv("CARVANAK_LICENSING_JWT_AUDIENCE"), os.Getenv("CARVANAK_LICENSING_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid licensing JWT configuration")
+	}
+	handler = web.WithLicensing(handler, licensing.Service{Store: db, Secrets: licensekeys.Local{Dir: filepath.Join(*dir, "licensing-secrets")}, Purchases: invoices}, db, licenseJWT)
 	ticketJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_TICKETING_JWT_ISSUER"), os.Getenv("CARVANAK_TICKETING_JWT_AUDIENCE"), os.Getenv("CARVANAK_TICKETING_JWT_SECRET"))
 	if err != nil {
 		log.Fatal("invalid ticketing JWT configuration")
