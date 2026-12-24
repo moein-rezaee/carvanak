@@ -3,6 +3,7 @@ package order
 import (
 	"carvanak/internal/basket"
 	"carvanak/internal/discount"
+	"carvanak/internal/referral"
 	"context"
 	"errors"
 	"github.com/google/uuid"
@@ -20,8 +21,12 @@ func (s Service) CreateOrder(ctx context.Context, q basket.OrderRequest) (uuid.U
 		stock := q.StockIDs[l.ItemID]
 		r.Items = append(r.Items, Line{ItemID: l.ItemID.String(), StockID: &stock, Quantity: l.Quantity, Fee: l.Price, Price: l.Net, Net: l.Net})
 	}
-	id, e := s.create(ctx, r, "", Claim{Coupon: q.Coupon, Key: "checkout:" + c.ID.String(), Owner: q.CustomerID, BasketVersion: c.Version}, true)
+	id, e := s.create(ctx, r, "", Claim{ReferralCode: referral.Code(q.ReferralCode), Coupon: q.Coupon, Key: "checkout:" + c.ID.String(), Owner: q.CustomerID, BasketVersion: c.Version}, true)
 	if e != nil {
+		var fault referral.Fault
+		if errors.As(e, &fault) {
+			return uuid.Nil, &basket.Fault{Status: 400, Code: fault.Error(), Detail: "Referral code cannot be applied."}
+		}
 		if errors.Is(e, discount.Conflict) {
 			return uuid.Nil, &basket.Fault{Status: 409, Code: "CouponChanged", Detail: "Coupon eligibility changed. Refresh the basket."}
 		}

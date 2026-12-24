@@ -13,6 +13,7 @@ import (
 // Orders must reserve stock atomically and deduplicate by basket ID.
 // Payments must deduplicate by order ID. Both run outside SQLite transactions.
 type OrderRequest struct {
+	ReferralCode                       string
 	Coupon                             *discount.Use
 	Basket                             Cart
 	CustomerID, CurrencyID, SaleTypeID string
@@ -119,7 +120,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 	if e != nil || len(checked.Items) != len(lines) {
 		return nil, unavailable
 	}
-	req := OrderRequest{CustomerID: customer, SaleTypeID: sale, StockIDs: map[uuid.UUID]string{}}
+	req := OrderRequest{ReferralCode: strings.TrimSpace(q.ReferralCode), CustomerID: customer, SaleTypeID: sale, StockIDs: map[uuid.UUID]string{}}
 	kept := make([]Line, 0, len(lines))
 	for i, l := range c.Items {
 		row := checked.Items[i]

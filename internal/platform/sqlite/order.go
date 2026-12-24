@@ -116,6 +116,11 @@ func (d DB) InsertOrder(ctx context.Context, o order.Order, c order.Claim, reser
 			return "", err
 		}
 	}
+	if c.ReferralCode != "" {
+		if e = linkReferral(ctx, tx, o.ID, o.CustomerID, c.ReferralCode); e != nil {
+			return "", e
+		}
+	}
 	if c.Coupon != nil {
 		if e = redeemCoupon(ctx, tx, o.ID, o.CustomerID, *c.Coupon); e != nil {
 			return "", e

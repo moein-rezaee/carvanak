@@ -47,6 +47,9 @@ func (d DB) SaveReceipt(ctx context.Context, r invoice.Receipt) (string, error) 
 		if v.Net == nil || !r.Total().Equal(v.Net.Decimal) {
 			return "", &invoice.Fault{Status: 400, Code: "AmountMismatch", Detail: "Amount does not match invoice."}
 		}
+		if e = accrueReferral(ctx, tx, v.Purchase()); e != nil {
+			return "", e
+		}
 		r.CustomerID = v.Customer
 		if _, e = tx.ExecContext(ctx, "UPDATE invoice_invoices SET paid_by=? WHERE id=?", id, r.InvoiceID); e != nil {
 			return "", e

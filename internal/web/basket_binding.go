@@ -130,6 +130,9 @@ func bindBasket(w http.ResponseWriter, r *http.Request, q *basket.Command) bool 
 			case "checkout/paymentmethod":
 				target = &q.PaymentMethod
 				typ = "System.Int32"
+			case "checkout/referralcode":
+				target = &q.ReferralCode
+				typ = "System.String"
 			case "checkout/returnurl":
 				target = &q.ReturnURL
 				typ = "System.String"
@@ -147,7 +150,7 @@ func bindBasket(w http.ResponseWriter, r *http.Request, q *basket.Command) bool 
 			}
 			null := string(value) == "null"
 			if typ == "System.String" && null {
-				requireField(fields, map[string]string{"returnurl": "ReturnUrl", "callbackurl": "CallbackUrl", "couponcode": "CouponCode"}[k])
+				requireField(fields, map[string]string{"returnurl": "ReturnUrl", "callbackurl": "CallbackUrl", "couponcode": "CouponCode", "referralcode": "ReferralCode"}[k])
 				continue
 			}
 			valid := true

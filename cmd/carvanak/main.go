@@ -11,6 +11,7 @@ import (
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/referral"
 	"carvanak/internal/web"
 	"context"
 	"crypto/rand"
@@ -143,7 +144,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	mux.Handle("/", web.WithDiscounts(handler, coupons, db))
+	referralJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_REFERRAL_JWT_ISSUER"), os.Getenv("CARVANAK_REFERRAL_JWT_AUDIENCE"), os.Getenv("CARVANAK_REFERRAL_JWT_SECRET"))
+	if err != nil {
+		log.Fatal("invalid referral JWT configuration")
+	}
+	referrals := referral.Service{Store: db, Purchases: invoices}
+	mux.Handle("/", web.WithReferrals(web.WithDiscounts(handler, coupons, db), referrals, db, profiles, verify, referralJWT))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()

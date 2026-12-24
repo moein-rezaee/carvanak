@@ -78,6 +78,7 @@ type Service struct {
 	MaxTotal Amount
 }
 type Command struct {
+	ReferralCode string
 	Input
 	AddressID                          uuid.UUID
 	DeliveryMethod, PaymentMethod      int

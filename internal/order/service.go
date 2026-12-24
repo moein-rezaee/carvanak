@@ -32,6 +32,7 @@ type Line struct {
 	ProductCode *string `json:"productCode,omitempty"`
 }
 type Order struct {
+	ReferralCode     string    `json:"referralCode,omitempty"`
 	Coupon           string    `json:"couponCode,omitempty"`
 	ID               string    `json:"id"`
 	Number           *int      `json:"number"`
@@ -92,6 +93,7 @@ type Page struct {
 	Total int     `json:"totalCount"`
 }
 type Claim struct {
+	ReferralCode      string
 	Coupon            *discount.Use
 	Key, Owner, Value string
 	BasketVersion     int64
@@ -233,7 +235,7 @@ func (s Service) persist(ctx context.Context, r Request, claim Claim, reserve bo
 	if blank(r.Description) {
 		r.Description = r.Notes
 	}
-	o := Order{ID: uuid.NewString(), Date: now, Expires: now.AddDate(0, 0, 30), Status: 2, CustomerID: r.CustomerID, AddressID: r.AddressID, SaleTypeID: r.SaleTypeID, CurrencyID: r.CurrencyID, Delivery: r.DeliveryMethod, Payment: r.PaymentMethod, Price: r.TotalAmount, Net: r.TotalAmount, Description: r.Description, Items: r.Items}
+	o := Order{ReferralCode: claim.ReferralCode, ID: uuid.NewString(), Date: now, Expires: now.AddDate(0, 0, 30), Status: 2, CustomerID: r.CustomerID, AddressID: r.AddressID, SaleTypeID: r.SaleTypeID, CurrencyID: r.CurrencyID, Delivery: r.DeliveryMethod, Payment: r.PaymentMethod, Price: r.TotalAmount, Net: r.TotalAmount, Description: r.Description, Items: r.Items}
 	if claim.Coupon != nil {
 		if err := o.applyCoupon(*claim.Coupon); err != nil {
 			return "", err

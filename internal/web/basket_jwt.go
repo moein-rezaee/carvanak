@@ -89,6 +89,7 @@ const (
 	paymentPolicyJWT
 	invoicePolicyJWT
 	notificationPolicyJWT
+	referralPolicyJWT
 )
 
 func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerIdentity, string) {
@@ -151,6 +152,20 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 			c.Phone = c.PhoneNumber
 		} else if c.Phone == "" {
 			c.Phone = c.LegacyPhone
+		}
+	}
+	if policy == referralPolicyJWT {
+		role = ""
+		if slices.Contains(c.Role, "SuperAdmin") {
+			role = "SuperAdmin"
+		}
+		var scopes []string
+		for _, scope := range c.Scope {
+			scopes = append(scopes, strings.Fields(scope)...)
+		}
+		c.Scope = scopes
+		if c.Phone == "" {
+			c.Phone = c.PhoneNumber
 		}
 	}
 	if policy == paymentPolicyJWT {

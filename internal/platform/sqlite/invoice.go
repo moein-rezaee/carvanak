@@ -101,6 +101,9 @@ func (d DB) SettleInvoice(ctx context.Context, id, paymentID, receiptID string, 
 	if n, e := res.RowsAffected(); e != nil || n != 1 {
 		return errors.New("invoice already paid")
 	}
+	if e = accrueReferral(ctx, tx, v.Purchase()); e != nil {
+		return e
+	}
 	raw, e := json.Marshal(map[string]any{"invoiceId": id, "paymentId": paymentID, "amount": total})
 	if e != nil {
 		return e
