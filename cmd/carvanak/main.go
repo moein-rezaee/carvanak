@@ -125,7 +125,7 @@ func main() {
 	if err != nil {
 		log.Fatal("invalid invoice JWT configuration")
 	}
-	payments := &payment.Service{Billing: invoices, Store: db, Documents: db, Orders: orders}
+	payments := &payment.Service{TopUps: orders, Billing: invoices, Store: db, Documents: db, Orders: orders}
 	paymentAPI, err := configurePayments(payments, os.Getenv)
 	if err != nil {
 		log.Fatal(err)

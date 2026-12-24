@@ -27,7 +27,7 @@ func configurePayments(s *payment.Service, get func(string) string) (web.Payment
 		}
 	}
 	s.Gateways = map[payment.Provider]payment.Gateway{}
-	s.WalletEnabled = false // No live top-ups before a durable wallet ledger exists.
+
 	if id := env("SEP_TERMINAL_ID"); id != "" {
 		cb := env("SEP_CALLBACK_URL")
 		if !bank.HTTPS(cb) || !bank.HTTPS(api.ReceiptURL) {
@@ -46,6 +46,7 @@ func configurePayments(s *payment.Service, get func(string) string) (web.Payment
 			s.Default = payment.IranTarakonesh
 		}
 	}
+	s.WalletEnabled = len(s.Gateways) > 0 && s.TopUps != nil && s.Billing != nil && s.Orders != nil
 	switch strings.ToLower(env("PAYMENT_PROVIDER")) {
 	case "":
 		return api, nil

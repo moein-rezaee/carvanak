@@ -111,7 +111,11 @@ type Orders interface {
 	PaymentStatus(context.Context, string, int) error
 	ClosePaid(context.Context, string) error
 }
+type TopUpOrders interface {
+	CreateTopUp(context.Context, uuid.UUID, string, string, Amount) (string, error)
+}
 type Billing interface {
+	IssueForPayment(context.Context, string, Amount) (string, error)
 	OrderPayable(context.Context, string, Amount) (bool, error)
 	PaymentTarget(context.Context, string, string, Amount) (string, bool, error)
 	Settle(context.Context, string, string, string, string, Amount) (string, error)
@@ -123,6 +127,7 @@ type Documents interface {
 type Service struct {
 	Store         Store
 	Orders        Orders
+	TopUps        TopUpOrders
 	Documents     Documents
 	Billing       Billing
 	Gateways      map[Provider]Gateway
@@ -196,7 +201,21 @@ func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet
 	if q.Provider != Sep && q.Provider != IranTarakonesh {
 		return empty, bad("InvalidPaymentProvider", "Invalid payment provider.")
 	}
-	if !wallet {
+	if wallet && s.TopUps != nil {
+		if s.Billing == nil || s.Orders == nil || s.Gateways[q.Provider] == nil {
+			return empty, &Fault{503, "PaymentServiceUnavailable", "Payment service is not configured."}
+		}
+		if !q.Amount.IsInteger() {
+			return empty, bad("InvalidAmount", "Amount must be in whole Rials.")
+		}
+		id, e := s.TopUps.CreateTopUp(ctx, *q.TopUpIntentID, user, phone, q.Amount)
+		if e != nil {
+			return empty, e
+		}
+		// Only the order module can select the source document for a top-up.
+		q.OrderID, q.InvoiceID = &id, nil
+	}
+	if !wallet || s.TopUps != nil {
 		p.Order = q.OrderID
 		p.Invoice = q.InvoiceID
 		p.Reference = text(q.OrderID)
@@ -363,12 +382,28 @@ func (s *Service) complete(ctx context.Context, p *Record) error {
 	p.Attempt = &now
 	p.Failure = nil
 	fail := func(code string) error { p.Failure = &code; return s.Store.SavePayment(ctx, p) }
-	if p.Purpose == Wallet && !s.WalletEnabled {
+	if p.Purpose == Wallet && p.Order == nil && (!s.WalletEnabled || s.TopUps != nil) {
 		return fail("WalletTopUpDisabled")
 	}
 	if p.Order != nil {
 		if e := s.Orders.PaymentStatus(ctx, *p.Order, 3); e != nil {
 			return fail("OrderNotFound")
+		}
+	}
+	// A confirmed top-up must be resumable even if new starts are disabled.
+	if p.Purpose == Wallet && p.Order != nil {
+		if s.Billing == nil {
+			return fail("InvoiceCreationFailed")
+		}
+		if p.Invoice == nil {
+			id, e := s.Billing.IssueForPayment(ctx, *p.Order, p.Amount)
+			if e != nil {
+				return fail("InvoiceCreationFailed")
+			}
+			p.Invoice = &id
+			if e = s.Store.SavePayment(ctx, p); e != nil {
+				return e
+			}
 		}
 	}
 	if p.Receipt == nil {
@@ -378,7 +413,7 @@ func (s *Service) complete(ctx context.Context, p *Record) error {
 		}
 		p.Receipt = &id
 	}
-	if p.Purpose == Checkout && s.Billing != nil {
+	if s.Billing != nil && (p.Purpose == Checkout || p.Order != nil) {
 		id, e := s.Billing.Settle(ctx, text(p.Order), text(p.Invoice), p.ID.String(), *p.Receipt, p.Amount)
 		if e != nil {
 			return fail("InvoiceCreationFailed")
@@ -423,7 +458,13 @@ func (s *Service) FailCallback(ctx context.Context, id uuid.UUID, provider Provi
 	if strings.EqualFold(state, "Canceled") || strings.EqualFold(state, "Cancelled") {
 		p.Status = Cancelled
 	}
-	return s.Store.SavePayment(ctx, p)
+	if e = s.Store.SavePayment(ctx, p); e != nil {
+		return e
+	}
+	if p.Purpose == Wallet && p.Order != nil {
+		return s.Orders.PaymentStatus(ctx, *p.Order, 4)
+	}
+	return nil
 }
 func (s *Service) Refund(ctx context.Context, id uuid.UUID) error {
 	p, e := s.Store.FindPayment(ctx, id)

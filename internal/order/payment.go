@@ -3,6 +3,8 @@ package order
 import (
 	"carvanak/internal/payment"
 	"context"
+	"errors"
+	"github.com/google/uuid"
 )
 
 func (s Service) CheckPayment(ctx context.Context, id, phone string, total Amount) error {
@@ -35,4 +37,13 @@ func (s Service) PaymentStatus(ctx context.Context, id string, status int) error
 }
 func (s Service) ClosePaid(ctx context.Context, id string) error {
 	return s.Close(ctx, []string{id}, true)
+}
+
+func (s Service) CreateTopUp(ctx context.Context, intent uuid.UUID, user, phone string, total Amount) (string, error) {
+	id, err := s.Wallet(ctx, TopUp{TopUpIntentID: intent, UserID: user, PhoneNumber: phone, Amount: total})
+	var f *Fault
+	if errors.As(err, &f) {
+		return "", &payment.Fault{Status: f.Status, Code: f.Code, Detail: f.Detail}
+	}
+	return id, err
 }

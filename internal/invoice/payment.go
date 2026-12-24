@@ -58,3 +58,14 @@ func (s Service) OrderPayable(ctx context.Context, id string, amount Amount) (bo
 	terms, e := s.Store.InvoiceValues(ctx, id)
 	return terms == nil || terms.NetPrice.Equal(amount.Decimal), e
 }
+
+func (s Service) IssueForPayment(ctx context.Context, orderID string, total Amount) (string, error) {
+	doc, err := s.FromOrder(ctx, orderID, false)
+	if err != nil {
+		return "", err
+	}
+	if doc.Paid || doc.Net == nil || !doc.Net.Equal(total.Decimal) {
+		return "", errors.New("invoice settlement mismatch")
+	}
+	return doc.ID, nil
+}
