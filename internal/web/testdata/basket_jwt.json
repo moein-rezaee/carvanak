@@ -1,0 +1,837 @@
+[
+  {
+    "case": "malformed",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "challenge": "Bearer error=\"invalid_token\"",
+    "result": {}
+  },
+  {
+    "case": "wrong-key",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "challenge": "Bearer error=\"invalid_token\", error_description=\"The signature key was not found\"",
+    "result": {}
+  },
+  {
+    "case": "issuer",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "challenge": "Bearer error=\"invalid_token\", error_description=\"The issuer 'other' is invalid\"",
+    "result": {}
+  },
+  {
+    "case": "audience",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "challenge": "Bearer error=\"invalid_token\", error_description=\"The audience 'other' is invalid\"",
+    "result": {}
+  },
+  {
+    "case": "no-exp",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "challenge": "Bearer error=\"invalid_token\", error_description=\"The token has no expiration\"",
+    "result": {}
+  },
+  {
+    "case": "expired",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "challenge": "Bearer error=\"invalid_token\", error_description=\"The token expired at '12/24/2026 07:50:50'\"",
+    "result": {}
+  },
+  {
+    "case": "future",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "challenge": "Bearer error=\"invalid_token\", error_description=\"The token is not valid before '12/24/2026 08:00:50'\"",
+    "result": {}
+  },
+  {
+    "case": "combined",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 403,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "case": "case",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 403,
+    "challenge": "",
+    "result": {}
+  },
+  {
+    "case": "db",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 500,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/500",
+      "title": "Unexpected server error.",
+      "status": 500,
+      "detail": "An unexpected error occurred. Please try again later.",
+      "instance": "/v1/api/Me/Basket",
+      "errorCode": "server_error"
+    }
+  },
+  {
+    "case": "conflict",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 409,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/409",
+      "title": "یک عملیات همزمان روی سبد خرید رخ داد. لطفاً دوباره تلاش کنید.",
+      "status": 409,
+      "detail": "یک عملیات همزمان روی سبد خرید رخ داد. لطفاً دوباره تلاش کنید.",
+      "instance": "/v1/api/Me/Basket",
+      "errorCode": "BasketMutationInProgress"
+    }
+  },
+  {
+    "case": "grace",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.658927+00:00",
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  },
+  {
+    "case": "array",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.658927+00:00",
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  },
+  {
+    "case": "admin",
+    "path": "Me/Basket",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.658927+00:00",
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  },
+  {
+    "case": "add",
+    "path": "Me/Basket/Items",
+    "method": "POST",
+    "body": {
+      "itemId": "10000000-0000-4000-8000-000000000001",
+      "saleTypeId": "00000000-0000-4000-8000-000000000003",
+      "quantity": 1
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.689694+00:00",
+      "totalPrice": 150000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 1,
+          "unitPrice": 150000,
+          "netPrice": 150000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "replace",
+    "path": "Me/Basket/Items",
+    "method": "POST",
+    "body": {
+      "itemId": "10000000-0000-4000-8000-000000000001",
+      "saleTypeId": "00000000-0000-4000-8000-000000000003",
+      "quantity": 2.5
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.692653+00:00",
+      "totalPrice": 375000.0,
+      "discountAmount": 0.0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 2.5,
+          "unitPrice": 150000,
+          "netPrice": 375000.0,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "update",
+    "path": "Me/Basket/Items/e0c90683-3976-426a-8825-0f65cf41094c",
+    "method": "PUT",
+    "body": {
+      "quantity": 2
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.697192+00:00",
+      "totalPrice": 300000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 2,
+          "unitPrice": 150000,
+          "netPrice": 300000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "address",
+    "path": "Me/Basket/SetAddress",
+    "method": "POST",
+    "body": {
+      "addressId": "20000000-0000-4000-8000-000000000001"
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": "20000000-0000-4000-8000-000000000001",
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.700829+00:00",
+      "totalPrice": 300000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 2,
+          "unitPrice": 150000,
+          "netPrice": 300000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "payment",
+    "path": "Me/Basket/SetPaymentMethod",
+    "method": "POST",
+    "body": {
+      "paymentMethod": 1
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": "20000000-0000-4000-8000-000000000001",
+      "deliveryMethod": 1,
+      "paymentMethod": 1,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.705174+00:00",
+      "totalPrice": 300000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 2,
+          "unitPrice": 150000,
+          "netPrice": 300000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "delivery",
+    "path": "Me/Basket/SetDeliveryMethod",
+    "method": "POST",
+    "body": {
+      "deliveryMethod": 2
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": "20000000-0000-4000-8000-000000000001",
+      "deliveryMethod": 2,
+      "paymentMethod": 1,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.710007+00:00",
+      "totalPrice": 300000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 2,
+          "unitPrice": 150000,
+          "netPrice": 300000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "merge",
+    "path": "Me/Basket/Merge",
+    "method": "POST",
+    "body": {
+      "guestBasketItems": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "quantity": 4
+        },
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "quantity": 3
+        }
+      ]
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": "20000000-0000-4000-8000-000000000001",
+      "deliveryMethod": 2,
+      "paymentMethod": 1,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.720524+00:00",
+      "totalPrice": 600000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 4,
+          "unitPrice": 150000,
+          "netPrice": 600000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "read",
+    "path": "Basket/b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": "20000000-0000-4000-8000-000000000001",
+      "deliveryMethod": 2,
+      "paymentMethod": 1,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.720524+00:00",
+      "totalPrice": 600000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 4,
+          "unitPrice": 150000,
+          "netPrice": 600000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "page",
+    "path": "Basket/Paged",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "items": [
+        {
+          "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+          "status": 1,
+          "userId": "a",
+          "couponCode": null,
+          "addressId": "20000000-0000-4000-8000-000000000001",
+          "deliveryMethod": 2,
+          "paymentMethod": 1,
+          "createdAt": "2026-12-24T07:55:50.658917+00:00",
+          "updatedAt": "2026-12-24T07:55:50.720524+00:00",
+          "totalPrice": 600000,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "shippingCost": 0,
+          "currency": "IRR",
+          "isGuest": false,
+          "items": [
+            {
+              "id": "e0c90683-3976-426a-8825-0f65cf41094c",
+              "itemId": "10000000-0000-4000-8000-000000000001",
+              "saleTypeId": "00000000-0000-4000-8000-000000000003",
+              "unitId": null,
+              "quantity": 4,
+              "unitPrice": 150000,
+              "netPrice": 600000,
+              "titleSnapshot": "آزمون",
+              "imageUrlSnapshot": null,
+              "imageUrl": null,
+              "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+              "discountPercent": null,
+              "taxAmount": null,
+              "maxQuantity": 10
+            }
+          ]
+        }
+      ],
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    }
+  },
+  {
+    "case": "remove",
+    "path": "Me/Basket/Items/e0c90683-3976-426a-8825-0f65cf41094c",
+    "method": "DELETE",
+    "body": null,
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": "20000000-0000-4000-8000-000000000001",
+      "deliveryMethod": 2,
+      "paymentMethod": 1,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.732052+00:00",
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  },
+  {
+    "case": "clear",
+    "path": "Me/Basket",
+    "method": "DELETE",
+    "body": null,
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.735088+00:00",
+      "totalPrice": 0,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": []
+    }
+  },
+  {
+    "case": "coupon",
+    "path": "Me/Basket/ApplyCoupon",
+    "method": "POST",
+    "body": {
+      "couponCode": "TEST"
+    },
+    "status": 501,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/501",
+      "title": "Coupon functionality is not yet available. Please try again later.",
+      "status": 501,
+      "detail": "Coupon functionality is not yet available. Please try again later.",
+      "instance": "/v1/api/Me/Basket/ApplyCoupon",
+      "errorCode": "feature_not_implemented"
+    }
+  },
+  {
+    "case": "add2",
+    "path": "Me/Basket/Items",
+    "method": "POST",
+    "body": {
+      "itemId": "10000000-0000-4000-8000-000000000001",
+      "saleTypeId": "00000000-0000-4000-8000-000000000003",
+      "quantity": 2
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.658917+00:00",
+      "updatedAt": "2026-12-24T07:55:50.738775+00:00",
+      "totalPrice": 300000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "05ba4169-42f8-49ab-9f03-307c57d8e3f9",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 2,
+          "unitPrice": 150000,
+          "netPrice": 300000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "persist",
+    "path": "Me/Basket/Checkout",
+    "method": "POST",
+    "body": {
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "returnUrl": "https://shop.example/return",
+      "callbackUrl": "https://shop.example/callback"
+    },
+    "status": 409,
+    "challenge": "",
+    "result": {
+      "type": "https://httpstatuses.io/409",
+      "title": "Basket state could not be synchronized. Please refresh and try again.",
+      "status": 409,
+      "detail": "Basket state could not be synchronized. Please refresh and try again.",
+      "instance": "/v1/api/Me/Basket/Checkout",
+      "errorCode": "BasketPersistenceConflict"
+    }
+  },
+  {
+    "case": "checkout2",
+    "path": "Me/Basket/Checkout",
+    "method": "POST",
+    "body": {
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "returnUrl": "https://shop.example/return",
+      "callbackUrl": "https://shop.example/callback"
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "basketId": "b2c035ab-13c8-4bd2-98d7-cb51c741a109",
+      "orderId": "30000000-0000-4000-8000-000000000001",
+      "redirectUrl": null
+    }
+  },
+  {
+    "case": "add1",
+    "path": "Me/Basket/Items",
+    "method": "POST",
+    "body": {
+      "itemId": "10000000-0000-4000-8000-000000000001",
+      "saleTypeId": "00000000-0000-4000-8000-000000000003",
+      "quantity": 2
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "id": "f49561fd-14c6-4efd-bc30-3dbebcbcf707",
+      "status": 1,
+      "userId": "a",
+      "couponCode": null,
+      "addressId": null,
+      "deliveryMethod": 1,
+      "paymentMethod": 2,
+      "createdAt": "2026-12-24T07:55:50.758937+00:00",
+      "updatedAt": "2026-12-24T07:55:50.759988+00:00",
+      "totalPrice": 300000,
+      "discountAmount": 0,
+      "taxAmount": 0,
+      "shippingCost": 0,
+      "currency": "IRR",
+      "isGuest": false,
+      "items": [
+        {
+          "id": "9278d305-9432-4f7e-95ec-7d8078d9425d",
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "saleTypeId": "00000000-0000-4000-8000-000000000003",
+          "unitId": null,
+          "quantity": 2,
+          "unitPrice": 150000,
+          "netPrice": 300000,
+          "titleSnapshot": "آزمون",
+          "imageUrlSnapshot": null,
+          "imageUrl": null,
+          "productSnapshot": "{\"Id\":\"10000000-0000-4000-8000-000000000001\",\"Title\":\"\\u0622\\u0632\\u0645\\u0648\\u0646\",\"Code\":\"1\",\"Price\":150000,\"Stock\":10,\"CurrencyId\":null,\"TaxRate\":null,\"ImageUrl\":null}",
+          "discountPercent": null,
+          "taxAmount": null,
+          "maxQuantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "case": "checkout1",
+    "path": "Me/Basket/Checkout",
+    "method": "POST",
+    "body": {
+      "deliveryMethod": 1,
+      "paymentMethod": 1,
+      "returnUrl": "https://shop.example/return",
+      "callbackUrl": "https://shop.example/callback"
+    },
+    "status": 200,
+    "challenge": "",
+    "result": {
+      "basketId": "f49561fd-14c6-4efd-bc30-3dbebcbcf707",
+      "orderId": "30000000-0000-4000-8000-000000000001",
+      "redirectUrl": "https://pay.example/go"
+    }
+  }
+]

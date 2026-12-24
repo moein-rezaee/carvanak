@@ -21,6 +21,10 @@ import (
 var files embed.FS
 
 func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, carts ...basket.Service) http.Handler {
+	return NewWithBasketJWT(auth, products, code, secure, customers, verify, nil, carts...)
+}
+
+func NewWithBasketJWT(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
 	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"display": func(n *catalog.Number, unit string) string {
 		if unit == "IRT" {
 			return n.Shift(-1).String()
@@ -33,7 +37,7 @@ func New(auth identity.Service, products catalog.Service, code string, secure bo
 	mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
 	api := customerHTTP(customers, verify, ownerSession(auth.Store), catalogHTTP(products, ownerSession(auth.Store)))
 	if len(carts) > 0 {
-		api = basketHTTP(carts[0], verify, ownerSession(auth.Store), api)
+		api = basketHTTP(carts[0], verify, ownerSession(auth.Store), api, jwtAuth)
 	}
 	mux.HandleFunc("/v1/api/", api)
 	mux.Handle("GET /assets/", http.FileServerFS(files))

@@ -52,7 +52,7 @@ func basketFixture(t *testing.T) (sqlite.DB, basket.Service, string, string) {
 func basketHandler(s basket.Service, user, scope string) http.HandlerFunc {
 	return basketHTTP(s, func(*http.Request) (CustomerIdentity, bool) {
 		return CustomerIdentity{Subject: user, VerifiedPhone: testPhone, Scopes: []string{scope}}, scope != ""
-	}, nil, http.NotFound)
+	}, nil, http.NotFound, nil)
 }
 func callBasket(t *testing.T, h http.HandlerFunc, m, path, b string, want int) map[string]any {
 	t.Helper()

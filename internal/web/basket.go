@@ -15,7 +15,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc) http.HandlerFunc {
+func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc, auth *BasketJWT) http.HandlerFunc {
 	var locks sync.Map
 	return catalogRecovery(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/api/"), "/"))
@@ -93,7 +93,16 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 		}
 		var p CustomerIdentity
 		var ok bool
-		if verify != nil {
+		if auth != nil {
+			var challenge string
+			p, challenge = auth.authenticate(r)
+			if challenge != "" {
+				w.Header().Set("WWW-Authenticate", challenge)
+				w.WriteHeader(401)
+				return
+			}
+			ok = true
+		} else if verify != nil {
 			p, ok = verify(r)
 		}
 		if !ok && admin && owner != nil {
@@ -151,7 +160,7 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 		}
 		defer release()
 		result, e := s.Execute(r.Context(), q)
-		if errors.Is(e, basket.Conflict) {
+		if errors.Is(e, basket.Conflict) && q.Operation != "checkout" && q.Operation != "add" {
 			msg := "یک عملیات همزمان روی سبد خرید رخ داد. لطفاً دوباره تلاش کنید."
 			serviceProblem(w, r, 409, "BasketMutationInProgress", msg, msg)
 			return

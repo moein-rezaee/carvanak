@@ -105,7 +105,11 @@ func main() {
 		}()
 		defer func() { stop(); <-done }()
 	}
-	mux.Handle("/", web.New(identity.Service{Store: db}, products, code, *secure, customer.Service{Store: db}, web.LocalCustomer(db), basket.Service{Store: db, Products: products.Store, Profiles: customer.Service{Store: db}}))
+	basketJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_BASKET_JWT_ISSUER"), os.Getenv("CARVANAK_BASKET_JWT_AUDIENCE"), os.Getenv("CARVANAK_BASKET_JWT_SECRET"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	mux.Handle("/", web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, customer.Service{Store: db}, web.LocalCustomer(db), basketJWT, basket.Service{Store: db, Products: products.Store, Profiles: customer.Service{Store: db}}))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
