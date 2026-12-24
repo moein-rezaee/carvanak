@@ -30,6 +30,10 @@ func NewBasketJWT(issuer, audience, secret string) (*BasketJWT, error) {
 
 type basketClaims struct {
 	jwt.RegisteredClaims
+	Permissions jwt.ClaimStrings `json:"permission"`
+	Mobile      string           `json:"mobile"`
+	PhoneNumber string           `json:"phone_number"`
+	LegacyPhone string           `json:"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone"`
 	Phone       string           `json:"phone"`
 	Role        jwt.ClaimStrings `json:"role"`
 	LegacyRoles jwt.ClaimStrings `json:"http://schemas.microsoft.com/ws/2008/06/identity/claims/role"`
@@ -46,7 +50,7 @@ func (c *basketClaims) UnmarshalJSON(data []byte) error {
 	}
 	for k := range fields {
 		switch k {
-		case "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
+		case "permission", "mobile", "phone_number", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "iss", "aud", "exp", "nbf", "sub", "phone", "scope", "role", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
 		default:
 			delete(fields, k)
 		}
@@ -63,6 +67,9 @@ func (a *BasketJWT) authenticate(r *http.Request) (CustomerIdentity, string) {
 	return a.authenticateFor(r, false)
 }
 func (a *BasketJWT) authenticateFor(r *http.Request, orderPolicy bool) (CustomerIdentity, string) {
+	return a.parseIdentity(r, orderPolicy, false)
+}
+func (a *BasketJWT) parseIdentity(r *http.Request, orderPolicy, paymentPolicy bool) (CustomerIdentity, string) {
 	scheme, raw, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 	raw = strings.TrimSpace(raw)
 	if !strings.EqualFold(scheme, "Bearer") || raw == "" {
@@ -91,6 +98,30 @@ func (a *BasketJWT) authenticateFor(r *http.Request, orderPolicy bool) (Customer
 	// OrderService checks all role claims. BasketService checks only the first short role.
 	if orderPolicy && (slices.Contains(c.Role, "SuperAdmin") || slices.Contains(c.LegacyRoles, "SuperAdmin")) {
 		role = "SuperAdmin"
+	}
+	if paymentPolicy {
+		if role != "SuperAdmin" && (slices.Contains(c.Role, "operator") || slices.Contains(c.LegacyRoles, "operator")) {
+			role = "operator"
+		}
+		var granted []string
+		for _, scope := range c.Scope {
+			for _, k := range strings.Split(scope, " ") {
+				granted = append(granted, strings.ToLower(k))
+			}
+		}
+		for _, k := range c.Permissions {
+			granted = append(granted, strings.ToLower(k))
+		}
+		c.Scope = granted
+		if c.Phone == "" {
+			c.Phone = c.PhoneNumber
+		}
+		if c.Phone == "" {
+			c.Phone = c.Mobile
+		}
+		if c.Phone == "" {
+			c.Phone = c.LegacyPhone
+		}
 	}
 	return CustomerIdentity{Subject: c.Subject, VerifiedPhone: c.Phone, Role: role, Scopes: c.Scope}, ""
 }

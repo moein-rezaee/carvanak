@@ -6,6 +6,7 @@ import (
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
 	"carvanak/internal/order"
+	"carvanak/internal/payment"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/web"
@@ -118,8 +119,19 @@ func main() {
 	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
 	verify := web.LocalCustomer(db)
 	carts := basket.Service{Store: db, Products: products.Store, Profiles: profiles, Orders: orders}
+	payments := &payment.Service{Store: db, Documents: db, Orders: orders}
+	paymentAPI, err := configurePayments(payments, os.Getenv)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if len(payments.Gateways) > 0 {
+		carts.Payments = payments
+	}
+	paymentDone := make(chan struct{})
+	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
+	defer func() { stop(); <-paymentDone }()
 	shopHandler := web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, profiles, verify, basketJWT, carts)
-	mux.Handle("/", web.WithOrders(shopHandler, orders, db, verify, orderJWT))
+	mux.Handle("/", paymentAPI.Wrap(web.WithOrders(shopHandler, orders, db, verify, orderJWT), db, verify))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()

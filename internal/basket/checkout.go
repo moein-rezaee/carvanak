@@ -20,7 +20,7 @@ type Orders interface {
 	CreateOrder(context.Context, OrderRequest) (uuid.UUID, error)
 }
 type Payments interface {
-	StartPayment(ctx context.Context, order uuid.UUID, total Amount, returnURL, callbackURL string) (string, error)
+	StartPayment(ctx context.Context, order uuid.UUID, total Amount, returnURL, callbackURL, user, phone string) (string, error)
 }
 type Result struct {
 	BasketID uuid.UUID `json:"basketId"`
@@ -170,7 +170,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 	}
 	if e == nil && q.PaymentMethod == 1 {
 		var link string
-		link, e = s.Payments.StartPayment(ctx, order, c.Total, q.ReturnURL, q.CallbackURL)
+		link, e = s.Payments.StartPayment(ctx, order, c.Total, q.ReturnURL, q.CallbackURL, q.User, q.Phone)
 		if e == nil && link == "" {
 			e = errors.New("empty redirect")
 		}

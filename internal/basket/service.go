@@ -148,6 +148,34 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 	if e != nil {
 		return nil, e
 	}
+	// An online order already owns its stock. Resume only this checkout
+	// without recalculating prices, reserving twice or changing payment method.
+	if c != nil && c.Payment == 1 && (c.Status == Active || c.Status == Locked && time.Since(c.Updated) >= 5*time.Minute) {
+		if recovery, ok := s.Orders.(CheckoutRecovery); ok {
+			id, err := recovery.CommittedCheckout(ctx, c.ID)
+			if err != nil {
+				return nil, err
+			}
+			if id != uuid.Nil {
+				if q.Operation == "get" {
+					return s.current(ctx, c)
+				}
+				if q.Operation != "checkout" || q.PaymentMethod != 1 || q.DeliveryMethod != c.Delivery {
+					return nil, Conflict
+				}
+				if s.Payments == nil {
+					return nil, &Fault{503, "PaymentServiceUnavailable", "Payment service is not configured."}
+				}
+				link, err := s.Payments.StartPayment(ctx, id, c.Total, q.ReturnURL, q.CallbackURL, q.User, q.Phone)
+				if err != nil {
+					return nil, err
+				}
+				c.Status = CheckedOut
+				c.Updated = time.Now().UTC()
+				return Result{BasketID: c.ID, OrderID: id, Redirect: &link}, s.Store.SaveBasket(ctx, c, fresh(c.User))
+			}
+		}
+	}
 	// A committed pay-in-store order is authoritative even when the process
 	// stopped before SaveBasket finalized the old basket. Never repeat payment.
 	if c != nil && c.Status == Locked && c.Payment == 2 {

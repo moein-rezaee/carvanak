@@ -10,7 +10,7 @@ grep -q '^FROM scratch$' Dockerfile
 grep -q '^ENTRYPOINT .*"/carvanak"' Dockerfile
 if grep -Ei '^(FROM .*node|RUN .*npm|CMD )' Dockerfile; then exit 1; fi
 deps=$(go list -deps ./cmd/carvanak)
-for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity; do
+for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/payment carvanak/internal/platform/bank carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity; do
   echo "$deps" | grep -Fxq "$pkg" || { echo "Missing runtime dependency $pkg"; exit 1; }
 done
 imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/basket)
@@ -22,5 +22,11 @@ fi
 imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/order)
 if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web))'; then
   echo 'Order must use ports for infrastructure'
+  exit 1
+fi
+
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/payment)
+if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/internal/(platform|web|order))'; then
+  echo 'Payment relies on gateway, document, storage and order ports'
   exit 1
 fi

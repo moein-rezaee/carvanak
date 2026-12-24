@@ -141,7 +141,7 @@ func (p *checkoutProbe) CreateOrder(_ context.Context, r basket.OrderRequest) (u
 	}
 	return uuid.New(), nil
 }
-func (p *checkoutProbe) StartPayment(_ context.Context, _ uuid.UUID, _ basket.Amount, _, _ string) (string, error) {
+func (p *checkoutProbe) StartPayment(_ context.Context, _ uuid.UUID, _ basket.Amount, _, _, _, _ string) (string, error) {
 	if p.fail {
 		return "", errors.New("gateway unavailable")
 	}

@@ -19,7 +19,7 @@ func LocalCustomer(s identity.CustomerSessions) CustomerVerifier {
 		if e != nil || p == "" {
 			return CustomerIdentity{}, false
 		}
-		principal := CustomerIdentity{VerifiedPhone: p, Subject: p, Scopes: []string{"basket.self", "order.self"}}
+		principal := CustomerIdentity{VerifiedPhone: p, Subject: p, Scopes: []string{"basket.self", "order.self", "payment.self"}}
 		for _, route := range customerRoutes {
 			if route.Kind == "Me" {
 				principal.Permissions = append(principal.Permissions, route.Permission)
