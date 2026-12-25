@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>راهنمای طراحی کاروانک</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      body {
+        background: var(--soft);
+      }
+      main {
+        width: min(1060px, 92%);
+        margin: 32px auto;
+      }
+      section {
+        margin-block: 18px;
+      }
+      .row,
+      .between {
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 36px);
+      }
+      h2 {
+        font-size: 19px;
+        margin-bottom: 16px;
+      }
+      nav a {
+        font-weight: bold;
+        color: var(--brand);
+        padding: 8px;
+      }
+      .swatch {
+        flex: 1 1 124px;
+        min-width: 0;
+      }
+      .swatch i {
+        display: block;
+        height: 74px;
+        border-radius: var(--control);
+        margin-bottom: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 278px), 1fr));
+        gap: 16px;
+      }
+      .grid section {
+        margin: 0;
+      }
+      .sample {
+        font-size: 27px;
+        font-weight: bold;
+      }
+      .price {
+        font-size: 22px;
+      }
+      input {
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: var(--control);
+        padding: 10px;
+        width: 100%;
+        margin-top: 5px;
+      }
+      [aria-invalid="true"] {
+        border-color: var(--accent);
+      }
+      .error {
+        color: var(--accent);
+      }
+      .controlset {
+        margin-block: 18px;
+      }
+      .card {
+        width: 218px;
+      }
+      .card img {
+        width: 144px;
+        margin: auto;
+      }
+      .card h3 {
+        margin-block: 8px;
+      }
+      .spec {
+        flex: 1;
+        min-width: 200px;
+        line-height: 2;
+      }
+      .spec p {
+        margin-bottom: 12px;
+      }
+    </style>
+    <script defer src="icons.js"></script>
+    <script defer src="ui.js"></script>
+    <script defer src="system.js"></script>
+  </head>
+  <body>
+    <main id="app"></main>
+    <dialog id="modal"></dialog>
+    <div role="status" id="toast"></div>
+  </body>
+</html>

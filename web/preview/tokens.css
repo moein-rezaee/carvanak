@@ -1,0 +1,275 @@
+@font-face {
+  font-family: Peyda;
+  src: url(../../internal/web/assets/PeydaFaNumWeb-Regular.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: Peyda;
+  src: url(../../internal/web/assets/PeydaFaNumWeb-Bold.woff2);
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --ink: #172e32;
+  --muted: #607075;
+  --brand: #08665d;
+  --deep: #064e49;
+  --tint: #e6f4f0;
+  --accent: #bc4c21;
+  --peach: #ffede1;
+  --bg: #fff;
+  --soft: #f5f7f6;
+  --line: #e4e9e7;
+  --control: 13px;
+  --card: 20px;
+  --dialog: 26px;
+  --gap: 20px;
+  --shadow: 0 12px 40px #13343612;
+  --step: 4px;
+  --body: 15px;
+  --small: 13px;
+  --title: 24px;
+  --ease: 160ms ease;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    var(--body)/1.8 Peyda,
+    Tahoma,
+    sans-serif;
+  font-synthesis: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.55;
+}
+h1,
+h2 {
+  font-size: var(--title);
+}
+a,
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+a {
+  text-decoration: none;
+}
+button,
+input,
+select {
+  border: none;
+  background: none;
+  padding: 0;
+}
+button,
+a,
+select {
+  cursor: pointer;
+  transition:
+    background var(--ease),
+    color var(--ease);
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+a:hover,
+button:hover {
+  color: var(--brand);
+}
+:focus-visible {
+  outline: 3px solid #e08b44;
+  outline-offset: 3px;
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+small,
+.sub {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.row,
+.between,
+.btn,
+.brand,
+.icon,
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.between {
+  justify-content: space-between;
+}
+.brand {
+  font-size: 26px;
+  font-weight: bold;
+  gap: 7px;
+  line-height: 1;
+  color: var(--deep);
+}
+.brand svg {
+  width: 44px;
+  height: 44px;
+}
+.btn,
+.icon {
+  justify-content: center;
+  border-radius: var(--control);
+  font-weight: bold;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.icon {
+  width: 44px;
+  flex-shrink: 0;
+}
+.btn {
+  padding: 9px 19px;
+}
+.primary {
+  background: var(--brand);
+  color: white;
+}
+.primary:hover {
+  color: white;
+  background: var(--deep);
+}
+.outline {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.outline:hover,
+.icon:hover {
+  background: var(--soft);
+}
+.pill {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 30px;
+  font-size: 13px;
+  gap: 5px;
+  font-weight: bold;
+  background: var(--tint);
+  color: var(--brand);
+}
+.box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--card);
+  padding: 22px;
+}
+[hidden] {
+  display: none !important;
+}
+dialog {
+  background: var(--bg);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--dialog);
+  padding: 22px;
+  width: min(470px, 94vw);
+  max-height: 85dvh;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: #112e3366;
+}
+dialog .between {
+  margin-bottom: 16px;
+}
+dialog h2 {
+  font-size: 20px;
+}
+dialog .line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  justify-content: start;
+  text-align: start;
+}
+dialog img {
+  width: 64px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 12px;
+}
+dialog .btn {
+  margin-top: 14px;
+}
+#toast {
+  position: fixed;
+  inset: auto 50% 24px auto;
+  transform: translateX(50%);
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+  z-index: 10;
+  max-width: 90vw;
+  width: max-content;
+}
+#toast:not(:empty) {
+  padding: 12px 24px;
+}
+@media (max-width: 720px) {
+  :root {
+    --title: 20px;
+    --body: 14px;
+    --gap: 14px;
+  }
+  .box {
+    padding: 16px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand svg {
+    width: 36px;
+    height: 36px;
+  }
+  .btn {
+    padding: 8px 14px;
+  }
+  .icon {
+    width: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+button:disabled,
+button:disabled:hover {
+  opacity: 0.52;
+  cursor: not-allowed;
+  background: var(--soft);
+  color: var(--muted);
+}
