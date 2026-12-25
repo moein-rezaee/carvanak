@@ -70,7 +70,7 @@ const cards = (indices) =>
       return `<article class="card"><div class="between">${discount(p, b)}${heart(i)}</div><a href="${link(i)}">${image(i, n)}<div class="between sub">${c}<span class="row score">${icon("star", 15)}${r}</span></div><h3>${n}</h3><div class="money"><del>${fa(b)}</del>${price(p)}</div></a></article>`;
     })
     .join("")}</div>`;
-const home = `<section class="hero"><div><div class="eyebrow row">${icon("mountain", 24)} مجموعهٔ سفر و کمپینگ</div><h1>خانه‌ات را به دل <em>کوه</em> ببر</h1><p>برای شب‌های پرستاره، از چادر تا کیسه‌خواب</p><a class="btn primary" href="product.html">دیدن چادر آروان ${icon("arrow-left")}</a></div></section>
+const home = `<section class="hero"><div><div class="eyebrow row">${icon("mountain", 24)} مجموعهٔ سفر و کمپینگ</div><h1>خانه‌ات را به دل <em>کوه</em> ببر</h1><p>برای شب‌های پرستاره، از چادر تا کیسه‌خواب</p><a class="btn primary" data-tone="primary" href="product.html">دیدن چادر آروان ${icon("arrow-left")}</a></div></section>
 <section class="cats" aria-label="دسته‌بندی محصولات">${categories}</section>
 <section id="offers"><div class="between heading"><h2 class="row">${icon("flame", 27)}پیشنهادهای ویژه</h2><button class="more" data-act="all">مشاهدهٔ همه ${icon("chevron-left", 17)}</button></div>${cards([1, 0, 2, 4, 3, 5])}</section>`;
 const options = [
@@ -112,15 +112,18 @@ ${current ? "" : `<div class="colors"><b>رنگ انتخابی <span id="color">
 <a class="more row" href="#spec">توضیحات و مشخصات ${icon("chevron-down", 17)}</a></div>
 <aside class="box purchase"><div class="between"><b>فروشنده</b><span class="row">${icon("badge-check", 18)} کاروانک</span></div>
 <div class="benefits">${[
-  ["package-check", "موجود در انبار"],
-  ["truck", cost >= 3000000 ? "ارسال رایگان" : "ارسال از فردا"],
+  ["package-check", "موجود در انبار", "success"],
+  ["truck", cost >= 3000000 ? "ارسال رایگان" : "ارسال از فردا", "info"],
   ["shield-check", "ضمانت اصالت کالا"],
   ["rotate-ccw", "۷ روز فرصت بازگشت"],
 ]
-  .map(([i, v]) => `<div class="row">${icon(i, 19)}${v}</div>`)
+  .map(
+    ([i, v, tone = "default"]) =>
+      `<div class="row" data-tone="${tone}">${icon(i, 19)}${v}</div>`,
+  )
   .join("")}</div>
-<div class="between"><b>تعداد</b><div class="stepper row">${control("plus", "افزایش تعداد", "plus")}<b id="qty">۱</b>${control("minus", "کاهش تعداد", "minus")}</div></div>
-<div class="money"><div>${discount(cost, old)} <del id="was">${fa(old)}</del></div><span id="total">${price(cost)}</span></div><button class="btn primary" data-act="add">${icon("shopping-bag")}افزودن به سبد خرید</button></aside></section>
+<div class="between"><b>تعداد</b><div class="stepper row">${control("plus", "افزایش تعداد", "plus")}<b id="qty" aria-live="polite">۱</b>${control("minus", "کاهش تعداد", "minus")}</div></div>
+<div class="alert" data-tone="warning" id="limit" hidden>${icon("circle-help", 16)}حداکثر ۱۰ عدد در هر انتخاب</div><div class="money"><div>${discount(cost, old)} <del id="was">${fa(old)}</del></div><span id="total">${price(cost)}</span></div><button class="btn primary" data-tone="primary" data-act="add">${icon("shopping-bag")}افزودن به سبد خرید</button></aside></section>
 <section class="box description" id="spec"><h2>معرفی محصول</h2><p>${current ? name + " برای سفرهای طبیعت‌گردی طراحی شده است. پیش از خرید، مشخصات بالا را با نیازهای سفر خود مقایسه کنید." : "چادر دو نفرهٔ آروان با تیرک‌های متقاطع و فضای خواب ۲۱۰ در ۱۴۰ سانتی‌متر برای سفرهای دونفره طراحی شده است. وزن ۲٫۴ کیلوگرمی آن را هنگام تقسیم بار بین دو کوله در نظر بگیرید."}</p>
 <details id="reviews"><summary>دیدگاه خریداران · ${rating} از ۵</summary><p>سارا · خریدار<br>به‌موقع رسید و رنگش دقیقاً مثل عکس بود.</p></details></section>
 <div class="heading"><h2>همراهان دیگر سفر</h2></div>${cards([0, 1, 2, 3, 4, 5].filter((i) => i !== current))}`;
@@ -131,7 +134,7 @@ if (detail) {
   const bar = document.createElement("div");
   bar.className = "mobileBuy";
   bar.innerHTML =
-    '<button data-act="add" class="btn primary">' +
+    '<button data-act="add" class="btn primary" data-tone="primary">' +
     icon("shopping-bag", 18) +
     'افزودن به سبد خرید</button><span id="mobileTotal">' +
     price(cost) +
@@ -178,6 +181,9 @@ function update() {
 }
 function quantity(n) {
   qty = Math.min(10, Math.max(1, n));
+  document.querySelector('[data-act="minus"]').disabled = qty === 1;
+  document.querySelector('[data-act="plus"]').disabled = qty === 10;
+  document.querySelector("#limit").hidden = qty !== 10;
   document.querySelector("#qty").textContent = fa(qty);
   document.querySelector("#mobileTotal").innerHTML = document.querySelector(
     "#total",
@@ -219,6 +225,7 @@ Object.assign(actions, {
       likes.includes(i)
         ? "به علاقه‌مندی‌ها اضافه شد"
         : "از علاقه‌مندی‌ها حذف شد",
+      likes.includes(i) ? "success" : "neutral",
     );
   },
   pic: (i, e) => {
@@ -265,8 +272,10 @@ Object.assign(actions, {
                 `<div class="line">${image(color ? 8 : id)}<div>${products[id][0]}<br><small>${id ? "" : options[color][0] + " · "}${fa(qty)} عدد</small><br>${price(products[id][2] * qty)}</div>${control("x", "حذف", "remove:" + i)}</div>`,
             )
             .join("") +
-            `<div class="between">جمع سبد ${price(cart.reduce((s, x) => s + products[x.id][2] * x.qty, 0))}</div><small>سبد آزمایشی است و پرداخت انجام نمی‌شود.</small>`
+            `<div class="between">جمع سبد ${price(cart.reduce((s, x) => s + products[x.id][2] * x.qty, 0))}</div><div class="alert" data-tone="info">${icon("circle-help", 18)}سبد آزمایشی است و پرداخت انجام نمی‌شود.</div>`
         : "سبد خرید شما خالی است.",
     ),
 });
 update();
+
+if (detail) quantity(1);

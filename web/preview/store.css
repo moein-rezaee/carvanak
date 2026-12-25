@@ -67,7 +67,7 @@ nav.between {
 }
 .links a svg,
 .heading h2 svg {
-  color: var(--accent);
+  color: var(--coral);
 }
 .hero {
   margin-top: 24px;
@@ -83,7 +83,7 @@ nav.between {
 .hero h1 {
   font-size: clamp(34px, 3.55vw, 52px);
   margin: 7px 0 2px;
-  color: #112f30;
+  color: #331f2b;
 }
 .hero em {
   color: var(--brand);
@@ -91,7 +91,7 @@ nav.between {
 }
 .hero p {
   font-size: 18px;
-  color: #364848;
+  color: #58434a;
 }
 .eyebrow,
 .more {
@@ -121,17 +121,17 @@ nav.between {
   gap: 10px;
   border-radius: 17px;
   padding: 17px 5px;
-  background: #eef5f2;
-  color: #205951;
+  background: #fbedf1;
+  color: #842341;
 }
 .cats button:nth-child(2n),
 .menu button:nth-child(2n) {
-  color: #805334;
-  background: #fbf1e7;
+  color: #824811;
+  background: #fff4da;
 }
 .cats button:nth-child(3n) {
-  background: #eff3f7;
-  color: #354e6b;
+  background: #fff0ed;
+  color: #9d3446;
 }
 .cats button:hover,
 .menu button:hover {
@@ -166,23 +166,23 @@ nav.between {
   font-size: 16px;
 }
 .off {
-  color: white;
-  background: #cb552d;
+  color: #41290c;
+  background: var(--accent);
   display: inline-block;
   font-size: 14px;
   padding: 0 10px;
   border-radius: 10px;
 }
 .like {
-  color: #70817f;
+  color: #876d77;
 }
 .liked svg {
-  color: #c94435;
-  fill: #ffe9e5;
+  color: var(--coral);
+  fill: #ffe3e5;
 }
 .score svg {
-  color: #efa320;
-  fill: #efa320;
+  color: var(--accent);
+  fill: var(--accent);
 }
 .score {
   gap: 6px;
@@ -378,7 +378,7 @@ dd {
   line-height: 2.1;
   margin-top: 10px;
   max-width: 88ch;
-  color: #49595d;
+  color: #58484f;
 }
 .description h2 {
   font-size: 20px;
@@ -614,7 +614,7 @@ dialog .line .icon {
     justify-content: space-between;
     align-items: center;
     padding: 12px 4.5% calc(12px + env(safe-area-inset-bottom));
-    box-shadow: 0 -4px 24px #172e3214;
+    box-shadow: 0 -4px 24px #30232c14;
     border-radius: 20px 20px 0 0;
     z-index: 3;
   }
@@ -677,4 +677,31 @@ dialog .line .icon {
   .hero p {
     font-size: 15px;
   }
+}
+
+.benefits [data-tone] svg,
+.benefits [data-tone="success"] {
+  color: var(--tone-fg);
+}
+.benefits [data-tone="success"] {
+  font-weight: bold;
+}
+.score span {
+  color: var(--success-text);
+}
+dialog .line [data-act^="remove"] {
+  color: var(--danger-text);
+  background: var(--danger-soft);
+}
+@media (max-width: 720px) {
+  body[data-page="product"] #toast {
+    bottom: 94px;
+  }
+}
+
+.stepper button:disabled svg {
+  color: var(--disabled-text);
+}
+#limit {
+  margin-top: 12px;
 }

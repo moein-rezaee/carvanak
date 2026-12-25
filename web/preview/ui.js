@@ -7,11 +7,13 @@ const icon = (name, size = 21) =>
   `<svg aria-hidden="true" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${icons[name]}</svg>`;
 const control = (name, label, action, extra = "") =>
   `<button class="icon ${extra}" title="${label}" aria-label="${label}" data-act="${action}">${icon(name)}</button>`;
-const brand = `<a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M3 39V24Q3 10 24 2Q45 10 45 24V39Q45 44 40 44H8Q3 44 3 39Z"/><circle cx="31" cy="16" r="4" fill="#ffb365"/><path d="M9 35L20 18L31 35M24 35L32 24L39 35" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg>کاروانک</a>`;
+const brand = `<a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M3 39V24Q3 10 24 2Q45 10 45 24V39Q45 44 40 44H8Q3 44 3 39Z"/><circle cx="31" cy="16" r="4" fill="var(--accent)"/><path d="M9 35L20 18L31 35M24 35L32 24L39 35" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg>کاروانک</a>`;
 let timer;
-function notice(text) {
+function notice(text, tone = "info") {
   clearTimeout(timer);
-  toast.textContent = text;
+  toast.dataset.tone = tone;
+  toast.innerHTML = icon(tone === "success" ? "circle-check" : "bell", 18);
+  toast.append(text);
   timer = setTimeout(() => (toast.textContent = ""), 2600);
 }
 function show(title, html) {

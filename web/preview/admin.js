@@ -54,7 +54,8 @@ const data = [
     [165, 215, 203, 251, 197, 269, 282.4],
   ],
 ];
-const palette = ["#ed985b", "#5b85c5", "#118375", "#b6c4ca"];
+const tones = ["info", "info", "success", "danger"];
+const palette = ["#6ba5fa", "var(--info)", "var(--success)", "var(--danger)"];
 const tileNames = [
   "فروش کل",
   "تعداد سفارش‌ها",
@@ -87,7 +88,7 @@ function stats() {
   return tileNames
     .map(
       (t, i) =>
-        `<article class="box tile"><div class="between"><div class="row"><i>${icon(tileIcons[i], 19)}</i>${t}</div><span class="pill ${i === 2 ? "negative" : ""}">${icon(i === 2 ? "trending-down" : "trending-up", 15)}${fa(
+        `<article class="box tile"><div class="between"><div class="row"><i>${icon(tileIcons[i], 19)}</i>${t}</div><span class="pill" data-tone="${i === 2 ? "danger" : "success"}">${icon(i === 2 ? "trending-down" : "trending-up", 15)}${fa(
           [
             [18.6, 12.4, 3.2, 5.5],
             [14, 9, 2, 4.6],
@@ -117,14 +118,14 @@ function graph() {
   return `<div class="between"><h2>روند فروش</h2><small>میلیون تومان</small></div><div class="legend row"><span>دورهٔ جاری</span><span>دورهٔ قبل</span></div><div class="chart" dir="ltr">
  <div class="axis">${[4, 3, 2, 1, 0].map((x) => `<span>${fa((x * max) / 4)}</span>`).join("")}</div>
  <svg role="img" aria-label="فروش به میلیون تومان، ${current.map((n, i) => labels[i] + " " + fa(n)).join("، ")}" viewBox="0 -5 600 190" preserveAspectRatio="none">
- <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#169887" stop-opacity=".23"/><stop offset="1" stop-color="#169887" stop-opacity=".015"/></linearGradient></defs>
+ <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--brand)" stop-opacity=".23"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/></linearGradient></defs>
  ${[0, 45, 90, 135, 180].map((y) => `<path d="M0 ${y}H600" stroke="var(--line)" stroke-dasharray="4 4"/>`).join("")}
  <path d="${prev}" stroke="#a3b3bd" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
- <path d="${d} V180 H0Z" fill="url(#area)"/><path d="${d}" fill="none" stroke="#0a8978" stroke-width="3.5"/>
+ <path d="${d} V180 H0Z" fill="url(#area)"/><path d="${d}" fill="none" stroke="var(--brand)" stroke-width="3.5"/>
  ${points(current)
    .map(
      ([x, y], i) =>
-       `<circle cx="${x}" cy="${y}" r="4.5" stroke="#0a8978" stroke-width="3" fill="white"><title>${labels[i]} · ${fa(current[i])} میلیون تومان</title></circle>`,
+       `<circle cx="${x}" cy="${y}" r="4.5" stroke="var(--brand)" stroke-width="3" fill="white"><title>${labels[i]} · ${fa(current[i])} میلیون تومان</title></circle>`,
    )
    .join("")}</svg>
  <div class="ticks">${labels.map((x) => `<span>${x}</span>`).join("")}</div></div>`;
@@ -151,7 +152,8 @@ function breakdown() {
   });
   return `<h2>وضعیت سفارش‌ها</h2><div class="distribution"><div class="ring" style="background:conic-gradient(${segments.join(",")})"><div><b>${fa(total)}</b><small>سفارش</small></div></div><div class="stateList">${states.map((s, i) => `<div class="between"><span><i style="background:${palette[i]}"></i>${s}</span><b>${fa(counts[i])}</b></div>`).join("")}</div></div>`;
 }
-const badge = (i) => `<span class="pill s${i}">${states[i]}</span>`;
+const badge = (i) =>
+  `<span class="pill" data-tone="${tones[i]}">${icon(["clock-3", "truck", "circle-check", "x"][i], 14)}${states[i]}</span>`;
 function rows(arr = orders) {
   return arr
     .map(
@@ -167,7 +169,7 @@ function draw() {
 }
 app.innerHTML = `<div class="shell"><aside>${brand}<small>مدیریت فروشگاه</small>${sections.map(([ic, n], i) => `${i === 6 ? "<small>ابزارها</small>" : ""}<button data-act="section:${i}">${icon(ic, 19)}${n}${i === 1 ? "<b>۲۴</b>" : ""}</button>`).join("")}<a class="btn outline" href="index.html">${icon("store", 19)}مشاهدهٔ فروشگاه ${icon("arrow-up-left", 17)}</a></aside>
 <div class="workspace"><header class="between"><div class="row">${control("menu", "منو", "side", "hamburger")}<button class="quick" data-act="search">${icon("search", 19)}جستجو در پنل… <kbd>⌘ K</kbd></button></div><div class="row tools">${control("moon", "تغییر پوسته", "theme")}${control("bell", "اعلان‌ها", "alerts", "alerts")}<button class="profile" data-act="profile"><b>م ر</b><span>معین رضایی<small>مدیر فروشگاه</small></span>${icon("chevron-down", 16)}</button></div></header>
-<main><div class="between intro"><div><h1>پیشخوان فروشگاه</h1><p class="sub">خوش آمدی، معین! اینجا خلاصهٔ عملکرد فروشگاهت را می‌بینی.</p></div><div class="row"><label class="btn outline">${icon("calendar-days", 18)}<select aria-label="بازه گزارش">${periods.map((x) => `<option>${x}</option>`).join("")}</select>${icon("chevron-down", 16)}</label><button class="btn primary" data-act="report">${icon("download", 18)}دریافت گزارش</button></div></div>
+<main><div class="between intro"><div><h1>پیشخوان فروشگاه</h1><p class="sub">خوش آمدی، معین! اینجا خلاصهٔ عملکرد فروشگاهت را می‌بینی.</p></div><div class="row"><label class="btn outline">${icon("calendar-days", 18)}<select aria-label="بازه گزارش">${periods.map((x) => `<option>${x}</option>`).join("")}</select>${icon("chevron-down", 16)}</label><button class="btn" data-tone="primary" data-act="report">${icon("download", 18)}دریافت گزارش</button></div></div>
 <section class="tiles"></section><section class="charts"><article class="box trend"></article><article class="box split"></article></section>
 <section class="box latest" id="orders"><div class="between"><h2>آخرین سفارش‌ها</h2><button class="btn outline" data-act="filter">${icon("list-filter", 17)}<span id="filter">همهٔ وضعیت‌ها</span>${icon("chevron-down", 14)}</button></div><div class="scroll"><table><thead><tr>${["سفارش", "مشتری", "محصول", "مبلغ (تومان)", "وضعیت", "ساعت", ""].map((n) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${rows()}</tbody></table></div></section><footer>پیش‌نمایش کاروانک · تمام داده‌ها آزمایشی هستند.</footer></main></div></div>`;
 draw();
@@ -262,7 +264,7 @@ Object.assign(actions, {
   alerts: () =>
     show(
       "اعلان‌ها",
-      '<button class="line" data-act="order:1048">سفارش جدید نگار احمدی دریافت شد.</button>',
+      '<div class="alert" data-tone="warning">موجودی فانوس هیرکان به ۲ عدد رسیده است.</div><button class="line" data-act="order:1048">سفارش جدید نگار احمدی دریافت شد.</button>',
     ),
   report: () => {
     const a = document.createElement("a");

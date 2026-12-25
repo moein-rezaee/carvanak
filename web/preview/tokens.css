@@ -10,21 +10,22 @@
   font-display: swap;
 }
 :root {
-  --ink: #172e32;
-  --muted: #607075;
-  --brand: #08665d;
-  --deep: #064e49;
-  --tint: #e6f4f0;
-  --accent: #bc4c21;
-  --peach: #ffede1;
+  --ink: #30232c;
+  --muted: #70636b;
+  --brand: #941b40;
+  --deep: #701431;
+  --tint: #fbeaf0;
+  --coral: #df5265;
+  --accent: #f7b627;
+  --peach: #fff2d6;
   --bg: #fff;
-  --soft: #f5f7f6;
-  --line: #e4e9e7;
+  --soft: #f9f6f7;
+  --line: #eee5e8;
   --control: 13px;
   --card: 20px;
   --dialog: 26px;
   --gap: 20px;
-  --shadow: 0 12px 40px #13343612;
+  --shadow: 0 12px 40px #46112212;
   --step: 4px;
   --body: 15px;
   --small: 13px;
@@ -95,7 +96,7 @@ button:hover {
   color: var(--brand);
 }
 :focus-visible {
-  outline: 3px solid #e08b44;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 svg {
@@ -196,7 +197,7 @@ dialog {
   box-shadow: var(--shadow);
 }
 dialog::backdrop {
-  background: #112e3366;
+  background: #32101d66;
 }
 dialog .between {
   margin-bottom: 16px;
@@ -228,8 +229,8 @@ dialog .btn {
   inset: auto 50% 24px auto;
   transform: translateX(50%);
   border-radius: 14px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--tone-bg, var(--ink));
+  color: var(--tone-fg, var(--bg));
   box-shadow: var(--shadow);
   z-index: 10;
   max-width: 90vw;
@@ -266,10 +267,189 @@ dialog .btn {
     transition: none !important;
   }
 }
+.dark {
+  color-scheme: dark;
+  --soft: #20181e;
+  --bg: #30252c;
+  --line: #4b3944;
+  --ink: #fff7fa;
+  --muted: #d6c0ca;
+  --deep: #ffd0dc;
+  --brand: #ffa0b6;
+  --tint: #52293a;
+}
+.dark .primary {
+  background: #941b40;
+}
+.dark .brand svg {
+  color: #a32c51;
+}
+
+/* Semantic roles use separate surfaces and text for readable labels. */
+:root {
+  --focus: #2563eb;
+  --primary: var(--brand);
+  --primary-text: #941b40;
+  --primary-soft: #fbeaf0;
+  --secondary: var(--coral);
+  --secondary-text: #ad324a;
+  --secondary-soft: #ffedf0;
+  --accent-text: #784800;
+  --accent-soft: #fff4d4;
+  --success: #15803d;
+  --success-text: #146536;
+  --success-soft: #e3f6eb;
+  --info: #2563eb;
+  --info-text: #174eb5;
+  --info-soft: #eaf1ff;
+  --warning: #d97706;
+  --warning-text: #8c4705;
+  --warning-soft: #fff1d9;
+  --danger: #dc2626;
+  --danger-text: #b91c1c;
+  --danger-soft: #ffebeb;
+  --default: #334155;
+  --default-text: #334155;
+  --default-soft: #e9eef4;
+  --neutral: #64748b;
+  --neutral-text: #475569;
+  --neutral-soft: #f1f5f9;
+  --disabled: #cbd5e1;
+  --disabled-text: #435166;
+  --disabled-soft: #e2e8f0;
+}
+.dark {
+  --focus: #a2c6ff;
+  --primary-text: #ffa0b6;
+  --primary-soft: #52293a;
+  --secondary-text: #ff9aa7;
+  --secondary-soft: #532736;
+  --accent-text: #ffcf69;
+  --accent-soft: #503912;
+  --success-text: #82e9ad;
+  --success-soft: #123d2c;
+  --info-text: #a2c6ff;
+  --info-soft: #1a3458;
+  --warning-text: #ffbf67;
+  --warning-soft: #492f14;
+  --danger-text: #ffa6a6;
+  --danger-soft: #54232a;
+  --default-text: #e0e8f4;
+  --default-soft: #374152;
+  --neutral-text: #ced9e6;
+  --neutral-soft: #36404c;
+  --disabled-text: #bec8d5;
+  --disabled-soft: #394351;
+}
+[data-tone="primary"] {
+  --tone-solid: var(--primary);
+  --tone-on: #fff;
+  --tone-fg: var(--primary-text);
+  --tone-bg: var(--primary-soft);
+}
+[data-tone="secondary"] {
+  --tone-solid: var(--secondary);
+  --tone-on: #20040c;
+  --tone-fg: var(--secondary-text);
+  --tone-bg: var(--secondary-soft);
+}
+[data-tone="accent"] {
+  --tone-solid: var(--accent);
+  --tone-on: #41290c;
+  --tone-fg: var(--accent-text);
+  --tone-bg: var(--accent-soft);
+}
+[data-tone="success"] {
+  --tone-solid: var(--success);
+  --tone-on: #fff;
+  --tone-fg: var(--success-text);
+  --tone-bg: var(--success-soft);
+}
+[data-tone="info"] {
+  --tone-solid: var(--info);
+  --tone-on: #fff;
+  --tone-fg: var(--info-text);
+  --tone-bg: var(--info-soft);
+}
+[data-tone="warning"] {
+  --tone-solid: var(--warning);
+  --tone-on: #241500;
+  --tone-fg: var(--warning-text);
+  --tone-bg: var(--warning-soft);
+}
+[data-tone="danger"] {
+  --tone-solid: var(--danger);
+  --tone-on: #fff;
+  --tone-fg: var(--danger-text);
+  --tone-bg: var(--danger-soft);
+}
+[data-tone="default"] {
+  --tone-solid: var(--default);
+  --tone-on: #fff;
+  --tone-fg: var(--default-text);
+  --tone-bg: var(--default-soft);
+}
+[data-tone="neutral"] {
+  --tone-solid: var(--neutral);
+  --tone-on: #fff;
+  --tone-fg: var(--neutral-text);
+  --tone-bg: var(--neutral-soft);
+}
+[data-tone="disabled"] {
+  --tone-solid: var(--disabled);
+  --tone-on: #334155;
+  --tone-fg: var(--disabled-text);
+  --tone-bg: var(--disabled-soft);
+}
+
+.pill[data-tone],
+.alert,
+.btn[data-tone][data-variant="soft"] {
+  color: var(--tone-fg);
+  background: var(--tone-bg);
+}
+.btn[data-tone] {
+  background: var(--tone-solid);
+  color: var(--tone-on);
+  border: 1px solid transparent;
+}
+.btn[data-tone]:is([data-variant="outline"], [data-variant="ghost"]) {
+  background: transparent;
+  color: var(--tone-fg);
+}
+.btn[data-tone][data-variant="outline"] {
+  border-color: currentColor;
+}
+.btn[data-tone]:enabled:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.btn[data-tone]:enabled:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 0 3px currentColor;
+}
 button:disabled,
-button:disabled:hover {
-  opacity: 0.52;
+button:disabled:hover,
+.btn[data-tone]:disabled {
   cursor: not-allowed;
-  background: var(--soft);
-  color: var(--muted);
+  background: var(--disabled-soft);
+  color: var(--disabled-text);
+  border-color: var(--disabled);
+}
+.alert,
+#toast:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.alert {
+  padding: 10px 14px;
+  border-radius: var(--control);
+}
+[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.error {
+  color: var(--danger-text);
 }

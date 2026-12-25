@@ -1,25 +1,8 @@
 body {
   background: var(--soft);
-  --soft: #f5f7f8;
+  --soft: #f9f7f8;
   --card: 18px;
   --gap: 18px;
-}
-.dark {
-  color-scheme: dark;
-  --soft: #102123;
-  --bg: #1a3033;
-  --line: #35494d;
-  --ink: #f4faf9;
-  --muted: #b3c5c6;
-  --deep: #81dfcd;
-  --brand: #70cfbb;
-  --tint: #234844;
-}
-.dark .primary {
-  background: #11675d;
-}
-.dark .brand svg {
-  color: #178175;
 }
 .shell {
   display: grid;
@@ -101,8 +84,8 @@ header {
 }
 .profile b {
   border-radius: 50%;
-  background: #ffdfca;
-  color: #893e21;
+  background: #ffd9dc;
+  color: #812241;
   width: 42px;
   line-height: 42px;
   text-align: center;
@@ -134,7 +117,7 @@ kbd {
   inset: 10px 11px auto auto;
   width: 7px;
   height: 7px;
-  background: #d46444;
+  background: var(--danger);
   border-radius: 50%;
   border: 1px solid var(--bg);
 }
@@ -185,16 +168,16 @@ select {
   color: var(--brand);
 }
 .tile:nth-child(2) i {
-  color: #496eab;
-  background: #e8effb;
+  color: var(--info-text);
+  background: var(--info-soft);
 }
 .tile:nth-child(3) i {
-  color: #b96530;
-  background: #fff0df;
+  color: var(--warning-text);
+  background: var(--warning-soft);
 }
 .tile:nth-child(4) i {
-  color: #885ba6;
-  background: #f4eafa;
+  color: var(--default-text);
+  background: var(--default-soft);
 }
 .tile .between:first-child {
   font-size: 14px;
@@ -205,11 +188,11 @@ select {
 }
 .tile .between:last-child {
   margin-top: 17px;
-  color: var(--brand);
+  color: var(--success-text);
   gap: 3px;
 }
 .tile:nth-child(3) .between:last-child {
-  color: #d16845;
+  color: var(--danger-text);
 }
 .tile strong {
   font-size: clamp(20px, 1.65vw, 27px);
@@ -224,10 +207,6 @@ select {
 .tile .between:last-child svg {
   flex-shrink: 1;
   min-width: 0;
-}
-.negative {
-  color: #ac4729;
-  background: #fff0e8;
 }
 .tile .pill {
   padding: 2px 7px;
@@ -260,7 +239,7 @@ select {
   display: block;
   width: 9px;
   height: 9px;
-  background: #0a8978;
+  background: var(--brand);
   border-radius: 50%;
 }
 .legend span + span:before {
@@ -381,18 +360,6 @@ td button {
   color: var(--brand);
   font-weight: bold;
 }
-.s0 {
-  color: #9a500d;
-  background: #fff0dc;
-}
-.s1 {
-  color: #37659f;
-  background: #eaf1ff;
-}
-.s3 {
-  background: var(--soft);
-  color: var(--muted);
-}
 footer {
   font-size: 12px;
   color: var(--muted);
@@ -418,7 +385,8 @@ footer {
     font-size: 13px;
   }
   .tile .pill svg {
-    display: none;
+    width: 12px;
+    height: 12px;
   }
   .charts {
     grid-template-columns: 1.5fr 1fr;
