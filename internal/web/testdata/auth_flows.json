@@ -1,0 +1,948 @@
+[
+  {
+    "route": "licenses/issue",
+    "status": 200,
+    "body": {
+      "licenseId": "@licenseId",
+      "serialNumber": "@serial",
+      "activationKey": "@activation",
+      "keyPrefix": "@keyPrefix"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "tenantId": "local",
+      "customerId": "buyer",
+      "customerName": "سارا",
+      "productId": "sku",
+      "features": "sale,view",
+      "machineHash": "test-machine"
+    }
+  },
+  {
+    "route": "licenses/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@licenseId",
+          "tenantId": "local",
+          "customerId": "buyer",
+          "customerName": "سارا",
+          "productId": "sku",
+          "serialNumber": "@serial",
+          "keyPrefix": "@keyPrefix",
+          "status": 1,
+          "expiresAtUtc": null,
+          "features": "sale,view",
+          "maxCompanies": null,
+          "maxDevices": null,
+          "maxDeviceGroups": null,
+          "machineHash": "test-machine",
+          "boundAtUtc": "@timestamp",
+          "signingKeyId": "@keyId",
+          "issuedAtUtc": "@timestamp",
+          "revokedAtUtc": null,
+          "statusReason": null,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "licenses/find?id=@licenseId",
+    "status": 200,
+    "body": {
+      "id": "@licenseId",
+      "tenantId": "local",
+      "customerId": "buyer",
+      "customerName": "سارا",
+      "productId": "sku",
+      "serialNumber": "@serial",
+      "keyPrefix": "@keyPrefix",
+      "status": 1,
+      "expiresAtUtc": null,
+      "features": "sale,view",
+      "maxCompanies": null,
+      "maxDevices": null,
+      "maxDeviceGroups": null,
+      "machineHash": "test-machine",
+      "boundAtUtc": "@timestamp",
+      "signingKeyId": "@keyId",
+      "issuedAtUtc": "@timestamp",
+      "revokedAtUtc": null,
+      "statusReason": null,
+      "createdAtUtc": "@timestamp",
+      "updatedAtUtc": null
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "license-events/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@id1",
+          "tenantId": "local",
+          "licenseId": "@licenseId",
+          "action": "license.issue",
+          "actor": "svc-test",
+          "outcome": "succeeded",
+          "detail": "serial=@serial;product=sku",
+          "occurredAtUtc": "@timestamp",
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "signing-keys/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@id2",
+          "tenantId": "local",
+          "keyId": "@keyId",
+          "publicKeyPem": "@pem",
+          "status": 1,
+          "retiredAtUtc": null,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ]
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "licenses/export?id=@licenseId",
+    "status": 200,
+    "body": {
+      "formatVersion": 2,
+      "tenantId": "local",
+      "productId": "sku",
+      "serialNumber": "@serial",
+      "keyId": "@keyId",
+      "customerName": "سارا",
+      "allowedMachineHash": "test-machine",
+      "expireDate": null,
+      "issuedAt": "@timestamp",
+      "features": [
+        "sale",
+        "view"
+      ],
+      "limits": {
+        "maxCompanies": null,
+        "maxDevices": null,
+        "maxDeviceGroups": null
+      },
+      "signature": "@signature"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "licenses/renew",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "id": "@licenseId",
+      "expiresAtUtc": "2099-01-02T00:00:00Z"
+    }
+  },
+  {
+    "route": "licenses/amend",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "id": "@licenseId",
+      "features": "shop",
+      "maxCompanies": 2
+    }
+  },
+  {
+    "route": "licenses/unbind",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "id": "@licenseId"
+    }
+  },
+  {
+    "route": "licenses/suspend",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "id": "@licenseId",
+      "reason": "test"
+    }
+  },
+  {
+    "route": "licenses/resume",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "id": "@licenseId"
+    }
+  },
+  {
+    "route": "licenses/revoke",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "id": "@licenseId",
+      "reason": "test"
+    }
+  },
+  {
+    "route": "signing-keys/rotate",
+    "status": 200,
+    "body": {
+      "keyId": "@rotatedKeyId",
+      "publicKeyPem": "@pem"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {
+      "tenantId": "local"
+    }
+  },
+  {
+    "route": "referrer-types/create",
+    "status": 200,
+    "body": {
+      "typeId": "@typeId"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "tenantId": "local",
+      "key": "partner",
+      "name": "همکار",
+      "commissionPercent": 10,
+      "reward": 2
+    }
+  },
+  {
+    "route": "referrer-types/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@typeId",
+          "tenantId": "local",
+          "key": "partner",
+          "name": "همکار",
+          "commissionPercent": 10,
+          "reward": 2,
+          "active": true,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "my-referrers/register",
+    "status": 200,
+    "body": {
+      "referrerId": "@referrerId",
+      "code": "@code"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "typeId": "@typeId",
+      "displayName": "مینا"
+    }
+  },
+  {
+    "route": "my-referrers/find",
+    "status": 200,
+    "body": {
+      "referrer": {
+        "id": "@referrerId",
+        "tenantId": "local",
+        "ownerId": "svc-test",
+        "displayName": "مینا",
+        "typeId": "@typeId",
+        "code": "@code",
+        "status": 1,
+        "createdAtUtc": "@timestamp",
+        "updatedAtUtc": null
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrers/activate",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "id": "@referrerId"
+    }
+  },
+  {
+    "route": "referrers/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@referrerId",
+          "tenantId": "local",
+          "ownerId": "svc-test",
+          "displayName": "مینا",
+          "typeId": "@typeId",
+          "code": "@code",
+          "status": 1,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": "@timestamp"
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrers/find?id=@referrerId",
+    "status": 200,
+    "body": {
+      "referrer": {
+        "id": "@referrerId",
+        "tenantId": "local",
+        "ownerId": "svc-test",
+        "displayName": "مینا",
+        "typeId": "@typeId",
+        "code": "@code",
+        "status": 1,
+        "createdAtUtc": "@timestamp",
+        "updatedAtUtc": "@timestamp"
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrers/resolve?tenantId=local&code=@code",
+    "status": 200,
+    "body": {
+      "referrerId": "@referrerId",
+      "valid": true
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrer-types/update",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "PUT",
+    "module": "referral",
+    "input": {
+      "id": "@typeId",
+      "name": "همکاری",
+      "commissionPercent": 12,
+      "reward": 2,
+      "active": true
+    }
+  },
+  {
+    "route": "referrer-types/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@typeId",
+          "tenantId": "local",
+          "key": "partner",
+          "name": "همکاری",
+          "commissionPercent": 12,
+          "reward": 2,
+          "active": true,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": "@timestamp"
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "attributions/record",
+    "status": 200,
+    "body": {
+      "attributionId": "@attributionId",
+      "commission": 12000
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "tenantId": "local",
+      "customerId": "buyer",
+      "code": "@code",
+      "purchaseRef": "purchase-1",
+      "amount": 100000
+    }
+  },
+  {
+    "route": "attributions/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@attributionId",
+          "tenantId": "local",
+          "referrerId": "@referrerId",
+          "purchaseRef": "purchase-1",
+          "customerId": "buyer",
+          "amount": 100000,
+          "commissionPercent": 12,
+          "commission": 12000,
+          "reward": 2,
+          "status": 1,
+          "settlementRef": null,
+          "occurredAtUtc": "@timestamp",
+          "settledAtUtc": null,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "my-attributions/search",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@attributionId",
+          "tenantId": "local",
+          "referrerId": "@referrerId",
+          "purchaseRef": "purchase-1",
+          "customerId": "buyer",
+          "amount": 100000,
+          "commissionPercent": 12,
+          "commission": 12000,
+          "reward": 2,
+          "status": 1,
+          "settlementRef": null,
+          "occurredAtUtc": "@timestamp",
+          "settledAtUtc": null,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "attributions/summary?tenantId=local&referrerId=@referrerId",
+    "status": 200,
+    "body": {
+      "accrued": 12000,
+      "settled": 0,
+      "count": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "my-attributions/summary",
+    "status": 200,
+    "body": {
+      "accrued": 12000,
+      "settled": 0,
+      "count": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "attributions/settle",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "id": "@attributionId",
+      "settlementRef": "receipt-1"
+    }
+  },
+  {
+    "route": "attributions/record",
+    "status": 200,
+    "body": {
+      "attributionId": "@secondId",
+      "commission": 24000
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "tenantId": "local",
+      "customerId": "buyer",
+      "code": "@code",
+      "purchaseRef": "purchase-2",
+      "amount": 200000
+    }
+  },
+  {
+    "route": "attributions/cancel",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "id": "@secondId"
+    }
+  },
+  {
+    "route": "referrers/suspend",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {
+      "id": "@referrerId"
+    }
+  },
+  {
+    "route": "my-tickets/create",
+    "status": 200,
+    "body": {
+      "ticketId": "@ticketId",
+      "number": 1
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "subject": "سفارش",
+      "message": "زمان ارسال",
+      "category": 5,
+      "priority": 2
+    }
+  },
+  {
+    "route": "ticket-events/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@id1",
+          "tenantId": "local",
+          "ticketId": "@ticketId",
+          "action": "ticket.create",
+          "actor": "svc-test",
+          "outcome": "succeeded",
+          "detail": "number=1",
+          "occurredAtUtc": "@timestamp",
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "my-tickets/search",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@ticketId",
+          "tenantId": "local",
+          "number": 1,
+          "ownerId": "svc-test",
+          "ownerName": "svc-test",
+          "subject": "سفارش",
+          "productSlug": null,
+          "category": 5,
+          "priority": 2,
+          "status": 2,
+          "assigneeId": null,
+          "assigneeName": null,
+          "lastMessageAtUtc": "@timestamp",
+          "resolvedAtUtc": null,
+          "closedAtUtc": null,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "my-tickets/find?id=@ticketId",
+    "status": 200,
+    "body": {
+      "ticket": {
+        "id": "@ticketId",
+        "tenantId": "local",
+        "number": 1,
+        "ownerId": "svc-test",
+        "ownerName": "svc-test",
+        "subject": "سفارش",
+        "productSlug": null,
+        "category": 5,
+        "priority": 2,
+        "status": 2,
+        "assigneeId": null,
+        "assigneeName": null,
+        "lastMessageAtUtc": "@timestamp",
+        "resolvedAtUtc": null,
+        "closedAtUtc": null,
+        "createdAtUtc": "@timestamp",
+        "updatedAtUtc": null
+      },
+      "messages": [
+        {
+          "id": "@id2",
+          "tenantId": "local",
+          "ticketId": "@ticketId",
+          "author": 1,
+          "authorId": "svc-test",
+          "authorName": "svc-test",
+          "text": "زمان ارسال",
+          "isInternal": false,
+          "attachment": null,
+          "postedAtUtc": "@timestamp",
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ]
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "@ticketId",
+          "tenantId": "local",
+          "number": 1,
+          "ownerId": "svc-test",
+          "ownerName": "svc-test",
+          "subject": "سفارش",
+          "productSlug": null,
+          "category": 5,
+          "priority": 2,
+          "status": 2,
+          "assigneeId": null,
+          "assigneeName": null,
+          "lastMessageAtUtc": "@timestamp",
+          "resolvedAtUtc": null,
+          "closedAtUtc": null,
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ],
+      "totalCount": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/reply",
+    "status": 200,
+    "body": {
+      "messageId": "@messageId"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId",
+      "text": "پاسخ"
+    }
+  },
+  {
+    "route": "tickets/stats?tenantId=local",
+    "status": 200,
+    "body": {
+      "open": 0,
+      "awaitingSupport": 0,
+      "awaitingCustomer": 1,
+      "resolved": 0,
+      "closed": 0,
+      "unassigned": 1
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "my-tickets/resolve",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId"
+    }
+  },
+  {
+    "route": "my-tickets/close",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId"
+    }
+  },
+  {
+    "route": "my-tickets/reopen",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId"
+    }
+  },
+  {
+    "route": "tickets/find?id=@ticketId",
+    "status": 200,
+    "body": {
+      "ticket": {
+        "id": "@ticketId",
+        "tenantId": "local",
+        "number": 1,
+        "ownerId": "svc-test",
+        "ownerName": "svc-test",
+        "subject": "سفارش",
+        "productSlug": null,
+        "category": 5,
+        "priority": 2,
+        "status": 1,
+        "assigneeId": null,
+        "assigneeName": null,
+        "lastMessageAtUtc": "@timestamp",
+        "resolvedAtUtc": null,
+        "closedAtUtc": null,
+        "createdAtUtc": "@timestamp",
+        "updatedAtUtc": "@timestamp"
+      },
+      "messages": [
+        {
+          "id": "@id2",
+          "tenantId": "local",
+          "ticketId": "@ticketId",
+          "author": 1,
+          "authorId": "svc-test",
+          "authorName": "svc-test",
+          "text": "زمان ارسال",
+          "isInternal": false,
+          "attachment": null,
+          "postedAtUtc": "@timestamp",
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        },
+        {
+          "id": "@messageId",
+          "tenantId": "local",
+          "ticketId": "@ticketId",
+          "author": 2,
+          "authorId": "svc-test",
+          "authorName": "svc-test",
+          "text": "پاسخ",
+          "isInternal": false,
+          "attachment": null,
+          "postedAtUtc": "@timestamp",
+          "createdAtUtc": "@timestamp",
+          "updatedAtUtc": null
+        }
+      ]
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/assign",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId",
+      "assigneeId": "agent",
+      "assigneeName": "Ali"
+    }
+  },
+  {
+    "route": "tickets/release",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId"
+    }
+  },
+  {
+    "route": "tickets/triage",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId",
+      "category": 1,
+      "priority": 3
+    }
+  },
+  {
+    "route": "my-tickets/reply",
+    "status": 200,
+    "body": {
+      "messageId": "@id4"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId",
+      "text": "تشکر"
+    }
+  },
+  {
+    "route": "tickets/resolve",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId"
+    }
+  },
+  {
+    "route": "tickets/close",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId"
+    }
+  },
+  {
+    "route": "tickets/reopen",
+    "status": 204,
+    "body": null,
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {
+      "id": "@ticketId"
+    }
+  }
+]

@@ -173,6 +173,8 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 		return p, ""
 	}
 	if policy == referralPolicyJWT {
+		var tenant string
+		_ = json.Unmarshal(c.Tenant, &tenant)
 		role = ""
 		if slices.Contains(c.Role, "SuperAdmin") {
 			role = "SuperAdmin"
@@ -185,6 +187,7 @@ func (a *BasketJWT) parseIdentity(r *http.Request, policy jwtPolicy) (CustomerId
 		if c.Phone == "" {
 			c.Phone = c.PhoneNumber
 		}
+		return CustomerIdentity{Subject: c.Subject, VerifiedPhone: c.Phone, Role: role, Scopes: c.Scope, Tenant: tenant, Permissions: c.Permissions}, ""
 	}
 	if policy == paymentPolicyJWT {
 		// Kit grants permissions from short role claims only. The controller's

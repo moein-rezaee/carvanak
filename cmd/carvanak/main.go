@@ -28,6 +28,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"syscall"
 	"time"
 )
@@ -41,6 +42,9 @@ func (s installationStore) Install(ctx context.Context, shop identity.Shop, owne
 	if err := s.Store.Install(ctx, shop, owner); err != nil {
 		return err
 	}
+	// This runs once per installation, never on a normal login or purchase.
+	// Return the temporary Argon2 allocation before warming the store.
+	debug.FreeOSMemory()
 	// Installation is already committed. Startup retries cleanup on failure.
 	if err := os.Remove(s.keyPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 		log.Printf("remove consumed setup key: %v", err)

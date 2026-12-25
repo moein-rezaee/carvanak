@@ -8,12 +8,16 @@ import threading
 import time
 
 
-def measure(proc, port, user, key, order):
+def measure(proc, port, user, key, order, metrics=None):
     def rss():
+        if metrics:
+            return metrics()[0]
         return int(subprocess.check_output(
             ["ps", "-o", "rss=", "-p", str(proc.pid)])) / 1024
 
     def cpu_seconds():
+        if metrics:
+            return metrics()[1]
         raw = subprocess.check_output(["ps", "-o", "time=", "-p", str(proc.pid)])
         parts = raw.decode().strip().split(":")
         return sum(float(part) * 60**i for i, part in enumerate(reversed(parts)))

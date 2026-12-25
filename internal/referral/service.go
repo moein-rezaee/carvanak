@@ -26,10 +26,14 @@ const (
 )
 
 type Type struct {
-	ID      string `json:"id"`
-	Key     string `json:"key"`
-	Percent Amount `json:"commissionPercent"`
-	Active  bool   `json:"active"`
+	Name    string     `json:"name,omitempty"`
+	Reward  int        `json:"reward,omitempty"`
+	Created *time.Time `json:"createdAtUtc,omitempty"`
+	Updated *time.Time `json:"updatedAtUtc,omitempty"`
+	ID      string     `json:"id"`
+	Key     string     `json:"key"`
+	Percent Amount     `json:"commissionPercent"`
+	Active  bool       `json:"active"`
 }
 
 var keyPattern = regexp.MustCompile("^[a-z0-9-]{2,40}$")
@@ -43,17 +47,19 @@ func (t *Type) Validate() error {
 }
 
 type Member struct {
-	ID      string    `json:"id"`
-	Owner   string    `json:"ownerId"`
-	TypeID  string    `json:"typeId"`
-	Code    string    `json:"code"`
-	Active  bool      `json:"active"`
-	Created time.Time `json:"createdAt"`
+	DisplayName string     `json:"displayName,omitempty"`
+	Updated     *time.Time `json:"updatedAtUtc,omitempty"`
+	ID          string     `json:"id"`
+	Owner       string     `json:"ownerId"`
+	TypeID      string     `json:"typeId"`
+	Code        string     `json:"code"`
+	Active      bool       `json:"active"`
+	Created     time.Time  `json:"createdAt"`
 }
 
 func Code(v string) string { return strings.ToUpper(strings.TrimSpace(v)) }
 func (m Member) Eligible(t Type, customer string) error {
-	if customer != "" && strings.EqualFold(m.Owner, customer) {
+	if customer != "" && (strings.EqualFold(m.Owner, customer) || strings.EqualFold(strings.TrimPrefix(m.Owner, "jwt:"), customer)) {
 		return Self
 	}
 	if !m.Active || !t.Active {
@@ -67,6 +73,7 @@ type Purchase struct {
 	Amount              Amount
 }
 type Attribution struct {
+	Reward     int       `json:"reward,omitempty"`
 	ID         string    `json:"id"`
 	PurchaseID string    `json:"purchaseId"`
 	OrderID    string    `json:"orderId,omitempty"`
@@ -89,7 +96,7 @@ func Accrue(m Member, t Type, p Purchase) (Attribution, error) {
 		return Attribution{}, e
 	}
 	now := time.Now().UTC()
-	return Attribution{ID: uuid.NewString(), PurchaseID: p.ID, OrderID: p.Order, Customer: p.Customer, MemberID: m.ID, Amount: p.Amount, Percent: t.Percent, Commission: Amount{Decimal: p.Amount.Mul(t.Percent.Decimal).Shift(-2).Round(2)}, Status: "accrued", Created: now, Updated: now}, nil
+	return Attribution{Reward: t.Reward, ID: uuid.NewString(), PurchaseID: p.ID, OrderID: p.Order, Customer: p.Customer, MemberID: m.ID, Amount: p.Amount, Percent: t.Percent, Commission: Amount{Decimal: p.Amount.Mul(t.Percent.Decimal).Shift(-2).Round(2)}, Status: "accrued", Created: now, Updated: now}, nil
 }
 func (a *Attribution) Change(action, reference string) error {
 	reference = strings.TrimSpace(reference)
@@ -139,8 +146,9 @@ type Page[T any] struct {
 }
 type Store interface {
 	SaveReferralType(context.Context, Type, bool) error
+	ReferralType(context.Context, string) (Type, error)
 	ReferralTypes(context.Context, Filter) (Page[Type], error)
-	RegisterMember(context.Context, string, string) (Member, error)
+	RegisterNamedMember(context.Context, string, string, string) (Member, error)
 	SetMemberActive(context.Context, string, bool) (Member, error)
 	Members(context.Context, Filter) (Page[Member], error)
 	ResolveMember(context.Context, string, string) (Member, error)
@@ -161,6 +169,19 @@ func (s Service) Record(ctx context.Context, id, code string) (Attribution, erro
 	p, e := s.Purchases.PaidPurchase(ctx, id)
 	if e != nil {
 		return Attribution{}, e
+	}
+	return s.Store.RecordAttribution(ctx, Code(code), p)
+}
+
+// RecordVerified accepts a purchase reference only when it matches the local
+// paid invoice. A caller cannot choose the commission base or the buyer.
+func (s Service) RecordVerified(ctx context.Context, id, code, customer string, amount Amount) (Attribution, error) {
+	p, err := s.Purchases.PaidPurchase(ctx, id)
+	if err != nil {
+		return Attribution{}, err
+	}
+	if customer != p.Customer || !amount.Equal(p.Amount.Decimal) {
+		return Attribution{}, Invalid
 	}
 	return s.Store.RecordAttribution(ctx, Code(code), p)
 }

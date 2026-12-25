@@ -127,6 +127,9 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 			q[strings.ToLower(k)] = v[0]
 		}
 		if a.Staff && (action == "search" || action == "stats") {
+			if auth != nil && !requiredInput(w, r, 0, "TenantId") {
+				return
+			}
 			target := q["tenantid"]
 			if target == "" && auth == nil {
 				target = "local"
@@ -146,11 +149,18 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 				fail(e)
 				return
 			}
+			if auth != nil && method == "GET" {
+				contractEnums(w, r, v, false)
+				return
+			}
 			reply(w, 200, v)
 		}
 		if method == "GET" {
 			switch action {
 			case "find":
+				if missingID(w, r, q["id"], "Id", "Id") {
+					return
+				}
 				id, e := uuid.Parse(q["id"])
 				if e != nil {
 					fail(t.Invalid)
@@ -217,6 +227,12 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 			w.WriteHeader(415)
 			return
 		}
+		if action == "create" && !requiredInput(w, r, 65536, "Message", "Subject") {
+			return
+		}
+		if action == "reply" && !requiredInput(w, r, 65536, "Text") {
+			return
+		}
 		var c t.Command
 		var input struct {
 			*t.Command
@@ -244,6 +260,9 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 		}
 		c.Action = action
 		if action != "create" {
+			if missingID(w, r, c.ID, "Id", "Id") {
+				return
+			}
 			id, e := uuid.Parse(c.ID)
 			if e != nil || id == uuid.Nil {
 				fail(t.Invalid)

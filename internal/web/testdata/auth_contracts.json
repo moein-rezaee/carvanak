@@ -1,0 +1,967 @@
+[
+  {
+    "route": "licenses/issue",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Features": [
+          "The Features field is required."
+        ],
+        "TenantId": [
+          "The TenantId field is required."
+        ],
+        "ProductId": [
+          "The ProductId field is required."
+        ],
+        "CustomerId": [
+          "The CustomerId field is required."
+        ],
+        "CustomerName": [
+          "The CustomerName field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "licenses/find",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/licenses/find",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "licenses/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "licenses/export",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/licenses/export",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "licenses/renew",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/licenses/renew",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "licenses/amend",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Features": [
+          "The Features field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "licenses/suspend",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Reason": [
+          "The Reason field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "licenses/resume",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/licenses/resume",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "licenses/revoke",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Reason": [
+          "The Reason field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "licenses/unbind",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/licenses/unbind",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "license-events/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "signing-keys/rotate",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "licensing",
+    "input": {}
+  },
+  {
+    "route": "signing-keys/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "licenses/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "license-events/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "signing-keys/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": []
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "licensing",
+    "input": null
+  },
+  {
+    "route": "referrer-types/create",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Key": [
+          "The Key field is required."
+        ],
+        "Name": [
+          "The Name field is required."
+        ],
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "referrer-types/update",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Name": [
+          "The Name field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "PUT",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "referrer-types/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "my-referrers/register",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "DisplayName": [
+          "The DisplayName field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "my-referrers/find",
+    "status": 404,
+    "body": {
+      "type": "https://httpstatuses.io/404",
+      "title": "Referrer 'svc-test' was not found.",
+      "status": 404,
+      "detail": "Referrer 'svc-test' was not found.",
+      "instance": "/api/my-referrers/find",
+      "errorCode": "not_found"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrers/activate",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/referrers/activate",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "referrers/suspend",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/referrers/suspend",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "referrers/find",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/referrers/find",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrers/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrers/resolve",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Code": [
+          "The Code field is required."
+        ],
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "attributions/record",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Code": [
+          "The Code field is required."
+        ],
+        "TenantId": [
+          "The TenantId field is required."
+        ],
+        "CustomerId": [
+          "The CustomerId field is required."
+        ],
+        "PurchaseRef": [
+          "The PurchaseRef field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "attributions/cancel",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/attributions/cancel",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "attributions/settle",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "SettlementRef": [
+          "The SettlementRef field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "referral",
+    "input": {}
+  },
+  {
+    "route": "attributions/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "attributions/summary",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "my-attributions/search",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "my-attributions/summary",
+    "status": 200,
+    "body": {
+      "accrued": 0,
+      "settled": 0,
+      "count": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrer-types/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "referrers/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "attributions/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "attributions/summary?tenantId=local",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "ReferrerId: 'Referrer Id' must not be empty.",
+      "instance": "/api/attributions/summary",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "referral",
+    "input": null
+  },
+  {
+    "route": "my-tickets/create",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Message": [
+          "The Message field is required."
+        ],
+        "Subject": [
+          "The Subject field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/find",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/my-tickets/find",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "my-tickets/search",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "my-tickets/reply",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Text": [
+          "The Text field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/resolve",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/my-tickets/resolve",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/close",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/my-tickets/close",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/reopen",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/my-tickets/reopen",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "tickets/find",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/tickets/find",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/stats",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/reply",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Text": [
+          "The Text field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "tickets/assign",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/tickets/assign",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "tickets/release",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/tickets/release",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "tickets/triage",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/tickets/triage",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "tickets/resolve",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/tickets/resolve",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "tickets/close",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/tickets/close",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "tickets/reopen",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "Id: 'Id' must not be empty.",
+      "instance": "/api/tickets/reopen",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "module": "ticketing",
+    "input": {}
+  },
+  {
+    "route": "ticket-events/search",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "tickets/stats?tenantId=local",
+    "status": 200,
+    "body": {
+      "open": 0,
+      "awaitingSupport": 0,
+      "awaitingCustomer": 0,
+      "resolved": 0,
+      "closed": 0,
+      "unassigned": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  },
+  {
+    "route": "ticket-events/search?tenantId=local",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    },
+    "challenge": "",
+    "method": "GET",
+    "module": "ticketing",
+    "input": null
+  }
+]

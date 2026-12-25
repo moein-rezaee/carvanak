@@ -51,6 +51,19 @@ func (s Service) Login(ctx context.Context, email, pass string) (string, error) 
 	if subtle.ConstantTimeCompare(derive(pass, o.Salt), o.Hash) != 1 || !strings.EqualFold(o.Email, strings.TrimSpace(email)) {
 		return "", Invalid
 	}
+	return s.session(ctx)
+}
+
+// SetupAndLogin only issues a session after this request successfully
+// installs the owner. A competing installer cannot acquire a session.
+func (s Service) SetupAndLogin(ctx context.Context, shop Shop, email, pass string) (string, error) {
+	if err := s.Setup(ctx, shop, email, pass); err != nil {
+		return "", err
+	}
+	return s.session(ctx)
+}
+
+func (s Service) session(ctx context.Context) (string, error) {
 	t := rand.Text()
 	return t, s.Store.PutSession(ctx, sha256.Sum256([]byte(t)), time.Now().Add(12*time.Hour).Unix())
 }

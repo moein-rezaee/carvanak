@@ -3,11 +3,11 @@ package sqlite
 import (
 	r "carvanak/internal/referral"
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"github.com/google/uuid"
-	"strings"
 	"time"
 )
 
@@ -80,6 +80,9 @@ func referralRow[T any](row *sql.Row) (v T, e error) {
 	return
 }
 func (d DB) RegisterMember(ctx context.Context, owner, typ string) (m r.Member, e error) {
+	return d.RegisterNamedMember(ctx, owner, typ, "")
+}
+func (d DB) RegisterNamedMember(ctx context.Context, owner, typ, name string) (m r.Member, e error) {
 	if owner == "" || typ == "" {
 		return m, r.Invalid
 	}
@@ -99,7 +102,13 @@ func (d DB) RegisterMember(ctx context.Context, owner, typ string) (m r.Member, 
 			return r.Inactive
 		}
 		for range 5 {
-			m = r.Member{ID: uuid.NewString(), Owner: owner, TypeID: typ, Code: r.Code(strings.ReplaceAll(uuid.NewString(), "-", "")[:12]), Active: true, Created: time.Now().UTC()}
+			const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+			var code [8]byte
+			rand.Read(code[:])
+			for i, b := range code {
+				code[i] = alphabet[int(b)%len(alphabet)]
+			}
+			m = r.Member{DisplayName: name, ID: uuid.NewString(), Owner: owner, TypeID: typ, Code: string(code[:]), Active: true, Created: time.Now().UTC()}
 			raw, _ := json.Marshal(m)
 			res, err := tx.ExecContext(ctx, "INSERT INTO referral_referrers VALUES(?,?,?,?,?) ON CONFLICT(code) DO NOTHING", m.ID, m.Owner, m.TypeID, m.Code, string(raw))
 			if err != nil {
@@ -116,7 +125,7 @@ func (d DB) RegisterMember(ctx context.Context, owner, typ string) (m r.Member, 
 	return
 }
 func (d DB) SetMemberActive(ctx context.Context, id string, active bool) (r.Member, error) {
-	return referralRow[r.Member](d.QueryRowContext(ctx, "UPDATE referral_referrers SET document=json_set(document,'$.active',json(?)) WHERE id=? RETURNING document", map[bool]string{true: "true", false: "false"}[active], id))
+	return referralRow[r.Member](d.QueryRowContext(ctx, "UPDATE referral_referrers SET document=json_set(document,'$.active',json(?),'$.updatedAtUtc',?) WHERE id=? RETURNING document", map[bool]string{true: "true", false: "false"}[active], time.Now().UTC().Format(time.RFC3339Nano), id))
 }
 
 type referralReader interface {
@@ -217,4 +226,8 @@ func (d DB) ChangeAttribution(ctx context.Context, id, action, reference string)
 		return err
 	})
 	return
+}
+
+func (d DB) ReferralType(ctx context.Context, id string) (r.Type, error) {
+	return referralRow[r.Type](d.QueryRowContext(ctx, "SELECT document FROM referral_types WHERE id=?", id))
 }

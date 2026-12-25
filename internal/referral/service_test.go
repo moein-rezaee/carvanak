@@ -32,3 +32,10 @@ func TestCommission(t *testing.T) {
 		t.Fatal(a)
 	}
 }
+
+func TestNamespacedMemberCannotReferItself(t *testing.T) {
+	m := Member{Owner: "jwt:buyer", Active: true}
+	if e := m.Eligible(Type{Active: true}, "buyer"); e != Self {
+		t.Fatal(e)
+	}
+}

@@ -13,7 +13,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     web = root / "internal/web"
     files = ("success", "customer", "basket_http", "basket_jwt", "order", "invoice",
-             "notification", "payment", "payment-jwt", "payment-wallet-jwt", "public_contracts")
+             "notification", "payment", "payment-jwt", "payment-wallet-jwt", "public_contracts",
+             "auth_contracts", "auth_flows")
     source = args.captures.resolve()
     total = 0
     for name in files:
@@ -38,6 +39,10 @@ def main():
             if marker in text and test.name == "payment_jwt_test.go":
                 text = text.replace(marker, json.dumps(source.as_posix()+"/")+' + name + ".json"')
                 used.update(("payment-jwt", "payment-wallet-jwt"))
+            marker = '"testdata/" + file + ".json"'
+            if marker in text and test.name == "public_contracts_test.go":
+                text = text.replace(marker, json.dumps(source.as_posix()+"/")+' + file + ".json"')
+                used.update(("public_contracts", "auth_contracts", "auth_flows"))
             if text != original:
                 target = folder / test.name
                 target.write_text(text)

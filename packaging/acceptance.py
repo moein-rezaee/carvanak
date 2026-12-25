@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-binary = str(Path(sys.argv[1]).resolve())
+binary = str(Path(sys.argv[1]).resolve()) if __name__ == "__main__" else None
 env = {k: v for k, v in os.environ.items() if not k.startswith("CARVANAK_")}
 admin = urllib.request.build_opener(urllib.request.ProxyHandler({}),
     urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -60,13 +60,13 @@ def session(number):
         input=number+"\n", text=True, timeout=10).strip()
 
 
-def flow():
+def flow(consumed=None):
     setup = dict(code=(root/"setup.key").read_text().strip(), name="آزمایش", lang="fa",
         unit="IRR", email="owner@example.org", password=os.urandom(18).hex(), kind="physical")
     call("/setup", json.dumps(setup).encode()+b" {}", 400)
     assert (root/"setup.key").exists()
     call("/setup", setup, 204)
-    assert not (root/"setup.key").exists()
+    assert consumed() if consumed else not (root/"setup.key").exists()
     call("/setup", setup, 403)
     call("/api/v1/products", dict(name="کتاب", items=[dict(color="سبز", size="M", stock=10, price=150000)]), 201)
     api = "/v1/api/"
@@ -117,59 +117,60 @@ def flow():
     return user,order,receipt,rid,signed,ticket,key,item,other
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    root=Path(tmp)
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1",0))
-        port=sock.getsockname()[1]
-    addr=f"127.0.0.1:{port}"
-    base="http://"+addr
-    args=[binary,"-addr",addr,"-data",tmp]
-    process=start()
-    try:
-        user,order,receipt,rid,signed,ticket,key,item,other=flow()
-        if "--load" in sys.argv[2:]:
-            from load_shop import measure
-            measure(process, port, user, key, order)
-        process.kill()
-        process.wait()
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1",0))
+            port=sock.getsockname()[1]
+        addr=f"127.0.0.1:{port}"
+        base="http://"+addr
+        args=[binary,"-addr",addr,"-data",tmp]
         process=start()
-        call("/v1/api/Push/unsubscribe",dict(endpoint=endpoint),token=user)
-        call("/v1/api/Push/unsubscribe",dict(endpoint=endpoint),404,user)
-        assert call("/api/licenses/verify",dict(documentJson=json.dumps(signed)))["isValid"]
-        assert call("/v1/api/Receipt/BasedOnInvoice",receipt,201)["id"]==rid
-        assert len(call("/api/my-tickets/find?id="+ticket,token=user)["messages"])==2
-        call("/v1/api/Me/Orders/"+order,token=user)
-        call("/api/my-referrers/find",token=user)
-        call("/api/my-tickets/find?id="+ticket,status=404,token=other)
-        rows=call("/api/v1/changes",token=key)["items"]
-        assert sum(x["resource"]=="invoices" for x in rows)==1
-        assert sum(x["resource"]=="orders" for x in rows)==1
-        assert sum(x["resource"]=="receipts" for x in rows)==1
-        assert next(x["data"]["stock"] for x in rows if x["id"]==item)==8
-        # Wait for the handler to start reading before sending SIGTERM.
-        with socket.create_connection(("127.0.0.1", port), timeout=5) as conn:
-            body=json.dumps(dict(endpoint=endpoint)).encode()
-            conn.sendall((
-                f"POST /v1/api/Push/unsubscribe HTTP/1.1\r\nHost: {addr}\r\n"
-                "Content-Type: application/json\r\nExpect: 100-continue\r\n"
-                f"Content-Length: {len(body)}\r\n\r\n"
-            ).encode())
-            interim=b""
-            while not interim.endswith(b"\r\n\r\n"):
-                chunk=conn.recv(1024)
-                assert chunk
-                interim+=chunk
-            assert interim.startswith(b"HTTP/1.1 100 ")
-            process.terminate()
-            time.sleep(.15)
-            conn.sendall(body)
-            with http.client.HTTPResponse(conn) as response:
-                response.begin()
-                assert response.status==404 and json.loads(response.read())["success"] is False
-        assert process.wait(timeout=12)==0
-        print("PASS isolated HTTP purchase, crash recovery and graceful shutdown")
-    finally:
-        if process.poll() is None:
-            process.terminate()
-            process.wait(timeout=10)
+        try:
+            user,order,receipt,rid,signed,ticket,key,item,other=flow()
+            if "--load" in sys.argv[2:]:
+                from load_shop import measure
+                measure(process, port, user, key, order)
+            process.kill()
+            process.wait()
+            process=start()
+            call("/v1/api/Push/unsubscribe",dict(endpoint=endpoint),token=user)
+            call("/v1/api/Push/unsubscribe",dict(endpoint=endpoint),404,user)
+            assert call("/api/licenses/verify",dict(documentJson=json.dumps(signed)))["isValid"]
+            assert call("/v1/api/Receipt/BasedOnInvoice",receipt,201)["id"]==rid
+            assert len(call("/api/my-tickets/find?id="+ticket,token=user)["messages"])==2
+            call("/v1/api/Me/Orders/"+order,token=user)
+            call("/api/my-referrers/find",token=user)
+            call("/api/my-tickets/find?id="+ticket,status=404,token=other)
+            rows=call("/api/v1/changes",token=key)["items"]
+            assert sum(x["resource"]=="invoices" for x in rows)==1
+            assert sum(x["resource"]=="orders" for x in rows)==1
+            assert sum(x["resource"]=="receipts" for x in rows)==1
+            assert next(x["data"]["stock"] for x in rows if x["id"]==item)==8
+            # Wait for the handler to start reading before sending SIGTERM.
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as conn:
+                body=json.dumps(dict(endpoint=endpoint)).encode()
+                conn.sendall((
+                    f"POST /v1/api/Push/unsubscribe HTTP/1.1\r\nHost: {addr}\r\n"
+                    "Content-Type: application/json\r\nExpect: 100-continue\r\n"
+                    f"Content-Length: {len(body)}\r\n\r\n"
+                ).encode())
+                interim=b""
+                while not interim.endswith(b"\r\n\r\n"):
+                    chunk=conn.recv(1024)
+                    assert chunk
+                    interim+=chunk
+                assert interim.startswith(b"HTTP/1.1 100 ")
+                process.terminate()
+                time.sleep(.15)
+                conn.sendall(body)
+                with http.client.HTTPResponse(conn) as response:
+                    response.begin()
+                    assert response.status==404 and json.loads(response.read())["success"] is False
+            assert process.wait(timeout=12)==0
+            print("PASS isolated HTTP purchase, crash recovery and graceful shutdown")
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=10)

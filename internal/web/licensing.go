@@ -103,9 +103,33 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 				w.WriteHeader(204)
 				return
 			}
+			if auth != nil && method == "GET" {
+				contractEnums(w, r, v, true)
+				return
+			}
 			reply(w, 200, v)
 		}
 		_, action, _ := strings.Cut(op, "/")
+		if auth != nil && !public {
+			switch action {
+			case "search", "rotate":
+				if !requiredInput(w, r, 65536, "TenantId") {
+					return
+				}
+			case "issue":
+				if !requiredInput(w, r, 65536, "TenantId", "Features", "ProductId", "CustomerId", "CustomerName") {
+					return
+				}
+			case "amend":
+				if !requiredInput(w, r, 65536, "Features") {
+					return
+				}
+			case "suspend", "revoke":
+				if !requiredInput(w, r, 65536, "Reason") {
+					return
+				}
+			}
+		}
 		var c l.Command
 		if method == "GET" {
 			q := map[string]string{}
@@ -130,6 +154,9 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 				f.Tenant = "local"
 			}
 			if op == "licenses/find" || action == "export" {
+				if missingID(w, r, q["id"], "Id", "Id") {
+					return
+				}
 				id, e := uuid.Parse(q["id"])
 				if e != nil || id == uuid.Nil {
 					fail(l.Invalid)
@@ -197,6 +224,9 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 				return
 			}
 		} else if !public {
+			if missingID(w, r, c.ID, "Id", "Id") {
+				return
+			}
 			id, e := uuid.Parse(c.ID)
 			if e != nil || id == uuid.Nil {
 				fail(l.Invalid)

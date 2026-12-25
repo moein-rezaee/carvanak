@@ -87,18 +87,26 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 					w.WriteHeader(400)
 					return
 				}
+				var token string
+				var err error
 				if r.URL.Path == "/setup" {
 					if s.Name != "" || code == "" || subtle.ConstantTimeCompare([]byte(code), []byte(input.Code)) != 1 {
 						w.WriteHeader(403)
 						return
 					}
-					if input.Kind != "physical" || auth.Setup(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password) != nil {
+					if input.Kind != "physical" {
+						w.WriteHeader(400)
+						return
+					}
+					token, err = auth.SetupAndLogin(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password)
+					if err != nil {
 						w.WriteHeader(400)
 						return
 					}
 					code = ""
+				} else {
+					token, err = auth.Login(c, input.Email, input.Password)
 				}
-				token, err := auth.Login(c, input.Email, input.Password)
 				if err != nil {
 					next = time.Now().Add(time.Second)
 					w.WriteHeader(401)
