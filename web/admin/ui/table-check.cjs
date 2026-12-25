@@ -17,8 +17,27 @@ module.exports = async function check(p, shot) {
     "flex",
   );
   await shot("table");
+  await button("کارتی");
+  assert.equal(await l(".dt-records article").count(), 5);
+  await l(".dt-records img")
+    .first()
+    .evaluate((i) => i.decode());
+  await shot("cards");
+  await click(".dt-record-top input");
+  await button("لیستی");
+  assert.equal(await l(".dt-record-top input:checked").count(), 1);
+  await click(".dt-expand");
+  assert.match(await l(".dt-description").innerText(), /تهران/);
+  await click(".dt-expand");
+  await click(".dt-record-top input");
+  await shot("list");
+  await button("جدولی");
+
   await button("بعدی");
   assert.ok(await l('[aria-label="انتخاب 4816"]').count());
+  await button("کارتی");
+  assert.equal(await l(".dt-photo svg").count(), 1);
+  await button("جدولی");
   await button("آخر");
   await waitRows(2);
   await button("اول");
@@ -64,7 +83,7 @@ module.exports = async function check(p, shot) {
   await l(".dt-handle").first().press("ArrowLeft");
   assert.equal(
     await l(".dt-handle").first().getAttribute("aria-valuenow"),
-    "114",
+    "136",
   );
   await button("نمایش");
   await click(".dt-config input");
@@ -80,6 +99,7 @@ module.exports = async function check(p, shot) {
   await button("نمایش");
   await button("بازنشانی نمایش");
   await button("پایان");
+  await click(".dt-options summary");
   await button("انتخاب ساده");
   assert.equal(await l(".dt tbody [type=radio]").count(), 5);
   await button("نمونهٔ کامل");
@@ -91,7 +111,6 @@ module.exports = async function check(p, shot) {
   await click(".dt th button");
   await click(".dt th button");
 
-  await click(".dt-options summary");
   await click(".dt-options [role=switch]");
   await waitRows(5);
   await search.fill("نگار");

@@ -170,8 +170,23 @@ const { chromium } = require("playwright-core"),
             ),
             id + " overflow " + width,
           );
-          if (id === "table" && width === 360 && dark)
-            await shot("table-mobile");
+          if (id === "table" && width <= 360) {
+            await p.waitForSelector(".dt[data-view=cards] article");
+            assert.ok(
+              await p.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            );
+            if (width === 360)
+              await shot(dark ? "table-mobile" : "table-light-mobile");
+            await click(".dt-more-button");
+            await p.waitForSelector(".dt-extra:visible");
+            await click(".dt-more-button");
+            await click('[aria-label="لیستی"]');
+            await p.waitForSelector(".dt[data-view=list]");
+            await click('[aria-label="جدولی"]');
+            await p.waitForSelector(".dt-scroll");
+          }
           if (id === "date") {
             await click(".ck-date button");
             assert.ok(

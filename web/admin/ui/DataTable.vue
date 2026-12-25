@@ -1,5 +1,14 @@
 <script setup>
-import { computed, ref, watch, shallowRef, useId } from "vue";
+import RowImage from "./RowImage.vue";
+import {
+  onMounted,
+  onUnmounted,
+  computed,
+  ref,
+  watch,
+  shallowRef,
+  useId,
+} from "vue";
 import { processRows, slicePage, cycleSort, layoutFor, csv } from "./table.js";
 import { Pagination, Loading, Notice, Empty } from "./parts.js";
 import Overlay from "./Overlay.vue";
@@ -8,6 +17,9 @@ import Button from "./Button.vue";
 import Glyph from "./Glyph.vue";
 import TableFilters from "./TableFilters.vue";
 const props = defineProps({
+  imageKey: String,
+  imageAltKey: String,
+  views: { default: () => ["table"] },
   columns: { type: Array, required: true },
   rows: { type: Array, default: () => [] },
   title: { default: "جدول" },
@@ -290,17 +302,72 @@ function download() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
+const host = ref(),
+  small = ref(false),
+  choice = ref(""),
+  more = ref(false);
+const layouts = {
+  table: ["جدولی", "list-filter"],
+  list: ["لیستی", "menu"],
+  cards: ["کارتی", "layout-grid"],
+};
+const view = computed(() =>
+  props.views.includes(choice.value)
+    ? choice.value
+    : small.value && props.views.includes("cards")
+      ? "cards"
+      : props.views[0] || "table",
+);
+let observer;
+onMounted(() => {
+  if (props.views.length > 1) {
+    observer = new ResizeObserver(
+      ([entry]) => (small.value = entry.contentRect.width < 580),
+    );
+    observer.observe(host.value);
+  }
+});
+onUnmounted(() => observer?.disconnect());
+const photo = computed(() => props.imageKey && f.value.images !== false);
+const sortKey = ref("");
 </script>
+
 <template>
-  <section class="dt" :data-density="f.density ? prefs.density : 'normal'">
+  <section
+    ref="host"
+    class="dt"
+    :data-view="view"
+    :class="{ 'dt-more': more }"
+    :data-density="f.density ? prefs.density : 'normal'"
+  >
     <div class="dt-head">
       <h2>
         {{ title }} <small>{{ format(total) }}</small>
       </h2>
+      <div
+        v-if="views.length > 1"
+        class="dt-views"
+        role="group"
+        aria-label="نوع نمایش"
+      >
+        <button
+          type="button"
+          v-for="name in views"
+          :key="name"
+          :title="layouts[name][0]"
+          :aria-label="layouts[name][0]"
+          :aria-pressed="view === name"
+          @click="choice = name"
+        >
+          <Glyph :name="layouts[name][1]" :size="17" /><span>{{
+            layouts[name][0]
+          }}</span>
+        </button>
+      </div>
       <slot name="toolbar" />
     </div>
     <div
-      class="dt-tools"
+      class="dt-tools dt-primary"
       v-if="
         f.search ||
         f.filters ||
@@ -326,7 +393,18 @@ function download() {
           format(Object.keys(filters).length)
         }}</span></Button
       >
+      <button
+        v-if="configurable || f.csv || (f.sort && f.multiSort)"
+        class="dt-more-button"
+        type="button"
+        :aria-expanded="more"
+        aria-label="ابزارهای بیشتر"
+        @click="more = !more"
+      >
+        <Glyph name="ellipsis" />
+      </button>
       <Button
+        class="dt-extra"
         v-if="f.sort && f.multiSort"
         :aria-pressed="additive"
         size="sm"
@@ -335,6 +413,7 @@ function download() {
         ><Glyph name="list-filter" :size="16" />چندستونی</Button
       >
       <Button
+        class="dt-extra"
         v-if="configurable"
         size="sm"
         variant="outline"
@@ -342,6 +421,7 @@ function download() {
         ><Glyph name="sliders-horizontal" :size="16" />نمایش</Button
       >
       <Button
+        class="dt-extra"
         v-if="f.csv"
         size="sm"
         variant="ghost"
@@ -371,8 +451,107 @@ function download() {
         :ids="selected"
       /><button type="button" @click="selected = []">لغو انتخاب</button>
     </div>
+    <div v-if="view !== 'table'" class="dt-cardtools">
+      <label v-if="f.selection === 'multiple'"
+        ><input
+          type="checkbox"
+          :disabled="busy || !!error || !visible.length"
+          :checked="!!visible.length && selectedOnPage === visible.length"
+          :indeterminate="selectedOnPage > 0 && selectedOnPage < visible.length"
+          @change="toggleAll($event.target.checked)"
+        />
+        انتخاب صفحه</label
+      >
+      <select
+        v-if="f.sort"
+        aria-label="مرتب‌سازی"
+        v-model="sortKey"
+        @change="
+          (e) => {
+            if (sortKey) change(byKey.get(sortKey), e);
+            else sort = [];
+            sortKey = '';
+          }
+        "
+      >
+        <option disabled value="">مرتب‌سازی</option>
+        <option
+          v-for="c in columns.filter((x) => x.sortable !== false)"
+          :key="c.key"
+          :value="c.key"
+        >
+          {{ c.label }} {{ order(c) ? (order(c).desc ? "↓" : "↑") : "" }}
+        </option>
+      </select>
+      <button
+        v-for="o in params.sort"
+        :key="o.key"
+        type="button"
+        class="pill"
+        @click="change(byKey.get(o.key), $event)"
+      >
+        {{ byKey.get(o.key).label }} {{ o.desc ? "↓" : "↑" }}
+      </button>
+      <button type="button" v-if="params.sort.length" @click="sort = []">
+        پاک کردن ترتیب
+      </button>
+    </div>
+    <div
+      v-if="view !== 'table' && !busy && !error && visible.length"
+      class="dt-records"
+    >
+      <article
+        v-for="r in visible"
+        :key="key(r)"
+        :class="{ 'dt-chosen': chosen.has(key(r)) }"
+      >
+        <div class="dt-record-top">
+          <input
+            v-if="f.selection"
+            :type="f.selection === 'single' ? 'radio' : 'checkbox'"
+            :name="id"
+            :aria-label="'انتخاب ' + key(r)"
+            :checked="chosen.has(key(r))"
+            @change="toggle(r, $event.target.checked)"
+          />
+          <RowImage v-if="photo" :src="r[imageKey]" :alt="r[imageAltKey]" />
+          <div class="dt-record-title">
+            <slot name="heading" :row="r"
+              ><bdi>{{ r[columns[0].key] }}</bdi></slot
+            >
+          </div>
+          <slot v-if="f.actions" name="actions" :row="r" />
+        </div>
+        <dl>
+          <div v-for="c in columns" :key="c.key">
+            <dt>{{ c.label }}</dt>
+            <dd>
+              <slot :name="'cell-' + c.key" :row="r" :value="r[c.key]"
+                ><bdi>{{
+                  c.format ? c.format(r[c.key]) : (r[c.key] ?? "—")
+                }}</bdi></slot
+              >
+            </dd>
+          </div>
+        </dl>
+        <button
+          v-if="f.details"
+          type="button"
+          class="dt-expand"
+          :aria-expanded="expanded.has(key(r))"
+          @click="expand(key(r))"
+        >
+          {{ expanded.has(key(r)) ? "بستن جزئیات" : "جزئیات"
+          }}<Glyph name="chevron-down" :size="15" />
+        </button>
+        <div v-if="f.details && expanded.has(key(r))" class="dt-description">
+          <slot name="details" :row="r" />
+        </div>
+      </article>
+    </div>
     <div
       class="dt-scroll"
+      v-if="view === 'table'"
       tabindex="0"
       role="region"
       :aria-label="title"
@@ -498,7 +677,11 @@ function download() {
                 :key="c.key"
                 :class="{ 'dt-pin': pin === c.key }"
               >
-                <slot :name="'cell-' + c.key" :row="r" :value="r[c.key]"
+                <RowImage
+                  v-if="photo && c.key === columns[0].key"
+                  :src="r[imageKey]"
+                  :alt="r[imageAltKey]"
+                /><slot :name="'cell-' + c.key" :row="r" :value="r[c.key]"
                   ><bdi>{{
                     c.format ? c.format(r[c.key]) : (r[c.key] ?? "—")
                   }}</bdi></slot

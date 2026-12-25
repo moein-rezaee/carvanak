@@ -296,3 +296,78 @@ fieldset {
     padding: 10px;
   }
 }
+@media (max-width: 590px) {
+  header > .between {
+    min-height: 72px;
+    width: 92%;
+  }
+  header .row {
+    gap: 16px;
+  }
+  header .guide {
+    gap: 6px;
+  }
+  .toolbar {
+    gap: 14px;
+    padding: 16px;
+  }
+  .toolbar .row {
+    gap: 16px;
+  }
+  .toolbar button {
+    min-height: 40px;
+    padding-inline: 6px;
+  }
+  .preview:has(.dt-lab) .toolbar {
+    padding: 0 2px 12px;
+    border: 0;
+    justify-content: space-between;
+  }
+  .preview:has(.dt-lab) .toolbar button:first-child {
+    display: none;
+  }
+  .canvas:has(.dt-lab) {
+    padding: 0;
+    background: none;
+  }
+  .preview:has(.dt-lab) {
+    border: 0;
+    background: none;
+  }
+  .dt-lab {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .dt-presets {
+    padding: 2px;
+  }
+  .dt-lab .dt {
+    margin-block-start: 8px;
+  }
+  .dt-lab .dt-options {
+    margin-top: 4px;
+  }
+  .heading {
+    gap: 12px;
+  }
+}
+@media (max-width: 590px) {
+  .layout:has(.dt-lab) .crumb,
+  .layout:has(.dt-lab) .heading + .hint {
+    display: none;
+  }
+  .layout:has(.dt-lab) .heading {
+    margin-block: 14px;
+  }
+  .layout:has(.dt-lab) .preview {
+    margin-block: 8px;
+  }
+  .preview:has(.dt-lab) .toolbar {
+    min-height: 44px;
+    padding-bottom: 0;
+  }
+  .dt-lab .dt-options {
+    padding-inline: 4px;
+  }
+}

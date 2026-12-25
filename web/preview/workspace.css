@@ -1,0 +1,25 @@
+/* Management and component lab only. Semantic status colors remain distinct. */
+body:not(.dark) {
+  --soft: #f5f7fa;
+  --bg: #fff;
+  --line: #e1e6ec;
+  --ink: #202935;
+  --muted: #586575;
+  --deep: #202e40;
+  --brand: #34465b;
+  --tint: #eaf0f6;
+  --primary: var(--brand);
+  --primary-text: #2d4159;
+  --primary-soft: var(--tint);
+  --secondary: #c8d4e2;
+  --secondary-text: #41536a;
+  --secondary-soft: #eef2f6;
+  --shadow: 0 12px 40px #15294312;
+}
+body:not(.dark) .profile b {
+  background: var(--tint);
+  color: var(--brand);
+}
+body:not(.dark) [data-tone="secondary"] {
+  --tone-on: var(--ink);
+}

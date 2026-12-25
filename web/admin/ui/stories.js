@@ -4,7 +4,7 @@ export const stories = [
     "جدول داده‌ها",
     "DataTable",
     "layout-grid",
-    "برای مرتب‌سازی، عنوان ستون را بزنید. با Shift چند ستون را مرتب کنید. داده‌ها و تغییر وضعیت سفارش‌ها آزمایشی‌اند.",
+    "نمای جدول، فهرست یا کارت را انتخاب کنید. سفارش‌ها آزمایشی‌اند.",
     "columns, rows, features, sizes, loadPage, storageKey, rowKey",
     "update:selected, loaded, load-error, retry",
     '<DataTable title="سفارش‌ها" :rows="rows" :columns="columns"\n  :features="{ filters: true, selection: \'multiple\', pagination: true }"\n  v-model:selected="ids" />',

@@ -656,3 +656,22 @@ footer {
 .dark .legend span + span:before {
   background: var(--previous);
 }
+@media (max-width: 720px) {
+  header.between {
+    height: 74px;
+    padding-inline: 14px;
+    gap: 12px;
+  }
+  header .row,
+  header .tools {
+    gap: clamp(8px, 3vw, 16px);
+  }
+  header .icon,
+  header .quick {
+    width: 44px;
+    height: 44px;
+  }
+  header .profile {
+    padding-inline-start: 12px;
+  }
+}

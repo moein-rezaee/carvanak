@@ -27,7 +27,7 @@ const names = [
 ];
 const money = (n) => n.toLocaleString("fa");
 const columns = [
-  { key: "id", label: "سفارش", type: "number", width: 104 },
+  { key: "id", label: "سفارش", type: "number", width: 126 },
   { key: "customer", label: "خریدار", width: 146 },
   {
     key: "date",
@@ -45,10 +45,20 @@ const columns = [
   },
   { key: "status", label: "وضعیت", width: 130, options: states },
 ];
+const products = [
+  "چادر آلپاین",
+  "کوله‌پشتی زاگرس",
+  "کفش دماوند",
+  "فلاسک ارس",
+  "فانوس هیرکان",
+  "کیسه‌خواب سهند",
+];
 const data = shallowRef(
   Array.from({ length: 137 }, (_, i) => ({
     id: 4821 - i,
     customer: names[i % 13],
+    product: products[i % 6],
+    photo: i % 9 === 8 ? null : "assets/" + (i % 6) + ".webp",
     date: new Date(Date.UTC(2026, 11, 26 - Math.floor(i / 3)))
       .toISOString()
       .slice(0, 10),
@@ -58,6 +68,7 @@ const data = shallowRef(
   })),
 );
 const labels = {
+  images: "تصویر ردیف",
   search: "جست‌وجو",
   pagination: "صفحه‌بندی",
   size: "تعداد ردیف",
@@ -137,22 +148,23 @@ const load = computed(() => {
     };
   };
 });
+const views = ["table", "list", "cards"];
 const sizes = [5, 10, 25, 50];
 </script>
 <template>
   <div class="dt-lab">
-    <div class="dt-presets">
-      <button type="button" @click="preset(true)">نمونهٔ کامل</button
-      ><button type="button" @click="preset(false)">انتخاب ساده</button>
-      <select aria-label="حالت داده" v-model="mode">
-        <option value="ready">دادهٔ نمونه</option>
-        <option value="loading">بارگذاری</option>
-        <option value="empty">بدون نتیجه</option>
-        <option value="error">خطا</option>
-      </select>
-    </div>
     <details class="dt-options">
-      <summary>تنظیم قابلیت‌های جدول</summary>
+      <summary>تنظیمات و نمونه‌ها</summary>
+      <div class="dt-presets">
+        <button type="button" @click="preset(true)">نمونهٔ کامل</button
+        ><button type="button" @click="preset(false)">انتخاب ساده</button>
+        <select aria-label="حالت داده" v-model="mode">
+          <option value="ready">دادهٔ نمونه</option>
+          <option value="loading">بارگذاری</option>
+          <option value="empty">بدون نتیجه</option>
+          <option value="error">خطا</option>
+        </select>
+      </div>
       <div>
         <label
           >انتخاب ردیف
@@ -179,6 +191,9 @@ const sizes = [5, 10, 25, 50];
     </details>
     <p v-if="remote">دریافت آزمایشی · {{ requests }} درخواست محلی</p>
     <DataTable
+      :views="views"
+      image-key="photo"
+      image-alt-key="product"
       :dir="ltr ? 'ltr' : 'rtl'"
       title="سفارش‌ها"
       :columns="columns"
@@ -192,6 +207,7 @@ const sizes = [5, 10, 25, 50];
       :error="mode === 'error' ? 'ارتباط آزمایشی قطع شد.' : ''"
       @retry="mode = 'ready'"
     >
+      <template #heading="{ row }">{{ row.product }}</template>
       <template #cell-id="{ value }"
         ><strong>‌#{{ money(value) }}</strong></template
       >
