@@ -1,7 +1,8 @@
 package invoice
 
 import (
-	"carvanak/internal/catalog"
+	"carvanak/internal/shared/quantity"
+
 	"context"
 	"sort"
 	"strings"
@@ -75,9 +76,9 @@ func (s Service) Analysis(ctx context.Context, f Filter, months int, now time.Ti
 				title = "بدون عنوان"
 			}
 			change := Amount{Decimal: amount.Sub(l.Fee.Decimal)}
-			percent := catalog.Num(0)
+			percent := quantity.Num(0)
 			if !l.Fee.IsZero() {
-				percent = Amount{Decimal: change.Mul(catalog.Num(100).Decimal).DivRound(l.Fee.Decimal, 26)}
+				percent = Amount{Decimal: change.Mul(quantity.Num(100).Decimal).DivRound(l.Fee.Decimal, 26)}
 			}
 			date := now
 			if v.Date != nil {

@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/invoice"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/bridge"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -20,7 +21,7 @@ import (
 func TestInvoiceRoutes(t *testing.T) {
 	d, orders := orderFixture(t)
 	ctx := t.Context()
-	s := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
+	s := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 	scope, phone := "invoice.write", testPhone
 	h := WithInvoices(http.NotFoundHandler(), s, d, func(*http.Request) (CustomerIdentity, bool) {
 		return CustomerIdentity{VerifiedPhone: phone, Scopes: []string{scope}}, scope != ""
@@ -146,7 +147,7 @@ func checkInvoicePayment(t *testing.T, ctx context.Context, s invoice.Service, i
 func TestInvoiceReceipts(t *testing.T) {
 	d, orders := orderFixture(t)
 	ctx := t.Context()
-	s := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
+	s := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 	secret := strings.Repeat("x", 64)
 	auth, e := NewBasketJWT("fixture", "invoices", secret)
 	if e != nil {

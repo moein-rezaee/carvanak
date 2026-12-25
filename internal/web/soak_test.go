@@ -6,6 +6,7 @@ import (
 	"carvanak/internal/invoice"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/bridge"
 	"context"
 	"fmt"
 	"github.com/google/uuid"
@@ -59,7 +60,7 @@ func TestCommerceSoak(t *testing.T) {
 	}
 	profiles := customer.Service{Store: d}
 	orders := order.Service{Store: d, Products: d, Customers: profiles}
-	billing := invoice.Service{Store: d, Orders: orders, Customers: profiles, Products: d}
+	billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: profiles, Products: d}
 	bank := &soakGateway{}
 	gateways := map[payment.Provider]payment.Gateway{payment.Sep: bank, payment.IranTarakonesh: bank}
 	var jobs []func(int) error
@@ -80,8 +81,8 @@ func TestCommerceSoak(t *testing.T) {
 		if i%2 == 1 {
 			provider = payment.IranTarakonesh
 		}
-		s := &payment.Service{Store: d, Billing: billing, Documents: d, Orders: orders, Default: provider, Gateways: gateways}
-		carts := basket.Service{Store: d, Products: d, Profiles: profiles, Orders: orders, Payments: s}
+		s := &payment.Service{Store: d, Billing: billing, Documents: d, Orders: bridge.Orders{Service: orders}, Default: provider, Gateways: gateways}
+		carts := basket.Service{Store: d, Products: d, Profiles: profiles, Orders: bridge.Orders{Service: orders}, Payments: bridge.Payments{Service: s}}
 		h := basketHTTP(carts, func(*http.Request) (CustomerIdentity, bool) {
 			return CustomerIdentity{Subject: cid, VerifiedPhone: phone, Scopes: []string{"basket.self"}}, true
 		}, nil, http.NotFound, nil)

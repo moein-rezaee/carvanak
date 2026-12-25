@@ -1,7 +1,8 @@
 package discount
 
 import (
-	"carvanak/internal/catalog"
+	"carvanak/internal/discount/contract"
+	"carvanak/internal/shared/quantity"
 	"context"
 	"errors"
 	"regexp"
@@ -9,7 +10,7 @@ import (
 	"time"
 )
 
-type Amount = catalog.Number
+type Amount = quantity.Number
 type Coupon struct {
 	Code        string     `json:"code"`
 	Kind        string     `json:"kind"`
@@ -23,26 +24,10 @@ type Coupon struct {
 	MaxUses     *int       `json:"maxRedemptions,omitempty"`
 	PerCustomer *int       `json:"perCustomerLimit,omitempty"`
 }
-type Line struct {
-	ItemID string
-	Gross  Amount
-}
-type Input struct {
-	Code, Customer string
-	Lines          []Line
-}
-type Quote struct {
-	Valid    bool   `json:"valid"`
-	Reason   string `json:"reason,omitempty"`
-	Subtotal Amount `json:"subtotal"`
-	Discount Amount `json:"discountAmount"`
-	Net      Amount `json:"totalPrice"`
-	ItemID   string `json:"itemId,omitempty"`
-}
-type Use struct {
-	Input Input
-	Quote Quote
-}
+type Line = contract.Line
+type Input = contract.Input
+type Quote = contract.Quote
+type Use = contract.Use
 type Redemption struct {
 	OrderID  string    `json:"orderId"`
 	Code     string    `json:"code"`
@@ -61,11 +46,11 @@ type Store interface {
 }
 type Service struct{ Store Store }
 
-var Conflict = errors.New("coupon_conflict")
+var Conflict = contract.Conflict
 var Missing = errors.New("unknown_code")
 var pattern = regexp.MustCompile("^[A-Z0-9_-]{3,40}$")
 
-func Normalize(code string) string { return strings.ToUpper(strings.TrimSpace(code)) }
+func Normalize(code string) string { return contract.Normalize(code) }
 func (c *Coupon) Validate() error {
 	c.Code = Normalize(c.Code)
 	c.Kind = strings.ToLower(strings.TrimSpace(c.Kind))
@@ -75,7 +60,7 @@ func (c *Coupon) Validate() error {
 		return errors.New("invalid_code")
 	case c.Kind != "fixed" && c.Kind != "percent":
 		return errors.New("invalid_kind")
-	case !c.Value.IsPositive() || c.Kind == "percent" && c.Value.GreaterThan(catalog.Num(100).Decimal):
+	case !c.Value.IsPositive() || c.Kind == "percent" && c.Value.GreaterThan(quantity.Num(100).Decimal):
 		return errors.New("invalid_value")
 	case c.Cap != nil && !c.Cap.IsPositive():
 		return errors.New("invalid_max_discount")

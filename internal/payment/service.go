@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"carvanak/internal/catalog"
+	"carvanak/internal/shared/quantity"
 	"github.com/google/uuid"
 )
 
-type Amount = catalog.Number
+type Amount = quantity.Number
 type Provider int
 
 const (
@@ -163,10 +163,10 @@ func text(p *string) string {
 }
 func ptr(v string) *string { return &v }
 func amount(a Amount) error {
-	if a.LessThan(catalog.Num(1000).Decimal) {
+	if a.LessThan(quantity.Num(1000).Decimal) {
 		return bad("AmountTooSmall", "Amount must be at least 1000 Rials.")
 	}
-	if a.GreaterThan(catalog.Num(500000000000).Decimal) {
+	if a.GreaterThan(quantity.Num(500000000000).Decimal) {
 		return bad("AmountTooLarge", "Amount cannot exceed 500000000000 Rials.")
 	}
 	return nil

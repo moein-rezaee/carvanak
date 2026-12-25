@@ -1,7 +1,7 @@
 package basket
 
 import (
-	"carvanak/internal/discount"
+	discount "carvanak/internal/discount/contract"
 	"context"
 	"strings"
 )

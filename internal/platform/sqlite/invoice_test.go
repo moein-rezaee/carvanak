@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"carvanak/internal/platform/bridge"
 	"context"
 	"database/sql"
 	"path/filepath"
@@ -58,7 +59,7 @@ func TestInvoiceUpgradeFromDraft(t *testing.T) {
 			t.Fatal(e)
 		}
 		orders := order.Service{Store: d}
-		s := payment.Service{Store: d, Orders: orders, Documents: d, Billing: invoice.Service{Store: d, Orders: orders}}
+		s := payment.Service{Store: d, Orders: bridge.Orders{Service: orders}, Documents: d, Billing: invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}}}
 		if e = s.Recover(ctx); e != nil {
 			t.Fatal(e)
 		}

@@ -1,6 +1,7 @@
 package basket
 
 import (
+	"carvanak/internal/shared/quantity"
 	"context"
 	"errors"
 	"fmt"
@@ -11,7 +12,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type Amount = catalog.Number
+type Amount = quantity.Number
 type Input struct {
 	ItemID   uuid.UUID  `json:"itemId"`
 	Sale     *uuid.UUID `json:"saleTypeId"`

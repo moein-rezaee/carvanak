@@ -2,7 +2,8 @@ package basket
 
 import (
 	"carvanak/internal/catalog"
-	"carvanak/internal/discount"
+	discount "carvanak/internal/discount/contract"
+	"carvanak/internal/shared/quantity"
 	"context"
 	"errors"
 	"github.com/google/uuid"
@@ -85,7 +86,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 		count = 2000
 	}
 	if !total.IsPositive() {
-		total = catalog.Num(10000000000)
+		total = quantity.Num(10000000000)
 	}
 	if len(c.Items) > count {
 		return nil, invalid("BasketItemLimitExceeded", "تعداد اقلام از سقف مجاز بیشتر است.")
@@ -104,7 +105,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 		if id(l.Sale) != sale {
 			return nil, invalid("MixedSaleTypes", "All items must share the same sale type.")
 		}
-		if l.Quantity.LessThan(catalog.Num(1).Decimal) || l.Quantity.GreaterThan(catalog.Num(2147483647).Decimal) {
+		if l.Quantity.LessThan(quantity.Num(1).Decimal) || l.Quantity.GreaterThan(quantity.Num(2147483647).Decimal) {
 			return nil, invalid("CheckoutValidationFailed", "Invalid checkout quantity.")
 		}
 		r := l.request()
@@ -144,8 +145,8 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 		req.StockIDs[l.ItemID] = *row.StockId
 		l.Price = row.UnitPrice
 		l.Tax = &row.TaxAmount
-		if l.Quantity.GreaterThan(catalog.Num(row.AvailableQty).Decimal) {
-			l.Quantity = catalog.Num(row.AvailableQty)
+		if l.Quantity.GreaterThan(quantity.Num(row.AvailableQty).Decimal) {
+			l.Quantity = quantity.Num(row.AvailableQty)
 			adjusted = true
 		}
 		l.Net = Amount{Decimal: l.Price.Mul(l.Quantity.Decimal)}
@@ -172,7 +173,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 			}
 			return nil, &Fault{409, "CouponChanged", "Discounted total changed. Refresh the basket before checkout."}
 		}
-		if q.PaymentMethod == 1 && (!c.Total.IsInteger() || c.Total.LessThan(catalog.Num(1000).Decimal)) {
+		if q.PaymentMethod == 1 && (!c.Total.IsInteger() || c.Total.LessThan(quantity.Num(1000).Decimal)) {
 			return nil, invalid("InvalidDiscountedPaymentAmount", "Online payment requires at least 1000 whole Rials.")
 		}
 	}

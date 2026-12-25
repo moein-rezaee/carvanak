@@ -1,6 +1,7 @@
 package web
 
 import (
+	"carvanak/internal/platform/bridge"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -40,7 +41,7 @@ func testPaymentAPI(s *payment.Service) PaymentAPI {
 }
 func TestIndependentPaymentHTTP(t *testing.T) {
 	d, orders := orderFixture(t)
-	s := &payment.Service{Store: d, Documents: d, Orders: orders, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: &recordingBank{}, payment.IranTarakonesh: &recordingBank{}}}
+	s := &payment.Service{Store: d, Documents: d, Orders: bridge.Orders{Service: orders}, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: &recordingBank{}, payment.IranTarakonesh: &recordingBank{}}}
 	raw, e := os.ReadFile("testdata/payment.json")
 	if e != nil {
 		t.Fatal(e)
@@ -114,10 +115,10 @@ func TestPaymentCheckoutBothProviders(t *testing.T) {
 			ctx := t.Context()
 			orders := order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
 			g := &recordingBank{}
-			billing := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
-			s := &payment.Service{Billing: billing, Store: d, Documents: d, Orders: orders, Default: provider, Gateways: map[payment.Provider]payment.Gateway{provider: g}}
-			b.Orders = orders
-			b.Payments = s
+			billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
+			s := &payment.Service{Billing: billing, Store: d, Documents: d, Orders: bridge.Orders{Service: orders}, Default: provider, Gateways: map[payment.Provider]payment.Gateway{provider: g}}
+			b.Orders = bridge.Orders{Service: orders}
+			b.Payments = bridge.Payments{Service: s}
 			h := basketHandler(b, "owner", "basket.self")
 			callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
 			out := callBasket(t, h, "POST", selfPath+"/Checkout", strings.Replace(validCheckout, `"paymentMethod":2`, `"paymentMethod":1`, 1), 200)
@@ -199,9 +200,9 @@ func TestOnlineCheckoutRetry(t *testing.T) {
 	d, b, form, _ := basketFixture(t)
 	orders := order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
 	g := &retryBank{}
-	s := &payment.Service{Store: d, Documents: d, Orders: orders, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: g}}
-	b.Orders = orders
-	b.Payments = s
+	s := &payment.Service{Store: d, Documents: d, Orders: bridge.Orders{Service: orders}, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: g}}
+	b.Orders = bridge.Orders{Service: orders}
+	b.Payments = bridge.Payments{Service: s}
 	h := basketHandler(b, "owner", "basket.self")
 	callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
 	body := strings.Replace(validCheckout, `"paymentMethod":2`, `"paymentMethod":1`, 1)

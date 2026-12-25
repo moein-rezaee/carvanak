@@ -1,7 +1,7 @@
 package order
 
 import (
-	"carvanak/internal/discount"
+	discount "carvanak/internal/discount/contract"
 	"strings"
 )
 

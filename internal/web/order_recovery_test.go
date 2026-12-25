@@ -1,6 +1,7 @@
 package web
 
 import (
+	"carvanak/internal/platform/bridge"
 	"context"
 	"errors"
 	"fmt"
@@ -26,7 +27,7 @@ func (s crashOrders) CreateOrder(ctx context.Context, q basket.OrderRequest) (uu
 	if s.point == "locked" {
 		os.Exit(81)
 	}
-	id, err := s.Service.CreateOrder(ctx, q)
+	id, err := bridge.Orders{Service: s.Service}.CreateOrder(ctx, q)
 	if err == nil {
 		os.Exit(82)
 	}
@@ -76,7 +77,7 @@ func TestOrderCrashRecovery(t *testing.T) {
 			defer db.Close()
 			profiles := customer.Service{Store: db}
 			orders := order.Service{Store: db, Products: db, Customers: profiles}
-			b = basket.Service{Store: db, Products: db, Profiles: profiles, Orders: orders}
+			b = basket.Service{Store: db, Products: db, Profiles: profiles, Orders: bridge.Orders{Service: orders}}
 			h = basketHandler(b, "a", "basket.self")
 			old, err := db.CurrentBasket(ctx, "a")
 			if err != nil || old.Status != basket.Locked || old.ID.String() != cart["id"] {
@@ -141,14 +142,14 @@ func TestOrderStaleWriterFence(t *testing.T) {
 	if err = d.SaveBasket(ctx, c, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.CreateOrder(ctx, basket.OrderRequest{CustomerID: "customer", Basket: old}); !errors.Is(err, basket.Conflict) {
+	if _, err = (bridge.Orders{Service: s}).CreateOrder(ctx, basket.OrderRequest{CustomerID: "customer", Basket: old}); !errors.Is(err, basket.Conflict) {
 		t.Fatal(err)
 	}
 	c.Status = basket.Locked
 	if err = d.SaveBasket(ctx, c, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.CreateOrder(ctx, basket.OrderRequest{CustomerID: "customer", Basket: *c}); err != nil {
+	if _, err = (bridge.Orders{Service: s}).CreateOrder(ctx, basket.OrderRequest{CustomerID: "customer", Basket: *c}); err != nil {
 		t.Fatal(err)
 	}
 	c.Status = basket.Active

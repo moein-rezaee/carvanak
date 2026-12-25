@@ -1,17 +1,18 @@
 package order
 
 import (
+	"carvanak/internal/shared/quantity"
 	"context"
 	"fmt"
 	"strings"
 	"time"
 
 	"carvanak/internal/catalog"
-	"carvanak/internal/discount"
+	discount "carvanak/internal/discount/contract"
 	"github.com/google/uuid"
 )
 
-type Amount = catalog.Number
+type Amount = quantity.Number
 type Line struct {
 	ID          string  `json:"id"`
 	ItemID      string  `json:"itemId"`
@@ -265,10 +266,10 @@ func (s Service) Wallet(ctx context.Context, q TopUp) (string, error) {
 	if q.TopUpIntentID == uuid.Nil {
 		return "", bad("InvalidTopUpIntentId", "TopUpIntentId is required.")
 	}
-	if q.Amount.LessThan(catalog.Num(1000).Decimal) {
+	if q.Amount.LessThan(quantity.Num(1000).Decimal) {
 		return "", bad("AmountTooSmall", "Amount must be at least 1000 Rials.")
 	}
-	if q.Amount.GreaterThan(catalog.Num(500000000000).Decimal) {
+	if q.Amount.GreaterThan(quantity.Num(500000000000).Decimal) {
 		return "", bad("AmountTooLarge", "Amount cannot exceed 500000000000 Rials.")
 	}
 	a := Amount{Decimal: q.Amount.Round(0)}
@@ -295,6 +296,6 @@ func (s Service) Wallet(ctx context.Context, q TopUp) (string, error) {
 		return "", bad("WalletTopUpCatalogDefaultsMissing", "Catalog defaults for wallet top-up could not be resolved.")
 	}
 	online := 1
-	zero := catalog.Num(0)
-	return s.persist(ctx, Request{CustomerID: id, CurrencyID: d.DefaultCurrencyId, SaleTypeID: d.DefaultSaleTypeId, PaymentMethod: &online, TotalAmount: a, Items: []Line{{ItemID: *d.DefaultWalletTopUpItemId, StockID: d.DefaultStockId, SaleTypeID: d.DefaultSaleTypeId, Quantity: catalog.Num(1), Fee: a, Price: a, Net: a, Tax: &zero, Duty: &zero, Addition: &zero}}}, claim, false)
+	zero := quantity.Num(0)
+	return s.persist(ctx, Request{CustomerID: id, CurrencyID: d.DefaultCurrencyId, SaleTypeID: d.DefaultSaleTypeId, PaymentMethod: &online, TotalAmount: a, Items: []Line{{ItemID: *d.DefaultWalletTopUpItemId, StockID: d.DefaultStockId, SaleTypeID: d.DefaultSaleTypeId, Quantity: quantity.Num(1), Fee: a, Price: a, Net: a, Tax: &zero, Duty: &zero, Addition: &zero}}}, claim, false)
 }

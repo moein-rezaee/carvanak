@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/customer"
 	"carvanak/internal/invoice"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/sqlite"
 	"context"
 	"errors"
@@ -35,8 +36,8 @@ func TestWalletMarketFlow(t *testing.T) {
 			d, orders := orderFixture(t)
 			bank := &recordingBank{}
 			stop := &interruptedReceipt{Documents: d, store: d}
-			billing := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
-			s := &payment.Service{Store: d, Orders: orders, TopUps: orders, Billing: billing, Documents: stop, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{provider: bank}}
+			billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
+			s := &payment.Service{Store: d, Orders: bridge.Orders{Service: orders}, TopUps: bridge.Orders{Service: orders}, Billing: billing, Documents: stop, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{provider: bank}}
 			intent := uuid.NewString()
 			h := testPaymentAPI(s).Wrap(http.NotFoundHandler(), d, func(*http.Request) (CustomerIdentity, bool) {
 				return CustomerIdentity{Subject: "owner", VerifiedPhone: testPhone, Scopes: []string{"payment.self"}}, true
@@ -91,8 +92,8 @@ func TestWalletMarketFlow(t *testing.T) {
 			}
 			defer d.Close()
 			orders.Store, orders.Products, orders.Customers = d, d, customer.Service{Store: d}
-			billing = invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
-			resumed := payment.Service{Store: d, Documents: d, Orders: orders, TopUps: orders, Billing: billing}
+			billing = invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
+			resumed := payment.Service{Store: d, Documents: d, Orders: bridge.Orders{Service: orders}, TopUps: bridge.Orders{Service: orders}, Billing: billing}
 			for range 2 {
 				if e = resumed.Recover(ctx); e != nil {
 					t.Fatal(e)
@@ -129,7 +130,7 @@ func TestWalletDeclineAndRetry(t *testing.T) {
 	ctx := t.Context()
 	d, orders := orderFixture(t)
 	bank := &recordingBank{failure: errors.New("declined")}
-	s := payment.Service{Store: d, Orders: orders, TopUps: orders, Documents: d, Billing: invoice.Service{Store: d, Orders: orders}, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
+	s := payment.Service{Store: d, Orders: bridge.Orders{Service: orders}, TopUps: bridge.Orders{Service: orders}, Documents: d, Billing: invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}}, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
 	id := uuid.New()
 	q := payment.Start{Provider: payment.Sep, Amount: catalog.Num(1000), Confirmed: true, TopUpIntentID: &id}
 	a, e := s.Start(ctx, "owner", testPhone, q, true)
@@ -158,7 +159,7 @@ func TestWalletConcurrentStarts(t *testing.T) {
 	ctx := t.Context()
 	d, orders := orderFixture(t)
 	bank := &recordingBank{}
-	s := payment.Service{Store: d, Orders: orders, TopUps: orders, Documents: d, Billing: invoice.Service{Store: d, Orders: orders}, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
+	s := payment.Service{Store: d, Orders: bridge.Orders{Service: orders}, TopUps: bridge.Orders{Service: orders}, Documents: d, Billing: invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}}, WalletEnabled: true, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
 	id := uuid.New()
 	q := payment.Start{Provider: payment.Sep, Amount: catalog.Num(500000000000), Confirmed: true, TopUpIntentID: &id}
 	results := make(chan error, 12)

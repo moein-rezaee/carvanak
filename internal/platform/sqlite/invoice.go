@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"carvanak/internal/invoice"
+	"carvanak/internal/platform/purchase"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -101,7 +102,7 @@ func (d DB) SettleInvoice(ctx context.Context, id, paymentID, receiptID string, 
 	if n, e := res.RowsAffected(); e != nil || n != 1 {
 		return errors.New("invoice already paid")
 	}
-	if e = accrueReferral(ctx, tx, v.Purchase()); e != nil {
+	if e = accrueReferral(ctx, tx, purchase.FromInvoice(*v)); e != nil {
 		return e
 	}
 	raw, e := json.Marshal(map[string]any{"invoiceId": id, "paymentId": paymentID, "amount": total})

@@ -1,13 +1,15 @@
 package payment
 
 import (
-	"carvanak/internal/basket"
 	"context"
 	"errors"
 	"github.com/google/uuid"
 )
 
-func (s *Service) StartPayment(ctx context.Context, id uuid.UUID, total Amount, ret, callback, user, phone string) (string, error) {
+var ErrCheckoutConflict = errors.New("checkout payment conflict")
+
+// StartCheckout reuses pending redirects and never starts a second verified payment.
+func (s *Service) StartCheckout(ctx context.Context, id uuid.UUID, total Amount, ret, callback, user, phone string) (string, error) {
 	order := id.String()
 	existing, err := s.Store.OrderPayment(ctx, order, user)
 	if err != nil {
@@ -20,12 +22,8 @@ func (s *Service) StartPayment(ctx context.Context, id uuid.UUID, total Amount, 
 		if existing.Status == Succeeded {
 			return "", nil
 		}
-		return "", basket.Conflict
+		return "", ErrCheckoutConflict
 	}
 	v, e := s.Start(ctx, user, phone, Start{OrderID: &order, Amount: total, Provider: s.Default, ReturnURL: &ret, CallbackURL: callback}, false)
-	var f *Fault
-	if errors.As(e, &f) {
-		return "", &basket.Fault{Status: f.Status, Code: f.Code, Detail: f.Detail}
-	}
 	return v.Redirect, e
 }

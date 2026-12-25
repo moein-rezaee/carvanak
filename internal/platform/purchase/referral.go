@@ -1,11 +1,14 @@
-package invoice
+package purchase
 
 import (
+	"carvanak/internal/invoice"
 	"carvanak/internal/referral"
 	"context"
 )
 
-func (v Document) Purchase() referral.Purchase {
+type Invoices struct{ invoice.Service }
+
+func FromInvoice(v invoice.Document) referral.Purchase {
 	p := referral.Purchase{ID: v.ID, Customer: v.Customer}
 	if v.Order != nil {
 		p.Order = *v.Order
@@ -17,7 +20,7 @@ func (v Document) Purchase() referral.Purchase {
 	}
 	return p
 }
-func (s Service) PaidPurchase(ctx context.Context, id string) (referral.Purchase, error) {
+func (s Invoices) PaidPurchase(ctx context.Context, id string) (referral.Purchase, error) {
 	v, e := s.Store.FindInvoice(ctx, id)
 	if e != nil {
 		return referral.Purchase{}, e
@@ -28,5 +31,5 @@ func (s Service) PaidPurchase(ctx context.Context, id string) (referral.Purchase
 	if !v.Paid {
 		return referral.Purchase{}, referral.Unpaid
 	}
-	return v.Purchase(), nil
+	return FromInvoice(*v), nil
 }

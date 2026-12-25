@@ -14,7 +14,7 @@ func TestRules(t *testing.T) {
 	if e := c.Validate(); e != nil || c.Code != "ABC" {
 		t.Fatal(e, c)
 	}
-	data := Input{Code: c.Code, Customer: "c", Lines: []Line{{"a", catalog.Num(101)}}}
+	data := Input{Code: c.Code, Customer: "c", Lines: []Line{{ItemID: "a", Gross: catalog.Num(101)}}}
 	check := func(at time.Time, total, mine int, want string) {
 		t.Helper()
 		q := Evaluate(&c, data, total, mine, at)

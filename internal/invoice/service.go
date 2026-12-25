@@ -1,6 +1,7 @@
 package invoice
 
 import (
+	"carvanak/internal/shared/quantity"
 	"context"
 	"fmt"
 	"strings"
@@ -10,7 +11,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type Amount = catalog.Number
+type Amount = quantity.Number
 type Line struct {
 	ID        string  `json:"id"`
 	ItemID    string  `json:"itemId"`

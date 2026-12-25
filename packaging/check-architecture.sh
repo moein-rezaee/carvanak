@@ -70,3 +70,28 @@ if echo "$imports" | grep -E '^(database/sql|modernc.org/|net/http|carvanak/inte
   echo 'Integration must use ports for credentials, feed and catalog'
   exit 1
 fi
+
+# Check production imports, including subpackages. Keep the public catalog
+# reader and coupon values available only to their checkout consumers.
+edges=$(go list -f '{{ $src := .ImportPath }}{{range .Imports}}{{printf "%s %s\n" $src .}}{{end}}' ./internal/...)
+printf '%s\n' "$edges" | awk '
+  NF != 2 || $1 ~ /^carvanak\/internal\/(web|platform)(\/|$)/ {next}
+  {
+    sub(/^carvanak\/internal\//, "", $1)
+    if ($2 ~ /^(database\/sql|net\/http|modernc.org\/sqlite)(\/|$)/) {
+      print "Infrastructure dependency:", $1, $2; bad=1; next
+    }
+    if (!sub(/^carvanak\/internal\//, "", $2)) next
+    split($1, src, "/")
+    split($2, dst, "/")
+    if ($1 == "discount/contract" && $2 != "shared/quantity") {
+      print "Coupon contract dependency:", $2; bad=1; next
+    }
+    if (src[1] == dst[1]) next
+    if ($2 == "shared/quantity") next
+    if ($2 == "catalog" && $1 ~ /^(basket|order|invoice)$/) next
+    if ($2 == "discount/contract" && $1 ~ /^(basket|order)$/) next
+    print "Unexpected module dependency:", $1, "->", $2; bad=1
+  }
+  END {exit bad}
+'

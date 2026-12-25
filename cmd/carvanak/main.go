@@ -12,8 +12,10 @@ import (
 	"carvanak/internal/notification"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/licensekeys"
 	"carvanak/internal/platform/localmedia"
+	"carvanak/internal/platform/purchase"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/referral"
 	"carvanak/internal/ticketing"
@@ -147,19 +149,19 @@ func main() {
 	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
 	verify := web.LocalCustomer(db)
 	coupons := discount.Service{Store: db}
-	carts := basket.Service{Coupons: coupons, Store: db, Products: products.Store, Profiles: profiles, Orders: orders}
-	invoices := invoice.Service{Store: db, Orders: orders, Customers: profiles, Products: products.Store}
+	carts := basket.Service{Coupons: coupons, Store: db, Products: products.Store, Profiles: profiles, Orders: bridge.Orders{Service: orders}}
+	invoices := invoice.Service{Store: db, Orders: bridge.Orders{Service: orders}, Customers: profiles, Products: products.Store}
 	invoiceJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_INVOICE_JWT_ISSUER"), os.Getenv("CARVANAK_INVOICE_JWT_AUDIENCE"), os.Getenv("CARVANAK_INVOICE_JWT_SECRET"))
 	if err != nil {
 		log.Fatal("invalid invoice JWT configuration")
 	}
-	payments := &payment.Service{TopUps: orders, Billing: invoices, Store: db, Documents: db, Orders: orders}
+	payments := &payment.Service{TopUps: bridge.Orders{Service: orders}, Billing: invoices, Store: db, Documents: db, Orders: bridge.Orders{Service: orders}}
 	paymentAPI, err := configurePayments(payments, os.Getenv)
 	if err != nil {
 		log.Fatal(err)
 	}
 	if len(payments.Gateways) > 0 {
-		carts.Payments = payments
+		carts.Payments = bridge.Payments{Service: payments}
 	}
 	paymentDone := make(chan struct{})
 	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
@@ -184,7 +186,7 @@ func main() {
 	if err != nil {
 		log.Fatal("invalid referral JWT configuration")
 	}
-	referrals := referral.Service{Store: db, Purchases: invoices}
+	referrals := referral.Service{Store: db, Purchases: purchase.Invoices{Service: invoices}}
 	handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
 	handler = web.WithIntegrationDocs(handler, db, web.Scalar{})
 	mux.Handle("/", web.WithReferrals(web.WithDiscounts(handler, coupons, db), referrals, db, profiles, verify, referralJWT))

@@ -14,7 +14,7 @@ const guid1 = "10000000-0000-4000-8000-000000000001"
 
 func ptr[T any](v T) *T { return &v }
 func sample() Snapshot {
-	i := ItemDTO{Id: guid1, Type: 1, Code: "B-1", Title: "کتاب الف", IsActive: true, IsSellable: true, PrimaryUnit: &UnitDTO{Id: "u1"}, SecondaryUnit: &UnitDTO{Id: "u2"}, UnitsRatio: ptr(Num(12)), TaxRate: ptr(Number{decimal.New(1, -1)}), TotalInventory: Num(10)}
+	i := ItemDTO{Id: guid1, Type: 1, Code: "B-1", Title: "کتاب الف", IsActive: true, IsSellable: true, PrimaryUnit: &UnitDTO{Id: "u1"}, SecondaryUnit: &UnitDTO{Id: "u2"}, UnitsRatio: ptr(Num(12)), TaxRate: ptr(Number{Decimal: decimal.New(1, -1)}), TotalInventory: Num(10)}
 	s := Snapshot{Items: []ItemDTO{i}, MinimumStock: Num(5), Stocks: []StockDTO{{Id: "s2", Code: 2, IsActive: true}, {Id: "s1", Code: 1, IsActive: true}, {Id: "off", Code: 0}}}
 	for _, fee := range []int64{100, 150, 300} {
 		p := PriceDTO{Item: &s.Items[0], SaleType: &SaleTypeDTO{Id: "t1"}, Unit: i.PrimaryUnit, Fee: Num(fee), Currency: &CurrencyDTO{Id: "c1"}}

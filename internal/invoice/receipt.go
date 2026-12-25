@@ -1,7 +1,8 @@
 package invoice
 
 import (
-	"carvanak/internal/catalog"
+	"carvanak/internal/shared/quantity"
+
 	"context"
 	"fmt"
 	"github.com/google/uuid"
@@ -101,7 +102,7 @@ func (s Service) Receipt(ctx context.Context, r Receipt, based bool) (string, er
 	return s.Store.SaveReceipt(ctx, r)
 }
 func (r Receipt) Total() Amount {
-	total := catalog.Num(0)
+	total := quantity.Num(0)
 	for _, v := range r.Drafts {
 		total = Amount{Decimal: total.Add(v.Amount.Decimal)}
 	}

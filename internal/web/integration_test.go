@@ -5,6 +5,7 @@ import (
 	i "carvanak/internal/integration"
 	"carvanak/internal/invoice"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/sqlite"
 	"compress/gzip"
 	"crypto/sha256"
@@ -23,7 +24,7 @@ import (
 func TestExternalIntegration(t *testing.T) {
 	d, b, form, orders := discountFixture(t)
 	ctx := t.Context()
-	billing := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
+	billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 	if e := d.PutSession(ctx, sha256.Sum256([]byte("owner")), time.Now().Unix()+60); e != nil {
 		t.Fatal(e)
 	}

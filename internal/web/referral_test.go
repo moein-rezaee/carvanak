@@ -6,6 +6,8 @@ import (
 	"carvanak/internal/discount"
 	"carvanak/internal/invoice"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/bridge"
+	"carvanak/internal/platform/purchase"
 	ref "carvanak/internal/referral"
 	"crypto/sha256"
 	"encoding/json"
@@ -21,8 +23,8 @@ import (
 func TestReferralAPI(t *testing.T) {
 	ctx := t.Context()
 	d, b, form, orders := discountFixture(t)
-	billing := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
-	s := ref.Service{Store: d, Purchases: billing}
+	billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
+	s := ref.Service{Store: d, Purchases: purchase.Invoices{Service: billing}}
 	if e := d.CustomerTransaction(ctx, func(r customer.Repository) error {
 		return r.Save("Customer", customer.Row{"id": "partner", "normalized": customer.Phone("09121111111")})
 	}); e != nil {
@@ -173,7 +175,7 @@ func TestReferralAPI(t *testing.T) {
 func TestReferralBank(t *testing.T) {
 	ctx := t.Context()
 	d, b, form, orders := discountFixture(t)
-	billing := invoice.Service{Store: d, Orders: orders}
+	billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}}
 	typ := ref.Type{ID: "t", Key: "test", Percent: catalog.Num(10), Active: true}
 	if e := d.SaveReferralType(ctx, typ, false); e != nil {
 		t.Fatal(e)
@@ -183,8 +185,8 @@ func TestReferralBank(t *testing.T) {
 		t.Fatal(e)
 	}
 	bank := &recordingBank{}
-	s := &payment.Service{Store: d, Orders: orders, Documents: d, Billing: billing, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
-	b.Payments = s
+	s := &payment.Service{Store: d, Orders: bridge.Orders{Service: orders}, Documents: d, Billing: billing, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
+	b.Payments = bridge.Payments{Service: s}
 	h := basketHandler(b, "owner", "basket.self")
 	callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "1"), 200)
 	online := strings.Replace(validCheckout, `"paymentMethod":2`, `"paymentMethod":1,"referralCode":"`+m.Code+`"`, 1)

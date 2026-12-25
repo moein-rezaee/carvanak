@@ -3,7 +3,9 @@ package web
 import (
 	"carvanak/internal/invoice"
 	"carvanak/internal/licensing"
+	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/licensekeys"
+
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -19,7 +21,7 @@ import (
 func TestLicensingAPI(t *testing.T) {
 	d, b, form, orders := discountFixture(t)
 	ctx := t.Context()
-	billing := invoice.Service{Store: d, Orders: orders, Customers: orders.Customers, Products: d}
+	billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 	cart := basketHandler(b, "owner", "basket.self")
 	callBasket(t, cart, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
 	order := callBasket(t, cart, "POST", selfPath+"/Checkout", validCheckout, 200)["orderId"].(string)

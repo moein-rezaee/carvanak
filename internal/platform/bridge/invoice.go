@@ -1,13 +1,16 @@
-package order
+package bridge
 
 import (
 	"carvanak/internal/invoice"
+	"carvanak/internal/order"
 	"context"
 )
 
+type Orders struct{ order.Service }
+
 // InvoiceSource exports a snapshot of the amounts captured by the order.
 // Never substitute an order number for an invoice number.
-func (s Service) InvoiceSource(ctx context.Context, id string) (*invoice.Document, error) {
+func (s Orders) InvoiceSource(ctx context.Context, id string) (*invoice.Document, error) {
 	o, e := s.Store.FindOrder(ctx, id)
 	if e != nil || o == nil {
 		return nil, e

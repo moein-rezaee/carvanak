@@ -1,6 +1,7 @@
 package web
 
 import (
+	"carvanak/internal/platform/bridge"
 	"context"
 	"errors"
 	"fmt"
@@ -41,8 +42,8 @@ func (s interruptSettlement) Settle(ctx context.Context, o, i, p, r string, tota
 func recoveryService(db sqlite.DB) *payment.Service {
 	customers := customer.Service{Store: db}
 	orders := order.Service{Store: db, Products: db, Customers: customers}
-	billing := invoice.Service{Store: db, Orders: orders, Customers: customers, Products: db}
-	return &payment.Service{Store: db, Orders: orders, Billing: billing, Documents: db, Default: payment.Sep}
+	billing := invoice.Service{Store: db, Orders: bridge.Orders{Service: orders}, Customers: customers, Products: db}
+	return &payment.Service{Store: db, Orders: bridge.Orders{Service: orders}, Billing: billing, Documents: db, Default: payment.Sep}
 }
 
 func TestPaymentCrashRecovery(t *testing.T) {
@@ -67,7 +68,7 @@ func TestPaymentCrashRecovery(t *testing.T) {
 	s := recoveryService(db)
 	bank := &recordingBank{}
 	s.Gateways = map[payment.Provider]payment.Gateway{payment.Sep: bank}
-	b.Payments = s
+	b.Payments = bridge.Payments{Service: s}
 	h := basketHandler(b, "owner", "basket.self")
 	callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
 	out := callBasket(t, h, "POST", selfPath+"/Checkout", strings.Replace(validCheckout, `"paymentMethod":2`, `"paymentMethod":1`, 1), 200)

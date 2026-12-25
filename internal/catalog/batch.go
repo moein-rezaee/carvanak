@@ -66,7 +66,7 @@ func (s Snapshot) Availability(q RequestLine) StockAvailabilityDTO {
 		if v.SecondaryUnit == nil || !same(u, v.SecondaryUnit.Id) || v.UnitsRatio == nil || !v.UnitsRatio.IsPositive() {
 			return out
 		}
-		qty = Number{qty.Mul(v.UnitsRatio.Decimal)}
+		qty = Number{Decimal: qty.Mul(v.UnitsRatio.Decimal)}
 	}
 	out.AvailableQuantity = &qty
 	out.Available = qty.Cmp(q.Quantity.Decimal) >= 0
@@ -159,8 +159,8 @@ func (s Snapshot) Checkout(lines []RequestLine) (CheckoutResult, error) {
 				break
 			}
 			base := r.UnitPrice.Mul(Num(int64(q.RequestedQty)).Decimal)
-			r.TaxAmount = Number{base.Mul(r.TaxRate.Decimal)}
-			r.TotalPrice = Number{base.Add(r.TaxAmount.Decimal)}
+			r.TaxAmount = Number{Decimal: base.Mul(r.TaxRate.Decimal)}
+			r.TotalPrice = Number{Decimal: base.Add(r.TaxAmount.Decimal)}
 			r.IsAvailable = !blank(text(r.StockId)) && r.AvailableQty >= int64(q.RequestedQty) && Num(r.AvailableQty).Cmp(s.MinimumStock.Decimal) >= 0 && r.UnitPrice.IsPositive() && !blank(text(r.CurrencyId))
 		}
 		if !r.IsAvailable {

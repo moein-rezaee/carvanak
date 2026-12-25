@@ -7,6 +7,7 @@ import (
 	"carvanak/internal/invoice"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/sqlite"
 	"crypto/sha256"
 	"fmt"
@@ -22,7 +23,7 @@ func discountFixture(t *testing.T) (sqlite.DB, basket.Service, string, order.Ser
 	d, b, form, _ := basketFixture(t)
 	orders := order.Service{Store: d, Products: d, Customers: b.Profiles.(order.Customers)}
 	b.Coupons = discount.Service{Store: d}
-	b.Orders = orders
+	b.Orders = bridge.Orders{Service: orders}
 	return d, b, form, orders
 }
 func TestDiscountCheckout(t *testing.T) {
@@ -103,7 +104,7 @@ func TestDiscountCheckout(t *testing.T) {
 	if e != nil || o.Coupon != "SALE" || o.Price.String() != "300000" || o.Net.String() != "270000" || o.Discount.String() != "30000" || o.Items[0].Net.String() != "270000" {
 		t.Fatal(o, e)
 	}
-	doc, e := (invoice.Service{Store: d, Orders: orders}).FromOrder(ctx, id, false)
+	doc, e := (invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}}).FromOrder(ctx, id, false)
 	if e != nil || doc.Discount.String() != "30000" || doc.Net.String() != "270000" {
 		t.Fatal(doc, e)
 	}
@@ -157,8 +158,8 @@ func TestDiscountOnline(t *testing.T) {
 	d, b, form, orders := discountFixture(t)
 	ctx := t.Context()
 	bank := &recordingBank{}
-	s := &payment.Service{Store: d, Orders: orders, Documents: d, Billing: invoice.Service{Store: d, Orders: orders}, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
-	b.Payments = s
+	s := &payment.Service{Store: d, Orders: bridge.Orders{Service: orders}, Documents: d, Billing: invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}}, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: bank}}
+	b.Payments = bridge.Payments{Service: s}
 	c := discount.Coupon{Code: "TEST", Kind: "fixed", Value: catalog.Num(2000)}
 	if e := d.SaveCoupon(ctx, c, false); e != nil {
 		t.Fatal(e)

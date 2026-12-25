@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
 	"carvanak/internal/order"
+	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/sqlite"
 	"encoding/json"
 	"fmt"
@@ -187,7 +188,7 @@ func TestOrderMarketHTTP(t *testing.T) {
 func TestOrderBasketIntegration(t *testing.T) {
 	d, b, form, addr := basketFixture(t)
 	s := order.Service{Store: d, Products: d, Customers: b.Profiles.(customer.Service)}
-	b.Orders = s
+	b.Orders = bridge.Orders{Service: s}
 	h := basketHandler(b, "a", "basket.self")
 	cart := callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
 	out := callBasket(t, h, "POST", selfPath+"/Checkout", validCheckout, 200)
@@ -240,7 +241,7 @@ func TestOrderReserveAndRetry(t *testing.T) {
 	}
 	results := make(chan result, 8)
 	for range 8 {
-		go func() { id, e := s.CreateOrder(ctx, q); results <- result{id, e} }()
+		go func() { id, e := (bridge.Orders{Service: s}).CreateOrder(ctx, q); results <- result{id, e} }()
 	}
 	var first uuid.UUID
 	for range 8 {
@@ -251,7 +252,7 @@ func TestOrderReserveAndRetry(t *testing.T) {
 		first = v.id
 	}
 	q.Basket.ID = uuid.New()
-	if _, e := s.CreateOrder(ctx, q); e == nil {
+	if _, e := (bridge.Orders{Service: s}).CreateOrder(ctx, q); e == nil {
 		t.Fatal("oversold")
 	}
 	var count, stock int
@@ -262,7 +263,7 @@ func TestOrderReserveAndRetry(t *testing.T) {
 
 func TestCheckoutOrderFailureRollsBack(t *testing.T) {
 	d, b, form, _ := basketFixture(t)
-	b.Orders = order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
+	b.Orders = bridge.Orders{Service: order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}}
 	h := basketHandler(b, "a", "basket.self")
 	cart := callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "3"), 200)
 	if _, e := d.Exec("CREATE TRIGGER fail_event BEFORE INSERT ON order_events BEGIN SELECT RAISE(ABORT,'test failure'); END"); e != nil {

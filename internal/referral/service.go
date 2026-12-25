@@ -1,7 +1,7 @@
 package referral
 
 import (
-	"carvanak/internal/catalog"
+	"carvanak/internal/shared/quantity"
 	"context"
 	"github.com/google/uuid"
 	"regexp"
@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-type Amount = catalog.Number
+type Amount = quantity.Number
 type Fault string
 
 func (f Fault) Error() string { return string(f) }
@@ -40,7 +40,7 @@ var keyPattern = regexp.MustCompile("^[a-z0-9-]{2,40}$")
 
 func (t *Type) Validate() error {
 	t.Key = strings.ToLower(strings.TrimSpace(t.Key))
-	if !keyPattern.MatchString(t.Key) || t.Percent.IsNegative() || t.Percent.GreaterThan(catalog.Num(100).Decimal) {
+	if !keyPattern.MatchString(t.Key) || t.Percent.IsNegative() || t.Percent.GreaterThan(quantity.Num(100).Decimal) {
 		return Invalid
 	}
 	return nil
