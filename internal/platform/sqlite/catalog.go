@@ -42,8 +42,8 @@ INSERT INTO catalog_prices(id,item_id,sale_type,unit,currency,fee) SELECT printf
 ALTER TABLE catalog_items DROP COLUMN price;
 PRAGMA user_version=2;`
 
-func readRows[T any](c context.Context, t *sql.Tx, q string, scan func(*sql.Rows, *T) error) ([]T, error) {
-	rows, e := t.QueryContext(c, q)
+func readRows[T any](c context.Context, t *sql.Tx, q string, scan func(*sql.Rows, *T) error, args ...any) ([]T, error) {
+	rows, e := t.QueryContext(c, q, args...)
 	if e != nil {
 		return nil, e
 	}
@@ -59,6 +59,21 @@ func readRows[T any](c context.Context, t *sql.Tx, q string, scan func(*sql.Rows
 	return res, rows.Err()
 }
 func (d DB) Snapshot(c context.Context) (s catalog.Snapshot, e error) {
+	return d.SnapshotItems(c, nil)
+}
+
+// A nil selection reads the entire catalog. An empty selection reads no variants.
+func (d DB) SnapshotItems(c context.Context, ids []string) (s catalog.Snapshot, e error) {
+	where := ""
+	var args []any
+	if ids != nil {
+		encoded, err := json.Marshal(ids)
+		if err != nil {
+			return s, err
+		}
+		args = []any{string(encoded)}
+		where = " WHERE i.public_id COLLATE NOCASE IN (SELECT value FROM json_each(?))"
+	}
 	t, e := d.BeginTx(c, &sql.TxOptions{ReadOnly: true})
 	if e != nil {
 		return s, e
@@ -103,7 +118,7 @@ func (d DB) Snapshot(c context.Context) (s catalog.Snapshot, e error) {
 		v := &s.SaleTypes[i]
 		sales[v.Id] = v
 	}
-	s.Items, e = readRows(c, t, `SELECT i.details,i.revision,i.public_id,i.sku,p.id,p.name,i.color,i.size,cast(i.stock as text),coalesce(i.primary_unit,''),coalesce(i.secondary_unit,'') FROM catalog_items i JOIN catalog_products p ON p.id=i.product ORDER BY i.id`, func(r *sql.Rows, v *catalog.ItemDTO) error {
+	s.Items, e = readRows(c, t, `SELECT i.details,i.revision,i.public_id,i.sku,p.id,p.name,i.color,i.size,cast(i.stock as text),coalesce(i.primary_unit,''),coalesce(i.secondary_unit,'') FROM catalog_items i JOIN catalog_products p ON p.id=i.product`+where+` ORDER BY i.id`, func(r *sql.Rows, v *catalog.ItemDTO) error {
 		var meta, id, code, title, color, size, primary, secondary string
 		var qty catalog.Number
 		if err := r.Scan(&meta, &v.Revision, &id, &code, &v.GroupID, &title, &color, &size, &qty, &primary, &secondary); err != nil {
@@ -125,7 +140,7 @@ func (d DB) Snapshot(c context.Context) (s catalog.Snapshot, e error) {
 		v.PrimaryUnit = units[primary]
 		v.SecondaryUnit = units[secondary]
 		return nil
-	})
+	}, args...)
 	if e != nil {
 		return
 	}
@@ -134,7 +149,7 @@ func (d DB) Snapshot(c context.Context) (s catalog.Snapshot, e error) {
 		v := &s.Items[i]
 		items[v.Id] = v
 	}
-	s.Prices, e = readRows(c, t, `SELECT p.details,p.id,p.id=printf('20000000-0000-4000-8000-%012x',i.id),i.public_id,coalesce(p.sale_type,''),coalesce(p.unit,''),coalesce(p.currency,''),p.fee FROM catalog_prices p JOIN catalog_items i ON i.id=p.item_id ORDER BY p.rowid`, func(r *sql.Rows, v *catalog.PriceDTO) error {
+	s.Prices, e = readRows(c, t, `SELECT p.details,p.id,p.id=printf('20000000-0000-4000-8000-%012x',i.id),i.public_id,coalesce(p.sale_type,''),coalesce(p.unit,''),coalesce(p.currency,''),p.fee FROM catalog_prices p JOIN catalog_items i ON i.id=p.item_id`+where+` ORDER BY p.rowid`, func(r *sql.Rows, v *catalog.PriceDTO) error {
 		var meta, id, item, sale, unit, curr string
 		var fee catalog.Number
 		var native bool
@@ -154,7 +169,7 @@ func (d DB) Snapshot(c context.Context) (s catalog.Snapshot, e error) {
 		v.Currency = currencies[curr]
 		v.Fee = fee
 		return nil
-	})
+	}, args...)
 	if e != nil {
 		return
 	}

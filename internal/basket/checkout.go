@@ -111,7 +111,11 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 		r.RequestedQty = int32(l.Quantity.IntPart())
 		lines = append(lines, r)
 	}
-	data, e := s.Products.Snapshot(ctx)
+	itemIDs := make([]string, 0, len(c.Items))
+	for _, item := range c.Items {
+		itemIDs = append(itemIDs, item.ItemID.String())
+	}
+	data, e := catalog.ReadItems(ctx, s.Products, itemIDs)
 	unavailable := &Fault{503, "CatalogValidationUnavailable", "موجودی و قیمت کالاها در حال حاضر قابل تأیید نیست."}
 	if e != nil {
 		return nil, unavailable

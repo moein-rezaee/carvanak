@@ -22,3 +22,13 @@ func ValidateCheckout(ctx context.Context, live, backup Reader, lines []RequestL
 	}
 	return snap.Checkout(lines)
 }
+
+// ReadItems allows adapters to avoid loading unrelated variants during checkout.
+func ReadItems(ctx context.Context, r Reader, ids []string) (Snapshot, error) {
+	if scoped, ok := r.(interface {
+		SnapshotItems(context.Context, []string) (Snapshot, error)
+	}); ok {
+		return scoped.SnapshotItems(ctx, ids)
+	}
+	return r.Snapshot(ctx)
+}

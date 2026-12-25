@@ -74,7 +74,11 @@ func (s Service) merge(ctx context.Context, c *Cart, q Command) error {
 			continue
 		}
 		if snap == nil {
-			data, e := s.Products.Snapshot(ctx)
+			ids := make([]string, 0, len(inputs))
+			for _, item := range inputs {
+				ids = append(ids, item.ItemID.String())
+			}
+			data, e := catalog.ReadItems(ctx, s.Products, ids)
 			if e != nil {
 				return e
 			}
@@ -166,7 +170,11 @@ func (s Service) current(ctx context.Context, c *Cart, phone string) (*Cart, err
 			continue
 		}
 		if snap == nil {
-			data, err := s.Products.Snapshot(ctx)
+			ids := make([]string, 0, len(c.Items))
+			for _, item := range c.Items {
+				ids = append(ids, item.ItemID.String())
+			}
+			data, err := catalog.ReadItems(ctx, s.Products, ids)
 			if err != nil {
 				break
 			}

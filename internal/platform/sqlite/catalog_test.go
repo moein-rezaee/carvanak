@@ -5,6 +5,8 @@ import (
 	"context"
 	"database/sql"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -35,6 +37,14 @@ func TestUpgradeAndPriceRules(t *testing.T) {
 		t.Fatal(s)
 	}
 	id := s.Items[0].Id
+	scoped, err := db.SnapshotItems(c, []string{strings.ToUpper(id), id, "missing"})
+	if err != nil || !reflect.DeepEqual(scoped.Items, s.Items[:1]) || !reflect.DeepEqual(scoped.Prices, s.Prices) {
+		t.Fatal(err, scoped)
+	}
+	empty, err := db.SnapshotItems(c, []string{})
+	if err != nil || len(empty.Items)+len(empty.Prices) != 0 {
+		t.Fatal(err, empty)
+	}
 	_, e = db.Exec(`UPDATE catalog_items SET details='{"taxRate":0.1,"unitsRatio":12}' WHERE id=11;UPDATE catalog_settings SET minimum_fee='0'`)
 	if e != nil {
 		t.Fatal(e)
