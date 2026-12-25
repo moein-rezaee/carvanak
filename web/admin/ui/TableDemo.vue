@@ -1,0 +1,236 @@
+<script setup>
+import { ref, computed, shallowRef } from "vue";
+import { display, fromISO } from "./calendar.js";
+import { processRows, slicePage } from "./table.js";
+import DataTable from "./DataTable.vue";
+import { Badge } from "./parts.js";
+import Choice from "./Choice.vue";
+import Button from "./Button.vue";
+import Glyph from "./Glyph.vue";
+import Overlay from "./Overlay.vue";
+const states = ["ارسال شده", "در انتظار", "تحویل شده", "لغو شده"];
+const tones = ["info", "warning", "success", "danger"];
+const names = [
+  "نگار احمدی",
+  "امیر کیانی",
+  "نازنین کاظمی",
+  "آرش رضایی",
+  "الهام آذری",
+  "کیان هاشمی",
+  "رها محمدی",
+  "سارا یوسفی",
+  "پویا جمشیدی",
+  "ایلیا ناصری",
+  "لیلا کریمی",
+  "فرهاد عباسی",
+  "پریسا سلیمی",
+];
+const money = (n) => n.toLocaleString("fa");
+const columns = [
+  { key: "id", label: "سفارش", type: "number", width: 104 },
+  { key: "customer", label: "خریدار", width: 146 },
+  {
+    key: "date",
+    label: "تاریخ",
+    type: "date",
+    width: 124,
+    format: (v) => display(fromISO(v)),
+  },
+  {
+    key: "amount",
+    label: "مبلغ (تومان)",
+    type: "number",
+    width: 146,
+    format: money,
+  },
+  { key: "status", label: "وضعیت", width: 130, options: states },
+];
+const data = shallowRef(
+  Array.from({ length: 137 }, (_, i) => ({
+    id: 4821 - i,
+    customer: names[i % 13],
+    date: new Date(Date.UTC(2026, 11, 26 - Math.floor(i / 3)))
+      .toISOString()
+      .slice(0, 10),
+    amount: (42 + ((i * 113 + 237) % 688)) * 5000,
+    status: states[i % 4],
+    city: ["تهران", "شیراز", "اصفهان", "مشهد", "تبریز"][i % 5],
+  })),
+);
+const labels = {
+  search: "جست‌وجو",
+  pagination: "صفحه‌بندی",
+  size: "تعداد ردیف",
+  sort: "مرتب‌سازی",
+  multiSort: "مرتب‌سازی چندستونی",
+  filters: "فیلتر ستون‌ها",
+  resize: "تغییر عرض",
+  reorder: "ترتیب ستون‌ها",
+  hide: "مخفی کردن",
+  pin: "ستون ثابت",
+  sticky: "سرستون ثابت",
+  density: "تراکم",
+  persist: "ذخیرهٔ نمایش",
+  details: "جزئیات",
+  actions: "عملیات ردیف",
+  bulk: "عملیات گروهی",
+  csv: "خروجی CSV",
+};
+const all = () => ({
+  ...Object.fromEntries(Object.keys(labels).map((k) => [k, true])),
+  selection: "multiple",
+});
+const features = ref(all()),
+  remote = ref(false),
+  ltr = ref(false),
+  mode = ref("ready"),
+  selected = ref([]),
+  editing = ref([]),
+  status = ref(""),
+  dialog = ref(false),
+  requests = ref(0);
+function preset(full) {
+  features.value = full
+    ? all()
+    : {
+        search: true,
+        pagination: true,
+        sort: false,
+        size: false,
+        selection: "single",
+      };
+  selected.value = [];
+}
+function edit(ids) {
+  editing.value = [...ids];
+  status.value = data.value.find((r) => r.id === ids[0]).status;
+  dialog.value = true;
+}
+function save() {
+  const ids = new Set(editing.value);
+  data.value = data.value.map((r) =>
+    ids.has(r.id) ? { ...r, status: status.value } : r,
+  );
+  selected.value = [];
+  dialog.value = false;
+}
+const load = computed(() => {
+  const rows = mode.value === "empty" ? [] : data.value;
+  if (!remote.value) return undefined;
+  return async (query, signal) => {
+    requests.value++;
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(resolve, 300);
+      signal.addEventListener(
+        "abort",
+        () => {
+          clearTimeout(timer);
+          reject(signal.reason);
+        },
+        { once: true },
+      );
+    });
+    const result = processRows(rows, columns, query);
+    return {
+      rows: slicePage(result, query.page, query.size),
+      total: result.length,
+    };
+  };
+});
+const sizes = [5, 10, 25, 50];
+</script>
+<template>
+  <div class="dt-lab">
+    <div class="dt-presets">
+      <button type="button" @click="preset(true)">نمونهٔ کامل</button
+      ><button type="button" @click="preset(false)">انتخاب ساده</button>
+      <select aria-label="حالت داده" v-model="mode">
+        <option value="ready">دادهٔ نمونه</option>
+        <option value="loading">بارگذاری</option>
+        <option value="empty">بدون نتیجه</option>
+        <option value="error">خطا</option>
+      </select>
+    </div>
+    <details class="dt-options">
+      <summary>تنظیم قابلیت‌های جدول</summary>
+      <div>
+        <label
+          >انتخاب ردیف
+          <select v-model="features.selection">
+            <option value="">خاموش</option>
+            <option value="single">تکی</option>
+            <option value="multiple">چندتایی</option>
+          </select></label
+        >
+        <Choice kind="switch" v-model="remote">شبیه‌سازی سرور</Choice
+        ><Choice kind="switch" v-model="ltr">چپ‌چین</Choice>
+        <Choice
+          v-for="(label, k) in labels"
+          :key="k"
+          v-model="features[k]"
+          :disabled="
+            (k === 'multiSort' && !features.sort) ||
+            (k === 'size' && !features.pagination) ||
+            (k === 'bulk' && features.selection !== 'multiple')
+          "
+          >{{ label }}</Choice
+        >
+      </div>
+    </details>
+    <p v-if="remote">دریافت آزمایشی · {{ requests }} درخواست محلی</p>
+    <DataTable
+      :dir="ltr ? 'ltr' : 'rtl'"
+      title="سفارش‌ها"
+      :columns="columns"
+      :rows="mode === 'empty' ? [] : data"
+      :load-page="load"
+      :sizes="sizes"
+      storage-key="lab-orders"
+      :features="features"
+      v-model:selected="selected"
+      :loading="mode === 'loading'"
+      :error="mode === 'error' ? 'ارتباط آزمایشی قطع شد.' : ''"
+      @retry="mode = 'ready'"
+    >
+      <template #cell-id="{ value }"
+        ><strong>‌#{{ money(value) }}</strong></template
+      >
+      <template #cell-status="{ value }"
+        ><Badge :tone="tones[states.indexOf(value)]">{{
+          value
+        }}</Badge></template
+      >
+      <template #actions="{ row }"
+        ><button
+          type="button"
+          :aria-label="'ویرایش ' + row.id"
+          @click="edit([row.id])"
+        >
+          <Glyph name="ellipsis" /></button
+      ></template>
+      <template #details="{ row }"
+        >{{ row.customer }} · {{ row.city }} · {{ money(row.amount) }} تومان ·
+        {{ row.status }}</template
+      >
+      <template #bulk="{ ids }"
+        ><Button
+          v-if="features.selection === 'multiple'"
+          size="sm"
+          @click="edit(ids)"
+          >تغییر وضعیت</Button
+        ></template
+      >
+    </DataTable>
+    <Overlay title="تغییر وضعیت آزمایشی" v-model="dialog"
+      ><div class="dt-form">
+        <p>{{ editing.length }} سفارش انتخاب شده است.</p>
+        <label
+          >وضعیت
+          <select v-model="status">
+            <option v-for="s in states" :key="s">{{ s }}</option>
+          </select></label
+        ><Button @click="save">ثبت تغییر</Button>
+      </div></Overlay
+    >
+  </div>
+</template>

@@ -1,3 +1,9 @@
+# کنترل‌های اتمیک · مرحلهٔ ۶.۲.۲
+
+[جدول تعاملی](../web/preview/table.html) · [راهنمای امکانات و قرارداد](data-table.md)
+
+گروه شانزدهم به نمونه‌ها اضافه شد. جدول از کمبو، بازهٔ شمسی، کشو، پیام، نشان، صفحه‌بندی و SearchBox مشترک استفاده می‌کند. برای استفاده، table.css را کنار controls.css بارگذاری کنید. SearchBox ورودی delay، کنترل Choice حالت mixed و Field شمارندهٔ اختیاری counter همراه maxlength دارند. Pagination با edges دکمه‌های اول و آخر را نشان می‌دهد. کمبو گزینه‌ها را برای جست‌وجوی فارسی نمایه می‌کند و در جست‌وجوی خالی با Backspace آخرین انتخاب را حذف می‌کند.
+
 # کنترل‌های اتمیک · مرحلهٔ ۶.۲.۱
 
 [آزمایشگاه تعاملی](../web/preview/controls.html) · [تصویر دسکتاپ](evidence/visual/controls.png) · [تقویم روشن](evidence/visual/date-light.png) · [تقویم تیره روی موبایل](evidence/visual/calendar-dark.png)

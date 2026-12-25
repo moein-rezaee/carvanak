@@ -131,7 +131,7 @@ const settings = computed(() => ({
       v-model="value"
       placeholder="کوله‌پشتی سفر"
       maxlength="60"
-      :help="value.length + ' از ۶۰ نویسه'"
+      counter
     /><Field
       label="توضیح کوتاه"
       multiline

@@ -1,0 +1,628 @@
+<script setup>
+import { computed, ref, watch, shallowRef, useId } from "vue";
+import { processRows, slicePage, cycleSort, layoutFor, csv } from "./table.js";
+import { Pagination, Loading, Notice, Empty } from "./parts.js";
+import Overlay from "./Overlay.vue";
+import SearchBox from "./SearchBox.vue";
+import Button from "./Button.vue";
+import Glyph from "./Glyph.vue";
+import TableFilters from "./TableFilters.vue";
+const props = defineProps({
+  columns: { type: Array, required: true },
+  rows: { type: Array, default: () => [] },
+  title: { default: "جدول" },
+  rowKey: { default: "id" },
+  features: { default: () => ({}) },
+  sizes: { default: () => [10, 25, 50] },
+  storageKey: String,
+  loadPage: Function,
+  loading: Boolean,
+  error: String,
+  locale: { default: "fa" },
+  delay: { default: 250 },
+});
+const emit = defineEmits(["retry", "loaded", "load-error"]);
+const selected = defineModel("selected", { default: () => [] });
+const f = computed(() => ({
+  pagination: true,
+  size: true,
+  sort: true,
+  search: true,
+  ...props.features,
+}));
+const additive = ref(false),
+  id = useId(),
+  page = ref(1),
+  size = ref(props.sizes[0]),
+  search = ref(""),
+  filters = ref({}),
+  sort = ref([]),
+  expanded = ref(new Set()),
+  settings = ref(false),
+  filterOpen = ref(false);
+const source = shallowRef({ rows: [], total: 0 }),
+  pending = ref(false),
+  failed = ref(false),
+  attempt = ref(0);
+const busy = computed(() => props.loading || pending.value);
+const error = computed(
+  () => props.error || (failed.value ? "دریافت اطلاعات ناموفق بود." : ""),
+);
+const format = (n) => n.toLocaleString(props.locale);
+const key = (r) => r[props.rowKey];
+const filterable = computed(() =>
+  props.columns.filter((c) => c.filterable !== false),
+);
+const params = computed((previous) => {
+  const next = {
+    locale: props.locale,
+    search: f.value.search ? search.value : "",
+    sort: f.value.sort ? sort.value : [],
+    filters: f.value.filters ? { ...filters.value } : {},
+  };
+  return previous &&
+    previous.search === next.search &&
+    previous.locale === next.locale &&
+    JSON.stringify(previous.sort) === JSON.stringify(next.sort) &&
+    JSON.stringify(previous.filters) === JSON.stringify(next.filters)
+    ? previous
+    : next;
+});
+const count = computed(() => (f.value.pagination ? size.value : 0));
+watch(
+  [params, count],
+  () => {
+    page.value = 1;
+    expanded.value.clear();
+  },
+  { flush: "sync" },
+);
+watch(
+  () => props.sizes,
+  (values) => {
+    if (!values.includes(size.value)) size.value = values[0];
+  },
+);
+watch(
+  () => f.value.selection,
+  () => (selected.value = []),
+);
+watch(
+  () => f.value.multiSort,
+  (v) => {
+    if (!v) sort.value = sort.value.slice(0, 1);
+  },
+);
+const processed = computed(() =>
+  props.loadPage
+    ? source.value.rows
+    : processRows(props.rows, props.columns, params.value),
+);
+const total = computed(() =>
+  props.loadPage ? source.value.total : processed.value.length,
+);
+const pages = computed(() =>
+  count.value ? Math.max(1, Math.ceil(total.value / count.value)) : 1,
+);
+watch([page], () => expanded.value.clear());
+watch(pages, (n) => {
+  if (page.value > n) page.value = n;
+});
+const visible = computed(() =>
+  props.loadPage
+    ? processed.value
+    : slicePage(processed.value, page.value, count.value),
+);
+watch(
+  [() => props.loadPage, params, page, count, attempt],
+  async ([load, query, current, limit], _, cleanup) => {
+    pending.value = false;
+    failed.value = false;
+    if (!load) return;
+    const controller = new AbortController();
+    cleanup(() => controller.abort());
+    pending.value = true;
+    try {
+      const result = await load(
+        {
+          ...query,
+          sort: JSON.parse(JSON.stringify(query.sort)),
+          filters: JSON.parse(JSON.stringify(query.filters)),
+          page: current,
+          size: limit,
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      if (
+        !Array.isArray(result.rows) ||
+        !Number.isSafeInteger(result.total) ||
+        result.total < 0
+      )
+        throw Error("Invalid page");
+      source.value = result;
+      emit("loaded", result.total);
+    } catch (e) {
+      if (!controller.signal.aborted) {
+        failed.value = true;
+        emit("load-error", e);
+      }
+    } finally {
+      if (!controller.signal.aborted) pending.value = false;
+    }
+  },
+  { immediate: true },
+);
+function retry() {
+  attempt.value++;
+  emit("retry");
+}
+const chosen = computed(() => new Set(selected.value));
+const selectedOnPage = computed(
+  () => visible.value.filter((r) => chosen.value.has(key(r))).length,
+);
+function toggleAll(on) {
+  const ids = new Set(selected.value);
+  for (const row of visible.value)
+    on ? ids.add(key(row)) : ids.delete(key(row));
+  selected.value = [...ids];
+}
+function toggle(row, on) {
+  const k = key(row);
+  selected.value =
+    f.value.selection === "single"
+      ? [k]
+      : on
+        ? [...selected.value, k]
+        : selected.value.filter((i) => i !== k);
+}
+function expand(k) {
+  if (expanded.value.has(k)) expanded.value.delete(k);
+  else expanded.value.add(k);
+}
+const storage = computed(() =>
+  props.storageKey && f.value.persist ? "ck:table:1:" + props.storageKey : null,
+);
+const saved = ref(true);
+function read() {
+  try {
+    return storage.value
+      ? JSON.parse(localStorage.getItem(storage.value))
+      : null;
+  } catch {
+    saved.value = false;
+    return null;
+  }
+}
+const initial = read();
+if (props.sizes.includes(initial?.size)) size.value = initial.size;
+const prefs = ref(layoutFor(props.columns, initial));
+watch(storage, () => {
+  saved.value = true;
+  const stored = read();
+  prefs.value = layoutFor(props.columns, stored);
+  size.value = props.sizes.includes(stored?.size)
+    ? stored.size
+    : props.sizes[0];
+});
+watch(
+  () => props.columns,
+  (cols) => (prefs.value = layoutFor(cols, prefs.value)),
+);
+const resizing = ref(false);
+watch(
+  [prefs, size, resizing],
+  ([p, n, dragging]) => {
+    if (storage.value && !dragging)
+      try {
+        localStorage.setItem(storage.value, JSON.stringify({ ...p, size: n }));
+        saved.value = true;
+      } catch {
+        saved.value = false;
+      }
+  },
+  { deep: true },
+);
+const configurable = computed(() =>
+  ["density", "hide", "reorder", "pin"].some((k) => f.value[k]),
+);
+const byKey = computed(() => new Map(props.columns.map((c) => [c.key, c])));
+const pin = computed(() => (f.value.pin ? prefs.value.pin : null));
+const columns = computed(() => {
+  const keys = f.value.reorder ? prefs.value.order : [...byKey.value.keys()];
+  return keys
+    .filter((k) => !f.value.hide || !prefs.value.hidden.includes(k))
+    .map((k) => byKey.value.get(k))
+    .sort((a, b) => Number(b.key === pin.value) - Number(a.key === pin.value));
+});
+const extra = computed(
+  () =>
+    Number(!!f.value.selection) +
+    Number(!!f.value.details) +
+    Number(!!f.value.actions),
+);
+function move(i, d) {
+  const a = prefs.value.order;
+  a.splice(i + d, 0, ...a.splice(i, 1));
+}
+function width(c) {
+  return f.value.resize ? prefs.value.widths[c.key] : c.width || 150;
+}
+function adjust(c, w) {
+  prefs.value.widths[c.key] = Math.max(100, Math.min(600, w));
+}
+function rtl(el) {
+  return getComputedStyle(el).direction === "rtl";
+}
+function drag(e, c) {
+  const el = e.currentTarget,
+    sign = rtl(el) ? -1 : 1,
+    initial = width(c),
+    x = e.clientX;
+  el.setPointerCapture(e.pointerId);
+  resizing.value = true;
+  el.onpointermove = (event) => adjust(c, initial + sign * (event.clientX - x));
+  el.onlostpointercapture = () => {
+    el.onpointermove = null;
+    resizing.value = false;
+  };
+}
+function order(c) {
+  return params.value.sort.find((o) => o.key === c.key);
+}
+function change(c, event) {
+  sort.value = cycleSort(
+    sort.value,
+    c.key,
+    f.value.multiSort && (event.shiftKey || additive.value),
+  );
+}
+function download() {
+  const data = csv(
+    props.loadPage ? visible.value : processed.value,
+    columns.value.filter((c) => c.exportable !== false),
+  );
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([data], { type: "text/csv;charset=utf-8" }),
+  );
+  link.download = props.title + ".csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+</script>
+<template>
+  <section class="dt" :data-density="f.density ? prefs.density : 'normal'">
+    <div class="dt-head">
+      <h2>
+        {{ title }} <small>{{ format(total) }}</small>
+      </h2>
+      <slot name="toolbar" />
+    </div>
+    <div
+      class="dt-tools"
+      v-if="
+        f.search ||
+        f.filters ||
+        configurable ||
+        f.csv ||
+        (f.multiSort && f.sort)
+      "
+    >
+      <SearchBox
+        v-if="f.search"
+        :delay="delay"
+        v-model="search"
+        :label="'جست‌وجو در ' + title"
+        ><Glyph name="search" :size="17"
+      /></SearchBox>
+      <Button
+        v-if="f.filters"
+        size="sm"
+        variant="outline"
+        @click="filterOpen = true"
+        ><Glyph name="funnel" :size="16" />فیلتر
+        <span v-if="Object.keys(filters).length">{{
+          format(Object.keys(filters).length)
+        }}</span></Button
+      >
+      <Button
+        v-if="f.sort && f.multiSort"
+        :aria-pressed="additive"
+        size="sm"
+        :variant="additive ? 'soft' : 'outline'"
+        @click="additive = !additive"
+        ><Glyph name="list-filter" :size="16" />چندستونی</Button
+      >
+      <Button
+        v-if="configurable"
+        size="sm"
+        variant="outline"
+        @click="settings = true"
+        ><Glyph name="sliders-horizontal" :size="16" />نمایش</Button
+      >
+      <Button
+        v-if="f.csv"
+        size="sm"
+        variant="ghost"
+        :disabled="busy || !!error || !visible.length"
+        @click="download"
+        ><Glyph name="download" :size="16" />{{
+          loadPage ? "CSV صفحه" : "CSV"
+        }}</Button
+      >
+    </div>
+    <div class="dt-tools" v-if="Object.keys(params.filters).length">
+      <button
+        type="button"
+        class="pill"
+        v-for="k in Object.keys(params.filters)"
+        :key="k"
+        @click="delete filters[k]"
+      >
+        {{ byKey.get(k)?.label }} ×
+      </button>
+    </div>
+    <div v-if="selected.length && f.selection" class="dt-tools dt-selection">
+      <strong>{{ format(selected.length) }} انتخاب</strong
+      ><slot
+        name="bulk"
+        v-if="f.bulk && !busy && !error"
+        :ids="selected"
+      /><button type="button" @click="selected = []">لغو انتخاب</button>
+    </div>
+    <div
+      class="dt-scroll"
+      tabindex="0"
+      role="region"
+      :aria-label="title"
+      :aria-busy="busy"
+    >
+      <table
+        :aria-label="title"
+        :class="{ 'dt-sticky': f.sticky }"
+        :style="{
+          width: columns.reduce((s, c) => s + width(c), extra * 48) + 'px',
+        }"
+      >
+        <colgroup>
+          <col v-if="f.selection" style="width: 48px" />
+          <col v-if="f.details" style="width: 48px" />
+          <col
+            v-for="c in columns"
+            :key="c.key"
+            :style="{ width: width(c) + 'px' }"
+          />
+          <col v-if="f.actions" style="width: 48px" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th v-if="f.selection" scope="col">
+              <input
+                v-if="f.selection === 'multiple'"
+                type="checkbox"
+                aria-label="انتخاب همهٔ این صفحه"
+                :disabled="busy || !!error || !visible.length"
+                :checked="!!visible.length && selectedOnPage === visible.length"
+                :indeterminate="
+                  selectedOnPage > 0 && selectedOnPage < visible.length
+                "
+                @change="toggleAll($event.target.checked)"
+              /><span v-else class="ck-hidden">انتخاب</span>
+            </th>
+            <th v-if="f.details" scope="col">
+              <span class="ck-hidden">جزئیات</span>
+            </th>
+            <th
+              v-for="c in columns"
+              :key="c.key"
+              scope="col"
+              :class="{ 'dt-pin': pin === c.key }"
+              :aria-sort="
+                order(c) && params.sort[0]?.key === c.key
+                  ? order(c).desc
+                    ? 'descending'
+                    : 'ascending'
+                  : undefined
+              "
+            >
+              <button
+                type="button"
+                v-if="f.sort && c.sortable !== false"
+                @click="change(c, $event)"
+                :title="
+                  f.multiSort ? 'با Shift چند ستون را مرتب کنید' : c.label
+                "
+              >
+                {{ c.label }}
+                <span
+                  >{{ order(c) ? (order(c).desc ? "↓" : "↑") : "↕"
+                  }}{{
+                    order(c) && sort.length > 1
+                      ? format(sort.indexOf(order(c)) + 1)
+                      : ""
+                  }}</span
+                ></button
+              ><template v-else>{{ c.label }}</template>
+              <span
+                class="dt-handle"
+                v-if="f.resize && c.resizable !== false"
+                role="separator"
+                aria-orientation="vertical"
+                :aria-label="'عرض ' + c.label"
+                :aria-valuenow="width(c)"
+                aria-valuemin="100"
+                aria-valuemax="600"
+                tabindex="0"
+                @pointerdown.prevent="drag($event, c)"
+                @keydown.left.prevent="
+                  adjust(c, width(c) + (rtl($event.target) ? 10 : -10))
+                "
+                @keydown.right.prevent="
+                  adjust(c, width(c) + (rtl($event.target) ? -10 : 10))
+                "
+              ></span>
+            </th>
+            <th v-if="f.actions" scope="col">
+              <span class="ck-hidden">عملیات</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody v-if="!busy && !error">
+          <template v-for="r in visible" :key="key(r)"
+            ><tr :class="{ 'dt-chosen': chosen.has(key(r)) }">
+              <td v-if="f.selection">
+                <input
+                  :type="f.selection === 'single' ? 'radio' : 'checkbox'"
+                  :name="id"
+                  :aria-label="'انتخاب ' + key(r)"
+                  :checked="chosen.has(key(r))"
+                  @change="toggle(r, $event.target.checked)"
+                />
+              </td>
+              <td v-if="f.details">
+                <button
+                  type="button"
+                  :aria-label="'جزئیات ' + key(r)"
+                  :aria-expanded="expanded.has(key(r))"
+                  @click="expand(key(r))"
+                >
+                  <Glyph
+                    :name="expanded.has(key(r)) ? 'minus' : 'plus'"
+                    :size="16"
+                  />
+                </button>
+              </td>
+              <td
+                v-for="c in columns"
+                :key="c.key"
+                :class="{ 'dt-pin': pin === c.key }"
+              >
+                <slot :name="'cell-' + c.key" :row="r" :value="r[c.key]"
+                  ><bdi>{{
+                    c.format ? c.format(r[c.key]) : (r[c.key] ?? "—")
+                  }}</bdi></slot
+                >
+              </td>
+              <td v-if="f.actions"><slot name="actions" :row="r" /></td>
+            </tr>
+            <tr v-if="f.details && expanded.has(key(r))">
+              <td :colspan="columns.length + extra">
+                <slot name="details" :row="r" />
+              </td></tr
+          ></template>
+        </tbody>
+      </table>
+    </div>
+    <div v-if="busy" class="dt-message"><Loading skeleton /><Loading /></div>
+    <div v-else-if="error" class="dt-message">
+      <Notice tone="danger">{{ error }}</Notice><Button size="sm" @click="retry"
+        >تلاش مجدد</Button
+      >
+    </div>
+    <div v-else-if="!visible.length" class="dt-message">
+      <Empty title="نتیجه‌ای پیدا نشد"
+        ><Button
+          v-if="search || Object.keys(params.filters).length"
+          variant="soft"
+          @click="
+            filters = {};
+            search = '';
+          "
+          >پاک کردن فیلترها</Button
+        ></Empty
+      >
+    </div>
+    <div class="dt-foot" v-if="f.pagination">
+      <label v-if="f.size"
+        >ردیف
+        <select v-model="size" aria-label="تعداد ردیف">
+          <option v-for="n in sizes" :key="n" :value="n">
+            {{ format(n) }}
+          </option>
+        </select></label
+      >
+      <span aria-live="polite"
+        >{{ format(total ? (page - 1) * size + 1 : 0) }} تا
+        {{ format(Math.min(page * size, total)) }} از {{ format(total) }}</span
+      >
+      <Pagination
+        v-if="pages > 1"
+        :total="pages"
+        v-model="page"
+        :locale="locale"
+        edges
+      />
+    </div>
+    <TableFilters
+      v-if="f.filters"
+      v-model="filterOpen"
+      :columns="filterable"
+      :filters="filters"
+      @apply="filters = $event"
+    />
+    <Overlay v-model="settings" title="تنظیمات نمایش" drawer
+      ><div class="dt-form">
+        <label v-if="f.density"
+          >تراکم ردیف‌ها
+          <select v-model="prefs.density">
+            <option value="compact">فشرده</option>
+            <option value="normal">معمولی</option>
+            <option value="comfortable">باز</option>
+          </select></label
+        >
+        <p v-if="f.pin">ستون ثابت در ابتدای جدول قرار می‌گیرد.</p>
+        <div class="dt-config" v-for="(k, i) in prefs.order" :key="k">
+          <label
+            ><input
+              v-if="f.hide"
+              type="checkbox"
+              :checked="!prefs.hidden.includes(k)"
+              :disabled="columns.length === 1 && columns[0].key === k"
+              @change="
+                prefs.hidden = $event.target.checked
+                  ? prefs.hidden.filter((x) => x !== k)
+                  : [...prefs.hidden, k]
+              "
+            />{{ byKey.get(k)?.label }}</label
+          >
+          <button
+            type="button"
+            v-if="f.pin"
+            :aria-pressed="prefs.pin === k"
+            :aria-label="'ثابت کردن ' + byKey.get(k)?.label"
+            @click="prefs.pin = prefs.pin === k ? null : k"
+          >
+            {{ prefs.pin === k ? "آزاد" : "ثابت" }}
+          </button>
+          <template v-if="f.reorder"
+            ><button
+              type="button"
+              :disabled="i === 0"
+              :aria-label="'بالا ' + k"
+              @click="move(i, -1)"
+            >
+              ↑</button
+            ><button
+              type="button"
+              :disabled="i === prefs.order.length - 1"
+              :aria-label="'پایین ' + k"
+              @click="move(i, 1)"
+            >
+              ↓
+            </button></template
+          >
+        </div>
+        <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
+        <Button
+          variant="outline"
+          @click="
+            prefs = layoutFor(props.columns);
+            size = sizes[0];
+          "
+          >بازنشانی نمایش</Button
+        ><Button @click="settings = false">پایان</Button>
+      </div></Overlay
+    >
+  </section>
+</template>

@@ -2,6 +2,7 @@
 import { ref, computed, watch } from "vue";
 import { stories } from "./stories.js";
 import Glyph from "./Glyph.vue";
+import TableDemo from "./TableDemo.vue";
 import Demo from "./Demo.vue";
 const hash = ref(location.hash.slice(1)),
   query = ref(""),
@@ -12,9 +13,14 @@ const hash = ref(location.hash.slice(1)),
   codeEl = ref(),
   mobile = ref(false);
 const current = computed(
-  () => stories.find((s) => s.id === hash.value) || stories[0],
+  () => stories.find((s) => s.id === hash.value) || stories[1],
 );
-const groups = ["ورودی و عملیات", "نمایش و بازخورد", "تعامل و پیمایش"];
+const groups = [
+  "جدول‌ها",
+  "ورودی و عملیات",
+  "نمایش و بازخورد",
+  "تعامل و پیمایش",
+];
 const filtered = computed(() =>
   stories.filter((s) =>
     (s.title + " " + s.en)
@@ -175,7 +181,8 @@ async function copy() {
         </div>
         <div class="canvas">
           <div :class="['stage', { narrow: mobile }]">
-            <Demo
+            <TableDemo v-if="current.id === 'table'" :key="rev" /><Demo
+              v-else
               :key="current.id + rev"
               :id="current.id"
               :tone="tone"

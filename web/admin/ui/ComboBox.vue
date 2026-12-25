@@ -43,25 +43,23 @@ const items = computed(() =>
 const labels = computed(
   () => new Map(items.value.map((o) => [o.value, o.label])),
 );
-function normalize(s) {
-  return String(s)
-    .toLowerCase()
-    .replace(/ي|ى/g, "ی")
-    .replace(/ك/g, "ک")
-    .replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15)
-    .replace(/[\s‌]+/g, "");
-}
+import { normalize } from "./normalize.js";
+const lookup = computed(() =>
+  items.value.map((item) => {
+    const key = props.grouped ? item.group || "سایر" : "";
+    return {
+      item,
+      key,
+      term: normalize(item.label + " " + key + " " + (item.keywords || "")),
+    };
+  }),
+);
 const groups = computed(() => {
   const map = new Map();
   if (props.loading) return [];
-  for (const item of items.value) {
-    const key = props.grouped ? item.group || "سایر" : "";
-    if (
-      !normalize(item.label + " " + key + " " + (item.keywords || "")).includes(
-        normalize(query.value),
-      )
-    )
-      continue;
+  const term = normalize(query.value);
+  for (const { item, key, term: label } of lookup.value) {
+    if (!label.includes(term)) continue;
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(item);
   }
@@ -129,6 +127,16 @@ function pick(item) {
 }
 function key(e) {
   if (e.isComposing) return;
+  if (
+    e.key === "Backspace" &&
+    props.multiple &&
+    !query.value &&
+    values.value.length
+  ) {
+    e.preventDefault();
+    remove(values.value.at(-1));
+    return;
+  }
   if (e.key === "Escape" && open.value) {
     e.preventDefault();
     e.stopPropagation();

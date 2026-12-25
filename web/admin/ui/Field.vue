@@ -5,6 +5,7 @@ defineProps({
   label: String,
   error: String,
   help: String,
+  counter: Boolean,
   multiline: Boolean,
   options: Array,
 });
@@ -40,6 +41,11 @@ const id = useId();
       :aria-describedby="id + '-hint'"
       :aria-invalid="!!error"
     />
-    <small :id="id + '-hint'" aria-live="polite">{{ error || help }}</small>
+    <small :id="id + '-hint'" aria-live="polite"
+      >{{ error || help
+      }}<span v-if="counter && !error && $attrs.maxlength">
+        {{ String(value ?? "").length }} از {{ $attrs.maxlength }} نویسه</span
+      ></small
+    >
   </div>
 </template>

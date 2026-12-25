@@ -1,0 +1,127 @@
+const assert = require("node:assert/strict");
+module.exports = async function check(p, shot) {
+  const l = (s) => p.locator(s),
+    click = (s) => l(s).first().click(),
+    button = (name) => p.getByRole("button", { name, exact: true }).click();
+  const rows = l(".dt tbody tr");
+  const waitRows = (n) =>
+    p.waitForFunction(
+      (count) => document.querySelectorAll(".dt tbody tr").length === count,
+      n,
+    );
+  await waitRows(5);
+  assert.equal(
+    await l(".dt-tools")
+      .first()
+      .evaluate((e) => getComputedStyle(e).display),
+    "flex",
+  );
+  await shot("table");
+  await button("بعدی");
+  assert.ok(await l('[aria-label="انتخاب 4816"]').count());
+  await button("آخر");
+  await waitRows(2);
+  await button("اول");
+  await l(".dt-foot select").selectOption("10");
+  await waitRows(10);
+  await l(".dt-foot select").selectOption("5");
+  await click(".dt th button");
+  assert.equal(await l("th[aria-sort]").getAttribute("aria-sort"), "ascending");
+  await l(".dt th button")
+    .nth(1)
+    .click({ modifiers: ["Shift"] });
+  assert.match(await l(".dt th button").nth(1).innerText(), /۲/);
+  await click(".dt th button");
+  await click(".dt th button");
+  const search = l(".dt input[type=search]");
+  await search.fill("نگار");
+  await search.press("Enter");
+  assert.match(await rows.first().innerText(), /نگار/);
+  await search.press("Escape");
+  await button("فیلتر");
+  await l("dialog[open] input[type=number]").first().fill("4820");
+  await button("اعمال فیلتر");
+  await waitRows(2);
+  await click(".dt-tools .pill");
+  await waitRows(5);
+  await click(".dt thead input");
+  await button("بعدی");
+  await click(".dt tbody input");
+  assert.match(await l(".dt-selection").innerText(), /۶/);
+  await button("تغییر وضعیت");
+  await l("dialog[open] select").selectOption("لغو شده");
+  await button("ثبت تغییر");
+  assert.match(await rows.first().innerText(), /لغو شده/);
+  await click(".dt td [aria-expanded]");
+  await waitRows(6);
+  await click(".dt td [aria-expanded]");
+  await waitRows(5);
+  await click('.dt td button[aria-label^="ویرایش"]');
+  await p.keyboard.press("Escape");
+  const download = p.waitForEvent("download");
+  await button("CSV");
+  assert.match((await download).suggestedFilename(), /csv$/);
+  await l(".dt-handle").first().press("ArrowLeft");
+  assert.equal(
+    await l(".dt-handle").first().getAttribute("aria-valuenow"),
+    "114",
+  );
+  await button("نمایش");
+  await click(".dt-config input");
+  await button("ثابت کردن تاریخ");
+  await button("پایین customer");
+  await l("dialog[open] select").selectOption("compact");
+  await button("پایان");
+  assert.equal(await l(".dt th.dt-pin").count(), 1);
+  await p.reload();
+  await waitRows(5);
+  assert.equal(await l(".dt").getAttribute("data-density"), "compact");
+  assert.equal(await l(".dt th button").count(), 4);
+  await button("نمایش");
+  await button("بازنشانی نمایش");
+  await button("پایان");
+  await button("انتخاب ساده");
+  assert.equal(await l(".dt tbody [type=radio]").count(), 5);
+  await button("نمونهٔ کامل");
+  await button("چندستونی");
+  await click(".dt th button");
+  await l(".dt th button").nth(1).click();
+  assert.match(await l(".dt th button").nth(1).innerText(), /۲/);
+  await button("چندستونی");
+  await click(".dt th button");
+  await click(".dt th button");
+
+  await click(".dt-options summary");
+  await click(".dt-options [role=switch]");
+  await waitRows(5);
+  await search.fill("نگار");
+  await search.press("Enter");
+  await search.fill("شیء ناموجود");
+  await search.press("Enter");
+  await p.waitForSelector(".dt .ck-empty");
+  await button("پاک کردن فیلترها");
+  await waitRows(5);
+  await button("فیلتر");
+  await click("dialog[open] [role=combobox]");
+  await click("dialog[open] [role=option]");
+  await p.keyboard.press("Escape");
+  await button("اعمال فیلتر");
+  await waitRows(5);
+  assert.equal(
+    await l(".dt td .pill")
+      .allTextContents()
+      .then((x) => x.every((s) => s.includes("ارسال شده"))),
+    true,
+  );
+  await click(".dt-tools .pill");
+  await waitRows(5);
+  await l(".dt-options [role=switch]").last().click();
+  assert.equal(await l(".dt").getAttribute("dir"), "ltr");
+  await l(".dt-presets select").selectOption("error");
+  await button("تلاش مجدد");
+  await waitRows(5);
+  await l(".dt-presets select").selectOption("empty");
+  await p.waitForSelector(".dt .ck-empty");
+  await p.reload();
+  await waitRows(5);
+};

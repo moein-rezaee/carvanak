@@ -152,10 +152,12 @@ const { chromium } = require("playwright-core"),
     await click(".ck-date button");
     await shot("date-light");
     await key("Escape");
+    await go("table");
+    await require("./table-check.cjs")(p, shot);
     const ids = await p
       .locator("aside a")
       .evaluateAll((a) => a.map((x) => x.hash.slice(1)));
-    assert.equal(ids.length, 15);
+    assert.equal(ids.length, 16);
     for (const width of [1440, 360, 320]) {
       await p.setViewportSize({ width, height: width === 1440 ? 1000 : 760 });
       for (const dark of [true, false]) {
@@ -168,6 +170,8 @@ const { chromium } = require("playwright-core"),
             ),
             id + " overflow " + width,
           );
+          if (id === "table" && width === 360 && dark)
+            await shot("table-mobile");
           if (id === "date") {
             await click(".ck-date button");
             assert.ok(
@@ -183,7 +187,7 @@ const { chromium } = require("playwright-core"),
     }
     assert.deepEqual(errors, []);
     console.log(
-      "PASS 15 stories x 3 widths x 2 themes, interactions, focus, calendar",
+      "PASS 16 stories x 3 widths x 2 themes, interactions, focus, calendar",
     );
   } finally {
     await b.close();

@@ -1,5 +1,9 @@
 <script setup>
-defineProps({ kind: { default: "checkbox" }, option: String });
+defineProps({
+  kind: { default: "checkbox" },
+  option: [String, Number],
+  mixed: Boolean,
+});
 const selected = defineModel();
 defineOptions({ inheritAttrs: false });
 </script>
@@ -13,6 +17,7 @@ defineOptions({ inheritAttrs: false });
       v-bind="$attrs" /><input
       v-else
       type="checkbox"
+      :indeterminate="mixed"
       v-model="selected"
       :role="kind === 'switch' ? 'switch' : undefined"
       v-bind="$attrs" /><slot

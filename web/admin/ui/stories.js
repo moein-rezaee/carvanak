@@ -1,5 +1,16 @@
 export const stories = [
   [
+    "table",
+    "جدول داده‌ها",
+    "DataTable",
+    "layout-grid",
+    "برای مرتب‌سازی، عنوان ستون را بزنید. با Shift چند ستون را مرتب کنید. داده‌ها و تغییر وضعیت سفارش‌ها آزمایشی‌اند.",
+    "columns, rows, features, sizes, loadPage, storageKey, rowKey",
+    "update:selected, loaded, load-error, retry",
+    '<DataTable title="سفارش‌ها" :rows="rows" :columns="columns"\n  :features="{ filters: true, selection: \'multiple\', pagination: true }"\n  v-model:selected="ids" />',
+  ],
+
+  [
     "button",
     "دکمه",
     "Button · IconButton",
@@ -159,5 +170,11 @@ export const stories = [
   event,
   code,
   group:
-    i < 6 ? "ورودی و عملیات" : i < 10 ? "نمایش و بازخورد" : "تعامل و پیمایش",
+    i === 0
+      ? "جدول‌ها"
+      : i < 7
+        ? "ورودی و عملیات"
+        : i < 11
+          ? "نمایش و بازخورد"
+          : "تعامل و پیمایش",
 }));

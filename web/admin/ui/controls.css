@@ -397,3 +397,34 @@
   gap: 6px;
   margin-top: 8px;
 }
+
+.ck-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ck-search {
+  flex: 1 1 190px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 5px 12px;
+  border-radius: 11px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.ck-search input {
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+}
+.ck-search:focus-within {
+  outline: 2px solid var(--focus);
+}
+.ck-search input:focus {
+  outline: none;
+}
+.ck-choice [type="checkbox"]:indeterminate {
+  accent-color: var(--primary);
+}

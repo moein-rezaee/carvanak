@@ -67,7 +67,7 @@ export const Breadcrumb = ({ items, label = "مسیر صفحه" }) =>
   );
 Breadcrumb.props = ["items", "label"];
 export const Pagination = (
-  { modelValue: p, total, label = "صفحه‌بندی", locale = "fa" },
+  { modelValue: p, total, edges, label = "صفحه‌بندی", locale = "fa" },
   { emit },
 ) => {
   const page = (i, text) =>
@@ -75,7 +75,8 @@ export const Pagination = (
       "button",
       {
         type: "button",
-        disabled: i < 1 || i > total,
+        "aria-label": text || "صفحهٔ " + i.toLocaleString(locale),
+        disabled: i < 1 || i > total || (edges && !!text && i === p),
         "aria-current": !text && p === i ? "page" : undefined,
         onClick: () => emit("update:modelValue", i),
       },
@@ -83,12 +84,20 @@ export const Pagination = (
     );
   const start = Math.max(1, Math.min(p - 1, total - 2));
   return h("nav", { class: "ck-pages", "aria-label": label }, [
+    edges && page(1, "اول"),
     page(p - 1, "قبلی"),
     ...Array.from({ length: Math.min(3, total) }, (_, i) => page(start + i)),
     page(p + 1, "بعدی"),
+    edges && page(total, "آخر"),
   ]);
 };
-Pagination.props = ["modelValue", "total", "label", "locale"];
+Pagination.props = {
+  modelValue: Number,
+  total: Number,
+  label: String,
+  locale: String,
+  edges: Boolean,
+};
 Pagination.emits = ["update:modelValue"];
 export const Tooltip = defineComponent({
   props: ["text"],
