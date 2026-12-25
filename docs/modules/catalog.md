@@ -2,6 +2,8 @@
 
 [پیشرفت](../progress.md) · [قرارداد کامل HTTP](catalog-routes.md) · [شواهد](../evidence/catalog.md) · [آزمون تطبیقی](../../internal/catalog/differential_test.go)
 
+[طبقه‌بندی بومی، برند، ویژگی و فیلتر · مرحلهٔ ۶.۳](catalog-taxonomy.md)
+
 ## مرجع و دامنه
 
 

@@ -33,6 +33,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 		return n.String()
 	}}).ParseFS(files, "page.html"))
 	mux := http.NewServeMux()
+	taxonomyRoutes(mux, products.Store, ownerSession(auth.Store))
 	editor := variants(products, ownerSession(auth.Store))
 	mux.HandleFunc("GET /api/v1/catalog/variants", editor)
 	mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
@@ -148,6 +149,9 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 		}
 		mode := "store"
 		var list []catalog.Product
+		var terms catalog.Directory
+		var profile catalog.Classification
+		var facets catalog.Facets
 		switch r.URL.Path {
 		case "/setup":
 			mode = "setup"
@@ -187,6 +191,39 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 				w.WriteHeader(500)
 				return
 			}
+			facets, e = nativeFacets(r.URL.Query())
+			if e != nil {
+				taxonomyError(w, e)
+				return
+			}
+			if !facets.Empty() {
+				matches, err := products.Store.Classified(c, facets)
+				if err != nil {
+					taxonomyError(w, err)
+					return
+				}
+				kept := list[:0]
+				for _, g := range list {
+					if matches[g.ID] {
+						kept = append(kept, g)
+					}
+				}
+				list = kept
+			}
+			if r.URL.Path == "/" {
+				terms, e = products.Store.Directory(c)
+				if e != nil {
+					taxonomyError(w, e)
+					return
+				}
+				if r.URL.Query().Get("sku") != "" && len(list) > 0 && len(terms) > 0 {
+					profile, e = products.Store.Classification(c, list[0].ID)
+					if e != nil {
+						taxonomyError(w, e)
+						return
+					}
+				}
+			}
 			if products.Media != nil {
 				var cards []catalog.ProductDTO
 				for _, g := range list {
@@ -209,7 +246,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 			}
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		page.Execute(w, map[string]any{"Shop": s, "Mode": mode, "List": list, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
+		page.Execute(w, map[string]any{"Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
 	}
 	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /setup", "POST /login", "POST /logout", "POST /api/v1/products"} {
 		mux.HandleFunc(route, handler)

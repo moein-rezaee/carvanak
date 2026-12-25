@@ -43,7 +43,7 @@ func migrate(db *sql.DB) error {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 14 {
+	if v > 15 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -120,6 +120,11 @@ func migrate(db *sql.DB) error {
 	}
 	if v < 14 {
 		if e = migrateIntegration(tx); e != nil {
+			return e
+		}
+	}
+	if v < 15 {
+		if _, e = tx.Exec(taxonomySchema); e != nil {
 			return e
 		}
 	}
