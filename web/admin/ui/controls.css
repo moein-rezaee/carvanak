@@ -1,0 +1,399 @@
+.ck-button {
+  --height: 46px;
+  min-height: var(--height);
+  padding-block: 5px;
+}
+.ck-button[data-size="sm"] {
+  --height: 36px;
+  font-size: 13px;
+  padding-inline: 12px;
+}
+.ck-button[data-size="lg"] {
+  --height: 54px;
+  font-size: 17px;
+}
+.ck-button.ck-square {
+  width: var(--height);
+  padding: 0;
+}
+.ck-field {
+  display: grid;
+  gap: 4px;
+}
+.ck-field :is(input, textarea, select) {
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  resize: vertical;
+}
+.ck-field [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.ck-field [aria-invalid="true"] + small {
+  color: var(--danger-text);
+}
+.ck-choice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.ck-choice input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.ck-choice [role="switch"] {
+  appearance: none;
+  width: 40px;
+  height: 23px;
+  background: var(--muted);
+  border-radius: 20px;
+  padding: 3px;
+  margin: 0;
+}
+.ck-choice [role="switch"]:checked {
+  background: var(--primary);
+}
+.ck-choice [role="switch"]:before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: white;
+  border-radius: 50%;
+}
+.ck-choice [role="switch"]:checked:before {
+  margin-inline-start: auto;
+}
+.ck-choice:has(:disabled) {
+  opacity: 0.6;
+}
+.ck-overlay {
+  padding: 0;
+}
+.ck-overlay > div {
+  padding: 24px;
+}
+.ck-overlay.ck-drawer {
+  margin: 0;
+  margin-inline-start: auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  width: min(380px, 92vw);
+}
+.ck-drawer > div {
+  min-height: 100%;
+}
+.ck-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  border-radius: var(--control);
+  padding: 12px 16px;
+}
+.ck-toast {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-start: 20px;
+  box-shadow: var(--shadow);
+  z-index: 5;
+}
+.ck-notice button,
+.pill button {
+  min-width: 24px;
+  min-height: 24px;
+  font-size: 18px;
+}
+.ck-tip,
+.ck-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+.ck-dropdown > div,
+.ck-tip > [role="tooltip"] {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  background: var(--bg);
+  padding: 10px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: var(--control);
+  z-index: 3;
+  min-width: 142px;
+}
+.ck-tip > [role="tooltip"] {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  background: var(--ink);
+  color: var(--bg);
+  text-align: center;
+}
+.ck-dropdown > div > button {
+  display: flex;
+  width: 100%;
+  padding: 6px;
+  border-radius: 8px;
+}
+.ck-dropdown > div > button:hover {
+  background: var(--soft);
+}
+.ck-tabs,
+.ck-pages,
+.ck-path {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ck-tabs button,
+.ck-pages button {
+  padding: 6px 11px;
+  border-radius: 10px;
+}
+.ck-pages button {
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.ck-pages :disabled {
+  opacity: 0.55;
+}
+.ck-tabs [aria-selected="true"],
+.ck-pages [aria-current="page"] {
+  background: var(--tint);
+  color: var(--brand);
+  font-weight: bold;
+}
+.ck-tabs + [role],
+.ck-tabs ~ [role] {
+  padding: 12px;
+}
+.ck-fold {
+  border-top: 1px solid var(--line);
+  padding: 10px;
+}
+.ck-fold summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.ck-path a:after {
+  content: "/";
+  color: var(--muted);
+  margin-inline-start: 6px;
+}
+.ck-path a {
+  color: var(--brand);
+}
+.ck-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.ck-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ck-spin {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ck-spin 0.8s linear infinite;
+}
+@keyframes ck-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ck-skeleton {
+  background: var(--line);
+  height: 52px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-spin {
+    animation: none;
+  }
+}
+.ck-date {
+  position: relative;
+}
+.ck-date input {
+  padding-inline-end: 46px;
+}
+.ck-date button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 44px;
+  color: var(--brand);
+}
+.ck-calendar {
+  padding: 0;
+  width: min(366px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+}
+.ck-calendar > div {
+  padding: clamp(10px, 4vw, 20px);
+}
+.ck-calendar button {
+  min-height: 38px;
+  min-width: 0;
+  border-radius: 12px;
+}
+.ck-calendar .between {
+  margin-bottom: 4px;
+}
+.ck-calendar .between button,
+.ck-month button {
+  width: 36px;
+  font-size: 23px;
+}
+.ck-calendar :disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.ck-calendar button:enabled:hover,
+.ck-month select {
+  background: var(--soft);
+}
+.ck-month,
+.ck-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ck-month select {
+  padding: 7px 4px;
+  flex: auto;
+  min-width: 0;
+  border-radius: 10px;
+  font-weight: bold;
+}
+.ck-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  margin: 14px 0;
+}
+.ck-grid small {
+  font: inherit;
+  color: var(--muted);
+}
+.ck-error,
+.ck-grid :nth-child(7n) {
+  color: var(--danger-text);
+}
+.ck-grid [aria-current="date"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.ck-grid button[aria-pressed="true"],
+.ck-grid button[aria-pressed="true"]:hover {
+  background: var(--primary);
+  color: var(--primary-on, #fff);
+}
+.ck-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.ck-actions button {
+  padding-inline: 12px;
+  color: var(--brand);
+  font-weight: bold;
+}
+.ck-combo {
+  position: relative;
+  min-width: 0;
+}
+.ck-entry {
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  display: flex;
+  align-items: center;
+  padding-inline: 12px 5px;
+}
+.ck-entry input {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+}
+.ck-entry button {
+  width: 34px;
+  height: 40px;
+  flex-shrink: 0;
+  font-size: 19px;
+}
+.ck-entry:focus-within {
+  outline: 2px solid var(--focus);
+}
+.ck-entry input:focus {
+  outline: none;
+}
+.ck-list {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 4;
+  max-height: min(230px, 36vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  box-shadow: var(--shadow);
+  padding: 6px;
+  margin-top: 4px;
+}
+.ck-list strong,
+.ck-list p {
+  display: block;
+  color: var(--muted);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.ck-list [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.ck-list [aria-selected="true"] {
+  font-weight: bold;
+  color: var(--brand);
+}
+.ck-list [data-active="true"] {
+  background: var(--tint);
+}
+.ck-list [aria-disabled="false"]:hover {
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.ck-list [aria-disabled="true"],
+.ck-entry:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ck-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}

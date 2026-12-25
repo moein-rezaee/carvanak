@@ -30,7 +30,7 @@ const colors = [
   ["coral", "مرجانی · رنگ دوم"],
   ["accent", "زعفرانی · تأکید"],
 ];
-app.innerHTML = `<nav class="between">${brand}<div class="row"><a href="index.html">فروشگاه</a><a href="product.html">محصول</a><a href="admin.html">پیشخوان</a></div></nav>
+app.innerHTML = `<nav class="between">${brand}<div class="row"><a href="controls.html">کنترل‌های تعاملی</a><a href="index.html">فروشگاه</a><a href="product.html">محصول</a><a href="admin.html">پیشخوان</a></div></nav>
 <section class="box"><div class="between"><h1>سیستم طراحی کاروانک</h1><span class="pill">نسخهٔ آزمایشی ۰٫۳</span></div><p>پایه‌های مشترک فروشگاه و پنل مدیریت</p></section>
 <section class="box"><h2>پالت رنگ</h2><div class="row">${colors.map(([k, n]) => `<div class="swatch"><i style="background:var(--${k})"></i><b>${n}</b><br><small dir="ltr">${getComputedStyle(document.documentElement).getPropertyValue("--" + k)}</small></div>`).join("")}</div></section>
 ${rolePanel}<div class="grid"><section class="box"><h2>تایپوگرافی · پیدا</h2><div class="sample">سفر از همین‌جا شروع می‌شود</div><p>هوای خنک کوهستان و یک شب پرستاره در دامنهٔ دماوند.</p><br>${price(4890000)}<p><small>شناسهٔ کالا <bdi dir="ltr">ARV-204</bdi> · موجود در انبار</small></p></section>

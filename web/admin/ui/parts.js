@@ -1,0 +1,121 @@
+import { h, defineComponent, ref, useId } from "vue";
+export const Badge = ({ tone = "neutral", removeLabel }, { slots, emit }) =>
+  h("span", { class: "pill", "data-tone": tone }, [
+    slots.default?.(),
+    removeLabel &&
+      h(
+        "button",
+        {
+          type: "button",
+          "aria-label": removeLabel,
+          onClick: () => emit("remove"),
+        },
+        "×",
+      ),
+  ]);
+Badge.props = ["tone", "removeLabel"];
+Badge.emits = ["remove"];
+export const Notice = ({ tone = "info", toast }, { slots, emit }) =>
+  h(
+    "div",
+    {
+      class: ["ck-notice", toast && "ck-toast"],
+      role: tone === "danger" ? "alert" : "status",
+      "data-tone": tone,
+    },
+    [
+      slots.default?.(),
+      toast &&
+        h(
+          "button",
+          {
+            type: "button",
+            "aria-label": "بستن پیام",
+            onClick: () => emit("dismiss"),
+          },
+          "×",
+        ),
+    ],
+  );
+Notice.props = { tone: String, toast: Boolean };
+Notice.emits = ["dismiss"];
+export const Loading = ({ skeleton, label = "در حال بارگذاری" }) =>
+  h("div", { class: skeleton ? "ck-skeleton" : "row", role: "status" }, [
+    h("span", { class: skeleton ? "ck-hidden" : "ck-spin" }),
+    h("span", { class: skeleton ? "ck-hidden" : "" }, label),
+  ]);
+Loading.props = { skeleton: Boolean, label: String };
+export const Empty = ({ title }, { slots }) =>
+  h("div", { class: "ck-empty" }, [
+    slots.icon?.(),
+    h("h3", title),
+    slots.default?.(),
+  ]);
+Empty.props = ["title"];
+export const Accordion = ({ title }, { slots }) =>
+  h("details", { class: "ck-fold" }, [h("summary", title), slots.default?.()]);
+Accordion.props = ["title"];
+export const Breadcrumb = ({ items, label = "مسیر صفحه" }) =>
+  h(
+    "nav",
+    { "aria-label": label, class: "ck-path" },
+    items.map(({ text, href }, i) =>
+      i === items.length - 1
+        ? h("span", { "aria-current": "page" }, text)
+        : h("a", { href }, text),
+    ),
+  );
+Breadcrumb.props = ["items", "label"];
+export const Pagination = (
+  { modelValue: p, total, label = "صفحه‌بندی", locale = "fa" },
+  { emit },
+) => {
+  const page = (i, text) =>
+    h(
+      "button",
+      {
+        type: "button",
+        disabled: i < 1 || i > total,
+        "aria-current": !text && p === i ? "page" : undefined,
+        onClick: () => emit("update:modelValue", i),
+      },
+      text || i.toLocaleString(locale),
+    );
+  const start = Math.max(1, Math.min(p - 1, total - 2));
+  return h("nav", { class: "ck-pages", "aria-label": label }, [
+    page(p - 1, "قبلی"),
+    ...Array.from({ length: Math.min(3, total) }, (_, i) => page(start + i)),
+    page(p + 1, "بعدی"),
+  ]);
+};
+Pagination.props = ["modelValue", "total", "label", "locale"];
+Pagination.emits = ["update:modelValue"];
+export const Tooltip = defineComponent({
+  props: ["text"],
+  setup(props, { slots }) {
+    const id = useId(),
+      visible = ref(false);
+    return () =>
+      h(
+        "span",
+        {
+          class: "ck-tip",
+          onMouseenter: () => (visible.value = true),
+          onMouseleave: () => (visible.value = false),
+          onFocusin: () => (visible.value = true),
+          onFocusout: () => (visible.value = false),
+          onKeydown: (e) => {
+            if (e.key === "Escape") visible.value = false;
+          },
+        },
+        [
+          slots.default({ id }),
+          h(
+            "span",
+            { role: "tooltip", id, hidden: !visible.value },
+            props.text,
+          ),
+        ],
+      );
+  },
+});

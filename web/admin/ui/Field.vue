@@ -1,0 +1,45 @@
+<script setup>
+import { useId } from "vue";
+defineOptions({ inheritAttrs: false });
+defineProps({
+  label: String,
+  error: String,
+  help: String,
+  multiline: Boolean,
+  options: Array,
+});
+const value = defineModel();
+const id = useId();
+</script>
+<template>
+  <div class="ck-field">
+    <label :for="id">{{ label }}</label>
+    <select
+      v-if="options"
+      v-bind="$attrs"
+      :id="id"
+      v-model="value"
+      :aria-describedby="id + '-hint'"
+      :aria-invalid="!!error"
+    >
+      <option v-for="o in options" :key="o" :value="o">{{ o }}</option>
+    </select>
+    <textarea
+      v-else-if="multiline"
+      v-bind="$attrs"
+      :id="id"
+      v-model="value"
+      :aria-describedby="id + '-hint'"
+      :aria-invalid="!!error"
+    />
+    <input
+      v-else
+      v-bind="$attrs"
+      :id="id"
+      v-model="value"
+      :aria-describedby="id + '-hint'"
+      :aria-invalid="!!error"
+    />
+    <small :id="id + '-hint'" aria-live="polite">{{ error || help }}</small>
+  </div>
+</template>

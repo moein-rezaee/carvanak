@@ -1,0 +1,26 @@
+<script setup>
+defineProps({
+  tone: { default: "primary" },
+  variant: { default: "solid" },
+  size: { default: "md" },
+  busy: Boolean,
+  disabled: Boolean,
+  iconLabel: String,
+});
+</script>
+<template>
+  <button
+    type="button"
+    class="btn ck-button"
+    :class="{ 'ck-square': iconLabel }"
+    :aria-label="iconLabel"
+    :data-size="size"
+    :data-variant="variant"
+    :data-tone="tone"
+    :disabled="disabled || busy"
+    :aria-busy="busy"
+  >
+    <span v-if="busy" class="ck-spin" aria-hidden="true"></span
+    ><slot v-else name="icon" /><slot />
+  </button>
+</template>
