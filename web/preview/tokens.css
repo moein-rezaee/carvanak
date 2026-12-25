@@ -197,7 +197,10 @@ dialog {
   box-shadow: var(--shadow);
 }
 dialog::backdrop {
-  background: #32101d66;
+  background: rgb(0 0 0 / 36%);
+}
+.dark dialog::backdrop {
+  background: rgb(0 0 0 / 52%);
 }
 dialog .between {
   margin-bottom: 16px;
@@ -269,15 +272,15 @@ dialog .btn {
 }
 .dark {
   color-scheme: dark;
-  --soft: #151515;
-  --bg: #202020;
-  --line: #333333;
-  --ink: #e6e6e6;
-  --muted: #ababab;
-  --deep: #e6e6e6;
-  --brand: #cecece;
-  --tint: #353535;
-  --primary: #484848;
+  --soft: #15181f;
+  --bg: #1e222b;
+  --line: #333a46;
+  --ink: #e3e6ec;
+  --muted: #abb3c0;
+  --deep: #e3e6ec;
+  --brand: #c5ceda;
+  --tint: #303947;
+  --primary: #414e61;
   --shadow: 0 12px 40px #0002;
 }
 .dark .primary {
@@ -287,7 +290,7 @@ dialog .btn {
   color: #93435c;
 }
 .dark .primary:hover {
-  background: #535353;
+  background: #4a586d;
 }
 /* Semantic roles use separate surfaces and text for readable labels. */
 :root {
@@ -323,7 +326,7 @@ dialog .btn {
   --disabled-soft: #e2e8f0;
 }
 .dark {
-  --focus: #c8c8c8;
+  --focus: #b8cce4;
   --primary-text: #e7afc1;
   --primary-soft: #402e3c;
   --secondary-text: #edb3af;
@@ -338,13 +341,13 @@ dialog .btn {
   --warning-soft: #3c3228;
   --danger-text: #e7a5a9;
   --danger-soft: #412c35;
-  --default-text: #dedede;
-  --default-soft: #363636;
-  --neutral-text: #c8c8c8;
-  --neutral-soft: #303030;
-  --disabled-text: #b5b5b5;
-  --disabled-soft: #343434;
-  --disabled: #515151;
+  --default-text: #d8dfe9;
+  --default-soft: #343c48;
+  --neutral-text: #b8cce4;
+  --neutral-soft: #2c343e;
+  --disabled-text: #b0b8c2;
+  --disabled-soft: #303845;
+  --disabled: #485362;
 }
 [data-tone="primary"] {
   --tone-solid: var(--primary);
