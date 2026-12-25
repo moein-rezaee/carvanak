@@ -1,0 +1,18 @@
+linux 1000000000 2147483648
+go1.27.0 linux/arm64 gohtml procs=1
+gohtml VmHWM:	   11288 kB
+linux 1000000000 2147483648
+go1.27.0 linux/arm64 liquid procs=1
+liquid VmHWM:	   11576 kB
+linux 1000000000 2147483648
+go1.27.0 linux/arm64 liquid procs=1
+liquid VmHWM:	   13636 kB
+linux 1000000000 2147483648
+go1.27.0 linux/arm64 gohtml procs=1
+gohtml VmHWM:	   11420 kB
+linux 1000000000 2147483648
+go1.27.0 linux/arm64 gohtml procs=1
+gohtml VmHWM:	   11312 kB
+linux 1000000000 2147483648
+go1.27.0 linux/arm64 liquid procs=1
+liquid VmHWM:	   11652 kB
