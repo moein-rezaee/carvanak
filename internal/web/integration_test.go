@@ -5,6 +5,7 @@ import (
 	i "carvanak/internal/integration"
 	"carvanak/internal/invoice"
 	"carvanak/internal/payment"
+	"carvanak/internal/platform/sqlite"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/json"
@@ -13,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -127,20 +129,25 @@ func TestExternalIntegration(t *testing.T) {
 	}
 	cursor = get("changes?cursor=" + cursor)["nextCursor"].(string)
 	// The connector is offline. No delivery task or clock-based expiry runs in the shop.
-	now = now.Add(7 * 24 * time.Hour)
-	cart := basketHandler(b, "owner", "basket.self")
-	callBasket(t, cart, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
-	order := callBasket(t, cart, "POST", selfPath+"/Checkout", validCheckout, 200)["orderId"].(string)
-	doc, e := billing.FromOrder(ctx, order, false)
-	if e != nil {
-		t.Fatal(e)
-	}
-	if _, e = billing.Receipt(ctx, invoice.Receipt{InvoiceID: doc.ID, Date: "2026-01-01", Drafts: []invoice.Draft{{Date: "2026-01-01", Number: "1", BankAccountID: "bank", Amount: *doc.Net}}}, true); e != nil {
-		t.Fatal(e)
-	}
-	secret := "private-token"
-	if e = d.CreatePayment(ctx, &payment.Record{Payment: payment.Payment{ID: uuid.New(), Token: &secret, Order: &order, CallbackURL: secret, Created: time.Now(), Updated: time.Now()}, Reference: "ref"}); e != nil {
-		t.Fatal(e)
+	expected := map[string]bool{}
+	for day := 1; day <= 7; day++ {
+		now = now.Add(24 * time.Hour)
+		date := now.UTC().Format("2006-01-02")
+		cart := basketHandler(b, "owner", "basket.self")
+		callBasket(t, cart, "POST", selfPath+"/Items", fmt.Sprintf(form, "1"), 200)
+		order := callBasket(t, cart, "POST", selfPath+"/Checkout", validCheckout, 200)["orderId"].(string)
+		doc, e := billing.FromOrder(ctx, order, false)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = billing.Receipt(ctx, invoice.Receipt{InvoiceID: doc.ID, Date: date, Drafts: []invoice.Draft{{Date: date, Number: fmt.Sprint(day), BankAccountID: "bank", Amount: *doc.Net}}}, true); e != nil {
+			t.Fatal(e)
+		}
+		secret := fmt.Sprintf("private-token-%d", day)
+		if e = d.CreatePayment(ctx, &payment.Record{Payment: payment.Payment{ID: uuid.New(), Token: &secret, Order: &order, CallbackURL: secret, Created: now, Updated: now}, Reference: fmt.Sprint(day)}); e != nil {
+			t.Fatal(e)
+		}
+		expected[order] = true
 	}
 	_, ids, e := b.Profiles.BasketProfile(ctx, testPhone)
 	if e != nil || len(ids) == 0 {
@@ -149,25 +156,73 @@ func TestExternalIntegration(t *testing.T) {
 	if e = d.CustomerTransaction(ctx, func(r customer.Repository) error { return r.Delete("Address", ids[0]) }); e != nil {
 		t.Fatal(e)
 	}
-	p := get("changes?cursor=" + cursor)
-	seen := map[string]bool{}
-	for _, row := range p["items"].([]any) {
-		x := row.(M)
-		kind := x["resource"].(string)
-		seen[kind] = true
-		if kind == "addresses" && (x["deleted"] != true || x["data"] != nil) {
-			t.Fatal(x)
+	// Restart before reconnecting. The connector retains only its token and cursor.
+	var file string
+	if err := d.QueryRow("SELECT file FROM pragma_database_list WHERE name='main'").Scan(&file); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	d, e = sqlite.Open(file)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer d.Close()
+	h = WithIntegration(http.NotFoundHandler(), i.Service{Now: func() time.Time { return now }, Keys: d, Feed: d, Catalog: d}, d)
+	unique := map[string]bool{}
+	counts := map[string]int{}
+	resume := cursor
+	for page := 0; page < 50; page++ {
+		path := "changes?limit=3&cursor=" + resume
+		p := get(path)
+		if page == 0 && !reflect.DeepEqual(p["items"], get(path)["items"]) {
+			t.Fatal("lost response replay differs")
 		}
-		if kind == "invoices" && x["data"].(M)["isPaid"] != true {
-			t.Fatal("unpaid")
+		resume = p["nextCursor"].(string)
+		if len(p["items"].([]any)) == 0 {
+			break
+		}
+		for _, row := range p["items"].([]any) {
+			x := row.(M)
+			kind := x["resource"].(string)
+			id := x["id"].(string)
+			if unique[kind+":"+id] {
+				t.Fatal("duplicate", kind, id)
+			}
+			unique[kind+":"+id] = true
+			counts[kind]++
+			if kind == "orders" {
+				if !expected[id] {
+					t.Fatal("unexpected order", id)
+				}
+				delete(expected, id)
+			}
+			if kind == "items" && id == item && x["data"].(M)["stock"] != 7.0 {
+				t.Fatal(x)
+			}
+			if kind == "addresses" && (x["deleted"] != true || x["data"] != nil) {
+				t.Fatal(x)
+			}
+			if kind == "invoices" && x["data"].(M)["isPaid"] != true {
+				t.Fatal("unpaid")
+			}
+		}
+	}
+	if len(expected) != 0 {
+		t.Fatal("missing orders", expected)
+	}
+	for _, kind := range []string{"orders", "invoices", "payments", "receipts"} {
+		if counts[kind] != 7 {
+			t.Fatal(counts)
 		}
 	}
 	for _, kind := range []string{"orders", "invoices", "items", "payments", "receipts", "addresses"} {
-		if !seen[kind] {
-			t.Fatal(kind, seen)
+		if counts[kind] == 0 {
+			t.Fatal(kind, counts)
 		}
 	}
-	if len(get("changes?cursor=" + p["nextCursor"].(string))["items"].([]any)) != 0 {
+	if len(get("changes?cursor=" + resume)["items"].([]any)) != 0 {
 		t.Fatal("duplicate feed")
 	}
 	now = now.Add(24 * 24 * time.Hour)

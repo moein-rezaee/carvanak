@@ -24,7 +24,7 @@ def main():
         if not isinstance(cases, list) or len(cases) != len(baseline):
             parser.error(f"{path.name}: expected {len(baseline)} cases")
         total += len(cases)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(prefix=".carvanak-replay-") as tmp:
         folder = Path(tmp)
         replacements = {}
         used = set()
