@@ -32,6 +32,22 @@ import (
 	"time"
 )
 
+type installationStore struct {
+	identity.Store
+	keyPath string
+}
+
+func (s installationStore) Install(ctx context.Context, shop identity.Shop, owner identity.Owner) error {
+	if err := s.Store.Install(ctx, shop, owner); err != nil {
+		return err
+	}
+	// Installation is already committed. Startup retries cleanup on failure.
+	if err := os.Remove(s.keyPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+		log.Printf("remove consumed setup key: %v", err)
+	}
+	return nil
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	dir := flag.String("data", "data", "persistent directory")
@@ -144,7 +160,7 @@ func main() {
 	paymentDone := make(chan struct{})
 	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
 	defer func() { stop(); <-paymentDone }()
-	shopHandler := web.NewWithBasketJWT(identity.Service{Store: db}, products, code, *secure, profiles, verify, basketJWT, carts)
+	shopHandler := web.NewWithBasketJWT(identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
 	var alerts notification.Service
 	handler, err := notifications(paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify), db, verify, os.Getenv, &alerts)
 	if err != nil {
@@ -169,15 +185,22 @@ func main() {
 	handler = web.WithIntegrationDocs(handler, db, web.Scalar{})
 	mux.Handle("/", web.WithReferrals(web.WithDiscounts(handler, coupons, db), referrals, db, profiles, verify, referralJWT))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	drained := make(chan error, 1)
 	go func() {
 		<-ctx.Done()
 		c, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		srv.Shutdown(c)
+		drained <- srv.Shutdown(c)
 	}()
 	log.Print("Carvanak ", *addr)
 	if e = srv.ListenAndServe(); !errors.Is(e, http.ErrServerClosed) {
 		log.Fatal(e)
+	}
+	// ListenAndServe returns as soon as the listener closes. Keep SQLite
+	// and the media root open until in-flight handlers finish.
+	if err := <-drained; err != nil {
+		log.Printf("shutdown: %v", err)
+		_ = srv.Close()
 	}
 }
 

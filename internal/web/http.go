@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"net/http"
 	"strings"
 	"sync"
@@ -82,7 +83,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 					return
 				}
 				var input struct{ Name, Lang, Unit, Email, Password, Code, Kind string }
-				if dec.Decode(&input) != nil {
+				if dec.Decode(&input) != nil || dec.Decode(new(any)) != io.EOF {
 					w.WriteHeader(400)
 					return
 				}
@@ -95,6 +96,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 						w.WriteHeader(400)
 						return
 					}
+					code = ""
 				}
 				token, err := auth.Login(c, input.Email, input.Password)
 				if err != nil {
@@ -115,7 +117,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 					return
 				}
 				var p catalog.Product
-				if dec.Decode(&p) != nil || products.Create(c, p) != nil {
+				if dec.Decode(&p) != nil || dec.Decode(new(any)) != io.EOF || products.Create(c, p) != nil {
 					w.WriteHeader(400)
 					return
 				}
