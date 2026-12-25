@@ -121,8 +121,20 @@ func TestBasketMarketJWT(t *testing.T) {
 			}
 		}
 		challenge := tc.Challenge
-		for i, stamp := range []string{"12/24/2026 07:50:50", "12/24/2026 08:00:50"} {
-			challenge = strings.ReplaceAll(challenge, stamp, time.Unix(now-300+int64(i)*600, 0).UTC().Format("01/02/2006 15:04:05"))
+		if tc.Case == "expired" || tc.Case == "future" {
+			// The capture and replay clocks differ. Preserve the exact message
+			// and format while anchoring the timestamp to the issued JWT.
+			const layout = "01/02/2006 15:04:05"
+			_, rest, found := strings.Cut(challenge, "'")
+			stamp, _, closed := strings.Cut(rest, "'")
+			if _, err := time.Parse(layout, stamp); !found || !closed || err != nil {
+				t.Fatalf("invalid reference timestamp in %q", challenge)
+			}
+			offset := int64(-300)
+			if tc.Case == "future" {
+				offset = 300
+			}
+			challenge = strings.Replace(challenge, stamp, time.Unix(now+offset, 0).UTC().Format(layout), 1)
 		}
 		if w.Code != tc.Status || w.Header().Get("WWW-Authenticate") != challenge {
 			t.Fatalf("%s: %d %v %s", tc.Case, w.Code, w.Header(), w.Body.String())

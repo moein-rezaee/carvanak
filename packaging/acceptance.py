@@ -128,6 +128,9 @@ with tempfile.TemporaryDirectory() as tmp:
     process=start()
     try:
         user,order,receipt,rid,signed,ticket,key,item,other=flow()
+        if "--load" in sys.argv[2:]:
+            from load_shop import measure
+            measure(process, port, user, key, order)
         process.kill()
         process.wait()
         process=start()

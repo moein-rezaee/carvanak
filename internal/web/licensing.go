@@ -5,6 +5,7 @@ import (
 	l "carvanak/internal/licensing"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/google/uuid"
 	"io"
 	"mime"
@@ -39,6 +40,7 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 			w.WriteHeader(405)
 			return
 		}
+		public := op == "licenses/activate" || op == "licenses/verify" || op == "signing-keys/find"
 		fail := func(e error) {
 			var f l.Fault
 			if !errors.As(e, &f) {
@@ -56,10 +58,13 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 			case l.Address:
 				code = string(f)
 			}
-			serviceProblem(w, r, status, code, "Licensing request failed.", f.Error())
+			title := "Licensing request failed."
+			if code == "domain_rule" && public {
+				title = f.Error()
+			}
+			serviceProblem(w, r, status, code, title, f.Error())
 		}
 		var a l.Actor
-		public := op == "licenses/activate" || op == "licenses/verify" || op == "signing-keys/find"
 		if !public {
 			challenge := "Bearer"
 			if auth != nil {
@@ -106,6 +111,19 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 			q := map[string]string{}
 			for k, v := range r.URL.Query() {
 				q[strings.ToLower(k)] = v[0]
+			}
+			if op == "signing-keys/find" {
+				fields := map[string][]string{}
+				if strings.TrimSpace(q["keyid"]) == "" {
+					requireField(fields, "KeyId")
+				}
+				if strings.TrimSpace(q["tenantid"]) == "" {
+					requireField(fields, "TenantId")
+				}
+				if len(fields) > 0 {
+					problem(w, fields)
+					return
+				}
 			}
 			f := l.Filter{Tenant: q["tenantid"], Customer: q["customerid"], Page: 1, Size: 20}
 			if auth == nil && f.Tenant == "" && !public {
@@ -162,7 +180,11 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 			return
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
-		if dec.Decode(&c) != nil || dec.Decode(new(any)) != io.EOF {
+		if public {
+			if !bindPublicLicense(w, r, dec, action, &c) {
+				return
+			}
+		} else if dec.Decode(&c) != nil || dec.Decode(new(any)) != io.EOF {
 			fail(l.Invalid)
 			return
 		}
@@ -184,4 +206,39 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 		}
 		respond(s.Execute(ctx, a, action, c))
 	})
+}
+
+// Missing and null fields are binding errors. Explicit empty strings reach
+// command validation, where the reference combines violations in field order.
+func bindPublicLicense(w http.ResponseWriter, r *http.Request, dec *json.Decoder, action string, c *l.Command) bool {
+	var input struct{ ActivationKey, MachineHash, DocumentJson *string }
+	if dec.Decode(&input) != nil || dec.Decode(new(any)) != io.EOF {
+		serviceProblem(w, r, 400, "domain_rule", "Licensing request failed.", l.Invalid.Error())
+		return false
+	}
+	fields := map[string][]string{}
+	var v violations
+	check := func(value *string, field, label string, max int) string {
+		if value == nil {
+			requireField(fields, field)
+			return ""
+		}
+		v.required(field, label, *value)
+		if n := length(*value); n > max {
+			v.add(field, fmt.Sprintf("The length of '%s' must be %d characters or fewer. You entered %d characters.", label, max, n))
+		}
+		return *value
+	}
+	if action == "activate" {
+		c.Code = check(input.ActivationKey, "ActivationKey", "Activation Key", 64)
+		check(input.MachineHash, "MachineHash", "Machine Hash", 128)
+		c.Machine = input.MachineHash
+	} else {
+		c.Document = check(input.DocumentJson, "DocumentJson", "Document Json", 8000)
+	}
+	if len(fields) > 0 {
+		problem(w, fields)
+		return false
+	}
+	return !v.reject(w, r)
 }

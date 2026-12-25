@@ -1,0 +1,586 @@
+[
+  {
+    "route": "licenses/issue",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/activate",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "MachineHash": [
+          "The MachineHash field is required."
+        ],
+        "ActivationKey": [
+          "The ActivationKey field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/verify",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "DocumentJson": [
+          "The DocumentJson field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/find",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "licenses/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "licenses/export",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "licenses/renew",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/amend",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/suspend",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/resume",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/revoke",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "licenses/unbind",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "license-events/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "signing-keys/rotate",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "signing-keys/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "signing-keys/find",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "KeyId": [
+          "The KeyId field is required."
+        ],
+        "TenantId": [
+          "The TenantId field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "licenses/activate",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "The activation key is not valid.",
+      "status": 400,
+      "detail": "The activation key is not valid.",
+      "instance": "/api/licenses/activate",
+      "errorCode": "domain_rule"
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "activationKey": "nope",
+      "machineHash": "m1"
+    }
+  },
+  {
+    "route": "licenses/verify",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "The text is not a licence document.",
+      "status": 400,
+      "detail": "The text is not a licence document.",
+      "instance": "/api/licenses/verify",
+      "errorCode": "domain_rule"
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "documentJson": "this is not json"
+    }
+  },
+  {
+    "route": "licenses/activate",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "ActivationKey: 'Activation Key' must not be empty. | MachineHash: 'Machine Hash' must not be empty.",
+      "instance": "/api/licenses/activate",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "activationKey": "",
+      "machineHash": ""
+    }
+  },
+  {
+    "route": "licenses/verify",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "DocumentJson: 'Document Json' must not be empty.",
+      "instance": "/api/licenses/verify",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "documentJson": ""
+    }
+  },
+  {
+    "route": "licenses/verify",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "DocumentJson": [
+          "The DocumentJson field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "documentJson": null
+    }
+  },
+  {
+    "route": "licenses/activate",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "MachineHash": [
+          "The MachineHash field is required."
+        ]
+      }
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "activationKey": "nope"
+    }
+  },
+  {
+    "route": "licenses/activate",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "ActivationKey: The length of 'Activation Key' must be 64 characters or fewer. You entered 65 characters. | MachineHash: The length of 'Machine Hash' must be 128 characters or fewer. You entered 129 characters.",
+      "instance": "/api/licenses/activate",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "activationKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "machineHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "route": "licenses/verify",
+    "status": 400,
+    "body": {
+      "type": "https://httpstatuses.io/400",
+      "title": "Validation failed.",
+      "status": 400,
+      "detail": "DocumentJson: The length of 'Document Json' must be 8000 characters or fewer. You entered 8001 characters.",
+      "instance": "/api/licenses/verify",
+      "errorCode": "validation_error"
+    },
+    "challenge": "",
+    "method": "POST",
+    "input": {
+      "documentJson": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "route": "referrer-types/create",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "referrer-types/update",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "PUT",
+    "input": {}
+  },
+  {
+    "route": "referrer-types/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "my-referrers/register",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "my-referrers/find",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "referrers/activate",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "referrers/suspend",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "referrers/find",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "referrers/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "referrers/resolve",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "attributions/record",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "attributions/cancel",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "attributions/settle",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "attributions/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "attributions/summary",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "my-attributions/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "my-attributions/summary",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "my-tickets/create",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/find",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "my-tickets/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "my-tickets/reply",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/resolve",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/close",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "my-tickets/reopen",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "tickets/find",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "tickets/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "tickets/stats",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  },
+  {
+    "route": "tickets/reply",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "tickets/assign",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "tickets/release",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "tickets/triage",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "tickets/resolve",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "tickets/close",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "tickets/reopen",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "POST",
+    "input": {}
+  },
+  {
+    "route": "ticket-events/search",
+    "status": 401,
+    "body": null,
+    "challenge": "Bearer",
+    "method": "GET",
+    "input": null
+  }
+]
