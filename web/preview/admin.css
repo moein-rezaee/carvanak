@@ -626,3 +626,33 @@ footer {
     width: 26px;
   }
 }
+
+.dark {
+  --info: #6999c6;
+  --processing: #96adc6;
+  --success: #6ea996;
+  --danger: #c58389;
+  --series: #c4c4c4;
+  --previous: #777777;
+}
+.dark aside button:first-of-type,
+.dark .profile b {
+  background: var(--tint);
+  color: var(--ink);
+}
+.dark aside button:first-of-type {
+  box-shadow: inset -3px 0 var(--series);
+}
+.dark td img,
+.dark dialog img {
+  filter: brightness(0.76) saturate(0.8);
+}
+.dark .tile .between:last-child svg {
+  opacity: 0.78;
+}
+.dark .legend span:first-child:before {
+  background: var(--series);
+}
+.dark .legend span + span:before {
+  background: var(--previous);
+}

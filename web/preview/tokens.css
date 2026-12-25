@@ -269,22 +269,26 @@ dialog .btn {
 }
 .dark {
   color-scheme: dark;
-  --soft: #20181e;
-  --bg: #30252c;
-  --line: #4b3944;
-  --ink: #fff7fa;
-  --muted: #d6c0ca;
-  --deep: #ffd0dc;
-  --brand: #ffa0b6;
-  --tint: #52293a;
+  --soft: #151515;
+  --bg: #202020;
+  --line: #333333;
+  --ink: #e6e6e6;
+  --muted: #ababab;
+  --deep: #e6e6e6;
+  --brand: #cecece;
+  --tint: #353535;
+  --primary: #484848;
+  --shadow: 0 12px 40px #0002;
 }
 .dark .primary {
-  background: #941b40;
+  background: var(--primary);
 }
 .dark .brand svg {
-  color: #a32c51;
+  color: #93435c;
 }
-
+.dark .primary:hover {
+  background: #535353;
+}
 /* Semantic roles use separate surfaces and text for readable labels. */
 :root {
   --focus: #2563eb;
@@ -319,27 +323,28 @@ dialog .btn {
   --disabled-soft: #e2e8f0;
 }
 .dark {
-  --focus: #a2c6ff;
-  --primary-text: #ffa0b6;
-  --primary-soft: #52293a;
-  --secondary-text: #ff9aa7;
-  --secondary-soft: #532736;
-  --accent-text: #ffcf69;
-  --accent-soft: #503912;
-  --success-text: #82e9ad;
-  --success-soft: #123d2c;
-  --info-text: #a2c6ff;
-  --info-soft: #1a3458;
-  --warning-text: #ffbf67;
-  --warning-soft: #492f14;
-  --danger-text: #ffa6a6;
-  --danger-soft: #54232a;
-  --default-text: #e0e8f4;
-  --default-soft: #374152;
-  --neutral-text: #ced9e6;
-  --neutral-soft: #36404c;
-  --disabled-text: #bec8d5;
-  --disabled-soft: #394351;
+  --focus: #c8c8c8;
+  --primary-text: #e7afc1;
+  --primary-soft: #402e3c;
+  --secondary-text: #edb3af;
+  --secondary-soft: #403039;
+  --accent-text: #e4c384;
+  --accent-soft: #3c3429;
+  --success-text: #91cfb4;
+  --success-soft: #203a35;
+  --info-text: #a2c2e9;
+  --info-soft: #24374c;
+  --warning-text: #e2bb86;
+  --warning-soft: #3c3228;
+  --danger-text: #e7a5a9;
+  --danger-soft: #412c35;
+  --default-text: #dedede;
+  --default-soft: #363636;
+  --neutral-text: #c8c8c8;
+  --neutral-soft: #303030;
+  --disabled-text: #b5b5b5;
+  --disabled-soft: #343434;
+  --disabled: #515151;
 }
 [data-tone="primary"] {
   --tone-solid: var(--primary);

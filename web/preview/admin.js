@@ -55,7 +55,12 @@ const data = [
   ],
 ];
 const tones = ["info", "info", "success", "danger"];
-const palette = ["#6ba5fa", "var(--info)", "var(--success)", "var(--danger)"];
+const palette = [
+  "var(--processing,#6ba5fa)",
+  "var(--info)",
+  "var(--success)",
+  "var(--danger)",
+];
 const tileNames = [
   "فروش کل",
   "تعداد سفارش‌ها",
@@ -118,14 +123,14 @@ function graph() {
   return `<div class="between"><h2>روند فروش</h2><small>میلیون تومان</small></div><div class="legend row"><span>دورهٔ جاری</span><span>دورهٔ قبل</span></div><div class="chart" dir="ltr">
  <div class="axis">${[4, 3, 2, 1, 0].map((x) => `<span>${fa((x * max) / 4)}</span>`).join("")}</div>
  <svg role="img" aria-label="فروش به میلیون تومان، ${current.map((n, i) => labels[i] + " " + fa(n)).join("، ")}" viewBox="0 -5 600 190" preserveAspectRatio="none">
- <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--brand)" stop-opacity=".23"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/></linearGradient></defs>
+ <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--series,var(--brand))" stop-opacity=".23"/><stop offset="1" stop-color="var(--series,var(--brand))" stop-opacity=".015"/></linearGradient></defs>
  ${[0, 45, 90, 135, 180].map((y) => `<path d="M0 ${y}H600" stroke="var(--line)" stroke-dasharray="4 4"/>`).join("")}
- <path d="${prev}" stroke="#a3b3bd" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
- <path d="${d} V180 H0Z" fill="url(#area)"/><path d="${d}" fill="none" stroke="var(--brand)" stroke-width="3.5"/>
+ <path d="${prev}" stroke="var(--previous,#a3b3bd)" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+ <path d="${d} V180 H0Z" fill="url(#area)"/><path d="${d}" fill="none" stroke="var(--series,var(--brand))" stroke-width="3.5"/>
  ${points(current)
    .map(
      ([x, y], i) =>
-       `<circle cx="${x}" cy="${y}" r="4.5" stroke="var(--brand)" stroke-width="3" fill="white"><title>${labels[i]} · ${fa(current[i])} میلیون تومان</title></circle>`,
+       `<circle cx="${x}" cy="${y}" r="4.5" stroke="var(--series,var(--brand))" stroke-width="3" fill="var(--bg)"><title>${labels[i]} · ${fa(current[i])} میلیون تومان</title></circle>`,
    )
    .join("")}</svg>
  <div class="ticks">${labels.map((x) => `<span>${x}</span>`).join("")}</div></div>`;
