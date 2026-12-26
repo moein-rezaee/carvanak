@@ -201,6 +201,798 @@
         },
         "operationId": "identity_post_logout"
       }
+    },
+    "/checkout/api/Me/ProfileStatus": {
+      "get": {
+        "summary": "GET Me/ProfileStatus (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/ProfileStatus in customer."
+      }
+    },
+    "/checkout/api/Me/Customer": {
+      "get": {
+        "summary": "GET Me/Customer (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/Customer in customer."
+      },
+      "post": {
+        "summary": "POST Me/Customer (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as POST /v1/api/Me/Customer in customer.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/Me/Addresses": {
+      "get": {
+        "summary": "GET Me/Addresses (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/Addresses in customer."
+      },
+      "post": {
+        "summary": "POST Me/Addresses (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as POST /v1/api/Me/Addresses in customer.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/Me/Addresses/{id}": {
+      "put": {
+        "summary": "PUT Me/Addresses/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "No content"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as PUT /v1/api/Me/Addresses/{id} in customer.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE Me/Addresses/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "No content"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as DELETE /v1/api/Me/Addresses/{id} in customer."
+      }
+    },
+    "/checkout/api/Me/Basket": {
+      "get": {
+        "summary": "GET Me/Basket (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/Basket in basket."
+      }
+    },
+    "/checkout/api/Me/Basket/Merge": {
+      "post": {
+        "summary": "POST Me/Basket/Merge (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as POST /v1/api/Me/Basket/Merge in basket.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/Me/Basket/Items": {
+      "post": {
+        "summary": "POST Me/Basket/Items (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as POST /v1/api/Me/Basket/Items in basket.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/Me/Basket/Items/{id}": {
+      "put": {
+        "summary": "PUT Me/Basket/Items/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as PUT /v1/api/Me/Basket/Items/{id} in basket.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE Me/Basket/Items/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as DELETE /v1/api/Me/Basket/Items/{id} in basket."
+      }
+    },
+    "/checkout/api/Me/Basket/ApplyCoupon": {
+      "post": {
+        "summary": "POST Me/Basket/ApplyCoupon (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as POST /v1/api/Me/Basket/ApplyCoupon in basket.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE Me/Basket/ApplyCoupon (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as DELETE /v1/api/Me/Basket/ApplyCoupon in basket."
+      }
+    },
+    "/checkout/api/Me/Orders": {
+      "get": {
+        "summary": "GET Me/Orders (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/Orders in order."
+      }
+    },
+    "/checkout/api/Me/Orders/{id}": {
+      "get": {
+        "summary": "GET Me/Orders/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/Orders/{id} in order."
+      }
+    },
+    "/checkout/api/Me/Payments": {
+      "get": {
+        "summary": "GET Me/Payments (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/Payments in payment."
+      }
+    },
+    "/checkout/api/Me/Payments/{id}": {
+      "get": {
+        "summary": "GET Me/Payments/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Cookie-authenticated adapter. Same body and response as GET /v1/api/Me/Payments/{id} in payment."
+      }
+    },
+    "/checkout/api/session": {
+      "get": {
+        "summary": "Check signed-in phone and payment availability",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/checkout/api/send": {
+      "post": {
+        "summary": "Send login SMS",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Success"
+          },
+          "429": {
+            "description": "Phone or network rate limit"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "phone"
+                ],
+                "properties": {
+                  "phone": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/verify": {
+      "post": {
+        "summary": "Consume one-time code and establish a one-hour session",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "challenge": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "phone",
+                  "code"
+                ],
+                "properties": {
+                  "phone": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/logout": {
+      "post": {
+        "summary": "Revoke customer session",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/place": {
+      "post": {
+        "summary": "Confirm the reviewed basket and start payment",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "Success"
+          },
+          "409": {
+            "description": "Reload the cart before confirming again"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "basketId",
+                  "updated",
+                  "addressId",
+                  "deliveryMethod",
+                  "paymentMethod"
+                ],
+                "properties": {
+                  "basketId": {
+                    "type": "string"
+                  },
+                  "updated": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Exact updatedAt of the reviewed cart"
+                  },
+                  "addressId": {
+                    "type": "string"
+                  },
+                  "deliveryMethod": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  },
+                  "paymentMethod": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  },
+                  "referralCode": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -218,8 +1010,31 @@
         "type": "apiKey",
         "name": "X-Carvanak-Notification-Key",
         "in": "header"
+      },
+      "shopper": {
+        "type": "apiKey",
+        "name": "carvanak_customer",
+        "in": "cookie"
+      },
+      "challenge": {
+        "type": "apiKey",
+        "name": "carvanak_login",
+        "in": "cookie"
       }
     },
-    "schemas": {}
+    "schemas": {},
+    "parameters": {
+      "Carvanak": {
+        "in": "header",
+        "name": "X-Carvanak",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1"
+          ]
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,202 @@
+package web
+
+import (
+	"carvanak/internal/basket"
+	"carvanak/internal/customer"
+	"carvanak/internal/identity"
+	"carvanak/internal/order"
+	"carvanak/internal/payment"
+	"crypto/sha256"
+	"errors"
+	"github.com/google/uuid"
+	"html/template"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+type Checkout struct {
+	Auth      identity.Shopper
+	Shop      identity.Store
+	Customers customer.Service
+	Carts     basket.Service
+	Orders    order.Service
+	Payments  *payment.Service
+	Secure    bool
+	PublicURL string
+}
+
+const customerCookie = "carvanak_customer"
+const loginCookie = "carvanak_login"
+
+func cookieValue(r *http.Request, name string) string {
+	c, e := r.Cookie(name)
+	if e != nil {
+		return ""
+	}
+	return c.Value
+}
+func (s Checkout) cookie(w http.ResponseWriter, r *http.Request, name, value string, seconds int) {
+	http.SetCookie(w, &http.Cookie{Name: name, Value: value, Path: "/checkout", HttpOnly: true, Secure: s.Secure || r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: seconds})
+}
+func (s Checkout) online() bool {
+	u, e := url.Parse(s.PublicURL)
+	return e == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && u.RawQuery == "" && u.Fragment == "" && (u.Path == "" || u.Path == "/") && s.Carts.Payments != nil
+}
+func (s Checkout) Handler() http.Handler {
+	mux := http.NewServeMux()
+	verify := LocalCustomer(s.Auth.Store)
+	mine := customerHTTP(s.Customers, verify, nil, http.NotFound)
+	var self http.Handler = basketHTTP(s.Carts, verify, nil, mine, nil, s.Shop)
+	self = WithOrders(self, s.Orders, nil, verify, nil)
+	if s.Payments != nil {
+		self = PaymentAPI{Service: s.Payments}.Wrap(self, s.Shop, verify)
+	}
+	page := template.Must(template.ParseFS(files, "checkout.html"))
+	mux.HandleFunc("GET /checkout", func(w http.ResponseWriter, r *http.Request) {
+		shop, e := s.Shop.Shop(r.Context())
+		if e != nil || shop.Name == "" {
+			w.WriteHeader(503)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		page.Execute(w, shop)
+	})
+	mux.HandleFunc("POST /checkout/api/send", s.login)
+	mux.HandleFunc("POST /checkout/api/verify", s.login)
+	mux.HandleFunc("POST /checkout/api/logout", func(w http.ResponseWriter, r *http.Request) {
+		if e := s.Auth.Store.RevokeCustomer(r.Context(), sha256.Sum256([]byte(cookieValue(r, customerCookie)))); e != nil {
+			w.WriteHeader(503)
+			return
+		}
+		s.cookie(w, r, customerCookie, "", -1)
+		w.WriteHeader(204)
+	})
+	mux.HandleFunc("GET /checkout/api/session", func(w http.ResponseWriter, r *http.Request) {
+		p, ok := verify(r)
+		reply(w, 200, map[string]any{"authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
+	})
+	mux.HandleFunc("POST /checkout/api/place", func(w http.ResponseWriter, r *http.Request) {
+		p, ok := verify(r)
+		if !ok {
+			w.WriteHeader(401)
+			return
+		}
+		s.place(w, r, p)
+	})
+	// Only personal actions are available with the storefront cookie.
+	for _, route := range shopperRoutes {
+		method, path, _ := strings.Cut(route, " ")
+		mux.HandleFunc(method+" /checkout/api/"+path, func(w http.ResponseWriter, r *http.Request) {
+			if id := r.PathValue("id"); id != "" && uuid.Validate(id) != nil {
+				w.WriteHeader(404)
+				return
+			}
+			r.URL.Path = "/v1/api/" + strings.TrimPrefix(r.URL.Path, "/checkout/api/")
+			r.URL.RawPath = ""
+			self.ServeHTTP(w, r)
+		})
+	}
+	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		if r.Method != "GET" && r.Method != "HEAD" && (r.Header.Get("X-Carvanak") != "1" || strings.Split(r.Header.Get("Content-Type"), ";")[0] != "application/json") {
+			w.WriteHeader(415)
+			return
+		}
+		if r.URL.Path == "/checkout/api/send" || r.URL.Path == "/checkout/api/verify" {
+			shop, e := s.Shop.Shop(r.Context())
+			if e != nil || shop.Name == "" {
+				w.WriteHeader(503)
+				return
+			}
+		}
+		token := cookieValue(r, customerCookie)
+		r.Header.Set("Authorization", "Bearer "+token)
+		mux.ServeHTTP(w, r)
+	}))
+}
+func (s Checkout) login(w http.ResponseWriter, r *http.Request) {
+	var in struct{ Phone, Code string }
+	if !taxonomyBody(w, r, &in) {
+		return
+	}
+	phone := customer.Phone(in.Phone)
+	c := r.Context()
+	var e error
+	if r.URL.Path == "/checkout/api/send" {
+		ip, _, _ := net.SplitHostPort(r.RemoteAddr)
+		var challenge string
+		challenge, e = s.Auth.Request(c, phone, ip)
+		if e == nil {
+			s.cookie(w, r, loginCookie, challenge, 120)
+		}
+	} else {
+		var token string
+		token, e = s.Auth.Verify(c, phone, cookieValue(r, loginCookie), strings.TrimSpace(in.Code))
+		if e == nil {
+			if old := cookieValue(r, customerCookie); old != "" {
+				if err := s.Auth.Store.RevokeCustomer(c, sha256.Sum256([]byte(old))); err != nil {
+					w.WriteHeader(503)
+					return
+				}
+			}
+			s.cookie(w, r, loginCookie, "", -1)
+			s.cookie(w, r, customerCookie, token, 3600)
+		}
+	}
+	switch e {
+	case nil:
+		w.WriteHeader(204)
+	case identity.Invalid:
+		bad(w, "InvalidLogin")
+	case identity.Limited:
+		w.WriteHeader(429)
+	default:
+		w.WriteHeader(503)
+	}
+}
+func (s Checkout) place(w http.ResponseWriter, r *http.Request, p CustomerIdentity) {
+	var in struct {
+		BasketID, AddressID           uuid.UUID
+		Updated                       time.Time
+		DeliveryMethod, PaymentMethod int
+		ReferralCode                  string
+	}
+	if !taxonomyBody(w, r, &in) {
+		return
+	}
+	if in.BasketID == uuid.Nil || in.AddressID == uuid.Nil || in.Updated.IsZero() || len(in.ReferralCode) > 100 {
+		bad(w, "InvalidCheckout")
+		return
+	}
+	if in.PaymentMethod == 1 && !s.online() {
+		w.WriteHeader(503)
+		return
+	}
+	origin := strings.TrimSuffix(s.PublicURL, "/")
+	callback := origin + "/v1/api/Payment/Callback/Sep"
+	if s.Payments != nil && s.Payments.Default == payment.IranTarakonesh {
+		callback = origin + "/Callback/IranTarakonesh"
+	}
+	result, e := s.Carts.Execute(r.Context(), basket.Command{Operation: "checkout", User: p.Subject, Phone: p.VerifiedPhone, ExpectedBasket: in.BasketID, ExpectedUpdated: in.Updated, AddressID: in.AddressID, DeliveryMethod: in.DeliveryMethod, PaymentMethod: in.PaymentMethod, ReferralCode: in.ReferralCode, ReturnURL: origin + "/checkout", CallbackURL: callback})
+	if e != nil {
+		var f *basket.Fault
+		switch {
+		case errors.As(e, &f):
+			reply(w, f.Status, map[string]string{"errorCode": f.Code})
+		case errors.Is(e, basket.Conflict):
+			w.WriteHeader(409)
+		default:
+			w.WriteHeader(503)
+		}
+		return
+	}
+	reply(w, 200, result)
+}
+
+var shopperRoutes = []string{"GET Me/ProfileStatus", "GET Me/Customer", "POST Me/Customer", "GET Me/Addresses", "POST Me/Addresses", "PUT Me/Addresses/{id}", "DELETE Me/Addresses/{id}", "GET Me/Basket", "POST Me/Basket/Merge", "POST Me/Basket/Items", "PUT Me/Basket/Items/{id}", "DELETE Me/Basket/Items/{id}", "POST Me/Basket/ApplyCoupon", "DELETE Me/Basket/ApplyCoupon", "GET Me/Orders", "GET Me/Orders/{id}", "GET Me/Payments", "GET Me/Payments/{id}"}

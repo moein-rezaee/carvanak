@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{.Lang}}" dir="{{if eq .Lang "fa"}}rtl{{else}}ltr{{end}}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>{{if eq .Lang "fa"}}خرید و حساب من{{else}}Checkout & account{{end}} · {{.Name}}</title>
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/shop.css"><link rel="stylesheet" href="/assets/checkout.css">
+<script defer src="/assets/checkout.js"></script></head>
+<body data-unit="{{.Unit}}">{{$fa:=eq .Lang "fa"}}
+<header><a class="brand" href="/">{{.Name}}</a><a href="/">{{if $fa}}ادامهٔ خرید{{else}}Continue shopping{{end}}</a></header>
+<main id="checkout"><div class="topline"><h1>{{if $fa}}خرید و حساب من{{else}}Checkout & account{{end}}</h1><bdi id="phone"></bdi></div>
+<nav id="tabs" hidden><button data-tab="cart">{{if $fa}}سبد خرید{{else}}Basket{{end}}</button><button data-tab="addresses">{{if $fa}}نشانی‌ها{{else}}Addresses{{end}}</button><button data-tab="orders">{{if $fa}}سفارش‌ها{{else}}Orders{{end}}</button><button id="leave">{{if $fa}}خروج{{else}}Sign out{{end}}</button></nav>
+<p role="alert" id="notice"></p>
+<div id="screen" aria-live="polite">{{if $fa}}در حال دریافت…{{else}}Loading…{{end}}</div>
+<noscript>{{if $fa}}برای خرید جاوااسکریپت مرورگر را فعال کنید.{{else}}Please enable JavaScript for checkout.{{end}}</noscript>
+</main></body></html>

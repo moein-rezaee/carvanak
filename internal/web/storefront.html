@@ -12,6 +12,7 @@
 <form class="finder" method="get" action="/" role="search">
 <input name="title" type="search" value="{{.Query}}" aria-label="{{if $fa}}جست‌وجوی کالا{{else}}Product search{{end}}" placeholder="{{if $fa}}جست‌وجو در محصولات…{{else}}Search products…{{end}}">
 <button aria-label="{{if $fa}}جست‌وجو{{else}}Search{{end}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></form>
+<a class="profile-link" href="/checkout" aria-label="{{if $fa}}ورود و حساب من{{else}}My account{{end}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
 <button class="bag" hidden data-open><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 9a4 4 0 0 0 8 0"/></svg> {{if $fa}}سبد خرید{{else}}Basket{{end}} <b>۰</b></button>
 {{end}}
 {{define "shop"}}{{$fa:=eq .Shop.Lang "fa"}}
@@ -34,7 +35,7 @@
 <nav class="pager">{{with $.Front.Prev}}<a rel="prev" href="{{.}}">{{if $fa}}صفحهٔ قبل{{else}}Previous{{end}}</a>{{end}}{{with $.Front.Next}}<a rel="next" href="{{.}}">{{if $fa}}صفحهٔ بعد{{else}}Next{{end}}</a>{{end}}</nav>
 {{else}}<div class="stories">{{range .Entries}}<a href="{{.Path}}">{{if .Image}}<img loading="lazy" src="/media/library/{{.Image}}?thumb=1" alt="">{{end}}<strong>{{.Title}}</strong>{{if .Summary}}<p>{{.Summary}}</p>{{end}}</a>{{end}}</div>{{end}}</div>
 {{end}}{{end}}</main>
-<dialog id="guest"><button class="dismiss" aria-label="{{if $fa}}بستن{{else}}Close{{end}}">×</button><h2>{{if $fa}}سبد خرید مهمان{{else}}Guest basket{{end}}</h2><div aria-live="polite"></div><small>{{if $fa}}ذخیره در همین مرورگر · قیمت و موجودی هنگام خرید بررسی می‌شود.{{else}}Saved in this browser. Price and stock are subject to confirmation.{{end}}</small></dialog>
+<dialog id="guest"><button class="dismiss" aria-label="{{if $fa}}بستن{{else}}Close{{end}}">×</button><h2>{{if $fa}}سبد خرید مهمان{{else}}Guest basket{{end}}</h2><div aria-live="polite"></div><small>{{if $fa}}ذخیره در همین مرورگر · قیمت و موجودی هنگام خرید بررسی می‌شود.{{else}}Saved in this browser. Price and stock are subject to confirmation.{{end}}</small><a class="continue" href="/checkout">{{if $fa}}ورود و ادامهٔ خرید{{else}}Sign in & continue{{end}}</a></dialog>
 <script defer integrity="{{.ScriptHash}}" src="/assets/shop.js"></script>
 {{end}}
 {{define "cards"}}{{$fa:=eq .Shop.Lang "fa"}}

@@ -68,6 +68,20 @@ async function run() {
           fs.readFileSync("web/preview/assets/" + name + ".webp"),
         )
       ).id;
+    await p.goto("/admin#locations");
+    for (const name of ["ایران", "فارس", "شیراز"]) {
+      await l("#locations input").fill(name);
+      await click("ثبت موقعیت");
+      await l("#locations input").evaluate((el) => el.blur());
+      await p.waitForFunction(
+        () =>
+          document.querySelector("#locations input").value === "" &&
+          !document.querySelector("#locations input").disabled,
+        null,
+        { timeout: 3500 },
+      );
+    }
+    await l("#locations p").filter({ hasText: "شیراز" }).waitFor();
     const items = [
       ["چادر دو نفره آلپاین مدل آروان", "چادر و سرپناه", 4890000],
       ["کوله‌پشتی ۴۵ لیتری زاگرس", "کوله‌پشتی", 3280000],
@@ -195,12 +209,12 @@ async function run() {
     );
     assert((await (await req.get("/sitemap.xml")).text()).includes(schema.url));
     await click("افزودن به سبد خرید");
-    await l("#guest a").waitFor();
+    await l("#guest div a").waitFor();
     await p.reload();
     await l("[data-open]").click();
-    await l("#guest a").waitFor();
+    await l("#guest div a").waitFor();
     await click("حذف");
-    await l("#guest a").waitFor({ state: "detached" });
+    await l("#guest div a").waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
     const times = [];
     for (let i = 0; i < 30; i++) {

@@ -64,29 +64,93 @@
     }
     if (!dialog.open) dialog.showModal();
   }
+  const checkout = "/checkout";
+  async function current() {
+    const session = await fetch(checkout + "/api/session", {
+      cache: "no-store",
+    });
+    if (!session.ok) throw Error();
+    if (!(await session.json()).authenticated) return null;
+    const res = await fetch(checkout + "/api/Me/Basket", { cache: "no-store" });
+    if (res.status === 401) return null;
+    if (!res.ok) throw Error();
+    return res.json();
+  }
+  async function refresh() {
+    load();
+    try {
+      const cart = await current();
+      if (cart)
+        open.querySelector("b").textContent = number.format(
+          cart.items.reduce((sum, x) => sum + x.quantity, 0),
+        );
+    } catch {}
+  }
   open.hidden = false;
-  open.onclick = show;
+  open.onclick = async () => {
+    try {
+      if (await current()) {
+        location.assign(checkout);
+        return;
+      }
+    } catch {}
+    show();
+  };
   dialog.querySelector(".dismiss").onclick = () => dialog.close();
   if (add) {
     const d = add.dataset;
     add.hidden = false;
-    add.onclick = () =>
-      change(
-        {
-          itemId: d.add,
-          saleTypeId: d.sale,
-          code: d.code,
-          name: d.name,
-          max: Number(d.max),
-        },
-        1,
-      );
+    add.onclick = async () => {
+      add.disabled = true;
+      try {
+        const cart = await current();
+        if (!cart) {
+          change(
+            {
+              itemId: d.add,
+              saleTypeId: d.sale,
+              code: d.code,
+              name: d.name,
+              max: Number(d.max),
+            },
+            1,
+          );
+          return;
+        }
+        const old = cart.items.find(
+          (x) => x.itemId === d.add && x.saleTypeId === d.sale && !x.unitId,
+        );
+        const res = await fetch(
+          checkout + "/api/Me/Basket/Items" + (old ? "/" + old.id : ""),
+          {
+            method: old ? "PUT" : "POST",
+            headers: { "X-Carvanak": "1", "Content-Type": "application/json" },
+            body: JSON.stringify(
+              old
+                ? { quantity: old.quantity + 1 }
+                : { itemId: d.add, saleTypeId: d.sale || null, quantity: 1 },
+            ),
+          },
+        );
+        if (!res.ok) throw Error();
+        location.assign(checkout);
+      } catch {
+        const msg = select(".buy [role=alert]") || document.createElement("p");
+        msg.setAttribute("role", "alert");
+        msg.textContent = fa
+          ? "افزودن انجام نشد. موجودی و سبد خرید را بررسی کنید."
+          : "Could not add item. Check stock and basket.";
+        add.after(msg);
+      } finally {
+        add.disabled = false;
+      }
+    };
   }
   for (const a of document.querySelectorAll(".thumbs a"))
     a.onclick = (e) => {
       e.preventDefault();
       select(".gallery .photo img").src = a.href;
     };
-  window.addEventListener("storage", load);
-  load();
+  window.addEventListener("storage", refresh);
+  window.addEventListener("pageshow", refresh);
 })();

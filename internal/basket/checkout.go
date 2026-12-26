@@ -43,6 +43,12 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 	if customer == "" {
 		return nil, invalid("CustomerProfileNotFound", "اطلاعات مشتری در سیستم مالی یافت نشد یا به‌روز نیست. لطفاً با پشتیبانی تماس بگیرید.")
 	}
+	if q.ExpectedBasket != uuid.Nil {
+		if !owns(ids, q.AddressID) {
+			return nil, invalid("AddressRequired", "Select a current address.")
+		}
+		c.Address = &q.AddressID
+	}
 	if c.Address == nil || !owns(ids, *c.Address) {
 		if len(ids) == 0 {
 			return nil, invalid("AddressRequired", "Address is required for checkout.")
@@ -175,6 +181,14 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 		}
 		if q.PaymentMethod == 1 && (!c.Total.IsInteger() || c.Total.LessThan(quantity.Num(1000).Decimal)) {
 			return nil, invalid("InvalidDiscountedPaymentAmount", "Online payment requires at least 1000 whole Rials.")
+		}
+	}
+	if q.ExpectedBasket != uuid.Nil {
+		if !previousTotal.Equal(c.Total.Decimal) {
+			return nil, s.adjust(ctx, c, customer, "Total changed. Review the basket again.")
+		}
+		if q.PaymentMethod == 1 && (!c.Total.IsInteger() || c.Total.LessThan(quantity.Num(1000).Decimal)) {
+			return nil, invalid("InvalidPaymentAmount", "Invalid online payment amount.")
 		}
 	}
 	if s.Orders == nil {

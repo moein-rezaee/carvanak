@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/platform/notify"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/web"
+	"context"
 	"crypto/ecdh"
 	"encoding/base64"
 	"encoding/json"
@@ -66,4 +67,13 @@ func notifications(next http.Handler, db sqlite.DB, verify web.CustomerVerifier,
 		*out = s
 	}
 	return web.WithNotifications(next, s, db, verify, auth, key), nil
+}
+
+type loginSMS struct{ alerts notification.Service }
+
+func (a loginSMS) SendLogin(ctx context.Context, phone, code string) error {
+	if !a.alerts.SendSMS(ctx, notification.Message{PhoneNumber: phone, TemplateKey: "otp", Parameters: []string{code}}).Success {
+		return errors.New("SMS unavailable")
+	}
+	return nil
 }

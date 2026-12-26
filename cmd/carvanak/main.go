@@ -194,6 +194,13 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	shopper := identity.Shopper{Store: db}
+	if alerts.SMS != nil && alerts.Templates["otp"].ID != "" {
+		shopper.Sender = loginSMS{alerts}
+	}
+	checkout := web.Checkout{Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
+	mux.Handle("/checkout", checkout)
+	mux.Handle("/checkout/", checkout)
 	licenseJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_LICENSING_JWT_ISSUER"), os.Getenv("CARVANAK_LICENSING_JWT_AUDIENCE"), os.Getenv("CARVANAK_LICENSING_JWT_SECRET"))
 	if err != nil {
 		log.Fatal("invalid licensing JWT configuration")

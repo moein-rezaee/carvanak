@@ -79,6 +79,9 @@ type Service struct {
 	MaxTotal Amount
 }
 type Command struct {
+	ExpectedBasket  uuid.UUID `json:"-"`
+	ExpectedUpdated time.Time `json:"-"`
+
 	ReferralCode string
 	Input
 	AddressID                          uuid.UUID
@@ -151,6 +154,9 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 	c, e := s.Store.CurrentBasket(ctx, q.User)
 	if e != nil {
 		return nil, e
+	}
+	if q.ExpectedBasket != uuid.Nil && (c == nil || c.ID != q.ExpectedBasket || !c.Updated.Equal(q.ExpectedUpdated)) {
+		return nil, Conflict
 	}
 	// An online order already owns its stock. Resume only this checkout
 	// without recalculating prices, reserving twice or changing payment method.

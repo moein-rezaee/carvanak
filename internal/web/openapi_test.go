@@ -35,7 +35,7 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 		"content":      "GET/api/v1/content POST/api/v1/content PUT/api/v1/content/{id} DELETE/api/v1/content/{id}",
 		"theme":        "GET/api/v1/themes/home PUT/api/v1/themes/home GET/api/v1/themes POST/api/v1/themes POST/api/v1/themes/{id}/activate POST/api/v1/themes/rollback",
 		"navigation":   "GET/api/v1/navigation POST/api/v1/navigation PUT/api/v1/navigation/{id} DELETE/api/v1/navigation/{id}",
-		"identity":     "POST/setup POST/login POST/logout",
+		"identity":     "POST/setup POST/login POST/logout GET/checkout/api/session POST/checkout/api/send POST/checkout/api/verify POST/checkout/api/logout POST/checkout/api/place",
 		"catalog":      "GET/api/v1/products POST/api/v1/products GET/api/v1/catalog/taxonomy GET/api/v1/catalog/classification POST/api/v1/catalog/terms PUT/api/v1/catalog/terms/{id} DELETE/api/v1/catalog/terms/{id} GET/api/v1/catalog/groups GET/api/v1/catalog/groups/{id} PUT/api/v1/catalog/groups/{id} GET/api/v1/catalog/variants PUT/api/v1/catalog/variants/{id}",
 		"media":        "GET/api/v1/media POST/api/v1/media GET/api/v1/media/{id} PUT/api/v1/media/{id} DELETE/api/v1/media/{id} GET/media/library/{id}",
 		"integration":  "GET/integration/keys POST/integration/keys DELETE/integration/keys/{id} GET/integration/audit GET/connection GET/changes GET/resources/{resource}/{id} POST/inventory/adjustments POST/inventory/adjustments/batch POST/prices/updates POST/prices/updates/batch",
@@ -57,6 +57,10 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 			m, p, _ := strings.Cut(op, "/")
 			add(id, m, prefix+p)
 		}
+	}
+	for _, route := range shopperRoutes {
+		method, path, _ := strings.Cut(route, " ")
+		add("identity", method, "/checkout/api/"+path)
 	}
 	n := 0
 	for _, m := range registered.modules {

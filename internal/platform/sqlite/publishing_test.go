@@ -61,7 +61,7 @@ func TestPublishingUpgrade18(t *testing.T) {
 		t.Fatal(e)
 	}
 	// Reproduce schema v18 in this disposable database only.
-	if _, e = d.Exec(`DROP TABLE theme_packages; DROP TABLE theme_state; DROP TABLE content_entries; DROP TABLE navigation_items;
+	if _, e = d.Exec(`DROP TABLE identity_logins; DROP TABLE theme_packages; DROP TABLE theme_state; DROP TABLE content_entries; DROP TABLE navigation_items;
  INSERT INTO catalog_products(name) VALUES('sample');
  PRAGMA user_version=18;`); e != nil {
 		t.Fatal(e)

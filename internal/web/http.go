@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-//go:embed assets page.html reading.html storefront.html
+//go:embed assets page.html reading.html storefront.html checkout.html
 var files embed.FS
 
 func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, carts ...basket.Service) http.Handler {
