@@ -83,6 +83,7 @@ type Result struct {
 	Error        *string   `json:"errorMessage"`
 }
 type Filter struct {
+	Purpose                      int
 	User, Invoice                string
 	Status, Provider, Page, Size int
 	From, To                     *time.Time
@@ -125,6 +126,7 @@ type Documents interface {
 	Invoice(context.Context, Record) (string, error)
 }
 type Service struct {
+	OnSettled     func(context.Context, string, bool)
 	Store         Store
 	Orders        Orders
 	TopUps        TopUpOrders
@@ -433,7 +435,13 @@ func (s *Service) complete(ctx context.Context, p *Record) error {
 		}
 	}
 	p.Done = true
-	return s.Store.SavePayment(ctx, p)
+	if e := s.Store.SavePayment(ctx, p); e != nil {
+		return e
+	}
+	if s.OnSettled != nil && p.Phone != "" {
+		s.OnSettled(ctx, p.Phone, p.Purpose == Wallet)
+	}
+	return nil
 }
 func (s *Service) Recover(ctx context.Context) error {
 	ids, e := s.Store.UnfinishedPayments(ctx)

@@ -128,6 +128,12 @@ func (s Service) deliver(ctx context.Context, user *uuid.UUID, phone string, p P
 	if s.Push == nil {
 		return 0, nil
 	}
+	if box, ok := s.Store.(Inbox); ok && phone != "" && user == nil {
+		pref, e := box.Channels(ctx, phone)
+		if e != nil || !pref.Push {
+			return 0, e
+		}
+	}
 	subs, e := s.Store.ActiveSubscriptions(ctx, user, phone)
 	if e != nil {
 		return 0, e
@@ -181,6 +187,15 @@ func (s Service) SendSMS(ctx context.Context, m Message) SMSResult {
 	if s.SMS == nil {
 		return Fail("", "Notification provider is unavailable.")
 	}
+	if box, ok := s.Store.(Inbox); ok && key != "otp" {
+		pref, e := box.Channels(ctx, m.PhoneNumber)
+		if e != nil {
+			return Fail("preferences_unavailable", "Preferences unavailable.")
+		}
+		if !pref.SMS {
+			return Fail("sms_disabled", "SMS disabled by recipient.")
+		}
+	}
 	r := s.SMS.Send(ctx, m.PhoneNumber, t.ID, m.Parameters)
 	if !r.Success || m.PushUserID == nil && strings.TrimSpace(m.PushPhoneNumber) == "" || strings.TrimSpace(t.Title) == "" || strings.TrimSpace(t.Body) == "" {
 		return r
@@ -229,6 +244,9 @@ func format(v string, args []string) (string, bool) {
 func (s Service) TicketReply(ctx context.Context, phone string, number int64) error {
 	if phone == "" {
 		return nil
+	}
+	if box, ok := s.Store.(Inbox); ok {
+		_ = box.Notify(ctx, phone, "ticket", "پشتیبانی به تیکت شما پاسخ داد.")
 	}
 	_, e := s.deliver(ctx, nil, phone, Payload{Title: "پشتیبانی", Body: "پشتیبانی به تیکت شما پاسخ داد.", Category: "ticket", Data: map[string]any{"number": number}})
 	return e

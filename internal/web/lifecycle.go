@@ -125,7 +125,15 @@ func (r registry) checkoutPath(p string) bool {
 		return r.has("ticketing")
 	case p == "send" || p == "verify":
 		return r.has("customer") && r.has("notification")
-	case p == "logout":
+	case strings.HasPrefix(p, "Me/Invoices"):
+		return r.has("invoice") && r.has("customer")
+	case strings.HasPrefix(p, "my-referrers/") || strings.HasPrefix(p, "my-attributions/") || p == "referrer-types/search":
+		return r.has("referral") && r.has("customer")
+	case strings.HasPrefix(p, "inbox"):
+		return r.has("notification") && r.has("customer")
+	case p == "wallet":
+		return r.has("payment") && r.has("invoice") && r.has("order") && r.has("customer")
+	case p == "logout" || p == "profile":
 		return r.has("customer")
 	case p == "place" || strings.HasPrefix(p, "Me/Basket"):
 		return r.has("basket")

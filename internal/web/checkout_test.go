@@ -11,6 +11,7 @@ import (
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/localmedia"
+	"carvanak/internal/referral"
 	"carvanak/internal/ticketing"
 	"context"
 	"encoding/json"
@@ -111,7 +112,7 @@ func checkoutFixture(t *testing.T) (Checkout, *smsCapture) {
 	orders := order.Service{Store: d, Products: d, Customers: customers}
 	adapter := bridge.Orders{Service: orders}
 	billing := invoice.Service{Store: d, Orders: adapter, Customers: customers, Products: d}
-	pay := &payment.Service{Store: d, Documents: d, Orders: adapter, Billing: billing, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: &recordingBank{}}}
+	pay := &payment.Service{TopUps: adapter, WalletEnabled: true, Store: d, Documents: d, Orders: adapter, Billing: billing, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: &recordingBank{}}}
 	carts := basket.Service{Store: d, Products: d, Profiles: customers, Orders: adapter, Payments: bridge.Payments{Service: pay}}
 	sms := &smsCapture{}
 	root, err := os.OpenRoot(t.TempDir())
@@ -119,7 +120,7 @@ func checkoutFixture(t *testing.T) (Checkout, *smsCapture) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { root.Close() })
-	return Checkout{Tickets: &ticketing.Service{Store: d, Orders: orders}, Library: media.New(d, localmedia.Storage{Root: root}, localmedia.WebP{}, 1<<20), Ratings: NewRatings(d, d, d), Feedback: &Feedback{Wishes: d, Reviews: d, Products: d}, Shop: d, Customers: customers, Orders: orders, Payments: pay, Carts: carts, PublicURL: "https://shop.example", Auth: identity.Shopper{Store: d, Sender: sms}}, sms
+	return Checkout{Invoices: &billing, Referrals: &referral.Service{Store: d}, Inbox: d, Tickets: &ticketing.Service{Store: d, Orders: orders}, Library: media.New(d, localmedia.Storage{Root: root}, localmedia.WebP{}, 1<<20), Ratings: NewRatings(d, d, d), Feedback: &Feedback{Wishes: d, Reviews: d, Products: d}, Shop: d, Customers: customers, Orders: orders, Payments: pay, Carts: carts, PublicURL: "https://shop.example", Auth: identity.Shopper{Store: d, Sender: sms}}, sms
 }
 func TestCheckoutSession(t *testing.T) {
 	s, sms := checkoutFixture(t)

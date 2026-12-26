@@ -1916,6 +1916,592 @@
           }
         }
       }
+    },
+    "/checkout/api/profile": {
+      "post": {
+        "summary": "POST profile (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "description": "Only the signed-in customer. Create or edit a personal profile. Mobile number comes from OTP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "firstName"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT profile (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "description": "Only the signed-in customer. Create or edit a personal profile. Mobile number comes from OTP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "firstName"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/inbox": {
+      "get": {
+        "summary": "GET inbox (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. List personal notices or change future in-app delivery."
+      },
+      "put": {
+        "summary": "PUT inbox (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "description": "Only the signed-in customer. List personal notices or change future in-app delivery.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "enabled"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/inbox/{id}": {
+      "put": {
+        "summary": "PUT inbox/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "description": "Only the signed-in customer. Mark a personal notice as read.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/wallet": {
+      "post": {
+        "summary": "POST wallet (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. Confirm a top-up in whole IRR. Reuse the same intent UUID for retries. Redirects are set by the server.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 500000000000
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "topUpIntentId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "confirmed",
+                  "topUpIntentId"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET wallet (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Personal top-up attempts, newest first. 20 per page."
+      }
+    },
+    "/checkout/api/Me/Invoices": {
+      "get": {
+        "summary": "GET Me/Invoices (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. See the corresponding personal invoice operation."
+      }
+    },
+    "/checkout/api/Me/Invoices/{id}": {
+      "get": {
+        "summary": "GET Me/Invoices/{id} (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. See the corresponding personal invoice operation."
+      }
+    },
+    "/checkout/api/my-referrers/find": {
+      "get": {
+        "summary": "GET my-referrers/find (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. See the corresponding personal referral operation."
+      }
+    },
+    "/checkout/api/my-referrers/register": {
+      "post": {
+        "summary": "POST my-referrers/register (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. See the corresponding personal referral operation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "typeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "typeId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/api/my-attributions/search": {
+      "get": {
+        "summary": "GET my-attributions/search (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. See the corresponding personal referral operation."
+      }
+    },
+    "/checkout/api/my-attributions/summary": {
+      "get": {
+        "summary": "GET my-attributions/summary (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. See the corresponding personal referral operation."
+      }
+    },
+    "/checkout/api/referrer-types/search": {
+      "get": {
+        "summary": "GET referrer-types/search (storefront)",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Only the signed-in customer. See the corresponding personal referral operation."
+      }
+    },
+    "/checkout/api/inbox/channels": {
+      "put": {
+        "summary": "Update customer notification channels",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "description": "Phone-targeted push and SMS settings. Login codes are exempt.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sms": {
+                    "type": "boolean"
+                  },
+                  "push": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "sms",
+                  "push"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

@@ -65,7 +65,7 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 25 {
+	if v > 26 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -235,7 +235,12 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 			return e
 		}
 	}
-	if _, e = tx.Exec("PRAGMA user_version=25"); e != nil {
+	if enabled("notification") {
+		if _, e = tx.Exec(inboxDDL); e != nil {
+			return e
+		}
+	}
+	if _, e = tx.Exec("PRAGMA user_version=26"); e != nil {
 		return e
 	}
 	return tx.Commit()

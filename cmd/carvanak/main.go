@@ -201,6 +201,17 @@ func main() {
 	var paymentAPI web.PaymentAPI
 	if web.Enabled("payment") {
 		payments = &payment.Service{TopUps: bridge.Orders{Service: orders}, Billing: invoices, Store: db, Documents: db, Orders: bridge.Orders{Service: orders}}
+		if web.Enabled("notification") {
+			payments.OnSettled = func(ctx context.Context, phone string, topUp bool) {
+				message := "پرداخت شما تأیید و رسید ثبت شد."
+				if topUp {
+					message = "شارژ کیف پول تأیید و رسید ثبت شد."
+				}
+				if err := db.Notify(ctx, phone, "payment", message); err != nil {
+					log.Print("payment notification failed")
+				}
+			}
+		}
 		paymentAPI, err = configurePayments(payments, os.Getenv)
 		if err != nil {
 			log.Fatal(err)
@@ -245,7 +256,8 @@ func main() {
 	if web.Enabled("ticketing") {
 		support = &ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}
 	}
-	checkout := web.Checkout{Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
+	referrals := referral.Service{Store: db, Purchases: purchase.Invoices{Service: invoices}}
+	checkout := web.Checkout{Invoices: &invoices, Referrals: &referrals, Inbox: db, Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
 	web.OwnerOperations(mux, db, db, db, db, products.Store)
 	mux.Handle("/checkout", checkout)
 	mux.Handle("/checkout/", checkout)
@@ -259,7 +271,7 @@ func main() {
 	}
 	if web.Enabled("referral") {
 		referralJWT := jwt("referral", "CARVANAK_REFERRAL")
-		referrals := referral.Service{Store: db, Purchases: purchase.Invoices{Service: invoices}}
+
 		handler = web.WithReferrals(handler, referrals, db, profiles, verify, referralJWT)
 	}
 	if web.Enabled("discount") {
@@ -295,7 +307,7 @@ type ticketAlerts struct {
 }
 
 func (a ticketAlerts) TicketReply(ctx context.Context, id string, number int64) {
-	if a.alerts.Push == nil {
+	if a.alerts.Store == nil {
 		return
 	}
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)

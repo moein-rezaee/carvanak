@@ -321,6 +321,23 @@ func me(repo Repository, q Request) (any, error) {
 		return Row{"phoneVerified": action != "verify_phone", "hasCustomer": r != nil, "isProfileComplete": action == "none", "requiredAction": action, "customerType": r["customerType"], "isCustomerTypeEditable": false}, nil
 	}
 	in := q.Input
+	if q.Action == "RegisterProfile" && q.Phone != "" {
+		if r != nil {
+			return nil, bad("customer_profile_already_exists", "Profile already exists.")
+		}
+		q.Kind = "RealCustomer"
+		in["phoneNumber"] = Phone(q.Phone)
+		return saveCustomer(repo, q, nil, true)
+	}
+	if q.Action == "EditProfile" {
+		if r == nil || r.Text("customerType") != "1" {
+			return nil, bad("invalid_profile", "Personal profile required.")
+		}
+		for _, key := range []string{"categoryId", "email", "nationalId"} {
+			in[key] = r[key]
+		}
+		q.Action = "UpdateCustomer"
+	}
 	if q.Action == "Signup" && q.Phone != "" {
 		if r != nil && (r.Text("customerType") != "1" || len(addresses) > 0) {
 			return nil, bad("customer_profile_already_exists", "A customer profile already exists for the verified phone.")

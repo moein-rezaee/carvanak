@@ -180,9 +180,12 @@
       code.inputMode = "numeric";
       code.autocomplete = "one-time-code";
       code.maxLength = 6;
-      const resend = button(t("ارسال مجدد", "Resend"), () =>
-        request("send", "POST", { phone }),
-      );
+      const resend = button(t("ارسال مجدد", "Resend"), async () => {
+        await request("send", "POST", { phone });
+        resend.disabled = true;
+        setTimeout(() => (resend.disabled = false), 60000);
+        code.value = "";
+      });
       resend.disabled = true;
       setTimeout(() => (resend.disabled = false), 60000);
       verify.append(
@@ -191,7 +194,7 @@
         button(t("تغییر شماره", "Change number"), () => login(phone)),
       );
       screen.replaceChildren(verify);
-      code.focus();
+      requestAnimationFrame(() => code.focus());
     });
     const input = field(f, "phone", t("شمارهٔ همراه", "Mobile"), "tel", phone);
     input.autocomplete = "tel";
@@ -567,6 +570,14 @@
       el("p", money(p.amount)),
       el("bdi", p.providerTrackingCode || p.id),
     );
+    if (p.receiptId)
+      box.append(el("p", t("شناسهٔ رسید ", "Receipt ") + p.receiptId));
+    if (p.invoiceId && session.invoice)
+      box.append(
+        button(t("مشاهدهٔ فاکتور", "View invoice"), () =>
+          documentView(p.invoiceId),
+        ),
+      );
     if (p.orderId)
       box.append(
         button(t("مشاهدهٔ سفارش", "View order"), () => order(p.orderId)),
@@ -869,26 +880,419 @@
     box.append(actions);
     screen.replaceChildren(box);
   }
+  async function profile(create = false) {
+    selectTab("profile");
+    const data = create ? {} : await request("Me/Customer");
+    const f = form(
+      create ? t("ساخت حساب", "Create account") : t("مشخصات من", "My profile"),
+      async (d) => {
+        await request("profile", create ? "POST" : "PUT", d);
+        if (create) return start();
+        await profile();
+        notice.textContent = t("تغییرات ذخیره شد.", "Changes saved.");
+      },
+    );
+    f.append(el("bdi", session.phone));
+    if (data.customerType === 2) f.append(el("p", data.companyName));
+    else {
+      field(
+        f,
+        "firstName",
+        t("نام", "First name"),
+        "text",
+        data.firstName,
+      ).maxLength = 100;
+      field(
+        f,
+        "lastName",
+        t("نام خانوادگی (اختیاری)", "Last name (optional)"),
+        "text",
+        data.lastName,
+        false,
+      ).maxLength = 100;
+      f.append(
+        el(
+          "button",
+          create
+            ? t("ثبت و ادامه", "Continue")
+            : t("ذخیرهٔ تغییرات", "Save changes"),
+        ),
+      );
+    }
+    if (create) {
+      screen.replaceChildren(f);
+      return;
+    }
+    const overview = panel(t("در یک نگاه", "Overview"));
+    const grid = el("div", null, "grid");
+    grid.append(overview, f);
+    screen.replaceChildren(grid);
+    const cards = [
+      [
+        session.order,
+        "Me/Orders?pageNumber=1&pageSize=1",
+        t("سفارش‌های من", "My orders"),
+        orders,
+      ],
+      [
+        session.invoice,
+        "Me/Invoices?pageNumber=1&pageSize=1",
+        t("فاکتورهای من", "Invoices"),
+        documents,
+      ],
+      [
+        session.wishlist,
+        "wishlist",
+        t("کالاهای محبوب", "Saved items"),
+        wishlist,
+      ],
+      [session.inbox, "inbox", t("صندوق اعلان", "Inbox"), inbox],
+    ];
+    for (const [active, path, label, open] of cards) {
+      if (!active) continue;
+      const b = button(label, open);
+      overview.append(b);
+      request(path)
+        .then((v) => {
+          if (path === "inbox") {
+            if (v.items[0]) b.textContent += " · " + v.items[0].body;
+          } else
+            b.textContent +=
+              " · " +
+              (v.totalCount ?? v.length).toLocaleString(fa ? "fa" : "en");
+        })
+        .catch(() => {});
+    }
+    if (!overview.querySelector("button"))
+      overview.append(el("bdi", session.phone));
+  }
+  function pager(box, page, more, fn) {
+    if (page > 1) box.append(button(t("قبلی", "Previous"), () => fn(page - 1)));
+    if (more) box.append(button(t("بعدی", "Next"), () => fn(page + 1)));
+  }
+  async function documents(page = 1, quotes = false) {
+    selectTab("documents");
+    const box = panel(
+      quotes ? t("پیش‌فاکتورها", "Order previews") : t("فاکتورها", "Invoices"),
+    );
+    if (session.order)
+      box.append(
+        button(
+          quotes
+            ? t("فاکتورهای قطعی", "Invoices")
+            : t("پیش‌فاکتورها", "Order previews"),
+          () => documents(1, !quotes),
+        ),
+      );
+    const v = await request(
+      "Me/" +
+        (quotes ? "Orders" : "Invoices") +
+        "?pageNumber=" +
+        page +
+        "&pageSize=20",
+    );
+    for (const x of v.items || [])
+      box.append(
+        button(
+          (x.number || x.id.slice(0, 8)) + " · " + money(x.netPrice ?? x.price),
+          () => documentView(x.id, quotes, page),
+        ),
+      );
+    if (!v.totalCount)
+      box.append(el("p", t("سندی ثبت نشده است.", "No documents yet.")));
+    pager(box, page, page * 20 < v.totalCount, (n) => documents(n, quotes));
+    screen.replaceChildren(box);
+  }
+  async function documentView(id, quotes = false, page = 1) {
+    const x = await request(
+      "Me/" + (quotes ? "Orders/" : "Invoices/") + encodeURIComponent(id),
+    );
+    const box = panel(
+      quotes
+        ? t("پیش‌فاکتور · نمای سفارش", "Order preview")
+        : t("فاکتور فروش", "Invoice"),
+    );
+    box.append(el("bdi", x.number || x.id), el("bdi", session.phone));
+    if (quotes)
+      box.append(
+        el(
+          "p",
+          t(
+            "این پیش‌نمایش سند قطعی فروش یا پرداخت نیست.",
+            "Preview only. No proof of payment.",
+          ),
+        ),
+      );
+    if (x.date) box.append(el("p", stamp(x.date)));
+    for (const line of x.items || [])
+      box.append(
+        el(
+          "p",
+          (line.itemTitle || line.itemId) +
+            " × " +
+            line.quantity +
+            (line.netPrice != null ? " · " + money(line.netPrice) : ""),
+          "line",
+        ),
+      );
+    box.append(
+      el("strong", t("جمع کل ", "Total ") + money(x.netPrice ?? x.price)),
+      button(t("چاپ یا ذخیرهٔ PDF", "Print or save PDF"), () => window.print()),
+      button(t("بازگشت به اسناد", "Documents"), () => documents(page, quotes)),
+    );
+    screen.replaceChildren(box);
+  }
+  async function inbox(page = 1) {
+    selectTab("inbox");
+    const box = panel(t("اعلان‌های من", "Inbox")),
+      v = await request("inbox?pageNumber=" + page);
+    box.append(
+      button(
+        v.enabled
+          ? t("توقف اعلان‌های داخل حساب", "Mute inbox")
+          : t("فعال‌سازی اعلان‌های داخل حساب", "Enable inbox"),
+        async () => {
+          await request("inbox", "PUT", { enabled: !v.enabled });
+          await inbox(page);
+        },
+      ),
+    );
+    const prefs = form(t("تنظیمات دریافت", "Delivery settings"), async (d) => {
+      await request("inbox/channels", "PUT", { sms: !!d.sms, push: !!d.push });
+      await inbox(page);
+      notice.textContent = t("تنظیمات ذخیره شد.", "Preferences saved.");
+    });
+    for (const [key, label] of [
+      ["sms", t("پیامک‌های غیرورودی", "Non-login SMS")],
+      ["push", t("پوش روی دستگاه‌های متصل به شماره", "Push on linked devices")],
+    ]) {
+      field(prefs, key, label, "checkbox", "1", false).checked =
+        v.channels[key];
+    }
+    prefs.append(
+      el(
+        "small",
+        t("کد ورود همیشه ارسال می‌شود.", "Login codes remain enabled."),
+      ),
+      el("button", t("ذخیرهٔ تنظیمات", "Save preferences")),
+    );
+    box.append(prefs);
+    if (!v.items.length)
+      box.append(el("p", t("اعلانی ندارید.", "No notifications.")));
+    for (const x of v.items) {
+      const row = el("div", null, "line");
+      row.append(
+        el(x.read ? "p" : "strong", x.body),
+        el("small", stamp(x.at * 1000)),
+      );
+      if (!x.read)
+        row.append(
+          button(t("خواندم", "Mark as read"), async () => {
+            await request("inbox/" + x.id, "PUT", {});
+            await inbox(page);
+          }),
+        );
+      box.append(row);
+    }
+    pager(box, page, v.more, inbox);
+    screen.replaceChildren(box);
+  }
+  async function referrals(page = 1) {
+    selectTab("referrals");
+    const box = panel(t("دعوت از دوستان", "Referrals"));
+    let m;
+    try {
+      m = await request("my-referrers/find");
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
+    if (!m) {
+      const v = await request(
+        "referrer-types/search?pageNumber=" + page + "&pageSize=20",
+      );
+      if (!v.totalCount)
+        box.append(el("p", t("طرح فعالی وجود ندارد.", "No active plans.")));
+      for (const x of v.items || [])
+        box.append(
+          button(t("عضویت در ", "Join ") + x.name, async () => {
+            await request("my-referrers/register", "POST", { typeId: x.id });
+            await referrals();
+          }),
+        );
+      pager(box, page, page * 20 < v.totalCount, referrals);
+    } else {
+      box.append(el("bdi", m.code));
+      if (m.active)
+        box.append(
+          button(t("کپی کد دعوت", "Copy code"), async () => {
+            await navigator.clipboard.writeText(m.code);
+            notice.textContent = t("کد کپی شد.", "Copied.");
+          }),
+        );
+      else box.append(el("p", t("کد غیرفعال است.", "Code inactive.")));
+      const stats = await request("my-attributions/summary"),
+        v = await request(
+          "my-attributions/search?pageNumber=" + page + "&pageSize=20",
+        );
+      box.append(
+        el("p", t("تعداد خریدها ", "Purchases ") + stats.count),
+        el("p", t("در انتظار تسویه ", "Accrued ") + money(stats.accrued)),
+        el("p", t("تسویه‌شده ", "Settled ") + money(stats.settled)),
+        el("p", t("لغوشده ", "Cancelled ") + money(stats.cancelled)),
+      );
+      for (const x of v.items || [])
+        box.append(
+          el(
+            "p",
+            stamp(x.createdAt) +
+              " · " +
+              money(x.commission) +
+              " · " +
+              (fa
+                ? {
+                    accrued: "در انتظار تسویه",
+                    settled: "تسویه‌شده",
+                    cancelled: "لغوشده",
+                  }[x.status.toLowerCase()] || x.status
+                : x.status),
+            "line",
+          ),
+        );
+      pager(box, page, page * 20 < v.totalCount, referrals);
+    }
+    screen.replaceChildren(box);
+  }
+  async function wallet(page = 1) {
+    selectTab("wallet");
+    const key = "carvanak.topup." + session.phone;
+    const box = panel(t("شارژ کیف پول", "Wallet top-up"));
+    const f = form(t("مبلغ شارژ", "Amount"), async (d) => {
+      const amount = Number(digits(d.amount.trim()));
+      if (
+        !Number.isSafeInteger(amount) ||
+        amount < 1000 ||
+        amount > 500000000000
+      )
+        throw fail(400);
+      const previous = JSON.parse(sessionStorage.getItem(key) || "null");
+      const topUpIntentId =
+        previous?.amount === amount
+          ? previous.topUpIntentId
+          : crypto.randomUUID();
+      const confirm = button(
+        t("تأیید و انتقال به بانک", "Confirm and pay"),
+        async () => {
+          const intent = { amount, topUpIntentId, confirmed: true };
+          sessionStorage.setItem(key, JSON.stringify(intent));
+          const out = await request("wallet", "POST", intent);
+          sessionStorage.setItem(
+            key,
+            JSON.stringify({ ...intent, id: out.paymentId }),
+          );
+          if (!out.redirectUrl) return receipt(out.paymentId);
+          const url = new URL(out.redirectUrl);
+          if (url.protocol !== "https:") throw fail(503);
+          location.assign(url.href);
+        },
+        "",
+      );
+      f.replaceChildren(
+        el("h2", money(amount)),
+        el(
+          "p",
+          t(
+            "مبلغ را پیش از پرداخت بررسی کنید.",
+            "Check the amount before paying.",
+          ),
+        ),
+        confirm,
+        button(t("اصلاح مبلغ", "Edit"), wallet),
+      );
+    });
+    const pending = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (!session.canCharge)
+      box.append(el("p", t("درگاه شارژ فعال نیست.", "Top-up unavailable.")));
+    else if (pending?.id)
+      box.append(
+        button(t("پیگیری آخرین شارژ", "Track last payment"), () =>
+          receipt(pending.id),
+        ),
+        button(t("شروع شارژ جدید", "New top-up"), () => {
+          sessionStorage.removeItem(key);
+          wallet();
+        }),
+      );
+    else {
+      field(
+        f,
+        "amount",
+        t("مبلغ به ریال (حداقل ۱٬۰۰۰)", "IRR (minimum 1,000)"),
+        "text",
+        pending?.amount,
+      ).inputMode = "numeric";
+      f.append(el("button", t("بررسی مبلغ", "Review amount")));
+      box.append(f);
+    }
+    const history = await request("wallet?pageNumber=" + page);
+    box.append(el("h3", t("سوابق شارژ", "Top-up history")));
+    if (!history.totalCount)
+      box.append(el("p", t("هنوز شارژی ثبت نشده است.", "No top-ups yet.")));
+    for (const x of history.items || [])
+      box.append(
+        button(
+          stamp(x.createdAt) +
+            " · " +
+            money(x.amount) +
+            " · " +
+            (x.status === 3
+              ? t("موفق", "Paid")
+              : x.status <= 2
+                ? t("در انتظار", "Pending")
+                : t("ناموفق", "Failed")),
+          () => receipt(x.id),
+        ),
+      );
+    pager(box, page, page * 20 < history.totalCount, wallet);
+    screen.replaceChildren(box);
+  }
+
   async function start() {
     session = await request("session");
     if (!session.authenticated) return login();
     $("#phone").textContent = session.phone;
+    const signup = !(await request("Me/ProfileStatus")).hasCustomer;
     for (const [tab, active] of Object.entries({
+      profile: true,
+      addresses: true,
+      documents: session.invoice,
+      inbox: session.inbox,
+      wallet: session.wallet,
+      referrals: session.referral,
       cart: session.basket,
       orders: session.order,
       wishlist: session.wishlist,
       tickets: session.ticketing,
     })) {
-      tabs.querySelector('[data-tab="' + tab + '"]').hidden = !active;
+      tabs.querySelector('[data-tab="' + tab + '"]').hidden = signup || !active;
     }
     tabs.hidden = false;
+    if (signup) return profile(true);
     const paymentId = new URLSearchParams(location.search).get("paymentId");
     if (session.payment && paymentId && /^[0-9a-f-]{36}$/i.test(paymentId))
       return receipt(paymentId);
-    return session.basket ? cart() : addresses();
+    if (location.hash === "#profile" || !session.basket) {
+      if (session.basket) await merge();
+      return profile();
+    }
+    return cart();
   }
   tabs.onclick = (e) => {
     const actions = {
+      profile,
+      documents,
+      inbox,
+      referrals,
+      wallet,
       cart,
       addresses,
       orders,

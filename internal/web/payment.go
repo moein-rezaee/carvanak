@@ -15,7 +15,12 @@ import (
 	"github.com/google/uuid"
 )
 
+func shopperPayment(p payment.Payment) payment.Payment {
+	return payment.Payment{ID: p.ID, Invoice: p.Invoice, Order: p.Order, Amount: p.Amount, Status: p.Status, Receipt: p.Receipt, Tracking: p.Tracking, Created: p.Created, Updated: p.Updated, Provider: p.Provider}
+}
+
 type PaymentAPI struct {
+	shopperView            bool
 	Origins                []string
 	Service                *payment.Service
 	JWT                    *BasketJWT
@@ -214,6 +219,9 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			if !publicOwners(w, r, sessions, &record.User) {
 				return
 			}
+			if a.shopperView {
+				record.Payment = shopperPayment(record.Payment)
+			}
 			reply(w, 200, record.Payment)
 		case "paged":
 			f, ok := paymentFilter(w, r)
@@ -243,6 +251,11 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 				}
 				if !publicOwners(w, r, sessions, owners...) {
 					return
+				}
+			}
+			if a.shopperView {
+				for i, p := range page.Items {
+					page.Items[i] = shopperPayment(p)
 				}
 			}
 			respond(page, err)

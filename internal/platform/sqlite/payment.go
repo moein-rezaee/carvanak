@@ -97,6 +97,9 @@ func (d DB) Payments(ctx context.Context, f payment.Filter) (payment.Page, error
 	where := " FROM payment_payments WHERE 1=1"
 	var args []any
 	add := func(key string, value any) { where += " AND " + key + "?"; args = append(args, value) }
+	if f.Purpose != 0 {
+		add("purpose=", f.Purpose)
+	}
 	if f.User != "" {
 		add("user_id=", f.User)
 	}

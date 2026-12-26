@@ -43,6 +43,11 @@ func TestModulePlan(t *testing.T) {
 			if m.ID == "customer" && strings.Contains(string(r.specs["identity"]), "/checkout/api/Me/") {
 				t.Fatal("inactive customer aliases")
 			}
+			for path, want := range map[string]bool{"profile": r.has("customer"), "inbox/channels": r.has("customer") && r.has("notification"), "wallet": r.has("payment") && r.has("order") && r.has("invoice") && r.has("customer"), "Me/Invoices": r.has("invoice") && r.has("customer"), "my-referrers/find": r.has("customer") && r.has("referral")} {
+				if strings.Contains(string(r.specs["identity"]), `"/checkout/api/`+path+`"`) != want {
+					t.Fatal("account lifecycle", path)
+				}
+			}
 			if !all.has(m.ID) {
 				t.Fatal("source mutated")
 			}

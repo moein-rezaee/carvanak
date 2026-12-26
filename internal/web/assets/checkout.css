@@ -33,3 +33,4 @@ label:has([type=checkbox]){display:flex;align-items:center}
 .thread .mine{justify-self:start;background:#f8f6f1}
 .thread p{white-space:pre-wrap;margin-block:6px}
 .thread input,.thread form{min-width:0;max-width:100%}
+@media print{header,#tabs,#notice,button,.topline{display:none!important}#screen article{border:0;box-shadow:none}.line{break-inside:avoid}}

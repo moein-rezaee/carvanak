@@ -4,10 +4,13 @@ import (
 	"carvanak/internal/basket"
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
+	"carvanak/internal/invoice"
 	"carvanak/internal/media"
+	"carvanak/internal/notification"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
 	"carvanak/internal/ratings"
+	"carvanak/internal/referral"
 	"carvanak/internal/ticketing"
 	"crypto/sha256"
 	"errors"
@@ -21,6 +24,9 @@ import (
 )
 
 type Checkout struct {
+	Invoices  *invoice.Service
+	Referrals *referral.Service
+	Inbox     notification.Inbox
 	Tickets   *ticketing.Service
 	Library   *media.Service
 	Ratings   *ratings.Service
@@ -48,9 +54,10 @@ func cookieValue(r *http.Request, name string) string {
 func (s Checkout) cookie(w http.ResponseWriter, r *http.Request, name, value string, seconds int) {
 	http.SetCookie(w, &http.Cookie{Name: name, Value: value, Path: "/checkout", HttpOnly: true, Secure: s.Secure || r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: seconds})
 }
-func (s Checkout) online() bool {
+func (s Checkout) online() bool { return s.Carts.Payments != nil && s.secureOrigin() }
+func (s Checkout) secureOrigin() bool {
 	u, e := url.Parse(s.PublicURL)
-	return e == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && u.RawQuery == "" && u.Fragment == "" && (u.Path == "" || u.Path == "/") && s.Carts.Payments != nil
+	return e == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && u.RawQuery == "" && u.Fragment == "" && (u.Path == "" || u.Path == "/")
 }
 func (s Checkout) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -71,7 +78,16 @@ func (s Checkout) Handler() http.Handler {
 		self = WithOrders(self, s.Orders, nil, verify, nil)
 	}
 	if Enabled("payment") && s.Payments != nil {
-		self = PaymentAPI{Service: s.Payments}.Wrap(self, s.Shop, verify)
+		self = PaymentAPI{Service: s.Payments, shopperView: true}.Wrap(self, s.Shop, verify)
+	}
+	if Enabled("invoice") && s.Invoices != nil {
+		self = WithInvoices(self, *s.Invoices, nil, verify, nil)
+	}
+	if Enabled("referral") && s.Referrals != nil {
+		self = WithReferrals(self, *s.Referrals, nil, s.Customers, verify, nil)
+	}
+	if Enabled("customer") {
+		s.accountRoutes(mux, verify)
 	}
 	page := template.Must(template.ParseFS(files, "checkout.html"))
 	if Enabled("customer") {
@@ -99,7 +115,7 @@ func (s Checkout) Handler() http.Handler {
 	}
 	mux.HandleFunc("GET /checkout/api/session", func(w http.ResponseWriter, r *http.Request) {
 		p, ok := verify(r)
-		reply(w, 200, map[string]any{"ticketing": support, "basket": Enabled("basket"), "order": Enabled("order"), "payment": Enabled("payment"), "discount": Enabled("discount"), "referral": Enabled("referral"), "wishlist": Enabled("wishlist"), "reviews": Enabled("reviews"), "ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
+		reply(w, 200, map[string]any{"invoice": Enabled("invoice") && s.Invoices != nil, "inbox": Enabled("notification") && s.Inbox != nil, "wallet": Enabled("invoice") && Enabled("order") && Enabled("payment") && s.Payments != nil, "canCharge": s.walletReady(), "ticketing": support, "basket": Enabled("basket"), "order": Enabled("order"), "payment": Enabled("payment"), "discount": Enabled("discount"), "referral": Enabled("referral"), "wishlist": Enabled("wishlist"), "reviews": Enabled("reviews"), "ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
 	})
 	if Enabled("basket") {
 		mux.HandleFunc("POST /checkout/api/place", func(w http.ResponseWriter, r *http.Request) {
@@ -228,10 +244,12 @@ func (s Checkout) place(w http.ResponseWriter, r *http.Request, p CustomerIdenti
 		}
 		return
 	}
+	s.notify(r, p.VerifiedPhone, "order", "سفارش شما ثبت شد.")
 	reply(w, 200, result)
 }
 
 var shopperRoutes = []string{
+	"GET Me/Invoices", "GET Me/Invoices/{id}", "GET my-referrers/find", "POST my-referrers/register", "GET my-attributions/search", "GET my-attributions/summary", "GET referrer-types/search",
 	"POST my-tickets/close",
 	"POST my-tickets/create",
 	"GET my-tickets/find",
