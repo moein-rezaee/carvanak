@@ -1,0 +1,16 @@
+{
+  "id": "navigation",
+  "fa": "فهرست‌های فروشگاه",
+  "en": "Navigation",
+  "guideFa": "جایگاه و مقصد را انتخاب کنید. پیش از حذف والد، فرزندان را جابه‌جا کنید.",
+  "guideEn": "Choose a location and destination. Move children before removing their parent.",
+  "document": "docs/modules/navigation.md",
+  "admin": [
+    {
+      "anchor": "navigation",
+      "fa": "فهرست‌های فروشگاه",
+      "en": "Navigation"
+    }
+  ],
+  "openapi": "navigation.openapi.json"
+}

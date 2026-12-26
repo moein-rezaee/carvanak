@@ -1,0 +1,353 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Content",
+    "version": "1.0.0",
+    "description": "Publish pages, articles, banners and collections on a schedule. Replace and delete require current revision."
+  },
+  "security": [
+    {
+      "owner": []
+    }
+  ],
+  "paths": {
+    "/api/v1/content": {
+      "get": {
+        "summary": "List content entries",
+        "operationId": "content_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create content entry",
+        "operationId": "content_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/content/{id}": {
+      "put": {
+        "summary": "Replace content entry",
+        "operationId": "content_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete content entry",
+        "operationId": "content_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      }
+    },
+    "schemas": {
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "article",
+              "category",
+              "banner",
+              "collection"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "slug": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brand": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "maxPrice": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "kind"
+        ]
+      }
+    }
+  }
+}

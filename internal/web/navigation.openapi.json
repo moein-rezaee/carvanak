@@ -1,0 +1,326 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Navigation",
+    "version": "1.0.0",
+    "description": "Choose a location and destination. Move children before removing their parent. Replace and delete require current revision."
+  },
+  "security": [
+    {
+      "owner": []
+    }
+  ],
+  "paths": {
+    "/api/v1/navigation": {
+      "get": {
+        "summary": "List navigation entries",
+        "operationId": "navigation_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create navigation entry",
+        "operationId": "navigation_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/navigation/{id}": {
+      "put": {
+        "summary": "Replace navigation entry",
+        "operationId": "navigation_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete navigation entry",
+        "operationId": "navigation_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Revision conflict or record in use"
+          },
+          "415": {
+            "description": "JSON and X-Carvanak required"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      }
+    },
+    "schemas": {
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "group",
+              "link",
+              "category",
+              "brand",
+              "product",
+              "page",
+              "article",
+              "topic",
+              "collection"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "header",
+              "mobile",
+              "account",
+              "footer"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "auto": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "kind",
+          "location"
+        ]
+      }
+    }
+  }
+}

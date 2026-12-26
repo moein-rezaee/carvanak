@@ -32,6 +32,7 @@ chmod 600 data/setup.key
 | نصب، پنل، انواع محصول و فارسی | [محصول](docs/product.md) |
 | تراکنش، پول، موجودی، جست‌وجو و بازیابی | [داده](docs/data.md) |
 | قالب، تجربه کاربری و جست‌وجوی وب | [فرانت](docs/frontend.md) |
+| [محتوا و مجله](docs/modules/content.md) و [منوهای درختی](docs/modules/navigation.md) | `/admin#content` و `/admin#navigation` |
 | اتصال سیستم خارجی و مستندات Scalar | [قراردادها](docs/api.md) |
 | امنیت و جایگزینی زیرساخت | [پورت‌ها](docs/ports.md) |
 | انتشار، مصرف منابع و تصمیم عرضه | [عملیات](docs/operations.md) |

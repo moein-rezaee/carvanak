@@ -1,0 +1,24 @@
+{{define "links"}}<ul>{{range .}}<li>
+{{if .Icon}}<img width="22" height="22" src="/media/library/{{.Icon}}?thumb=1" alt="">{{end}}
+{{if .Image}}<img width="48" height="48" src="/media/library/{{.Image}}?thumb=1" alt="">{{end}}
+{{if .URL}}<a href="{{.URL}}"><bdi>{{.Title}}</bdi></a>{{else}}<bdi>{{.Title}}</bdi>{{end}}
+{{if .Children}}<details><summary aria-label="{{.Title}}">＋</summary>{{template "links" .Children}}</details>{{end}}</li>{{end}}</ul>{{end}}
+{{define "menus"}}<nav class="journal">
+{{with .Reading.Menus.header}}<div class="{{if $.Reading.Menus.mobile}}desktop-links{{end}}">{{template "links" .}}</div>{{end}}
+{{with .Reading.Menus.mobile}}<details class="mobile-links"><summary>{{if eq $.Shop.Lang "fa"}}فهرست{{else}}Menu{{end}}</summary>{{template "links" .}}</details>{{end}}
+{{with .Reading.Menus.account}}<details><summary>{{if eq $.Shop.Lang "fa"}}حساب من{{else}}Account{{end}}</summary>{{template "links" .}}</details>{{end}}
+</nav>{{end}}
+{{define "banners"}}{{range .}}{{if .Link}}<a href="{{.Link}}">{{end}}<picture class="feature">{{if .Mobile}}<source media="(max-width:640px)" srcset="/media/library/{{.Mobile}}">{{end}}<img src="/media/library/{{.Image}}" alt="{{.Title}}"></picture>{{if .Link}}</a>{{end}}{{end}}{{end}}
+{{define "reading"}}{{$fa:=eq .Shop.Lang "fa"}}<main class="reading">
+<a href="/">{{.Shop.Name}}</a>
+{{if or (eq .Reading.Entry.Kind "article") (eq .Reading.Entry.Kind "category")}} / <a href="/blog">{{if $fa}}مجله{{else}}Journal{{end}}</a>{{end}}
+{{range .Reading.Crumbs}} / <a href="{{.Path}}"><bdi>{{.Title}}</bdi></a>{{end}}
+{{with .Reading.Entry}}<h1>{{if .Title}}{{.Title}}{{else if $fa}}مجله{{else}}Journal{{end}}</h1>
+{{if .Author}}<bdi>{{.Author}}</bdi>{{end}} {{if .Start}}<time datetime="{{.Start.Format "2006-01-02T15:04:05Z07:00"}}">{{.Start.Format "2006-01-02"}}</time>{{end}}
+{{if .Summary}}<p class="lead">{{.Summary}}</p>{{end}}
+{{if .Image}}<picture class="feature"><img src="/media/library/{{.Image}}" alt="{{.Title}}"></picture>{{end}}
+{{if .Body}}<div class="prose" dir="auto">{{.Body}}</div>{{end}}
+{{range .Tags}}<a class="topic" href="/blog?tag={{.}}">#{{.}}</a>{{end}}{{end}}
+{{range .Reading.Topics}}<a class="topic" href="{{.Path}}">{{.Title}}</a>{{end}}
+<section>{{range .Reading.Articles}}<article><a href="{{.Path}}">{{if .Image}}<img loading="lazy" src="/media/library/{{.Image}}?thumb=1" alt="">{{end}}<h2>{{.Title}}</h2></a><p>{{.Summary}}</p><small>{{.Author}}</small></article>{{end}}
+{{range .List}}<article><a href="/?sku={{(index .Items 0).Code}}">{{with (index .Items 0).Media}}<img loading="lazy" src="{{(index . 0).Url}}" alt="">{{end}}<h2>{{.Name}}</h2></a></article>{{end}}</section></main>{{end}}

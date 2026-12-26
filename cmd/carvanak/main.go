@@ -3,6 +3,7 @@ package main
 import (
 	"carvanak/internal/basket"
 	"carvanak/internal/catalog"
+	"carvanak/internal/content"
 	"carvanak/internal/customer"
 	"carvanak/internal/discount"
 	"carvanak/internal/identity"
@@ -10,6 +11,7 @@ import (
 	"carvanak/internal/invoice"
 	"carvanak/internal/licensing"
 	"carvanak/internal/media"
+	"carvanak/internal/navigation"
 	"carvanak/internal/notification"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
@@ -184,7 +186,7 @@ func main() {
 	paymentDone := make(chan struct{})
 	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
 	defer func() { stop(); <-paymentDone }()
-	shopHandler := web.NewWithBasketJWT(identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
+	shopHandler := web.NewShop(&web.Publishing{Content: content.Service{Store: db}, Navigation: navigation.Service{Store: db}}, identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
 	var alerts notification.Service
 	handler, err := notifications(paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify), db, verify, os.Getenv, &alerts)
 	if err != nil {

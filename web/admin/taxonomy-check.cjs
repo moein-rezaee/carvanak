@@ -53,7 +53,7 @@ async function run() {
     const modules = await l(".module-index article").evaluateAll((nodes) =>
       nodes.map((el) => el.id),
     );
-    assert.equal(modules.length, 14);
+    assert.equal(modules.length, 16);
     for (const id of modules) {
       const spec = JSON.parse(
         fs.readFileSync("internal/web/" + id + ".openapi.json", "utf8"),
@@ -82,24 +82,24 @@ async function run() {
     await l("dialog[open] .asset").first().click();
     await click("ذخیره تغییرات");
     await l(".variant").first().waitFor({ timeout: 3000 });
-    await l(".tax:not(.library-shell) summary").click();
+    await l("#taxonomy summary").click();
     const add = async (name, parent) => {
       await click("افزودن");
-      await l(".tax:not(.library-shell) form input").first().fill(name);
+      await l("#taxonomy form input").first().fill(name);
       if (name === "سفر") {
         await click("انتخاب تصویر");
         await l("dialog[open] .asset").first().click();
       }
       if (parent)
-        await l(".tax:not(.library-shell) form select").selectOption({
+        await l("#taxonomy form select").selectOption({
           label: parent,
         });
       if (name === "جنس") {
-        await l(".tax:not(.library-shell) form select").selectOption("choice");
-        await l(".tax:not(.library-shell) textarea").fill("پارچه\nچرم");
+        await l("#taxonomy form select").selectOption("choice");
+        await l("#taxonomy textarea").fill("پارچه\nچرم");
       }
       await click("ذخیره");
-      await l(".tax:not(.library-shell) [role=status]").waitFor();
+      await l("#taxonomy [role=status]").waitFor();
     };
     await add("سفر");
     await add("کوله", "سفر");
@@ -116,9 +116,9 @@ async function run() {
     await form.locator("select").nth(1).selectOption({ label: "سفر / کوله" });
     await form.locator("select").last().selectOption({ label: "پارچه" });
     await click("ذخیره برای همهٔ تنوع‌ها");
-    await l(".tax:not(.library-shell) [role=status]").waitFor();
+    await l("#taxonomy [role=status]").waitFor();
     await p.evaluate(() => document.fonts.ready);
-    await l(".tax:not(.library-shell)").screenshot({
+    await l("#taxonomy").screenshot({
       path: "bin/taxonomy-admin.png",
     });
     await p.setViewportSize({ width: 360, height: 800 });

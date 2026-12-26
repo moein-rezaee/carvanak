@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-//go:embed assets page.html
+//go:embed assets page.html reading.html
 var files embed.FS
 
 func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, carts ...basket.Service) http.Handler {
@@ -26,13 +26,19 @@ func New(auth identity.Service, products catalog.Service, code string, secure bo
 }
 
 func NewWithBasketJWT(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
+	return NewShop(nil, auth, products, code, secure, customers, verify, jwtAuth, carts...)
+}
+func NewShop(publishing *Publishing, auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
 	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"display": func(n *catalog.Number, unit string) string {
 		if unit == "IRT" {
 			return n.Shift(-1).String()
 		}
 		return n.String()
-	}}).ParseFS(files, "page.html"))
+	}}).ParseFS(files, "page.html", "reading.html"))
 	mux := http.NewServeMux()
+	if publishing != nil {
+		publishing.routes(mux, ownerSession(auth.Store), products.Store)
+	}
 	taxonomyRoutes(mux, products.Store, ownerSession(auth.Store))
 	editor := variants(products, ownerSession(auth.Store))
 	mux.HandleFunc("GET /api/v1/catalog/variants", editor)
@@ -148,7 +154,8 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 			s.Lang = "fa"
 		}
 		mode := "store"
-		var list []catalog.Product
+		var list, menuProducts []catalog.Product
+		var readingView reading
 		var terms catalog.Directory
 		var profile catalog.Classification
 		var facets catalog.Facets
@@ -161,65 +168,86 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 				mode = "admin"
 			}
 		default:
-			if r.URL.Path == "/" {
-				snap, err := products.Store.Snapshot(c)
-				if err != nil {
-					w.WriteHeader(503)
+			if publishing != nil && r.URL.Path != "/" && r.URL.Path != "/api/v1/products" {
+				readingView, e = publishing.read(r, products.Store, nil, nil)
+				if e != nil {
+					editorialError(w, e)
 					return
 				}
-				f, code := filter(r.URL.Query())
-				if code != "" {
-					bad(w, code)
-					return
-				}
-				f.IncludeInactive = false
-
-				if r.URL.Query().Get("sku") != "" {
-					product := snap.Product(r.URL.Query().Get("sku"), true)
-					if product == nil {
-						w.WriteHeader(404)
+				mode = "reading"
+				list = readingView.Products
+			} else {
+				if r.URL.Path == "/" {
+					snap, err := products.Store.Snapshot(c)
+					if err != nil {
+						w.WriteHeader(503)
 						return
 					}
-					list = snap.Group(product.Id)
+					f, code := filter(r.URL.Query())
+					if code != "" {
+						bad(w, code)
+						return
+					}
+					f.IncludeInactive = false
+
+					if r.URL.Query().Get("sku") != "" {
+						product := snap.Product(r.URL.Query().Get("sku"), true)
+						if product == nil {
+							w.WriteHeader(404)
+							return
+						}
+						list = snap.Group(product.Id)
+					} else {
+						list = snap.StorefrontFiltered(f)
+					}
 				} else {
-					list = snap.StorefrontFiltered(f)
+					list, e = products.Store.List(c)
 				}
-			} else {
-				list, e = products.Store.List(c)
-			}
-			if e != nil {
-				w.WriteHeader(500)
-				return
-			}
-			terms, e = products.Store.Directory(c)
-			if e != nil {
-				taxonomyError(w, e)
-				return
-			}
-			facets, e = nativeFacets(r.URL.Query(), terms)
-			if e != nil {
-				taxonomyError(w, e)
-				return
-			}
-			if !facets.Empty() {
-				matches, err := products.Store.Classified(c, facets)
-				if err != nil {
-					taxonomyError(w, err)
+				if e != nil {
+					w.WriteHeader(500)
 					return
 				}
-				kept := list[:0]
-				for _, g := range list {
-					if matches[g.ID] {
-						kept = append(kept, g)
+				terms, e = products.Store.Directory(c)
+				if e != nil {
+					taxonomyError(w, e)
+					return
+				}
+				facets, e = nativeFacets(r.URL.Query(), terms)
+				if e != nil {
+					taxonomyError(w, e)
+					return
+				}
+				menuProducts = list
+				if !facets.Empty() {
+					matches, err := products.Store.Classified(c, facets)
+					if err != nil {
+						taxonomyError(w, err)
+						return
+					}
+					kept := []catalog.Product{}
+					for _, g := range list {
+						if matches[g.ID] {
+							kept = append(kept, g)
+						}
+					}
+					list = kept
+				}
+				if r.URL.Path == "/" {
+					if r.URL.Query().Get("sku") != "" && len(list) > 0 && len(terms) > 0 {
+						profile, e = products.Store.Classification(c, list[0].ID)
+						if e != nil {
+							taxonomyError(w, e)
+							return
+						}
 					}
 				}
-				list = kept
-			}
-			if r.URL.Path == "/" {
-				if r.URL.Query().Get("sku") != "" && len(list) > 0 && len(terms) > 0 {
-					profile, e = products.Store.Classification(c, list[0].ID)
+				if publishing != nil && r.URL.Path == "/" {
+					if r.URL.Query().Get("sku") != "" || r.URL.Query().Get("title") != "" {
+						menuProducts = nil
+					}
+					readingView, e = publishing.read(r, products.Store, terms, menuProducts)
 					if e != nil {
-						taxonomyError(w, e)
+						editorialError(w, e)
 						return
 					}
 				}
@@ -246,7 +274,12 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 			}
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		page.Execute(w, map[string]any{"Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
+		page.Execute(w, map[string]any{"Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
+	}
+	if publishing != nil {
+		for _, route := range []string{"GET /pages/{slug}", "GET /blog", "GET /blog/{slug}", "GET /topics/{slug}", "GET /collections/{slug}"} {
+			mux.HandleFunc(route, handler)
+		}
 	}
 	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /setup", "POST /login", "POST /logout", "POST /api/v1/products"} {
 		mux.HandleFunc(route, handler)

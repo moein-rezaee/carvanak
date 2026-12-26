@@ -1,0 +1,16 @@
+{
+  "id": "content",
+  "fa": "محتوا و مجله",
+  "en": "Content",
+  "guideFa": "صفحه و مقاله را پیش‌نویس کنید، رسانه و محصول پیوند دهید و زمان انتشار را تعیین کنید.",
+  "guideEn": "Publish pages, articles, banners and collections on a schedule.",
+  "document": "docs/modules/content.md",
+  "admin": [
+    {
+      "anchor": "content",
+      "fa": "محتوا و مجله",
+      "en": "Content"
+    }
+  ],
+  "openapi": "content.openapi.json"
+}
