@@ -1,0 +1,13 @@
+.anar-welcome {
+  display: grid;
+  gap: .45rem;
+  margin: 1rem auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  border-radius: 1.6rem;
+  background: #781637;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.anar-welcome span { color: #ffda84; }
+.anar-welcome strong { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+.anar article { border-radius: 1.25rem; }

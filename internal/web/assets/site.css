@@ -91,3 +91,10 @@ main.module-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(
 .reading .topic{display:inline-block;background:#fff;color:#941b40;border-radius:16px;padding:5px 16px;margin-block:8px;margin-inline-end:6px}
 .reading section{margin-block-start:18px}.reading :is(article img){max-width:100%;border-radius:16px}
 @media(max-width:700px){.pub-grid{grid-template-columns:minmax(0,1fr)}.publisher,.pub-grid form{padding:12px}.pub-grid ul{max-height:235px}.journal .desktop-links{display:none}.journal .mobile-links{display:block}.reading section{grid-template-columns:minmax(0,1fr)}}
+.theme-panel{margin-block-start:1rem;overflow-wrap:anywhere}
+.theme-panel input{max-inline-size:100%;min-inline-size:0;box-sizing:border-box}
+.theme-panel form,.theme-version{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem;border-radius:1rem;background:#f6f8fb;margin-block:0.75rem}
+.theme-panel label,.theme-version strong{min-inline-size:0;flex:1 1 14rem}
+.theme-panel button{width:auto}
+.theme-version small{border-radius:1rem;padding:.2rem .8rem;background:#ffe4a0;color:#513810}
+.theme-version a{color:#861538}

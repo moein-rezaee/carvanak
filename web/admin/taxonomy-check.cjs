@@ -53,7 +53,7 @@ async function run() {
     const modules = await l(".module-index article").evaluateAll((nodes) =>
       nodes.map((el) => el.id),
     );
-    assert.equal(modules.length, 16);
+    assert.equal(modules.length, 17);
     for (const id of modules) {
       const spec = JSON.parse(
         fs.readFileSync("internal/web/" + id + ".openapi.json", "utf8"),

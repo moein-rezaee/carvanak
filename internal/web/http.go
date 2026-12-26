@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/catalog"
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
+	"carvanak/internal/theme"
 	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
@@ -37,6 +38,9 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 	}}).ParseFS(files, "page.html", "reading.html"))
 	mux := http.NewServeMux()
 	if publishing != nil {
+		if publishing.Themes != nil {
+			themeRoutes(mux, publishing.Themes, ownerSession(auth.Store))
+		}
 		publishing.routes(mux, ownerSession(auth.Store), products.Store)
 	}
 	taxonomyRoutes(mux, products.Store, ownerSession(auth.Store))
@@ -274,7 +278,21 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			}
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		page.Execute(w, map[string]any{"Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
+		data := map[string]any{"Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
+		if publishing != nil && publishing.Themes != nil && (mode == "store" || mode == "reading") {
+			view := theme.View{Name: s.Name, Lang: s.Lang, Unit: s.Unit, Page: "home", Title: s.Name}
+			if mode == "reading" {
+				view.Page = "reading"
+				view.Title = readingView.Entry.Title
+			} else if data["Detail"] == true && len(list) > 0 {
+				view.Page = "product"
+				view.Title = list[0].Name
+			}
+			if !decorate(w, r, publishing.Themes, ownerSession(auth.Store), view, data) {
+				return
+			}
+		}
+		page.Execute(w, data)
 	}
 	if publishing != nil {
 		for _, route := range []string{"GET /pages/{slug}", "GET /blog", "GET /blog/{slug}", "GET /topics/{slug}", "GET /collections/{slug}"} {

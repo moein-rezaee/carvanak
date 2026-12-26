@@ -46,7 +46,7 @@ func migrate(db *sql.DB) (err error) {
 	if e = conn.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); e != nil {
 		return e
 	}
-	if current == 19 {
+	if current == 20 {
 		return nil
 	}
 	if _, e = conn.ExecContext(ctx, "PRAGMA foreign_keys=OFF; PRAGMA legacy_alter_table=ON"); e != nil {
@@ -67,7 +67,7 @@ func migrate(db *sql.DB) (err error) {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 19 {
+	if v > 20 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -169,6 +169,11 @@ func migrate(db *sql.DB) (err error) {
 	}
 	if v < 19 {
 		if _, e = tx.Exec(publishingSchema); e != nil {
+			return e
+		}
+	}
+	if v < 20 {
+		if _, e = tx.Exec(themeSchema); e != nil {
 			return e
 		}
 	}

@@ -1,0 +1,9 @@
+{
+  "key": "anar",
+  "name": "انار",
+  "version": "1.0.0",
+  "api": 1,
+  "assets": [
+    "style.css"
+  ]
+}

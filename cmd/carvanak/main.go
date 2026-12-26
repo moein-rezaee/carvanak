@@ -17,10 +17,12 @@ import (
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/licensekeys"
+	"carvanak/internal/platform/liquid"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/platform/purchase"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/referral"
+	"carvanak/internal/theme"
 	"carvanak/internal/ticketing"
 	"carvanak/internal/web"
 	"context"
@@ -186,7 +188,7 @@ func main() {
 	paymentDone := make(chan struct{})
 	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
 	defer func() { stop(); <-paymentDone }()
-	shopHandler := web.NewShop(&web.Publishing{Content: content.Service{Store: db}, Navigation: navigation.Service{Store: db}}, identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
+	shopHandler := web.NewShop(&web.Publishing{Themes: &theme.Service{Store: db, Decoder: liquid.ZIP{}, Renderer: &liquid.Engine{}}, Content: content.Service{Store: db}, Navigation: navigation.Service{Store: db}}, identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
 	var alerts notification.Service
 	handler, err := notifications(paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify), db, verify, os.Getenv, &alerts)
 	if err != nil {

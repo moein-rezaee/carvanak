@@ -1,0 +1,9 @@
+<div class="anar" data-page="{{ page }}">
+{% if page == 'home' %}
+<div class="anar-welcome">
+  <span>{% if language == 'fa' %}به فروشگاه ما خوش آمدید{% else %}Welcome to our store{% endif %}</span>
+  <strong>{{ shop_name }}</strong>
+</div>
+{% endif %}
+{{ content }}
+</div>

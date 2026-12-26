@@ -4,6 +4,7 @@ import (
 	"carvanak/internal/catalog"
 	"carvanak/internal/content"
 	"carvanak/internal/navigation"
+	"carvanak/internal/theme"
 	"context"
 	"encoding/json"
 	"encoding/xml"
@@ -17,6 +18,7 @@ import (
 )
 
 type Publishing struct {
+	Themes     *theme.Service
 	Content    content.Service
 	Navigation navigation.Service
 }

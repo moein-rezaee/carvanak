@@ -1,0 +1,16 @@
+{
+  "id": "theme",
+  "fa": "قالب فروشگاه",
+  "en": "Themes",
+  "guideFa": "فقط بستهٔ مورد اعتماد نصب کنید. پیش‌نمایش را پیش از فعال‌سازی ببینید.",
+  "guideEn": "Install trusted archives only. Preview before activating.",
+  "document": "docs/modules/theme.md",
+  "admin": [
+    {
+      "anchor": "themes",
+      "fa": "قالب فروشگاه",
+      "en": "Themes"
+    }
+  ],
+  "openapi": "theme.openapi.json"
+}
