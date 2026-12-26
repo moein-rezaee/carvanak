@@ -17,5 +17,8 @@
       "en": "Products"
     }
   ],
-  "openapi": "catalog.openapi.json"
+  "openapi": "catalog.openapi.json",
+  "requires": [
+    "identity"
+  ]
 }

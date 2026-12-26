@@ -12,7 +12,7 @@
 <form class="finder" method="get" action="/" role="search">
 <input name="title" type="search" value="{{.Query}}" aria-label="{{if $fa}}جست‌وجوی کالا{{else}}Product search{{end}}" placeholder="{{if $fa}}جست‌وجو در محصولات…{{else}}Search products…{{end}}">
 <button aria-label="{{if $fa}}جست‌وجو{{else}}Search{{end}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></form>
-<a class="profile-link" href="/checkout" aria-label="{{if $fa}}ورود و حساب من{{else}}My account{{end}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+{{if enabled "customer"}}<a class="profile-link" href="/checkout" aria-label="{{if $fa}}ورود و حساب من{{else}}My account{{end}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>{{end}}
 <button class="bag" hidden data-open><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 9a4 4 0 0 0 8 0"/></svg> {{if $fa}}سبد خرید{{else}}Basket{{end}} <b>۰</b></button>
 {{end}}
 {{define "shop"}}{{$fa:=eq .Shop.Lang "fa"}}
@@ -40,7 +40,7 @@
 {{end}}
 {{define "cards"}}{{$fa:=eq .Shop.Lang "fa"}}
 <section class="tiles">{{range .List}}{{$name:=.Name}}{{$v:=index .Items 0}}{{range .Items}}{{if not .Unavailable}}{{$v = .}}{{break}}{{end}}{{end}}
-<article><div class="photo">{{with $v.Media}}<img loading="lazy" width="220" height="220" src="{{(index . 0).Url}}" alt="{{$name}}">{{else}}{{template "empty-art"}}{{end}}</div>
+<article><div class="photo">{{with and (enabled "media") $v.Media}}<img loading="lazy" width="220" height="220" src="{{(index . 0).Url}}" alt="{{$name}}">{{else}}{{template "empty-art"}}{{end}}</div>
 <h2><a href="/?sku={{$v.Code}}">{{.Name}}</a></h2>
 {{if gt (len .Items) 1}}<details class="choices"><summary>{{len .Items}} {{if $fa}}تنوع{{else}}variants{{end}}</summary>{{range .Items}}<a href="/?sku={{.Code}}">{{.Color}} {{.Size}} · {{if .DisplayPrice}}{{display .DisplayPrice $.Shop.Unit}}{{end}} {{if .Unavailable}}{{if $fa}}ناموجود{{else}}Sold out{{end}}{{end}}</a>{{end}}</details>{{end}}
 <div class="cost">{{if $v.Unavailable}}<small>{{if $fa}}ناموجود{{else}}Sold out{{end}}</small>{{end}}{{if $v.DisplayPrice}}{{display $v.DisplayPrice $.Shop.Unit}} {{template "currency" $}}{{end}}</div></article>
@@ -50,7 +50,7 @@
 {{define "detail"}}{{$fa:=eq .Shop.Lang "fa"}}{{$v:=.Front.Selected}}{{$g:=index .List 0}}
 <nav class="crumb"><a href="/">{{.Shop.Name}}</a> / {{$g.Name}}</nav>
 <div class="product-view">
-<div class="gallery">{{with $v.Media}}<div class="photo"><img alt="{{$g.Name}}" src="{{(index . 0).Url}}" width="420" height="420" fetchpriority="high"></div>{{if gt (len .) 1}}<div class="thumbs">{{range .}}<a href="{{.Url}}"><img src="{{.Url}}" loading="lazy" width="60" height="60" alt="{{$g.Name}}"></a>{{end}}</div>{{end}}{{else}}<div class="photo">{{template "empty-art"}}</div>{{end}}</div>
+<div class="gallery">{{if enabled "media"}}{{with $v.Media}}<div class="photo"><img alt="{{$g.Name}}" src="{{(index . 0).Url}}" width="420" height="420" fetchpriority="high"></div>{{if gt (len .) 1}}<div class="thumbs">{{range .}}<a href="{{.Url}}"><img src="{{.Url}}" loading="lazy" width="60" height="60" alt="{{$g.Name}}"></a>{{end}}</div>{{end}}{{else}}<div class="photo">{{template "empty-art"}}</div>{{end}}{{else}}<div class="photo">{{template "empty-art"}}</div>{{end}}</div>
 <div><h1>{{$g.Name}}</h1><small>{{if $fa}}کد کالا{{else}}SKU{{end}} · <bdi>{{$v.Code}}</bdi></small>
 <div class="options">{{range $g.Items}}<a href="/?sku={{.Code}}" {{if eq .Code $v.Code}}aria-current="page"{{end}}><bdi>{{if or .Color .Size}}{{.Color}} {{.Size}}{{else}}{{.Code}}{{end}}</bdi></a>{{end}}</div>
 <dl class="facts">{{if $v.Color}}<div><dt>{{if $fa}}رنگ انتخابی{{else}}Color{{end}}</dt><dd>{{$v.Color}}</dd></div>{{end}}{{if $v.Size}}<div><dt>{{if $fa}}اندازه{{else}}Size{{end}}</dt><dd>{{$v.Size}}</dd></div>{{end}}<div><dt>{{if $fa}}تعداد تنوع‌ها{{else}}Variants{{end}}</dt><dd>{{len $g.Items}}</dd></div></dl>{{template "specifications" .}}</div>

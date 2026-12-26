@@ -12,5 +12,8 @@
       "en": "Navigation"
     }
   ],
-  "openapi": "navigation.openapi.json"
+  "openapi": "navigation.openapi.json",
+  "requires": [
+    "content"
+  ]
 }

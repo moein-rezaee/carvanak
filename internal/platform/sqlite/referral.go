@@ -187,6 +187,9 @@ func accrueReferral(ctx context.Context, tx *sql.Tx, p r.Purchase) error {
 	if p.Order == "" {
 		return nil
 	}
+	if ok, err := hasTable(tx, "referral_orders"); err != nil || !ok {
+		return err
+	}
 	var code string
 	e := tx.QueryRowContext(ctx, "DELETE FROM referral_orders WHERE order_id=? AND customer=? RETURNING code", p.Order, p.Customer).Scan(&code)
 	if errors.Is(e, sql.ErrNoRows) {

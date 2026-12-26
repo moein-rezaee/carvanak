@@ -30,7 +30,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 	return NewShop(nil, auth, products, code, secure, customers, verify, jwtAuth, carts...)
 }
 func NewShop(publishing *Publishing, auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
-	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"row": func(d map[string]any, items []catalog.Product) map[string]any {
+	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"enabled": Enabled, "row": func(d map[string]any, items []catalog.Product) map[string]any {
 		return map[string]any{"Shop": d["Shop"], "List": items}
 	}, "more": func(d map[string]any) map[string]any {
 		return map[string]any{"Shop": d["Shop"], "List": d["Front"].(storefront).Related}
@@ -47,12 +47,20 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		}
 		publishing.routes(mux, ownerSession(auth.Store), products.Store)
 	}
-	taxonomyRoutes(mux, products.Store, ownerSession(auth.Store))
-	editor := variants(products, ownerSession(auth.Store))
-	mux.HandleFunc("GET /api/v1/catalog/variants", editor)
-	mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
-	api := customerHTTP(customers, verify, ownerSession(auth.Store), catalogHTTP(products, ownerSession(auth.Store)))
-	if len(carts) > 0 {
+	if Enabled("catalog") {
+		taxonomyRoutes(mux, products.Store, ownerSession(auth.Store))
+		editor := variants(products, ownerSession(auth.Store))
+		mux.HandleFunc("GET /api/v1/catalog/variants", editor)
+		mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
+	}
+	var api http.HandlerFunc = http.NotFound
+	if Enabled("catalog") {
+		api = catalogHTTP(products, ownerSession(auth.Store))
+	}
+	if Enabled("customer") {
+		api = customerHTTP(customers, verify, ownerSession(auth.Store), api)
+	}
+	if Enabled("basket") && len(carts) > 0 {
 		api = basketHTTP(carts[0], verify, ownerSession(auth.Store), api, jwtAuth, auth.Store)
 	}
 	mux.HandleFunc("/v1/api/", api)
@@ -177,6 +185,10 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 				mode = "admin"
 			}
 		default:
+			if !Enabled("catalog") {
+				http.Redirect(w, r, "/admin", 303)
+				return
+			}
 			if publishing != nil && r.URL.Path != "/" && r.URL.Path != "/api/v1/products" {
 				readingView, e = publishing.read(r, products.Store, nil, nil)
 				if e != nil {
@@ -270,7 +282,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 						}
 					}
 				}
-				if publishing != nil && r.URL.Path == "/" {
+				if publishing != nil && Enabled("content") && r.URL.Path == "/" {
 					if r.URL.Query().Get("sku") != "" || r.URL.Query().Get("title") != "" {
 						menuProducts = nil
 					}
@@ -363,13 +375,15 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		}
 		page.Execute(w, data)
 	}
-	if publishing != nil {
+	if publishing != nil && Enabled("content") {
 		for _, route := range []string{"GET /pages/{slug}", "GET /blog", "GET /blog/{slug}", "GET /topics/{slug}", "GET /collections/{slug}"} {
 			mux.HandleFunc(route, handler)
 		}
 	}
 	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /setup", "POST /login", "POST /logout", "POST /api/v1/products"} {
-		mux.HandleFunc(route, handler)
+		if Enabled("catalog") || !strings.HasSuffix(route, "/api/v1/products") {
+			mux.HandleFunc(route, handler)
+		}
 	}
 	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")

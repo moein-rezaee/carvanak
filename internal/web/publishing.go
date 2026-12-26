@@ -97,7 +97,11 @@ func (p Publishing) routes(mux *http.ServeMux, auth catalogAuthenticator, store 
 		fmt.Fprint(w, "User-agent: *\nDisallow: /admin\nDisallow: /setup\nDisallow: /api/\nDisallow: /v1/\n")
 	})
 	mux.HandleFunc("GET /sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
-		list, e := p.Content.Store.Entries(r.Context(), "")
+		var list []content.Entry
+		var e error
+		if Enabled("content") {
+			list, e = p.Content.Store.Entries(r.Context(), "")
+		}
 		if e != nil {
 			editorialError(w, e)
 			return
@@ -135,13 +139,20 @@ func (p Publishing) routes(mux *http.ServeMux, auth catalogAuthenticator, store 
 		}
 		fmt.Fprint(w, "</urlset>")
 	})
+	if !Enabled("content") {
+		return
+	}
 	manage(mux, "/api/v1/content", auth, func(ctx context.Context) ([]content.Entry, error) { return p.Content.Store.Entries(ctx, "*") }, func(ctx context.Context, id string, v content.Entry, remove bool) (content.Entry, error) {
 		if v.ID != "" && id != v.ID {
 			return v, content.Invalid
 		}
 		v.ID = id
 		if remove {
-			items, e := p.Navigation.Store.MenuItems(ctx)
+			var items []navigation.Item
+			var e error
+			if Enabled("navigation") {
+				items, e = p.Navigation.Store.MenuItems(ctx)
+			}
 			if e != nil {
 				return v, e
 			}
@@ -178,6 +189,9 @@ func (p Publishing) routes(mux *http.ServeMux, auth catalogAuthenticator, store 
 		}
 		return p.Content.Save(ctx, v, remove)
 	})
+	if !Enabled("navigation") {
+		return
+	}
 	manage(mux, "/api/v1/navigation", auth, p.Navigation.Store.MenuItems, func(ctx context.Context, id string, v navigation.Item, remove bool) (navigation.Item, error) {
 		if v.ID != "" && id != v.ID {
 			return v, navigation.Invalid
@@ -231,7 +245,10 @@ func (p Publishing) read(r *http.Request, store catalog.Store, terms catalog.Dir
 		return out, e
 	}
 	entries = content.Visible(entries, time.Now())
-	items, e := p.Navigation.Store.MenuItems(ctx)
+	var items []navigation.Item
+	if Enabled("navigation") {
+		items, e = p.Navigation.Store.MenuItems(ctx)
+	}
 	if e != nil {
 		return out, e
 	}

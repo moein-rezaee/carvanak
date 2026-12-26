@@ -12,5 +12,8 @@
       "fa": "کشور، استان و شهر",
       "en": "Address locations"
     }
+  ],
+  "requires": [
+    "identity"
   ]
 }

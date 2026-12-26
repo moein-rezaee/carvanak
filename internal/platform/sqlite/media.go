@@ -237,6 +237,18 @@ func replaceAssetRefs(ctx context.Context, tx *sql.Tx, owner string, ids []strin
 }
 
 func catalogAssetRefs(ctx context.Context, tx *sql.Tx, owner string, ids []string) error {
+	ok, e := hasTable(tx, "media_refs")
+	if e != nil {
+		return e
+	}
+	if !ok {
+		for _, id := range ids {
+			if id != "" {
+				return catalog.Invalid
+			}
+		}
+		return nil
+	}
 	err := replaceAssetRefs(ctx, tx, owner, ids, "", "")
 	if err == media.Invalid {
 		return catalog.Invalid

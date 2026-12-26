@@ -38,6 +38,13 @@ func migratePublicIDs(tx *sql.Tx) error {
 		if !ok {
 			continue
 		}
+		var assigned bool
+		if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_xinfo(?) WHERE name='business_id')", table).Scan(&assigned); e != nil {
+			return e
+		}
+		if assigned {
+			continue
+		}
 		_, e = tx.Exec(strings.ReplaceAll(`
  ALTER TABLE tbl ADD COLUMN public_key BLOB CHECK(public_key IS NULL OR (typeof(public_key)='blob' AND length(public_key)=16));
  ALTER TABLE tbl ADD COLUMN business_id TEXT GENERATED ALWAYS AS (CASE WHEN public_key IS NOT NULL THEN lower(substr(hex(public_key),1,8)||'-'||substr(hex(public_key),9,4)||'-'||substr(hex(public_key),13,4)||'-'||substr(hex(public_key),17,4)||'-'||substr(hex(public_key),21)) END) VIRTUAL;
@@ -140,7 +147,7 @@ func migratePublicIDs(tx *sql.Tx) error {
 		}
 	}
 	// Do not change the stored owner or legacy wallet idempotency keys.
-	if _, e = tx.Exec("CREATE TABLE identity_public_users(subject TEXT PRIMARY KEY, public_id TEXT NOT NULL UNIQUE)"); e != nil {
+	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_public_users(subject TEXT PRIMARY KEY, public_id TEXT NOT NULL UNIQUE)"); e != nil {
 		return e
 	}
 	_, e = tx.Exec("PRAGMA user_version=17")

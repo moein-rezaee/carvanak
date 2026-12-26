@@ -67,10 +67,17 @@ func main() {
 	enabled := flag.Bool("product-media", true, "discover product images by SKU")
 	issue := flag.Bool("issue-customer-session", false, "read an independently verified phone from stdin and issue a one-hour personal token")
 	flag.Parse()
+	off, err := web.ConfigureModules(os.Getenv("CARVANAK_DISABLED_MODULES"), os.Getenv("CARVANAK_DISABLE_RATINGS") == "1")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if len(off) > 0 {
+		log.Printf("inactive modules (including dependents): %v", off)
+	}
 	if e := os.MkdirAll(*dir, 0700); e != nil {
 		log.Fatal(e)
 	}
-	db, e := sqlite.OpenModules(filepath.Join(*dir, "shop.db"), web.RatingsEnabled())
+	db, e := sqlite.OpenEnabled(filepath.Join(*dir, "shop.db"), web.Enabled)
 	if e != nil {
 		log.Fatal(e)
 	}
@@ -82,6 +89,9 @@ func main() {
 		log.Fatal(e)
 	}
 	if *issue {
+		if !web.Enabled("customer") {
+			log.Fatal("customer module inactive")
+		}
 		if shop.Name == "" {
 			log.Fatal("install shop first")
 		}
@@ -107,92 +117,123 @@ func main() {
 	} else {
 		os.Remove(path)
 	}
-	mediaDir := filepath.Join(*dir, "media")
-	if e = os.MkdirAll(mediaDir, 0700); e != nil {
-		log.Fatal(e)
-	}
-	root, e := os.OpenRoot(mediaDir)
-	if e != nil {
-		log.Fatal(e)
-	}
-	defer root.Close()
-	images := localmedia.Files{Root: root}
 	mux := http.NewServeMux()
-	if *quota <= 0 {
-		log.Fatal("invalid media quota")
-	}
-	blobDir := filepath.Join(*dir, "blobs")
-	if e = os.MkdirAll(blobDir, 0700); e != nil {
-		log.Fatal(e)
-	}
-	blobs, e := os.OpenRoot(blobDir)
-	if e != nil {
-		log.Fatal(e)
-	}
-	defer blobs.Close()
-	library := media.New(db, localmedia.Storage{Root: blobs}, localmedia.WebP{}, *quota)
-	if e = library.Recover(ctx); e != nil {
-		log.Fatal(e)
-	}
-	web.MediaRoutes(mux, library, db, images)
 	products := catalog.Service{Store: db}
-	if *enabled {
-		products.Media = catalog.NewMedia(images)
-		done := make(chan struct{})
-		go func() {
-			defer close(done)
-			ticker := time.NewTicker(time.Minute)
-			defer ticker.Stop()
-			offset := 0
-			for {
-				next, err := products.Media.WarmPage(ctx, db, offset)
-				if err != nil && ctx.Err() == nil {
-					log.Print("media warmup: ", err)
+	var library *media.Service
+	if web.Enabled("media") {
+		mediaDir := filepath.Join(*dir, "media")
+		if e = os.MkdirAll(mediaDir, 0700); e != nil {
+			log.Fatal(e)
+		}
+		root, e := os.OpenRoot(mediaDir)
+		if e != nil {
+			log.Fatal(e)
+		}
+		defer root.Close()
+		images := localmedia.Files{Root: root}
+
+		if *quota <= 0 {
+			log.Fatal("invalid media quota")
+		}
+		blobDir := filepath.Join(*dir, "blobs")
+		if e = os.MkdirAll(blobDir, 0700); e != nil {
+			log.Fatal(e)
+		}
+		blobs, e := os.OpenRoot(blobDir)
+		if e != nil {
+			log.Fatal(e)
+		}
+		defer blobs.Close()
+		library = media.New(db, localmedia.Storage{Root: blobs}, localmedia.WebP{}, *quota)
+		if e = library.Recover(ctx); e != nil {
+			log.Fatal(e)
+		}
+		web.MediaRoutes(mux, library, db, images)
+
+		if *enabled && web.Enabled("catalog") {
+			products.Media = catalog.NewMedia(images)
+			done := make(chan struct{})
+			go func() {
+				defer close(done)
+				ticker := time.NewTicker(time.Minute)
+				defer ticker.Stop()
+				offset := 0
+				for {
+					next, err := products.Media.WarmPage(ctx, db, offset)
+					if err != nil && ctx.Err() == nil {
+						log.Print("media warmup: ", err)
+					}
+					offset = next
+					select {
+					case <-ctx.Done():
+						return
+					case <-ticker.C:
+					}
 				}
-				offset = next
-				select {
-				case <-ctx.Done():
-					return
-				case <-ticker.C:
-				}
-			}
-		}()
-		defer func() { stop(); <-done }()
+			}()
+			defer func() { stop(); <-done }()
+		}
 	}
-	basketJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_BASKET_JWT_ISSUER"), os.Getenv("CARVANAK_BASKET_JWT_AUDIENCE"), os.Getenv("CARVANAK_BASKET_JWT_SECRET"))
-	if err != nil {
-		log.Fatal(err)
+	jwt := func(module, prefix string) *web.BasketJWT {
+		if !web.Enabled(module) {
+			return nil
+		}
+		token, err := web.NewBasketJWT(os.Getenv(prefix+"_JWT_ISSUER"), os.Getenv(prefix+"_JWT_AUDIENCE"), os.Getenv(prefix+"_JWT_SECRET"))
+		if err != nil {
+			log.Fatalf("invalid %s JWT configuration", module)
+		}
+		return token
 	}
-	orderJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_ORDER_JWT_ISSUER"), os.Getenv("CARVANAK_ORDER_JWT_AUDIENCE"), os.Getenv("CARVANAK_ORDER_JWT_SECRET"))
-	if err != nil {
-		log.Fatal("invalid order JWT configuration")
-	}
+	basketJWT := jwt("basket", "CARVANAK_BASKET")
+	orderJWT := jwt("order", "CARVANAK_ORDER")
 	profiles := customer.Service{Store: db}
 	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
 	verify := web.LocalCustomer(db)
 	coupons := discount.Service{Store: db}
-	carts := basket.Service{Coupons: coupons, Store: db, Products: products.Store, Profiles: profiles, Orders: bridge.Orders{Service: orders}}
+	carts := basket.Service{Store: db, Products: products.Store, Profiles: profiles, Orders: bridge.Orders{Service: orders}}
+	if web.Enabled("discount") {
+		carts.Coupons = coupons
+	}
 	invoices := invoice.Service{Store: db, Orders: bridge.Orders{Service: orders}, Customers: profiles, Products: products.Store}
-	invoiceJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_INVOICE_JWT_ISSUER"), os.Getenv("CARVANAK_INVOICE_JWT_AUDIENCE"), os.Getenv("CARVANAK_INVOICE_JWT_SECRET"))
-	if err != nil {
-		log.Fatal("invalid invoice JWT configuration")
+	invoiceJWT := jwt("invoice", "CARVANAK_INVOICE")
+	var payments *payment.Service
+	var paymentAPI web.PaymentAPI
+	if web.Enabled("payment") {
+		payments = &payment.Service{TopUps: bridge.Orders{Service: orders}, Billing: invoices, Store: db, Documents: db, Orders: bridge.Orders{Service: orders}}
+		paymentAPI, err = configurePayments(payments, os.Getenv)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if len(payments.Gateways) > 0 {
+			carts.Payments = bridge.Payments{Service: payments}
+		}
+		paymentDone := make(chan struct{})
+		go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
+		defer func() { stop(); <-paymentDone }()
 	}
-	payments := &payment.Service{TopUps: bridge.Orders{Service: orders}, Billing: invoices, Store: db, Documents: db, Orders: bridge.Orders{Service: orders}}
-	paymentAPI, err := configurePayments(payments, os.Getenv)
-	if err != nil {
-		log.Fatal(err)
+	var publishing *web.Publishing
+	if web.Enabled("catalog") {
+		publishing = &web.Publishing{Content: content.Service{Store: db}, Navigation: navigation.Service{Store: db}}
+		if web.Enabled("theme") {
+			publishing.Themes = &theme.Service{Store: db, Decoder: liquid.ZIP{}, Renderer: &liquid.Engine{}}
+		}
 	}
-	if len(payments.Gateways) > 0 {
-		carts.Payments = bridge.Payments{Service: payments}
+	var handler http.Handler = web.NewShop(publishing, identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
+	if web.Enabled("order") {
+		handler = web.WithOrders(handler, orders, db, verify, orderJWT)
 	}
-	paymentDone := make(chan struct{})
-	go func() { defer close(paymentDone); resumePayments(ctx, payments) }()
-	defer func() { stop(); <-paymentDone }()
-	shopHandler := web.NewShop(&web.Publishing{Themes: &theme.Service{Store: db, Decoder: liquid.ZIP{}, Renderer: &liquid.Engine{}}, Content: content.Service{Store: db}, Navigation: navigation.Service{Store: db}}, identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
+	if web.Enabled("invoice") {
+		handler = web.WithInvoices(handler, invoices, db, verify, invoiceJWT)
+	}
+	if payments != nil {
+		handler = paymentAPI.Wrap(handler, db, verify)
+	}
 	var alerts notification.Service
-	handler, err := notifications(paymentAPI.Wrap(web.WithInvoices(web.WithOrders(shopHandler, orders, db, verify, orderJWT), invoices, db, verify, invoiceJWT), db, verify), db, verify, os.Getenv, &alerts)
-	if err != nil {
-		log.Fatal(err)
+	if web.Enabled("notification") {
+		handler, err = notifications(handler, db, verify, os.Getenv, &alerts)
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 	shopper := identity.Shopper{Store: db}
 	if alerts.SMS != nil && alerts.Templates["otp"].ID != "" {
@@ -201,24 +242,26 @@ func main() {
 	checkout := web.Checkout{Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
 	mux.Handle("/checkout", checkout)
 	mux.Handle("/checkout/", checkout)
-	licenseJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_LICENSING_JWT_ISSUER"), os.Getenv("CARVANAK_LICENSING_JWT_AUDIENCE"), os.Getenv("CARVANAK_LICENSING_JWT_SECRET"))
-	if err != nil {
-		log.Fatal("invalid licensing JWT configuration")
+	if web.Enabled("licensing") {
+		licenseJWT := jwt("licensing", "CARVANAK_LICENSING")
+		handler = web.WithLicensing(handler, licensing.Service{Store: db, Secrets: licensekeys.Local{Dir: filepath.Join(*dir, "licensing-secrets")}, Purchases: invoices}, db, licenseJWT)
 	}
-	handler = web.WithLicensing(handler, licensing.Service{Store: db, Secrets: licensekeys.Local{Dir: filepath.Join(*dir, "licensing-secrets")}, Purchases: invoices}, db, licenseJWT)
-	ticketJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_TICKETING_JWT_ISSUER"), os.Getenv("CARVANAK_TICKETING_JWT_AUDIENCE"), os.Getenv("CARVANAK_TICKETING_JWT_SECRET"))
-	if err != nil {
-		log.Fatal("invalid ticketing JWT configuration")
+	if web.Enabled("ticketing") {
+		ticketJWT := jwt("ticketing", "CARVANAK_TICKETING")
+		handler = web.WithTickets(handler, ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}, db, profiles, verify, ticketJWT, library)
 	}
-	handler = web.WithTickets(handler, ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}, db, profiles, verify, ticketJWT, library)
-	referralJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_REFERRAL_JWT_ISSUER"), os.Getenv("CARVANAK_REFERRAL_JWT_AUDIENCE"), os.Getenv("CARVANAK_REFERRAL_JWT_SECRET"))
-	if err != nil {
-		log.Fatal("invalid referral JWT configuration")
+	if web.Enabled("referral") {
+		referralJWT := jwt("referral", "CARVANAK_REFERRAL")
+		referrals := referral.Service{Store: db, Purchases: purchase.Invoices{Service: invoices}}
+		handler = web.WithReferrals(handler, referrals, db, profiles, verify, referralJWT)
 	}
-	referrals := referral.Service{Store: db, Purchases: purchase.Invoices{Service: invoices}}
-	handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
-	handler = web.WithIntegrationDocs(handler, db, web.Scalar{})
-	mux.Handle("/", web.WithReferrals(web.WithDiscounts(handler, coupons, db), referrals, db, profiles, verify, referralJWT))
+	if web.Enabled("discount") {
+		handler = web.WithDiscounts(handler, coupons, db)
+	}
+	if web.Enabled("integration") {
+		handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
+	}
+	mux.Handle("/", web.WithIntegrationDocs(handler, db, web.Scalar{}))
 	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	drained := make(chan error, 1)
 	go func() {

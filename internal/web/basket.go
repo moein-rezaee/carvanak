@@ -74,8 +74,12 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 				}
 			case "setaddress", "setpaymentmethod", "setdeliverymethod", "applycoupon", "merge", "checkout":
 				if method == "POST" {
+					if op == "applycoupon" && !Enabled("discount") {
+						w.WriteHeader(404)
+						return
+					}
 					q.Operation = op
-				} else if method == "DELETE" && op == "applycoupon" && s.Coupons != nil {
+				} else if method == "DELETE" && op == "applycoupon" && (s.Coupons != nil || !Enabled("discount")) {
 					q.Operation = "removecoupon"
 				}
 			default:
@@ -96,7 +100,7 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 			}
 			if q.Operation == "" {
 				allow := "POST"
-				if op == "applycoupon" && s.Coupons != nil {
+				if op == "applycoupon" && (s.Coupons != nil || !Enabled("discount")) {
 					allow = "DELETE, POST"
 				} else if op == "" {
 					allow = "DELETE, GET"
@@ -164,6 +168,10 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 		q.User = p.Subject
 		q.Phone = p.VerifiedPhone
 		if (method == "POST" || method == "PUT") && !bindBasket(w, r, &q) {
+			return
+		}
+		if !Enabled("referral") && strings.TrimSpace(q.ReferralCode) != "" {
+			w.WriteHeader(400)
 			return
 		}
 		if strings.TrimSpace(q.User) == "" {

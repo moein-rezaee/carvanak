@@ -40,7 +40,7 @@ export function manager(t:Translate){
   const check=(name:string,label:string,checked:boolean)=>h('label',{class:'check'},[h('input',{type:'checkbox',name,checked}),label])
   return h('form',{key:i.id,onSubmit:save},[
    h('h2',i.title),
-   h('div',{class:'gallery'},(gallery.value??row.images?.map(v=>v.url)??[]).map((url,index,all)=>h('div',{key:url},[
+   document.body.dataset.media==='false'?null:h('div',{class:'gallery'},(gallery.value??row.images?.map(v=>v.url)??[]).map((url,index,all)=>h('div',{key:url},[
     h('img',{src:url,alt:i.title,width:72,height:72}),
     h('button',{type:'button',class:'link',disabled:index===0,onClick:()=>gallery.value=[url,...all.filter(v=>v!==url)]},t('تصویر اصلی','Cover')),
     h('button',{type:'button',class:'link',onClick:()=>gallery.value=all.filter(v=>v!==url)},t('برداشتن','Remove'))

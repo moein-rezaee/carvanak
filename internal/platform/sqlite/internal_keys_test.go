@@ -106,6 +106,16 @@ func TestUpgradeBackup(t *testing.T) {
 	if e = d.Close(); e != nil {
 		t.Fatal(e)
 	}
+	if os.Getenv("CARVANAK_TEST_MODULE_CYCLE") == "1" {
+		disabled, err := OpenEnabled(work, func(id string) bool { return id == "identity" })
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = disabled.Close(); err != nil {
+			t.Fatal(err)
+		}
+		t.Log("reopening after disabling optional modules")
+	}
 	d, e = Open(work)
 	if e != nil {
 		t.Fatal(e)

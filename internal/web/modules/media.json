@@ -12,5 +12,8 @@
       "en": "Media library"
     }
   ],
-  "openapi": "media.openapi.json"
+  "openapi": "media.openapi.json",
+  "requires": [
+    "identity"
+  ]
 }

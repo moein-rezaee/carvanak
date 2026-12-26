@@ -12,5 +12,9 @@
       "en": "Content"
     }
   ],
-  "openapi": "content.openapi.json"
+  "openapi": "content.openapi.json",
+  "requires": [
+    "catalog",
+    "media"
+  ]
 }

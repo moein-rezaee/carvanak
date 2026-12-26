@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"os"
 	"regexp"
 	"strings"
 )
@@ -21,6 +20,7 @@ type adminPage struct{ Anchor, Fa, En string }
 type module struct {
 	ID, Fa, En, GuideFa, GuideEn, Document, OpenAPI string
 	Admin                                           []adminPage
+	Requires                                        []string
 }
 type registry struct {
 	modules []module
@@ -100,9 +100,6 @@ var registered = func() registry {
 	r, e := readRegistry(builtins)
 	if e != nil {
 		panic(e)
-	}
-	if os.Getenv("CARVANAK_DISABLE_RATINGS") == "1" {
-		return r.without("ratings")
 	}
 	return r
 }()

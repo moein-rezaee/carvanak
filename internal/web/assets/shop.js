@@ -5,6 +5,7 @@
     dialog = select("#guest");
   const fa = document.documentElement.lang === "fa";
   const number = new Intl.NumberFormat(fa ? "fa" : "en");
+  const basketActive = document.body.dataset.basket !== "false";
   const key = "carvanak.guest.v1";
   let rows = [];
   function load() {
@@ -77,6 +78,7 @@
     return res.json();
   }
   async function refresh() {
+    if (!basketActive) return;
     load();
     try {
       const cart = await current();
@@ -86,7 +88,7 @@
         );
     } catch {}
   }
-  open.hidden = false;
+  open.hidden = !basketActive;
   open.onclick = async () => {
     try {
       if (await current()) {
@@ -97,7 +99,7 @@
     show();
   };
   dialog.querySelector(".dismiss").onclick = () => dialog.close();
-  if (add) {
+  if (add && basketActive) {
     const d = add.dataset;
     add.hidden = false;
     add.onclick = async () => {
@@ -377,7 +379,8 @@
       })
       .catch(() => {});
     async function renderFavorite() {
-      if (!(await account).authenticated) return;
+      const info = await account;
+      if (!info.wishlist || !info.authenticated) return;
       let saved = (await api("wishlist")).some((x) => x.id === id);
       const favorite = action("", async () => {
         await api("wishlist/" + id, saved ? "DELETE" : "PUT", {});
@@ -402,6 +405,7 @@
       ),
     );
     async function render() {
+      if (!(await account).reviews) return;
       const [session, data] = await Promise.all([
         account,
         api("reviews/" + id),
@@ -451,10 +455,7 @@
           );
         }
       } else {
-        const login = node(
-          "a",
-          t("ورود برای ثبت دیدگاه و ذخیرهٔ کالا", "Sign in to review and save"),
-        );
+        const login = node("a", t("ورود برای ثبت دیدگاه", "Sign in to review"));
         login.href = "/checkout";
         tools.append(login);
       }

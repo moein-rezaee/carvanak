@@ -9,12 +9,14 @@ import (
 	"encoding/json"
 )
 
-const publishingSchema = `
+const contentDDL = `
 CREATE TABLE content_entries(internal_id INTEGER PRIMARY KEY,id TEXT NOT NULL UNIQUE, document TEXT NOT NULL CHECK(json_valid(document) AND document->>'id'=id),body TEXT NOT NULL);
 CREATE UNIQUE INDEX content_path ON content_entries(json_extract(document,'$.kind'),json_extract(document,'$.slug'));
-CREATE TABLE navigation_items(internal_id INTEGER PRIMARY KEY,id TEXT NOT NULL UNIQUE,document TEXT NOT NULL CHECK(json_valid(document) AND document->>'id'=id));
+`
+const navigationDDL = `CREATE TABLE navigation_items(internal_id INTEGER PRIMARY KEY,id TEXT NOT NULL UNIQUE,document TEXT NOT NULL CHECK(json_valid(document) AND document->>'id'=id));
 CREATE INDEX navigation_target ON navigation_items(json_extract(document,'$.target'));
-PRAGMA user_version=19;`
+`
+const publishingSchema = contentDDL + navigationDDL + "PRAGMA user_version=19;"
 
 type publishingReader interface {
 	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
@@ -87,8 +89,14 @@ func (d DB) EditContent(ctx context.Context, change func([]content.Entry) (conte
 	if remove {
 		// Recheck after taking the SQLite writer lock, including concurrent processes.
 		var used bool
-		if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM navigation_items WHERE json_extract(document,'$.target')=?)", v.ID).Scan(&used); err != nil {
+		present, err := hasTable(tx, "navigation_items")
+		if err != nil {
 			return err
+		}
+		if present {
+			if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM navigation_items WHERE json_extract(document,'$.target')=?)", v.ID).Scan(&used); err != nil {
+				return err
+			}
 		}
 		if used {
 			return content.Conflict

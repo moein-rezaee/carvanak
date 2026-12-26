@@ -5,5 +5,8 @@
   "guideFa": "قبل از تکرار پرداخت، وضعیت تلاش قبلی را بررسی کنید.",
   "guideEn": "Check the previous attempt before retrying payment.",
   "document": "docs/modules/payment.md",
-  "openapi": "payment.openapi.json"
+  "openapi": "payment.openapi.json",
+  "requires": [
+    "invoice"
+  ]
 }

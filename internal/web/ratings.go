@@ -10,12 +10,7 @@ import (
 )
 
 func RatingsEnabled() bool {
-	for _, m := range registered.modules {
-		if m.ID == "ratings" {
-			return true
-		}
-	}
-	return false
+	return Enabled("ratings")
 }
 func NewRatings(store ratings.Store, products catalog.Reader, shop identity.Store) *ratings.Service {
 	if !RatingsEnabled() {

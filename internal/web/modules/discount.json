@@ -5,5 +5,9 @@
   "guideFa": "اعتبار کد تخفیف را با همان سبد و شرایط سفارش بررسی کنید.",
   "guideEn": "Check coupon eligibility against the current basket.",
   "document": "docs/modules/discount.md",
-  "openapi": "discount.openapi.json"
+  "openapi": "discount.openapi.json",
+  "requires": [
+    "catalog",
+    "customer"
+  ]
 }

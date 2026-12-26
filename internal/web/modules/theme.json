@@ -12,5 +12,8 @@
       "en": "Themes"
     }
   ],
-  "openapi": "theme.openapi.json"
+  "openapi": "theme.openapi.json",
+  "requires": [
+    "content"
+  ]
 }

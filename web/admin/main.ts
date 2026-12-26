@@ -36,7 +36,7 @@ const money=()=>prices.value==='IRT'?t('تومان','Toman'):t('ریال','Rial'
 const pages = new Set(document.getElementById('app')?.dataset.pages?.trim().split(/\s+/))
 createApp({setup(){
  const slots = mountPages(pages,t)
- return ()=>[...slots.before.map(render=>render()),h('form',{onSubmit:submit},[
+ return ()=>[...slots.before.map(render=>render()),admin&&!pages.has('products')?h('button',{type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):h('form',{onSubmit:submit},[
  h('small',setup?'CARVANAK   /   01':name),
  h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
  ...setup?[

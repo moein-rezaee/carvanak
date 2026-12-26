@@ -12,5 +12,9 @@
       "fa": "بررسی امتیازها",
       "en": "Rating moderation"
     }
+  ],
+  "requires": [
+    "catalog",
+    "customer"
   ]
 }

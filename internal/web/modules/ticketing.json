@@ -5,5 +5,9 @@
   "guideFa": "پیوست خصوصی را از پیام همان تیکت دریافت کنید.",
   "guideEn": "Download private attachments through the corresponding ticket message.",
   "document": "docs/modules/ticketing.md",
-  "openapi": "ticketing.openapi.json"
+  "openapi": "ticketing.openapi.json",
+  "requires": [
+    "order",
+    "media"
+  ]
 }

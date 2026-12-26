@@ -52,10 +52,10 @@ func (f variantReader) items(r *http.Request, ids []string) ([]variantView, erro
 func (s Checkout) feedbackRoutes(m *http.ServeMux, verify CustomerVerifier) {
 	f := s.Feedback
 	products := variantReader{f.Products}
-	if f.Wishes != nil {
+	if Enabled("wishlist") && f.Wishes != nil {
 		wishlistRoutes(m, verify, products, f.Wishes)
 	}
-	if f.Reviews != nil {
+	if Enabled("reviews") && f.Reviews != nil {
 		reviewRoutes(m, verify, ownerSession(s.Shop), products, f.Reviews)
 	}
 }

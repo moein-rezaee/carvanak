@@ -49,6 +49,10 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 		path := r.URL.Path
 		id, part, _ := strings.Cut(strings.TrimPrefix(path, "/admin/docs/"), "/")
 		if path == "/api/v1/openapi.json" {
+			if !Enabled("integration") {
+				http.NotFound(w, r)
+				return
+			}
 			id, part = "integration", "openapi.json"
 		}
 		spec, known := registered.specs[id]
@@ -80,7 +84,11 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 				Modules []module
 			}{shop.Lang == "fa", registered.modules})
 		case path == "/admin/docs":
-			http.Redirect(w, r, "/admin/docs/integration", 302)
+			if Enabled("integration") {
+				http.Redirect(w, r, "/admin/docs/integration", 302)
+			} else {
+				http.Redirect(w, r, "/admin/modules", 302)
+			}
 		case part == "openapi.json":
 			w.Header().Set("Content-Type", "application/json")
 			w.Write(spec)

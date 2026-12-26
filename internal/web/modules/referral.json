@@ -5,5 +5,8 @@
   "guideFa": "معرف و خرید مرتبط را هنگام بررسی پاداش تطبیق دهید.",
   "guideEn": "Check the referrer and qualifying purchase together.",
   "document": "docs/modules/referral.md",
-  "openapi": "referral.openapi.json"
+  "openapi": "referral.openapi.json",
+  "requires": [
+    "invoice"
+  ]
 }

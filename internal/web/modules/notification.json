@@ -5,5 +5,8 @@
   "guideFa": "اطلاعات اتصال پیامک و پوش را در تنظیمات سرویس نگه دارید.",
   "guideEn": "Configure SMS and push credentials on the server.",
   "document": "docs/modules/notification.md",
-  "openapi": "notification.openapi.json"
+  "openapi": "notification.openapi.json",
+  "requires": [
+    "identity"
+  ]
 }

@@ -220,7 +220,7 @@
           a.id ? "PUT" : "POST",
           d,
         );
-        await (signup ? cart() : addresses());
+        await (signup && session.basket ? cart() : addresses());
       },
     );
     if (signup) {
@@ -325,7 +325,7 @@
     }
     box.append(
       button(t("افزودن نشانی", "New address"), () => editor(), ""),
-      button(t("بازگشت به سبد", "Basket"), cart),
+      ...(session.basket ? [button(t("بازگشت به سبد", "Basket"), cart)] : []),
     );
     screen.replaceChildren(box);
   }
@@ -439,7 +439,7 @@
           : t("اعمال تخفیف", "Apply coupon"),
       ),
     );
-    left.append(coupon);
+    if (session.discount || c.couponCode) left.append(coupon);
     const right = form(t("تحویل و پرداخت", "Delivery & payment"), async (d) => {
       const online = d.paymentMethod === "1";
       const out = await request("place", "POST", {
@@ -500,14 +500,15 @@
     };
     delivery.onchange = pay.onchange = update;
     update();
-    field(
-      right,
-      "referralCode",
-      t("کد معرف (اختیاری)", "Referral (optional)"),
-      "text",
-      "",
-      false,
-    ).maxLength = 100;
+    if (session.referral)
+      field(
+        right,
+        "referralCode",
+        t("کد معرف (اختیاری)", "Referral (optional)"),
+        "text",
+        "",
+        false,
+      ).maxLength = 100;
     for (const [label, n] of [
       [t("تخفیف", "Discount"), c.discountAmount],
       [t("مالیات", "Tax"), c.taxAmount],
@@ -567,7 +568,9 @@
     selectTab("orders");
     const [os, ps] = await Promise.all(
       ["Orders", "Payments"].map((k) =>
-        request("Me/" + k + "?pageNumber=" + page),
+        k === "Payments" && !session.payment
+          ? { items: [], totalCount: 0 }
+          : request("Me/" + k + "?pageNumber=" + page),
       ),
     );
     const box = panel(t("سفارش‌ها و پرداخت‌ها", "Orders & payments"));
@@ -632,11 +635,18 @@
     session = await request("session");
     if (!session.authenticated) return login();
     $("#phone").textContent = session.phone;
+    for (const [tab, active] of Object.entries({
+      cart: session.basket,
+      orders: session.order,
+      wishlist: session.wishlist,
+    })) {
+      tabs.querySelector('[data-tab="' + tab + '"]').hidden = !active;
+    }
     tabs.hidden = false;
     const paymentId = new URLSearchParams(location.search).get("paymentId");
-    if (paymentId && /^[0-9a-f-]{36}$/i.test(paymentId))
+    if (session.payment && paymentId && /^[0-9a-f-]{36}$/i.test(paymentId))
       return receipt(paymentId);
-    return cart();
+    return session.basket ? cart() : addresses();
   }
   tabs.onclick = (e) => {
     const actions = { cart, addresses, orders, wishlist };

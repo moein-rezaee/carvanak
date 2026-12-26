@@ -15,6 +15,9 @@ type DB struct{ *sql.DB }
 
 func Open(path string) (DB, error) { return OpenModules(path, true) }
 func OpenModules(path string, withRatings bool) (DB, error) {
+	return OpenEnabled(path, func(id string) bool { return id != "ratings" || withRatings })
+}
+func OpenEnabled(path string, enabled func(string) bool) (DB, error) {
 	abs, e := filepath.Abs(path)
 	if e != nil {
 		return DB{}, e
@@ -25,14 +28,14 @@ func OpenModules(path string, withRatings bool) (DB, error) {
 		return DB{}, e
 	}
 	db.SetMaxOpenConns(1)
-	if e = migrateModules(db, withRatings); e != nil {
+	if e = migrateModules(db, enabled); e != nil {
 		db.Close()
 		return DB{}, e
 	}
 	return DB{db}, nil
 }
-func migrate(db *sql.DB) error { return migrateModules(db, true) }
-func migrateModules(db *sql.DB, withRatings bool) (err error) {
+func migrate(db *sql.DB) error { return migrateModules(db, func(string) bool { return true }) }
+func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 	if _, e := db.Exec("PRAGMA journal_mode=WAL"); e != nil {
 		return e
 	}
@@ -44,17 +47,6 @@ func migrateModules(db *sql.DB, withRatings bool) (err error) {
 		return e
 	}
 	defer conn.Close()
-	var current int
-	if e = conn.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); e != nil {
-		return e
-	}
-	if current == 24 {
-		if withRatings {
-			_, err = conn.ExecContext(ctx, ratingsSchema)
-			return err
-		}
-		return nil
-	}
 	if _, e = conn.ExecContext(ctx, "PRAGMA foreign_keys=OFF; PRAGMA legacy_alter_table=ON"); e != nil {
 		return e
 	}
@@ -81,12 +73,13 @@ func migrateModules(db *sql.DB, withRatings bool) (err error) {
  CREATE TABLE options_shop(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT NOT NULL,lang TEXT NOT NULL,unit TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'physical');
  CREATE TABLE identity_owner(id INTEGER PRIMARY KEY CHECK(id=1),email TEXT NOT NULL,salt BLOB NOT NULL,hash BLOB NOT NULL);
  CREATE TABLE identity_sessions(hash BLOB PRIMARY KEY,expires INTEGER NOT NULL);
- CREATE TABLE catalog_products(id INTEGER PRIMARY KEY,name TEXT NOT NULL);
- CREATE TABLE catalog_items(id INTEGER PRIMARY KEY,product INTEGER NOT NULL REFERENCES catalog_products(id),color TEXT NOT NULL,size TEXT NOT NULL,price INTEGER NOT NULL CHECK(price>0),stock INTEGER NOT NULL CHECK(stock>=0),UNIQUE(product,color,size));
- PRAGMA user_version=1;`)
+ CREATE TABLE identity_customer_sessions(hash BLOB PRIMARY KEY,phone TEXT NOT NULL,expires INTEGER NOT NULL);
+ CREATE TABLE identity_public_users(subject TEXT PRIMARY KEY, public_id TEXT NOT NULL UNIQUE);
+` + loginSchema + `PRAGMA user_version=24;`)
 		if e != nil {
 			return e
 		}
+		v = 24
 	}
 	if v < 2 {
 		if _, e = tx.Exec(catalogV2); e != nil {
@@ -193,21 +186,52 @@ func migrateModules(db *sql.DB, withRatings bool) (err error) {
 			return e
 		}
 	}
-	if v < 23 {
-		if _, e = tx.Exec(feedbackSchema); e != nil {
-			return e
-		}
-	}
-	if v < 24 {
+	if v == 23 {
 		var existing bool
 		if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM reviews_entries)").Scan(&existing); e != nil {
 			return e
 		}
-		sqlText := "ALTER TABLE reviews_entries DROP COLUMN stars; PRAGMA user_version=24;"
-		if withRatings || existing {
+		sqlText := "ALTER TABLE reviews_entries DROP COLUMN stars;"
+		if enabled("ratings") || existing {
 			sqlText = ratingsSchema + splitRatings
 		}
 		if _, e = tx.Exec(sqlText); e != nil {
+			return e
+		}
+	}
+	if e = activateSchemas(tx, enabled); e != nil {
+		return e
+	}
+	hasPayments, e := hasTable(tx, "payment_payments")
+	if e != nil {
+		return e
+	}
+	if !enabled("basket") {
+		exists, e := hasTable(tx, "basket_baskets")
+		if e != nil {
+			return e
+		}
+		if exists {
+			var locked bool
+			if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM basket_baskets WHERE status=2)").Scan(&locked); e != nil {
+				return e
+			}
+			if locked {
+				return errors.New("cannot disable basket during checkout; restore basket and its dependencies first")
+			}
+		}
+	}
+	if !enabled("payment") && hasPayments {
+		var pending bool
+		if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM payment_payments WHERE status IN(1,2) OR (status=3 AND done=0))").Scan(&pending); e != nil {
+			return e
+		}
+		if pending {
+			return errors.New("cannot disable payment with open or unsettled transactions; restore payment and its dependencies first")
+		}
+	}
+	if v != 24 {
+		if _, e = tx.Exec("PRAGMA user_version=24"); e != nil {
 			return e
 		}
 	}

@@ -59,45 +59,56 @@ func (s Checkout) Handler() http.Handler {
 	}
 	mine := customerHTTP(s.Customers, verify, nil, http.NotFound)
 	var self http.Handler = basketHTTP(s.Carts, verify, nil, mine, nil, s.Shop)
-	self = WithOrders(self, s.Orders, nil, verify, nil)
-	if s.Payments != nil {
+	if Enabled("order") {
+		self = WithOrders(self, s.Orders, nil, verify, nil)
+	}
+	if Enabled("payment") && s.Payments != nil {
 		self = PaymentAPI{Service: s.Payments}.Wrap(self, s.Shop, verify)
 	}
 	page := template.Must(template.ParseFS(files, "checkout.html"))
-	mux.HandleFunc("GET /checkout", func(w http.ResponseWriter, r *http.Request) {
-		shop, e := s.Shop.Shop(r.Context())
-		if e != nil || shop.Name == "" {
-			w.WriteHeader(503)
-			return
+	if Enabled("customer") {
+		mux.HandleFunc("GET /checkout", func(w http.ResponseWriter, r *http.Request) {
+			shop, e := s.Shop.Shop(r.Context())
+			if e != nil || shop.Name == "" {
+				w.WriteHeader(503)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			page.Execute(w, shop)
+		})
+		if Enabled("notification") {
+			mux.HandleFunc("POST /checkout/api/send", s.login)
+			mux.HandleFunc("POST /checkout/api/verify", s.login)
 		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		page.Execute(w, shop)
-	})
-	mux.HandleFunc("POST /checkout/api/send", s.login)
-	mux.HandleFunc("POST /checkout/api/verify", s.login)
-	mux.HandleFunc("POST /checkout/api/logout", func(w http.ResponseWriter, r *http.Request) {
-		if e := s.Auth.Store.RevokeCustomer(r.Context(), sha256.Sum256([]byte(cookieValue(r, customerCookie)))); e != nil {
-			w.WriteHeader(503)
-			return
-		}
-		s.cookie(w, r, customerCookie, "", -1)
-		w.WriteHeader(204)
-	})
+		mux.HandleFunc("POST /checkout/api/logout", func(w http.ResponseWriter, r *http.Request) {
+			if e := s.Auth.Store.RevokeCustomer(r.Context(), sha256.Sum256([]byte(cookieValue(r, customerCookie)))); e != nil {
+				w.WriteHeader(503)
+				return
+			}
+			s.cookie(w, r, customerCookie, "", -1)
+			w.WriteHeader(204)
+		})
+	}
 	mux.HandleFunc("GET /checkout/api/session", func(w http.ResponseWriter, r *http.Request) {
 		p, ok := verify(r)
-		reply(w, 200, map[string]any{"ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
+		reply(w, 200, map[string]any{"basket": Enabled("basket"), "order": Enabled("order"), "payment": Enabled("payment"), "discount": Enabled("discount"), "referral": Enabled("referral"), "wishlist": Enabled("wishlist"), "reviews": Enabled("reviews"), "ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
 	})
-	mux.HandleFunc("POST /checkout/api/place", func(w http.ResponseWriter, r *http.Request) {
-		p, ok := verify(r)
-		if !ok {
-			w.WriteHeader(401)
-			return
-		}
-		s.place(w, r, p)
-	})
+	if Enabled("basket") {
+		mux.HandleFunc("POST /checkout/api/place", func(w http.ResponseWriter, r *http.Request) {
+			p, ok := verify(r)
+			if !ok {
+				w.WriteHeader(401)
+				return
+			}
+			s.place(w, r, p)
+		})
+	}
 	// Only personal actions are available with the storefront cookie.
 	for _, route := range shopperRoutes {
 		method, path, _ := strings.Cut(route, " ")
+		if !registered.checkoutPath(path) {
+			continue
+		}
 		mux.HandleFunc(method+" /checkout/api/"+path, func(w http.ResponseWriter, r *http.Request) {
 			if id := r.PathValue("id"); id != "" && uuid.Validate(id) != nil {
 				w.WriteHeader(404)
@@ -181,6 +192,10 @@ func (s Checkout) place(w http.ResponseWriter, r *http.Request, p CustomerIdenti
 	}
 	if in.BasketID == uuid.Nil || in.AddressID == uuid.Nil || in.Updated.IsZero() || len(in.ReferralCode) > 100 {
 		bad(w, "InvalidCheckout")
+		return
+	}
+	if !Enabled("referral") && strings.TrimSpace(in.ReferralCode) != "" {
+		w.WriteHeader(400)
 		return
 	}
 	if in.PaymentMethod == 1 && !s.online() {

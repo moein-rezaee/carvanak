@@ -6,5 +6,9 @@
   "guideEn": "Account favorites",
   "document": "docs/modules/wishlist.md",
   "openapi": "wishlist.openapi.json",
-  "admin": []
+  "admin": [],
+  "requires": [
+    "catalog",
+    "customer"
+  ]
 }
