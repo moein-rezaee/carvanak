@@ -171,6 +171,7 @@ async function run() {
     await p.getByText("ارسال دیدگاه").waitFor();
     await p.goto("/checkout");
     await click("علاقه‌مندی‌ها");
+    await l("#tabs [data-tab=wishlist][aria-pressed=true]").waitFor();
     await l("#screen a").first().click();
     await click("افزودن به سبد خرید");
     await l(".grid").waitFor();

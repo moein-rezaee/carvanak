@@ -204,8 +204,14 @@
     screen.replaceChildren(f);
   }
   function selectTab(id) {
-    for (const b of tabs.querySelectorAll("[data-tab]"))
+    for (const b of tabs.querySelectorAll("[data-tab]")) {
       b.setAttribute("aria-pressed", String(b.dataset.tab === id));
+      if (b.dataset.tab === id && tabs.scrollWidth > tabs.clientWidth)
+        tabs.scrollLeft =
+          b.offsetLeft -
+          tabs.offsetLeft -
+          (tabs.clientWidth - b.offsetWidth) / 2;
+    }
   }
   function locationEditor(f, a) {
     field(
@@ -667,6 +673,7 @@
       submit,
     );
     const grid = el("div", null, "grid");
+    grid.classList.add("purchase");
     grid.append(left, right);
     screen.replaceChildren(grid);
   }
@@ -774,6 +781,7 @@
     screen.replaceChildren(box);
   }
   async function wishlist() {
+    selectTab("wishlist");
     const rows = await request("wishlist"),
       box = panel(t("علاقه‌مندی‌ها", "Favorites"));
     if (!rows.length)
@@ -1123,6 +1131,7 @@
     }
     const overview = panel(t("در یک نگاه", "Overview"));
     const grid = el("div", null, "grid");
+    grid.classList.add("profile");
     grid.append(overview, f);
     screen.replaceChildren(grid);
     const cards = [
@@ -1484,30 +1493,42 @@
     const paymentId = new URLSearchParams(location.search).get("paymentId");
     if (session.payment && paymentId && /^[0-9a-f-]{36}$/i.test(paymentId))
       return receipt(paymentId);
-    if (location.hash === "#profile" || !session.basket) {
+    const requested = location.hash.slice(1);
+    const target = Array.from(tabs.querySelectorAll("[data-tab]")).find(
+      (b) => !b.hidden && b.dataset.tab === requested,
+    );
+    if (target && requested !== "cart") {
       if (session.basket) await merge();
+      return actions[requested]();
+    }
+    if (!session.basket) {
       return profile();
     }
     return cart();
   }
+  const actions = {
+    profile,
+    documents,
+    inbox,
+    referrals,
+    wallet,
+    cart,
+    addresses,
+    orders,
+    wishlist,
+    tickets: async () => {
+      if (!(await request("Me/ProfileStatus")).hasCustomer)
+        return editor({}, true);
+      return tickets();
+    },
+  };
+  window.addEventListener("hashchange", () => run(start));
   tabs.onclick = (e) => {
-    const actions = {
-      profile,
-      documents,
-      inbox,
-      referrals,
-      wallet,
-      cart,
-      addresses,
-      orders,
-      wishlist,
-      tickets: async () => {
-        if (!(await request("Me/ProfileStatus")).hasCustomer)
-          return editor({}, true);
-        return tickets();
-      },
-    };
-    if (e.target.dataset.tab) run(actions[e.target.dataset.tab]);
+    const id = e.target.closest("[data-tab]")?.dataset.tab;
+    if (id) {
+      history.replaceState(null, "", location.pathname);
+      run(actions[id]);
+    }
   };
   $("#leave").onclick = () =>
     run(async () => {

@@ -1,14 +1,3 @@
-/* Neutral management surfaces. Control tones inherit the shared palette. */
-body:not(.dark) {
-  --soft: #f5f7fa;
-  --bg: #fff;
-  --line: #e1e6ec;
-  --ink: #202935;
-  --muted: #586575;
-  --tint: #eaf0f6;
-  --series: #34465b;
-  --shadow: 0 12px 40px #15294312;
-}
 body:not(.dark) .profile b {
   background: var(--tint);
   color: var(--series);

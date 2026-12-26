@@ -81,3 +81,37 @@ if (admin) {
   revealPage()
   window.addEventListener('hashchange', revealPage)
 }
+
+import Overview from "./Overview.vue"
+if(admin){
+ const bar=document.querySelector<HTMLElement>('.workbar')!
+ const top=document.querySelector('body>header')!
+ const home=document.createElement('a')
+ home.href='#overview'
+ home.textContent=t('پیشخوان','Overview')
+ bar.prepend(home)
+ const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',reviews:'messages-square',themes:'store'}
+ for(const a of bar.querySelectorAll('a')){
+ const id=a.hash.slice(1)
+ a.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="/assets/navigation.svg#'+(icons[id]||'layers')+'"/></svg>')
+ }
+ top.prepend(document.querySelector('.admin-search')!)
+ const dark=document.createElement('button')
+ dark.type='button'
+ dark.setAttribute('aria-label',t('تغییر روشنایی','Toggle theme'))
+ function theme(on:boolean){
+ document.body.classList.toggle('dark',on)
+ dark.setAttribute('aria-pressed',String(on))
+ dark.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#'+(on?'sun':'moon')+'"/></svg>'
+ }
+ dark.onclick=()=>{theme(!document.body.classList.contains('dark'));localStorage.setItem('admin-theme',document.body.classList.contains('dark')?'dark':'light')}
+ theme(localStorage.getItem('admin-theme')==='dark')
+ top.append(dark)
+ createApp(Overview,{pages,t}).mount('#overview')
+ function mark(){
+ const id=location.hash||'#overview'
+ for(const a of bar.querySelectorAll('a')){if(a.hash===id){a.setAttribute('aria-current','page');bar.scrollTop=a.offsetTop-bar.clientHeight/2}else a.removeAttribute('aria-current')}
+ }
+ mark()
+ window.addEventListener('hashchange',mark)
+}

@@ -1,13 +1,6 @@
 @import "./ui/table.css";
 @import "./ui/controls.css";
 body[data-mode="admin"] {
-  --brand: #941b40;
-  --bg: white;
-  --line: #dce1ea;
-  --ink: #212936;
-  --muted: #596578;
-  --soft: #f4f6fa;
-  --tint: #fff4f6;
   accent-color: var(--brand);
   color: var(--ink);
   background: #f4f6f9;

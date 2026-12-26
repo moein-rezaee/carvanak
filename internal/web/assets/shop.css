@@ -1,4 +1,4 @@
-body{--wine:#91163c;--line:#eee5e8;--soft:#faf7f8;background:#fff;color:#30212a;border-block-start:6px solid #70152f;overflow-wrap:anywhere}
+body{--wine:var(--primary);background:#fff;color:#30212a;border-block-start:6px solid #70152f;overflow-wrap:anywhere}
 header,main,.rail,.shop-end,.journal{width:min(1280px,90%);margin-inline:auto}
 header{height:auto;min-height:84px;gap:clamp(12px,4vw,70px);border:0}
 .brand,.brand svg,.market a:hover,.rail a:hover,.shop-end strong{color:var(--wine)}

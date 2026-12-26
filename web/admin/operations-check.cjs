@@ -54,6 +54,19 @@ async function run() {
         console.error(r.status(), new URL(r.url()).pathname);
     });
     await l(".op").first().waitFor();
+    await l("#overview .metrics article").first().waitFor();
+    assert.equal(await l("#overview .metrics article").count(), 4);
+    for (const width of [390, 1440]) {
+      await p.setViewportSize({ width, height: 900 });
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      const theme = l("body > header button[aria-pressed]");
+      const surface = () => l(".metrics article").first().evaluate(x => getComputedStyle(x).backgroundColor);
+      const light = await surface();
+      await theme.click();
+      assert.notEqual(await surface(), light);
+      await theme.click();
+      assert.equal(await surface(), light);
+    }
     const sections = await l(".op").evaluateAll((els) => els.map((x) => x.id));
     assert.equal(sections.length, 14);
     for (const id of sections) {

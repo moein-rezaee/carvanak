@@ -1,0 +1,114 @@
+@font-face {
+  font-family: Peyda;
+  src: url(PeydaFaNumWeb-Regular.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: Peyda;
+  src: url(PeydaFaNumWeb-Bold.woff2);
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --ink: #30232c;
+  --muted: #70636b;
+  --brand: #941b40;
+  --deep: #701431;
+  --tint: #fbeaf0;
+  --coral: #df5265;
+  --accent: #f7b627;
+  --peach: #fff2d6;
+  --bg: #fff;
+  --soft: #f9f6f7;
+  --line: #eee5e8;
+  --control: 13px;
+  --card: 20px;
+  --dialog: 26px;
+  --gap: 20px;
+  --shadow: 0 12px 40px #46112212;
+  --step: 4px;
+  --body: 15px;
+  --small: 13px;
+  --title: 24px;
+  --ease: 160ms ease;
+}
+.dark {
+  color-scheme: dark;
+  --soft: #15181f;
+  --bg: #1e222b;
+  --line: #333a46;
+  --ink: #e3e6ec;
+  --muted: #abb3c0;
+  --deep: #e3e6ec;
+  --brand: #c5ceda;
+  --tint: #303947;
+  --primary: #414e61;
+  --shadow: 0 12px 40px #0002;
+}
+:root {
+  --focus: #2563eb;
+  --primary: var(--brand);
+  --primary-text: #941b40;
+  --primary-soft: #fbeaf0;
+  --secondary: var(--coral);
+  --secondary-text: #ad324a;
+  --secondary-soft: #ffedf0;
+  --accent-text: #784800;
+  --accent-soft: #fff4d4;
+  --success: #15803d;
+  --success-text: #146536;
+  --success-soft: #e3f6eb;
+  --info: #2563eb;
+  --info-text: #174eb5;
+  --info-soft: #eaf1ff;
+  --warning: #d97706;
+  --warning-text: #8c4705;
+  --warning-soft: #fff1d9;
+  --danger: #dc2626;
+  --danger-text: #b91c1c;
+  --danger-soft: #ffebeb;
+  --default: #334155;
+  --default-text: #334155;
+  --default-soft: #e9eef4;
+  --neutral: #64748b;
+  --neutral-text: #475569;
+  --neutral-soft: #f1f5f9;
+  --disabled: #cbd5e1;
+  --disabled-text: #435166;
+  --disabled-soft: #e2e8f0;
+}
+.dark {
+  --focus: #b8cce4;
+  --primary-text: #e7afc1;
+  --primary-soft: #402e3c;
+  --secondary-text: #edb3af;
+  --secondary-soft: #403039;
+  --accent-text: #e4c384;
+  --accent-soft: #3c3429;
+  --success-text: #91cfb4;
+  --success-soft: #203a35;
+  --info-text: #a2c2e9;
+  --info-soft: #24374c;
+  --warning-text: #e2bb86;
+  --warning-soft: #3c3228;
+  --danger-text: #e7a5a9;
+  --danger-soft: #412c35;
+  --default-text: #d8dfe9;
+  --default-soft: #343c48;
+  --neutral-text: #b8cce4;
+  --neutral-soft: #2c343e;
+  --disabled-text: #b0b8c2;
+  --disabled-soft: #303845;
+  --disabled: #485362;
+}
+/* Neutral management surfaces. Control tones inherit the shared palette. */
+body[data-mode="admin"]:not(.dark),body[data-mode="account"]:not(.dark) {
+  --soft: #f5f7fa;
+  --bg: #fff;
+  --line: #e1e6ec;
+  --ink: #202935;
+  --muted: #586575;
+  --tint: #eaf0f6;
+  --series: #34465b;
+  --shadow: 0 12px 40px #15294312;
+}
