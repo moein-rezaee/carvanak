@@ -190,6 +190,7 @@ identity	GET /checkout/api/my-attributions/search	shopper	-
 identity	GET /checkout/api/my-attributions/summary	shopper	-
 identity	GET /checkout/api/referrer-types/search	shopper	-
 identity	PUT /checkout/api/inbox/channels	shopper	-
+identity	PUT /checkout/api/Me/Addresses/{id}/primary	shopper	-
 integration	GET /api/v1/integration/keys	operations	owner
 integration	POST /api/v1/integration/keys	operations	owner
 integration	DELETE /api/v1/integration/keys/{id}	operations	owner

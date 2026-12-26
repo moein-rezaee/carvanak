@@ -395,6 +395,10 @@ func me(repo Repository, q Request) (any, error) {
 	case "GetCustomer":
 		return dto(repo, "Customer", r)
 	case "GetAddresses":
+		// Legacy accounts may have zero or multiple defaults. Project one consistently.
+		if q.SinglePrimary {
+			choosePrimary(addresses, "")
+		}
 		return project(repo, "Address", addresses)
 	case "UpdateCustomer":
 		if in["customerType"] != nil && in.Text("customerType") != r.Text("customerType") {
@@ -432,10 +436,62 @@ func me(repo Repository, q Request) (any, error) {
 			return nil, Fault{404, "", ""}
 		}
 	}
+	if q.Action == "SetPrimary" {
+		return nil, savePrimary(repo, addresses, q.ID)
+	}
 	if q.Validate != nil {
 		if e = q.Validate("MeAddress", in); e != nil {
 			return nil, e
 		}
 	}
-	return execute(repo, q)
+	if !q.SinglePrimary {
+		return execute(repo, q)
+	}
+	out, err := execute(repo, q)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := repo.Find("Address", "customerId", r.Text("id"))
+	if err != nil {
+		return nil, err
+	}
+	selected := ""
+	if q.Action != "Delete" && in["isMain"] == true {
+		selected = out.(Row).Text("id")
+	}
+	return out, savePrimary(repo, rows, selected)
+}
+
+// Prefer the explicit selection, then a previous main address, then the first remaining row.
+func choosePrimary(rows []Row, id string) {
+	if len(rows) == 0 {
+		return
+	}
+	if id == "" {
+		id = rows[0].Text("id")
+		for _, row := range rows {
+			if row["isMain"] == true {
+				id = row.Text("id")
+				break
+			}
+		}
+	}
+	for _, row := range rows {
+		row["isMain"] = row.Text("id") == id
+	}
+}
+func savePrimary(repo Repository, rows []Row, id string) error {
+	old := make([]any, len(rows))
+	for i, a := range rows {
+		old[i] = a["isMain"]
+	}
+	choosePrimary(rows, id)
+	for i, a := range rows {
+		if old[i] != a["isMain"] {
+			if e := repo.Save("Address", a); e != nil {
+				return e
+			}
+		}
+	}
+	return nil
 }

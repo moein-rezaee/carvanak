@@ -73,9 +73,23 @@ async function run() {
     await fill("address", "بلوار ارم");
     await click("ذخیرهٔ نشانی");
     await p.getByText("شرکت", { exact: true }).waitFor();
+    await click("انتخاب به‌عنوان اصلی");
+    await p.getByText("شرکت · اصلی").waitFor();
+    await p.reload();
+    await l("[name=addressId]").waitFor();
+    assert.match(
+      await l("[name=addressId] option:checked").innerText(),
+      /شرکت/,
+    );
+    await click("نشانی‌ها");
+    await p.getByText("شرکت · اصلی").waitFor();
+    assert.equal(
+      await l(".line strong").filter({ hasText: "اصلی" }).count(),
+      1,
+    );
     p.once("dialog", (d) => d.accept());
     await l(".line").filter({ hasText: "شرکت" }).getByText("حذف").click();
-    await p.getByText("شرکت", { exact: true }).waitFor({ state: "detached" });
+    await p.getByText("خانه · اصلی").waitFor();
     await click("سبد خرید");
     await click("+");
     await p.getByText("2", { exact: true }).waitFor();

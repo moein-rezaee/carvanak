@@ -2502,6 +2502,54 @@
           }
         }
       }
+    },
+    "/checkout/api/Me/Addresses/{id}/primary": {
+      "put": {
+        "summary": "Set primary delivery address",
+        "tags": [
+          "Shopper"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Invalid request, expired session, ownership error, stale cart or provider unavailable"
+          },
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "description": "Select one of the signed-in customer’s addresses. Replaces the previous default atomically.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

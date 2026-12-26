@@ -41,6 +41,7 @@ type Store interface {
 }
 type Service struct{ Store Store }
 type Request struct {
+	SinglePrimary                 bool
 	Validate                      func(string, Row) error
 	Kind, Action, ID, Phone, Sort string
 	Desc, Exact                   bool

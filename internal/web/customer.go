@@ -53,6 +53,9 @@ func (p CustomerIdentity) allows(key string) bool {
 	return false
 }
 func customerHTTP(s customer.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc) http.HandlerFunc {
+	return customerRoutesHandler(s, verify, owner, next, false)
+}
+func customerRoutesHandler(s customer.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc, singlePrimary bool) http.HandlerFunc {
 	return catalogRecovery(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/api/"), "/")
 		parts := strings.Split(path, "/")
@@ -150,7 +153,7 @@ func customerHTTP(s customer.Service, verify CustomerVerifier, owner catalogAuth
 			reply(w, 200, customer.Row{"isAuthenticated": true, "claims": claims, "hasRoleClaim": p.Role == "SuperAdmin", "hasScopeClaim": strings.Contains(strings.Join(p.Scopes, " "), "customer.read")})
 			return
 		}
-		q := customer.Request{Kind: route.Kind, Action: route.Action, ID: id, Phone: strings.TrimSpace(p.VerifiedPhone)}
+		q := customer.Request{SinglePrimary: singlePrimary, Kind: route.Kind, Action: route.Action, ID: id, Phone: strings.TrimSpace(p.VerifiedPhone)}
 		if !customerQuery(w, r, &q) {
 			return
 		}

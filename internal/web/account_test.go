@@ -1,6 +1,7 @@
 package web
 
 import (
+	"carvanak/internal/customer"
 	"carvanak/internal/notification"
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/sqlite"
@@ -49,6 +50,20 @@ func TestAccountIsolation(t *testing.T) {
 	if !strings.Contains(call("a", "GET", "Me/Customer", "", 200), "لیلا") || strings.Contains(call("b", "GET", "Me/Customer", "", 200), "لیلا") {
 		t.Fatal("profile")
 	}
+	owner, _, err := s.Customers.BasketProfile(ctx, testPhone)
+	if err != nil || owner == "" {
+		t.Fatal(owner, err)
+	}
+	address := uuid.NewString()
+	if err = d.CustomerTransaction(ctx, func(repo customer.Repository) error {
+		return repo.Save("Address", customer.Row{"customerId": owner, "id": address, "title": "Home"})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	primary := "Me/Addresses/" + address + "/primary"
+	call("b", "PUT", primary, "{}", 404)
+	call("a", "PUT", primary, "{}", 204)
+	call("a", "PUT", primary, "{}", 204)
 	var box struct {
 		Items []struct {
 			ID   string

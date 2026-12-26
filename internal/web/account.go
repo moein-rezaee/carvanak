@@ -31,6 +31,24 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 			h(w, r, p)
 		})
 	}
+	add("PUT /checkout/api/Me/Addresses/{id}/primary", func(w http.ResponseWriter, r *http.Request, p CustomerIdentity) {
+		id := r.PathValue("id")
+		if uuid.Validate(id) != nil {
+			w.WriteHeader(404)
+			return
+		}
+		_, err := s.Customers.Execute(r.Context(), customer.Request{Kind: "Me", Action: "SetPrimary", Phone: p.VerifiedPhone, ID: id})
+		if err != nil {
+			var fault customer.Fault
+			if errors.As(err, &fault) {
+				w.WriteHeader(404)
+			} else {
+				w.WriteHeader(503)
+			}
+			return
+		}
+		w.WriteHeader(204)
+	})
 	for _, verb := range []string{"POST", "PUT"} {
 		add(verb+" /checkout/api/profile", func(w http.ResponseWriter, r *http.Request, p CustomerIdentity) {
 			var in struct{ FirstName, LastName string }

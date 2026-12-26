@@ -68,7 +68,7 @@ func (s Checkout) Handler() http.Handler {
 	if s.Feedback != nil {
 		s.feedbackRoutes(mux, verify)
 	}
-	mine := customerHTTP(s.Customers, verify, nil, http.NotFound)
+	mine := customerRoutesHandler(s.Customers, verify, nil, http.NotFound, true)
 	var self http.Handler = basketHTTP(s.Carts, verify, nil, mine, nil, s.Shop)
 	support := Enabled("ticketing") && s.Tickets != nil && s.Library != nil
 	if support {

@@ -284,7 +284,9 @@
       "yes",
       false,
     );
-    main.checked = signup || !!a.isMain;
+    main.checked =
+      signup || !!a.isMain || (!a.id && !(await request(addrPath)).length);
+    main.disabled = main.checked;
     if (!provinces.length)
       f.append(
         el(
@@ -320,6 +322,14 @@
           "p",
           [a.city?.name, a.address, a.postalCode].filter(Boolean).join(" · "),
         ),
+        ...(!a.isMain
+          ? [
+              button(t("انتخاب به‌عنوان اصلی", "Make primary"), async () => {
+                await request(addrPath + "/" + a.id + "/primary", "PUT", {});
+                await addresses();
+              }),
+            ]
+          : []),
         button(t("ویرایش", "Edit"), () => editor(a)),
         button(t("حذف", "Delete"), async () => {
           if (confirm(t("نشانی حذف شود؟", "Delete address?"))) {
@@ -473,8 +483,8 @@
     for (const a of addrs)
       address.add(new Option(a.title + " · " + a.address, a.id));
     address.value =
-      addrs.find((a) => a.id === c.addressId)?.id ||
       addrs.find((a) => a.isMain)?.id ||
+      addrs.find((a) => a.id === c.addressId)?.id ||
       addrs[0].id;
     const delivery = field(
       right,
@@ -1057,11 +1067,17 @@
         },
       ),
     );
-    const prefs = form(t("تنظیمات دریافت", "Delivery settings"), async (d) => {
-      await request("inbox/channels", "PUT", { sms: !!d.sms, push: !!d.push });
-      await inbox(page);
-      notice.textContent = t("تنظیمات ذخیره شد.", "Preferences saved.");
-    });
+    const prefs = form(
+      t("ترجیحات دریافت من", "My notification preferences"),
+      async (d) => {
+        await request("inbox/channels", "PUT", {
+          sms: !!d.sms,
+          push: !!d.push,
+        });
+        await inbox(page);
+        notice.textContent = t("تنظیمات ذخیره شد.", "Preferences saved.");
+      },
+    );
     for (const [key, label] of [
       ["sms", t("پیامک‌های غیرورودی", "Non-login SMS")],
       ["push", t("پوش روی دستگاه‌های متصل به شماره", "Push on linked devices")],
