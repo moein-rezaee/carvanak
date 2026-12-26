@@ -17,6 +17,7 @@ type pushReport interface {
 	PushCounts(context.Context) (int, int, error)
 }
 type wishReport interface {
+	WishCounts(context.Context, []string) (map[string]int, error)
 	PopularWishes(context.Context, int) ([]string, []int, error)
 }
 
@@ -60,6 +61,10 @@ func OwnerOperations(m *http.ServeMux, store identity.Store, sessions ownerActiv
 	}
 	if Enabled("wishlist") {
 		route("GET /admin/api/popular-wishes", func(r *http.Request) (any, error) {
+			if ids := r.URL.Query()["item"]; len(ids) > 0 && len(ids) <= 100 {
+				counts, e := wishes.WishCounts(r.Context(), ids)
+				return map[string]any{"counts": counts}, e
+			}
 			page, _ := strconv.Atoi(r.URL.Query().Get("pageNumber"))
 			if page < 1 || page > 1000000 {
 				page = 1

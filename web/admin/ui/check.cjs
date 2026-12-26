@@ -1,3 +1,4 @@
+const pickChoice=require("./pick.cjs")
 // Optional browser QA. Run from repository root with playwright-core on NODE_PATH.
 const { chromium } = require("playwright-core"),
   { pathToFileURL } = require("node:url"),
@@ -37,7 +38,7 @@ const { chromium } = require("playwright-core"),
     await shot("controls");
     await click(".stage button");
     assert.match(await p.locator("output").innerText(), /سبد/);
-    await p.locator(".knobs select").last().selectOption("busy");
+    await pickChoice(p.locator(".knobs select").last(),"busy");
     assert.ok(await p.locator(".stage button").first().isDisabled());
     await go("validation");
     await click("form button");
@@ -141,8 +142,8 @@ const { chromium } = require("playwright-core"),
     await key("Enter");
     assert.equal(await start.inputValue(), "۱۴۰۴/۰۱/۰۱");
     await p.locator(".ck-date button").last().click();
-    await p.locator("dialog[open] select").last().selectOption("1404");
-    await p.locator("dialog[open] select").first().selectOption("1");
+    await pickChoice(p.locator("dialog[open] select").last(),"1404");
+    await pickChoice(p.locator("dialog[open] select").first(),"1");
     await click("dialog[open] .ck-grid button");
     await start.fill("۱۴۰۵/۰۱/۰۱");
     await key("Enter");

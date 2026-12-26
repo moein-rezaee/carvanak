@@ -3,6 +3,7 @@ package sqlite
 import (
 	"carvanak/internal/wishlist"
 	"context"
+	"encoding/json"
 )
 
 func (d DB) Favorites(c context.Context, u string) ([]string, error) {
@@ -52,4 +53,27 @@ func (d DB) PopularWishes(ctx context.Context, offset int) ([]string, []int, err
 		counts = append(counts, n)
 	}
 	return ids, counts, rows.Err()
+}
+
+// WishCounts returns counts for one visible page without exposing customer data.
+func (d DB) WishCounts(ctx context.Context, ids []string) (map[string]int, error) {
+	raw, e := json.Marshal(ids)
+	if e != nil {
+		return nil, e
+	}
+	rows, e := d.QueryContext(ctx, "SELECT item,count(*) FROM wishlist_items WHERE item IN (SELECT value FROM json_each(?)) GROUP BY item", string(raw))
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for rows.Next() {
+		var id string
+		var n int
+		if e = rows.Scan(&id, &n); e != nil {
+			return nil, e
+		}
+		out[id] = n
+	}
+	return out, rows.Err()
 }

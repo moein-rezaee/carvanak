@@ -36,8 +36,8 @@ func (d DB) Score(c context.Context, t ratings.Target, u string) (s ratings.Summ
 	}
 	return
 }
-func (d DB) PendingRatings(c context.Context) ([]ratings.Vote, error) {
-	rows, e := d.QueryContext(c, "SELECT public_id,kind,target,stars,state FROM ratings_votes WHERE state='pending' ORDER BY id LIMIT 100")
+func (d DB) PendingRatings(c context.Context, item string) ([]ratings.Vote, error) {
+	rows, e := d.QueryContext(c, "SELECT public_id,kind,target,stars,state FROM ratings_votes WHERE state='pending' AND (?='' OR (kind='product' AND target=?)) ORDER BY id LIMIT 100", item, item)
 	if e != nil {
 		return nil, e
 	}

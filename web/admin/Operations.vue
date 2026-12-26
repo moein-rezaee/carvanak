@@ -1,4 +1,7 @@
 <script setup>
+import RecordDetails from "./RecordDetails.vue"
+import TicketInbox from "./TicketInbox.vue"
+import SelectBox from "./ui/SelectBox.vue"
 import RowAction from "./ui/RowAction.vue"
 import CustomerContacts from "./CustomerContacts.vue"
 import {ask} from "./ui/confirm"
@@ -152,16 +155,19 @@ const rows = computed(() => {
         ? v.keys
         : null;
 });
+const types=ref({})
 const display = computed(
-  () => rows.value?.map((row, i) => ({ ...row, _idx: i })) || [],
+  () => rows.value?.map((row, i) => ({ ...row, ...(p.module==="referral"&&row.typeId?{referralType:types.value[row.typeId]||"—"}:{}), _idx: i })) || [],
 );
 const cols = computed(() => {
   const keys = Array.from(new Set(display.value.flatMap(row=>Object.keys(row)))).filter(
     (k) =>
       k !== "_idx" &&
+      !(["referral","customer","discount"].includes(p.module)&&(/Id$/.test(k)||k==="id")) &&
       display.value.some((r) => r[k] != null && typeof r[k] !== "object"),
   );
   const first = [
+    "displayName","referralType",
     "number",
     "subject",
     "title",
@@ -191,7 +197,9 @@ const cols = computed(() => {
       width: 150,
       type: typeof display.value.find(r=>r[key]!=null)?.[key] === "number" ? "number" : "text",
       format: (v) =>
-        typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) : v,
+        v==null||v===""?"—":key==="customerType"&&[1,2].includes(Number(v))?(Number(v)===1?t("حقیقی","Individual"):t("حقوقی","Company")):typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) :
+        /At(Utc)?$/.test(key)&&typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString(t("fa-IR","en"),{dateStyle:"short",timeStyle:"short"}):
+        p.module==="referral"&&key==="status"&&[1,2].includes(v)?(v===1?t("فعال","Active"):t("معلق","Suspended")):v,
     }));
 });
 const base = computed(() => doc.value?.servers?.[0]?.url || "");
@@ -297,6 +305,7 @@ function url(a) {
       path = path.replace("{" + k.name + "}", encodeURIComponent(v));
     } else if (v != null && v !== "") q.set(k.name, v);
   }
+  if(a.path==="/tickets/search")q.set("preview","1")
   return base.value + path + (q.size ? "?" + q : "");
 }
 async function run() {
@@ -343,6 +352,11 @@ async function run() {
     );
     if (!opened.value) return;
     result.value = out;
+    if(p.module==="referral"&&a.path==="/referrers/search"){
+      send(base.value+"/referrer-types/search?pageNumber=1&pageSize=100").then(v=>{
+       types.value=Object.fromEntries((v?.items||[]).map(x=>[x.id,x.name]))
+      }).catch(()=>{})
+    }
     if (a.method !== "get") {
       quick.value=false
       notice.value = t("عملیات انجام شد.", "Saved.");
@@ -411,14 +425,14 @@ const selectedRow = computed(
         </div>
         <component :is="quick?Overlay:'div'" v-bind="quick?{modelValue:true,title:op.title}:{}" @update:model-value="v=>{if(!v)back()}">
         <Notice v-if="quick && error" tone="danger">{{error}}</Notice>
-        <form v-show="advanced || op!==homeOp || (!rows && !busy)" class="action-form" :data-method="op.method" @submit.prevent="run">
+        <form v-show="advanced || (op.method!=='get' || !selectedRow) && (op!==homeOp || (!rows && !busy))" class="action-form" :data-method="op.method" @submit.prevent="run">
           <div class="action-heading">
           <strong>{{op.title}}</strong>
           <span>{{op.method==="get"?t("مشاهده","Read"):op.method==="delete"?t("حذف","Delete"):op.method==="post"?t("ثبت یا اجرا","Submit"):t("ویرایش","Edit")}}</span>
           </div>
           <label v-show="advanced || (!quick && !rows && op===homeOp)"
             >{{ t("عملیات", "Action")
-            }}<select
+            }}<SelectBox><select
               :value="selected"
               :disabled="busy"
               @change="choose(ops.find((a) => a.key === $event.target.value))"
@@ -426,7 +440,7 @@ const selectedRow = computed(
               <option v-for="a in ops" :key="a.key" :value="a.key">
                 {{ a.title }}
               </option>
-            </select></label
+            </select></SelectBox></label
           >
           <fieldset :key="selected" :disabled="busy" class="op-fields">
             <OpField
@@ -473,7 +487,8 @@ const selectedRow = computed(
           </Button>
         </form>
         </component>
-        <template v-if="rows">
+        <TicketInbox v-if="module==='ticketing' && op===homeOp && rows && !advanced" :initial="result" :base="base" :t="t" :write="write" />
+        <template v-else-if="rows && !detail">
           <small v-if="paged && rows.length">{{ t('جست‌وجو، فیلتر و مرتب‌سازی جدول روی همین صفحه انجام می‌شود.', 'Table search, filters and sorting apply to this page.') }}</small>
           <DataTable
             v-if="cols.length"
@@ -496,9 +511,9 @@ const selectedRow = computed(
           <div v-if="paged" class="dt server-footer">
             <div class="dt-foot">
               <label v-if="op.params.some(k=>k.name==='pageSize')" class="page-size">{{t('ردیف','Rows')}}
-                <select v-model.number="params.pageSize" :disabled="busy" @change="move(1-page)">
+                <SelectBox><select v-model.number="params.pageSize" :disabled="busy" @change="move(1-page)">
                   <option v-for="n in [10,20,50,100]" :key="n" :value="n">{{n.toLocaleString(t('fa','en'))}}</option>
-                </select>
+                </select></SelectBox>
               </label>
               <span aria-live="polite">{{t('صفحهٔ ','Page ')}}{{page.toLocaleString(t('fa','en'))}}</span>
               <Pagination v-if="page>1 || next" :model-value="page" :locale="t('fa','en')"
@@ -521,8 +536,9 @@ const selectedRow = computed(
           }}
         </p>
         <CustomerContacts v-if="module==='customer' && selectedRow?.id && op.resource?.endsWith('Customer') && op.method==='get'" :key="selectedRow.id" :customer="selectedRow" :write="write" :t="t" @reload="reloadCustomer"/>
+        <RecordDetails v-if="selectedRow&&['customer','referral','discount'].includes(module)" :record="selectedRow" :types="types" :module="module" :t="t"/>
         <OpValue
-          v-if="detail != null || (!rows && result != null)"
+          v-else-if="detail != null || (!rows && result != null)"
           :value="detail ?? result"
           :t="t"
         />

@@ -2,17 +2,19 @@ package web
 
 import (
 	"carvanak/internal/reviews"
+	"context"
 	"net/http"
+	"strings"
 )
 
-func reviewRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthenticator, products variantReader, store reviews.Store) {
+func reviewRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthenticator, products variantReader, store reviews.Store, names func(context.Context, []string) (map[string]string, error)) {
 	const base = "/checkout/api/"
 	m.HandleFunc("GET "+base+"moderation", func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := owner(r); !ok {
 			w.WriteHeader(403)
 			return
 		}
-		rows, e := store.Opinions(r.Context(), "", "")
+		rows, e := store.PendingOpinions(r.Context(), r.URL.Query().Get("item"))
 		if e != nil {
 			w.WriteHeader(503)
 			return
@@ -20,6 +22,18 @@ func reviewRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 		ids := make([]string, len(rows))
 		for i, v := range rows {
 			ids[i] = v.Item
+		}
+		if Enabled("customer") && r.URL.Query().Get("authors") == "1" {
+			phones := make([]string, len(rows))
+			for i, v := range rows {
+				phones[i] = v.Subject
+			}
+			labels, err := names(r.Context(), phones)
+			if err == nil {
+				for i, v := range rows {
+					rows[i].Author = labels[v.Subject]
+				}
+			}
 		}
 		items, e := products.items(r, ids)
 		if e != nil {
@@ -33,15 +47,20 @@ func reviewRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 			w.WriteHeader(403)
 			return
 		}
-		var in struct{ Approve *bool }
+		var in struct {
+			Approve *bool
+			Reply   string
+		}
 		if !taxonomyBody(w, r, &in) {
 			return
 		}
-		if in.Approve == nil {
+		in.Reply = strings.TrimSpace(in.Reply)
+		answer := reviews.Review{Text: in.Reply}
+		if in.Approve == nil || in.Reply != "" && (!*in.Approve || !answer.Valid()) {
 			w.WriteHeader(400)
 			return
 		}
-		ok, e := store.Moderate(r.Context(), r.PathValue("id"), *in.Approve)
+		ok, e := store.ModerateWithReply(r.Context(), r.PathValue("id"), *in.Approve, in.Reply)
 		if e != nil {
 			w.WriteHeader(503)
 		} else if !ok {

@@ -73,6 +73,11 @@ func TestTeamLifecycle(t *testing.T) {
 		t.Fatal(e)
 	}
 	call(staff, "GET", team, "", 401)
+	call("", "GET", "/admin/api/me", "", 401)
+	call(staff, "PUT", "/admin/api/me", `{"name":"Staff Only","phone":"12345"}`, 204)
+	if strings.Contains(call(token, "GET", "/admin/api/me", "", 200), "Staff Only") || !strings.Contains(call(staff, "GET", "/admin/api/me", "", 200), "Staff Only") {
+		t.Fatal("staff profile isolation")
+	}
 	call(staff, "GET", "/v1/api/Coupons", "", 204)
 	call(staff, "POST", "/v1/api/Coupons", "{}", 403)
 	call(token, "POST", team, `{"role":{"id":"`+role.ID+`","name":"sales","scopes":["discount.write"]}}`, 204)

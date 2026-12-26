@@ -1,6 +1,32 @@
 package customer
 
-import "context"
+import (
+	"context"
+	"strings"
+)
+
+func (s Service) DisplayNames(ctx context.Context, phones []string) (map[string]string, error) {
+	names := map[string]string{}
+	if s.Store == nil || len(phones) == 0 {
+		return names, nil
+	}
+	err := s.Store.CustomerTransaction(ctx, func(repo Repository) error {
+		for _, phone := range phones {
+			if _, ok := names[phone]; ok || phone == "" {
+				continue
+			}
+			r, e := byPhone(repo, phone)
+			if e != nil {
+				return e
+			}
+			if r != nil {
+				names[phone] = strings.TrimSpace(r.Text("firstName") + " " + r.Text("lastName"))
+			}
+		}
+		return nil
+	})
+	return names, err
+}
 
 // BasketProfile resolves ownership using the same verified phone as Me.
 func (s Service) BasketProfile(ctx context.Context, phone string) (id string, ids []string, err error) {

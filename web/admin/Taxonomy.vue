@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SelectBox from "./ui/SelectBox.vue"
 import TermTree from "./ui/TermTree.vue"
 import {ask} from "./ui/confirm"
 import { ref, computed } from "vue";
@@ -279,7 +280,7 @@ function assign() {
           />
           <label v-if="active === 'category'"
             >{{ t("والد", "Parent")
-            }}<select v-model="edit.parent">
+            }}<SelectBox><select v-model="edit.parent">
               <option value="">{{ t("ریشه", "Root") }}</option>
               <option
                 v-for="p in paths"
@@ -289,7 +290,7 @@ function assign() {
               >
                 {{ p.name }}
               </option>
-            </select></label
+            </select></SelectBox></label
           >
           <div v-if="active !== 'attribute'" class="pair">
             <Field
@@ -331,11 +332,11 @@ function assign() {
           <template v-else
             ><label
               >{{ t("نوع مقدار", "Value type")
-              }}<select v-model="edit.type">
+              }}<SelectBox><select v-model="edit.type">
                 <option v-for="[key, label] in types" :key="key" :value="key">
                   {{ label }}
                 </option>
-              </select></label
+              </select></SelectBox></label
             >
             <label v-if="edit.type === 'choice'"
               >{{ t("هر گزینه در یک سطر", "One option per line")
@@ -397,12 +398,12 @@ function assign() {
           <h2>{{ selected.name }}</h2>
           <label
             >{{ t("برند", "Brand")
-            }}<select v-model="profile.brand">
+            }}<SelectBox><select v-model="profile.brand">
               <option value="">—</option>
               <option v-for="b in brands" :key="b.id" :value="b.id">
                 {{ b.name }}
               </option>
-            </select></label
+            </select></SelectBox></label
           >
           <fieldset v-if="paths.length">
             <legend>{{ t("دسته‌ها", "Categories") }}</legend>
@@ -416,7 +417,7 @@ function assign() {
           </fieldset>
           <label v-if="profile.categories.length > 1"
             >{{ t("دستهٔ اصلی", "Primary category")
-            }}<select required v-model="profile.primary">
+            }}<SelectBox><select required v-model="profile.primary">
               <option
                 v-for="p in paths.filter((p) =>
                   profile.categories.includes(p.id),
@@ -426,12 +427,12 @@ function assign() {
               >
                 {{ p.name }}
               </option>
-            </select></label
+            </select></SelectBox></label
           >
           <label v-for="a in attrs" :key="a.id"
             >{{ a.name }}
-            <select
-              v-if="a.type === 'choice' || a.type === 'boolean'"
+            <SelectBox v-if="a.type === 'choice' || a.type === 'boolean'"><select
+
               v-model="profile.values[a.id]"
             >
               <option value="">—</option>
@@ -450,7 +451,7 @@ function assign() {
                     : opt
                 }}
               </option>
-            </select>
+            </select></SelectBox>
             <input
               v-else
               v-model="profile.values[a.id]"

@@ -1,3 +1,4 @@
+const pickChoice=require("./ui/pick.cjs")
 // Run only against an isolated, seeded pilot. Never submit mutations.
 const { chromium } = require("playwright-core"),
   fs = require("node:fs"),
@@ -61,7 +62,7 @@ async function run() {
       if (await action.count()) {
         const choices = await action.locator("option").allTextContents();
         for (let i = 0; i < choices.length; i++) {
-          await action.selectOption({ index: i });
+          await pickChoice(action,{ index: i });
           await shot(id + "-action-" + i, root.locator(".action-form"));
           if (id === "coupons" && i === 1) {
             const field = root.locator(".operation-date").first();
@@ -81,6 +82,11 @@ async function run() {
         await root.locator(".team button").first().click();
         await shot("role-editor", root.locator(".team form"));
       }
+    }
+    if(process.env.ADMIN_ONLY){
+      assert.deepEqual(issues,[])
+      console.log("PASS",count,"admin actions",out)
+      return
     }
     for (const [id, path, selector] of [
       ["modules", "/admin#registry", ".module-index .dt"],

@@ -93,6 +93,12 @@ func TestTicketAPI(t *testing.T) {
 		t.Fatal("stats")
 	}
 	call("admin", "tickets/reply", note, 200)
+	if call("admin", "tickets/search?preview=1", "", 200)["items"].([]any)[0].(map[string]any)["lastText"] != "secret-note" {
+		t.Fatal("missing staff preview")
+	}
+	if _, ok := call("buyer", "my-tickets/search?preview=1", "", 200)["items"].([]any)[0].(map[string]any)["lastText"]; ok {
+		t.Fatal("private preview leaked")
+	}
 	if alerts.calls != 0 {
 		t.Fatal("notified note")
 	}

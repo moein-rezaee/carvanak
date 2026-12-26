@@ -180,6 +180,7 @@ var approvedStaffRoutes []byte
 // on an enabled module can grant the legacy handler its request-local privilege.
 func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http.Handler {
 	teamRoutes(m, store, team)
+	staffCardRoutes(m, store, team)
 	rules := http.NewServeMux()
 	var approved map[string][]string
 	if e := json.Unmarshal(approvedStaffRoutes, &approved); e != nil {
@@ -222,7 +223,7 @@ func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http
 			return
 		}
 		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
-		if r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
+		if p == "/admin/api/me" || r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
 			m.ServeHTTP(w, restricted)
 			return
 		}
@@ -241,4 +242,47 @@ func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http
 		}
 		m.ServeHTTP(w, r)
 	})
+}
+
+func staffCardRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
+	handle := http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		if !staffAuthorized(r) {
+			if _, ok := ownerSession(store)(r); !ok {
+				w.WriteHeader(401)
+				return
+			}
+		}
+		id := workerID(r)
+		if r.Method == "GET" {
+			v, e := team.StaffCard(r.Context(), id)
+			if e != nil {
+				w.WriteHeader(503)
+				return
+			}
+			reply(w, 200, v)
+			return
+		}
+		if r.Header.Get("X-Carvanak") != "1" {
+			w.WriteHeader(403)
+			return
+		}
+		var v identity.StaffCard
+		if !taxonomyBody(w, r, &v) {
+			return
+		}
+		v.Name = strings.TrimSpace(v.Name)
+		v.Phone = strings.TrimSpace(v.Phone)
+		if len([]rune(v.Name)) > 90 || len(v.Phone) > 20 || strings.ContainsAny(v.Name, "\r\n\x00") || strings.Trim(v.Phone, "+0123456789 -") != "" {
+			w.WriteHeader(400)
+			return
+		}
+		if team.SaveStaffCard(r.Context(), id, v) != nil {
+			w.WriteHeader(503)
+			return
+		}
+		w.WriteHeader(204)
+	}))
+	m.Handle("GET /admin/api/me", handle)
+	m.Handle("PUT /admin/api/me", handle)
 }

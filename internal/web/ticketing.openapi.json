@@ -1369,6 +1369,10 @@
                           },
                           "updatedAtUtc": {
                             "nullable": true
+                          },
+                          "lastText": {
+                            "type": "string",
+                            "maxLength": 160
                           }
                         }
                       }
@@ -1471,6 +1475,14 @@
               "type": "string"
             },
             "in": "query"
+          },
+          {
+            "name": "preview",
+            "in": "query",
+            "description": "Staff only. Use 1 for the last message excerpt including internal notes.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "operationId": "ticketing_get_tickets_search",

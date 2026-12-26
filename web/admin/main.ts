@@ -1,3 +1,4 @@
+import StaffCard from "./StaffCard.vue"
 import './operations.css'
 import {workspace} from './ui/workspace'
 import ModuleGrid from './ModuleGrid.vue'
@@ -113,21 +114,24 @@ if(admin){
  if(directory)bar.append(directory)
  if(docsLink)bar.append(docsLink)
  top.querySelector(".brand svg")?.remove()
+ const popular=bar.querySelector<HTMLAnchorElement>('a[href="#popular"]')
+ if(popular&&pages.has("products"))popular.remove()
  const markLink=workspace(bar,search!,t,"carvanak.nav.v1")
+ const card=document.createElement("div");card.className="staff-card";bar.prepend(card);createApp(StaffCard,{t,owner:grants.includes("owner")}).mount(card)
  const drawer=document.createElement("dialog")
  drawer.className="nav-drawer"
  drawer.setAttribute("aria-label",t("منوی مدیریت","Management menu"))
  const toggle=document.createElement("button")
  toggle.type="button";toggle.className="nav-toggle"
  toggle.setAttribute("aria-label",t("منوی مدیریت","Management menu"))
- toggle.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#menu"/></svg>'
+ toggle.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#chevron-left"/></svg>'
  const mobile=matchMedia("(max-width:1050px)")
  const close=document.createElement("button")
  close.textContent=t("بستن منو","Close menu")
  close.onclick=()=>drawer.close()
  drawer.append(close)
  const placeholder=document.createComment("workspace")
- bar.before(placeholder);document.body.append(drawer);top.prepend(toggle)
+ bar.before(placeholder);document.body.append(drawer);top.querySelector(".brand")!.after(toggle)
  function position(){
    drawer.close()
    if(mobile.matches)drawer.append(bar)
@@ -195,7 +199,7 @@ if(admin){
    document.addEventListener("pointerdown",e=>{if(!queue.contains(e.target as Node))queue.open=false})
    queue.onkeydown=e=>{if(e.key==="Escape"){queue.open=false;summary.focus()}}
  }
- top.append(logout)
+ logout.append(document.createTextNode(t("خروج","Sign out")));bar.append(logout)
  const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',provinces:'layers',cities:'store',reviews:'messages-square',themes:'store'}
  for(const a of bar.querySelectorAll('a')){
  const id=a.hash.slice(1)
@@ -216,6 +220,13 @@ if(admin){
  theme(localStorage.getItem('admin-theme')==='dark')
  top.append(dark)
  createApp(Overview,{pages,t}).mount('#overview')
+ document.addEventListener("click",async event=>{
+   const a=(event.target as Element).closest<HTMLAnchorElement>('a[href$="/openapi.json"]')
+   if(!a||!a.href.startsWith(location.origin+"/admin/docs/"))return
+   event.preventDefault()
+   try{await navigator.clipboard.writeText(a.href);a.dataset.copied="true";setTimeout(()=>delete a.dataset.copied,2000)}
+   catch{window.prompt(t("کپی نشانی","Copy address"),a.href)}
+ })
  const app=document.getElementById("app")!
  const registry=document.createElement("section")
  registry.className="module-index"
@@ -250,7 +261,7 @@ if(admin){
  function mark(){
    const key=location.hash.slice(1)
    const doc=owner&&/^reference-[a-z]+$/.test(key)?key.slice(10):""
-   const id=doc?"reference":key.startsWith("products-edit-")?"products":key
+   const id=doc?"reference":["ratings","reviews"].includes(key.split("?")[0])?key.split("?")[0]:key.startsWith("products-edit-")?"products":key
    const target=[...app.children].find(el=>el.id===id&&id)
    for(const el of app.children)el.classList.toggle("current-page",el===target)
    document.body.classList.toggle("focused",!!target)

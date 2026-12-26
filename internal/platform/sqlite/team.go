@@ -142,3 +142,15 @@ func (d DB) RecordAccess(c context.Context, v identity.Event) error {
 	_, e := d.ExecContext(c, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,?,unixepoch())", v.Actor, v.Operation, v.Status)
 	return e
 }
+
+func (d DB) StaffCard(ctx context.Context, id string) (v identity.StaffCard, e error) {
+	e = d.QueryRowContext(ctx, "SELECT name,phone FROM identity_staff_cards WHERE actor=?", id).Scan(&v.Name, &v.Phone)
+	if errors.Is(e, sql.ErrNoRows) {
+		e = nil
+	}
+	return
+}
+func (d DB) SaveStaffCard(ctx context.Context, id string, v identity.StaffCard) error {
+	_, e := d.ExecContext(ctx, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?) ON CONFLICT(actor) DO UPDATE SET name=excluded.name,phone=excluded.phone", id, v.Name, v.Phone)
+	return e
+}

@@ -1,4 +1,5 @@
 <script setup>
+import SelectBox from "./ui/SelectBox.vue"
 import OperationDate from "./OperationDate.vue";
 import { computed } from "vue";
 import { resolve, label } from "./operations";
@@ -121,12 +122,12 @@ function add() {
       >{{ label(field, t)
       }}<b v-if="required" aria-hidden="true" class="required-mark"> *</b></span
     >
-    <select v-if="pick" :name="field" v-model="val" :required="required">
+    <SelectBox v-if="pick"><select :name="field" v-model="val" :required="required">
       <option value="">—</option>
       <option v-for="k in pick" :value="k">{{ t(values[k] || k, k) }}</option>
-    </select>
-    <select
-      v-else-if="spec.type === 'boolean'"
+    </select></SelectBox>
+    <SelectBox v-else-if="spec.type === 'boolean'"><select
+
       :name="field"
       v-model="val"
       :required="required"
@@ -134,7 +135,7 @@ function add() {
       <option value="">—</option>
       <option :value="true">{{ t("بله", "Yes") }}</option>
       <option :value="false">{{ t("خیر", "No") }}</option>
-    </select>
+    </select></SelectBox>
     <textarea
       v-else-if="['text', 'body', 'description', 'reason'].includes(field)"
       :name="field"

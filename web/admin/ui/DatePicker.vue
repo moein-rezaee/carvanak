@@ -1,4 +1,5 @@
 <script setup>
+import SelectBox from "./SelectBox.vue"
 import { computed, ref, watch, useId, nextTick } from "vue";
 import {
   persian,
@@ -218,7 +219,7 @@ function key(e) {
           >
             ‹
           </button>
-          <select
+          <SelectBox><select
             aria-label="ماه"
             :value="view.month"
             @change="jump(view.year, +$event.target.value)"
@@ -236,14 +237,14 @@ function key(e) {
             >
               {{ m }}
             </option>
-          </select>
-          <select
+          </select></SelectBox>
+          <SelectBox><select
             aria-label="سال"
             :value="view.year"
             @change="jump(+$event.target.value, view.month)"
           >
             <option v-for="y in years" :key="y" :value="y">{{ fa(y) }}</option>
-          </select>
+          </select></SelectBox>
           <button
             type="button"
             aria-label="ماه بعد"

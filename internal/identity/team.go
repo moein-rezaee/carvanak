@@ -34,7 +34,13 @@ type Directory struct {
 	Roles   []Role   `json:"roles"`
 	Members []Member `json:"members"`
 }
+type StaffCard struct {
+	Name  string `json:"name"`
+	Phone string `json:"phone"`
+}
 type Team interface {
+	StaffCard(context.Context, string) (StaffCard, error)
+	SaveStaffCard(context.Context, string, StaffCard) error
 	TeamDirectory(context.Context) (Directory, error)
 	SaveRole(context.Context, Role, bool) error
 	SaveMember(context.Context, Member, Owner) error

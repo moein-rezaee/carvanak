@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SelectBox from "./ui/SelectBox.vue"
 import { ref, onMounted } from "vue";
 const { t } = defineProps<{ t: (fa: string, en: string) => string }>();
 type Section = {
@@ -108,7 +109,7 @@ onMounted(load);
               ['article', 'collection', 'banner', 'showcase'].includes(row.kind)
             "
             >{{ t("منبع", "Source") }}
-            <select v-model="row.target" :required="row.kind === 'showcase'">
+            <SelectBox><select v-model="row.target" :required="row.kind === 'showcase'">
               <option value="">
                 {{
                   row.kind === "showcase"
@@ -134,7 +135,7 @@ onMounted(load);
               >
                 {{ t("حذف شده", "Deleted") }}
               </option>
-            </select></label
+            </select></SelectBox></label
           >
           <nav>
             <button
@@ -181,7 +182,7 @@ onMounted(load);
         </div>
         <label
           >{{ t("بخش جدید", "New section")
-          }}<select v-model="kind">
+          }}<SelectBox><select v-model="kind">
             <option
               v-for="k in Object.keys(labels).filter((k) => k !== 'products')"
               :key="k"
@@ -189,7 +190,7 @@ onMounted(load);
             >
               {{ labels[k] }}
             </option>
-          </select></label
+          </select></SelectBox></label
         >
         <nav>
           <button

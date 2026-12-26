@@ -752,3 +752,131 @@ body[data-mode=admin] #app .dt select,body[data-mode=admin] #app .dt option{back
 body[data-mode=admin] #app #themes summary{color:var(--ink);font-weight:600;cursor:pointer}
 body[data-mode=admin] #app .dt .dt-records dl{grid-template-columns:minmax(0,1fr);padding-block:8px;margin:6px 0 0}
 body[data-mode=admin] #app .dt .dt-records dl>div{display:grid;grid-template-columns:minmax(0,35%) minmax(0,1fr);padding:0}
+
+/* Compact management controls. Keep the storefront independent. */
+body[data-mode=admin]>header .brand{position:static;width:auto;height:auto;flex:none;padding:0 6px;border:none;font-size:18px;line-height:38px}
+body[data-mode=admin]>header{align-items:center;gap:10px;padding-block:9px}
+body[data-mode=admin]>header .nav-toggle svg{transition:transform .16s}
+body[data-mode=admin]>header .nav-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+body[data-mode=admin] .admin-search label{background:var(--soft);height:38px;box-shadow:none;border:0;margin:0}
+body[data-mode=admin] .admin-search #workspace-search{background:transparent!important;height:36px;font-size:13px;font-weight:400;color:var(--ink)}
+body[data-mode=admin] .workbar .nav-count{color:var(--info-text);background:var(--info-soft);padding-inline:7px}
+.workbar summary:after{order:-1;flex:none;margin-inline:4px 6px}
+.workbar details:not([open])>summary:after{transform:rotate(45deg)}
+.workbar details details{margin-inline-start:12px}
+body[data-mode=admin] .workbar .sign-out{display:flex;align-items:center;justify-content:start;gap:9px;margin-block-start:auto;background:var(--danger-soft);color:var(--danger-text);height:40px;padding:8px 12px;width:100%;border:0;flex:none;font-size:13px}
+.workbar .sign-out svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75}
+body.nav-small .workbar .sign-out{font-size:0}
+body[data-mode=admin] a[href$="/openapi.json"]::after{content:" ⧉";color:var(--info-text)}
+body[data-mode=admin] a[data-copied]::after{content:" ✓";color:var(--success-text)}
+body[data-mode=admin] #app #reference{padding:0;overflow:hidden}
+body[data-mode=admin] #app #reference iframe{width:100%;margin:0;border:0;display:block}
+body[data-mode=admin] #app :is(button,input,select,textarea,.ck-button,label){font-size:13px;font-weight:450;line-height:1.65}
+body[data-mode=admin] #app :is(button,.ck-button):not(.asset,.drop-target,.tax-entry,.row-action){padding:6px 11px;min-height:34px}
+body[data-mode=admin] #app :is(h2,h3,summary,th,th button,.dt-head,.action-heading){border:0;box-shadow:none}
+body[data-mode=admin] #app .dt :is(th,th button){font-weight:550;background:transparent;border:none}
+body[data-mode=admin] #app .dt [role=group]:not(.inline-config,.inline-filters){background:var(--soft);border:0;padding:3px;gap:3px}
+body[data-mode=admin] #app .dt [role=group] button{border:0;box-shadow:none}
+body[data-mode=admin] #app .dt .ck-pages button{display:inline-grid;place-content:center;padding:0;min-width:32px;height:34px}
+body[data-mode=admin] #app .dt .ck-pages button[aria-current]{background:var(--info-soft);color:var(--info-text)}
+body[data-mode=admin] #app .dt button.row-action.warning,body[data-mode=admin] #app #products button.edit-product{background:var(--warning-soft);color:var(--warning-text)}
+body[data-mode=admin] #app button.row-action{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0}
+body[data-mode=admin] #app button.row-action.success{background:var(--success-soft);color:var(--success-text)}
+body[data-mode=admin] #app button.row-action.danger{background:var(--danger-soft);color:var(--danger-text)}
+.choice{display:inline-block;min-width:0;width:min(100%,23rem);max-width:100%;vertical-align:middle}
+.choice>[hidden],.choice .ck-combo>label{display:none!important}
+.choice .ck-combo{margin:0;min-width:0;position:relative}
+.choice .ck-entry{display:flex;align-items:center;background:var(--soft);min-width:0;gap:2px}
+.choice .ck-entry input{min-width:0;width:100%;flex:1}
+.choice .ck-entry button{width:30px;flex:none}
+.choice .ck-list{z-index:90;min-width:min(190px,65vw);max-height:225px;overflow:auto;inset-inline-start:0;background:var(--bg);color:var(--ink)}
+.choice .ck-list [role=option]{font-weight:400;font-size:13px;padding:7px 10px}
+.dt .page-size .choice{width:82px}
+.dt .page-size .choice .ck-list{min-width:82px}
+.dt .dt-cardtools .choice{width:min(100%,180px)}
+body[data-mode=admin] #app .choice .ck-entry input{height:36px;min-height:0;border:none;background:transparent;margin:0;padding-inline:9px;text-overflow:ellipsis}
+body[data-mode=admin] #app .choice .ck-entry button{width:30px;min-height:30px;padding:0;margin:0;background:transparent;color:var(--muted)}
+body[data-mode=admin] #app input:is([type=checkbox],[type=radio]):not([role=switch]){width:17px;height:17px;min-width:17px;min-height:17px;margin:0;accent-color:var(--info);flex:none}
+body[data-mode=admin] #app .ck-choice{display:inline-flex;align-items:center;gap:8px;min-height:34px}
+.ck-choice:has(:disabled){opacity:.58}
+body[data-mode=admin] #app .drop-file .drop-target{flex-direction:column;justify-content:center;text-align:center;min-height:155px;gap:7px}
+body[data-mode=admin] #app .drop-file .drop-target svg{width:78px;height:54px;color:var(--muted)}
+body[data-mode=admin] #app .drop-target span{display:grid;text-align:center;gap:4px;overflow-wrap:anywhere;max-width:100%}
+body[data-mode=admin] #app .media-space{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0}
+.media-space strong{margin-inline-end:auto}
+.folder-strip,.subject-heading,.moderation,.chat-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+body[data-mode=admin] #app .folder-strip button{display:flex;align-items:center;gap:7px;width:auto;background:var(--soft);color:var(--ink)}
+body[data-mode=admin] #app .folder-strip [aria-pressed=true]{color:var(--info-text);background:var(--info-soft)}
+body[data-mode=admin] #app .theme-version{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;background:var(--soft)}
+body[data-mode=admin] #app .theme-version :is(button,a){width:auto}
+.theme-version strong,.moderation>div,.chat-head strong{flex:1;min-width:0}
+.subject-heading,.moderation,.record-group{padding:12px;background:var(--soft);border-radius:8px;margin-block:8px}
+.moderation blockquote{margin:8px 0;overflow-wrap:anywhere}
+.stars{color:var(--warning-text)}
+.inbox{display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr);gap:14px;margin-block:16px}
+.inbox aside{max-height:65vh;overflow:auto}
+body[data-mode=admin] #app .inbox aside button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;background:var(--soft);color:var(--ink);text-align:start;margin:0 0 5px;padding:11px}
+body[data-mode=admin] #app .inbox aside button[aria-pressed=true],.inbox .history .out,.priority{background:var(--info-soft);color:var(--info-text)}
+.inbox aside small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.avatar{display:grid;place-items:center;background:var(--bg);color:var(--info-text);width:35px;height:35px;border-radius:50%}
+.priority{font-size:12px;border-radius:6px;padding:3px 7px}
+.priority.High,.inbox .history .note{background:var(--warning-soft);color:var(--warning-text)}
+.priority.Urgent,.priority.Critical{background:var(--danger-soft);color:var(--danger-text)}
+.inbox .history{display:flex;flex-direction:column;gap:9px;height:43vh;overflow:auto;padding:12px}
+.inbox .history article{background:var(--soft);padding:10px 14px;max-width:80%;align-self:start;overflow-wrap:anywhere;border-radius:10px}
+.inbox .history .out{align-self:end}
+.inbox .history p{white-space:pre-wrap;margin:4px 0}
+.inbox time{font-size:11px;opacity:.85}
+body[data-mode=admin] #app .inbox form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0}
+body[data-mode=admin] #app .inbox form textarea{flex:1 0 100%;min-height:70px}
+body[data-mode=admin] #app .inbox button{width:auto}
+body[data-mode=admin] #app .inbox .drop-target{min-height:36px;flex-direction:row;padding:5px}
+body[data-mode=admin] #app .inbox .drop-target svg{width:26px;height:24px}
+.inbox .drop-target small{display:none}
+@media(max-width:760px){
+ .inbox{display:block}
+ .inbox.reading aside,.inbox:not(.reading)>p{display:none}
+ body[data-mode=admin] #app :is(button,.ck-button):not(.asset,.drop-target,.tax-entry,.row-action){min-height:40px}
+ body[data-mode=admin] #app .dt .place-actions{flex-wrap:wrap;gap:4px}
+ body[data-mode=admin] #app #products .dt-record-title{flex-basis:60%}
+}
+body[data-mode=admin] .workbar .staff-card{position:sticky;inset-block-start:0;background:var(--bg);z-index:2;padding:4px 0 10px}
+body[data-mode=admin] .workbar .profile-button{display:flex;align-items:center;text-align:start;padding:9px;gap:8px;width:100%;margin:0;background:var(--soft);color:var(--ink);border:0;border-radius:8px;font-size:13px}
+.staff-card .profile-button span+span{display:grid;min-width:0;gap:2px}
+.staff-card b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}
+.staff-card bdi{font-size:12px;color:var(--muted);justify-self:start}
+.nav-small .staff-card .profile-button span+span{display:none}
+.staff-card-form{display:grid;gap:14px}
+body[data-mode=admin] #app .record-group{border:0;background:var(--soft);margin:8px 0;padding:12px}
+body[data-mode=admin] #app .record-group summary{cursor:pointer;color:var(--ink);font-weight:550;font-size:14px;margin:0;padding:0}
+body[data-mode=admin] #app .record-group dl{display:grid;grid-template-columns:minmax(90px,28%) minmax(0,1fr);gap:10px;margin-block:12px}
+body[data-mode=admin] #app .record-group :is(dt,dd){margin:0;font-size:13px;overflow-wrap:anywhere}
+body[data-mode=admin] #app .record-group dt{color:var(--muted)}
+body[data-mode=admin] #app .team .op-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:6px}
+body[data-mode=admin] #app .team .check{padding:5px 8px;border:0;border-radius:5px;font-weight:400}
+body[data-mode=admin] #app .team form,body[data-mode=admin] #app .section-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;padding:14px;background:var(--soft);margin-block:10px}
+body[data-mode=admin] #app .section-row :is(strong,nav),#app .team form .op-fields{grid-column:1/-1}
+body[data-mode=admin] #app :is(.section-row nav,.op-actions,.pub-line){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+body[data-mode=admin] #app :is(.section-row nav,.op-actions,.pub-line) button{width:auto;margin:0}
+body[data-mode=admin] #app .publisher li button{background:transparent;color:var(--ink);text-align:start}
+body[data-mode=admin] #app .publisher li button:hover{background:var(--info-soft);color:var(--info-text)}
+.dt-handle:after{opacity:0}
+.dt-handle:is(:hover,:focus-visible):after{opacity:1}
+.module-index .ck-combo>label{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.module-index .ck-combo{min-width:0}
+.module-index .dt .ck-entry button{width:26px;padding:0}
+.module-index .dt .ck-entry input{min-width:0;font-size:13px}
+body[data-mode=admin] .staff-card .ck-overlay{width:min(410px,94vw);padding:16px;background:var(--bg);color:var(--ink);border:0}
+body[data-mode=admin] .staff-card .staff-card-form{margin:0;padding:12px 0 0;background:transparent;box-shadow:none;border:0}
+body[data-mode=admin] .staff-card .staff-card-form label{display:grid;gap:6px;color:var(--ink);font-size:13px}
+body[data-mode=admin] .staff-card .staff-card-form input{background:var(--soft);color:var(--ink);border:1px solid var(--edge);padding:9px;width:100%;margin:0}
+body[data-mode=admin] .staff-card .staff-card-form button{background:var(--info-soft);color:var(--info-text);width:100%;margin:0}
+body[data-mode=admin] #app .inbox aside>div:empty{height:1px;padding:0;margin:0;background:transparent;border:0}
+body[data-mode=admin] #app .inbox>section{display:block;width:100%;min-width:0;margin:0;padding:10px;background:var(--soft)}
+body[data-mode=admin] #app .inbox .chat-head{justify-content:start;padding:4px 0;gap:10px}
+body[data-mode=admin] #app .inbox .chat-head strong{flex:1 1 150px}
+body[data-mode=admin] #app .inbox .history article:not(.out,.note){background:var(--bg)}
+body[data-mode=admin] #app .inbox section form{width:100%;max-width:none;margin:0;padding:10px;background:var(--bg)}
+body[data-mode=admin] #app .inbox section form textarea{color:var(--ink);background:var(--soft)}
+body[data-mode=admin] #app .record-group dl :is(dt,dd){border:0;box-shadow:none}
+body[data-mode=admin] #app .module-index .dt a{background:var(--info-soft);color:var(--info-text)}

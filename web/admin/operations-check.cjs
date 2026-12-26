@@ -1,3 +1,4 @@
+const pickChoice=require("./ui/pick.cjs")
 // Run from the repository root with a freshly built bin/qa63. No existing shop is used.
 const { chromium } = require("playwright-core");
 const { spawn } = require("node:child_process");
@@ -75,7 +76,9 @@ async function run() {
       await l("#support[open] .advanced").waitFor()
       assert.equal(await search.inputValue(),"")
       assert.equal(await l(".workbar a[hidden]").count(),0)
-      assert(await l("header .sign-out").isVisible())
+      if(width===390)await l(".nav-toggle").click()
+      assert(await l(".workbar .sign-out").isVisible())
+      if(width===390)await p.keyboard.press("Escape")
       await l("#support summary").first().click()
       await l("#overview").waitFor()
     }
@@ -84,7 +87,7 @@ async function run() {
     for (const id of sections) {
       const box = l("#" + id);
       await p.goto("/admin#"+id);
-      await box.locator(".advanced").click();await box.locator("form select").first().waitFor();
+      await box.locator(".advanced").click();await box.locator("form select").first().waitFor({state:"attached"});
       await box
         .locator("form button:disabled")
         .first()
@@ -94,7 +97,7 @@ async function run() {
       const options = await action
         .locator("option")
         .evaluateAll((os) => os.map((o) => o.value));
-      for (const value of options) await action.selectOption(value);
+      for (const value of options) await pickChoice(action,value);
       assert.deepEqual(errors, []);
       console.log("PASS", id, options.length);
       await box.locator("summary").first().click();
@@ -108,7 +111,7 @@ async function run() {
         await box.locator("dialog[open] [name=title]").waitFor()
       }else{
         await box.locator(".advanced").click()
-        await f.locator("select").first().selectOption(action)
+        await pickChoice(f.locator("select").first(),action)
       }
       for(const [key,val] of Object.entries(fields))await f.locator('[name="'+key+'"]').fill(val)
       const pending=p.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith(action.slice(5)))
@@ -160,7 +163,7 @@ async function run() {
     await create("inventory","post /v1/api/Unit",{title:"بسته"})
     const link=l("#connections")
     await p.goto("/admin#connections")
-    await link.locator(".advanced").click();await link.locator("form select").first().selectOption("post /integration/keys")
+    await link.locator(".advanced").click();await pickChoice(link.locator("form select").first(),"post /integration/keys")
     await link.locator("[name=name]").fill("Test connector")
     await link.locator('input[type=checkbox]').first().check()
     await link.locator("form button").last().click()
@@ -170,9 +173,9 @@ async function run() {
     await p.setViewportSize({ width: 375, height: 820 });
     await p.goto("/admin#coupons");
     await l("#coupons .advanced").click();const form = l("#coupons form");
-    await form.locator("select").first().selectOption("post /v1/api/Coupons");
+    await pickChoice(form.locator("select").first(),"post /v1/api/Coupons");
     await form.locator("[name=code]").fill("SAVE10");
-    await form.locator("[name=kind]").selectOption("percent");
+    await pickChoice(form.locator("[name=kind]"),"percent");
     await form.locator("[name=value]").fill("10");
     await form.locator("button").last().click();
     await l(".confirm-submit").click()
@@ -200,7 +203,7 @@ async function run() {
     await click("همکار جدید");
     await l("[name=staffEmail]").fill("staff@example.org");
     await l("[name=staffPassword]").fill("staff-demo-1234567");
-    await l("#team [name=roleId]").selectOption({ index: 1 });
+    await pickChoice(l("#team [name=roleId]"),{ index: 1 });
     await click("ذخیره همکار");
     await click("ویرایش همکار");
     const staff = await browser.newPage({ baseURL: "http://" + address });
@@ -212,7 +215,7 @@ async function run() {
     await staff.locator("#coupons").waitFor({state:"attached"});
     assert.equal(await staff.locator("#team").count(), 0);
     await staff.goto("/admin#products")
-    await staff.locator("#products .advanced").click();await staff.locator("#products form select").first().waitFor()
+    await staff.locator("#products .advanced").click();await staff.locator("#products form select").first().waitFor({state:"attached"})
     assert.equal(await staff.locator("#products option[value^='post ']").count(),0)
     assert.equal(await staff.locator("[name=price0]").count(),0)
     assert.equal(await staff.locator("#products [role=alert]").count(),0)

@@ -240,6 +240,20 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 			return e
 		}
 	}
+	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_staff_cards(actor TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL)"); e != nil {
+		return e
+	}
+	if enabled("reviews") {
+		var present bool
+		if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_info('reviews_entries') WHERE name='staff_reply')").Scan(&present); e != nil {
+			return e
+		}
+		if !present {
+			if _, e = tx.Exec("ALTER TABLE reviews_entries ADD COLUMN staff_reply TEXT NOT NULL DEFAULT ''"); e != nil {
+				return e
+			}
+		}
+	}
 	if _, e = tx.Exec("PRAGMA user_version=26"); e != nil {
 		return e
 	}

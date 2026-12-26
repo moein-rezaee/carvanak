@@ -36,7 +36,7 @@ func enrich(c context.Context, d sqlite.DB, files []string, upload func(string, 
 			check(d.Submit(c, "demo-review", reviews.Review{Item: item, Text: "نظر آزمایشی · " + text}))
 		}
 	}
-	for i, v := range get(d.PendingRatings(c)) {
+	for i, v := range get(d.PendingRatings(c, "")) {
 		if i > 1 {
 			get(d.DecideRating(c, v.ID, true))
 		}

@@ -7,8 +7,11 @@ import (
 )
 
 type Review struct {
-	ID   string `json:"id"`
-	Item string `json:"item"`
+	Subject string `json:"-"`
+	Reply   string `json:"reply,omitempty"`
+	Author  string `json:"author,omitempty"`
+	ID      string `json:"id"`
+	Item    string `json:"item"`
 
 	Text  string `json:"text"`
 	State string `json:"state"`
@@ -20,6 +23,8 @@ func (r *Review) Valid() bool {
 }
 
 type Store interface {
+	PendingOpinions(context.Context, string) ([]Review, error)
+	ModerateWithReply(context.Context, string, bool, string) (bool, error)
 	Opinions(context.Context, string, string) ([]Review, error)
 	Submit(context.Context, string, Review) error
 	RemoveOpinion(context.Context, string, string) error

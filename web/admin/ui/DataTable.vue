@@ -1,4 +1,5 @@
 <script setup>
+import SelectBox from "./SelectBox.vue"
 import RowImage from "./RowImage.vue";
 import {
   onMounted,
@@ -445,11 +446,11 @@ const sortKey = ref("");
       ><div class="dt-form">
         <label v-if="f.density"
           >تراکم ردیف‌ها
-          <select v-model="prefs.density">
+          <SelectBox><select v-model="prefs.density">
             <option value="compact">فشرده</option>
             <option value="normal">معمولی</option>
             <option value="comfortable">باز</option>
-          </select></label
+          </select></SelectBox></label
         >
         <p v-if="f.pin">ستون ثابت در ابتدای جدول قرار می‌گیرد.</p>
         <div class="dt-config" v-for="(k, i) in prefs.order" :key="k">
@@ -534,8 +535,8 @@ const sortKey = ref("");
         />
         انتخاب صفحه</label
       >
-      <select
-        v-if="f.sort"
+      <SelectBox v-if="f.sort"><select
+
         aria-label="مرتب‌سازی"
         v-model="sortKey"
         @change="
@@ -554,7 +555,7 @@ const sortKey = ref("");
         >
           {{ c.label }} {{ order(c) ? (order(c).desc ? "↓" : "↑") : "" }}
         </option>
-      </select>
+      </select></SelectBox>
       <button
         v-for="o in params.sort"
         :key="o.key"
@@ -687,7 +688,7 @@ const sortKey = ref("");
               >
                 {{ c.label }}
                 <span
-                  >{{ order(c) ? (order(c).desc ? "↓" : "↑") : "↕"
+                  >{{ order(c) ? (order(c).desc ? "↓" : "↑") : ""
                   }}{{
                     order(c) && sort.length > 1
                       ? format(sort.indexOf(order(c)) + 1)
@@ -791,11 +792,11 @@ const sortKey = ref("");
     <div class="dt-foot" v-if="f.pagination">
       <label class="page-size" v-if="f.size"
         >ردیف
-        <select v-model="size" aria-label="تعداد ردیف">
+        <SelectBox><select v-model="size" aria-label="تعداد ردیف">
           <option v-for="n in sizes" :key="n" :value="n">
             {{ format(n) }}
           </option>
-        </select></label
+        </select></SelectBox></label
       >
       <span aria-live="polite"
         >{{ format(total ? (page - 1) * size + 1 : 0) }} تا

@@ -1,3 +1,4 @@
+const pickChoice=require("./pick.cjs")
 const assert = require("node:assert/strict");
 module.exports = async function check(p, shot) {
   const l = (s) => p.locator(s),
@@ -41,9 +42,9 @@ module.exports = async function check(p, shot) {
   await button("آخر");
   await waitRows(2);
   await button("اول");
-  await l(".dt-foot select").selectOption("10");
+  await pickChoice(l(".dt-foot select"),"10");
   await waitRows(10);
-  await l(".dt-foot select").selectOption("5");
+  await pickChoice(l(".dt-foot select"),"5");
   await click(".dt th button");
   assert.equal(await l("th[aria-sort]").getAttribute("aria-sort"), "ascending");
   await l(".dt th button")
@@ -68,7 +69,7 @@ module.exports = async function check(p, shot) {
   await click(".dt tbody input");
   assert.match(await l(".dt-selection").innerText(), /۶/);
   await button("تغییر وضعیت");
-  await l("dialog[open] select").selectOption("لغو شده");
+  await pickChoice(l("dialog[open] select"),"لغو شده");
   await button("ثبت تغییر");
   assert.match(await rows.first().innerText(), /لغو شده/);
   await click(".dt td [aria-expanded]");
@@ -91,7 +92,7 @@ module.exports = async function check(p, shot) {
   await click(".dt-config input");
   await button("ثابت کردن تاریخ");
   await button("پایین customer");
-  await l(".inline-config select").selectOption("compact");
+  await pickChoice(l(".inline-config select"),"compact");
   await button("پایان");
   assert.equal(await l(".dt th.dt-pin").count(), 1);
   await p.reload();
@@ -125,8 +126,8 @@ module.exports = async function check(p, shot) {
   await button("پاک کردن فیلترها");
   await waitRows(5);
   await button("فیلتر");
-  await click(".inline-filters [role=combobox]");
-  await click(".inline-filters [role=option]");
+  await click(".inline-filters [role=combobox]:visible");
+  await click(".inline-filters [role=option]:visible");
   await p.keyboard.press("Escape");
   await button("اعمال فیلتر");
   await waitRows(5);
@@ -140,10 +141,10 @@ module.exports = async function check(p, shot) {
   await waitRows(5);
   await l(".dt-options [role=switch]").last().click();
   assert.equal(await l(".dt").getAttribute("dir"), "ltr");
-  await l(".dt-presets select").selectOption("error");
+  await pickChoice(l(".dt-presets select"),"error");
   await button("تلاش مجدد");
   await waitRows(5);
-  await l(".dt-presets select").selectOption("empty");
+  await pickChoice(l(".dt-presets select"),"empty");
   await p.waitForSelector(".dt .ck-empty");
   await p.reload();
   await waitRows(5);

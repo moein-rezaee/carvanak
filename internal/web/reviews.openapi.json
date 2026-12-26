@@ -52,6 +52,9 @@
                               "approved",
                               "rejected"
                             ]
+                          },
+                          "reply": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -224,7 +227,24 @@
             "owner": []
           }
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "description": "Restrict the pending queue to a product before applying the 100 row limit.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authors",
+            "in": "query",
+            "description": "Use 1 to resolve reviewer display names for authorized moderators.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -256,6 +276,9 @@
                               "approved",
                               "rejected"
                             ]
+                          },
+                          "author": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -368,6 +391,11 @@
                 "properties": {
                   "approve": {
                     "type": "boolean"
+                  },
+                  "reply": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "Optional staff response. Allowed only when approving."
                   }
                 },
                 "required": [

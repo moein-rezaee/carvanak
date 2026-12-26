@@ -208,7 +208,7 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 			case "stats":
 				respond(s.Store.TicketStats(ctx, a, t.Filter{}))
 			case "search":
-				f := t.Filter{Page: 1, Size: 20}
+				f := t.Filter{Page: 1, Size: 20, Preview: a.Staff && q["preview"] == "1"}
 				for key, dest := range map[string]*int{"pagenumber": &f.Page, "pagesize": &f.Size} {
 					if raw := q[key]; raw != "" {
 						n, e := strconv.ParseInt(raw, 10, 32)

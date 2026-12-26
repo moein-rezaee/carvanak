@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SelectBox from "./ui/SelectBox.vue"
 import {ask} from "./ui/confirm"
 import { computed, ref } from "vue";
 import {normalize} from "./ui/normalize";
@@ -332,7 +333,7 @@ function preview(v: Row) {
         <template v-if="nav">
           <label
             >{{ t("نوع مقصد", "Destination type")
-            }}<select
+            }}<SelectBox><select
               name="destination"
               v-model="draft.kind"
               @change="
@@ -343,7 +344,7 @@ function preview(v: Row) {
               <option v-for="(label, k) in kinds" :value="k">
                 {{ label }}
               </option>
-            </select></label
+            </select></SelectBox></label
           >
           <label v-if="draft.kind === 'link'"
             >{{ t("پیوند داخلی یا HTTPS", "Path or HTTPS URL")
@@ -439,12 +440,12 @@ function preview(v: Row) {
               key === "category"
                 ? t("دستهٔ کالا", "Product category")
                 : t("برند", "Brand")
-            }}<select v-model="draft[key]">
+            }}<SelectBox><select v-model="draft[key]">
               <option value="">—</option>
               <option v-for="v in options(key)" :value="v.value">
                 {{ v.label }}
               </option>
-            </select></label
+            </select></SelectBox></label
           >
           <label
             >{{

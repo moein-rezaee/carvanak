@@ -39,6 +39,7 @@ type Metadata struct {
 	Updated *time.Time `json:"updatedAtUtc"`
 }
 type Ticket struct {
+	LastText string `json:"lastText,omitempty"`
 	Metadata
 	OwnerName    string    `json:"ownerName"`
 	Product      *string   `json:"productSlug"`
@@ -94,6 +95,7 @@ type Command struct {
 	Internal     bool   `json:"isInternal"`
 }
 type Filter struct {
+	Preview                                                  bool
 	ID, Subject, Status, Category, Priority, Assignee, Order string
 	Owner                                                    string
 	Unassigned                                               bool

@@ -94,7 +94,7 @@ async function run() {
         disabled,
       );
       await p.goto("/admin");
-      await l("header .sign-out").waitFor();
+      await l(".workbar .sign-out").waitFor();
       for (const m of modules) {
         for (const a of m.admin || [])
           assert.equal(

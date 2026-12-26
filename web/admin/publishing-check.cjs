@@ -1,3 +1,4 @@
+const pickChoice=require("./ui/pick.cjs")
 // Run from the repository root with a freshly built bin/qa63. No existing shop is used.
 const { chromium } = require("playwright-core");
 const { spawn } = require("node:child_process");
@@ -85,7 +86,7 @@ async function run() {
     await l("#content").getByRole("option",{name:"گشت‌وگذار",exact:true}).click();
     await l("#content [name=slug]").fill("journey");
     await l("#content [name=body]").fill("راهنمای سفر سبک");
-    await l("#content .ck-combo input").last().click();
+    await l("#content .ck-combo input:visible").last().click();
     await l("#content [role=option]:visible").first().click();
     await p.keyboard.press("Escape");
     await l("#content form details > summary").click();
@@ -116,7 +117,7 @@ async function run() {
     await save("content", "پیشنهاد سفر");
     await l("#content >summary").click();
     await open("navigation");
-    await l("#navigation [name=destination]").selectOption("page");
+    await pickChoice(l("#navigation [name=destination]"),"page");
     await l("#navigation").getByRole("combobox",{name:"مقصد",exact:true}).click();
     await l("#navigation").getByRole("option",{name:"درباره ما",exact:true}).click();
     await save("navigation", "معرفی");

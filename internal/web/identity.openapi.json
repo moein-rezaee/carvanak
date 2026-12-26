@@ -2560,6 +2560,85 @@
           }
         }
       }
+    },
+    "/admin/api/me": {
+      "get": {
+        "summary": "Current administrator profile",
+        "operationId": "currentStaffProfile",
+        "responses": {
+          "200": {
+            "description": "Own profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 90
+                    },
+                    "phone": {
+                      "type": "string",
+                      "maxLength": 20
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in required"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update your administrator profile",
+        "operationId": "saveStaffProfile",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 90
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid profile"
+          },
+          "403": {
+            "description": "Missing request header"
+          }
+        }
+      }
     }
   },
   "components": {

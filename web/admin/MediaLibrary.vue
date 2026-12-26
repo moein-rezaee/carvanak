@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Glyph from "./ui/Glyph.vue"
+import SelectBox from "./ui/SelectBox.vue"
 import DropFile from "./ui/DropFile.vue"
 import {ask} from "./ui/confirm"
 import { ref, onMounted } from "vue";
@@ -168,7 +170,8 @@ async function save(remove = false) {
 <template>
   <div class="library">
     <div class="media-space">
-      <strong>{{ t("فضای مصرف‌شده", "Storage used") }}</strong
+      <strong>{{ t("فضای آزاد","Available") }} · <bdi>{{bytes(Math.max(0,quota-used))}}</bdi></strong>
+      <span>{{ t("فضای مصرف‌شده", "Storage used") }}</span
       ><bdi>{{ bytes(used) }} / {{ bytes(quota) }}</bdi
       ><progress
         :max="quota || 1"
@@ -200,6 +203,9 @@ async function save(remove = false) {
         "Images up to 12 MiB, other files up to 64 MiB. Images are converted to WebP.",
       )
     }}</small>
+    <nav class="folder-strip" v-if="folders.length" :aria-label="t('پوشه‌ها','Folders')">
+       <button v-for="name in ['',...folders]" type="button" :aria-pressed="folder===name" :disabled="busy" @click="folder=name;run(()=>list())"><Glyph name="folder-open" :size="17"/>{{name||t("همهٔ فایل‌ها","All files")}}</button>
+    </nav>
     <form class="media-tools" @submit.prevent="run(() => list())">
       <Field
         v-model="search"
@@ -208,10 +214,10 @@ async function save(remove = false) {
       />
       <label
         >{{ t("پوشه", "Folder")
-        }}<select v-model="folder">
+        }}<SelectBox><select v-model="folder">
           <option value="">{{ t("همه", "All") }}</option>
           <option v-for="name in folders" :key="name">{{ name }}</option>
-        </select></label
+        </select></SelectBox></label
       >
       <Choice v-model="unused">{{ t("بدون ارجاع", "Unlinked") }}</Choice>
       <button :disabled="busy">

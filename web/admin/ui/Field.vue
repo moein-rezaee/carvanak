@@ -1,4 +1,5 @@
 <script setup>
+import SelectBox from "./SelectBox.vue"
 import { useId } from "vue";
 defineOptions({ inheritAttrs: false });
 defineProps({
@@ -15,8 +16,8 @@ const id = useId();
 <template>
   <div class="ck-field">
     <label :for="id">{{ label }}</label>
-    <select
-      v-if="options"
+    <SelectBox v-if="options"><select
+
       v-bind="$attrs"
       :aria-required="!!$attrs.required || $attrs.required===''"
       :id="id"
@@ -25,7 +26,7 @@ const id = useId();
       :aria-invalid="!!error"
     >
       <option v-for="o in options" :key="o" :value="o">{{ o }}</option>
-    </select>
+    </select></SelectBox>
     <textarea
       v-else-if="multiline"
       v-bind="$attrs"

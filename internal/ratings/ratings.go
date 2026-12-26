@@ -22,7 +22,7 @@ type Store interface {
 	Score(context.Context, Target, string) (Summary, error)
 	Rate(context.Context, Target, string, int) error
 	Withdraw(context.Context, Target, string) error
-	PendingRatings(context.Context) ([]Vote, error)
+	PendingRatings(context.Context, string) ([]Vote, error)
 	DecideRating(context.Context, string, bool) (bool, error)
 }
 type Resolver func(context.Context, string) (string, error)

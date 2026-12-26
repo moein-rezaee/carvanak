@@ -148,7 +148,7 @@ func ticketFilter(a t.Actor, f t.Filter) (string, []any) {
 	}
 	return q, args
 }
-func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, args []any) (t.Page[T], error) {
+func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, args []any, preview bool) (t.Page[T], error) {
 	p := t.Page[T]{Items: []T{}}
 	f.Page = max(1, f.Page)
 	f.Size = min(100, max(1, f.Size))
@@ -163,7 +163,11 @@ func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, ar
 	if e = tx.QueryRowContext(ctx, "SELECT count(*) "+q, args...).Scan(&p.Total); e != nil {
 		return p, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT document "+q+" ORDER BY "+sort+" DESC LIMIT ? OFFSET ?", append(args, f.Size, (f.Page-1)*f.Size)...)
+	projection := "document"
+	if preview {
+		projection = "json_set(document, '$.lastText', (SELECT substr(json_extract(m.document, '$.text'),1,160) FROM ticketing_messages m WHERE m.ticket=ticketing_tickets.id ORDER BY m.seq DESC LIMIT 1))"
+	}
+	rows, e := tx.QueryContext(ctx, "SELECT "+projection+" "+q+" ORDER BY "+sort+" DESC LIMIT ? OFFSET ?", append(args, f.Size, (f.Page-1)*f.Size)...)
 	if e != nil {
 		return p, e
 	}
@@ -183,7 +187,7 @@ func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, ar
 }
 func (d DB) Tickets(ctx context.Context, a t.Actor, f t.Filter) (t.Page[t.Ticket], error) {
 	q, args := ticketFilter(a, f)
-	return ticketPage[t.Ticket](ctx, d, f, q, "number", args)
+	return ticketPage[t.Ticket](ctx, d, f, q, "number", args, a.Staff && f.Preview)
 }
 func (d DB) TicketEvents(ctx context.Context, a t.Actor, f t.Filter) (t.Page[t.Event], error) {
 	if !a.Staff {
@@ -195,7 +199,7 @@ func (d DB) TicketEvents(ctx context.Context, a t.Actor, f t.Filter) (t.Page[t.E
 		q += " AND ticket=?"
 		args = append(args, f.ID)
 	}
-	return ticketPage[t.Event](ctx, d, f, q, "seq", args)
+	return ticketPage[t.Event](ctx, d, f, q, "seq", args, false)
 }
 func (d DB) TicketStats(ctx context.Context, a t.Actor, f t.Filter) (out t.Stats, e error) {
 	if !a.Staff {

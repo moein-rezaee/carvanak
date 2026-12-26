@@ -80,7 +80,7 @@ export const Pagination = (
         "aria-current": !text && p === i ? "page" : undefined,
         onClick: () => emit("update:modelValue", i),
       },
-      text || i.toLocaleString(locale),
+      text ? h("svg",{width:16,height:16,viewBox:"0 0 24 24","aria-hidden":true,style:{transform:([ "اول","First","قبلی","Previous" ].includes(text)===(locale==="fa"))?"rotate(180deg)":"none"}},[h("path",{fill:"none",stroke:"currentColor","stroke-width":2,d:["اول","First","آخر","Last"].includes(text)?"M12 6l-6 6 6 6 M19 6l-6 6 6 6":"M15 6l-6 6 6 6"})]) : i.toLocaleString(locale),
     );
   const start = Math.max(1, Math.min(p - 1, total - 2));
   return h("nav", { class: "ck-pages", "aria-label": label }, [

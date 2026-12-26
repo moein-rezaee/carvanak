@@ -56,7 +56,7 @@ func (s Checkout) feedbackRoutes(m *http.ServeMux, verify CustomerVerifier) {
 		wishlistRoutes(m, verify, products, f.Wishes)
 	}
 	if Enabled("reviews") && f.Reviews != nil {
-		reviewRoutes(m, verify, ownerSession(s.Shop), products, f.Reviews)
+		reviewRoutes(m, verify, ownerSession(s.Shop), products, f.Reviews, s.Customers.DisplayNames)
 	}
 }
 func (v variantReader) valid(w http.ResponseWriter, r *http.Request, id string) bool {

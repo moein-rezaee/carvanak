@@ -50,7 +50,7 @@ func ratingRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 			w.WriteHeader(403)
 			return
 		}
-		rows, e := s.Store.PendingRatings(r.Context())
+		rows, e := s.Store.PendingRatings(r.Context(), r.URL.Query().Get("item"))
 		if e != nil {
 			w.WriteHeader(503)
 			return

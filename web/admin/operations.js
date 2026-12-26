@@ -1,4 +1,6 @@
 const words = {
+ accountingRemainder:"مانده حساب", remainderWithoutCheque:"مانده بدون چک", quantityCreditRemainder:"مانده اعتبار تعدادی", creditRemainder:"مانده اعتبار", discountRate:"نرخ تخفیف",version:"نسخه",
+customerType:"نوع مشتری",createdAt:"تاریخ ایجاد",updatedAt:"تاریخ ویرایش",typeId:"نوع معرف",referralType:"نوع معرف",phones:"تلفن‌ها",addresses:"نشانی‌ها",normalized:"شماره استاندارد",lastText:"آخرین پیام",ownerName:"نام مشتری",lastMessageAtUtc:"آخرین پیام",referralCode:"کد معرفی",validFrom:"شروع اعتبار",validTo:"پایان اعتبار",usageLimit:"سقف استفاده",usedCount:"دفعات استفاده",revision:"نسخه",isDeleted:"حذف شده",activationKey:"کلید فعال‌سازی",isEnabled:"فعال",
   sort: "مرتب‌سازی",
   order: "ترتیب",
   includeInactive: "همراه غیرفعال‌ها",
@@ -374,7 +376,7 @@ export function operations(doc, mod, t, write, owner, anchor) {
       const content = o.requestBody?.content || {};
       const schema = resolve(doc, content["application/json"]?.schema || {});
       const params = (o.parameters || []).filter((p) =>
-        ["path", "query"].includes(p.in),
+        ["path", "query"].includes(p.in) && !(path==="/tickets/search"&&p.name==="preview"),
       );
       result.push({
         title,

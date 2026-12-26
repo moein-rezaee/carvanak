@@ -1,3 +1,4 @@
+const pickChoice=require("./ui/pick.cjs")
 // Run from the repository root with a freshly built bin/qa63. No existing shop is used.
 const { chromium } = require("playwright-core");
 const { spawn } = require("node:child_process");
@@ -116,11 +117,9 @@ async function run() {
         await l("dialog[open] .asset").first().click();
       }
       if (parent)
-        await l("#taxonomy form select").selectOption({
-          label: parent,
-        });
+        await pickChoice(l("#taxonomy form select"),{label:parent});
       if (name === "جنس") {
-        await l("#taxonomy form select").selectOption("choice");
+        await pickChoice(l("#taxonomy form select"),"choice");
         await l("#taxonomy textarea").fill("پارچه\nچرم");
       }
       await click("ذخیره");
@@ -135,11 +134,11 @@ async function run() {
     await click("اتصال به محصول");
     await l(".tax-entry").first().click();
     const form = l(".tax-grid>form");
-    await form.locator("select").first().selectOption({ label: "پارس" });
+    await pickChoice(form.locator("select").first(),{ label: "پارس" });
     await form.locator("[type=checkbox]").first().check();
     await form.locator("[type=checkbox]").last().check();
-    await form.locator("select").nth(1).selectOption({ label: "سفر / کوله" });
-    await form.locator("select").last().selectOption({ label: "پارچه" });
+    await pickChoice(form.locator("select").nth(1),{ label: "سفر / کوله" });
+    await pickChoice(form.locator("select").last(),{ label: "پارچه" });
     await click("ذخیره برای همهٔ تنوع‌ها");
     await l("#taxonomy [role=status]").waitFor();
     await p.evaluate(() => document.fonts.ready);
@@ -168,9 +167,9 @@ async function run() {
     await p.goto("/");
     await l('img[src*="/media/library/"]').first().waitFor({ timeout: 3000 });
     if (!(await l(".facets").evaluate(x=>x.open))) await l(".facets summary").click();
-    await l("[name=categoryId]").selectOption({ label: "سفر" });
-    await l("[name=brandId]").selectOption({ label: "پارس" });
-    await l('.facets select[name^="attr."]').selectOption({ label: "پارچه" });
+    await pickChoice(l("[name=categoryId]"),{ label: "سفر" });
+    await pickChoice(l("[name=brandId]"),{ label: "پارس" });
+    await pickChoice(l('.facets select[name^="attr."]'),{ label: "پارچه" });
     await click("اعمال فیلتر");
     await l("article h2 a").click();
     await l(".specs").waitFor();

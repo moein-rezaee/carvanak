@@ -35,7 +35,24 @@ export function workspace(bar:HTMLElement,search:HTMLInputElement,t:Translate,ke
    count.className="nav-count"
    count.textContent=items.length.toLocaleString(document.documentElement.lang)
    s.append(count)
-   d.append(s,...items)
+   d.append(s)
+   const nested=new Map<string,HTMLDetailsElement>()
+   const names:Record<string,string>={catalog:t("کاتالوگ","Catalog"),customer:t("مشتریان","Customers"),identity:t("هویت","Identity"),content:t("محتوا","Content")}
+   for(const a of items){
+     const mod=a.dataset.module||""
+     if(en==="Locations"||!names[mod]||items.filter(b=>b.dataset.module===mod).length<2){d.append(a);continue}
+     if(!nested.has(mod)){
+       const branch=document.createElement("details"),heading=document.createElement("summary")
+       branch.dataset.group=en+"-"+mod
+       heading.textContent=names[mod]
+       branch.append(heading);d.append(branch);nested.set(mod,branch)
+       sections.push(branch)
+       branch.open=saved[branch.dataset.group]??true
+       saved[branch.dataset.group]=branch.open
+       heading.addEventListener("click",()=>{if(!search.value){saved[branch.dataset.group!]=!branch.open;save()}})
+     }
+     nested.get(mod)!.append(a)
+   }
    for(const a of items)remaining.delete(a)
    d.open=saved[en]??sections.length===0
    saved[en]=d.open
@@ -57,7 +74,7 @@ export function workspace(bar:HTMLElement,search:HTMLInputElement,t:Translate,ke
      if(a.hash===hash){
        a.setAttribute("aria-current","page")
        const d=a.closest("details")
-       if(d)d.open=true
+       if(d){d.open=true;const parent=d.parentElement?.closest("details");if(parent)parent.open=true}
        if(bar.clientHeight)bar.scrollTop+=a.getBoundingClientRect().top-bar.getBoundingClientRect().top-bar.clientHeight/2
      }else a.removeAttribute("aria-current")
    }

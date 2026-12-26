@@ -110,13 +110,20 @@ func TestFeedbackPrivacy(t *testing.T) {
 		}
 		return "moderation/" + x.Reviews[0].ID
 	}
+	if strings.Contains(call("owner", "GET", "moderation?item=unrelated", "", 200), "private") {
+		t.Fatal("unrelated moderation result")
+	}
 	old := queue()
 	call("a", "PUT", review, `{"text":"replacement"}`, 204)
 	call("owner", "PUT", old, `{"approve":true}`, 409)
 	if strings.Contains(call("b", "GET", review, "", 200), "replacement") {
 		t.Fatal("unmoderated")
 	}
-	call("owner", "PUT", queue(), `{"approve":true}`, 204)
+	call("owner", "PUT", queue(), `{"approve":false,"reply":"invalid"}`, 400)
+	call("owner", "PUT", queue(), `{"approve":true,"reply":"thank you"}`, 204)
+	if !strings.Contains(call("", "GET", review, "", 200), "thank you") {
+		t.Fatal("missing reply")
+	}
 	call("b", "DELETE", review, "", 204)
 	if !strings.Contains(call("", "GET", review, "", 200), "replacement") {
 		t.Fatal("missing approved")

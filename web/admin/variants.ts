@@ -1,3 +1,4 @@
+import SelectBox from "./ui/SelectBox.vue"
 import {ask} from "./ui/confirm"
 import ProductGrid from "./ProductGrid.vue"
 import MediaPicker from "./MediaPicker.vue"
@@ -66,7 +67,7 @@ export function manager(t:Translate){
  function edit(row:Row){
   const i=row.item
   const field=(title:string,name:string,value:string|number|null,type='number',attrs={})=>h('label',[title,h('input',{type,name,value,dir:'ltr',min:0,step:'any',...attrs})])
-  const pick=(title:string,name:string,unit:Unit|null)=>h('label',[title,h('select',{name,value:unit?.id||''},[h('option',{value:''},'—'),...units.value.map(u=>h('option',{value:u.id},u.title))])])
+  const pick=(title:string,name:string,unit:Unit|null)=>h('label',[title,h(SelectBox,{},()=>h('select',{name,value:unit?.id||''},[h('option',{value:''},'—'),...units.value.map(u=>h('option',{value:u.id},u.title))]))])
   const check=(name:string,label:string,checked:boolean)=>h('label',{class:'check'},[h('input',{type:'checkbox',name,checked}),label])
   return h('form',{key:i.id,onSubmit:save},[
    h('h2',i.title),

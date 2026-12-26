@@ -1,4 +1,6 @@
 <script setup>
+import Choice from "./ui/Choice.vue"
+import SelectBox from "./ui/SelectBox.vue"
 import {ask} from "./ui/confirm"
 import { ref, onMounted } from "vue";
 import { send } from "./operations";
@@ -98,15 +100,13 @@ onMounted(() => load());
           maxlength="60"
       /></label>
       <div class="op-fields">
-        <label class="check" v-for="k in data.available" :key="k"
-          ><input type="checkbox" v-model="role.scopes" :value="k" />{{
+        <Choice class="check" v-for="k in data.available" :key="k" v-model="role.scopes" :value="k">{{
             t(
               (k.endsWith(".read") ? "خواندن " : "نوشتن ") +
                 (labels[k.split(".")[0]] || k),
               k,
             )
-          }}</label
-        >
+          }}</Choice>
       </div>
       <small v-for="k in role.scopes.filter((k) => !data.available.includes(k))"
         >{{ k }} · {{ t("ماژول غیرفعال", "Inactive module") }}</small
@@ -143,15 +143,14 @@ onMounted(() => load());
       /></label>
       <label
         >{{ t("نقش", "Role")
-        }}<select name="roleId" v-model="member.roleId" required>
+        }}<SelectBox><select name="roleId" v-model="member.roleId" required>
           <option value="">—</option>
           <option v-for="r in data.roles" :value="r.id">{{ r.name }}</option>
-        </select></label
+        </select></SelectBox></label
       >
-      <label class="check"
-        ><input type="checkbox" v-model="member.active" />{{
+      <Choice kind="switch" v-model="member.active">{{
           t("دسترسی فعال", "Enabled")
-        }}</label
+        }}</Choice
       >
       <button :disabled="busy">
         {{ t("ذخیره همکار", "Save staff") }}</button><button
@@ -165,6 +164,7 @@ onMounted(() => load());
         {{ t("لغو", "Cancel") }}
       </button>
     </form>
+    <h3 v-if="data.roles.length">{{t("نقش‌ها","Roles")}}</h3>
     <div v-for="r in data.roles" :key="r.id" class="op-actions">
       <strong>{{ r.name }}</strong
       ><button
@@ -184,6 +184,7 @@ onMounted(() => load());
         {{ t("حذف نقش", "Remove role") }}
       </button>
     </div>
+    <h3 v-if="data.members.length">{{t("همکاران","Staff")}}</h3>
     <div v-for="m in data.members" class="op-actions">
       <bdi>{{ m.email }}</bdi
       >{{ data.roles.find((r) => r.id === m.roleId)?.name }} ·
