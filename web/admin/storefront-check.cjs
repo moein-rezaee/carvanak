@@ -215,6 +215,15 @@ async function run() {
     await l("#guest div a").waitFor();
     await click("حذف");
     await l("#guest div a").waitFor({ state: "detached" });
+    assert(await l("#guest .continue").isHidden());
+    await l("#guest .dismiss").click();
+    await p.route("**/checkout/api/session",route=>route.abort());
+    await l("[data-open]").click();
+    await l(".basket-error").waitFor();
+    assert(await l("#guest").isHidden());
+    await p.unroute("**/checkout/api/session");
+    await l("[data-open]").click();
+    await l("#guest").waitFor();
     assert.deepEqual(errors, []);
     const times = [];
     for (let i = 0; i < 30; i++) {

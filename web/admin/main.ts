@@ -36,18 +36,12 @@ function select(label:string,key:string,options:string[][],val:string,change:(v:
 }
 const money=()=>prices.value==='IRT'?t('تومان','Toman'):t('ریال','Rial')
 const search=document.querySelector<HTMLInputElement>("#workspace-search")
-if(search){
- const nav=Array.from(document.querySelectorAll<HTMLAnchorElement>(".workbar a"))
- search.addEventListener("input",()=>{for(const a of nav)a.hidden=!normalize(a.textContent+" "+a.hash+(a.hash==="#support"?" تیکت":"")).includes(normalize(search.value))})
- search.addEventListener("keydown",event=>{if(event.key==="Enter")nav.find(a=>!a.hidden)?.click()})
- for(const a of nav)a.addEventListener("click",()=>{if(location.hash===a.hash)revealPage()})
-}
 const pages = new Set(document.getElementById('app')?.dataset.pages?.trim().split(/\s+/))
 const grants=document.getElementById("app")?.dataset.grants?.split(" ")||[]
 const canAdd=grants.includes("owner")||grants.includes("catalog.write")
 createApp({setup(){
  const slots = mountPages(pages,t)
- return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?h('button',{type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):h('form',{class:admin?'create-product':'access-form',onSubmit:submit},[
+ return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?null:h('form',{class:admin?'create-product':'access-form',onSubmit:submit},[
  h('small',setup?'CARVANAK   /   01':name),
  h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
  ...setup?[
@@ -67,7 +61,7 @@ createApp({setup(){
  ]:[input(t('ایمیل مدیر','Admin email'),'Email','email',{dir:'ltr',autocomplete:'username'}),input(setup?t('رمز عبور (حداقل ۱۲ نویسه)','Password (12+ characters)'):t('رمز عبور','Password'),'Password','password',{minlength:12,dir:'ltr',autocomplete:setup?'new-password':'current-password'})],
  error.value?h('span',{role:'alert'},error.value):null,
  h('button',{disabled:busy.value},busy.value?'…':admin?t('انتشار کالا','Publish product'):setup?t('ساخت فروشگاه','Create store'):t('ورود','Sign in')),
- admin?h('button',{class:'link',type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):null
+
 ]),...slots.after.map(render=>render())]}}).mount('#app')
 
 function revealPage() {
@@ -90,6 +84,34 @@ if(admin){
  home.href='#overview'
  home.textContent=t('پیشخوان','Overview')
  bar.prepend(home)
+ if(search){
+   const links=Array.from(bar.querySelectorAll('a'))
+   const message=document.createElement("span")
+   message.className="search-empty"
+   message.setAttribute("role","status")
+   bar.append(message)
+   const filter=()=>{
+     const term=normalize(search.value)
+     for(const a of links)a.hidden=!normalize(a.textContent+" "+a.hash+(a.hash==="#support"?" تیکت":"")).includes(term)
+     message.textContent=links.some(a=>!a.hidden)?"":t("بخشی پیدا نشد","No matching section")
+   }
+   const clear=()=>{search.value="";filter()}
+   search.addEventListener("input",filter)
+   search.addEventListener("keydown",event=>{
+     if(event.isComposing)return
+     if(event.key==="Escape")clear()
+     if(event.key==="Enter")links.find(a=>!a.hidden)?.click()
+   })
+   for(const a of links)a.addEventListener("click",()=>{
+     clear()
+     if(location.hash===a.hash)revealPage()
+   })
+ }
+ const logout=document.createElement("button")
+ logout.className="sign-out"
+ logout.textContent=t("خروج","Sign out")
+ logout.onclick=async()=>{logout.disabled=true;await send("/logout",{});logout.disabled=false}
+ top.append(logout)
  const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',reviews:'messages-square',themes:'store'}
  for(const a of bar.querySelectorAll('a')){
  const id=a.hash.slice(1)
@@ -115,7 +137,10 @@ if(admin){
  document.body.classList.toggle('focused',focused)
  document.body.classList.toggle('catalog-editor',focused && id==='#products')
  if(focused)window.scrollTo(0,0)
- for(const a of bar.querySelectorAll('a')){if(a.hash===id){a.setAttribute('aria-current','page');bar.scrollTop=a.offsetTop-bar.clientHeight/2}else a.removeAttribute('aria-current')}
+ for(const a of bar.querySelectorAll('a')){if(a.hash===id){a.setAttribute('aria-current','page');if(bar.scrollWidth>bar.clientWidth){
+     const x=a.getBoundingClientRect(),y=bar.getBoundingClientRect()
+     bar.scrollLeft+=x.left+x.width/2-y.left-y.width/2
+   }else bar.scrollTop=a.offsetTop-bar.clientHeight/2}else a.removeAttribute('aria-current')}
  }
  mark()
  window.addEventListener('hashchange',mark)

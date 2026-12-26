@@ -80,6 +80,7 @@
     if (!res.ok) throw fail(res.status, data?.errorCode);
     return data;
   }
+  let pendingNavigation = false;
   async function run(fn) {
     if (busy) return;
     busy = true;
@@ -145,6 +146,10 @@
       busy = false;
       screen.inert = false;
       screen.removeAttribute("aria-busy");
+      if (pendingNavigation) {
+        pendingNavigation = false;
+        run(start);
+      }
     }
   }
   function login(phone = "") {
@@ -204,6 +209,13 @@
     screen.replaceChildren(f);
   }
   function selectTab(id) {
+    if (
+      !tabs.hidden &&
+      !location.search &&
+      location.hash &&
+      location.hash !== "#" + id
+    )
+      history.replaceState(null, "", location.pathname + "#" + id);
     for (const b of tabs.querySelectorAll("[data-tab]")) {
       b.setAttribute("aria-pressed", String(b.dataset.tab === id));
       if (b.dataset.tab === id && tabs.scrollWidth > tabs.clientWidth)
@@ -1541,11 +1553,16 @@
       return tickets();
     },
   };
-  window.addEventListener("hashchange", () => run(start));
+  window.addEventListener("hashchange", () => {
+    if (busy) pendingNavigation = true;
+    else run(start);
+  });
   tabs.onclick = (e) => {
     const id = e.target.closest("[data-tab]")?.dataset.tab;
-    if (id) {
-      history.replaceState(null, "", location.pathname);
+    if (id && !busy) {
+      const next = location.pathname + "#" + id;
+      if (location.pathname + location.search + location.hash !== next)
+        history.pushState(null, "", next);
       run(actions[id]);
     }
   };

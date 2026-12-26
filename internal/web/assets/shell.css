@@ -902,3 +902,41 @@ body.dark
 body.dark #app .action-form .action-heading {
   background: transparent;
 }
+[data-mode="admin"] > header button.sign-out {
+  width: auto;
+  padding-inline: 14px;
+  color: var(--danger-text);
+  background: var(--danger-soft);
+  font-size: 14px;
+}
+.workbar a[hidden],
+.search-empty:empty,
+.basket-error:empty,
+#guest .continue[hidden] {
+  display: none;
+}
+.search-empty,
+.basket-error {
+  font-size: 14px;
+  padding: 8px 12px;
+  color: var(--danger-text);
+  background: var(--danger-soft);
+  border-radius: var(--control);
+}
+.basket-error {
+  max-inline-size: 240px;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  [data-mode="admin"] > header button.sign-out {
+    order: 0;
+  }
+  [data-mode="admin"] > header .admin-search {
+    width: 100%;
+  }
+  .basket-error {
+    order: 4;
+    max-inline-size: none;
+    flex-basis: 100%;
+  }
+}

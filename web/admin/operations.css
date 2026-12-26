@@ -577,3 +577,5 @@ body.focused #app > #products.op {
   background: var(--primary-soft);
   color: var(--primary-text);
 }
+#app .dt .dt-views button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:8px;min-width:40px}
+#app .dt svg{flex:none}

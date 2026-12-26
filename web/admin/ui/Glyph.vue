@@ -1,6 +1,8 @@
 <script setup>
 defineProps({ name: String, size: { default: 19 } });
-const paths = icons;
+// The standalone lab defines icons locally. The deployed panel uses the
+// approved same-origin sprite and does not load the lab scripts.
+const paths = typeof icons === "undefined" ? null : icons;
 </script>
 <template>
   <svg
@@ -13,6 +15,8 @@ const paths = icons;
     stroke-width="1.8"
     stroke-linecap="round"
     stroke-linejoin="round"
-    v-html="paths[name]"
-  />
+  >
+    <g v-if="paths" v-html="paths[name]" />
+    <use v-else :href="'/assets/navigation.svg#' + name" />
+  </svg>
 </template>

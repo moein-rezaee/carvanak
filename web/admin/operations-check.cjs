@@ -66,6 +66,18 @@ async function run() {
       assert.notEqual(await surface(), light);
       await theme.click();
       assert.equal(await surface(), light);
+      const search=l("#workspace-search")
+      await search.fill("هیچ‌بخشی‌نیست")
+      await l(".search-empty").waitFor()
+      await search.press("Escape")
+      await search.fill("تيكت")
+      await search.press("Enter")
+      await l("#support[open] .action-form").waitFor()
+      assert.equal(await search.inputValue(),"")
+      assert.equal(await l(".workbar a[hidden]").count(),0)
+      assert(await l("header .sign-out").isVisible())
+      await l("#support summary").first().click()
+      await l("#overview").waitFor()
     }
     const sections = await l(".op").evaluateAll((els) => els.map((x) => x.id));
     assert.equal(sections.length, 14);
@@ -125,6 +137,13 @@ async function run() {
     await l("#coupons [role=status]").waitFor();
     await l("#coupons .op-actions button").first().click();
     await l("#coupons .dt").waitFor();
+    const switches=l("#coupons .dt-views button")
+    assert.equal(await switches.count(),3)
+    for(const choice of await switches.all()){
+      await choice.click()
+      assert.equal(await choice.getAttribute("aria-pressed"),"true")
+      await p.waitForFunction(()=>[...document.querySelectorAll("#coupons .dt-views svg")].every(x=>x.getBBox().width>0 && x.getBoundingClientRect().width>10))
+    }
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

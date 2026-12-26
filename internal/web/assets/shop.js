@@ -44,6 +44,7 @@
     load();
     const list = dialog.querySelector("div");
     list.replaceChildren();
+    dialog.querySelector(".continue").hidden = !rows.length;
     if (!rows.length)
       list.textContent = fa ? "سبد شما خالی است." : "Your basket is empty.";
     for (const x of rows) {
@@ -56,6 +57,18 @@
         const button = document.createElement("button");
         button.textContent =
           delta < 0 ? (x.quantity === 1 ? (fa ? "حذف" : "Remove") : "−") : "+";
+        button.setAttribute(
+          "title",
+          (delta > 0
+            ? fa
+              ? "افزایش"
+              : "Increase"
+            : fa
+              ? "کاهش"
+              : "Decrease") +
+            " · " +
+            x.name,
+        );
         button.disabled = delta > 0 && x.quantity >= x.max;
         button.onclick = () => change(x, delta);
         row.append(button);
@@ -89,13 +102,26 @@
     } catch {}
   }
   open.hidden = !basketActive;
+  const basketError = document.createElement("p");
+  basketError.className = "basket-error";
+  basketError.setAttribute("role", "alert");
+  open.after(basketError);
   open.onclick = async () => {
+    open.disabled = true;
+    basketError.textContent = "";
     try {
       if (await current()) {
         location.assign(checkout);
         return;
       }
-    } catch {}
+    } catch {
+      basketError.textContent = fa
+        ? "سبد خرید دریافت نشد. دوباره تلاش کنید."
+        : "Basket unavailable. Please try again.";
+      return;
+    } finally {
+      open.disabled = false;
+    }
     show();
   };
   dialog.querySelector(".dismiss").onclick = () => dialog.close();

@@ -81,6 +81,12 @@ async function run() {
     await click("انتخاب به‌عنوان اصلی");
     await p.getByText("شرکت · اصلی").waitFor();
     await p.reload();
+    await p.getByText("شرکت · اصلی").waitFor();
+    await click("سبد خرید");
+    await l("[name=addressId]").waitFor();
+    await p.goBack();
+    await p.getByText("شرکت · اصلی").waitFor();
+    await p.goForward();
     await l("[name=addressId]").waitFor();
     assert.match(
       await l("[name=addressId] option:checked").innerText(),

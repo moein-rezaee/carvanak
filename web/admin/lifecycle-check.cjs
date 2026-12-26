@@ -89,7 +89,7 @@ async function run() {
         disabled,
       );
       await p.goto("/admin");
-      await l("#app button").first().waitFor({state:"attached"});
+      await l("header .sign-out").waitFor();
       for (const m of modules) {
         for (const a of m.admin || [])
           assert.equal(
