@@ -95,3 +95,12 @@ printf '%s\n' "$edges" | awk '
   }
   END {exit bad}
 '
+
+# Product interaction domains must remain independent of customer, catalog and each other.
+for domain in wishlist reviews; do
+  imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' "./internal/$domain")
+  if echo "$imports" | grep -E '^(database/sql|net/http|modernc.org/|carvanak/internal/(catalog|customer|reviews|wishlist|platform|web))' ; then
+    echo "$domain must consume identifiers and ports only"
+    exit 1
+  fi
+done

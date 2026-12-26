@@ -596,6 +596,38 @@
       box.append(button(t("بعدی", "Next"), () => orders(page + 1)));
     screen.replaceChildren(box);
   }
+  async function wishlist() {
+    const rows = await request("wishlist"),
+      box = panel(t("علاقه‌مندی‌ها", "Favorites"));
+    if (!rows.length)
+      box.append(
+        el("p", t("هنوز کالایی ذخیره نکرده‌اید.", "No favorites yet.")),
+      );
+    for (const item of rows) {
+      const line = el("div"),
+        link = el(
+          item.code ? "a" : "span",
+          [
+            item.name || t("کالای حذف‌شده", "Unavailable"),
+            item.color,
+            item.size,
+            item.available ? money(item.price) : t("ناموجود", "Sold out"),
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        );
+      if (item.code) link.href = "/?sku=" + encodeURIComponent(item.code);
+      line.append(
+        link,
+        button(t("حذف", "Remove"), async () => {
+          await request("wishlist/" + item.id, "DELETE", {});
+          await wishlist();
+        }),
+      );
+      box.append(line);
+    }
+    screen.replaceChildren(box);
+  }
   async function start() {
     session = await request("session");
     if (!session.authenticated) return login();
@@ -607,7 +639,7 @@
     return cart();
   }
   tabs.onclick = (e) => {
-    const actions = { cart, addresses, orders };
+    const actions = { cart, addresses, orders, wishlist };
     if (e.target.dataset.tab) run(actions[e.target.dataset.tab]);
   };
   $("#leave").onclick = () =>

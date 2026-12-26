@@ -1,0 +1,10 @@
+{
+  "id": "wishlist",
+  "fa": "علاقه‌مندی‌ها",
+  "en": "Wishlist",
+  "guideFa": "ذخیرهٔ تنوع‌های کالا برای هر حساب",
+  "guideEn": "Account favorites",
+  "document": "docs/modules/wishlist.md",
+  "openapi": "wishlist.openapi.json",
+  "admin": []
+}

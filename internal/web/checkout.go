@@ -18,6 +18,7 @@ import (
 )
 
 type Checkout struct {
+	Feedback  *Feedback
 	Auth      identity.Shopper
 	Shop      identity.Store
 	Customers customer.Service
@@ -48,6 +49,9 @@ func (s Checkout) online() bool {
 func (s Checkout) Handler() http.Handler {
 	mux := http.NewServeMux()
 	verify := LocalCustomer(s.Auth.Store)
+	if s.Feedback != nil {
+		s.feedbackRoutes(mux, verify)
+	}
 	mine := customerHTTP(s.Customers, verify, nil, http.NotFound)
 	var self http.Handler = basketHTTP(s.Carts, verify, nil, mine, nil, s.Shop)
 	self = WithOrders(self, s.Orders, nil, verify, nil)

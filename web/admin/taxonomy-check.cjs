@@ -49,11 +49,13 @@ async function run() {
     await click("انتشار کالا");
     await p.waitForURL("http://" + address + "/");
     await p.goto("/admin");
+    await click("دریافت دیدگاه‌ها");
+    await p.getByText("صف بررسی خالی است.").waitFor();
     await l('a[href="/admin/modules"]').click();
     const modules = await l(".module-index article").evaluateAll((nodes) =>
       nodes.map((el) => el.id),
     );
-    assert.equal(modules.length, 17);
+    assert.equal(modules.length, 19);
     for (const id of modules) {
       const spec = JSON.parse(
         fs.readFileSync("internal/web/" + id + ".openapi.json", "utf8"),
@@ -150,6 +152,17 @@ async function run() {
     await l("article h2 a").click();
     await l(".specs").waitFor();
     assert.match(await l(".specs").innerText(), /پارچه/);
+    await click("افزودن به مقایسه");
+    assert.match(await l("#feedback table").innerText(), /پارچه/);
+    await p.setViewportSize({ width: 375, height: 820 });
+    for (const dir of ["rtl", "ltr"]) {
+      await p.evaluate((dir) => (document.documentElement.dir = dir), dir);
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

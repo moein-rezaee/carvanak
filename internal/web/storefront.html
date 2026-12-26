@@ -59,6 +59,7 @@
 <p>{{if $fa}}موجود در انبار{{else}}In stock{{end}}</p>{{end}}
 {{with $v.DisplayPrice}}<div class="cost">{{display . $.Shop.Unit}} {{template "currency" $}}</div>{{end}}
 {{if not $v.Unavailable}}<button hidden data-add="{{$v.PublicID}}" data-code="{{$v.Code}}" data-name="{{$g.Name}}" data-max="{{$v.Stock}}" data-sale="{{.Front.Sale}}">{{if $fa}}افزودن به سبد خرید{{else}}Add to basket{{end}}</button>{{end}}</aside></div>
+<section id="feedback" data-id="{{$v.PublicID}}" data-code="{{$v.Code}}"></section>
 {{range .Front.Guides}}<div class="guide"><h2><a href="{{.Path}}">{{.Title}}</a></h2>{{if .Summary}}<p dir="auto">{{.Summary}}</p>{{end}}<a href="{{.Path}}">{{if $fa}}ادامهٔ مطلب{{else}}Read more{{end}}</a></div>{{end}}
 {{if .Front.Related}}<div class="block"><h2>{{if $fa}}کالاهای دیگر فروشگاه{{else}}More from this store{{end}}</h2>{{template "cards" (more .)}}</div>{{end}}
 {{end}}

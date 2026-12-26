@@ -7,7 +7,7 @@
 <body data-unit="{{.Unit}}">{{$fa:=eq .Lang "fa"}}
 <header><a class="brand" href="/">{{.Name}}</a><a href="/">{{if $fa}}ادامهٔ خرید{{else}}Continue shopping{{end}}</a></header>
 <main id="checkout"><div class="topline"><h1>{{if $fa}}خرید و حساب من{{else}}Checkout & account{{end}}</h1><bdi id="phone"></bdi></div>
-<nav id="tabs" hidden><button data-tab="cart">{{if $fa}}سبد خرید{{else}}Basket{{end}}</button><button data-tab="addresses">{{if $fa}}نشانی‌ها{{else}}Addresses{{end}}</button><button data-tab="orders">{{if $fa}}سفارش‌ها{{else}}Orders{{end}}</button><button id="leave">{{if $fa}}خروج{{else}}Sign out{{end}}</button></nav>
+<nav id="tabs" hidden><button data-tab="cart">{{if $fa}}سبد خرید{{else}}Basket{{end}}</button><button data-tab="addresses">{{if $fa}}نشانی‌ها{{else}}Addresses{{end}}</button><button data-tab="orders">{{if $fa}}سفارش‌ها{{else}}Orders{{end}}</button><button data-tab="wishlist">{{if $fa}}علاقه‌مندی‌ها{{else}}Favorites{{end}}</button><button id="leave">{{if $fa}}خروج{{else}}Sign out{{end}}</button></nav>
 <p role="alert" id="notice"></p>
 <div id="screen" aria-live="polite">{{if $fa}}در حال دریافت…{{else}}Loading…{{end}}</div>
 <noscript>{{if $fa}}برای خرید جاوااسکریپت مرورگر را فعال کنید.{{else}}Please enable JavaScript for checkout.{{end}}</noscript>

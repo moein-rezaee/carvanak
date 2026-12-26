@@ -151,6 +151,270 @@
       e.preventDefault();
       select(".gallery .photo img").src = a.href;
     };
+  const root = select("#feedback");
+  if (root) {
+    const id = root.dataset.id,
+      t = (a, b) => (fa ? a : b);
+    function node(tag, text) {
+      const n = document.createElement(tag);
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    const status = node("p");
+    status.setAttribute("role", "status");
+    function action(label, fn) {
+      const b = node("button", label);
+      b.type = "button";
+      b.onclick = async () => {
+        b.disabled = true;
+        status.textContent = "";
+        try {
+          await fn();
+        } catch (e) {
+          status.textContent =
+            e.message === "409"
+              ? t("فهرست پر است.", "List full.")
+              : t("عملیات انجام نشد. دوباره تلاش کنید.", "Please retry.");
+        } finally {
+          b.disabled = false;
+        }
+      };
+      return b;
+    }
+    async function api(path, method = "GET", body) {
+      const res = await fetch("/checkout/api/" + path, {
+        method,
+        headers: { "X-Carvanak": "1", "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw Error(String(res.status));
+      if (res.status !== 204) return res.json();
+    }
+    const tools = node("div"),
+      comments = node("div"),
+      comparison = node("div");
+    root.append(tools, status, comparison, comments);
+    const storage = "carvanak.compare.v1";
+    let list = [];
+    try {
+      const a = JSON.parse(localStorage.getItem(storage));
+      if (Array.isArray(a))
+        list = a
+          .filter(
+            (x) =>
+              x &&
+              typeof x.code === "string" &&
+              Array.isArray(x.facts) &&
+              x.facts.every(
+                (f) =>
+                  Array.isArray(f) &&
+                  f.length === 2 &&
+                  f.every((v) => typeof v === "string"),
+              ),
+          )
+          .slice(0, 4);
+    } catch {}
+    const toggle = action("", () => {
+      if (!list.some((x) => x.id === id) && list.length >= 4) {
+        status.textContent = t(
+          "حداکثر ۴ کالا را مقایسه کنید.",
+          "Compare up to 4 items.",
+        );
+        return;
+      }
+      list = list.some((x) => x.id === id)
+        ? list.filter((x) => x.id !== id)
+        : [
+            ...list,
+            {
+              id,
+              code: root.dataset.code,
+              name: select(".product-view h1").textContent,
+              price: select(".buy .cost")?.textContent,
+              facts: [
+                ...Array.from(
+                  document.querySelectorAll(".product-view dt"),
+                  (d) => [
+                    d.textContent,
+                    d.nextElementSibling?.textContent || "—",
+                  ],
+                ),
+                ...Array.from(
+                  document.querySelectorAll(".product-view .specs > *"),
+                  (d) => {
+                    const [k, ...rest] = d.textContent.split(" · ");
+                    return [k.trim(), rest.join(" · ").trim()];
+                  },
+                ),
+              ],
+            },
+          ];
+      save();
+    });
+    function save() {
+      compare();
+      localStorage.setItem(storage, JSON.stringify(list));
+    }
+    function compare() {
+      const on = list.some((x) => x.id === id);
+      toggle.textContent = on
+        ? t("حذف از مقایسه", "Remove from comparison")
+        : t("افزودن به مقایسه", "Compare");
+      toggle.setAttribute("aria-pressed", on);
+      comparison.replaceChildren();
+      if (!list.length) return;
+      const table = node("table"),
+        row = table.insertRow();
+      row.append(node("th", t("مقایسه", "Compare")));
+      for (const x of list) {
+        const cell = node("th"),
+          link = node("a", x.name + " · " + x.code);
+        link.href = "/?sku=" + encodeURIComponent(x.code);
+        cell.append(
+          link,
+          action(t("حذف", "Remove"), () => {
+            list = list.filter((y) => y.id !== x.id);
+            save();
+          }),
+        );
+        row.append(cell);
+      }
+      const price = table.insertRow();
+      price.append(node("th", t("قیمت هنگام افزودن", "Price when added")));
+      for (const x of list) price.append(node("td", x.price || "—"));
+      for (const name of new Set(
+        list.flatMap((x) => x.facts.map((f) => f[0])),
+      )) {
+        const line = table.insertRow();
+        line.append(node("th", name));
+        for (const x of list)
+          line.append(
+            node("td", x.facts.find((f) => f[0] === name)?.[1] || "—"),
+          );
+      }
+      comparison.append(table);
+    }
+    tools.append(toggle);
+    compare();
+    const account = api("session");
+    async function renderFavorite() {
+      if (!(await account).authenticated) return;
+      let saved = (await api("wishlist")).some((x) => x.id === id);
+      const favorite = action("", async () => {
+        await api("wishlist/" + id, saved ? "DELETE" : "PUT", {});
+        saved = !saved;
+        label();
+      });
+      function label() {
+        favorite.textContent = saved
+          ? t("حذف از علاقه‌مندی‌ها", "Remove favorite")
+          : t("افزودن به علاقه‌مندی‌ها", "Save favorite");
+        favorite.setAttribute("aria-pressed", saved);
+      }
+      label();
+      tools.prepend(favorite);
+    }
+    renderFavorite().catch(() =>
+      tools.append(
+        node(
+          "small",
+          t("فهرست علاقه‌مندی‌ها در دسترس نیست.", "Favorites unavailable."),
+        ),
+      ),
+    );
+    async function render() {
+      const [session, data] = await Promise.all([
+        account,
+        api("reviews/" + id),
+      ]);
+      comments.replaceChildren(node("h2", t("دیدگاه کاربران", "Reviews")));
+      if (session.authenticated) {
+        const stars = node("select"),
+          text = node("textarea");
+        stars.setAttribute("aria-label", t("امتیاز", "Rating"));
+        for (let i = 5; i >= 1; i--)
+          stars.add(new Option("★ " + number.format(i), i));
+        stars.value = data.mine?.stars || 5;
+        text.maxLength = 1000;
+        text.placeholder = t(
+          "تجربه‌تان از این کالا را بنویسید",
+          "Share your experience",
+        );
+        text.setAttribute("aria-label", text.placeholder);
+        text.value = data.mine?.text || "";
+        comments.append(
+          stars,
+          text,
+          action(
+            data.mine
+              ? t("ویرایش دیدگاه", "Edit review")
+              : t("ارسال دیدگاه", "Submit review"),
+            async () => {
+              if (!text.value.trim()) {
+                text.focus();
+                return;
+              }
+              await api("reviews/" + id, "PUT", {
+                stars: +stars.value,
+                text: text.value,
+              });
+              await render();
+            },
+          ),
+        );
+        if (data.mine) {
+          comments.append(
+            action(t("حذف دیدگاه", "Delete review"), async () => {
+              await api("reviews/" + id, "DELETE", {});
+              await render();
+            }),
+            node(
+              "p",
+              {
+                pending: t("در انتظار تأیید", "Pending approval"),
+                approved: t("منتشر شده", "Published"),
+                rejected: t("تأیید نشد", "Declined"),
+              }[data.mine.state],
+            ),
+          );
+        }
+      } else {
+        const login = node(
+          "a",
+          t("ورود برای ثبت دیدگاه و ذخیرهٔ کالا", "Sign in to review and save"),
+        );
+        login.href = "/checkout";
+        tools.append(login);
+      }
+      if (data.reviews.length) {
+        const avg =
+          data.reviews.reduce((a, b) => a + b.stars, 0) / data.reviews.length;
+        comments.append(
+          node(
+            "h3",
+            t("میانگین دیدگاه‌های نمایش‌داده‌شده ", "Displayed average ") +
+              number.format(+avg.toFixed(1)) +
+              " ★",
+          ),
+        );
+        for (const r of data.reviews) {
+          const line = node("blockquote", "★".repeat(r.stars) + " · " + r.text);
+          line.dir = "auto";
+          comments.append(line);
+        }
+      } else
+        comments.append(
+          node("p", t("هنوز دیدگاهی منتشر نشده است.", "No reviews yet.")),
+        );
+    }
+    render().catch(
+      () =>
+        (status.textContent = t(
+          "دریافت دیدگاه‌ها ممکن نشد.",
+          "Reviews unavailable.",
+        )),
+    );
+  }
   window.addEventListener("storage", refresh);
   window.addEventListener("pageshow", refresh);
 })();

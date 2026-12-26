@@ -198,7 +198,7 @@ func main() {
 	if alerts.SMS != nil && alerts.Templates["otp"].ID != "" {
 		shopper.Sender = loginSMS{alerts}
 	}
-	checkout := web.Checkout{Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
+	checkout := web.Checkout{Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
 	mux.Handle("/checkout", checkout)
 	mux.Handle("/checkout/", checkout)
 	licenseJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_LICENSING_JWT_ISSUER"), os.Getenv("CARVANAK_LICENSING_JWT_AUDIENCE"), os.Getenv("CARVANAK_LICENSING_JWT_SECRET"))
