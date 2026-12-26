@@ -1,11 +1,13 @@
 <script setup>
+import RowAction from "./ui/RowAction.vue"
 import CustomerContacts from "./CustomerContacts.vue"
 import {ask} from "./ui/confirm"
 import { ref, computed, shallowRef, onMounted, onUnmounted } from "vue";
 import Overlay from "./ui/Overlay.vue"
 import Toast from "./ui/Toast.vue"
 import Button from "./ui/Button.vue";
-import {Notice, Empty} from "./ui/parts";
+import DropFile from "./ui/DropFile.vue"
+import {Notice, Empty, Pagination} from "./ui/parts";
 import DataTable from "./ui/DataTable.vue";
 import OpField from "./OpField.vue";
 import OpValue from "./OpValue.vue";
@@ -300,6 +302,7 @@ function url(a) {
 async function run() {
   if (busy.value) return;
   const a = op.value;
+  if(a.binary && !file.value){error.value=t("فایل را انتخاب کنید.","Choose a file.");return}
   if (
     a.method !== "get" &&
     !await ask(
@@ -402,7 +405,7 @@ const selectedRow = computed(
         <div class="op-actions">
           <Button v-if="op!==homeOp || detail" :disabled="busy" variant="outline" @click="back">{{t("بازگشت به فهرست","Back to list")}}</Button>
           <template v-else>
-            <Button v-for="a in additions" :key="a.key" :disabled="busy" @click="launch(a)">{{a.title}}</Button>
+            <Button class="add-action" v-for="a in additions" :key="a.key" :disabled="busy" @click="launch(a)">{{a.title}}</Button>
             <button type="button" class="link advanced" :aria-expanded="advanced" @click="advanced=!advanced">{{t("فیلترها و عملیات دیگر","Filters and more actions")}}</button>
           </template>
         </div>
@@ -427,7 +430,7 @@ const selectedRow = computed(
           >
           <fieldset :key="selected" :disabled="busy" class="op-fields">
             <OpField
-              v-for="k in op.params"
+              v-for="k in op.params.filter(k=>!paged || !['pageNumber','pageSize'].includes(k.name))"
               :key="k.name"
               :schema="k.schema"
               :doc="doc"
@@ -457,13 +460,7 @@ const selectedRow = computed(
               :path="op.path"
               :t="t"
             />
-            <label v-if="op.binary || op.path === '/tickets/reply'"
-              >{{ t("پیوست خصوصی", "Private attachment")
-              }}<input
-                type="file"
-                :required="op.binary"
-                @change="file = $event.target.files[0]"
-            /></label>
+            <DropFile v-if="op.binary || op.path === '/tickets/reply'" v-model="file" :label="t('پیوست خصوصی','Private attachment')" :disabled="busy" />
           </fieldset>
           <small v-if="op.method !== 'get'">{{
             t(
@@ -491,26 +488,23 @@ const selectedRow = computed(
             :locale="t('fa', 'en')"
           >
             <template #actions="{ row }"
-              ><button
-                type="button"
-                class="link"
-                :disabled="busy"
-                :aria-label="t('جزئیات', 'Details')"
-                @click="openRow(row)"
-              >
-                {{t("جزئیات","Details")}}
-              </button></template
+              ><RowAction icon="eye" :label="t('جزئیات','Details')" :disabled="busy" @click="openRow(row)"/></template
             >
           </DataTable>
           <OpValue v-else-if="rows.length" :value="rows" :t="t" />
           <Empty v-else :title="t('هنوز رکوردی وجود ندارد.', 'No records yet.')"/>
-          <div v-if="paged" class="op-actions">
-            <button :disabled="busy || page <= 1" @click="move(-1)">
-              {{ t("قبلی", "Previous") }}</button
-            >{{ page
-            }}<button :disabled="busy || !next" @click="move(1)">
-              {{ t("بعدی", "Next") }}
-            </button>
+          <div v-if="paged" class="dt server-footer">
+            <div class="dt-foot">
+              <label v-if="op.params.some(k=>k.name==='pageSize')" class="page-size">{{t('ردیف','Rows')}}
+                <select v-model.number="params.pageSize" :disabled="busy" @change="move(1-page)">
+                  <option v-for="n in [10,20,50,100]" :key="n" :value="n">{{n.toLocaleString(t('fa','en'))}}</option>
+                </select>
+              </label>
+              <span aria-live="polite">{{t('صفحهٔ ','Page ')}}{{page.toLocaleString(t('fa','en'))}}</span>
+              <Pagination v-if="page>1 || next" :model-value="page" :locale="t('fa','en')"
+                :total="Math.max(page+Number(!!next), Math.ceil((result?.totalCount||0)/(params.pageSize||20)))"
+                @update:model-value="!busy && move($event-page)" />
+            </div>
           </div>
         </template>
         <div class="op-actions" v-if="jumps.length">

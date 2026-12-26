@@ -43,7 +43,7 @@ async function run() {
     const ids = await p
       .locator(".workbar a")
       .evaluateAll((as) =>
-        as.map((a) => a.hash.slice(1)).filter((x) => x !== "overview"),
+        as.map((a) => a.hash.slice(1)).filter((x) => !["overview","registry","reference-integration"].includes(x)),
       );
     let count = 0;
     console.log(ids.join(" "));

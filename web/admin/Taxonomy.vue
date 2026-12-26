@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermTree from "./ui/TermTree.vue"
 import {ask} from "./ui/confirm"
 import { ref, computed } from "vue";
 import MediaPicker from "./MediaPicker.vue";
@@ -245,21 +246,10 @@ function assign() {
     <div v-if="ready" class="tax-grid" :inert="busy">
       <template v-if="active !== 'group'">
         <div>
-          <button type="button" @click="start()">
+          <button type="button" class="add-action" @click="start()">
             {{ t("افزودن", "Add") }}
           </button>
-          <ul>
-            <li v-for="entry in entries" :key="entry.id">
-              <button
-                type="button"
-                class="tax-entry"
-                :aria-pressed="entry.id === edit?.id"
-                @click="start(entry.id)"
-              >
-                {{ entry.name }}
-              </button>
-            </li>
-          </ul>
+          <TermTree :key="active" :nodes="active==='category'?tree:entries" :selected="edit?.id" :t="t" @pick="start"/>
         </div>
         <form v-if="edit" :key="edit.id" @submit.prevent="save">
           <Field

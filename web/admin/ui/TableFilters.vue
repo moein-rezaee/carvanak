@@ -2,7 +2,7 @@
 import ComboBox from "./ComboBox.vue";
 import DatePicker from "./DatePicker.vue";
 import Field from "./Field.vue";
-import Overlay from "./Overlay.vue";
+
 import Button from "./Button.vue";
 import { ref, watch } from "vue";
 const props = defineProps({ columns: Array, filters: Object });
@@ -39,7 +39,7 @@ function apply() {
 }
 </script>
 <template>
-  <Overlay title="فیلتر ستون‌ها" drawer v-model="open"
+  <div v-if="open" role="group" class="inline-filters" aria-label="فیلتر ستون‌ها"
     ><form class="dt-form" v-if="open" @submit.prevent="apply">
       <template v-for="c in columns" :key="c.key">
         <ComboBox
@@ -87,6 +87,6 @@ function apply() {
           >پاک کردن همه</Button
         >
       </div>
-    </form></Overlay
+    </form></div
   >
 </template>

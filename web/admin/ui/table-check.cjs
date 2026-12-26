@@ -58,7 +58,7 @@ module.exports = async function check(p, shot) {
   assert.match(await rows.first().innerText(), /نگار/);
   await search.press("Escape");
   await button("فیلتر");
-  await l("dialog[open] input[type=number]").first().fill("4820");
+  await l(".inline-filters input[type=number]").first().fill("4820");
   await button("اعمال فیلتر");
   await waitRows(2);
   await click(".dt-tools .pill");
@@ -77,6 +77,7 @@ module.exports = async function check(p, shot) {
   await waitRows(5);
   await click('.dt td button[aria-label^="ویرایش"]');
   await p.keyboard.press("Escape");
+  await button("ابزارهای بیشتر");
   const download = p.waitForEvent("download");
   await button("CSV");
   assert.match((await download).suggestedFilename(), /csv$/);
@@ -85,17 +86,19 @@ module.exports = async function check(p, shot) {
     await l(".dt-handle").first().getAttribute("aria-valuenow"),
     "136",
   );
+  if(!await l(".dt-extra").first().isVisible())await button("ابزارهای بیشتر");
   await button("نمایش");
   await click(".dt-config input");
   await button("ثابت کردن تاریخ");
   await button("پایین customer");
-  await l("dialog[open] select").selectOption("compact");
+  await l(".inline-config select").selectOption("compact");
   await button("پایان");
   assert.equal(await l(".dt th.dt-pin").count(), 1);
   await p.reload();
   await waitRows(5);
   assert.equal(await l(".dt").getAttribute("data-density"), "compact");
   assert.equal(await l(".dt th button").count(), 4);
+  if(!await l(".dt-extra").first().isVisible())await button("ابزارهای بیشتر");
   await button("نمایش");
   await button("بازنشانی نمایش");
   await button("پایان");
@@ -103,6 +106,7 @@ module.exports = async function check(p, shot) {
   await button("انتخاب ساده");
   assert.equal(await l(".dt tbody [type=radio]").count(), 5);
   await button("نمونهٔ کامل");
+  if(!await l(".dt-extra").first().isVisible())await button("ابزارهای بیشتر");
   await button("چندستونی");
   await click(".dt th button");
   await l(".dt th button").nth(1).click();
@@ -121,8 +125,8 @@ module.exports = async function check(p, shot) {
   await button("پاک کردن فیلترها");
   await waitRows(5);
   await button("فیلتر");
-  await click("dialog[open] [role=combobox]");
-  await click("dialog[open] [role=option]");
+  await click(".inline-filters [role=combobox]");
+  await click(".inline-filters [role=option]");
   await p.keyboard.press("Escape");
   await button("اعمال فیلتر");
   await waitRows(5);

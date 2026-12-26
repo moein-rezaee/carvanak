@@ -675,3 +675,80 @@ body[data-mode="admin"] .page-tools:empty{display:none}
 #app .ck-overlay .between h2{margin:0}
 #app .ck-overlay .ck-field small:empty{display:none}
 #app .ck-overlay .ck-combo{display:grid;gap:6px;min-width:0}
+
+/* Shared panel surfaces and action hierarchy. */
+body[data-mode=admin]{--card:10px;--control:7px;--edge:color-mix(in srgb,var(--ink) 9%,transparent)}
+body[data-mode=admin]>header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 3%;min-height:60px}
+body[data-mode=admin]>header .brand{color:var(--ink);font-size:20px;letter-spacing:0}
+body[data-mode=admin]>header :is(.head-icon,.sign-out,button),body[data-mode=admin] .head-queue summary{display:inline-grid;place-items:center;width:38px;height:38px;min-height:38px;line-height:1;padding:0;background:transparent;color:var(--ink);border:0;border-radius:7px;cursor:pointer;flex:none;margin:0}
+body[data-mode=admin]>header :is(.head-icon,button):hover{background:var(--soft)}
+body[data-mode=admin]>header .sign-out{color:var(--danger-text)}
+body[data-mode=admin]>header svg,.admin-search svg{display:block;width:19px;height:19px;flex:none;margin:0}
+body[data-mode=admin] .admin-search label{display:flex;align-items:center;gap:8px;padding-inline:12px;background:var(--soft);border-radius:8px;color:var(--muted)}
+body[data-mode=admin] .admin-search label:focus-within{box-shadow:0 0 0 2px var(--focus)}
+body[data-mode=admin] .admin-search #workspace-search{flex:1;min-width:0;height:40px;margin:0;padding:0;outline:0;background:transparent;border:0}
+.head-queue{position:relative}
+.head-queue summary::-webkit-details-marker{display:none}
+body[data-mode=admin] .head-queue summary small{position:absolute;inset-block-start:0;inset-inline-end:0;color:white;background:var(--danger);padding:3px;border-radius:10px;font-size:10px}
+.head-queue>div{position:absolute;inset-inline-end:0;top:100%;padding:8px;width:210px;z-index:20;background:var(--bg);border-radius:8px;box-shadow:0 6px 25px #0002}
+.head-queue>div a{display:block;padding:10px;color:var(--ink)}
+.workbar summary .nav-count,.term-tree small{font-size:11px;line-height:20px;background:var(--soft);color:var(--muted);padding-inline:7px;border-radius:6px;margin-inline-start:auto}
+body[data-mode=admin] #app>.current-page{border:0;outline:0;box-shadow:none;background:var(--bg);border-radius:10px;padding:16px}
+body[data-mode=admin] #app :is(form,fieldset,section,.dt,.dt-scroll,.theme-version,.action-heading){box-shadow:none;border:0;outline:none;border-radius:8px}
+body[data-mode=admin] #app :is(form,fieldset,.action-heading,label,small:not(.state-chip),.pair,.op-fields,.dt-tools,.dt-head,.dt-foot,.dt-record-top,.dt-record-title,.ck-field,.media-tools,.theme-version,.tax-grid,.dt-config,.dt-records){background:transparent}
+body[data-mode=admin] #app :is(button,input,textarea,select){border-radius:7px;box-shadow:none}
+body[data-mode=admin] #app :is(input:not([type=checkbox],[type=radio]),select,textarea){border-color:var(--edge)}
+body[data-mode=admin] #app .dt{padding:0;margin-inline:0;width:100%;background:var(--bg)}
+body[data-mode=admin] #app .dt :is(th,td){border:0;border-block-end:1px solid var(--edge);background:transparent;vertical-align:middle}
+body[data-mode=admin] #app .dt :is(th,td):is(.dt-actions,.dt-pin){background:var(--bg)}
+body[data-mode=admin] #app .dt th button{background:transparent;color:var(--muted);padding-inline:0}
+body[data-mode=admin] #app .dt .dt-head{gap:10px;padding-block:8px;flex-wrap:wrap}
+body[data-mode=admin] #app .dt .dt-tools{gap:8px;align-items:center;flex-wrap:wrap}
+body[data-mode=admin] #app .dt .dt-foot :is(button,select){width:auto;margin:0;line-height:1.45}
+body[data-mode=admin] #app .dt .dt-foot [aria-current=page]{background:var(--primary);color:white}
+body[data-mode=admin] #app .dt .dt-foot .ck-pages{display:flex;gap:4px;width:auto;align-items:center;flex-wrap:wrap}
+body[data-mode=admin] #app :is(.dt,.term-tree) .ck-search{display:flex;gap:8px;align-items:center;padding:0 10px;background:var(--soft);border-radius:7px}
+body[data-mode=admin] #app .ck-search input{border:0;padding-inline:0;background:transparent}
+body[data-mode=admin] #app .dt button.row-action{display:inline-grid;place-items:center;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;line-height:1;background:var(--info-soft);color:var(--info-text)}
+body[data-mode=admin] #app .dt button.row-action.danger{background:var(--danger-soft);color:var(--danger-text)}
+#app .place-actions{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+body[data-mode=admin] #app button.add-action:not(:disabled){background:var(--success-text);color:var(--bg);width:auto;padding-inline:14px}
+#app .state-chip{display:inline-flex;font-size:12px;font-weight:600;align-items:center;padding:3px 8px;border-radius:6px}
+#app .state-chip.success{background:var(--success-soft);color:var(--success-text)}
+#app .state-chip.warning{background:var(--warning-soft);color:var(--warning-text)}
+body[data-mode=admin] #app .tax nav{display:flex;flex-wrap:wrap;gap:6px}
+body[data-mode=admin] #app .tax button[aria-pressed],body[data-mode=admin] #app .term-tree button{background:transparent;color:var(--ink);border:none;box-shadow:none;width:auto}
+body[data-mode=admin] #app .tax button[aria-pressed=true]{color:var(--info-text);background:var(--info-soft)}
+body[data-mode=admin] #app .term-tree li{display:flex;align-items:center;gap:7px;min-height:40px;color:var(--muted)}
+body[data-mode=admin] #app .term-tree button.tax-entry{display:flex;align-items:center;flex:1;margin:0;text-align:start;padding-inline:8px}
+body[data-mode=admin] #app .term-tree button[aria-expanded]{padding:4px}
+#app .term-tree{margin-block:12px}
+#app .term-tree ul{padding:0;max-height:52vh}
+#app .term-tree li:hover{background:var(--soft)}
+body[data-mode=admin] #app .drop-file .drop-target{background:var(--soft);color:var(--ink);border:1px dashed var(--muted);min-height:92px;display:flex;gap:12px;align-items:center;padding:14px}
+body[data-mode=admin] #app .drop-file.over .drop-target{background:var(--info-soft);color:var(--info-text)}
+body[data-mode=admin] #app .media-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));align-items:center;gap:12px;padding:12px 0}
+#app .media-tools .drop-file{grid-column:1/-1}
+body[data-mode=admin] #app button.asset{background:var(--soft);color:var(--ink);border:0;padding:8px;box-shadow:none;display:grid;gap:6px}
+body[data-mode=admin] #app .asset img{object-fit:cover;background:transparent;width:100%;border-radius:6px}
+body[data-mode=admin] #app .asset small{color:var(--muted);background:transparent;font-weight:400}
+body[data-mode=admin] #app .theme-panel>form{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:12px 0}
+#app .theme-panel .drop-file{flex:1 1 270px}
+body[data-mode=admin] #app .theme-version{border-block-end:1px solid var(--edge);padding-block:14px}
+body[data-mode=admin] #app .theme-version a{color:var(--info-text);background:var(--info-soft);padding:7px 12px;border-radius:6px}
+@media(max-width:700px){
+ body[data-mode=admin]>header .admin-search{order:10;flex-basis:100%;width:100%}
+ body[data-mode=admin]>header .brand{margin-inline-end:auto;width:auto;font-size:16px;padding:0}
+ body[data-mode=admin] #app>.current-page{padding:10px}
+ body[data-mode=admin] #app .dt .dt-foot .ck-pages{flex-basis:100%;justify-content:center}
+ body[data-mode=admin] #app .dt button.row-action{width:42px;height:42px}
+}
+body[data-mode=admin] #app #products button.edit-product{background:var(--info-soft);color:var(--info-text);padding:0}
+body[data-mode=admin] #app .library-shell progress{appearance:none;display:block;width:100%;height:5px;border:none;background:var(--soft);border-radius:3px;overflow:hidden}
+.library-shell progress::-webkit-progress-bar{background:var(--soft)}
+.library-shell progress::-webkit-progress-value{background:var(--info)}
+.library-shell progress::-moz-progress-bar{background:var(--info)}
+body[data-mode=admin] #app .dt select,body[data-mode=admin] #app .dt option{background-color:var(--soft);color:var(--ink)}
+body[data-mode=admin] #app #themes summary{color:var(--ink);font-weight:600;cursor:pointer}
+body[data-mode=admin] #app .dt .dt-records dl{grid-template-columns:minmax(0,1fr);padding-block:8px;margin:6px 0 0}
+body[data-mode=admin] #app .dt .dt-records dl>div{display:grid;grid-template-columns:minmax(0,35%) minmax(0,1fr);padding:0}

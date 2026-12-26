@@ -25,6 +25,7 @@ async function load(id = "", approve = false) {
     const v = await r.json();
     rows.value = v.reviews;
     items.value = v.items;
+    window.dispatchEvent(new CustomEvent("reviews-count",{detail:rows.value.length}))
     if (!rows.value.length)
       message.value = t("صف بررسی خالی است.", "Queue empty.");
   } catch {

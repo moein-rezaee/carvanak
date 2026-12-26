@@ -256,7 +256,7 @@ header .like {
 #app > details:target {
   border-color: var(--brand);
 }
-body.dark
+body.dark:not([data-mode="admin"])
   #app
   :is(
     article,
@@ -284,7 +284,7 @@ body.dark
   color: var(--ink);
   border-color: var(--line);
 }
-body.dark #app button:not([disabled],.ck-button,.link,.dt *,.ck-notice *,[aria-pressed],.icon) {
+body.dark:not([data-mode="admin"]) #app button:not([disabled],.ck-button,.link,.dt *,.ck-notice *,[aria-pressed],.icon) {
   background: var(--primary);
   color: white;
   border-color: var(--line);

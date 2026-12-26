@@ -7,7 +7,7 @@ const groups=[
  ["موقعیت‌ها","Locations","locations provinces cities"],
  ["بازاریابی","Marketing","coupons referrals popular"],
  ["ویترین و محتوا","Storefront","navigation content themes"],
- ["مدیریت و اتصال","Administration","team connections licenses"],
+ ["مدیریت و اتصال","Administration","team connections licenses registry reference-integration"],
 ]
 export function workspace(bar:HTMLElement,search:HTMLInputElement,t:Translate,key:string){
  const links=[...bar.querySelectorAll("a")]
@@ -31,6 +31,10 @@ export function workspace(bar:HTMLElement,search:HTMLInputElement,t:Translate,ke
    const d=document.createElement("details"),s=document.createElement("summary")
    d.dataset.group=en
    s.textContent=t(fa,en)
+   const count=document.createElement("small")
+   count.className="nav-count"
+   count.textContent=items.length.toLocaleString(document.documentElement.lang)
+   s.append(count)
    d.append(s,...items)
    for(const a of items)remaining.delete(a)
    d.open=saved[en]??sections.length===0

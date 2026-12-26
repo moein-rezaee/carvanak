@@ -637,3 +637,35 @@
  .dt .dt-actions{position:sticky;inset-inline-end:0;z-index:1;background:var(--bg);border-inline-start:1px solid var(--line)}
  .dt th.dt-actions{z-index:3}
 }
+
+.dt .dt-more-button{display:inline-flex;align-items:center;justify-content:center}
+.dt .dt-extra{align-items:center;gap:6px}
+.dt .dt-foot,.dt .dt-foot label.page-size,.dt .ck-pages{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.dt .dt-foot{justify-content:space-between;font-size:13px;padding-block:12px}
+.dt .dt-foot label.page-size{width:auto;flex-wrap:nowrap;white-space:nowrap;margin:0}
+.dt .page-size select{width:auto;min-width:66px;margin:0;padding:4px 8px}
+.dt .ck-pages{margin:0;width:auto;padding:0}
+.dt .ck-pages button{width:auto;min-width:34px;min-height:36px;padding:4px 8px;display:inline-grid;place-items:center}
+.dt .inline-config,.dt .inline-filters{margin-block:10px;padding:12px;background:var(--soft);border-radius:8px;max-block-size:55dvh;overflow:auto}
+.dt .inline-filters .dt-form,.dt .inline-config .dt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;align-items:end}
+.dt .dt-form .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1/-1}
+.dt .inline-config .dt-config{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.dt .inline-config .dt-config label{display:flex;align-items:center;gap:6px;flex:1}
+.dt .dt-record-top,.dt .dt-record-title{min-width:0;align-items:center}
+.dt .dt-record-title{flex:1;overflow-wrap:anywhere}
+.dt .dt-records article{padding:14px;border:0;border-radius:9px;min-width:0;background:var(--soft)}
+.dt .dt-records dl{display:grid;gap:6px;margin-block:10px 0}
+.dt .dt-records dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.dt .dt-records dd{margin:0;text-align:end;overflow-wrap:anywhere;min-width:0}
+.dt .dt-records dt{color:var(--muted);font-size:12px}
+.dt[data-view=list] .dt-records article{background:transparent;border-block-end:1px solid var(--line);border-radius:0}
+@container(max-width:580px){
+ .dt .dt-foot .ck-pages{flex-basis:100%;justify-content:center}
+ .dt .dt-foot .ck-pages:has(button:nth-child(6)) button:first-child,.dt .dt-foot .ck-pages:has(button:nth-child(6)) button:last-child{display:none}
+ .dt .dt-records .dt-record-top{flex-wrap:wrap;gap:8px}
+ .dt .dt-foot .ck-pages button{min-width:40px;min-height:42px}
+}
+.dt .dt-records dl{grid-template-columns:minmax(0,1fr)}
+.dt .dt-records dl>div{display:grid;grid-template-columns:minmax(0,35%) minmax(0,1fr)}
+.dt .dt-records dd bdi{unicode-bidi:isolate}
+.dt .dt-records dt{overflow-wrap:break-word}

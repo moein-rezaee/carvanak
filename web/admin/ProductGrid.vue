@@ -1,9 +1,10 @@
 <script setup>
+import RowAction from "./ui/RowAction.vue"
 import {computed,ref} from "vue"
 import DataTable from "./ui/DataTable.vue"
 import Button from "./ui/Button.vue"
 const p=defineProps(["rows","t"])
-defineEmits(["edit"])
+defineEmits(["edit","remove"])
 function addProduct(){window.location.hash="products-new"}
 const locale=document.documentElement.lang
 const money=new Intl.NumberFormat(locale)
@@ -37,12 +38,13 @@ const items=computed(()=>p.rows.map(r=>({
 })))
 </script>
 <template>
-<DataTable @visible="previews" :rows="items" :columns="columns" :locale="locale" row-key="id" image-key="photo" image-alt-key="title"
+<DataTable :action-width="110" @visible="previews" :rows="items" :columns="columns" :locale="locale" row-key="id" image-key="photo" image-alt-key="title"
  :title="t('کالاها و تنوع‌ها','Products and variants')" :views="['table','cards','list']" storage-key="catalog-products"
  :features="{actions:true,filters:true,hide:true,persist:true,density:true,reorder:true,pin:true}">
- <template #toolbar><Button @click="addProduct()">{{t("افزودن کالا","Add product")}}</Button></template>
+ <template #toolbar><Button class="add-action" @click="addProduct()">{{t("افزودن کالا","Add product")}}</Button></template>
+ <template #cell-state="{row}"><span class="state-chip" :class="row.source.item.isActive&&row.source.item.isSellable&&row.stock>0?'success':'warning'">{{row.state}}</span></template>
  <template #cell-price="{value}">{{money.format(value)}}</template>
  <template #cell-stock="{value}">{{money.format(value)}}</template>
- <template #actions="{row}"><button type="button" class="edit-product" :aria-label="t('ویرایش ','Edit ')+row.title" @click="$emit('edit',row.source)">{{t('ویرایش','Edit')}}</button></template>
+ <template #actions="{row}"><div class="place-actions"><RowAction class="edit-product" icon="pencil" :label="t('ویرایش ','Edit ')+row.title" @click="$emit('edit',row.source)"/><RowAction icon="trash" tone="danger" :label="t('حذف ','Delete ')+row.title" @click="$emit('remove',row.source)"/></div></template>
 </DataTable>
 </template>

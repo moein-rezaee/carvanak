@@ -1,3 +1,4 @@
+import {ask} from "./ui/confirm"
 import ProductGrid from "./ProductGrid.vue"
 import MediaPicker from "./MediaPicker.vue"
 import {h,ref} from 'vue'
@@ -9,6 +10,16 @@ export function manager(t:Translate){
  const legacy=ref("")
  const gallery=ref<string[]>()
  const rows=ref<Row[]>([]),units=ref<Unit[]>([]),selected=ref<Row>(),message=ref(''),busy=ref(false)
+ async function remove(row:Row){
+  if(busy.value||!await ask(t('این قلم حذف شود؟ ','Delete this item? ')+row.item.title+' · '+row.item.code))return
+  busy.value=true
+  try{
+   const r=await fetch('/v1/api/Item/'+encodeURIComponent(row.item.id),{method:'DELETE',headers:{'X-Carvanak':'1','Content-Type':'application/json'}})
+   if(!r.ok){message.value=r.status===409?t('کالا موجودی یا دادهٔ وابسته دارد.','Item still in use.'):t('حذف انجام نشد. مجوز و وابستگی‌ها را بررسی کنید.','Could not delete item.');return}
+   await refresh();message.value=t('قلم حذف شد.','Item deleted.')
+  }catch{message.value=t('فهرست را دوباره بررسی کنید.','Reload to verify.')}
+  finally{busy.value=false}
+ }
  async function refresh(){
   const response=await fetch('/api/v1/catalog/variants')
   if(!response.ok)throw Error()
@@ -84,7 +95,7 @@ export function manager(t:Translate){
  return ()=>{
   return h('section',{id:'products'},[
    message.value?h('p',{role:'status'},message.value):null,
-   selected.value?edit(selected.value):h(ProductGrid,{rows:rows.value,t,onEdit:(r:Row)=>{
+   selected.value?edit(selected.value):h(ProductGrid,{rows:rows.value,t,onRemove:remove,onEdit:(r:Row)=>{
     message.value='';location.hash='products-edit-'+r.item.id
    }})
   ])

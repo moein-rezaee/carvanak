@@ -24,6 +24,7 @@ async function load(id = "", approve = false) {
     const v = await r.json();
     rows.value = v;
 
+    window.dispatchEvent(new CustomEvent("ratings-count",{detail:rows.value.length}))
     if (!rows.value.length)
       message.value = t("امتیازی در صف نیست.", "Queue empty.");
   } catch {

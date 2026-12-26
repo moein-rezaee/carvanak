@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DropFile from "./ui/DropFile.vue"
 import {ask} from "./ui/confirm"
 import { ref, onMounted } from "vue";
 import Field from "./ui/Field.vue";
@@ -37,7 +38,7 @@ const search = ref(""),
   note = ref(""),
   dialog = ref(false),
   edit = ref<Asset>(),
-  input = ref<HTMLInputElement>(),
+  input = ref<File>(),
   target = ref(""),
   publish = ref(!!picker);
 const url = (id: string) => "/media/library/" + id;
@@ -114,7 +115,7 @@ async function list(start = 0) {
 }
 onMounted(() => run(() => list()));
 function upload() {
-  const file = input.value?.files?.[0];
+  const file = input.value;
   if (!file) return;
   run(async () => {
     const f = await request(
@@ -131,7 +132,7 @@ function upload() {
     search.value = "";
     folder.value = "";
     unused.value = false;
-    input.value!.value = "";
+    input.value = undefined;
     await list();
     note.value =
       t("در کتابخانه موجود است · ", "Available in library · ") + f.name;
@@ -176,14 +177,7 @@ async function save(remove = false) {
       />
     </div>
     <form class="media-tools" @submit.prevent="upload">
-      <label
-        >{{ t("فایل", "File")
-        }}<input
-          ref="input"
-          type="file"
-          required
-          :accept="picker ? 'image/png,image/jpeg,image/webp' : undefined"
-      /></label>
+      <DropFile v-model="input" :disabled="busy" :accept="picker?'image/png,image/jpeg,image/webp':undefined" :label="t('انتخاب فایل','Choose file')"/>
       <Field
         :label="t('پوشهٔ مقصد', 'Destination folder')"
         v-model="target"
@@ -192,7 +186,7 @@ async function save(remove = false) {
       <Choice v-if="!picker" kind="switch" v-model="publish">{{
         t("دسترسی عمومی", "Public")
       }}</Choice>
-      <button :disabled="busy">
+      <button class="add-action" :disabled="busy||!input">
         {{
           picker
             ? t("بارگذاری عمومی", "Upload public image")

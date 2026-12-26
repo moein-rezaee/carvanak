@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DropFile from "./ui/DropFile.vue"
 import HomeSections from "./HomeSections.vue";
 import { ref, onMounted, computed } from "vue";
 const { t } = defineProps<{ t: (fa: string, en: string) => string }>();
@@ -12,7 +13,7 @@ type State = {
 const state = ref<State>(),
   busy = ref(false),
   message = ref(""),
-  upload = ref<HTMLInputElement>();
+  upload = ref<File>();
 const list = computed(() => [
   { id: "builtin", name: t("قالب همراه", "Built-in"), version: "" },
   ...(state.value?.themes ?? []),
@@ -57,7 +58,7 @@ async function run(path?: string, file?: File) {
               "Installed. Active theme unchanged.",
             )
           : t("قالب فروشگاه تغییر کرد.", "Storefront theme changed.");
-        if (file && upload.value) upload.value.value = "";
+        if (file && upload.value) upload.value = undefined;
       }
     }
     await refresh();
@@ -71,7 +72,7 @@ async function run(path?: string, file?: File) {
   }
 }
 function install() {
-  const f = upload.value?.files?.[0];
+  const f = upload.value;
   if (f) run("", f);
 }
 onMounted(() => run());
@@ -80,15 +81,8 @@ onMounted(() => run());
   <div class="theme-panel">
     <HomeSections :t="t" />
     <form @submit.prevent="install">
-      <label
-        >{{
-          t(
-            "فقط قالب مورد اعتماد · ZIP حداکثر ۲۵۶ کیلوبایت",
-            "Trusted ZIP only · up to 256 KiB",
-          )
-        }}<input ref="upload" type="file" accept=".zip" required
-      /></label>
-      <button :disabled="busy">{{ t("نصب قالب", "Install theme") }}</button>
+      <DropFile v-model="upload" :disabled="busy" accept=".zip" :limit="262144" :label="t('قالب ZIP معتبر تا ۲۵۶ کیلوبایت','Trusted ZIP up to 256 KiB')"/>
+      <button class="add-action" :disabled="busy||!upload">{{ t("نصب قالب", "Install theme") }}</button>
     </form>
     <p role="status">{{ message }}</p>
     <template v-if="state">

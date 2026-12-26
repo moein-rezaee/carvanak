@@ -108,6 +108,11 @@ if(admin){
  home.href='#overview'
  home.textContent=t('پیشخوان','Overview')
  bar.prepend(home)
+ const directory=top.querySelector<HTMLAnchorElement>('a[href="#registry"]')
+ const docsLink=top.querySelector<HTMLAnchorElement>('a[href="#reference-integration"]')
+ if(directory)bar.append(directory)
+ if(docsLink)bar.append(docsLink)
+ top.querySelector(".brand svg")?.remove()
  const markLink=workspace(bar,search!,t,"carvanak.nav.v1")
  const drawer=document.createElement("dialog")
  drawer.className="nav-drawer"
@@ -149,13 +154,56 @@ if(admin){
  logout.className="sign-out"
  logout.textContent=t("خروج","Sign out")
  logout.onclick=async()=>{logout.disabled=true;await send("/logout",{});logout.disabled=false}
+ function icon(el:HTMLElement,name:string,label:string){
+    el.title=label;el.setAttribute('aria-label',label)
+    el.classList.add('head-icon')
+    el.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#'+name+'"/></svg>'
+ }
+ icon(logout,"log-out",logout.textContent!)
+ const shop=top.querySelector<HTMLElement>('a[href="/"]:not(.brand)')
+ if(shop)icon(shop,"globe",shop.textContent!)
+ if(pages.has("messages")){
+   const bell=document.createElement("a")
+   bell.href="#messages";icon(bell,"bell",t("اعلان‌ها","Notifications"))
+   top.append(bell)
+   const queue=document.createElement("details")
+   queue.className="head-queue"
+   const summary=document.createElement("summary")
+   icon(summary,"bell",t("اعلان‌ها و موارد در انتظار بررسی","Notifications and pending reviews"))
+   const list=document.createElement("div")
+   list.append(bell);bell.textContent=t("مدیریت اعلان‌ها","Manage notifications");bell.className=""
+   queue.append(summary,list);top.append(queue)
+   const badge=document.createElement("small")
+   summary.append(badge)
+   const counts=new Map<string,number>()
+   const update=(key:string,count:number)=>{
+     counts.set(key,count)
+     const total=[...counts.values()].reduce((a,b)=>a+b,0)
+     badge.hidden=!total
+     badge.textContent=total.toLocaleString(lang.value)
+     summary.setAttribute("aria-label",t("اعلان‌ها، در انتظار بررسی ","Notifications, pending ")+badge.textContent)
+   }
+   badge.hidden=true
+   for(const [key,path,text] of [["reviews","/checkout/api/moderation",t("دیدگاه‌ها","Reviews")],["ratings","/checkout/api/ratings/pending",t("امتیازها","Ratings")]]){
+     if(!pages.has(key))continue
+     const a=document.createElement("a");a.href="#"+key;a.textContent=text;list.append(a)
+     const render=(n:number)=>{update(key,n);a.textContent=text+" · "+n.toLocaleString(lang.value)}
+     fetch(path).then(r=>r.ok?r.json():null).then(v=>{if(v)render((v.reviews||v).length)}).catch(()=>{})
+     window.addEventListener(key+"-count",e=>render((e as CustomEvent).detail))
+   }
+   list.onclick=()=>queue.open=false
+   document.addEventListener("pointerdown",e=>{if(!queue.contains(e.target as Node))queue.open=false})
+   queue.onkeydown=e=>{if(e.key==="Escape"){queue.open=false;summary.focus()}}
+ }
  top.append(logout)
  const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',provinces:'layers',cities:'store',reviews:'messages-square',themes:'store'}
  for(const a of bar.querySelectorAll('a')){
  const id=a.hash.slice(1)
  a.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="/assets/navigation.svg#'+(icons[id]||'layers')+'"/></svg>')
  }
- top.prepend(document.querySelector('.admin-search')!)
+ const box=document.querySelector<HTMLElement>('.admin-search')!
+ box.querySelector('label')!.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="/assets/navigation.svg#search"/></svg>')
+ toggle.after(box)
  const dark=document.createElement('button')
  dark.type='button'
  dark.setAttribute('aria-label',t('تغییر روشنایی','Toggle theme'))

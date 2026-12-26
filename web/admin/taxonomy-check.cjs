@@ -63,7 +63,7 @@ async function run() {
     await p.getByText("امتیازی در صف نیست.").waitFor();
     await p.goto("/admin#reviews");await click("دریافت دیدگاه‌ها");
     await p.getByText("صف بررسی خالی است.").waitFor();
-    await l('a[href="#registry"]').click();
+    await l('.workbar details[data-group="Administration"] summary').click();await l('.workbar a[href="#registry"]').click();
     await l(".module-index .dt").waitFor();
     const modules = await l(".module-index .dt strong[data-module-id]").evaluateAll((nodes) =>
       nodes.map((el) => el.dataset.moduleId),
@@ -101,7 +101,13 @@ async function run() {
     await l("dialog[open] .asset").first().click();
     await click("ذخیره تغییرات");
     await l(".edit-product").first().waitFor({ timeout: 3000 });
-    await l("#products .dt-photo img").first().waitFor();await p.goto("/admin#taxonomy");
+    await l("#products .dt-photo img").first().waitFor();
+    await l("#products .row-action.danger").first().click();
+    const removal=p.waitForResponse(r=>r.request().method()==="DELETE");
+    await l(".confirm-submit").click();
+    assert.ok([400,409,422].includes((await removal).status()));
+    await l("#products .dt-photo img").first().waitFor();
+    await p.goto("/admin#taxonomy");
     const add = async (name, parent) => {
       await click("افزودن");
       await l("#taxonomy form input").first().fill(name);

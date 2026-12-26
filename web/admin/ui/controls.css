@@ -483,3 +483,16 @@
 /* A list inside a scrollable dialog must contribute to its scroll height. */
 .ck-overlay .ck-combo .ck-list{position:relative;inset:auto;max-block-size:min(210px,30dvh)}
 .ck-overlay:has(.ck-combo){margin-block-start:max(12px,12dvh);max-block-size:calc(88dvh - 16px)}
+.row-action,.drop-file .row-action{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border-radius:7px;line-height:1;border:0;cursor:pointer}
+.row-action.info{color:var(--info-text);background:var(--info-soft)}
+.row-action.danger{color:var(--danger-text);background:var(--danger-soft)}
+.row-action svg,.ck-button svg{display:block;flex:none;margin:0}
+.ck-button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.drop-file{min-width:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.drop-file .drop-target{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;flex:1;min-height:86px;padding:14px;border:1px dashed var(--muted);border-radius:8px;background:var(--soft);color:var(--ink);text-align:start}
+.drop-target span{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.drop-target small{font-weight:400;color:var(--muted)}
+.drop-file.over .drop-target{background:var(--info-soft);color:var(--info-text)}
+.drop-file>*{pointer-events:auto}
+.drop-file.over>*{pointer-events:none}
+.drop-file [role=alert]{flex-basis:100%;color:var(--danger-text)}

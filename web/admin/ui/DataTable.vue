@@ -11,7 +11,7 @@ import {
 } from "vue";
 import { processRows, slicePage, cycleSort, layoutFor, csv } from "./table.js";
 import { Pagination, Loading, Notice, Empty } from "./parts.js";
-import Overlay from "./Overlay.vue";
+
 import SearchBox from "./SearchBox.vue";
 import Button from "./Button.vue";
 import Glyph from "./Glyph.vue";
@@ -389,7 +389,7 @@ const sortKey = ref("");
         v-if="f.filters"
         size="sm"
         variant="outline"
-        @click="filterOpen = true"
+        :aria-expanded="filterOpen" @click="filterOpen = !filterOpen; settings=false; more=false"
         ><Glyph name="funnel" :size="16" />فیلتر
         <span v-if="Object.keys(filters).length">{{
           format(Object.keys(filters).length)
@@ -401,12 +401,12 @@ const sortKey = ref("");
         type="button"
         :aria-expanded="more"
         aria-label="ابزارهای بیشتر"
-        @click="more = !more"
+        @click="more = !more; settings=false; filterOpen=false"
       >
         <Glyph name="ellipsis" />
       </button>
       <Button
-        class="dt-extra"
+        v-show="more" class="dt-extra"
         v-if="f.sort && f.multiSort"
         :aria-pressed="additive"
         size="sm"
@@ -415,15 +415,15 @@ const sortKey = ref("");
         ><Glyph name="list-filter" :size="16" />چندستونی</Button
       >
       <Button
-        class="dt-extra"
+        v-show="more" class="dt-extra"
         v-if="configurable"
         size="sm"
         variant="outline"
-        @click="settings = true"
+        :aria-expanded="settings" @click="settings = !settings; filterOpen=false"
         ><Glyph name="sliders-horizontal" :size="16" />نمایش</Button
       >
       <Button
-        class="dt-extra"
+        v-show="more" class="dt-extra"
         v-if="f.csv"
         size="sm"
         variant="ghost"
@@ -434,6 +434,76 @@ const sortKey = ref("");
         }}</Button
       >
     </div>
+    <TableFilters
+      v-if="f.filters"
+      v-model="filterOpen"
+      :columns="filterable"
+      :filters="filters"
+      @apply="filters = $event"
+    />
+    <div v-if="settings" class="inline-config" role="group" aria-label="تنظیمات نمایش"
+      ><div class="dt-form">
+        <label v-if="f.density"
+          >تراکم ردیف‌ها
+          <select v-model="prefs.density">
+            <option value="compact">فشرده</option>
+            <option value="normal">معمولی</option>
+            <option value="comfortable">باز</option>
+          </select></label
+        >
+        <p v-if="f.pin">ستون ثابت در ابتدای جدول قرار می‌گیرد.</p>
+        <div class="dt-config" v-for="(k, i) in prefs.order" :key="k">
+          <label
+            ><input
+              v-if="f.hide"
+              type="checkbox"
+              :checked="!prefs.hidden.includes(k)"
+              :disabled="columns.length === 1 && columns[0].key === k"
+              @change="
+                prefs.hidden = $event.target.checked
+                  ? prefs.hidden.filter((x) => x !== k)
+                  : [...prefs.hidden, k]
+              "
+            />{{ byKey.get(k)?.label }}</label
+          >
+          <button
+            type="button"
+            v-if="f.pin"
+            :aria-pressed="prefs.pin === k"
+            :aria-label="'ثابت کردن ' + byKey.get(k)?.label"
+            @click="prefs.pin = prefs.pin === k ? null : k"
+          >
+            {{ prefs.pin === k ? "آزاد" : "ثابت" }}
+          </button>
+          <template v-if="f.reorder"
+            ><button
+              type="button"
+              :disabled="i === 0"
+              :aria-label="'بالا ' + k"
+              @click="move(i, -1)"
+            >
+              ↑</button
+            ><button
+              type="button"
+              :disabled="i === prefs.order.length - 1"
+              :aria-label="'پایین ' + k"
+              @click="move(i, 1)"
+            >
+              ↓
+            </button></template
+          >
+        </div>
+        <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
+        <Button
+          variant="outline"
+          @click="
+            prefs = layoutFor(props.columns);
+            size = sizes[0];
+          "
+          >بازنشانی نمایش</Button
+        ><Button @click="settings = false">پایان</Button>
+      </div></div
+    >
     <div class="dt-tools" v-if="Object.keys(params.filters).length">
       <button
         type="button"
@@ -525,7 +595,7 @@ const sortKey = ref("");
           <slot v-if="f.actions" name="actions" :row="r" />
         </div>
         <dl>
-          <div v-for="c in columns" :key="c.key">
+          <div v-for="c in columns.slice(1)" :key="c.key">
             <dt>{{ c.label }}</dt>
             <dd>
               <slot :name="'cell-' + c.key" :row="r" :value="r[c.key]"
@@ -719,7 +789,7 @@ const sortKey = ref("");
       >
     </div>
     <div class="dt-foot" v-if="f.pagination">
-      <label v-if="f.size"
+      <label class="page-size" v-if="f.size"
         >ردیف
         <select v-model="size" aria-label="تعداد ردیف">
           <option v-for="n in sizes" :key="n" :value="n">
@@ -739,75 +809,5 @@ const sortKey = ref("");
         edges
       />
     </div>
-    <TableFilters
-      v-if="f.filters"
-      v-model="filterOpen"
-      :columns="filterable"
-      :filters="filters"
-      @apply="filters = $event"
-    />
-    <Overlay v-model="settings" title="تنظیمات نمایش" drawer
-      ><div class="dt-form">
-        <label v-if="f.density"
-          >تراکم ردیف‌ها
-          <select v-model="prefs.density">
-            <option value="compact">فشرده</option>
-            <option value="normal">معمولی</option>
-            <option value="comfortable">باز</option>
-          </select></label
-        >
-        <p v-if="f.pin">ستون ثابت در ابتدای جدول قرار می‌گیرد.</p>
-        <div class="dt-config" v-for="(k, i) in prefs.order" :key="k">
-          <label
-            ><input
-              v-if="f.hide"
-              type="checkbox"
-              :checked="!prefs.hidden.includes(k)"
-              :disabled="columns.length === 1 && columns[0].key === k"
-              @change="
-                prefs.hidden = $event.target.checked
-                  ? prefs.hidden.filter((x) => x !== k)
-                  : [...prefs.hidden, k]
-              "
-            />{{ byKey.get(k)?.label }}</label
-          >
-          <button
-            type="button"
-            v-if="f.pin"
-            :aria-pressed="prefs.pin === k"
-            :aria-label="'ثابت کردن ' + byKey.get(k)?.label"
-            @click="prefs.pin = prefs.pin === k ? null : k"
-          >
-            {{ prefs.pin === k ? "آزاد" : "ثابت" }}
-          </button>
-          <template v-if="f.reorder"
-            ><button
-              type="button"
-              :disabled="i === 0"
-              :aria-label="'بالا ' + k"
-              @click="move(i, -1)"
-            >
-              ↑</button
-            ><button
-              type="button"
-              :disabled="i === prefs.order.length - 1"
-              :aria-label="'پایین ' + k"
-              @click="move(i, 1)"
-            >
-              ↓
-            </button></template
-          >
-        </div>
-        <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
-        <Button
-          variant="outline"
-          @click="
-            prefs = layoutFor(props.columns);
-            size = sizes[0];
-          "
-          >بازنشانی نمایش</Button
-        ><Button @click="settings = false">پایان</Button>
-      </div></Overlay
-    >
   </section>
 </template>
