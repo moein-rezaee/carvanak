@@ -76,7 +76,7 @@ func (d DB) SaveBasket(ctx context.Context, c, next *basket.Cart) error {
 		}
 		var result sql.Result
 		if v.Version == 0 {
-			result, e = tx.ExecContext(ctx, "INSERT INTO basket_baskets VALUES(?,?,?,?,1,?) ON CONFLICT DO NOTHING", v.ID.String(), v.User, v.Status, v.Updated.UnixNano(), string(raw))
+			result, e = tx.ExecContext(ctx, "INSERT INTO basket_baskets(id,user_id,status,updated,version,document) VALUES(?,?,?,?,1,?) ON CONFLICT DO NOTHING", v.ID.String(), v.User, v.Status, v.Updated.UnixNano(), string(raw))
 		} else {
 			result, e = tx.ExecContext(ctx, "UPDATE basket_baskets SET status=?,updated=?,version=version+1,document=? WHERE id=? AND user_id=? AND version=?", v.Status, v.Updated.UnixNano(), string(raw), v.ID.String(), v.User, v.Version)
 		}

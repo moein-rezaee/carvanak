@@ -30,11 +30,35 @@ func Open(path string) (DB, error) {
 	}
 	return DB{db}, nil
 }
-func migrate(db *sql.DB) error {
+func migrate(db *sql.DB) (err error) {
 	if _, e := db.Exec("PRAGMA journal_mode=WAL"); e != nil {
 		return e
 	}
-	tx, e := db.Begin()
+	// Rebuild tables on one pinned connection. Foreign key enforcement must
+	// be toggled outside the transaction and restored before returning it.
+	ctx := context.Background()
+	conn, e := db.Conn(ctx)
+	if e != nil {
+		return e
+	}
+	defer conn.Close()
+	var current int
+	if e = conn.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); e != nil {
+		return e
+	}
+	if current == 18 {
+		return nil
+	}
+	if _, e = conn.ExecContext(ctx, "PRAGMA foreign_keys=OFF; PRAGMA legacy_alter_table=ON"); e != nil {
+		return e
+	}
+	defer func() {
+		_, reset := conn.ExecContext(ctx, "PRAGMA legacy_alter_table=OFF; PRAGMA foreign_keys=ON")
+		if reset != nil {
+			err = errors.Join(err, reset)
+		}
+	}()
+	tx, e := conn.BeginTx(ctx, nil)
 	if e != nil {
 		return e
 	}
@@ -43,7 +67,7 @@ func migrate(db *sql.DB) error {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 17 {
+	if v > 18 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -135,6 +159,11 @@ func migrate(db *sql.DB) error {
 	}
 	if v < 17 {
 		if e = migratePublicIDs(tx); e != nil {
+			return e
+		}
+	}
+	if v < 18 {
+		if e = migrateInternalKeys(tx); e != nil {
 			return e
 		}
 	}

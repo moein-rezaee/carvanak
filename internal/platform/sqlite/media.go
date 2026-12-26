@@ -23,7 +23,7 @@ CREATE INDEX media_usage ON media_refs(asset);
 PRAGMA user_version=16;`
 
 func (d DB) StageMedia(ctx context.Context, id string) error {
-	_, e := d.ExecContext(ctx, "INSERT INTO media_pending VALUES(?)", id)
+	_, e := d.ExecContext(ctx, "INSERT INTO media_pending(id) VALUES(?)", id)
 	return e
 }
 func (d DB) ForgetMedia(ctx context.Context, id string) error {
@@ -36,7 +36,7 @@ func (d DB) PendingMedia(ctx context.Context) ([]string, error) {
 		return nil, e
 	}
 	defer tx.Rollback()
-	if _, e = tx.ExecContext(ctx, `INSERT OR IGNORE INTO media_pending SELECT id FROM media_files WHERE ticket<>'' AND created<unixepoch()-86400 AND NOT EXISTS(SELECT 1 FROM media_refs WHERE asset=media_files.id)`); e != nil {
+	if _, e = tx.ExecContext(ctx, `INSERT OR IGNORE INTO media_pending(id) SELECT id FROM media_files WHERE ticket<>'' AND created<unixepoch()-86400 AND NOT EXISTS(SELECT 1 FROM media_refs WHERE asset=media_files.id)`); e != nil {
 		return nil, e
 	}
 	if _, e = tx.ExecContext(ctx, `DELETE FROM media_files WHERE ticket<>'' AND id IN (SELECT id FROM media_pending)`); e != nil {
@@ -61,7 +61,7 @@ func (d DB) PendingMedia(ctx context.Context) ([]string, error) {
 	return ids, rows.Err()
 }
 
-const mediaSelect = "SELECT f.*,(SELECT count(*) FROM media_refs WHERE asset=f.id) FROM media_files f "
+const mediaSelect = "SELECT f.id,f.name,f.folder,f.alt,f.mime,f.public,f.size,f.thumb,f.width,f.height,f.revision,f.created,f.digest,f.ticket,f.author,(SELECT count(*) FROM media_refs WHERE asset=f.id) FROM media_files f "
 
 func scanAsset(r interface{ Scan(...any) error }) (f media.File, e error) {
 	e = r.Scan(&f.ID, &f.Name, &f.Folder, &f.Alt, &f.MIME, &f.Public, &f.Size, &f.Thumbnail, &f.Width, &f.Height, &f.Revision, &f.Created, &f.Digest, &f.Ticket, &f.Author, &f.References)
@@ -105,7 +105,7 @@ func (d DB) PublishMedia(ctx context.Context, f media.File, quota int64) (media.
 	if f.Size+f.Thumbnail > quota-used {
 		return f, media.Full
 	}
-	_, e = tx.ExecContext(ctx, "INSERT INTO media_files VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", f.ID, f.Name, f.Folder, f.Alt, f.MIME, f.Public, f.Size, f.Thumbnail, f.Width, f.Height, f.Revision, f.Created, f.Digest, f.Ticket, f.Author)
+	_, e = tx.ExecContext(ctx, "INSERT INTO media_files(id,name,folder,alt,mime,public,size,thumb,width,height,revision,created,digest,ticket,author) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", f.ID, f.Name, f.Folder, f.Alt, f.MIME, f.Public, f.Size, f.Thumbnail, f.Width, f.Height, f.Revision, f.Created, f.Digest, f.Ticket, f.Author)
 	if e != nil {
 		return f, e
 	}
@@ -207,7 +207,7 @@ func (d DB) RetireMedia(ctx context.Context, id string, revision int64) error {
 	if _, e = tx.ExecContext(ctx, "DELETE FROM media_files WHERE id=?", id); e != nil {
 		return e
 	}
-	if _, e = tx.ExecContext(ctx, "INSERT INTO media_pending VALUES(?)", id); e != nil {
+	if _, e = tx.ExecContext(ctx, "INSERT INTO media_pending(id) VALUES(?)", id); e != nil {
 		return e
 	}
 	return tx.Commit()

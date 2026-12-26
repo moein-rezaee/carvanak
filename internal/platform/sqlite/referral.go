@@ -110,7 +110,7 @@ func (d DB) RegisterNamedMember(ctx context.Context, owner, typ, name string) (m
 			}
 			m = r.Member{DisplayName: name, ID: uuid.NewString(), Owner: owner, TypeID: typ, Code: string(code[:]), Active: true, Created: time.Now().UTC()}
 			raw, _ := json.Marshal(m)
-			res, err := tx.ExecContext(ctx, "INSERT INTO referral_referrers VALUES(?,?,?,?,?) ON CONFLICT(code) DO NOTHING", m.ID, m.Owner, m.TypeID, m.Code, string(raw))
+			res, err := tx.ExecContext(ctx, "INSERT INTO referral_referrers(id,owner,type_id,code,document) VALUES(?,?,?,?,?) ON CONFLICT(code) DO NOTHING", m.ID, m.Owner, m.TypeID, m.Code, string(raw))
 			if err != nil {
 				return err
 			}
@@ -178,7 +178,7 @@ func recordReferral(ctx context.Context, tx *sql.Tx, code string, p r.Purchase) 
 	if e != nil {
 		return old, e
 	}
-	_, e = tx.ExecContext(ctx, "INSERT INTO referral_attributions VALUES(?,?,?,?,?)", a.ID, a.PurchaseID, a.MemberID, a.Status, string(raw))
+	_, e = tx.ExecContext(ctx, "INSERT INTO referral_attributions(id,purchase,member,status,document) VALUES(?,?,?,?,?)", a.ID, a.PurchaseID, a.MemberID, a.Status, string(raw))
 	return a, e
 }
 

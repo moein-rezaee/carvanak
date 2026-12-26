@@ -71,7 +71,7 @@ func (r licensingTx) write(v any, q string, args ...any) error {
 }
 func (r licensingTx) Save(v l.License, digest string) error {
 	if digest != "" {
-		return r.write(v, "INSERT INTO licensing_licenses VALUES(?,?,?,?,?)", v.ID, v.Tenant, v.Serial, digest)
+		return r.write(v, "INSERT INTO licensing_licenses(id,tenant,serial,digest,doc) VALUES(?,?,?,?,?)", v.ID, v.Tenant, v.Serial, digest)
 	}
 	return r.write(v, "UPDATE licensing_licenses SET doc=?2 WHERE id=?1", v.ID)
 }
@@ -91,7 +91,7 @@ func (r licensingTx) PutKey(k l.Key) error {
 	return r.write(k, "INSERT INTO licensing_keys VALUES(?,?,?,?)", k.Tenant, k.KeyID, k.Status)
 }
 func (r licensingTx) Audit(v l.Event) error {
-	return r.write(v, "INSERT INTO licensing_events VALUES(?,?,?,?)", v.ID, v.Tenant, v.LicenseID)
+	return r.write(v, "INSERT INTO licensing_events(id,tenant,license,doc) VALUES(?,?,?,?)", v.ID, v.Tenant, v.LicenseID)
 }
 func licenseRows[T any](r licensingTx, q string, args ...any) ([]T, error) {
 	out := []T{}

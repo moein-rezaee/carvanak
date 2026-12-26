@@ -90,7 +90,7 @@ func (d DB) WriteTicket(ctx context.Context, a t.Actor, c t.Command) (v t.Ticket
 		return
 	}
 	if c.Action == "create" {
-		_, e = tx.ExecContext(ctx, "INSERT INTO ticketing_tickets VALUES(?,?,?,?,?)", v.ID, a.Tenant, a.ID, v.Number, string(raw))
+		_, e = tx.ExecContext(ctx, "INSERT INTO ticketing_tickets(id,tenant,owner,number,document) VALUES(?,?,?,?,?)", v.ID, a.Tenant, a.ID, v.Number, string(raw))
 	} else {
 		_, e = tx.ExecContext(ctx, "UPDATE ticketing_tickets SET document=? WHERE tenant=? AND id=?", string(raw), v.Tenant, v.ID)
 	}

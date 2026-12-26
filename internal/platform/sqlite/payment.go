@@ -150,7 +150,7 @@ func (d DB) UnfinishedPayments(ctx context.Context) ([]uuid.UUID, error) {
 }
 func (d DB) paymentDocument(ctx context.Context, p payment.Record, kind string) (string, error) {
 	var id string
-	e := d.QueryRowContext(ctx, `INSERT INTO payment_documents VALUES(?,?,?,?,?,?,?) ON CONFLICT(payment_id,kind) DO UPDATE SET kind=excluded.kind RETURNING id`, uuid.NewString(), p.ID.String(), kind, p.Amount.String(), p.Order, p.User, time.Now().Unix()).Scan(&id)
+	e := d.QueryRowContext(ctx, `INSERT INTO payment_documents(id,payment_id,kind,amount,order_id,user_id,created) VALUES(?,?,?,?,?,?,?) ON CONFLICT(payment_id,kind) DO UPDATE SET kind=excluded.kind RETURNING id`, uuid.NewString(), p.ID.String(), kind, p.Amount.String(), p.Order, p.User, time.Now().Unix()).Scan(&id)
 	return id, e
 }
 func (d DB) Receipt(ctx context.Context, p payment.Record) (string, error) {
