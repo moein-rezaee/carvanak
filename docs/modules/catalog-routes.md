@@ -12,16 +12,16 @@
 | DownloadWithoutImageExcel | `GET /v1/api/Product/WithoutImageExcel/Download/{trackId}` | Catalog.Product.WithoutImageReport | گزارش موقت | `200 × 1` |
 | GetById | `GET /v1/api/Item/{id}` | عمومی | خواندن | `200 × 2` |
 | GetPaged | `GET /v1/api/Item/Paged` | عمومی | خواندن | `200 × 10` |
-| Create | `POST /v1/api/Item` | Catalog.Item.Create | رد 501 مطابق هندلر | فقط 501 |
-| Update | `PUT /v1/api/Item/{id}` | Catalog.Item.Update | رد 501 مطابق هندلر | فقط 501 |
-| Delete | `DELETE /v1/api/Item/{id}` | Catalog.Item.Delete | رد 501 مطابق هندلر | فقط 501 |
+| Create | `POST /v1/api/Item` | Catalog.Item.Create | نوشتن محلی | آزمون ثبت و خواندن مجدد یا حذف |
+| Update | `PUT /v1/api/Item/{id}` | Catalog.Item.Update | نوشتن محلی | آزمون ثبت و خواندن مجدد یا حذف |
+| Delete | `DELETE /v1/api/Item/{id}` | Catalog.Item.Delete | نوشتن محلی | آزمون ثبت و خواندن مجدد یا حذف |
 | ValidateBatch | `POST /v1/api/Item/ValidateBatch` | Catalog.Item.ValidateBatch | اعتبارسنجی | `200 × 1` |
 | GetById | `GET /v1/api/Price/{id}` | عمومی | خواندن | `200 × 3` |
 | ResolveBatch | `POST /v1/api/Price/ResolveBatch` | Catalog.Price.ResolveBatch | اعتبارسنجی | `200 × 3` |
 | GetPaged | `GET /v1/api/Price/Paged` | عمومی | خواندن | `200 × 8` |
-| Create | `POST /v1/api/Price` | Catalog.Price.Create | رد 501 مطابق هندلر | فقط 501 |
-| Update | `PUT /v1/api/Price/{id}` | Catalog.Price.Update | رد 501 مطابق هندلر | فقط 501 |
-| Delete | `DELETE /v1/api/Price/{id}` | Catalog.Price.Delete | رد 501 مطابق هندلر | فقط 501 |
+| Create | `POST /v1/api/Price` | Catalog.Price.Create | نوشتن محلی | آزمون ثبت و خواندن مجدد یا حذف |
+| Update | `PUT /v1/api/Price/{id}` | Catalog.Price.Update | نوشتن محلی | آزمون ثبت و خواندن مجدد یا حذف |
+| Delete | `DELETE /v1/api/Price/{id}` | Catalog.Price.Delete | نوشتن محلی | آزمون ثبت و خواندن مجدد یا حذف |
 | GetAll | `GET /v1/api/SaleType` | عمومی | خواندن | `200 × 2` |
 | GetById | `GET /v1/api/SaleType/{id}` | Catalog.SaleType.GetById | خواندن | `200 × 3` |
 | GetPaged | `GET /v1/api/SaleType/Paged` | Catalog.SaleType.GetPaged | خواندن | `200 × 2` |

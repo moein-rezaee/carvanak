@@ -1,0 +1,1457 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Licensing",
+    "version": "1.0.0",
+    "description": "Carvanak · licensing. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
+  },
+  "paths": {
+    "/license-events/search": {
+      "get": {
+        "summary": "List license events",
+        "tags": [
+          "license-events"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "tenantId": {
+                            "type": "string"
+                          },
+                          "licenseId": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "type": "string"
+                          },
+                          "outcome": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "type": "string"
+                          },
+                          "occurredAtUtc": {
+                            "type": "string"
+                          },
+                          "createdAtUtc": {
+                            "type": "string"
+                          },
+                          "updatedAtUtc": {
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "licenseId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "licensing_get_license_events_search",
+        "description": "Tenant-scoped deployments require tenantId. Local administration uses the local tenant."
+      }
+    },
+    "/licenses/activate": {
+      "post": {
+        "summary": "Activate",
+        "tags": [
+          "licenses"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "formatVersion": {
+                      "type": "integer"
+                    },
+                    "tenantId": {
+                      "type": "string"
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "serialNumber": {
+                      "type": "string"
+                    },
+                    "keyId": {
+                      "type": "string"
+                    },
+                    "customerName": {
+                      "type": "string"
+                    },
+                    "allowedMachineHash": {
+                      "type": "string"
+                    },
+                    "expireDate": {
+                      "type": "string"
+                    },
+                    "issuedAt": {
+                      "type": "string"
+                    },
+                    "limits": {
+                      "type": "object"
+                    },
+                    "signature": {
+                      "type": "string"
+                    },
+                    "features": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "activationKey": {
+                    "type": "string"
+                  },
+                  "machineHash": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "activationKey",
+                  "machineHash"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_activate"
+      }
+    },
+    "/licenses/amend": {
+      "post": {
+        "summary": "Amend",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "features": {
+                    "type": "string"
+                  },
+                  "maxDevices": {
+                    "type": "integer"
+                  },
+                  "maxCompanies": {
+                    "type": "integer"
+                  },
+                  "maxDeviceGroups": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "features"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_amend"
+      }
+    },
+    "/licenses/export": {
+      "get": {
+        "summary": "Read export",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "formatVersion": {
+                      "type": "number"
+                    },
+                    "tenantId": {
+                      "type": "string"
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "serialNumber": {
+                      "type": "string"
+                    },
+                    "keyId": {
+                      "type": "string"
+                    },
+                    "customerName": {
+                      "type": "string"
+                    },
+                    "allowedMachineHash": {
+                      "type": "string"
+                    },
+                    "expireDate": {
+                      "nullable": true
+                    },
+                    "issuedAt": {
+                      "type": "string"
+                    },
+                    "features": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "limits": {
+                      "type": "object",
+                      "properties": {
+                        "maxCompanies": {
+                          "nullable": true
+                        },
+                        "maxDevices": {
+                          "nullable": true
+                        },
+                        "maxDeviceGroups": {
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "signature": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "licensing_get_licenses_export"
+      }
+    },
+    "/licenses/find": {
+      "get": {
+        "summary": "Read find",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "tenantId": {
+                      "type": "string"
+                    },
+                    "customerId": {
+                      "type": "string"
+                    },
+                    "customerName": {
+                      "type": "string"
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "serialNumber": {
+                      "type": "string"
+                    },
+                    "keyPrefix": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "number"
+                    },
+                    "expiresAtUtc": {
+                      "nullable": true
+                    },
+                    "features": {
+                      "type": "string"
+                    },
+                    "maxCompanies": {
+                      "nullable": true
+                    },
+                    "maxDevices": {
+                      "nullable": true
+                    },
+                    "maxDeviceGroups": {
+                      "nullable": true
+                    },
+                    "machineHash": {
+                      "type": "string"
+                    },
+                    "boundAtUtc": {
+                      "type": "string"
+                    },
+                    "signingKeyId": {
+                      "type": "string"
+                    },
+                    "issuedAtUtc": {
+                      "type": "string"
+                    },
+                    "revokedAtUtc": {
+                      "nullable": true
+                    },
+                    "statusReason": {
+                      "nullable": true
+                    },
+                    "createdAtUtc": {
+                      "type": "string"
+                    },
+                    "updatedAtUtc": {
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "licensing_get_licenses_find"
+      }
+    },
+    "/licenses/issue": {
+      "post": {
+        "summary": "Issue",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "licenseId": {
+                      "type": "string"
+                    },
+                    "serialNumber": {
+                      "type": "string"
+                    },
+                    "activationKey": {
+                      "type": "string"
+                    },
+                    "keyPrefix": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tenantId": {
+                    "type": "string"
+                  },
+                  "productId": {
+                    "type": "string"
+                  },
+                  "customerId": {
+                    "type": "string"
+                  },
+                  "customerName": {
+                    "type": "string"
+                  },
+                  "features": {
+                    "type": "string"
+                  },
+                  "invoiceId": {
+                    "type": "string"
+                  },
+                  "machineHash": {
+                    "type": "string"
+                  },
+                  "expiresAtUtc": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "maxDevices": {
+                    "type": "integer"
+                  },
+                  "maxCompanies": {
+                    "type": "integer"
+                  },
+                  "maxDeviceGroups": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "productId",
+                  "customerId",
+                  "customerName",
+                  "features"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_issue",
+        "description": "Tenant-scoped deployments require tenantId. Local administration uses the local tenant."
+      }
+    },
+    "/licenses/renew": {
+      "post": {
+        "summary": "Renew",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expiresAtUtc": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_renew"
+      }
+    },
+    "/licenses/resume": {
+      "post": {
+        "summary": "Resume",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_resume"
+      }
+    },
+    "/licenses/revoke": {
+      "post": {
+        "summary": "Revoke",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_revoke"
+      }
+    },
+    "/licenses/search": {
+      "get": {
+        "summary": "List licenses",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "tenantId": {
+                            "type": "string"
+                          },
+                          "customerId": {
+                            "type": "string"
+                          },
+                          "customerName": {
+                            "type": "string"
+                          },
+                          "productId": {
+                            "type": "string"
+                          },
+                          "serialNumber": {
+                            "type": "string"
+                          },
+                          "keyPrefix": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "number"
+                          },
+                          "expiresAtUtc": {
+                            "nullable": true
+                          },
+                          "features": {
+                            "type": "string"
+                          },
+                          "maxCompanies": {
+                            "nullable": true
+                          },
+                          "maxDevices": {
+                            "nullable": true
+                          },
+                          "maxDeviceGroups": {
+                            "nullable": true
+                          },
+                          "machineHash": {
+                            "type": "string"
+                          },
+                          "boundAtUtc": {
+                            "type": "string"
+                          },
+                          "signingKeyId": {
+                            "type": "string"
+                          },
+                          "issuedAtUtc": {
+                            "type": "string"
+                          },
+                          "revokedAtUtc": {
+                            "nullable": true
+                          },
+                          "statusReason": {
+                            "nullable": true
+                          },
+                          "createdAtUtc": {
+                            "type": "string"
+                          },
+                          "updatedAtUtc": {
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "licensing_get_licenses_search",
+        "description": "Tenant-scoped deployments require tenantId. Local administration uses the local tenant."
+      }
+    },
+    "/licenses/suspend": {
+      "post": {
+        "summary": "Suspend",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_suspend"
+      }
+    },
+    "/licenses/unbind": {
+      "post": {
+        "summary": "Unbind",
+        "tags": [
+          "licenses"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_unbind"
+      }
+    },
+    "/licenses/verify": {
+      "post": {
+        "summary": "Verify",
+        "tags": [
+          "licenses"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isValid": {
+                      "type": "boolean"
+                    },
+                    "failure": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documentJson": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "documentJson"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_licenses_verify"
+      }
+    },
+    "/signing-keys/find": {
+      "get": {
+        "summary": "Read find",
+        "tags": [
+          "signing-keys"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKeyPem": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "keyId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "licensing_get_signing_keys_find",
+        "description": "Tenant-scoped deployments require tenantId. Local administration uses the local tenant."
+      }
+    },
+    "/signing-keys/rotate": {
+      "post": {
+        "summary": "Rotate",
+        "tags": [
+          "signing-keys"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "keyId": {
+                      "type": "string"
+                    },
+                    "publicKeyPem": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tenantId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "licensing_post_signing_keys_rotate",
+        "description": "Tenant-scoped deployments require tenantId. Local administration uses the local tenant."
+      }
+    },
+    "/signing-keys/search": {
+      "get": {
+        "summary": "List signing keys",
+        "tags": [
+          "signing-keys"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "tenantId": {
+                            "type": "string"
+                          },
+                          "keyId": {
+                            "type": "string"
+                          },
+                          "publicKeyPem": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "number"
+                          },
+                          "retiredAtUtc": {
+                            "nullable": true
+                          },
+                          "createdAtUtc": {
+                            "type": "string"
+                          },
+                          "updatedAtUtc": {
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "licensing_get_signing_keys_search",
+        "description": "Tenant-scoped deployments require tenantId. Local administration uses the local tenant."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "smsKey": {
+        "type": "apiKey",
+        "name": "X-Carvanak-Notification-Key",
+        "in": "header"
+      }
+    },
+    "schemas": {}
+  },
+  "servers": [
+    {
+      "url": "/v1/api"
+    },
+    {
+      "url": "/api"
+    }
+  ]
+}

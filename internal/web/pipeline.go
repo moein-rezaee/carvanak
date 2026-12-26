@@ -205,14 +205,17 @@ func masterInput(w http.ResponseWriter, r *http.Request, kind string, a *catalog
 	return !v.reject(w, r)
 }
 
-func unsupported(w http.ResponseWriter, r *http.Request, kind, id string) {
+func writeListing(w http.ResponseWriter, r *http.Request, store catalog.ListingWriter, kind, id string) {
+	var item *catalog.ItemWrite
+	var price *catalog.PriceWrite
 	var v violations
 	if id != "" {
 		v.required("Id", "Id", id)
 	}
 	if r.Method != "DELETE" {
 		if kind == "item" {
-			a := catalog.ItemDTO{Type: 1}
+			a := catalog.ItemWrite{ItemDTO: catalog.ItemDTO{Type: 1}}
+			item = &a
 			if !body(w, r, &a) {
 				return
 			}
@@ -241,11 +244,8 @@ func unsupported(w http.ResponseWriter, r *http.Request, kind, id string) {
 				}
 			}
 		} else {
-			var a struct {
-				SaleTypeId, ItemId, CurrencyId, UnitId string
-				Fee, AdditionRate                      catalog.Number
-				UpperMargin, LowerMargin               *catalog.Number
-			}
+			var a catalog.PriceWrite
+			price = &a
 			if !body(w, r, &a) {
 				return
 			}
@@ -262,9 +262,30 @@ func unsupported(w http.ResponseWriter, r *http.Request, kind, id string) {
 	if v.reject(w, r) {
 		return
 	}
-	action := map[string]string{"POST": "creation", "PUT": "update", "DELETE": "deletion"}[r.Method]
-	msg := strings.ToUpper(kind[:1]) + kind[1:] + " " + action + " is not supported yet."
-	serviceProblem(w, r, 501, "feature_not_implemented", msg, msg)
+	var saved string
+	var err error
+	if kind == "item" {
+		saved, err = store.WriteItem(r.Context(), id, item)
+	} else {
+		saved, err = store.WritePrice(r.Context(), id, price)
+	}
+	switch err {
+	case nil:
+		if id == "" {
+			w.Header().Set("Location", strings.TrimSuffix(r.URL.Path, "/")+"/"+saved)
+			reply(w, 201, map[string]string{"id": saved})
+		} else {
+			w.WriteHeader(204)
+		}
+	case catalog.Invalid:
+		bad(w, "ValidationFailed")
+	case catalog.Missing:
+		problem(w, nil)
+	case catalog.InUse:
+		reply(w, 409, map[string]string{"code": "InUse"})
+	default:
+		unexpected(w, r)
+	}
 }
 
 func validateLines(w http.ResponseWriter, r *http.Request, kind string, items []catalog.RequestLine) bool {

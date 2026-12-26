@@ -67,12 +67,84 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "used": {
+                      "type": "integer"
+                    },
+                    "quota": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "folder": {
+                            "type": "string"
+                          },
+                          "alt": {
+                            "type": "string"
+                          },
+                          "mime": {
+                            "type": "string"
+                          },
+                          "public": {
+                            "type": "boolean"
+                          },
+                          "size": {
+                            "type": "integer"
+                          },
+                          "thumbnail": {
+                            "type": "integer"
+                          },
+                          "width": {
+                            "type": "integer"
+                          },
+                          "height": {
+                            "type": "integer"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          },
+                          "created": {
+                            "type": "integer"
+                          },
+                          "references": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "folders": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
           }
-        }
+        },
+        "operationId": "media_get_api_v1_media"
       },
       "post": {
         "summary": "Upload a file",
@@ -132,10 +204,61 @@
         ],
         "responses": {
           "201": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "alt": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "public": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "thumbnail": {
+                      "type": "integer"
+                    },
+                    "width": {
+                      "type": "integer"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "created": {
+                      "type": "integer"
+                    },
+                    "references": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
           }
         },
         "requestBody": {
@@ -148,7 +271,8 @@
               }
             }
           }
-        }
+        },
+        "operationId": "media_post_api_v1_media"
       }
     },
     "/api/v1/media/{id}": {
@@ -166,12 +290,64 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "alt": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "public": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "thumbnail": {
+                      "type": "integer"
+                    },
+                    "width": {
+                      "type": "integer"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "created": {
+                      "type": "integer"
+                    },
+                    "references": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "404": {
+            "description": "Resource not found"
           }
-        }
+        },
+        "operationId": "media_get_api_v1_media_id"
       },
       "put": {
         "summary": "Edit metadata",
@@ -203,6 +379,12 @@
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
           }
         },
         "requestBody": {
@@ -231,7 +413,8 @@
               }
             }
           }
-        }
+        },
+        "operationId": "media_put_api_v1_media_id"
       },
       "delete": {
         "summary": "Delete unused file",
@@ -263,6 +446,12 @@
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
           }
         },
         "requestBody": {
@@ -279,7 +468,82 @@
               }
             }
           }
-        }
+        },
+        "operationId": "media_delete_api_v1_media_id"
+      }
+    },
+    "/media/library/{id}": {
+      "get": {
+        "summary": "Download a file or thumbnail",
+        "description": "Public files allow anonymous access. Private files require an owner session. Ticket attachments use the ticket download API.",
+        "security": [
+          {},
+          {
+            "owner": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "download",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "thumb",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Byte range",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File unavailable"
+          }
+        },
+        "operationId": "media_get_media_library_id"
       }
     }
   }

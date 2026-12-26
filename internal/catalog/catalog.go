@@ -21,6 +21,7 @@ type Product struct {
 	Items []Item
 }
 type Store interface {
+	ListingWriter
 	TaxonomyStore
 	Editor
 	MasterWriter

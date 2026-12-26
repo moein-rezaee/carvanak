@@ -21,8 +21,8 @@
 | POST Order/CloseBatch | order.write | بستن یکجای شناسه‌ها در تراکنش |
 | POST Order/UnCloseBatch | order.write | بازگشایی یکجای شناسه‌ها در تراکنش |
 | POST Order/WalletTopUps | order.write | ثبت سفارش شارژ و بازگرداندن شناسه، پاسخ ۲۰۱ |
-| DELETE Order/{id} | order.write | در مرجع ۵۰۱ |
-| POST Order/Batch | order.write | در مرجع ۵۰۱ |
+| DELETE Order/{id} | order.write | بایگانی سفارش بسته، ۲۰۴. سفارش باز ۴۰۹ و سفارش ناموجود ۴۰۴ |
+| POST Order/Batch | order.write | ثبت تراکنشی ۱ تا ۵۰ سفارش با customerId و items، پاسخ ۲۰۱ و آرایهٔ ids به ترتیب ورودی |
 
 احراز هویت محلی با نشست مشتری یا مدیر فروشگاه انجام می‌شود. درخواست تغییردهنده با کوکی مدیر هدر X-Carvanak با مقدار 1 می‌خواهد. برای JWT اختصاصی سفارش، هر سه متغیر CARVANAK_ORDER_JWT_ISSUER و CARVANAK_ORDER_JWT_AUDIENCE و CARVANAK_ORDER_JWT_SECRET را مطابق [قواعد JWT](basket.md) تنظیم کنید. در این حالت نشست محلی برای سفارش پذیرفته نمی‌شود.
 

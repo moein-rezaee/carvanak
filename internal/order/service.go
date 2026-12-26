@@ -33,6 +33,7 @@ type Line struct {
 	ProductCode *string `json:"productCode,omitempty"`
 }
 type Order struct {
+	Archived         bool      `json:"archived,omitempty"`
 	ReferralCode     string    `json:"referralCode,omitempty"`
 	Coupon           string    `json:"couponCode,omitempty"`
 	ID               string    `json:"id"`
@@ -100,6 +101,8 @@ type Claim struct {
 	BasketVersion     int64
 }
 type Store interface {
+	InsertOrders(context.Context, []PendingOrder) ([]string, error)
+	ArchiveOrder(context.Context, string) error
 	FindOrder(context.Context, string) (*Order, error)
 	ListOrders(context.Context, Filter) (Page, error)
 	CheckoutOrderID(context.Context, string) (string, error)
@@ -298,4 +301,62 @@ func (s Service) Wallet(ctx context.Context, q TopUp) (string, error) {
 	online := 1
 	zero := quantity.Num(0)
 	return s.persist(ctx, Request{CustomerID: id, CurrencyID: d.DefaultCurrencyId, SaleTypeID: d.DefaultSaleTypeId, PaymentMethod: &online, TotalAmount: a, Items: []Line{{ItemID: *d.DefaultWalletTopUpItemId, StockID: d.DefaultStockId, SaleTypeID: d.DefaultSaleTypeId, Quantity: quantity.Num(1), Fee: a, Price: a, Net: a, Tax: &zero, Duty: &zero, Addition: &zero}}}, claim, false)
+}
+
+// PendingOrder keeps the validated document and its idempotency claim together.
+type PendingOrder struct {
+	Order Order
+	Claim Claim
+}
+type batchReader struct{ data catalog.Snapshot }
+
+func (r batchReader) Snapshot(context.Context) (catalog.Snapshot, error) { return r.data, nil }
+
+type batchStore struct {
+	Store
+	rows []PendingOrder
+}
+
+func (b *batchStore) InsertOrder(_ context.Context, o Order, c Claim, _ bool) (string, error) {
+	b.rows = append(b.rows, PendingOrder{o, c})
+	return o.ID, nil
+}
+func (s Service) CreateBatch(ctx context.Context, requests []Request, phone string) ([]string, error) {
+	if len(requests) == 0 || len(requests) > 50 {
+		return nil, bad("InvalidBatch", "Expected 1 to 50 orders.")
+	}
+	// Apply exactly the single-order rules before the short write transaction.
+	snap, err := s.Products.Snapshot(ctx)
+	if err != nil {
+		return nil, &Fault{502, "CatalogProductVerificationUnavailable", "Catalog product verification is unavailable."}
+	}
+	s.Products = batchReader{data: snap}
+	pending := &batchStore{Store: s.Store}
+	s.Store = pending
+	ids := make([]string, len(requests))
+	positions := []int{}
+	for i, r := range requests {
+		if strings.TrimSpace(r.CustomerID) == "" {
+			return nil, bad("InvalidCustomerId", "Batch orders require a customer ID.")
+		}
+		n := len(pending.rows)
+		id, e := s.Create(ctx, r, phone)
+		if e != nil {
+			return nil, e
+		}
+		ids[i] = id
+		if n != len(pending.rows) {
+			positions = append(positions, i)
+		}
+	}
+	if len(positions) > 0 {
+		stored, e := pending.Store.InsertOrders(ctx, pending.rows)
+		if e != nil {
+			return nil, e
+		}
+		for i, index := range positions {
+			ids[index] = stored[i]
+		}
+	}
+	return ids, nil
 }

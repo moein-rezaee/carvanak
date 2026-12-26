@@ -44,7 +44,7 @@ func (d DB) ListOrders(ctx context.Context, f order.Filter) (order.Page, error) 
 		return p, e
 	}
 	defer tx.Rollback()
-	where := " FROM order_orders WHERE 1=1"
+	where := " FROM order_orders WHERE coalesce(json_extract(document,'$.archived'),0)=0"
 	args := []any{}
 	if f.Customer != "" {
 		where += " AND customer=?"
@@ -102,6 +102,49 @@ func (d DB) InsertOrder(ctx context.Context, o order.Order, c order.Claim, reser
 		return "", e
 	}
 	defer tx.Rollback()
+	id, err := insertOrder(ctx, tx, o, c, reserve)
+	if err != nil {
+		return "", err
+	}
+	return id, tx.Commit()
+}
+func (d DB) InsertOrders(ctx context.Context, rows []order.PendingOrder) ([]string, error) {
+	tx, e := d.BeginTx(ctx, nil)
+	if e != nil {
+		return nil, e
+	}
+	defer tx.Rollback()
+	ids := make([]string, 0, len(rows))
+	for _, row := range rows {
+		id, e := insertOrder(ctx, tx, row.Order, row.Claim, false)
+		if e != nil {
+			return nil, e
+		}
+		ids = append(ids, id)
+	}
+	return ids, tx.Commit()
+}
+func (d DB) ArchiveOrder(ctx context.Context, id string) error {
+	res, e := d.ExecContext(ctx, `UPDATE order_orders SET document=json_set(document,'$.archived',json('true')) WHERE id=? AND json_extract(document,'$.closed')=1 AND coalesce(json_extract(document,'$.archived'),0)=0`, id)
+	if e != nil {
+		return e
+	}
+	if n, e := res.RowsAffected(); e != nil {
+		return e
+	} else if n == 1 {
+		return nil
+	}
+	o, e := d.FindOrder(ctx, id)
+	if e != nil {
+		return e
+	}
+	if o == nil || o.Archived {
+		return order.Missing(id, false)
+	}
+	return &order.Fault{Status: 409, Code: "OrderNotClosed", Detail: "Close the order before archiving it."}
+}
+func insertOrder(ctx context.Context, tx *sql.Tx, o order.Order, c order.Claim, reserve bool) (string, error) {
+	var e error
 	// Take the SQLite write lock before rechecking the claim across processes.
 	if _, e = tx.ExecContext(ctx, "DELETE FROM order_claims WHERE expires<=?", time.Now().Unix()); e != nil {
 		return "", e
@@ -164,9 +207,6 @@ func (d DB) InsertOrder(ctx context.Context, o order.Order, c order.Claim, reser
 	if _, e = tx.ExecContext(ctx, "INSERT INTO order_events(order_id,kind,payload) VALUES(?,'OrderCreated',?)", o.ID, string(payload)); e != nil {
 		return "", e
 	}
-	if e = tx.Commit(); e != nil {
-		return "", e
-	}
 	return o.ID, nil
 }
 func (d DB) ChangeOrders(ctx context.Context, ids []string, change func(*order.Order), update bool) error {
@@ -180,7 +220,7 @@ func (d DB) ChangeOrders(ctx context.Context, ids []string, change func(*order.O
 		if e != nil {
 			return e
 		}
-		if o == nil {
+		if o == nil || o.Archived {
 			return order.Missing(id, update)
 		}
 		change(o)

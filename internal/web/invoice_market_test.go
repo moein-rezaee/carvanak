@@ -181,12 +181,20 @@ func TestInvoiceMarketHTTP(t *testing.T) {
 		for k, v := range c.Headers {
 			c.Headers[k] = replace(v)
 		}
+		// Market returned 501 after persisting the invoice. The local API returns its stable ID.
+		if c.Status == 501 && c.Path == "/v1/api/Invoice/BasedOnOrder" {
+			doc, err := d.InvoiceForSource(t.Context(), "o")
+			if err != nil || doc == nil || w.Code != 201 || !strings.Contains(w.Body.String(), doc.ID) {
+				t.Fatalf("invoice response %d %s", w.Code, w.Body.String())
+			}
+			continue
+		}
 		if w.Code != c.Status || !reflect.DeepEqual(headers, c.Headers) || !reflect.DeepEqual(got, c.Result) {
 			t.Errorf("%d %s got %d %v %v want %d %v %v", i+1, c.Path, w.Code, headers, got, c.Status, c.Headers, c.Result)
 		}
 	}
 	doc, e := d.InvoiceForSource(t.Context(), "o")
 	if e != nil || doc == nil {
-		t.Fatal("missing invoice after 501", e)
+		t.Fatal("missing invoice after creation", e)
 	}
 }

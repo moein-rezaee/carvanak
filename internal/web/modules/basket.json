@@ -4,5 +4,6 @@
   "en": "Basket",
   "guideFa": "اقلام و تعداد را پیش از ثبت سفارش بررسی کنید.",
   "guideEn": "Review quantities before checkout.",
-  "document": "docs/modules/basket.md"
+  "document": "docs/modules/basket.md",
+  "openapi": "basket.openapi.json"
 }

@@ -1,0 +1,1611 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Invoice",
+    "version": "1.0.0",
+    "description": "Carvanak · invoice. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
+  },
+  "paths": {
+    "/v1/api/Invoice/Paged": {
+      "get": {
+        "summary": "List Invoice",
+        "tags": [
+          "Invoice"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "nullable": true
+                          },
+                          "date": {
+                            "type": "string"
+                          },
+                          "quotationId": {
+                            "nullable": true
+                          },
+                          "orderId": {
+                            "nullable": true
+                          },
+                          "customerId": {
+                            "type": "string"
+                          },
+                          "currencyId": {
+                            "type": "string"
+                          },
+                          "rate": {
+                            "nullable": true
+                          },
+                          "saleTypeId": {
+                            "type": "string"
+                          },
+                          "addressId": {
+                            "nullable": true
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "tax": {
+                            "type": "number"
+                          },
+                          "duty": {
+                            "nullable": true
+                          },
+                          "discount": {
+                            "type": "number"
+                          },
+                          "addition": {
+                            "nullable": true
+                          },
+                          "netPrice": {
+                            "type": "number"
+                          },
+                          "isPaid": {
+                            "type": "boolean"
+                          },
+                          "statusCode": {
+                            "type": "number"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "itemId": {
+                                  "type": "string"
+                                },
+                                "itemTitle": {
+                                  "nullable": true
+                                },
+                                "tracingId": {
+                                  "nullable": true
+                                },
+                                "stockId": {
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "type": "number"
+                                },
+                                "secondaryQuantity": {
+                                  "nullable": true
+                                },
+                                "fee": {
+                                  "type": "number"
+                                },
+                                "price": {
+                                  "type": "number"
+                                },
+                                "discount": {
+                                  "type": "number"
+                                },
+                                "tax": {
+                                  "type": "number"
+                                },
+                                "duty": {
+                                  "nullable": true
+                                },
+                                "addition": {
+                                  "nullable": true
+                                },
+                                "netPrice": {
+                                  "type": "number"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "orderId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "isPaid",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          },
+          {
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "invoice_get_v1_api_Invoice_Paged",
+        "description": "Bearer scope: invoices.read or invoice.write."
+      }
+    },
+    "/v1/api/Invoice/{id}": {
+      "get": {
+        "summary": "Read Invoice",
+        "tags": [
+          "Invoice"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/invoice_Document"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "invoice_get_v1_api_Invoice_id",
+        "description": "Bearer scope: invoices.read or invoice.write."
+      }
+    },
+    "/v1/api/Me/Invoices": {
+      "get": {
+        "summary": "Read Invoices",
+        "tags": [
+          "Invoices"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "nullable": true
+                          },
+                          "date": {
+                            "type": "string"
+                          },
+                          "quotationId": {
+                            "nullable": true
+                          },
+                          "orderId": {
+                            "nullable": true
+                          },
+                          "customerId": {
+                            "type": "string"
+                          },
+                          "currencyId": {
+                            "type": "string"
+                          },
+                          "rate": {
+                            "nullable": true
+                          },
+                          "saleTypeId": {
+                            "type": "string"
+                          },
+                          "addressId": {
+                            "nullable": true
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "tax": {
+                            "type": "number"
+                          },
+                          "duty": {
+                            "nullable": true
+                          },
+                          "discount": {
+                            "type": "number"
+                          },
+                          "addition": {
+                            "nullable": true
+                          },
+                          "netPrice": {
+                            "type": "number"
+                          },
+                          "isPaid": {
+                            "type": "boolean"
+                          },
+                          "statusCode": {
+                            "type": "number"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "itemId": {
+                                  "type": "string"
+                                },
+                                "itemTitle": {
+                                  "nullable": true
+                                },
+                                "tracingId": {
+                                  "nullable": true
+                                },
+                                "stockId": {
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "type": "number"
+                                },
+                                "secondaryQuantity": {
+                                  "nullable": true
+                                },
+                                "fee": {
+                                  "type": "number"
+                                },
+                                "price": {
+                                  "type": "number"
+                                },
+                                "discount": {
+                                  "type": "number"
+                                },
+                                "tax": {
+                                  "type": "number"
+                                },
+                                "duty": {
+                                  "nullable": true
+                                },
+                                "addition": {
+                                  "nullable": true
+                                },
+                                "netPrice": {
+                                  "type": "number"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "orderId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "isPaid",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          },
+          {
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "invoice_get_v1_api_Me_Invoices",
+        "description": "Bearer scope: invoice.self."
+      }
+    },
+    "/v1/api/Me/Invoices/{id}": {
+      "get": {
+        "summary": "Read Invoices",
+        "tags": [
+          "Invoices"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/invoice_Document"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "invoice_get_v1_api_Me_Invoices_id",
+        "description": "Bearer scope: invoice.self."
+      }
+    },
+    "/v1/api/Me/Invoices/PurchaseAnalysis": {
+      "get": {
+        "summary": "Read Purchase Analysis",
+        "tags": [
+          "Invoices"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string"
+                          },
+                          "itemTitle": {
+                            "type": "string"
+                          },
+                          "itemCode": {
+                            "nullable": true
+                          },
+                          "purchasedPrice": {
+                            "type": "number"
+                          },
+                          "currentPrice": {
+                            "type": "number"
+                          },
+                          "priceChangeAmount": {
+                            "type": "number"
+                          },
+                          "priceChangePercent": {
+                            "type": "number"
+                          },
+                          "purchasedDate": {
+                            "type": "string"
+                          },
+                          "invoiceId": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "timeFrame",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "invoice_get_v1_api_Me_Invoices_PurchaseAnalysis",
+        "description": "Bearer scope: invoice.self."
+      }
+    },
+    "/v1/api/Receipt/ByQuotation/{id}": {
+      "get": {
+        "summary": "Read By Quotation",
+        "tags": [
+          "Receipt"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "invoice_get_v1_api_Receipt_ByQuotation_id",
+        "description": "Bearer scope: invoices.read or invoice.write."
+      }
+    },
+    "/v1/api/Invoice": {
+      "post": {
+        "summary": "Create Invoice",
+        "tags": [
+          "Invoice"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/invoice_Document"
+              }
+            }
+          }
+        },
+        "operationId": "invoice_post_v1_api_Invoice",
+        "description": "Bearer scope: invoices.create or invoice.write."
+      }
+    },
+    "/v1/api/Invoice/Batch": {
+      "post": {
+        "summary": "Batch",
+        "tags": [
+          "Invoice"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "number": {
+                        "nullable": true
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "quotationId": {
+                        "nullable": true
+                      },
+                      "orderId": {
+                        "nullable": true
+                      },
+                      "customerId": {
+                        "type": "string"
+                      },
+                      "currencyId": {
+                        "type": "string"
+                      },
+                      "rate": {
+                        "nullable": true
+                      },
+                      "saleTypeId": {
+                        "type": "string"
+                      },
+                      "addressId": {
+                        "nullable": true
+                      },
+                      "price": {
+                        "type": "number"
+                      },
+                      "tax": {
+                        "type": "number"
+                      },
+                      "duty": {
+                        "nullable": true
+                      },
+                      "discount": {
+                        "type": "number"
+                      },
+                      "addition": {
+                        "nullable": true
+                      },
+                      "netPrice": {
+                        "type": "number"
+                      },
+                      "isPaid": {
+                        "type": "boolean"
+                      },
+                      "statusCode": {
+                        "type": "number"
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "itemId": {
+                              "type": "string"
+                            },
+                            "itemTitle": {
+                              "nullable": true
+                            },
+                            "tracingId": {
+                              "nullable": true
+                            },
+                            "stockId": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "number"
+                            },
+                            "secondaryQuantity": {
+                              "nullable": true
+                            },
+                            "fee": {
+                              "type": "number"
+                            },
+                            "price": {
+                              "type": "number"
+                            },
+                            "discount": {
+                              "type": "number"
+                            },
+                            "tax": {
+                              "type": "number"
+                            },
+                            "duty": {
+                              "nullable": true
+                            },
+                            "addition": {
+                              "nullable": true
+                            },
+                            "netPrice": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "invoices": {
+                    "type": "array",
+                    "items": {
+                      "properties": {
+                        "addition": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "addressId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "currencyId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "customerId": {
+                          "type": "string"
+                        },
+                        "date": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "discount": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "duty": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "isPaid": {
+                          "type": "boolean"
+                        },
+                        "items": {
+                          "items": {
+                            "properties": {
+                              "addition": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "discount": {
+                                "type": "number"
+                              },
+                              "duty": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "fee": {
+                                "type": "number"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "itemId": {
+                                "type": "string"
+                              },
+                              "itemTitle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "netPrice": {
+                                "type": "number"
+                              },
+                              "price": {
+                                "type": "number"
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "secondaryQuantity": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "stockId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "tax": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "tracingId": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "netPrice": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "number": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "orderId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "price": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "quotationId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "rate": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "saleTypeId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "statusCode": {
+                          "type": "integer"
+                        },
+                        "tax": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "invoice_post_v1_api_Invoice_Batch",
+        "description": "Bearer scope: invoices.create or invoice.write."
+      }
+    },
+    "/v1/api/Invoice/BasedOnOrder": {
+      "post": {
+        "summary": "Based On Order",
+        "tags": [
+          "Invoice"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orderId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "orderId"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Returns the same invoice ID if the order has already been invoiced. Bearer scope: invoices.create or invoice.write.",
+        "operationId": "invoice_post_v1_api_Invoice_BasedOnOrder"
+      }
+    },
+    "/v1/api/Invoice/BasedOnQuotation": {
+      "post": {
+        "summary": "Based On Quotation",
+        "tags": [
+          "Invoice"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quotationId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quotationId"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "invoice_post_v1_api_Invoice_BasedOnQuotation",
+        "description": "Bearer scope: invoices.create or invoice.write."
+      }
+    },
+    "/v1/api/Receipt": {
+      "post": {
+        "summary": "Create Receipt",
+        "tags": [
+          "Receipt"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/invoice_Receipt"
+              }
+            }
+          }
+        },
+        "operationId": "invoice_post_v1_api_Receipt",
+        "description": "Bearer scope: invoices.create or invoice.write."
+      }
+    },
+    "/v1/api/Receipt/BasedOnInvoice": {
+      "post": {
+        "summary": "Based On Invoice",
+        "tags": [
+          "Receipt"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/invoice_Receipt"
+              }
+            }
+          }
+        },
+        "operationId": "invoice_post_v1_api_Receipt_BasedOnInvoice",
+        "description": "Bearer scope: invoices.create or invoice.write."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "smsKey": {
+        "type": "apiKey",
+        "name": "X-Carvanak-Notification-Key",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "invoice_Document": {
+        "properties": {
+          "addition": {
+            "nullable": true,
+            "type": "number"
+          },
+          "addressId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currencyId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "date": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "discount": {
+            "nullable": true,
+            "type": "number"
+          },
+          "duty": {
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isPaid": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "addition": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "duty": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "itemId": {
+                  "type": "string"
+                },
+                "itemTitle": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "netPrice": {
+                  "type": "number"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "secondaryQuantity": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "stockId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "tax": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "tracingId": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "netPrice": {
+            "nullable": true,
+            "type": "number"
+          },
+          "number": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "orderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "price": {
+            "nullable": true,
+            "type": "number"
+          },
+          "quotationId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rate": {
+            "nullable": true,
+            "type": "number"
+          },
+          "saleTypeId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "integer"
+          },
+          "tax": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "invoice_Receipt": {
+        "properties": {
+          "currencyId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "drafts": {
+            "items": {
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "bankAccountId": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "description": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

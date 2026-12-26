@@ -4,5 +4,6 @@
   "en": "Identity",
   "guideFa": "برای دسترسی به مدیریت از نشست مالک فروشگاه استفاده کنید.",
   "guideEn": "Sign in with the store owner account for administration.",
-  "document": "docs/modules/identity.md"
+  "document": "docs/modules/identity.md",
+  "openapi": "identity.openapi.json"
 }

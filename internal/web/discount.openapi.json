@@ -1,0 +1,337 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Discount",
+    "version": "1.0.0",
+    "description": "Carvanak · discount. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
+  },
+  "paths": {
+    "/v1/api/Coupons": {
+      "get": {
+        "summary": "Read Coupons",
+        "tags": [
+          "Coupons"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/discount_Coupon"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "operationId": "discount_get_v1_api_Coupons"
+      },
+      "post": {
+        "summary": "Create Coupons",
+        "tags": [
+          "Coupons"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/discount_Coupon"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/discount_Coupon"
+              }
+            }
+          }
+        },
+        "operationId": "discount_post_v1_api_Coupons"
+      }
+    },
+    "/v1/api/Coupons/{code}": {
+      "get": {
+        "summary": "Read Coupons",
+        "tags": [
+          "Coupons"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/discount_Coupon"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "discount_get_v1_api_Coupons_code"
+      },
+      "put": {
+        "summary": "Update Coupons",
+        "tags": [
+          "Coupons"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/discount_Coupon"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/discount_Coupon"
+              }
+            }
+          }
+        },
+        "operationId": "discount_put_v1_api_Coupons_code"
+      }
+    },
+    "/v1/api/Coupons/{code}/Redemptions": {
+      "get": {
+        "summary": "Read Redemptions",
+        "tags": [
+          "Coupons"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "discount_get_v1_api_Coupons_code_Redemptions"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "smsKey": {
+        "type": "apiKey",
+        "name": "X-Carvanak-Notification-Key",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "discount_Coupon": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "endsAtUtc": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "maxDiscount": {
+            "nullable": true,
+            "type": "number"
+          },
+          "maxRedemptions": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "minSubtotal": {
+            "nullable": true,
+            "type": "number"
+          },
+          "perCustomerLimit": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "startsAtUtc": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

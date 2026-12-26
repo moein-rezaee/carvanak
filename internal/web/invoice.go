@@ -3,9 +3,7 @@ package web
 import (
 	"carvanak/internal/identity"
 	"carvanak/internal/invoice"
-	"encoding/json"
 	"errors"
-	"github.com/google/uuid"
 	"net/http"
 	"net/url"
 	"slices"
@@ -201,12 +199,6 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 			v, e := s.FromOrder(ctx, source, quotation)
 			if e != nil {
 				fail(e)
-				return
-			}
-			if !quotation {
-				w.Header().Set("Content-Type", "application/problem+json")
-				w.WriteHeader(501)
-				json.NewEncoder(w).Encode(map[string]any{"type": "https://tools.ietf.org/html/rfc9110#section-15.6.2", "status": 501, "title": "Not Implemented", "traceId": uuid.NewString()})
 				return
 			}
 			result = v

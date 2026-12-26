@@ -32,7 +32,7 @@ func TestCatalogRoutes(t *testing.T) {
 		t.Fatal(e)
 	}
 	ids := map[string]string{"Unit": s.Units[0].Id, "Stock": s.Stocks[0].Id, "Currency": s.Currencies[0].Id, "SaleType": s.SaleTypes[0].Id, "Product": s.Items[0].Id, "Item": s.Items[0].Id, "Price": s.Prices[0].Id}
-	input := map[string]string{"Item": `{"title":"t","code":"a","type":1}`, "Price": `{"itemId":"i","unitId":"u","saleTypeId":"s","currencyId":"c","fee":150}`}
+	input := map[string]string{"Item": `{"title":"t","code":"a","type":1,"isActive":true,"isSellable":true}`, "Price": fmt.Sprintf(`{"itemId":%q,"unitId":%q,"saleTypeId":%q,"currencyId":%q,"fee":150}`, ids["Item"], ids["Unit"], ids["SaleType"], ids["Currency"])}
 	var who string
 	h := catalogHTTP(catalog.Service{Store: db}, func(r *http.Request) (catalogPrincipal, bool) {
 		return catalogPrincipal{Scopes: []string{who}}, who != ""
@@ -71,9 +71,7 @@ func TestCatalogRoutes(t *testing.T) {
 				if route.Method == "POST" {
 					status = 201
 				}
-				if kind == "Item" || kind == "Price" {
-					status = 501
-				}
+
 			}
 			who = ""
 			if route.Permission != "" {
@@ -127,9 +125,7 @@ func TestCatalogRoutes(t *testing.T) {
 				}
 				ids[kind] = a.Id
 			}
-			if status == 501 && !strings.Contains(w.Body.String(), "feature_not_implemented") {
-				t.Fatal(w.Body.String())
-			}
+
 			if status == 204 {
 				got := call("GET", path, "")
 				if route.Method == "DELETE" && got.Code != 404 || route.Method == "PUT" && got.Code != 200 {
@@ -245,5 +241,56 @@ func TestReferenceHTTPFailures(t *testing.T) {
 				t.Fatalf("%d %v want %d %v", w.Code, body, v.Status, v.Body)
 			}
 		})
+	}
+}
+
+func TestNativeListingGuards(t *testing.T) {
+	d := customerDB(t)
+	ctx := t.Context()
+	snap, err := d.Snapshot(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := catalog.ItemWrite{ItemDTO: catalog.ItemDTO{Code: "local-42", Title: "چراغ", Type: 1, IsActive: true, IsSellable: true}}
+	id, err := d.WriteItem(ctx, "", &item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = d.WriteItem(ctx, "", &item); err != catalog.InUse {
+		t.Fatal("duplicate SKU", err)
+	}
+	price := catalog.PriceWrite{ItemId: id, SaleTypeId: snap.SaleTypes[0].Id, UnitId: snap.Units[0].Id, CurrencyId: snap.Currencies[0].Id, PriceDTO: catalog.PriceDTO{Fee: catalog.Num(450)}}
+	pid, err := d.WritePrice(ctx, "", &price)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = d.WritePrice(ctx, pid, nil); err != catalog.InUse {
+		t.Fatal("active primary price", err)
+	}
+	if _, err = d.WriteItem(ctx, id, nil); err != catalog.InUse {
+		t.Fatal("priced item", err)
+	}
+	price.CurrencyId = "missing"
+	price.Fee = catalog.Num(990)
+	if _, err = d.WritePrice(ctx, pid, &price); err != catalog.Invalid {
+		t.Fatal(err)
+	}
+	snap, err = d.Snapshot(ctx)
+	if err != nil || len(snap.Items) != 1 || snap.Items[0].NativePrice != 450 {
+		t.Fatal("failed update leaked", err)
+	}
+	item.IsSellable = false
+	if _, err = d.WriteItem(ctx, id, &item); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = d.WritePrice(ctx, pid, nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = d.WriteItem(ctx, id, nil); err != nil {
+		t.Fatal(err)
+	}
+	var left int
+	if err = d.QueryRow("SELECT count(*) FROM catalog_products").Scan(&left); err != nil || left != 0 {
+		t.Fatal(left, err)
 	}
 }

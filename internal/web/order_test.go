@@ -104,6 +104,14 @@ func TestOrderMarketHTTP(t *testing.T) {
 		}
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
+		if c.Status == 501 {
+			// Empty batch and missing order now reach the actual operation.
+			want := map[string]int{"batch": 400, "delete": 404}[c.Case]
+			if w.Code != want {
+				t.Fatal(c.Case, w.Code, w.Body.String())
+			}
+			continue
+		}
 		if w.Code != c.Status {
 			t.Fatalf("%s got %d want %d %s", c.Case, w.Code, c.Status, w.Body.String())
 		}
@@ -321,5 +329,53 @@ func TestOrderAnonymousAndCustomerLookup(t *testing.T) {
 		if e != nil || got.CustomerID != tc.want {
 			t.Fatal(e, got)
 		}
+	}
+}
+
+func TestBatchOrdersRollbackAndArchive(t *testing.T) {
+	d, s := orderFixture(t)
+	ctx := t.Context()
+	h := WithOrders(http.NotFoundHandler(), s, d, func(*http.Request) (CustomerIdentity, bool) {
+		return CustomerIdentity{Scopes: []string{"order.write"}}, true
+	}, nil)
+	call := func(method, path, data string, want int) string {
+		t.Helper()
+		r := httptest.NewRequest(method, "/v1/api/Order/"+path, strings.NewReader(data))
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s got %d want %d %s", path, w.Code, want, w.Body.String())
+		}
+		return w.Body.String()
+	}
+	payload := `{"orders":[{"customerId":"customer","items":[{"productCode":"1","quantity":1}]},{"customerId":"customer","items":[{"productCode":"1","quantity":2}]}]}`
+	if _, err := d.Exec("CREATE TRIGGER reject_second BEFORE INSERT ON order_events WHEN (SELECT count(*) FROM order_events)=1 BEGIN SELECT RAISE(ABORT,'rollback test'); END"); err != nil {
+		t.Fatal(err)
+	}
+	call("POST", "Batch", payload, 500)
+	var count int
+	if err := d.QueryRow("SELECT (SELECT count(*) FROM order_events)+(SELECT count(*) FROM order_orders)").Scan(&count); err != nil || count != 0 {
+		t.Fatal(count, err)
+	}
+	if _, err := d.Exec("DROP TRIGGER reject_second"); err != nil {
+		t.Fatal(err)
+	}
+	var result struct{ IDs []string }
+	if err := json.Unmarshal([]byte(call("POST", "Batch", payload, 201)), &result); err != nil || len(result.IDs) != 2 || result.IDs[0] == result.IDs[1] {
+		t.Fatal(result, err)
+	}
+	id := result.IDs[0]
+	call("DELETE", id, "", 409)
+	call("POST", id+"/Close", "", 204)
+	call("DELETE", id, "", 204)
+	call("GET", id, "", 404)
+	call("POST", id+"/Unclose", "", 404)
+	page := call("GET", "Paged", "", 200)
+	if strings.Contains(page, id) || !strings.Contains(page, result.IDs[1]) {
+		t.Fatal(page)
+	}
+	if o, e := d.FindOrder(ctx, id); e != nil || o == nil || !o.Archived || !o.Closed {
+		t.Fatal(o, e)
 	}
 }

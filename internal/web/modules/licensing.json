@@ -4,5 +4,6 @@
   "en": "Licensing",
   "guideFa": "اعتبار مجوز را پیش از فعال‌سازی محصول بررسی کنید.",
   "guideEn": "Check entitlement before activation.",
-  "document": "docs/modules/licensing.md"
+  "document": "docs/modules/licensing.md",
+  "openapi": "licensing.openapi.json"
 }

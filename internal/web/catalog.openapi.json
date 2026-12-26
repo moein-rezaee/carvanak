@@ -3,14 +3,689 @@
   "info": {
     "title": "Carvanak catalog · Native management",
     "version": "1.0.0",
-    "description": "Use an owner session. Mutations require X-Carvanak: 1. This document covers native operations only."
+    "description": "Carvanak · catalog. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
   },
   "components": {
     "securitySchemes": {
       "owner": {
         "type": "apiKey",
-        "in": "cookie",
-        "name": "carvanak"
+        "name": "carvanak",
+        "in": "cookie"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "smsKey": {
+        "type": "apiKey",
+        "name": "X-Carvanak-Notification-Key",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "catalog_Product": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "displayPrice": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "media": {
+                  "items": {
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "price": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "stock": {
+                  "type": "integer"
+                },
+                "unavailable": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_ProductDTO": {
+        "properties": {
+          "brokerSellable": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "consumerFee": {
+            "nullable": true,
+            "type": "number"
+          },
+          "dutyRate": {
+            "nullable": true,
+            "type": "number"
+          },
+          "hasStockSourceValue": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isTaxExempt": {
+            "type": "boolean"
+          },
+          "media": {
+            "items": {
+              "properties": {
+                "url": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "prices": {
+            "items": {
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "saleType": {
+                  "type": "string"
+                },
+                "saleTypeId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "unitId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "taxRate": {
+            "nullable": true,
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "volume": {
+            "nullable": true,
+            "type": "number"
+          },
+          "weight": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_ProductVerifyResponse": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "productId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_ItemDTO": {
+        "properties": {
+          "barcode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "brokerSellable": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "codingGroupId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "consumerFee": {
+            "nullable": true,
+            "type": "number"
+          },
+          "dutyRate": {
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isTaxExempt": {
+            "type": "boolean"
+          },
+          "isUnitRatioConstant": {
+            "type": "boolean"
+          },
+          "primaryUnit": {
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "purchaseGroupId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "saleGroupId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "secondaryUnit": {
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "taxRate": {
+            "nullable": true,
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "totalInventory": {
+            "type": "number"
+          },
+          "type": {
+            "type": "integer"
+          },
+          "unitsRatio": {
+            "nullable": true,
+            "type": "number"
+          },
+          "volume": {
+            "nullable": true,
+            "type": "number"
+          },
+          "weight": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_PriceDTO": {
+        "properties": {
+          "additionRate": {
+            "type": "number"
+          },
+          "canChangeInvoiceDiscount": {
+            "type": "boolean"
+          },
+          "canChangeInvoiceFee": {
+            "type": "boolean"
+          },
+          "currency": {
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "isMain": {
+                "type": "boolean"
+              },
+              "precisionCount": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "customerCategoryId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fee": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "item": {
+            "nullable": true,
+            "properties": {
+              "barcode": {
+                "nullable": true,
+                "type": "string"
+              },
+              "brokerSellable": {
+                "type": "boolean"
+              },
+              "code": {
+                "type": "string"
+              },
+              "codingGroupId": {
+                "nullable": true,
+                "type": "string"
+              },
+              "consumerFee": {
+                "nullable": true,
+                "type": "number"
+              },
+              "dutyRate": {
+                "nullable": true,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "isActive": {
+                "type": "boolean"
+              },
+              "isSellable": {
+                "type": "boolean"
+              },
+              "isTaxExempt": {
+                "type": "boolean"
+              },
+              "isUnitRatioConstant": {
+                "type": "boolean"
+              },
+              "primaryUnit": {
+                "nullable": true,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "purchaseGroupId": {
+                "nullable": true,
+                "type": "string"
+              },
+              "saleGroupId": {
+                "nullable": true,
+                "type": "string"
+              },
+              "secondaryUnit": {
+                "nullable": true,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "taxRate": {
+                "nullable": true,
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "totalInventory": {
+                "type": "number"
+              },
+              "type": {
+                "type": "integer"
+              },
+              "unitsRatio": {
+                "nullable": true,
+                "type": "number"
+              },
+              "volume": {
+                "nullable": true,
+                "type": "number"
+              },
+              "weight": {
+                "nullable": true,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "lowerMargin": {
+            "nullable": true,
+            "type": "number"
+          },
+          "saleType": {
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "isAvailable": {
+                "type": "boolean"
+              },
+              "market": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "tracingId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unit": {
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "upperMargin": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_SaleTypeDTO": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "market": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_CurrencyDTO": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isMain": {
+            "type": "boolean"
+          },
+          "precisionCount": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_UnitDTO": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_StockDTO": {
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "catalog_DefaultsDTO": {
+        "properties": {
+          "defaultCurrencyId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "defaultSaleTypeId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "defaultStockId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "defaultWalletTopUpItemId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ItemWrite": {
+        "type": "object",
+        "properties": {
+          "barcode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "brokerSellable": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "codingGroupId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "consumerFee": {
+            "nullable": true,
+            "type": "number"
+          },
+          "dutyRate": {
+            "nullable": true,
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isTaxExempt": {
+            "type": "boolean"
+          },
+          "isUnitRatioConstant": {
+            "type": "boolean"
+          },
+          "purchaseGroupId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "saleGroupId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "taxRate": {
+            "nullable": true,
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "integer"
+          },
+          "unitsRatio": {
+            "nullable": true,
+            "type": "number"
+          },
+          "volume": {
+            "nullable": true,
+            "type": "number"
+          },
+          "weight": {
+            "nullable": true,
+            "type": "number"
+          },
+          "primaryUnitId": {
+            "type": "string"
+          },
+          "secondaryUnitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ]
+      },
+      "PriceWrite": {
+        "type": "object",
+        "properties": {
+          "additionRate": {
+            "type": "number"
+          },
+          "canChangeInvoiceDiscount": {
+            "type": "boolean"
+          },
+          "canChangeInvoiceFee": {
+            "type": "boolean"
+          },
+          "customerCategoryId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fee": {
+            "type": "number"
+          },
+          "lowerMargin": {
+            "nullable": true,
+            "type": "number"
+          },
+          "tracingId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "upperMargin": {
+            "nullable": true,
+            "type": "number"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "saleTypeId": {
+            "type": "string"
+          },
+          "currencyId": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "saleTypeId",
+          "currencyId",
+          "unitId"
+        ]
       }
     }
   },
@@ -26,18 +701,78 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "terms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "integer"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "image": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "options": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "tree": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
           }
         },
-        "security": []
+        "security": [],
+        "operationId": "catalog_get_api_v1_catalog_taxonomy"
       }
     },
     "/api/v1/catalog/classification": {
       "get": {
-        "summary": "Read SKU classification",
+        "summary": "Read classification",
         "parameters": [
           {
             "name": "sku",
@@ -50,13 +785,41 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "brand": {
+                      "type": "integer"
+                    },
+                    "primary": {
+                      "type": "integer"
+                    },
+                    "values": {
+                      "type": "object"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
           }
         },
-        "security": []
+        "security": [],
+        "operationId": "catalog_get_api_v1_catalog_classification"
       }
     },
     "/api/v1/catalog/groups": {
@@ -82,17 +845,36 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
           }
-        }
+        },
+        "operationId": "catalog_get_api_v1_catalog_groups"
       }
     },
     "/api/v1/catalog/groups/{id}": {
       "get": {
-        "summary": "Read group classification",
+        "summary": "Read groups",
         "parameters": [
           {
             "name": "id",
@@ -105,12 +887,43 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "brand": {
+                      "type": "integer"
+                    },
+                    "primary": {
+                      "type": "integer"
+                    },
+                    "values": {
+                      "type": "object"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "404": {
+            "description": "Resource not found"
           }
-        }
+        },
+        "operationId": "catalog_get_api_v1_catalog_groups_id"
       },
       "put": {
         "summary": "Assign category, brand and attributes",
@@ -142,6 +955,12 @@
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
           }
         },
         "requestBody": {
@@ -176,7 +995,8 @@
               }
             }
           }
-        }
+        },
+        "operationId": "catalog_put_api_v1_catalog_groups_id"
       }
     },
     "/api/v1/catalog/terms": {
@@ -198,10 +1018,58 @@
         ],
         "responses": {
           "201": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "parent": {
+                      "type": "integer"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "image": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
           }
         },
         "requestBody": {
@@ -248,7 +1116,8 @@
               }
             }
           }
-        }
+        },
+        "operationId": "catalog_post_api_v1_catalog_terms"
       }
     },
     "/api/v1/catalog/terms/{id}": {
@@ -278,10 +1147,61 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "parent": {
+                      "type": "integer"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "image": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
           }
         },
         "requestBody": {
@@ -328,7 +1248,8 @@
               }
             }
           }
-        }
+        },
+        "operationId": "catalog_put_api_v1_catalog_terms_id"
       },
       "delete": {
         "summary": "Delete term",
@@ -360,6 +1281,12 @@
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
           }
         },
         "requestBody": {
@@ -376,7 +1303,8 @@
               }
             }
           }
-        }
+        },
+        "operationId": "catalog_delete_api_v1_catalog_terms_id"
       }
     },
     "/api/v1/catalog/variants": {
@@ -385,12 +1313,56 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "minimumStock": {
+                      "type": "number"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "item": {
+                            "type": "object"
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
           }
-        }
+        },
+        "operationId": "catalog_get_api_v1_catalog_variants"
       }
     },
     "/api/v1/catalog/variants/{id}": {
@@ -424,6 +1396,12 @@
           },
           "default": {
             "description": "Invalid input, access denied, conflict or storage error"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
           }
         },
         "requestBody": {
@@ -488,7 +1466,3225 @@
               }
             }
           }
-        }
+        },
+        "operationId": "catalog_put_api_v1_catalog_variants_id"
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "summary": "Read products",
+        "tags": [
+          "api"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/catalog_Product"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "title",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "category",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "order",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "includeInactive",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sku",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saleTypeIds",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ],
+        "description": "Filter with categoryId, brandId and attr.<attribute ID> query parameters.",
+        "operationId": "catalog_get_api_v1_products"
+      },
+      "post": {
+        "summary": "Create products",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created without a response body."
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/catalog_Product"
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_api_v1_products"
+      }
+    },
+    "/v1/api/Product": {
+      "get": {
+        "summary": "Read Product",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "prices": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number"
+                                },
+                                "currency": {
+                                  "type": "string"
+                                },
+                                "saleType": {
+                                  "type": "string"
+                                },
+                                "saleTypeId": {
+                                  "type": "string"
+                                },
+                                "unitId": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string"
+                          },
+                          "stock": {
+                            "type": "number"
+                          },
+                          "weight": {
+                            "type": "number"
+                          },
+                          "volume": {
+                            "nullable": true
+                          },
+                          "consumerFee": {
+                            "nullable": true
+                          },
+                          "isTaxExempt": {
+                            "type": "boolean"
+                          },
+                          "taxRate": {
+                            "type": "number"
+                          },
+                          "dutyRate": {
+                            "nullable": true
+                          },
+                          "brokerSellable": {
+                            "type": "boolean"
+                          },
+                          "media": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "hasStockSourceValue": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "title",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "category",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "order",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "includeInactive",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saleTypeIds",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Product"
+      }
+    },
+    "/v1/api/Product/{id}": {
+      "get": {
+        "summary": "Read Product",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_ProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Product_id"
+      }
+    },
+    "/v1/api/Product/ByCode/{code}": {
+      "get": {
+        "summary": "Read By Code",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_ProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Product_ByCode_code"
+      }
+    },
+    "/v1/api/products/{sku}/verify": {
+      "get": {
+        "summary": "Verify",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_ProductVerifyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "sku",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_products_sku_verify"
+      }
+    },
+    "/v1/api/Product/WithoutImageExcel": {
+      "get": {
+        "summary": "Read Without Image Excel",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "trackId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "downloadUrl": {
+                      "nullable": true
+                    },
+                    "requestedAtUtc": {
+                      "type": "string"
+                    },
+                    "completedAtUtc": {
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Product.WithoutImageReport",
+        "parameters": [
+          {
+            "name": "trackId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Product_WithoutImageExcel"
+      }
+    },
+    "/v1/api/Product/WithoutImageExcel/Download/{trackId}": {
+      "get": {
+        "summary": "Read Download",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Product.WithoutImageReport",
+        "parameters": [
+          {
+            "name": "trackId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Product_WithoutImageExcel_Download_trackId"
+      }
+    },
+    "/v1/api/Item/{id}": {
+      "get": {
+        "summary": "Read Item",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_ItemDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Item_id"
+      },
+      "put": {
+        "summary": "Update Item",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Item.Update · Inventory is managed separately. Active, sellable items appear on public reads.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemWrite"
+              }
+            }
+          }
+        },
+        "operationId": "catalog_put_v1_api_Item_id"
+      },
+      "delete": {
+        "summary": "Delete Item",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "409": {
+            "description": "Referenced item or active primary price"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Item.Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_delete_v1_api_Item_id"
+      }
+    },
+    "/v1/api/Item/Paged": {
+      "get": {
+        "summary": "List Item",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "barcode": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "isSellable": {
+                            "type": "boolean"
+                          },
+                          "type": {
+                            "type": "number"
+                          },
+                          "primaryUnit": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "secondaryUnit": {
+                            "nullable": true
+                          },
+                          "unitsRatio": {
+                            "nullable": true
+                          },
+                          "isUnitRatioConstant": {
+                            "type": "boolean"
+                          },
+                          "weight": {
+                            "type": "number"
+                          },
+                          "volume": {
+                            "nullable": true
+                          },
+                          "consumerFee": {
+                            "nullable": true
+                          },
+                          "totalInventory": {
+                            "type": "number"
+                          },
+                          "isTaxExempt": {
+                            "type": "boolean"
+                          },
+                          "taxRate": {
+                            "type": "number"
+                          },
+                          "dutyRate": {
+                            "nullable": true
+                          },
+                          "brokerSellable": {
+                            "type": "boolean"
+                          },
+                          "saleGroupId": {
+                            "nullable": true
+                          },
+                          "codingGroupId": {
+                            "nullable": true
+                          },
+                          "purchaseGroupId": {
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "title",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "barcode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sortDirection",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Item_Paged"
+      }
+    },
+    "/v1/api/Item": {
+      "post": {
+        "summary": "Create Item",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Item.Create · Inventory is managed separately. Active, sellable items appear on public reads.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemWrite"
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Item"
+      }
+    },
+    "/v1/api/Item/ValidateBatch": {
+      "post": {
+        "summary": "Validate Batch",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "itemId": {
+                        "type": "string"
+                      },
+                      "exists": {
+                        "type": "boolean"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Item.ValidateBatch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Item_ValidateBatch"
+      }
+    },
+    "/v1/api/Price/{id}": {
+      "get": {
+        "summary": "Read Price",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_PriceDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Price_id"
+      },
+      "put": {
+        "summary": "Update Price",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Price.Update · The first price is the native positive integer price. It must remain on the same item.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceWrite"
+              }
+            }
+          }
+        },
+        "operationId": "catalog_put_v1_api_Price_id"
+      },
+      "delete": {
+        "summary": "Delete Price",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "409": {
+            "description": "Referenced item or active primary price"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Price.Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_delete_v1_api_Price_id"
+      }
+    },
+    "/v1/api/Price/ResolveBatch": {
+      "post": {
+        "summary": "Resolve Batch",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "saleTypeId": {
+                        "type": "string"
+                      },
+                      "itemId": {
+                        "type": "string"
+                      },
+                      "unitId": {
+                        "type": "string"
+                      },
+                      "currencyId": {
+                        "type": "string"
+                      },
+                      "fee": {
+                        "type": "number"
+                      },
+                      "found": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Price.ResolveBatch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "itemId": {
+                          "type": "string"
+                        },
+                        "saleTypeId": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Price_ResolveBatch"
+      }
+    },
+    "/v1/api/Price/Paged": {
+      "get": {
+        "summary": "List Price",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "saleType": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "market": {
+                                "type": "number"
+                              },
+                              "isAvailable": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "item": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "barcode": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "isActive": {
+                                "type": "boolean"
+                              },
+                              "isSellable": {
+                                "type": "boolean"
+                              },
+                              "type": {
+                                "type": "number"
+                              },
+                              "primaryUnit": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "secondaryUnit": {
+                                "nullable": true
+                              },
+                              "unitsRatio": {
+                                "nullable": true
+                              },
+                              "isUnitRatioConstant": {
+                                "type": "boolean"
+                              },
+                              "weight": {
+                                "type": "number"
+                              },
+                              "volume": {
+                                "nullable": true
+                              },
+                              "consumerFee": {
+                                "nullable": true
+                              },
+                              "totalInventory": {
+                                "type": "number"
+                              },
+                              "isTaxExempt": {
+                                "type": "boolean"
+                              },
+                              "taxRate": {
+                                "type": "number"
+                              },
+                              "dutyRate": {
+                                "nullable": true
+                              },
+                              "brokerSellable": {
+                                "type": "boolean"
+                              },
+                              "saleGroupId": {
+                                "nullable": true
+                              },
+                              "codingGroupId": {
+                                "nullable": true
+                              },
+                              "purchaseGroupId": {
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "tracingId": {
+                            "nullable": true
+                          },
+                          "currency": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "isMain": {
+                                "type": "boolean"
+                              },
+                              "precisionCount": {
+                                "type": "number"
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "fee": {
+                            "type": "number"
+                          },
+                          "customerCategoryId": {
+                            "nullable": true
+                          },
+                          "canChangeInvoiceFee": {
+                            "type": "boolean"
+                          },
+                          "canChangeInvoiceDiscount": {
+                            "type": "boolean"
+                          },
+                          "upperMargin": {
+                            "nullable": true
+                          },
+                          "lowerMargin": {
+                            "nullable": true
+                          },
+                          "additionRate": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "itemId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "saleTypeId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sortDirection",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Price_Paged"
+      }
+    },
+    "/v1/api/Price": {
+      "post": {
+        "summary": "Create Price",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Price.Create · The first price is the native positive integer price. It must remain on the same item.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceWrite"
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Price"
+      }
+    },
+    "/v1/api/SaleType": {
+      "get": {
+        "summary": "Read Sale Type",
+        "tags": [
+          "v1"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "market": {
+                        "type": "number"
+                      },
+                      "isAvailable": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "operationId": "catalog_get_v1_api_SaleType"
+      },
+      "post": {
+        "summary": "Create Sale Type",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.SaleType.Create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "market": {
+                    "type": "integer"
+                  },
+                  "isAvailable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_SaleType"
+      }
+    },
+    "/v1/api/SaleType/{id}": {
+      "get": {
+        "summary": "Read Sale Type",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_SaleTypeDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.SaleType.GetById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_SaleType_id"
+      },
+      "put": {
+        "summary": "Update Sale Type",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.SaleType.Update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "market": {
+                    "type": "integer"
+                  },
+                  "isAvailable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_put_v1_api_SaleType_id"
+      },
+      "delete": {
+        "summary": "Delete Sale Type",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.SaleType.Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_delete_v1_api_SaleType_id"
+      }
+    },
+    "/v1/api/SaleType/Paged": {
+      "get": {
+        "summary": "List Sale Type",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "market": {
+                            "type": "number"
+                          },
+                          "isAvailable": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.SaleType.GetPaged",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_SaleType_Paged"
+      }
+    },
+    "/v1/api/Currency": {
+      "get": {
+        "summary": "Read Currency",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "isMain": {
+                        "type": "boolean"
+                      },
+                      "precisionCount": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Currency.GetAll",
+        "operationId": "catalog_get_v1_api_Currency"
+      },
+      "post": {
+        "summary": "Create Currency",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Currency.Create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "precisionCount": {
+                    "type": "integer"
+                  },
+                  "isMain": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Currency"
+      }
+    },
+    "/v1/api/Currency/{id}": {
+      "get": {
+        "summary": "Read Currency",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_CurrencyDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Currency.GetById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Currency_id"
+      },
+      "put": {
+        "summary": "Update Currency",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Currency.Update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "precisionCount": {
+                    "type": "integer"
+                  },
+                  "isMain": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_put_v1_api_Currency_id"
+      },
+      "delete": {
+        "summary": "Delete Currency",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Currency.Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_delete_v1_api_Currency_id"
+      }
+    },
+    "/v1/api/Currency/Paged": {
+      "get": {
+        "summary": "List Currency",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isMain": {
+                            "type": "boolean"
+                          },
+                          "precisionCount": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Currency.GetPaged",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Currency_Paged"
+      }
+    },
+    "/v1/api/Unit": {
+      "get": {
+        "summary": "Read Unit",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Unit.GetAll",
+        "operationId": "catalog_get_v1_api_Unit"
+      },
+      "post": {
+        "summary": "Create Unit",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Unit.Create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Unit"
+      }
+    },
+    "/v1/api/Unit/{id}": {
+      "get": {
+        "summary": "Read Unit",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_UnitDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Unit.GetById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Unit_id"
+      },
+      "put": {
+        "summary": "Update Unit",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Unit.Update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_put_v1_api_Unit_id"
+      },
+      "delete": {
+        "summary": "Delete Unit",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Unit.Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_delete_v1_api_Unit_id"
+      }
+    },
+    "/v1/api/Unit/Paged": {
+      "get": {
+        "summary": "List Unit",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Unit.GetPaged",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Unit_Paged"
+      }
+    },
+    "/v1/api/Stock": {
+      "get": {
+        "summary": "Read Stock",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "isActive": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Stock.GetAll",
+        "operationId": "catalog_get_v1_api_Stock"
+      },
+      "post": {
+        "summary": "Create Stock",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Stock.Create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "integer"
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Stock"
+      }
+    },
+    "/v1/api/Stock/{id}": {
+      "get": {
+        "summary": "Read Stock",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_StockDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Stock.GetById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Stock_id"
+      },
+      "put": {
+        "summary": "Update Stock",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Stock.Update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "integer"
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "catalog_put_v1_api_Stock_id"
+      },
+      "delete": {
+        "summary": "Delete Stock",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "description": "Catalog.Stock.Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "catalog_delete_v1_api_Stock_id"
+      }
+    },
+    "/v1/api/Stock/CheckAvailabilityBatch": {
+      "post": {
+        "summary": "Check Availability Batch",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "itemId": {
+                        "type": "string"
+                      },
+                      "unitId": {
+                        "nullable": true
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "available": {
+                        "type": "boolean"
+                      },
+                      "availableQuantity": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Stock.CheckAvailabilityBatch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "itemId": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Stock_CheckAvailabilityBatch"
+      }
+    },
+    "/v1/api/Stock/Paged": {
+      "get": {
+        "summary": "List Stock",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "number"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Stock.GetPaged",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "catalog_get_v1_api_Stock_Paged"
+      }
+    },
+    "/v1/api/Defaults": {
+      "get": {
+        "summary": "Read Defaults",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog_DefaultsDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "description": "Catalog.Defaults.Get",
+        "operationId": "catalog_get_v1_api_Defaults"
+      }
+    },
+    "/v1/api/Catalog/CheckoutValidate": {
+      "post": {
+        "summary": "Checkout Validate",
+        "tags": [
+          "v1"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isValid": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string"
+                          },
+                          "stockId": {
+                            "type": "string"
+                          },
+                          "requestedQty": {
+                            "type": "number"
+                          },
+                          "availableQty": {
+                            "type": "number"
+                          },
+                          "unitPrice": {
+                            "type": "number"
+                          },
+                          "taxRate": {
+                            "type": "number"
+                          },
+                          "taxAmount": {
+                            "type": "number"
+                          },
+                          "totalPrice": {
+                            "type": "number"
+                          },
+                          "isAvailable": {
+                            "type": "boolean"
+                          },
+                          "currencyId": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Catalog.Checkout.Validate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "itemId": {
+                          "type": "string"
+                        },
+                        "requestedQty": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog_post_v1_api_Catalog_CheckoutValidate"
       }
     }
   }

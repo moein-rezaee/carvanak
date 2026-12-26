@@ -4,5 +4,6 @@
   "en": "Orders",
   "guideFa": "سفارش ثبت‌شده را با شناسهٔ آن پیگیری کنید و وضعیت پرداخت را جداگانه بررسی کنید.",
   "guideEn": "Track orders by ID and verify payment status separately.",
-  "document": "docs/modules/order.md"
+  "document": "docs/modules/order.md",
+  "openapi": "order.openapi.json"
 }

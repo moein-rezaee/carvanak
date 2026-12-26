@@ -1,0 +1,599 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Notification",
+    "version": "1.0.0",
+    "description": "Carvanak · notification. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
+  },
+  "paths": {
+    "/v1/api/Push/vapid-public-key": {
+      "get": {
+        "summary": "Read vapid public key",
+        "tags": [
+          "Push"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          }
+        },
+        "operationId": "notification_get_v1_api_Push_vapid_public_key"
+      }
+    },
+    "/v1/api/Push/Subscribe": {
+      "post": {
+        "summary": "Subscribe",
+        "tags": [
+          "Push"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "subscriptionId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/web_subscriptionInput"
+              }
+            }
+          }
+        },
+        "operationId": "notification_post_v1_api_Push_Subscribe"
+      }
+    },
+    "/v1/api/Push/Unsubscribe": {
+      "post": {
+        "summary": "Unsubscribe",
+        "tags": [
+          "Push"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "notification_post_v1_api_Push_Unsubscribe"
+      }
+    },
+    "/v1/api/Push/Send": {
+      "post": {
+        "summary": "Send",
+        "tags": [
+          "Push"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "sentCount": {
+                      "type": "number"
+                    },
+                    "failedCount": {
+                      "type": "number"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/web_pushInput"
+              }
+            }
+          }
+        },
+        "operationId": "notification_post_v1_api_Push_Send"
+      }
+    },
+    "/v1/api/Push/Preferences/{userId}": {
+      "put": {
+        "summary": "Update Preferences",
+        "tags": [
+          "Push"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string"
+                    },
+                    "orders": {
+                      "type": "boolean"
+                    },
+                    "discounts": {
+                      "type": "boolean"
+                    },
+                    "stock": {
+                      "type": "boolean"
+                    },
+                    "news": {
+                      "type": "boolean"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notification_Options"
+              }
+            }
+          }
+        },
+        "operationId": "notification_put_v1_api_Push_Preferences_userId"
+      },
+      "get": {
+        "summary": "Read Preferences",
+        "tags": [
+          "Push"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string"
+                    },
+                    "orders": {
+                      "type": "boolean"
+                    },
+                    "discounts": {
+                      "type": "boolean"
+                    },
+                    "stock": {
+                      "type": "boolean"
+                    },
+                    "news": {
+                      "type": "boolean"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "notification_get_v1_api_Push_Preferences_userId"
+      }
+    },
+    "/v1/api/Notifications/Send": {
+      "post": {
+        "summary": "Send",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "smsKey": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "nullable": true
+                    },
+                    "errorMessage": {
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Notification key required when configured.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notification_Message"
+              }
+            }
+          }
+        },
+        "operationId": "notification_post_v1_api_Notifications_Send"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "smsKey": {
+        "type": "apiKey",
+        "name": "X-Carvanak-Notification-Key",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "web_subscriptionInput": {
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "expirationTime": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "keys": {
+            "properties": {
+              "auth": {
+                "type": "string"
+              },
+              "p256dh": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "web_pushInput": {
+        "properties": {
+          "actions": {
+            "items": {
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "badge": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "broadcast": {
+            "type": "boolean"
+          },
+          "category": {
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "notification_Options": {
+        "properties": {
+          "discounts": {
+            "type": "boolean"
+          },
+          "news": {
+            "type": "boolean"
+          },
+          "orders": {
+            "type": "boolean"
+          },
+          "stock": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "notification_Message": {
+        "properties": {
+          "parameters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "pushPhoneNumber": {
+            "type": "string"
+          },
+          "pushUserId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "templateKey": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

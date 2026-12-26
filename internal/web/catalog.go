@@ -281,7 +281,7 @@ func catalogHTTP(s catalog.Service, authenticate catalogAuthenticator) http.Hand
 				}
 				return
 			case "price", "item":
-				unsupported(w, r, kind, id)
+				writeListing(w, r, store, kind, id)
 				return
 			}
 		}

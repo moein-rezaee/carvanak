@@ -1,0 +1,1079 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Payment",
+    "version": "1.0.0",
+    "description": "Carvanak · payment. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
+  },
+  "paths": {
+    "/v1/api/Payment/Paged": {
+      "get": {
+        "summary": "List Payment",
+        "tags": [
+          "Payment"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "invoiceId": {
+                            "nullable": true
+                          },
+                          "orderId": {
+                            "nullable": true
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "provider": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "number"
+                          },
+                          "receiptId": {
+                            "nullable": true
+                          },
+                          "successNotificationStatus": {
+                            "type": "number"
+                          },
+                          "successNotificationAttemptedAt": {
+                            "nullable": true
+                          },
+                          "successNotificationError": {
+                            "nullable": true
+                          },
+                          "lastOrchestrationAttemptedAt": {
+                            "nullable": true
+                          },
+                          "lastOrchestrationError": {
+                            "nullable": true
+                          },
+                          "providerPaymentId": {
+                            "type": "string"
+                          },
+                          "providerTrackingCode": {
+                            "nullable": true
+                          },
+                          "returnUrl": {
+                            "nullable": true
+                          },
+                          "callbackUrl": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "invoiceId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          },
+          {
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "payment_get_v1_api_Payment_Paged",
+        "description": "Bearer scope: payment.read."
+      }
+    },
+    "/v1/api/Payment/{id}": {
+      "get": {
+        "summary": "Read Payment",
+        "tags": [
+          "Payment"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/payment_Payment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "payment_get_v1_api_Payment_id",
+        "description": "Bearer scope: payment.read."
+      }
+    },
+    "/v1/api/Me/Payments": {
+      "get": {
+        "summary": "Read Payments",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "invoiceId": {
+                            "nullable": true
+                          },
+                          "orderId": {
+                            "nullable": true
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "provider": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "number"
+                          },
+                          "receiptId": {
+                            "nullable": true
+                          },
+                          "successNotificationStatus": {
+                            "type": "number"
+                          },
+                          "successNotificationAttemptedAt": {
+                            "nullable": true
+                          },
+                          "successNotificationError": {
+                            "nullable": true
+                          },
+                          "lastOrchestrationAttemptedAt": {
+                            "nullable": true
+                          },
+                          "lastOrchestrationError": {
+                            "nullable": true
+                          },
+                          "providerPaymentId": {
+                            "type": "string"
+                          },
+                          "providerTrackingCode": {
+                            "nullable": true
+                          },
+                          "returnUrl": {
+                            "nullable": true
+                          },
+                          "callbackUrl": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "invoiceId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query"
+          },
+          {
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "payment_get_v1_api_Me_Payments",
+        "description": "Bearer scope: payment.self."
+      }
+    },
+    "/v1/api/Me/Payments/{id}": {
+      "get": {
+        "summary": "Read Payments",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/payment_Payment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "payment_get_v1_api_Me_Payments_id",
+        "description": "Bearer scope: payment.self."
+      }
+    },
+    "/v1/api/Payment": {
+      "post": {
+        "summary": "Create Payment",
+        "tags": [
+          "Payment"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paymentId": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/payment_Start"
+              }
+            }
+          }
+        },
+        "operationId": "payment_post_v1_api_Payment",
+        "description": "Bearer scope: payment.self."
+      }
+    },
+    "/v1/api/Payment/WalletTopUps": {
+      "post": {
+        "summary": "Wallet Top Ups",
+        "tags": [
+          "Payment"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paymentId": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/payment_Start"
+              }
+            }
+          }
+        },
+        "operationId": "payment_post_v1_api_Payment_WalletTopUps",
+        "description": "Bearer scope: payment.self."
+      }
+    },
+    "/v1/api/Payment/Verify": {
+      "post": {
+        "summary": "Verify",
+        "tags": [
+          "Payment"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "orderId": {
+                      "nullable": true
+                    },
+                    "invoiceId": {
+                      "nullable": true
+                    },
+                    "receiptId": {
+                      "type": "string"
+                    },
+                    "successNotificationStatus": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "number"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "transactionRef": {
+                      "type": "string"
+                    },
+                    "errorMessage": {
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "paymentId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "referenceNumber": {
+                    "type": "string"
+                  },
+                  "refNum": {
+                    "type": "string"
+                  },
+                  "resNum": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "paymentId"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "payment_post_v1_api_Payment_Verify",
+        "description": "Bearer scope: payment.verify."
+      }
+    },
+    "/v1/api/Payment/Refund": {
+      "post": {
+        "summary": "Refund",
+        "tags": [
+          "Payment"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Refund accepted. Response is JSON null."
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "paymentId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "paymentId"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "payment_post_v1_api_Payment_Refund",
+        "description": "Bearer scope: payment.write."
+      }
+    },
+    "/callback/irantarakonesh": {
+      "post": {
+        "summary": "Create irantarakonesh",
+        "tags": [
+          "callback"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Provider callback. Uses the configured IranTarakonesh secret.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refNum": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "integer"
+                  },
+                  "amount": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "refNum"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "payment_post_callback_irantarakonesh"
+      }
+    },
+    "/v1/api/Payment/Callback/Sep": {
+      "post": {
+        "summary": "Sep",
+        "tags": [
+          "Payment"
+        ],
+        "security": [],
+        "responses": {
+          "303": {
+            "description": "Redirect to payment receipt"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RefNum": {
+                    "type": "string"
+                  },
+                  "ResNum": {
+                    "type": "string"
+                  },
+                  "State": {
+                    "type": "string"
+                  },
+                  "Amount": {
+                    "type": "integer"
+                  },
+                  "Wage": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RefNum": {
+                    "type": "string"
+                  },
+                  "ResNum": {
+                    "type": "string"
+                  },
+                  "State": {
+                    "type": "string"
+                  },
+                  "Amount": {
+                    "type": "integer"
+                  },
+                  "Wage": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "payment_post_v1_api_Payment_Callback_Sep"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "smsKey": {
+        "type": "apiKey",
+        "name": "X-Carvanak-Notification-Key",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "payment_Payment": {
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "callbackUrl": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastOrchestrationAttemptedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastOrchestrationError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "provider": {
+            "type": "integer"
+          },
+          "providerPaymentId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "providerTrackingCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "receiptId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "returnUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "successNotificationAttemptedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "successNotificationError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "successNotificationStatus": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "payment_Start": {
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "callbackURL": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "invoiceId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "provider": {
+            "type": "integer"
+          },
+          "returnURL": {
+            "nullable": true,
+            "type": "string"
+          },
+          "topUpIntentId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

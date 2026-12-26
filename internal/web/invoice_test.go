@@ -99,7 +99,7 @@ func TestInvoiceRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range 2 {
-		call("POST", "Invoice/BasedOnOrder", fmt.Sprintf(`{"orderId":%q}`, oid), 501)
+		call("POST", "Invoice/BasedOnOrder", fmt.Sprintf(`{"orderId":%q}`, oid), 201)
 	}
 	if call("GET", "Invoice/Paged?orderId="+oid, "", 200)["totalCount"] != float64(1) {
 		t.Fatal("duplicate")

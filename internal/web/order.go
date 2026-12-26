@@ -160,7 +160,7 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 				fail(e)
 				return
 			}
-			if o == nil || me && !strings.EqualFold(o.CustomerID, customer) {
+			if o == nil || o.Archived || me && !strings.EqualFold(o.CustomerID, customer) {
 				problem(w, nil)
 				return
 			}
@@ -210,13 +210,20 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 			}
 			created(s.Wallet(ctx, q))
 			return
-		case "batch", "delete":
-			msg := "Creating orders in batch is not implemented yet."
-			if op == "delete" {
-				msg = "Deleting orders is not implemented for the current provider."
+		case "batch":
+			var input struct{ Orders []order.Request }
+			if !body(w, r, &input) {
+				return
 			}
-			serviceProblem(w, r, 501, "feature_not_implemented", msg, msg)
+			ids, e := s.CreateBatch(ctx, input.Orders, p.VerifiedPhone)
+			if e != nil {
+				fail(e)
+				return
+			}
+			reply(w, 201, map[string]any{"ids": ids})
 			return
+		case "delete":
+			err = s.Store.ArchiveOrder(ctx, id)
 		case "status":
 			var q struct{ Status int }
 			if !orderBody(w, r, &q) {

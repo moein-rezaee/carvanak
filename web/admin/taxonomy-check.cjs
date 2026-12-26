@@ -50,10 +50,16 @@ async function run() {
     await p.waitForURL("http://" + address + "/");
     await p.goto("/admin");
     await l('a[href="/admin/modules"]').click();
-    for (const [id, label] of [
-      ["media", "Upload a file"],
-      ["catalog", "List variants"],
-    ]) {
+    const modules = await l(".module-index article").evaluateAll((nodes) =>
+      nodes.map((el) => el.id),
+    );
+    assert.equal(modules.length, 14);
+    for (const id of modules) {
+      const spec = JSON.parse(
+        fs.readFileSync("internal/web/" + id + ".openapi.json", "utf8"),
+      );
+      const label = Object.values(Object.values(spec.paths)[0])[0].summary;
+      assert.ok(label, id);
       await l("#" + id + ' a[href="/admin/docs/' + id + '"]').click();
       await p
         .getByText(label, { exact: true })

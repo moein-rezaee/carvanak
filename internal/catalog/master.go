@@ -54,3 +54,17 @@ func ChangeMaster(c context.Context, store MasterWriter, kind, id string, value 
 	}
 	return id, store.WriteMaster(c, kind, id, value, create)
 }
+
+// ItemWrite and PriceWrite carry only the fields owned by the catalog API.
+type ItemWrite struct {
+	ItemDTO
+	PrimaryUnitId, SecondaryUnitId *string
+}
+type PriceWrite struct {
+	PriceDTO
+	SaleTypeId, ItemId, CurrencyId, UnitId string
+}
+type ListingWriter interface {
+	WriteItem(context.Context, string, *ItemWrite) (string, error)
+	WritePrice(context.Context, string, *PriceWrite) (string, error)
+}

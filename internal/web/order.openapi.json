@@ -1,0 +1,1713 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Carvanak Order",
+    "version": "1.0.0",
+    "description": "Carvanak · order. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
+  },
+  "paths": {
+    "/v1/api/Order/Paged": {
+      "get": {
+        "summary": "List Order",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/order_Page"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fresh",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "operationId": "order_get_v1_api_Order_Paged",
+        "description": "Bearer scope: orders.read or order.write."
+      }
+    },
+    "/v1/api/Order/{id}": {
+      "get": {
+        "summary": "Read Order",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/order_Order"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "order_get_v1_api_Order_id",
+        "description": "Bearer scope: orders.read or order.write."
+      },
+      "put": {
+        "summary": "Update Order",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/order_Patch"
+              }
+            }
+          }
+        },
+        "operationId": "order_put_v1_api_Order_id",
+        "description": "Bearer scope: order.write."
+      },
+      "delete": {
+        "summary": "Archive a closed order",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "409": {
+            "description": "Close the order before archiving it."
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "description": "Hides the order from the list and direct API reads. Keeps the financial record and does not reverse payment or release inventory. Bearer scope: order.write.",
+        "operationId": "order_delete_v1_api_Order_id"
+      }
+    },
+    "/v1/api/Order": {
+      "post": {
+        "summary": "Create Order",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/order_Request"
+              }
+            }
+          }
+        },
+        "operationId": "order_post_v1_api_Order",
+        "description": "Bearer scope: order.write."
+      }
+    },
+    "/v1/api/Me/Orders": {
+      "get": {
+        "summary": "Read Orders",
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/order_Page"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fresh",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "operationId": "order_get_v1_api_Me_Orders",
+        "description": "Bearer scope: order.self."
+      },
+      "post": {
+        "summary": "Create Orders",
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/order_Request"
+              }
+            }
+          }
+        },
+        "operationId": "order_post_v1_api_Me_Orders",
+        "description": "Bearer scope: order.self."
+      }
+    },
+    "/v1/api/Me/Orders/{id}": {
+      "get": {
+        "summary": "Read Orders",
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/order_Order"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "operationId": "order_get_v1_api_Me_Orders_id",
+        "description": "Bearer scope: order.self."
+      }
+    },
+    "/v1/api/Order/{id}/Status": {
+      "put": {
+        "summary": "Update Status",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "order_put_v1_api_Order_id_Status",
+        "description": "Bearer scope: orders.status or order.write."
+      }
+    },
+    "/v1/api/Order/WalletTopUps": {
+      "post": {
+        "summary": "Wallet Top Ups",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/order_TopUp"
+              }
+            }
+          }
+        },
+        "operationId": "order_post_v1_api_Order_WalletTopUps",
+        "description": "Bearer scope: order.write."
+      }
+    },
+    "/v1/api/Order/Batch": {
+      "post": {
+        "summary": "Batch",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orders": {
+                    "type": "array",
+                    "items": {
+                      "properties": {
+                        "addressId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "basketId": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "billingAddress": {
+                          "type": "string"
+                        },
+                        "billingCity": {
+                          "type": "string"
+                        },
+                        "billingPostcode": {
+                          "type": "string"
+                        },
+                        "billingState": {
+                          "type": "string"
+                        },
+                        "currencyId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "customerCode": {
+                          "type": "string"
+                        },
+                        "customerEmail": {
+                          "type": "string"
+                        },
+                        "customerFirstName": {
+                          "type": "string"
+                        },
+                        "customerId": {
+                          "type": "string"
+                        },
+                        "customerLastName": {
+                          "type": "string"
+                        },
+                        "customerLookupFields": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "customerNationalId": {
+                          "type": "string"
+                        },
+                        "customerPhone": {
+                          "type": "string"
+                        },
+                        "deliveryMethod": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "description": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "properties": {
+                              "addition": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "discount": {
+                                "type": "number"
+                              },
+                              "duty": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "fee": {
+                                "type": "number"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "itemId": {
+                                "type": "string"
+                              },
+                              "itemTitle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "netPrice": {
+                                "type": "number"
+                              },
+                              "price": {
+                                "type": "number"
+                              },
+                              "productCode": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "saleTypeId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "secondaryQuantity": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "stockId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "tax": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "tracingId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "unitId": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "notes": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "paymentMethod": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "saleTypeId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "stockId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "totalAmount": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object",
+                      "required": [
+                        "customerId",
+                        "items"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "orders"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Create 1–50 orders atomically. Provide customerId for every order. The returned ids follow input order. Bearer scope: order.write.",
+        "operationId": "order_post_v1_api_Order_Batch"
+      }
+    },
+    "/v1/api/Order/{id}/Close": {
+      "post": {
+        "summary": "Close",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "operationId": "order_post_v1_api_Order_id_Close",
+        "description": "Bearer scope: order.write."
+      }
+    },
+    "/v1/api/Order/{id}/Unclose": {
+      "post": {
+        "summary": "Unclose",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "operationId": "order_post_v1_api_Order_id_Unclose",
+        "description": "Bearer scope: order.write."
+      }
+    },
+    "/v1/api/Order/CloseBatch": {
+      "post": {
+        "summary": "Close Batch",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "order_post_v1_api_Order_CloseBatch",
+        "description": "Bearer scope: order.write."
+      }
+    },
+    "/v1/api/Order/UncloseBatch": {
+      "post": {
+        "summary": "Unclose Batch",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "owner": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "Required with local session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "order_post_v1_api_Order_UncloseBatch",
+        "description": "Bearer scope: order.write."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "owner": {
+        "type": "apiKey",
+        "name": "carvanak",
+        "in": "cookie"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "smsKey": {
+        "type": "apiKey",
+        "name": "X-Carvanak-Notification-Key",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "order_Page": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "addition": {
+                  "type": "number"
+                },
+                "addressId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "closed": {
+                  "type": "boolean"
+                },
+                "couponCode": {
+                  "type": "string"
+                },
+                "currencyId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "customerId": {
+                  "type": "string"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "deliveryMethod": {
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "description": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "discountOnCustomer": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "duty": {
+                  "type": "number"
+                },
+                "expirationDate": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "items": {
+                  "items": {
+                    "properties": {
+                      "addition": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "discount": {
+                        "type": "number"
+                      },
+                      "duty": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "fee": {
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "itemId": {
+                        "type": "string"
+                      },
+                      "itemTitle": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "netPrice": {
+                        "type": "number"
+                      },
+                      "price": {
+                        "type": "number"
+                      },
+                      "productCode": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "saleTypeId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "secondaryQuantity": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "stockId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "tax": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "tracingId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "unitId": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "netPrice": {
+                  "type": "number"
+                },
+                "number": {
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "paymentMethod": {
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "providerOrderId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "referralCode": {
+                  "type": "string"
+                },
+                "saleTypeId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "sepidarSyncError": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "sepidarSyncStatus": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "tax": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "pageNumber": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalCount": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "order_Order": {
+        "properties": {
+          "addition": {
+            "type": "number"
+          },
+          "addressId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "couponCode": {
+            "type": "string"
+          },
+          "currencyId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "date": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deliveryMethod": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "discountOnCustomer": {
+            "nullable": true,
+            "type": "number"
+          },
+          "duty": {
+            "type": "number"
+          },
+          "expirationDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "addition": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "duty": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "itemId": {
+                  "type": "string"
+                },
+                "itemTitle": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "netPrice": {
+                  "type": "number"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "productCode": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "saleTypeId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "secondaryQuantity": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "stockId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "tax": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "tracingId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "unitId": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "netPrice": {
+            "type": "number"
+          },
+          "number": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "price": {
+            "type": "number"
+          },
+          "providerOrderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "referralCode": {
+            "type": "string"
+          },
+          "saleTypeId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sepidarSyncError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sepidarSyncStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tax": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "order_Request": {
+        "properties": {
+          "addressId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "basketId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "billingAddress": {
+            "type": "string"
+          },
+          "billingCity": {
+            "type": "string"
+          },
+          "billingPostcode": {
+            "type": "string"
+          },
+          "billingState": {
+            "type": "string"
+          },
+          "currencyId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerCode": {
+            "type": "string"
+          },
+          "customerEmail": {
+            "type": "string"
+          },
+          "customerFirstName": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "customerLastName": {
+            "type": "string"
+          },
+          "customerLookupFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "customerNationalId": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "deliveryMethod": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "addition": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "duty": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "itemId": {
+                  "type": "string"
+                },
+                "itemTitle": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "netPrice": {
+                  "type": "number"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "productCode": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "saleTypeId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "secondaryQuantity": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "stockId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "tax": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "tracingId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "unitId": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "saleTypeId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "stockId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "order_Patch": {
+        "properties": {
+          "addressId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "deliveryMethod": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "status": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "totalAmount": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "order_TopUp": {
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "topUpIntentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}
