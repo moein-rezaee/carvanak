@@ -207,6 +207,135 @@
     for (const b of tabs.querySelectorAll("[data-tab]"))
       b.setAttribute("aria-pressed", String(b.dataset.tab === id));
   }
+  function locationEditor(f, a) {
+    field(
+      f,
+      "description",
+      t("توضیحات تحویل", "Delivery note"),
+      "text",
+      a.description,
+      false,
+    ).maxLength = 512;
+    const box = el("details"),
+      title = el(
+        "summary",
+        t("موقعیت روی نقشه (اختیاری)", "Map location (optional)"),
+      );
+    box.append(title);
+    f.append(box);
+    const lat = field(
+      box,
+      "latitude",
+      t("عرض جغرافیایی", "Latitude"),
+      "number",
+      a.latitude,
+      false,
+    );
+    const lon = field(
+      box,
+      "longitude",
+      t("طول جغرافیایی", "Longitude"),
+      "number",
+      a.longitude,
+      false,
+    );
+    for (const [input, max] of [
+      [lat, 90],
+      [lon, 180],
+    ]) {
+      input.step = "any";
+      input.min = -max;
+      input.max = max;
+      input.dir = "ltr";
+      input.oninput = update;
+      input.oninvalid = () => (box.open = true);
+    }
+    const link = el("a", t("نمایش در نشان ↗", "View in Neshan ↗"));
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const note = el("small");
+    function update() {
+      link.hidden =
+        !lat.value || !lon.value || !lat.validity.valid || !lon.validity.valid;
+      link.href =
+        "https://neshan.org/maps/@" + lat.value + "," + lon.value + ",17z";
+      title.textContent = link.hidden
+        ? t("موقعیت روی نقشه (اختیاری)", "Map location (optional)")
+        : t("موقعیت ثبت‌شده · ویرایش", "Edit location");
+    }
+    function set(y, x) {
+      lat.value = y.toFixed(6);
+      lon.value = x.toFixed(6);
+      update();
+      note.textContent = t(
+        "برای ثبت موقعیت، نشانی را ذخیره کنید.",
+        "Save the address to keep this point.",
+      );
+    }
+    if (navigator.geolocation)
+      box.append(
+        button(
+          t("موقعیت فعلی من", "Use my location"),
+          () =>
+            new Promise((resolve) =>
+              navigator.geolocation.getCurrentPosition(
+                (p) => {
+                  set(p.coords.latitude, p.coords.longitude);
+                  resolve();
+                },
+                () => {
+                  note.textContent = t(
+                    "موقعیت در دسترس نیست. مختصات را وارد کنید.",
+                    "Location unavailable. Enter coordinates.",
+                  );
+                  resolve();
+                },
+                { timeout: 8000, enableHighAccuracy: true },
+              ),
+            ),
+        ),
+      );
+    if (session.neshan)
+      box.append(
+        button(t("انتخاب از نقشهٔ نشان", "Choose on Neshan"), () => {
+          const map = el("iframe");
+          map.title = t("نقشهٔ نشان", "Neshan");
+          map.src = "/checkout/map#" + lat.value + "," + lon.value;
+          map.sandbox = "allow-scripts";
+          map.className = "location-map";
+          box.querySelector("iframe")?.remove();
+          box.append(map);
+          const handle = (e) => {
+            if (!map.isConnected) {
+              window.removeEventListener("message", handle);
+              return;
+            }
+            if (e.source !== map.contentWindow || e.data?.type !== "point")
+              return;
+            const { x, y } = e.data;
+            if (
+              Number.isFinite(x) &&
+              Number.isFinite(y) &&
+              Math.abs(x) <= 180 &&
+              Math.abs(y) <= 90
+            )
+              set(y, x);
+          };
+          window.addEventListener("message", handle);
+        }),
+      );
+    box.append(
+      link,
+      button(t("پاک کردن موقعیت", "Clear location"), () => {
+        lat.value = lon.value = "";
+        note.textContent = "";
+        update();
+      }),
+      note,
+    );
+    update();
+  }
+
   async function editor(a = {}, signup = false) {
     selectTab("addresses");
     const f = form(
@@ -218,9 +347,9 @@
         d.postalCode = digits(d.postalCode) || null;
         if (!signup) {
           delete d.provinceId;
-          d.description = a.description;
-          d.latitude = a.latitude;
-          d.longitude = a.longitude;
+          for (const k of ["latitude", "longitude"])
+            d[k] = d[k] === "" ? null : Number(d[k]);
+          if ((d.latitude === null) !== (d.longitude === null)) throw fail(400);
         }
         await request(
           signup ? "Me/Customer" : addrPath + (a.id ? "/" + a.id : ""),
@@ -276,6 +405,7 @@
     );
     postal.inputMode = "numeric";
     postal.maxLength = 10;
+    if (!signup) locationEditor(f, a);
     const main = field(
       f,
       "isMain",
@@ -573,11 +703,24 @@
       p.status === 3
         ? t("پرداخت موفق", "Paid")
         : p.status <= 2
-          ? t("در انتظار تأیید بانک", "Awaiting confirmation")
-          : t("پرداخت انجام نشد", "Not paid"),
+          ? t("وضعیت پرداخت نامشخص است", "Awaiting confirmation")
+          : p.status === 5
+            ? t("پرداخت لغو شد", "Cancelled")
+            : p.status === 6
+              ? t("مهلت پرداخت تمام شد", "Expired")
+              : t("پرداخت ناموفق", "Payment failed"),
     );
     box.append(
       el("p", money(p.amount)),
+      el(
+        "p",
+        p.status <= 2
+          ? t(
+              "تا روشن شدن نتیجه دوباره پرداخت نکنید. وضعیت را چند دقیقهٔ دیگر بررسی کنید.",
+              "Check again before paying a second time.",
+            )
+          : stamp(p.createdAt),
+      ),
       el("bdi", p.providerTrackingCode || p.id),
     );
     if (p.receiptId)
@@ -903,7 +1046,20 @@
       },
     );
     f.append(el("bdi", session.phone));
-    if (data.customerType === 2) f.append(el("p", data.companyName));
+    if (!create)
+      field(
+        f,
+        "email",
+        t("ایمیل (اختیاری)", "Email (optional)"),
+        "email",
+        data.email,
+        false,
+      ).dir = "ltr";
+    if (data.customerType === 2)
+      f.append(
+        el("p", data.companyName),
+        el("button", t("ذخیرهٔ تغییرات", "Save changes")),
+      );
     else {
       field(
         f,
@@ -920,6 +1076,38 @@
         data.lastName,
         false,
       ).maxLength = 100;
+      if (!create) {
+        const national = field(
+          f,
+          "nationalId",
+          t("کد ملی (اختیاری)", "National ID (optional)"),
+          "text",
+          data.nationalId,
+          false,
+        );
+        national.inputMode = "numeric";
+        national.maxLength = 10;
+        national.oninput = () => (national.value = digits(national.value));
+        const dob = field(
+          f,
+          "birthDate",
+          t("تاریخ تولد میلادی (اختیاری)", "Birth date (optional)"),
+          "date",
+          data.birthDate?.slice(0, 10),
+          false,
+        );
+        dob.max = new Date().toISOString().slice(0, 10);
+        dob.onchange = () => {
+          hint.textContent = dob.value
+            ? new Date(dob.value + "T12:00:00").toLocaleDateString(
+                fa ? "fa-IR" : "en",
+              )
+            : "";
+        };
+        const hint = el("small");
+        f.append(hint);
+        dob.onchange();
+      }
       f.append(
         el(
           "button",

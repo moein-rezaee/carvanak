@@ -1,0 +1,43 @@
+body:has(.elora){border:0;background:#fffdfa;color:#30241f;--wine:#763848;--line:#e6dcd3;--soft:#f7f1ea}
+.elora-note{background:#322525;color:#fff4df;text-align:center;padding:7px 12px;font-size:13px}
+.elora header{min-height:76px}
+.elora .brand{font:500 32px Georgia,serif;text-transform:uppercase;letter-spacing:.08em;color:#3e2522}
+.elora .brand svg,.elora .rail>a:last-child{display:none}
+.elora .finder,.elora .finder input{background:#f5f0eb}
+.elora .journal{margin-block:0;font-size:14px}
+.elora .rail{padding-block:10px;font-size:14px}
+.elora .hero>a{display:grid;grid-template-columns:42% 58%;align-items:center;overflow:hidden;border-radius:26px;background:#100d0b}
+.elora .hero .feature{grid-column:2;grid-row:1;margin:0}
+.elora .hero .feature img{width:100%;height:clamp(265px,24vw,365px);border-radius:0;object-fit:contain;background:#000}
+.elora .hero-copy{grid-column:1;grid-row:1;position:static;transform:none;width:auto;color:#f8e6c5;padding:clamp(22px,3vw,54px);gap:14px}
+.elora .hero-copy strong{font-size:clamp(25px,2.4vw,40px)}
+.elora .hero-copy span{color:#ebdac8;line-height:2;font-size:16px}
+.elora .hero-copy b{background:#eed4ae;color:#33231d;font-weight:600}
+.elora .hero:first-of-type>a{background:#000}
+.elora .hero:nth-of-type(2)>a,.elora .hero:nth-of-type(2) .feature img{background:#f6e5d6}
+.elora .hero:nth-of-type(2) .hero-copy,.elora .hero:nth-of-type(2) .hero-copy span{color:#4d312a}
+.elora .hero:nth-of-type(2) .hero-copy b{background:#583433;color:white}
+.elora .slide-controls{margin-block-start:2px}
+.elora .market .block+.block{margin-block-start:22px}
+.elora .pills a{color:#59382e;background:#f8eee5;border:1px solid #ecded1;padding:11px 16px}
+.elora .pills a:hover{background:#edddca}
+.elora .category h2{font-size:19px}
+.elora .tiles article{padding:10px;background:white}
+.elora .tiles .photo img{padding:0;object-fit:cover}
+.elora .tiles h2,.elora .tiles .cost{padding-inline:6px}
+.elora .stories img{width:100%;height:220px;object-fit:cover}
+.elora .shop-end{color:#674832}
+@media(max-width:740px){
+.elora .hero>a{display:flex;flex-direction:column;border-radius:19px}
+.elora .hero .feature{width:100%}
+.elora .hero .feature img{height:160px}
+.elora .hero-copy{width:100%;padding:15px 20px 20px;gap:6px}
+.elora .hero-copy span{font-size:14px}
+.elora .hero-copy strong{font-size:20px}
+.elora .brand{font-size:23px}
+.elora .pills{display:flex;overflow:auto;gap:8px}
+.elora .pills a{flex:none;padding:9px 16px}
+.elora .tiles .cost{font-size:14px}
+.elora .tiles h2{font-size:14px}
+.elora .market{padding-block-start:14px}
+}

@@ -330,11 +330,23 @@ func me(repo Repository, q Request) (any, error) {
 		return saveCustomer(repo, q, nil, true)
 	}
 	if q.Action == "EditProfile" {
-		if r == nil || r.Text("customerType") != "1" {
+		if r == nil || (r.Text("customerType") != "1" && r.Text("customerType") != "2") {
 			return nil, bad("invalid_profile", "Personal profile required.")
 		}
-		for _, key := range []string{"categoryId", "email", "nationalId"} {
-			in[key] = r[key]
+		if r.Text("customerType") == "1" && in.Text("firstName") == "" {
+			return nil, bad("missing_name", "Name required.")
+		}
+		in["categoryId"] = r["categoryId"]
+		for _, key := range []string{"email", "nationalId", "birthDate"} {
+			if _, ok := in[key]; !ok {
+				in[key] = r[key]
+			}
+		}
+		if r.Text("customerType") == "1" {
+			r["birthDate"] = in["birthDate"]
+		} else {
+			r["email"] = in["email"]
+			return nil, repo.Save("Customer", r)
 		}
 		q.Action = "UpdateCustomer"
 	}

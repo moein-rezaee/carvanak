@@ -1,9 +1,19 @@
-{{define "filters"}}{{$fa:=eq .Shop.Lang "fa"}}{{if .Terms}}<details class="facets" {{if not .Facets.Empty}}open{{end}}><summary>{{if $fa}}فیلتر محصولات{{else}}Filter products{{end}}</summary><div class="pair">
+{{define "filters"}}{{$fa:=eq .Shop.Lang "fa"}}<details class="facets" {{if .Front.Search}}open{{end}}><summary>{{if $fa}}فیلتر محصولات{{else}}Filter products{{end}}</summary><div class="pair">
 {{if .Paths}}<label>{{if $fa}}دسته‌بندی{{else}}Category{{end}}<select name="categoryId"><option value="">—</option>{{range .Paths}}<option value="{{.PublicID}}" {{if eq $.Facets.Category .ID}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>{{end}}
-<label>{{if $fa}}برند{{else}}Brand{{end}}<select name="brandId"><option value="">—</option>{{range .Terms}}{{if eq .Kind "brand"}}<option value="{{.PublicID}}" {{if eq $.Facets.Brand .ID}}selected{{end}}>{{.Name}}</option>{{end}}{{end}}</select></label>
+{{if .Terms}}<label>{{if $fa}}برند{{else}}Brand{{end}}<select name="brandId"><option value="">—</option>{{range .Terms}}{{if eq .Kind "brand"}}<option value="{{.PublicID}}" {{if eq $.Facets.Brand .ID}}selected{{end}}>{{.Name}}</option>{{end}}{{end}}</select></label>
 {{range .Terms}}{{if eq .Kind "attribute"}}{{$v := index $.Facets.Values .ID}}<label>{{.Name}}
 {{if or (eq .Type "choice") (eq .Type "boolean")}}<select name="attr.{{.PublicID}}"><option value="">—</option>{{if eq .Type "boolean"}}<option value="true" {{if eq $v "true"}}selected{{end}}>{{if $fa}}بله{{else}}Yes{{end}}</option><option value="false" {{if eq $v "false"}}selected{{end}}>{{if $fa}}خیر{{else}}No{{end}}</option>{{else}}{{range .Options}}<option {{if eq $v .}}selected{{end}}>{{.}}</option>{{end}}{{end}}</select>{{else}}<input name="attr.{{.PublicID}}" value="{{$v}}" {{if eq .Type "number"}}inputmode="decimal"{{end}}>{{end}}</label>{{end}}{{end}}
-<button>{{if $fa}}اعمال فیلتر{{else}}Apply{{end}}</button><a href="/">{{if $fa}}حذف فیلترها{{else}}Reset{{end}}</a></div></details>{{end}}{{end}}
+{{end}}
+<label>{{if $fa}}از قیمت{{else}}Minimum{{end}} · {{template "currency" .}}<input name="from" type="number" min="0" inputmode="numeric" value="{{.Filters.Get "from"}}"></label>
+<label>{{if $fa}}تا قیمت{{else}}Maximum{{end}} · {{template "currency" .}}<input name="to" type="number" min="0" inputmode="numeric" value="{{.Filters.Get "to"}}"></label>
+<label>{{if $fa}}مرتب‌سازی{{else}}Sort by{{end}}<select name="sort">
+<option value="title">{{if $fa}}نام کالا{{else}}Name{{end}}</option>
+<option value="pricevalue" {{if eq (.Filters.Get "sort") "pricevalue"}}selected{{end}}>{{if $fa}}قیمت{{else}}Price{{end}}</option>
+<option value="stock" {{if eq (.Filters.Get "sort") "stock"}}selected{{end}}>{{if $fa}}موجودی{{else}}Stock{{end}}</option>
+<option value="code" {{if eq (.Filters.Get "sort") "code"}}selected{{end}}>{{if $fa}}کد کالا{{else}}SKU{{end}}</option></select></label>
+<label>{{if $fa}}ترتیب{{else}}Order{{end}}<select name="order"><option value="asc">{{if $fa}}صعودی{{else}}Ascending{{end}}</option><option value="desc" {{if eq (.Filters.Get "order") "desc"}}selected{{end}}>{{if $fa}}نزولی{{else}}Descending{{end}}</option></select></label>
+<label class="in-stock"><input name="available" type="checkbox" value="1" {{if eq (.Filters.Get "available") "1"}}checked{{end}}>{{if $fa}}فقط کالاهای موجود{{else}}In stock only{{end}}</label>
+<button>{{if $fa}}اعمال فیلتر{{else}}Apply{{end}}</button><a href="/">{{if $fa}}حذف فیلترها{{else}}Reset{{end}}</a></div></details>{{end}}
 {{define "specifications"}}{{$fa:=eq .Shop.Lang "fa"}}<div class="specs">{{range $.Terms}}
 {{if eq $.Profile.Brand .ID}}<a href="/?brandId={{.PublicID}}">{{template "term-art" .}}{{if $fa}}برند{{else}}Brand{{end}} · {{.Name}}</a>{{end}}
 {{if and (eq .Kind "category") ($.Profile.Contains .ID)}}<a href="/?categoryId={{.PublicID}}">{{template "term-art" .}}{{if eq $.Profile.Primary .ID}}{{if $fa}}دستهٔ اصلی{{else}}Main category{{end}}{{else}}{{if $fa}}دسته{{else}}Category{{end}}{{end}} · {{.Name}}</a>{{end}}
@@ -17,7 +27,7 @@
 {{end}}
 {{define "shop"}}{{$fa:=eq .Shop.Lang "fa"}}
 <nav class="rail">{{if .Paths}}<details><summary>{{if $fa}}دسته‌بندی کالاها{{else}}Categories{{end}}</summary><div>{{range .Paths}}<a href="/?categoryId={{.PublicID}}">{{.Label}}</a>{{end}}</div></details>{{end}}
-<a href="/#products">{{if $fa}}همهٔ کالاها{{else}}All products{{end}}</a>
+<a href="/?sort=title#products">{{if $fa}}همهٔ کالاها{{else}}All products{{end}}</a>
 <a href="/blog">{{if $fa}}مجله{{else}}Journal{{end}}</a>
 <a href="/admin">{{if $fa}}ورود مدیر{{else}}Admin{{end}}</a></nav>
 <main class="market">
@@ -30,7 +40,7 @@
 {{else if .Terms}}<div class="pills">{{range .Terms}}<a href="/?{{.Kind}}Id={{.PublicID}}">{{template "term-art" .}}{{.Name}}</a>{{end}}</div>
 {{else if eq .Kind "products"}}
 <div class="listing" id="products">{{if not .Heading}}<h2>{{if $.Front.Topic}}{{$.Front.Topic}}{{else if $.Front.Search}}{{if $fa}}نتیجهٔ جست‌وجو{{else}}Results{{end}}{{else if $fa}}کالاهای فروشگاه{{else}}Shop products{{end}}</h2>{{end}}
-{{if $.Terms}}<form class="search" action="/" method="get"><input type="hidden" name="title" value="{{$.Query}}">{{template "filters" $}}</form>{{end}}</div>
+<div class="view-switch" hidden><button data-view-mode="grid" type="button">{{if $fa}}کارت‌ها{{else}}Grid{{end}}</button><button data-view-mode="list" type="button">{{if $fa}}فهرست{{else}}List{{end}}</button></div><form class="search" action="/" method="get"><input type="hidden" name="title" value="{{$.Query}}">{{template "filters" $}}</form></div>
 {{template "cards" $}}
 <nav class="pager">{{with $.Front.Prev}}<a rel="prev" href="{{.}}">{{if $fa}}صفحهٔ قبل{{else}}Previous{{end}}</a>{{end}}{{with $.Front.Next}}<a rel="next" href="{{.}}">{{if $fa}}صفحهٔ بعد{{else}}Next{{end}}</a>{{end}}</nav>
 {{else}}<div class="stories">{{range .Entries}}<a href="{{.Path}}">{{if .Image}}<img loading="lazy" src="/media/library/{{.Image}}?thumb=1" alt="">{{end}}<strong>{{.Title}}</strong>{{if .Summary}}<p>{{.Summary}}</p>{{end}}</a>{{end}}</div>{{end}}</div>
@@ -40,7 +50,7 @@
 {{end}}
 {{define "cards"}}{{$fa:=eq .Shop.Lang "fa"}}
 <section class="tiles">{{range .List}}{{$name:=.Name}}{{$v:=index .Items 0}}{{range .Items}}{{if not .Unavailable}}{{$v = .}}{{break}}{{end}}{{end}}
-<article><div class="photo">{{with and (enabled "media") $v.Media}}<img loading="lazy" width="220" height="220" src="{{(index . 0).Url}}" alt="{{$name}}">{{else}}{{template "empty-art"}}{{end}}</div>
+<article><a class="photo" href="/?sku={{$v.Code}}" aria-label="{{$name}}">{{with and (enabled "media") $v.Media}}<img loading="lazy" width="220" height="220" src="{{(index . 0).Url}}" alt="{{$name}}">{{else}}{{template "empty-art"}}{{end}}</a>
 <h2><a href="/?sku={{$v.Code}}">{{.Name}}</a></h2>
 {{if gt (len .Items) 1}}<details class="choices"><summary>{{len .Items}} {{if $fa}}تنوع{{else}}variants{{end}}</summary>{{range .Items}}<a href="/?sku={{.Code}}">{{.Color}} {{.Size}} · {{if .DisplayPrice}}{{display .DisplayPrice $.Shop.Unit}}{{end}} {{if .Unavailable}}{{if $fa}}ناموجود{{else}}Sold out{{end}}{{end}}</a>{{end}}</details>{{end}}
 <div class="cost">{{if $v.Unavailable}}<small>{{if $fa}}ناموجود{{else}}Sold out{{end}}</small>{{end}}{{if $v.DisplayPrice}}{{display $v.DisplayPrice $.Shop.Unit}} {{template "currency" $}}{{end}}</div></article>

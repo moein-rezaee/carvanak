@@ -481,3 +481,76 @@
   window.addEventListener("storage", refresh);
   window.addEventListener("pageshow", refresh);
 })();
+
+(() => {
+  const fa = document.documentElement.lang === "fa";
+  for (const bar of document.querySelectorAll(".view-switch")) {
+    const tiles = bar.closest(".products").querySelector(".tiles");
+    if (!tiles) continue;
+    function mode(value) {
+      tiles.classList.toggle("rows", value === "list");
+      for (const b of bar.children)
+        b.setAttribute("aria-pressed", String(b.dataset.viewMode === value));
+    }
+    bar.hidden = false;
+    mode("grid");
+    try {
+      mode(localStorage.getItem("shop.layout") === "list" ? "list" : "grid");
+    } catch {}
+    bar.onclick = (e) => {
+      const v = e.target.dataset.viewMode;
+      if (v) {
+        mode(v);
+        try {
+          localStorage.setItem("shop.layout", v);
+        } catch {}
+      }
+    };
+  }
+  for (const banner of document.querySelectorAll(".block.banner")) {
+    const slides = [...banner.querySelectorAll(".hero")];
+    if (slides.length < 2) continue;
+    let current = 0;
+    const controls = document.createElement("div");
+    controls.className = "slide-controls";
+    const show = (i) => {
+      current = (i + slides.length) % slides.length;
+      slides.forEach((s, j) => {
+        s.hidden = j !== current;
+        controls.children[j].setAttribute(
+          "aria-pressed",
+          String(j === current),
+        );
+      });
+    };
+    slides.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute(
+        "aria-label",
+        (fa ? "نمایش اسلاید " : "Show slide ") + (i + 1),
+      );
+      b.onclick = () => show(i);
+      controls.append(b);
+    });
+    banner.append(controls);
+    show(0);
+    let x;
+    banner.addEventListener(
+      "touchstart",
+      (e) => {
+        x = e.touches[0].clientX;
+      },
+      { passive: true },
+    );
+    banner.addEventListener(
+      "touchend",
+      (e) => {
+        const dx = e.changedTouches[0].clientX - x;
+        if (Math.abs(dx) > 55)
+          show(current + (document.dir === "rtl" ? 1 : -1) * Math.sign(dx));
+      },
+      { passive: true },
+    );
+  }
+})();

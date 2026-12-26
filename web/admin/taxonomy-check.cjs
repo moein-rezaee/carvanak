@@ -155,7 +155,7 @@ async function run() {
     await l(".facets summary").click();
     await l("[name=categoryId]").selectOption({ label: "سفر" });
     await l("[name=brandId]").selectOption({ label: "پارس" });
-    await l(".facets select").last().selectOption({ label: "پارچه" });
+    await l('.facets select[name^="attr."]').selectOption({ label: "پارچه" });
     await click("اعمال فیلتر");
     await l("article h2 a").click();
     await l(".specs").waitFor();

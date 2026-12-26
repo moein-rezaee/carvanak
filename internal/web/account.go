@@ -8,8 +8,11 @@ import (
 	"errors"
 	"github.com/google/uuid"
 	"net/http"
+	"net/mail"
+	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func (s Checkout) walletReady() bool {
@@ -51,12 +54,15 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 	})
 	for _, verb := range []string{"POST", "PUT"} {
 		add(verb+" /checkout/api/profile", func(w http.ResponseWriter, r *http.Request, p CustomerIdentity) {
-			var in struct{ FirstName, LastName string }
+			var in struct {
+				FirstName, LastName          string
+				Email, NationalID, BirthDate *string
+			}
 			if !taxonomyBody(w, r, &in) {
 				return
 			}
 			a, b := strings.TrimSpace(in.FirstName), strings.TrimSpace(in.LastName)
-			if a == "" || length(a) > 100 || length(b) > 100 {
+			if verb == "POST" && a == "" || length(a) > 100 || length(b) > 100 {
 				bad(w, "InvalidName")
 				return
 			}
@@ -64,7 +70,36 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 			if verb == "POST" {
 				action = "RegisterProfile"
 			}
-			_, e := s.Customers.Execute(r.Context(), customer.Request{Kind: "Me", Action: action, Phone: p.VerifiedPhone, Input: customer.Row{"firstName": a, "lastName": b}})
+			fields := customer.Row{"firstName": a, "lastName": b}
+			if verb == "PUT" {
+				for key, val := range map[string]*string{"email": in.Email, "nationalId": in.NationalID, "birthDate": in.BirthDate} {
+					if val == nil {
+						continue
+					}
+					v := strings.TrimSpace(*val)
+					if v == "" {
+						fields[key] = nil
+						continue
+					}
+					valid := true
+					switch key {
+					case "email":
+						addr, err := mail.ParseAddress(v)
+						valid = err == nil && addr.Address == v && len(v) <= 254
+					case "nationalId":
+						valid = regexp.MustCompile("^[0-9]{10}$").MatchString(v)
+					case "birthDate":
+						date, err := time.Parse("2006-01-02", v)
+						valid = err == nil && date.Year() >= 1900 && !date.After(time.Now())
+					}
+					if !valid {
+						bad(w, "InvalidProfile")
+						return
+					}
+					fields[key] = v
+				}
+			}
+			_, e := s.Customers.Execute(r.Context(), customer.Request{Kind: "Me", Action: action, Phone: p.VerifiedPhone, Input: fields})
 			if e != nil {
 				var f customer.Fault
 				if errors.As(e, &f) {

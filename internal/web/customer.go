@@ -171,6 +171,17 @@ func customerRoutesHandler(s customer.Service, verify CustomerVerifier, owner ca
 			if !ok {
 				return
 			}
+			if singlePrimary && name == "MeAddress" {
+				lat, lon := in.Text("latitude"), in.Text("longitude")
+				if lat != "" || lon != "" {
+					y, ey := strconv.ParseFloat(lat, 64)
+					x, ex := strconv.ParseFloat(lon, 64)
+					if ey != nil || ex != nil || !(y >= -90 && y <= 90 && x >= -180 && x <= 180) {
+						bad(w, "InvalidLocation")
+						return
+					}
+				}
+			}
 			q.Input = in
 			if name == "MeCustomer" || name == "MeAddress" {
 				q.Validate = func(k string, in customer.Row) error {

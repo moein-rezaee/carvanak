@@ -2005,12 +2005,22 @@
                   "lastName": {
                     "type": "string",
                     "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "nationalId": {
+                    "type": "string",
+                    "pattern": "^([0-9]{10})?$"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "description": "YYYY-MM-DD or empty to clear"
                   }
                 },
                 "additionalProperties": false,
-                "required": [
-                  "firstName"
-                ]
+                "description": "Personal accounts require firstName. Company accounts may edit email only. Phone and customer type cannot change."
               }
             }
           }

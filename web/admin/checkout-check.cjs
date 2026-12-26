@@ -58,11 +58,16 @@ async function run() {
     await l("[name=cityId]").selectOption({ label: "شیراز" });
     await fill("address", "خیابان بهار");
     await fill("postalCode", "۷۱۳۴۵۶۷۸۹۰");
+    await l("#screen details summary").click();
+    await fill("latitude", "29.61");
+    await fill("longitude", "52.53");
     await click("ذخیرهٔ نشانی");
     await click("بازگشت به سبد");
     await l(".grid").waitFor();
     await click("نشانی‌ها");
     await click("ویرایش");
+    assert.equal(await l("[name=latitude]").inputValue(), "29.61");
+    assert.equal(await l("[name=longitude]").inputValue(), "52.53");
     await fill("address", "خیابان بهار پلاک ۵");
     await click("ذخیرهٔ نشانی");
     await p.getByText(/پلاک ۵/).waitFor();
@@ -184,7 +189,7 @@ async function run() {
     await p.goto(
       process.argv[2] + "/checkout?paymentId=" + id + "&status=succeeded",
     );
-    await p.getByText("در انتظار تأیید بانک").waitFor();
+    await p.getByText("وضعیت پرداخت نامشخص است").waitFor();
     const callback = await p.request.post("/v1/api/Payment/Callback/Sep", {
       form: { ResNum: id, State: "OK", RefNum: "synthetic" },
       maxRedirects: 0,

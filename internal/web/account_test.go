@@ -46,7 +46,17 @@ func TestAccountIsolation(t *testing.T) {
 		call(k, "POST", "profile", `{"firstName":"سارا"}`, 204)
 	}
 	call("a", "POST", "profile", `{"firstName":"سارا"}`, 409)
+	call("a", "PUT", "profile", `{"firstName":"لیلا","email":"bad"}`, 400)
+	call("a", "PUT", "profile", `{"firstName":"لیلا","birthDate":"2050-06-08"}`, 400)
+	call("a", "PUT", "profile", `{"firstName":"لیلا","nationalId":"1234567890","email":"test@example.org","birthDate":"1995-08-03"}`, 204)
 	call("a", "PUT", "profile", `{"firstName":"لیلا"}`, 204)
+	profile := call("a", "GET", "Me/Customer", "", 200)
+	for _, field := range []string{"test@example.org", "1995-08-03", "1234567890"} {
+		if !strings.Contains(profile, field) {
+			t.Fatal("missing", field)
+		}
+	}
+	call("a", "POST", "Me/Addresses", `{"latitude":91,"longitude":42}`, 400)
 	if !strings.Contains(call("a", "GET", "Me/Customer", "", 200), "لیلا") || strings.Contains(call("b", "GET", "Me/Customer", "", 200), "لیلا") {
 		t.Fatal("profile")
 	}

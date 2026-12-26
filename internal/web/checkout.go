@@ -24,6 +24,7 @@ import (
 )
 
 type Checkout struct {
+	NeshanKey string
 	Invoices  *invoice.Service
 	Referrals *referral.Service
 	Inbox     notification.Inbox
@@ -88,6 +89,9 @@ func (s Checkout) Handler() http.Handler {
 	}
 	if Enabled("customer") {
 		s.accountRoutes(mux, verify)
+		if s.NeshanKey != "" {
+			s.mapRoute(mux, verify)
+		}
 	}
 	page := template.Must(template.ParseFS(files, "checkout.html"))
 	if Enabled("customer") {
@@ -115,7 +119,7 @@ func (s Checkout) Handler() http.Handler {
 	}
 	mux.HandleFunc("GET /checkout/api/session", func(w http.ResponseWriter, r *http.Request) {
 		p, ok := verify(r)
-		reply(w, 200, map[string]any{"invoice": Enabled("invoice") && s.Invoices != nil, "inbox": Enabled("notification") && s.Inbox != nil, "wallet": Enabled("invoice") && Enabled("order") && Enabled("payment") && s.Payments != nil, "canCharge": s.walletReady(), "ticketing": support, "basket": Enabled("basket"), "order": Enabled("order"), "payment": Enabled("payment"), "discount": Enabled("discount"), "referral": Enabled("referral"), "wishlist": Enabled("wishlist"), "reviews": Enabled("reviews"), "ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
+		reply(w, 200, map[string]any{"invoice": Enabled("invoice") && s.Invoices != nil, "inbox": Enabled("notification") && s.Inbox != nil, "wallet": Enabled("invoice") && Enabled("order") && Enabled("payment") && s.Payments != nil, "neshan": s.NeshanKey != "", "canCharge": s.walletReady(), "ticketing": support, "basket": Enabled("basket"), "order": Enabled("order"), "payment": Enabled("payment"), "discount": Enabled("discount"), "referral": Enabled("referral"), "wishlist": Enabled("wishlist"), "reviews": Enabled("reviews"), "ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
 	})
 	if Enabled("basket") {
 		mux.HandleFunc("POST /checkout/api/place", func(w http.ResponseWriter, r *http.Request) {

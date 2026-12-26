@@ -257,7 +257,7 @@ func main() {
 		support = &ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}
 	}
 	referrals := referral.Service{Store: db, Purchases: purchase.Invoices{Service: invoices}}
-	checkout := web.Checkout{Invoices: &invoices, Referrals: &referrals, Inbox: db, Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
+	checkout := web.Checkout{NeshanKey: os.Getenv("CARVANAK_NESHAN_WEB_KEY"), Invoices: &invoices, Referrals: &referrals, Inbox: db, Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
 	web.OwnerOperations(mux, db, db, db, db, products.Store)
 	mux.Handle("/checkout", checkout)
 	mux.Handle("/checkout/", checkout)

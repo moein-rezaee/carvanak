@@ -14,6 +14,7 @@ import (
 	"html/template"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -204,7 +205,25 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 						w.WriteHeader(503)
 						return
 					}
-					f, code := filter(r.URL.Query())
+					query := r.URL.Query()
+					for _, key := range []string{"from", "to"} {
+						if raw := query.Get(key); raw != "" {
+							n, err := strconv.ParseInt(raw, 10, 64)
+							if err != nil || n < 0 || n > 500000000000 {
+								bad(w, "InvalidPrice")
+								return
+							}
+							if s.Unit == "IRT" {
+								n *= 10
+							}
+							target := "minPrice"
+							if key == "to" {
+								target = "maxPrice"
+							}
+							query.Set(target, strconv.FormatInt(n, 10))
+						}
+					}
+					f, code := filter(query)
 					if code != "" {
 						bad(w, code)
 						return
@@ -240,6 +259,18 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 						}
 					} else {
 						list = snap.StorefrontFiltered(f)
+						if query.Get("available") == "1" {
+							available := list[:0]
+							for _, g := range list {
+								for _, item := range g.Items {
+									if !item.Unavailable {
+										available = append(available, g)
+										break
+									}
+								}
+							}
+							list = available
+						}
 					}
 				} else {
 					list, e = products.Store.List(c)
@@ -359,7 +390,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		} else if mode != "reading" {
 			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		}
-		data := map[string]any{"ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": visibleModules(r), "Grants": staffGrants(r), "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
+		data := map[string]any{"Filters": r.URL.Query(), "ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": visibleModules(r), "Grants": staffGrants(r), "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
 		if publishing != nil && publishing.Themes != nil && (mode == "store" || mode == "reading") {
 			view := theme.View{Name: s.Name, Lang: s.Lang, Unit: s.Unit, Page: "home", Title: s.Name}
 			if mode == "reading" {
