@@ -70,18 +70,29 @@ async function run() {
       ).id;
     await p.goto("/admin#locations");
     for (const name of ["ایران", "فارس", "شیراز"]) {
-      await l("#locations input").fill(name);
-      await click("ثبت موقعیت");
-      await l("#locations input").evaluate((el) => el.blur());
-      await p.waitForFunction(
-        () =>
-          document.querySelector("#locations input").value === "" &&
-          !document.querySelector("#locations input").disabled,
-        null,
-        { timeout: 3500 },
-      );
+      const index=["ایران","فارس","شیراز"].indexOf(name)
+      const key=["locations","provinces","cities"][index]
+      await l('.workbar [href="#'+key+'"]').click()
+      const panel=l("#"+key)
+      await panel.getByRole("button",{name:"افزودن",exact:true}).click()
+      await panel.locator("dialog input[name=name]").fill(name)
+      if(index){
+        await panel.locator("dialog [role=combobox]").click()
+        await panel.getByRole("option").filter({hasText:index===1?"ایران":"فارس"}).first().click()
+      }
+      await click("ثبت موقعیت")
+      const entry=panel.locator(".dt").getByText(name,{exact:false}).first()
+      await entry.waitFor()
+
     }
-    await l("#locations p").filter({ hasText: "شیراز" }).waitFor();
+    await l("#cities .place-actions button").first().click()
+    await l("#cities dialog input[name=name]").fill("شیراز نو")
+    await click("ثبت موقعیت")
+    await l("#cities .dt").getByText("شیراز نو",{exact:true}).first().waitFor()
+    await l("#cities .place-actions button").first().click()
+    await l("#cities dialog input[name=name]").fill("شیراز")
+    await click("ثبت موقعیت")
+    await l("#cities .dt").getByText("شیراز",{exact:true}).first().waitFor()
     const items = [
       ["چادر دو نفره آلپاین مدل آروان", "چادر و سرپناه", 4890000],
       ["کوله‌پشتی ۴۵ لیتری زاگرس", "کوله‌پشتی", 3280000],

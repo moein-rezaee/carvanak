@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {ask} from "./ui/confirm"
 import { ref, onMounted } from "vue";
 import Field from "./ui/Field.vue";
 import Choice from "./ui/Choice.vue";
@@ -142,9 +143,9 @@ function change(f: Asset) {
   edit.value = { ...f };
   dialog.value = true;
 }
-function save(remove = false) {
+async function save(remove = false) {
   const f = edit.value!;
-  if (remove && !confirm(t("فایل حذف شود؟ ", "Delete file? ") + f.name)) return;
+  if (remove && !await ask(t("فایل حذف شود؟ ", "Delete file? ") + f.name)) return;
   run(async () => {
     await request(
       "/" + f.id,

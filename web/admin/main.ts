@@ -150,7 +150,7 @@ if(admin){
  logout.textContent=t("خروج","Sign out")
  logout.onclick=async()=>{logout.disabled=true;await send("/logout",{});logout.disabled=false}
  top.append(logout)
- const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',reviews:'messages-square',themes:'store'}
+ const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',provinces:'layers',cities:'store',reviews:'messages-square',themes:'store'}
  for(const a of bar.querySelectorAll('a')){
  const id=a.hash.slice(1)
  a.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="/assets/navigation.svg#'+(icons[id]||'layers')+'"/></svg>')

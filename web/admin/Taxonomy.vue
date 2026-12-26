@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {ask} from "./ui/confirm"
 import { ref, computed } from "vue";
 import MediaPicker from "./MediaPicker.vue";
 import Field from "./ui/Field.vue";
@@ -160,9 +161,9 @@ function save() {
     message.value = t("ذخیره شد.", "Saved.");
   });
 }
-function remove() {
+async function remove() {
   const v = edit.value!;
-  if (!confirm(t("حذف شود؟ ", "Delete? ") + v.name)) return;
+  if (!await ask(t("حذف شود؟ ", "Delete? ") + v.name)) return;
   run(async () => {
     await request("terms/" + v.id, "DELETE", { revision: v.revision });
     edit.value = undefined;

@@ -32,7 +32,8 @@ watch(
           type="button"
           class="icon"
           aria-label="بستن"
-          @click="el.close()"
+          @click.stop="el.close()"
+          @mousedown.prevent
         >
           ×
         </button>

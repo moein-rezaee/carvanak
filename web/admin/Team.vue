@@ -1,4 +1,5 @@
 <script setup>
+import {ask} from "./ui/confirm"
 import { ref, onMounted } from "vue";
 import { send } from "./operations";
 const { t } = defineProps(["t"]);
@@ -35,8 +36,8 @@ function edit(m) {
   password.value = "";
   role.value = null;
 }
-function remove(r) {
-  if (confirm(t("این نقش حذف شود؟", "Delete role?")))
+async function remove(r) {
+  if (await ask(t("این نقش حذف شود؟", "Delete role?")))
     load({ role: r, remove: true });
 }
 const labels = {

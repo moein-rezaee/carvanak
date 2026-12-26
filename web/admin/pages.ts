@@ -13,7 +13,9 @@ export function mountPages(anchors: Set<string>, t: Translate) {
   const browse:Record<string,string[]> = {
     taxonomy:["catalog","طبقه‌بندی","Taxonomy","/api/v1/catalog/taxonomy"],
     products:["catalog","محصولات","Products","/api/v1/catalog/variants"],
-    locations:["customer","مناطق","Locations","/v1/api/Country/Paged"],
+    locations:["customer","کشورها","Countries","/v1/api/Country/Paged"],
+    provinces:["customer","استان‌ها","Provinces","/v1/api/Province/Paged"],
+    cities:["customer","شهرها","Cities","/v1/api/City/Paged"],
     library:["media","کتابخانه","Library","/api/v1/media"],
     content:["content","محتوا","Content","/api/v1/content"],
     navigation:["navigation","منوها","Navigation","/api/v1/navigation"],

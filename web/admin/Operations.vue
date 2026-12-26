@@ -1,4 +1,6 @@
 <script setup>
+import CustomerContacts from "./CustomerContacts.vue"
+import {ask} from "./ui/confirm"
 import { ref, computed, shallowRef, onMounted, onUnmounted } from "vue";
 import Overlay from "./ui/Overlay.vue"
 import Toast from "./ui/Toast.vue"
@@ -33,14 +35,34 @@ const advanced=ref(false),quick=ref(false)
 const homeOp=computed(()=>ops.value.find(a=>a.path===p.home&&a.method==="get")||ops.value.find(a=>a.method==="get"))
 const additions=computed(()=>ops.value.filter(a=>a.method==="post"&&/\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|Invoice|issue|Send)$/.test(a.path)))
 function launch(a,row){
+ remember()
  const props=Object.values(a.schema.properties||{})
  quick.value=a.method!=="get"&&!a.binary&&a.schema.type!=="array"&&props.length+a.params.length<=5&&!props.some(s=>s.$ref||["object","array"].includes(s.type))
  choose(a,row)
 }
+const listState=ref()
+function remember(){
+ if(rows.value&&op.value?.method==="get")listState.value={key:selected.value,params:{...params.value}}
+}
+async function reloadCustomer(){
+ const current=selectedRow.value
+ try{
+  const fresh=await send("/v1/api/Customer/"+encodeURIComponent(current.id))
+  if(selectedRow.value!==current)return
+  if(detail.value)detail.value=fresh
+  else result.value=fresh
+ }catch{error.value=t("تغییر ثبت شد. پرونده را دوباره باز کنید.","Saved. Reopen this record.")}
+}
 function back(){
  if(busy.value)return
  quick.value=advanced.value=false
- if(homeOp.value){choose(homeOp.value);run()}
+ const old=listState.value
+ listState.value=undefined
+ if(old){
+   choose(ops.value.find(a=>a.key===old.key))
+   params.value=old.params
+   run()
+ }else if(homeOp.value){choose(homeOp.value);run()}
 }
 const jumps = computed(() => {
   const value = selectedRow.value;
@@ -214,6 +236,9 @@ function choose(a, row) {
     if (a.method === "put" && !a.path.endsWith("/Status"))
       for (const k in a.schema.properties)
         if (row[k] != null) body.value[k] = JSON.parse(JSON.stringify(row[k]));
+    if(a.method==="put")for(const key of ["city","category","country","province","primaryUnit","secondaryUnit"]){
+      if(a.schema.properties?.[key+"Id"]&&row[key]?.id)body.value[key+"Id"]=row[key].id
+    }
     if (a.schema.properties?.id) body.value.id = row.id;
     if (a.schema.properties?.paymentId) body.value.paymentId = row.id;
     if (a.path === "/tickets/reply") thread.value = row.id;
@@ -228,6 +253,7 @@ function choose(a, row) {
 async function toggle(e) {
   opened.value = e.target.open;
   if (!opened.value) {
+    listState.value=undefined
     quick.value=advanced.value=false
     detail.value = result.value = undefined;
     file.value = null;
@@ -276,7 +302,7 @@ async function run() {
   const a = op.value;
   if (
     a.method !== "get" &&
-    !confirm(
+    !await ask(
       [
         a.title,
         params.value.id ||
@@ -287,7 +313,7 @@ async function run() {
         t("تغییر ثبت شود؟", "Apply this change?"),
       ]
         .filter(Boolean)
-        .join(" · "),
+        .join(" · "), a.method==="delete"
     )
   )
     return;
@@ -349,6 +375,7 @@ function move(n) {
   run();
 }
 function openRow(row) {
+  remember()
   detail.value = rows.value[row._idx];
   const a = links.value.find(
     (a) =>
@@ -499,6 +526,7 @@ const selectedRow = computed(
             )
           }}
         </p>
+        <CustomerContacts v-if="module==='customer' && selectedRow?.id && op.resource?.endsWith('Customer') && op.method==='get'" :key="selectedRow.id" :customer="selectedRow" :write="write" :t="t" @reload="reloadCustomer"/>
         <OpValue
           v-if="detail != null || (!rows && result != null)"
           :value="detail ?? result"

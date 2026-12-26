@@ -15,6 +15,6 @@ onMounted(()=>{
 <div class="workspace-story">
 <label>جست‌وجوی بخش‌ها<input ref="search" type="search" placeholder="مثلاً سفارش یا تیکت"></label>
 <nav class="workbar" ref="bar" aria-label="نمونهٔ پیمایش مدیریت">
-<a href="#overview">پیشخوان</a><a href="#orders">سفارش‌ها</a><a href="#payments">پرداخت‌ها</a><a href="#products">محصولات</a><a href="#inventory">موجودی</a><a href="#support">تیکت‌ها</a><a href="#navigation">فهرست‌ها</a></nav>
+<a href="#overview">پیشخوان</a><a href="#orders">سفارش‌ها</a><a href="#payments">پرداخت‌ها</a><a href="#products">محصولات</a><a href="#inventory">موجودی</a><a href="#support">تیکت‌ها</a><a href="#navigation">فهرست‌ها</a><a href="#locations">کشورها</a><a href="#provinces">استان‌ها</a><a href="#cities">شهرها</a></nav>
 <p role="status">بخش انتخاب‌شده · {{active}}</p></div>
 </template>

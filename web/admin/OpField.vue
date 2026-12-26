@@ -70,7 +70,8 @@ function add() {
       />{{ k }}</label
     >
     <template v-else
-      ><div v-for="(_, i) in val" :key="i">
+      ><fieldset class="nested-row" v-for="(_, i) in val" :key="i">
+        <legend>{{t("ردیف","Row")}} {{(i+1).toLocaleString(t("fa","en"))}}</legend>
         <OpField
           :schema="spec.items"
           :doc="doc"
@@ -78,11 +79,11 @@ function add() {
           v-model="val[i]"
           :path="path"
           :t="t"
-        /><button type="button" class="link" @click="val.splice(i, 1)">
+        /><button type="button" class="link" :disabled="val.length <= (spec.minItems || 0)" @click="val.splice(i, 1)">
           {{ t("حذف ردیف", "Remove row") }}
         </button>
-      </div>
-      <button type="button" class="link" @click="add">
+      </fieldset>
+      <button type="button" class="link" :disabled="val?.length>=spec.maxItems" @click="add">
         {{ t("افزودن ردیف", "Add row") }}
       </button></template
     >
@@ -101,6 +102,7 @@ function add() {
         :doc="doc"
         :t="t"
         :path="path"
+        :required="spec.required?.includes(k)"
         v-model="val[k]"
       />
     </div>
@@ -136,7 +138,7 @@ function add() {
     <textarea
       v-else-if="['text', 'body', 'description', 'reason'].includes(field)"
       :name="field"
-      rows="4"
+      :minlength="spec.minLength" :maxlength="spec.maxLength" rows="4"
       dir="auto"
       v-model="val"
       :required="required"
@@ -159,7 +161,7 @@ function add() {
       :minlength="spec.minLength"
       :inputmode="spec.type==='integer'?'numeric':spec.type==='number'?'decimal':undefined"
       :autocomplete="spec.format==='password'?'new-password':undefined"
-      dir="auto"
+      :dir="/(email|phone|mobile|barcode|url|sku|Id$)/i.test(field)?'ltr':'auto'"
       v-model="val"
     />
   </label>

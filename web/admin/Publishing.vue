@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {ask} from "./ui/confirm"
 import { computed, ref } from "vue";
 import {normalize} from "./ui/normalize";
 import MediaPicker from "./MediaPicker.vue";
@@ -215,14 +216,14 @@ function options(k: string) {
   }
   return values;
 }
-function save(remove = false) {
+async function save(remove = false) {
   if (!remove && document.querySelector("#" + area + " [aria-invalid=true]")) {
     message.value = t("تاریخ را بررسی کنید.", "Check the date.");
     return;
   }
   const v = { ...draft.value };
   delete v.label;
-  if (remove && !confirm(t("این مورد حذف شود؟", "Delete this entry?"))) return;
+  if (remove && !await ask(t("این مورد حذف شود؟", "Delete this entry?"))) return;
   run(async () => {
     if (!nav) {
       v.tags = tags.value

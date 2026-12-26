@@ -176,7 +176,7 @@ function key(e) {
   highlight(list[target].index);
 }
 function outside(e) {
-  if (!root.value.contains(e.target)) close();
+  if (!root.value.contains(e.target) && !root.value.closest("dialog")?.contains(e.target)) close();
 }
 onMounted(() => document.addEventListener("pointerdown", outside));
 onUnmounted(() => document.removeEventListener("pointerdown", outside));

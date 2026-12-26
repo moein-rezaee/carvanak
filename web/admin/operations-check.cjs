@@ -112,14 +112,50 @@ async function run() {
       }
       for(const [key,val] of Object.entries(fields))await f.locator('[name="'+key+'"]').fill(val)
       const pending=p.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith(action.slice(5)))
-      p.once("dialog", d=>d.accept())
       await f.locator("button").last().click()
+      await l(".confirm-submit").click()
       const res=await pending
       assert.ok(res.ok(),area+" "+res.status()+" "+(await res.text()).slice(0,250))
       await box.locator("[role=status]").first().waitFor()
       await box.locator("summary").first().click()
     }
+    async function place(kind,data){
+      const res=await p.request.post("/v1/api/"+kind,{headers:{"X-Carvanak":"1"},data})
+      assert.ok(res.ok(),kind)
+      return (await res.json()).id
+    }
+    const countryId=await place("Country",{name:"ایران"})
+    const provinceId=await place("Province",{name:"فارس",countryId})
+    await place("City",{name:"شیراز",countryId,provinceId})
     await create("customers","post /v1/api/RealCustomer",{firstName:"بهار",lastName:"مهر",phoneNumber:"09120000000"})
+    await l("#overview").waitFor()
+    await p.goto("/admin#customers")
+    await l("#customers .dt button[aria-label=جزئیات]").first().click()
+    const contacts=l("#customers .contacts")
+    await contacts.getByRole("button",{name:/تلفن/}).click()
+    await contacts.getByRole("button",{name:"افزودن",exact:true}).click()
+    await contacts.locator("dialog [name=number]").fill("02112345678")
+    await contacts.locator("dialog button[type=submit]").click()
+    await contacts.locator(".dt").getByText("02112345678",{exact:true}).first().waitFor()
+    await contacts.getByRole("button",{name:/نشانی/}).click()
+    await contacts.getByRole("button",{name:"افزودن",exact:true}).click()
+    await contacts.locator("textarea[name=address]").waitFor()
+    await contacts.locator("[name=title]").fill("خانه")
+    await contacts.locator("textarea[name=address]").fill("خیابان باغ")
+    await contacts.getByRole("combobox").click()
+    await contacts.getByRole("option",{name:/شیراز/}).click()
+    await contacts.locator("button[type=submit]").click()
+    await contacts.locator(".dt").getByText("خیابان باغ",{exact:true}).first().waitFor()
+    await contacts.getByRole("button",{name:"ویرایش",exact:true}).first().click()
+    assert.equal(await contacts.locator("[name=title]").inputValue(),"خانه")
+    await contacts.locator("textarea[name=address]").fill("خیابان سرو")
+    await contacts.locator("button[type=submit]").click()
+    await contacts.locator(".dt").getByText("خیابان سرو",{exact:true}).first().waitFor()
+    await contacts.getByRole("button",{name:"حذف",exact:true}).first().click()
+    await l(".confirm-action .confirm-buttons button").first().click()
+    await contacts.getByRole("button",{name:"ویرایش",exact:true}).first().click()
+    await contacts.locator("button[type=submit]").click()
+    await contacts.locator(".dt").getByText("خیابان سرو",{exact:true}).first().waitFor()
     await create("referrals","post /referrer-types/create",{key:"Partner",name:"همکار",commissionPercent:"10"})
     await create("inventory","post /v1/api/Unit",{title:"بسته"})
     const link=l("#connections")
@@ -127,8 +163,8 @@ async function run() {
     await link.locator(".advanced").click();await link.locator("form select").first().selectOption("post /integration/keys")
     await link.locator("[name=name]").fill("Test connector")
     await link.locator('input[type=checkbox]').first().check()
-    p.once("dialog",d=>d.accept())
     await link.locator("form button").last().click()
+    await l(".confirm-submit").click()
     await link.getByText(/این کلید یک بار/).waitFor()
     await link.locator("summary").click()
     await p.setViewportSize({ width: 375, height: 820 });
@@ -138,8 +174,8 @@ async function run() {
     await form.locator("[name=code]").fill("SAVE10");
     await form.locator("[name=kind]").selectOption("percent");
     await form.locator("[name=value]").fill("10");
-    p.once("dialog", (d) => d.accept());
     await form.locator("button").last().click();
+    await l(".confirm-submit").click()
     await l("#coupons [role=status]").waitFor();
     await l("#coupons .op-actions button").first().click();
     await l("#coupons .dt").waitFor();

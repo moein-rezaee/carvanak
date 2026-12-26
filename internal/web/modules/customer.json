@@ -9,8 +9,18 @@
   "admin": [
     {
       "anchor": "locations",
-      "fa": "کشور، استان و شهر",
-      "en": "Address locations"
+      "fa": "کشورها",
+      "en": "Countries"
+    },
+    {
+      "anchor": "provinces",
+      "fa": "استان‌ها",
+      "en": "Provinces"
+    },
+    {
+      "anchor": "cities",
+      "fa": "شهرها",
+      "en": "Cities"
     },
     {
       "anchor": "customers",

@@ -466,3 +466,20 @@
 .ck-toast button{display:inline-grid;place-items:center;min-width:36px;width:36px;min-height:36px;flex:none;color:inherit;background:transparent;padding:0}
 .ck-notice[data-tone="default"]{background:var(--soft);color:var(--ink)}
 .ck-notice[data-tone="primary"]{background:var(--primary);color:var(--on-primary,white)}
+.ck-notice[data-tone="danger"]{--tone-bg:var(--danger-soft);--tone-fg:var(--danger-text)}
+.ck-notice[data-tone="warning"]{--tone-bg:var(--warning-soft);--tone-fg:var(--warning-text)}
+.ck-notice[data-tone="info"]{--tone-bg:var(--info-soft);--tone-fg:var(--info-text)}
+.ck-notice[data-tone="success"]{--tone-bg:var(--success-soft);--tone-fg:var(--success-text)}
+.ck-overlay.confirm-action,.places .ck-overlay{width:min(440px,94vw);max-height:88dvh;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--card)}
+.confirm-buttons,.place-actions,.place-path,.ck-overlay .between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ck-overlay .between{justify-content:space-between}
+.ck-overlay .between .icon{width:40px;height:40px;background:var(--soft);color:var(--ink)}
+.confirm-buttons{justify-content:flex-end}
+.confirm-buttons .ck-button,.place-actions .ck-button{width:auto}
+.confirm-action p{overflow-wrap:anywhere;line-height:1.9;margin-block:16px}
+.ck-button[data-tone=danger]{background:var(--danger);color:white}
+.ck-button[data-variant=outline]{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.ck-button[data-tone=danger][data-variant=outline]{background:var(--danger-soft);color:var(--danger-text)}
+/* A list inside a scrollable dialog must contribute to its scroll height. */
+.ck-overlay .ck-combo .ck-list{position:relative;inset:auto;max-block-size:min(210px,30dvh)}
+.ck-overlay:has(.ck-combo){margin-block-start:max(12px,12dvh);max-block-size:calc(88dvh - 16px)}

@@ -436,7 +436,7 @@ body.focused #app > #products.op {
 #app .required-mark {
   color: var(--danger-text);
 }
-#app button:not(.dt *, .link, .variant, [aria-pressed], :disabled) {
+#app button:not(.dt *, .link, .variant, .ck-button, .ck-entry *, .ck-notice *, .icon, [aria-pressed], :disabled) {
   border: none;
   background: var(--primary);
   color: white;
@@ -660,3 +660,18 @@ body[data-mode="admin"] .page-tools:empty{display:none}
 #app .op .ck-overlay .between{display:flex;align-items:center;justify-content:space-between}
 #app .op .ck-overlay .icon{width:36px}
 #app .op .dt td:last-child button{white-space:nowrap}
+#app .places .dt{padding:10px}
+#app .places .link{width:auto;color:var(--primary-text);background:var(--primary-soft)}
+#app .places .ck-overlay form{display:grid;grid-template-columns:1fr;gap:10px;padding:0;box-shadow:none;border:0}
+#app .places .ck-overlay .icon{width:40px}
+#app .op-fields .nested-row{display:block;padding:12px;border:1px solid var(--line);border-radius:var(--control);background:var(--soft);margin-block:10px}
+#app .nested-row legend{color:var(--muted);font-size:13px}
+#app :is(input,textarea,select):user-invalid{border-color:var(--danger);outline-color:var(--danger)}
+#app .places .ck-overlay{overflow:visible}
+#app .places .ck-overlay>div{max-height:88dvh;overflow:auto}
+#app .ck-combo .ck-entry input{border:0;background:transparent;outline:0;box-shadow:none}
+#app .ck-combo .ck-entry button,#app .ck-overlay .between .icon{display:inline-grid;place-items:center;flex:none;width:40px;padding:0;background:var(--soft);color:var(--ink);border:0}
+#app .ck-overlay .between{margin-block-end:14px}
+#app .ck-overlay .between h2{margin:0}
+#app .ck-overlay .ck-field small:empty{display:none}
+#app .ck-overlay .ck-combo{display:grid;gap:6px;min-width:0}

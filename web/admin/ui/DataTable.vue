@@ -17,6 +17,7 @@ import Button from "./Button.vue";
 import Glyph from "./Glyph.vue";
 import TableFilters from "./TableFilters.vue";
 const props = defineProps({
+  actionWidth: {type:Number,default:96},
   imageKey: String,
   imageAltKey: String,
   views: { default: () => ["table"] },
@@ -562,7 +563,7 @@ const sortKey = ref("");
         :aria-label="title"
         :class="{ 'dt-sticky': f.sticky }"
         :style="{
-          width: columns.reduce((s, c) => s + width(c), extra * 48 + (f.actions ? 48 : 0)) + 'px',
+          width: columns.reduce((s, c) => s + width(c), extra * 48 + (f.actions ? actionWidth - 48 : 0)) + 'px',
         }"
       >
         <colgroup>
@@ -573,7 +574,7 @@ const sortKey = ref("");
             :key="c.key"
             :style="{ width: width(c) + 'px' }"
           />
-          <col v-if="f.actions" style="width: 96px" />
+          <col v-if="f.actions" :style="{width: actionWidth + 'px'}" />
         </colgroup>
         <thead>
           <tr>

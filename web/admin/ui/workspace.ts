@@ -3,7 +3,8 @@ type Translate=(fa:string,en:string)=>string
 const groups=[
  ["فروش و مالی","Sales","orders baskets invoices payments"],
  ["کالا و انبار","Catalog","products taxonomy inventory library"],
- ["ارتباط با مشتری","Customers","customers locations support messages reviews ratings"],
+ ["ارتباط با مشتری","Customers","customers support messages reviews ratings"],
+ ["موقعیت‌ها","Locations","locations provinces cities"],
  ["بازاریابی","Marketing","coupons referrals popular"],
  ["ویترین و محتوا","Storefront","navigation content themes"],
  ["مدیریت و اتصال","Administration","team connections licenses"],
