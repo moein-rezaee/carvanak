@@ -212,7 +212,7 @@ function assign() {
 </script>
 <template>
   <details
-    class="tax"
+    id="taxonomy" class="tax"
     @toggle="
       (e) => {
         if (e.target.open && !ready) selectTab('category');

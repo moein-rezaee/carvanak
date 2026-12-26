@@ -1,0 +1,8 @@
+{
+  "id": "invoice",
+  "fa": "فاکتور",
+  "en": "Invoices",
+  "guideFa": "اسناد خرید را با شناسهٔ سفارش و وضعیت پرداخت تطبیق دهید.",
+  "guideEn": "Reconcile purchase documents with orders and payments.",
+  "document": "docs/modules/invoice.md"
+}

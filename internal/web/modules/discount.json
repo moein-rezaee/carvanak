@@ -1,0 +1,8 @@
+{
+  "id": "discount",
+  "fa": "تخفیف",
+  "en": "Discounts",
+  "guideFa": "اعتبار کد تخفیف را با همان سبد و شرایط سفارش بررسی کنید.",
+  "guideEn": "Check coupon eligibility against the current basket.",
+  "document": "docs/modules/discount.md"
+}

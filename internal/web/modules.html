@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{if .Fa}}fa{{else}}en{{end}}" dir="{{if .Fa}}rtl{{else}}ltr{{end}}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</title><link rel="stylesheet" href="/assets/site.css"></head>
+<body data-mode="admin">
+<header><h1>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</h1><a href="/admin">{{if .Fa}}بازگشت به مدیریت{{else}}Back to admin{{end}}</a></header>
+<main class="module-index">
+{{range .Modules}}<article id="{{.ID}}">
+<h2>{{if $.Fa}}{{.Fa}}{{else}}{{.En}}{{end}}</h2>
+<p>{{if $.Fa}}{{.GuideFa}}{{else}}{{.GuideEn}}{{end}}</p>
+<nav>{{range .Admin}}<a href="/admin#{{.Anchor}}">{{if $.Fa}}{{.Fa}}{{else}}{{.En}}{{end}}</a>{{end}}
+{{if .OpenAPI}}<a href="/admin/docs/{{.ID}}">Scalar</a><a href="/admin/docs/{{.ID}}/openapi.json">OpenAPI</a>{{else}}<small>{{if $.Fa}}سند API هنوز آماده نیست{{else}}API reference pending{{end}}</small>{{end}}</nav>
+</article>{{end}}
+</main></body></html>

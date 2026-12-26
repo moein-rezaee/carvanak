@@ -49,7 +49,20 @@ async function run() {
     await click("انتشار کالا");
     await p.waitForURL("http://" + address + "/");
     await p.goto("/admin");
-    await l(".library-shell summary").click();
+    await l('a[href="/admin/modules"]').click();
+    for (const [id, label] of [
+      ["media", "Upload a file"],
+      ["catalog", "List variants"],
+    ]) {
+      await l("#" + id + ' a[href="/admin/docs/' + id + '"]').click();
+      await p
+        .getByText(label, { exact: true })
+        .first()
+        .waitFor({ timeout: 8000 });
+      await p.goto("/admin/modules");
+    }
+    await l('a[href="/admin#library"]').click();
+    await l("#library[open]").waitFor({ timeout: 3000 });
     await l(".library-shell input[type=file]").setInputFiles(
       "web/preview/assets/0.webp",
     );

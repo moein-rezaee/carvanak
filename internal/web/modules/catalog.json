@@ -1,0 +1,21 @@
+{
+  "id": "catalog",
+  "fa": "کاتالوگ",
+  "en": "Catalog",
+  "guideFa": "کالا و تنوع‌ها را ثبت و دسته، برند و ویژگی‌ها را به گروه کالا متصل کنید.",
+  "guideEn": "Manage products, variants and taxonomy.",
+  "document": "docs/modules/catalog.md",
+  "admin": [
+    {
+      "anchor": "taxonomy",
+      "fa": "طبقه‌بندی",
+      "en": "Taxonomy"
+    },
+    {
+      "anchor": "products",
+      "fa": "کالاها",
+      "en": "Products"
+    }
+  ],
+  "openapi": "catalog.openapi.json"
+}

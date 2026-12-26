@@ -1,9 +1,6 @@
-import MediaLibrary from "./MediaLibrary.vue"
-import Taxonomy from "./Taxonomy.vue"
-import {manager} from './variants'
+import {mountPages} from './pages'
 import {createApp,h,ref} from 'vue'
 const {mode,unit,name}=document.body.dataset
-const library=ref(false)
 const setup=mode==='setup',admin=mode==='admin'
 const lang=ref(document.documentElement.lang)
 const t=(fa:string,en:string)=>lang.value==='fa'?fa:en
@@ -36,7 +33,10 @@ function select(label:string,key:string,options:string[][],val:string,change:(v:
  return h('label',[label,h('select',{name:key,value:val,onChange:(e:any)=>change(e.target.value)},options.map(([value,text])=>h('option',{value},text)))])
 }
 const money=()=>prices.value==='IRT'?t('تومان','Toman'):t('ریال','Rial')
-createApp({setup(){const panel=admin?manager(t):null;return ()=>[admin?h(Taxonomy,{t}):null,admin?h('details',{class:'tax library-shell',onToggle:(e:Event)=>library.value=(e.target as HTMLDetailsElement).open},[h('summary',t('کتابخانهٔ رسانه','Media library')),library.value?h(MediaLibrary,{t}):null]):null,h('form',{onSubmit:submit},[
+const pages = new Set(document.getElementById('app')?.dataset.pages?.trim().split(/\s+/))
+createApp({setup(){
+ const slots = mountPages(pages,t)
+ return ()=>[...slots.before.map(render=>render()),h('form',{onSubmit:submit},[
  h('small',setup?'CARVANAK   /   01':name),
  h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
  ...setup?[
@@ -57,4 +57,16 @@ createApp({setup(){const panel=admin?manager(t):null;return ()=>[admin?h(Taxonom
  error.value?h('span',{role:'alert'},error.value):null,
  h('button',{disabled:busy.value},busy.value?'…':admin?t('انتشار کالا','Publish product'):setup?t('ساخت فروشگاه','Create store'):t('ورود','Sign in')),
  admin?h('button',{class:'link',type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):null
-]),panel?.()]}}).mount('#app')
+]),...slots.after.map(render=>render())]}}).mount('#app')
+
+function revealPage() {
+  const anchor = location.hash.slice(1)
+  if (!admin || !pages.has(anchor)) return
+  const page = document.getElementById(anchor)
+  if (page instanceof HTMLDetailsElement) page.open = true
+  page?.scrollIntoView({block:'start'})
+}
+if (admin) {
+  revealPage()
+  window.addEventListener('hashchange', revealPage)
+}

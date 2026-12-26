@@ -1,0 +1,9 @@
+{
+  "id": "integration",
+  "fa": "یکپارچه‌سازی",
+  "en": "Integration",
+  "guideFa": "همگام‌سازی در سیستم بیرونی اجرا می‌شود. کلید را با حداقل مجوز صادر کنید.",
+  "guideEn": "Issue scoped keys and synchronize outside the shop.",
+  "document": "docs/modules/integration.md",
+  "openapi": "integration.openapi.json"
+}

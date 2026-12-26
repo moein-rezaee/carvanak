@@ -3,15 +3,18 @@ package web
 import (
 	"carvanak/internal/identity"
 	_ "embed"
+	"html/template"
 	"net/http"
+	"strings"
 )
 
 type DocumentationRenderer interface {
 	ServeHTTP(http.ResponseWriter, *http.Request)
 }
 
-//go:embed integration.openapi.json
-var integrationSpec []byte
+//go:embed modules.html
+var indexHTML string
+var moduleIndex = template.Must(template.New("modules").Parse(indexHTML))
 
 //go:embed scalar/standalone.js.gz
 var scalarJS []byte
@@ -19,26 +22,37 @@ var scalarJS []byte
 type Scalar struct{}
 
 func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	switch r.URL.Path {
-	case "/admin/docs/integration/reference.js":
+	if strings.HasSuffix(r.URL.Path, "/reference.js") {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		w.Header().Set("Content-Encoding", "gzip")
 		w.Write(scalarJS)
-	case "/admin/docs/integration":
+		return
+	}
+	id := strings.TrimPrefix(r.URL.Path, "/admin/docs/")
+	if _, ok := registered.specs[id]; ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; worker-src blob:; frame-ancestors 'none'; base-uri 'none'")
-		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak Integration API</title></head><body><script id="api-reference" data-url="/api/v1/openapi.json" data-configuration='{"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/integration/reference.js"></script></body></html>`
+		url := "/admin/docs/" + id + "/openapi.json"
+		if id == "integration" {
+			url = "/api/v1/openapi.json"
+		}
+		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/` + id + `/reference.js"></script></body></html>`
 		w.Write([]byte(ioText))
-	default:
+		return
+	} else {
 		http.NotFound(w, r)
 	}
 }
 func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer DocumentationRenderer) http.Handler {
 	owner := ownerSession(sessions)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case "/admin/docs", "/admin/docs/integration", "/admin/docs/integration/reference.js", "/api/v1/openapi.json":
-		default:
+		path := r.URL.Path
+		id, part, _ := strings.Cut(strings.TrimPrefix(path, "/admin/docs/"), "/")
+		if path == "/api/v1/openapi.json" {
+			id, part = "integration", "openapi.json"
+		}
+		spec, known := registered.specs[id]
+		if path != "/admin/docs" && path != "/admin/modules" && path != "/api/v1/openapi.json" && (!strings.HasPrefix(path, "/admin/docs/") || !known || part != "" && part != "reference.js" && part != "openapi.json") {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -52,12 +66,24 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 			w.WriteHeader(401)
 			return
 		}
-		switch r.URL.Path {
-		case "/admin/docs":
+		switch {
+		case path == "/admin/modules":
+			shop, err := sessions.Shop(r.Context())
+			if err != nil {
+				w.WriteHeader(503)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+			moduleIndex.Execute(w, struct {
+				Fa      bool
+				Modules []module
+			}{shop.Lang == "fa", registered.modules})
+		case path == "/admin/docs":
 			http.Redirect(w, r, "/admin/docs/integration", 302)
-		case "/api/v1/openapi.json":
+		case part == "openapi.json":
 			w.Header().Set("Content-Type", "application/json")
-			w.Write(integrationSpec)
+			w.Write(spec)
 		default:
 			renderer.ServeHTTP(w, r)
 		}

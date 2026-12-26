@@ -1,0 +1,8 @@
+{
+  "id": "customer",
+  "fa": "مشتریان",
+  "en": "Customers",
+  "guideFa": "پروفایل و آدرس‌های تحویل در محدودهٔ حساب مشتری نگهداری می‌شوند.",
+  "guideEn": "Profiles and addresses belong to the customer account.",
+  "document": "docs/modules/customer.md"
+}

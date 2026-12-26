@@ -246,7 +246,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 			}
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		page.Execute(w, map[string]any{"Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
+		page.Execute(w, map[string]any{"Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""})
 	}
 	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /setup", "POST /login", "POST /logout", "POST /api/v1/products"} {
 		mux.HandleFunc(route, handler)

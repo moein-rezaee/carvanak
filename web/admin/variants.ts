@@ -61,7 +61,7 @@ export function manager(t:Translate){
  }
  return ()=>{
   const filtered=rows.value.filter(r=>(r.item.title+' '+r.item.code).toLowerCase().includes(term.value.toLowerCase()))
-  return h('aside',[
+  return h('aside',{id:'products'},[
    h('h2',t('مدیریت کالاها','Manage products')),
    message.value?h('p',{role:'status'},message.value):null,
    selected.value?edit(selected.value):h('div',[

@@ -56,3 +56,6 @@ body[data-mode=admin]{background:#f5f7fa;color:#202935}
 .library button:disabled{opacity:.5}
 .gallery{grid-template-columns:repeat(auto-fit,minmax(95px,1fr));padding:0}
 .gallery img{display:block}
+main.module-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;padding-block:24px}
+.module-index article{background:Canvas;color:CanvasText;border:1px solid #8993a540;border-radius:18px;padding:20px;display:flex;flex-direction:column}
+.module-index h2{margin:0;font-size:1.15rem}.module-index nav{margin-block-start:auto;display:flex;flex-wrap:wrap;gap:14px}.module-index a{color:inherit;text-decoration:underline;text-underline-offset:5px}

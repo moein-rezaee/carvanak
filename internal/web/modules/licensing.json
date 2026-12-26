@@ -1,0 +1,8 @@
+{
+  "id": "licensing",
+  "fa": "لایسنس",
+  "en": "Licensing",
+  "guideFa": "اعتبار مجوز را پیش از فعال‌سازی محصول بررسی کنید.",
+  "guideEn": "Check entitlement before activation.",
+  "document": "docs/modules/licensing.md"
+}

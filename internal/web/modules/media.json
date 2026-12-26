@@ -1,0 +1,16 @@
+{
+  "id": "media",
+  "fa": "رسانه",
+  "en": "Media",
+  "guideFa": "برای گالری، تصویر عمومی انتخاب کنید. پیش از حذف فایل، ارجاع‌های آن را بردارید.",
+  "guideEn": "Pick public images for galleries. Remove references before deletion.",
+  "document": "docs/modules/media.md",
+  "admin": [
+    {
+      "anchor": "library",
+      "fa": "کتابخانهٔ رسانه",
+      "en": "Media library"
+    }
+  ],
+  "openapi": "media.openapi.json"
+}
