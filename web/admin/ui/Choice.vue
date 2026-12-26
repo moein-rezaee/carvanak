@@ -17,6 +17,7 @@ defineOptions({ inheritAttrs: false });
       v-bind="$attrs" /><input
       v-else
       type="checkbox"
+      :aria-checked="mixed ? 'mixed' : undefined"
       :indeterminate="mixed"
       v-model="selected"
       :role="kind === 'switch' ? 'switch' : undefined"

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="{{if .Fa}}fa{{else}}en{{end}}" dir="{{if .Fa}}rtl{{else}}ltr{{end}}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</title><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/shell.css"></head>
+<title>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</title><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/shell.css"><link rel="stylesheet" href="/assets/operations.css"><script type="module" src="/assets/admin.js"></script></head>
 <body data-mode="guides">
 <header><h1>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</h1><a href="/admin">{{if .Fa}}بازگشت به مدیریت{{else}}Back to admin{{end}}</a></header>
 <main class="module-index">
-{{range .Modules}}<article id="{{.ID}}">
+{{range .Modules}}<article id="{{.ID}}" data-requires="{{range .Requires}}{{.}} {{end}}">
 <h2>{{if $.Fa}}{{.Fa}}{{else}}{{.En}}{{end}}</h2>
 <p>{{if $.Fa}}{{.GuideFa}}{{else}}{{.GuideEn}}{{end}}</p>
 <nav>{{range .Admin}}<a href="/admin#{{.Anchor}}">{{if $.Fa}}{{.Fa}}{{else}}{{.En}}{{end}}</a>{{end}}

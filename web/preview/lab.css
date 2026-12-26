@@ -371,3 +371,8 @@ fieldset {
     padding-inline: 4px;
   }
 }
+.workspace-story{width:min(100%,360px);margin:auto;color:var(--ink)}
+.workspace-story input,.workspace-story a{display:block;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:var(--control);background:var(--bg);color:var(--ink)}
+.workspace-story a[aria-current]{background:var(--primary);color:white}
+.workspace-story a[hidden]{display:none}
+.workspace-story .workbar,.workspace-story p{margin-block:14px}

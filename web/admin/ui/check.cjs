@@ -157,7 +157,11 @@ const { chromium } = require("playwright-core"),
     const ids = await p
       .locator("aside a")
       .evaluateAll((a) => a.map((x) => x.hash.slice(1)));
-    assert.equal(ids.length, 16);
+    assert.equal(ids.length, 17);
+    await go("sidebar");
+    await p.locator(".workspace-story input").fill("تيكت");
+    await p.locator(".workspace-story input").press("Enter");
+    await p.locator('.workspace-story a[aria-current][href="#support"]').waitFor();
     for (const width of [1440, 360, 320]) {
       await p.setViewportSize({ width, height: width === 1440 ? 1000 : 760 });
       for (const dark of [true, false]) {
@@ -202,7 +206,7 @@ const { chromium } = require("playwright-core"),
     }
     assert.deepEqual(errors, []);
     console.log(
-      "PASS 16 stories x 3 widths x 2 themes, interactions, focus, calendar",
+      "PASS 17 stories x 3 widths x 2 themes, interactions, focus, calendar",
     );
   } finally {
     await b.close();

@@ -1,5 +1,6 @@
 import './operations.css'
-import {normalize} from './ui/normalize.js'
+import {workspace} from './ui/workspace'
+import ModuleGrid from './ModuleGrid.vue'
 import {mountPages} from './pages'
 import {createApp,h,ref} from 'vue'
 const {mode,unit,name}=document.body.dataset
@@ -17,7 +18,15 @@ async function send(path:string,body:object){
  busy.value=true;error.value=''
  try{
  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Carvanak':'1'},body:JSON.stringify(body)})
- if(res.ok){location.assign(path.includes('products')||path==='/logout'?'/':'/admin');return}
+ if(res.ok){
+ if(path.includes('products')){
+   rows.value=[item()]
+   document.querySelector<HTMLFormElement>('.create-product')?.reset()
+   window.dispatchEvent(new Event('product-created'))
+   location.hash='products'
+ }else location.assign(path==='/logout'?'/':'/admin')
+ return
+ }
  if(admin&&res.status===401){location.reload();return}
  error.value=res.status===429?t('کمی صبر کنید و دوباره تلاش کنید.','Please wait and retry.'):admin?t('قیمت، موجودی و یکتا بودن تنوع‌ها را بررسی کنید.','Check price, stock and duplicate variants.'):t('اطلاعات ورود یا کد نصب را بررسی کنید.','Check your credentials or setup code.')
  }catch{error.value=t('اتصال برقرار نشد.','Connection failed.')}finally{busy.value=false}
@@ -39,9 +48,23 @@ const search=document.querySelector<HTMLInputElement>("#workspace-search")
 const pages = new Set(document.getElementById('app')?.dataset.pages?.trim().split(/\s+/))
 const grants=document.getElementById("app")?.dataset.grants?.split(" ")||[]
 const canAdd=grants.includes("owner")||grants.includes("catalog.write")
-createApp({setup(){
+function mountRegistry(root:HTMLElement, source=root){
+ const modules=[...source.querySelectorAll("article")]
+ const titles=new Map(modules.map(m=>[m.id,m.querySelector("h2")!.textContent]))
+ const records=modules.map(m=>{
+   const links=[...m.querySelectorAll("a")].map(a=>({href:a.getAttribute("href")!,text:a.textContent}))
+   const controls=links.filter(a=>a.href.startsWith("/admin#"))
+   const references=links.filter(a=>!controls.includes(a))
+   return {id:m.id,name:titles.get(m.id),guide:m.querySelector("p")!.textContent,
+     requires:m.dataset.requires?.trim().split(/\s+/).filter(Boolean).map(id=>titles.get(id)||id).join("، ")||"—",
+     pages:controls.map(a=>a.text).join(" "),docs:references.map(a=>a.text).join(" "),controls,references}
+ })
+ createApp(ModuleGrid,{rows:records,t}).mount(root)
+}
+if(mode==="guides")mountRegistry(document.querySelector<HTMLElement>(".module-index")!)
+else createApp({setup(){
  const slots = mountPages(pages,t)
- return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?null:h('form',{class:admin?'create-product':'access-form',onSubmit:submit},[
+ return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?null:h('form',{id:admin?'products-new':undefined,class:admin?'create-product':'access-form',onSubmit:submit},[
  h('small',setup?'CARVANAK   /   01':name),
  h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
  ...setup?[
@@ -51,6 +74,7 @@ createApp({setup(){
  input(t('کد نصب از فایل setup.key','Setup code from setup.key'),'Code','password',{dir:'ltr',autocomplete:'off'})
  ]:[],
  ...admin?[
+ h('a',{href:'#products'},t('بازگشت به کالاها','Back to products')),
  input(t('نام کالا','Product name'),'Name'),
  ...rows.value.map((r,i)=>h('fieldset',{key:i},[
  h('legend',t('قلم ','Item ')+(i+1)),
@@ -84,28 +108,42 @@ if(admin){
  home.href='#overview'
  home.textContent=t('پیشخوان','Overview')
  bar.prepend(home)
- if(search){
-   const links=Array.from(bar.querySelectorAll('a'))
-   const message=document.createElement("span")
-   message.className="search-empty"
-   message.setAttribute("role","status")
-   bar.append(message)
-   const filter=()=>{
-     const term=normalize(search.value)
-     for(const a of links)a.hidden=!normalize(a.textContent+" "+a.hash+(a.hash==="#support"?" تیکت":"")).includes(term)
-     message.textContent=links.some(a=>!a.hidden)?"":t("بخشی پیدا نشد","No matching section")
-   }
-   const clear=()=>{search.value="";filter()}
-   search.addEventListener("input",filter)
-   search.addEventListener("keydown",event=>{
-     if(event.isComposing)return
-     if(event.key==="Escape")clear()
-     if(event.key==="Enter")links.find(a=>!a.hidden)?.click()
-   })
-   for(const a of links)a.addEventListener("click",()=>{
-     clear()
-     if(location.hash===a.hash)revealPage()
-   })
+ const markLink=workspace(bar,search!,t,"carvanak.nav.v1")
+ const drawer=document.createElement("dialog")
+ drawer.className="nav-drawer"
+ drawer.setAttribute("aria-label",t("منوی مدیریت","Management menu"))
+ const toggle=document.createElement("button")
+ toggle.type="button";toggle.className="nav-toggle"
+ toggle.setAttribute("aria-label",t("منوی مدیریت","Management menu"))
+ toggle.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#menu"/></svg>'
+ const mobile=matchMedia("(max-width:1050px)")
+ const close=document.createElement("button")
+ close.textContent=t("بستن منو","Close menu")
+ close.onclick=()=>drawer.close()
+ drawer.append(close)
+ const placeholder=document.createComment("workspace")
+ bar.before(placeholder);document.body.append(drawer);top.prepend(toggle)
+ function position(){
+   drawer.close()
+   if(mobile.matches)drawer.append(bar)
+   else placeholder.after(bar)
+   toggle.setAttribute("aria-expanded",String(!mobile.matches&&!document.body.classList.contains("nav-small")))
+ }
+ position();mobile.addEventListener("change",position)
+ toggle.onclick=()=>{
+   if(mobile.matches){drawer.showModal();toggle.setAttribute("aria-expanded","true")}
+   else toggle.setAttribute("aria-expanded",String(!document.body.classList.toggle("nav-small")))
+ }
+ drawer.onclose=()=>{if(mobile.matches)toggle.setAttribute("aria-expanded","false")}
+ drawer.onclick=e=>{if(e.target===drawer)drawer.close()}
+ search!.addEventListener("input",()=>{if(mobile.matches&&search!.value&&!drawer.open){
+    drawer.showModal();toggle.setAttribute("aria-expanded","true")
+    drawer.prepend(search!.closest(".admin-search")!);search!.focus()
+ }})
+ drawer.addEventListener("close",()=>{if(drawer.querySelector(".admin-search"))toggle.after(search!.closest(".admin-search")!)})
+ for(const a of bar.querySelectorAll("a")){
+    a.title=a.textContent||""
+    a.addEventListener("click",()=>{drawer.close();if(location.hash===a.hash)revealPage()})
  }
  const logout=document.createElement("button")
  logout.className="sign-out"
@@ -130,17 +168,66 @@ if(admin){
  theme(localStorage.getItem('admin-theme')==='dark')
  top.append(dark)
  createApp(Overview,{pages,t}).mount('#overview')
+ const app=document.getElementById("app")!
+ const registry=document.createElement("section")
+ registry.className="module-index"
+ registry.id="registry"
+ const reference=document.createElement("section")
+ reference.id="reference"
+ const tools=document.createElement("nav")
+ tools.className="page-tools"
+ const owner=grants.includes("owner")
+ if(owner)app.append(registry,reference)
+ app.before(tools)
+ function link(text:string,href:string){
+   const el=document.createElement("a");el.href=href;el.textContent=text;tools.append(el)
+ }
+ registry.addEventListener("click",event=>{
+   const a=(event.target as Element).closest("a")
+   if(a && /^[/]admin[/]docs[/][a-z]+$/.test(a.pathname)&&!event.ctrlKey&&!event.metaKey){
+     event.preventDefault();location.hash="reference-"+a.pathname.split("/").pop()
+   }
+ })
+ async function loadRegistry(){
+   if(registry.hasChildNodes())return
+   registry.textContent=t("در حال دریافت…","Loading…")
+   try{
+     const res=await fetch("/admin/modules")
+     if(!res.ok)throw Error()
+     const source=new DOMParser().parseFromString(await res.text(),"text/html").querySelector<HTMLElement>(".module-index")
+     if(!source)throw Error()
+     mountRegistry(registry,source)
+   }catch{registry.textContent=t("دریافت ماژول‌ها ناموفق بود.","Could not load modules.")}
+ }
  function mark(){
- const id=location.hash||'#overview'
- const target=document.getElementById(id.slice(1))
- const focused=!!target && target.parentElement?.id==='app'
- document.body.classList.toggle('focused',focused)
- document.body.classList.toggle('catalog-editor',focused && id==='#products')
- if(focused)window.scrollTo(0,0)
- for(const a of bar.querySelectorAll('a')){if(a.hash===id){a.setAttribute('aria-current','page');if(bar.scrollWidth>bar.clientWidth){
-     const x=a.getBoundingClientRect(),y=bar.getBoundingClientRect()
-     bar.scrollLeft+=x.left+x.width/2-y.left-y.width/2
-   }else bar.scrollTop=a.offsetTop-bar.clientHeight/2}else a.removeAttribute('aria-current')}
+   const key=location.hash.slice(1)
+   const doc=owner&&/^reference-[a-z]+$/.test(key)?key.slice(10):""
+   const id=doc?"reference":key.startsWith("products-edit-")?"products":key
+   const target=[...app.children].find(el=>el.id===id&&id)
+   for(const el of app.children)el.classList.toggle("current-page",el===target)
+   document.body.classList.toggle("focused",!!target)
+   tools.replaceChildren();reference.replaceChildren()
+   const anchor=id==="products-new"?"products":id
+   const nav=[...bar.querySelectorAll("a")].find(a=>a.hash==="#"+anchor)
+   const mod=nav?.dataset.module
+   if(target){
+     link(t("پیشخوان","Overview"),"#overview")
+     if(nav)link(nav.textContent||"",nav.hash)
+     if(owner&&mod){
+       link("Scalar","#reference-"+mod)
+       link("OpenAPI","/admin/docs/"+mod+"/openapi.json")
+     }
+     if(id==="registry")loadRegistry()
+     if(doc){
+       link(t("ماژول‌ها","Modules"),"#registry")
+       link("OpenAPI","/admin/docs/"+doc+"/openapi.json")
+       const frame=document.createElement("iframe")
+       frame.title="Scalar · "+doc;frame.src="/admin/docs/"+doc+"?panel=1"
+       reference.append(frame)
+     }
+   }
+   window.scrollTo(0,0)
+   markLink(target?"#"+anchor:"#overview")
  }
  mark()
  window.addEventListener('hashchange',mark)
@@ -154,7 +241,7 @@ if (admin) {
    if (!(panel instanceof HTMLDetailsElement) || panel.open ||
        panel.parentElement?.id!=="app" || location.hash !== "#"+panel.id) return
    history.replaceState(null,"",location.pathname+location.search)
-   document.body.classList.remove("focused","catalog-editor")
+   window.dispatchEvent(new Event("hashchange"))
    document.querySelector(".workbar [aria-current]")?.removeAttribute("aria-current")
    document.querySelector('.workbar [href="#overview"]')?.setAttribute("aria-current","page")
    panel.scrollIntoView({block:"nearest"})

@@ -43,11 +43,15 @@ async function run() {
     await l("[name=Password]").fill("local-demo-1234567");
     await click("ساخت فروشگاه");
     await p.waitForURL("**/admin");
+    await p.goto("/admin#products");
+    await click("افزودن کالا");
     await l("[name=Name]").fill("کوله‌پشتی سفر");
     await l("[name=price0]").fill("900");
     await l("[name=stock0]").fill("7");
     await click("انتشار کالا");
-    await p.waitForURL("http://" + address + "/");
+    await p.waitForURL("**/admin#products");
+    await l(".edit-product").first().waitFor();
+    await p.goto("/");
     await p.goto("/admin");
     const open = async (key) => {
       await p.goto("/admin#" + key);
@@ -77,11 +81,12 @@ async function run() {
     await l("#content nav").getByText("دستهٔ مقاله", { exact: true }).click();
     await save("content", "گشت‌وگذار");
     await l("#content nav").getByText("مقاله", { exact: true }).click();
-    await l("#content [name=parent]").selectOption({ label: "گشت‌وگذار" });
+    await l("#content").getByRole("combobox",{name:"دستهٔ بالادست"}).click();
+    await l("#content").getByRole("option",{name:"گشت‌وگذار",exact:true}).click();
     await l("#content [name=slug]").fill("journey");
     await l("#content [name=body]").fill("راهنمای سفر سبک");
-    await l("#content .ck-combo input").click();
-    await l("#content [role=option]").first().click();
+    await l("#content .ck-combo input").last().click();
+    await l("#content [role=option]:visible").first().click();
     await p.keyboard.press("Escape");
     await l("#content form details > summary").click();
     await l("#content .ck-date button").first().click();
@@ -112,7 +117,8 @@ async function run() {
     await l("#content >summary").click();
     await open("navigation");
     await l("#navigation [name=destination]").selectOption("page");
-    await l("#navigation [name=target]").selectOption({ label: "درباره ما" });
+    await l("#navigation").getByRole("combobox",{name:"مقصد",exact:true}).click();
+    await l("#navigation").getByRole("option",{name:"درباره ما",exact:true}).click();
     await save("navigation", "معرفی");
     await p.goto("/");
     await l(".feature img").waitFor();

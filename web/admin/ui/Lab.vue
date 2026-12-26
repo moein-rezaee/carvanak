@@ -1,8 +1,10 @@
 <script setup>
 import { ref, computed, watch } from "vue";
+import {normalize} from "./normalize";
 import { stories } from "./stories.js";
 import Glyph from "./Glyph.vue";
 import TableDemo from "./TableDemo.vue";
+import WorkspaceDemo from "./WorkspaceDemo.vue";
 import Demo from "./Demo.vue";
 const hash = ref(location.hash.slice(1)),
   query = ref(""),
@@ -23,9 +25,7 @@ const groups = [
 ];
 const filtered = computed(() =>
   stories.filter((s) =>
-    (s.title + " " + s.en)
-      .toLowerCase()
-      .includes(query.value.toLowerCase().trim()),
+    normalize(s.title+" "+s.en+" "+s.id).includes(normalize(query.value)),
   ),
 );
 const tone = ref("primary"),
@@ -181,7 +181,7 @@ async function copy() {
         </div>
         <div class="canvas">
           <div :class="['stage', { narrow: mobile }]">
-            <TableDemo v-if="current.id === 'table'" :key="rev" /><Demo
+            <WorkspaceDemo v-if="current.id==='sidebar'" :key="rev"/><TableDemo v-else-if="current.id === 'table'" :key="rev" /><Demo
               v-else
               :key="current.id + rev"
               :id="current.id"

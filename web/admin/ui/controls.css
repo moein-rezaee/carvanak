@@ -428,3 +428,41 @@
 .ck-choice [type="checkbox"]:indeterminate {
   accent-color: var(--primary);
 }
+
+.workbar details{flex:none;padding:0;border:0}
+.workbar summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 10px;cursor:pointer;font-size:14px;font-weight:bold;color:var(--muted);list-style:none}
+.workbar summary::-webkit-details-marker{display:none}
+.workbar summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.workbar details[open] summary:after{transform:rotate(225deg)}
+.workbar details:has([aria-current]) summary{color:var(--brand)}
+.workbar details a{margin-block:3px}
+.workbar summary:hover{background:var(--soft);border-radius:var(--control)}
+.workbar summary:focus-visible{outline:2px solid var(--focus);border-radius:var(--control)}
+.ck-field,.ck-combo,.ck-choice,.ck-search{min-inline-size:0;max-inline-size:100%}
+.ck-field :is(input,textarea,select)[aria-invalid=true],.ck-combo [aria-invalid=true]{border-color:var(--danger);outline-color:var(--danger)}
+.ck-field .ck-error{color:var(--danger-text)}
+.ck-field :is(input,textarea,select):disabled,.ck-entry:has(:disabled):not(:has(input:enabled)),.ck-button:disabled{background:var(--disabled-soft);color:var(--disabled-text);cursor:not-allowed}
+:is(.ck-field,.ck-combo,.ck-choice,.ck-dropdown,.ck-overlay,.ck-tabs,.ck-pages,.ck-path,.ck-fold,.ck-search,.dt) :focus-visible,.ck-button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;scroll-margin-block:12px}
+.ck-combo .ck-list{overscroll-behavior:contain;max-block-size:min(320px,45dvh)}
+.ck-list [role=option]{overflow-wrap:anywhere;min-block-size:44px}
+.ck-list [role=option][aria-disabled=true]{cursor:not-allowed;color:var(--disabled-text)}
+.ck-chips,.ck-notice,.ck-empty,.ck-path,.ck-fold{overflow-wrap:anywhere}
+.ck-tabs{overflow-x:auto;scrollbar-width:thin}
+.ck-tabs [role=tab]{white-space:nowrap;min-block-size:44px}
+.ck-overlay::backdrop,.ck-calendar::backdrop{background:rgb(15 23 42 / .48)}
+.ck-overlay,.ck-calendar{overscroll-behavior:contain}
+.ck-overlay>div,.ck-calendar>div{min-inline-size:0}
+.ck-dropdown>div{max-inline-size:min(88vw,360px);overflow:auto;max-block-size:55dvh}
+.ck-fold summary,.ck-choice,.ck-dropdown button{min-block-size:44px}
+.ck-path{flex-wrap:wrap}
+.ck-notice .ck-spin,.ck-button .ck-spin{flex:none}
+@media(pointer:coarse),(max-width:640px){
+.ck-pages button,.ck-date button,.ck-dropdown button,.ck-overlay button.icon,.ck-entry button,.dt .dt-views button,.ck-square{min-inline-size:44px;min-block-size:44px}
+.ck-pages{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ck-field :is(input,select,textarea),.ck-entry input,.ck-search input{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.ck-spin,.ck-skeleton,.ck-skeleton:before,.ck-skeleton:after{animation:none!important}}
+.ck-toast{max-width:min(420px,calc(100vw - 40px));max-height:50dvh;overflow:auto;z-index:110;justify-content:space-between}
+.ck-toast button{display:inline-grid;place-items:center;min-width:36px;width:36px;min-height:36px;flex:none;color:inherit;background:transparent;padding:0}
+.ck-notice[data-tone="default"]{background:var(--soft);color:var(--ink)}
+.ck-notice[data-tone="primary"]{background:var(--primary);color:var(--on-primary,white)}

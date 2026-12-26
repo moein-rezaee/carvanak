@@ -1,0 +1,48 @@
+<script setup>
+import {computed,ref} from "vue"
+import DataTable from "./ui/DataTable.vue"
+import Button from "./ui/Button.vue"
+const p=defineProps(["rows","t"])
+defineEmits(["edit"])
+function addProduct(){window.location.hash="products-new"}
+const locale=document.documentElement.lang
+const money=new Intl.NumberFormat(locale)
+const toman=document.body.dataset.unit==="IRT"
+const columns=[
+ {key:"title",label:p.t("نام کالا","Product"),width:240},
+ {key:"code",label:p.t("کد کالا","SKU"),width:126},
+ {key:"price",label:toman?p.t("قیمت (تومان)","Price (IRT)"):p.t("قیمت (ریال)","Price (IRR)"),width:145},
+ {key:"stock",label:p.t("موجودی","Stock"),width:105},
+ {key:"state",label:p.t("وضعیت","Status"),width:115},
+ {key:"barcode",label:p.t("بارکد","Barcode"),width:130}
+]
+const covers=ref({})
+async function previews(rows){
+ const params=new URLSearchParams()
+ for(const row of rows)if(!row.photo&&!(row.id in covers.value)){
+    covers.value[row.id]=null
+    params.append("preview",row.id)
+ }
+ if(!params.size)return
+ try{
+   const res=await fetch("/api/v1/catalog/variants?"+params)
+   if(!res.ok)throw Error()
+   for(const r of (await res.json()).rows)covers.value[r.item.id]=r.images?.[0]?.url||null
+ }catch{ /* The image placeholder remains available offline. */ }
+}
+const items=computed(()=>p.rows.map(r=>({
+ id:r.item.id,title:r.item.title,code:r.item.code,price:r.price/(toman?10:1),
+ stock:r.item.totalInventory,barcode:r.item.barcode,photo:r.images?.[0]?.url||covers.value[r.item.id],
+ state:!r.item.isActive?p.t("غیرفعال","Inactive"):!r.item.isSellable?p.t("توقف فروش","Paused"):r.item.totalInventory<=0?p.t("ناموجود","Sold out"):p.t("قابل فروش","On sale"),source:r
+})))
+</script>
+<template>
+<DataTable @visible="previews" :rows="items" :columns="columns" :locale="locale" row-key="id" image-key="photo" image-alt-key="title"
+ :title="t('کالاها و تنوع‌ها','Products and variants')" :views="['table','cards','list']" storage-key="catalog-products"
+ :features="{actions:true,filters:true,hide:true,persist:true,density:true,reorder:true,pin:true}">
+ <template #toolbar><Button @click="addProduct()">{{t("افزودن کالا","Add product")}}</Button></template>
+ <template #cell-price="{value}">{{money.format(value)}}</template>
+ <template #cell-stock="{value}">{{money.format(value)}}</template>
+ <template #actions="{row}"><button type="button" class="edit-product" :aria-label="t('ویرایش ','Edit ')+row.title" @click="$emit('edit',row.source)">{{t('ویرایش','Edit')}}</button></template>
+</DataTable>
+</template>

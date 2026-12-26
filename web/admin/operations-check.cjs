@@ -53,7 +53,7 @@ async function run() {
       if (r.status() >= 400)
         console.error(r.status(), new URL(r.url()).pathname);
     });
-    await l(".op").first().waitFor();
+    await l(".op").first().waitFor({state:"attached"});
     await l("#overview .metrics article").first().waitFor();
     assert.equal(await l("#overview .metrics article").count(), 4);
     for (const width of [390, 1440]) {
@@ -72,7 +72,7 @@ async function run() {
       await search.press("Escape")
       await search.fill("تيكت")
       await search.press("Enter")
-      await l("#support[open] .action-form").waitFor()
+      await l("#support[open] .advanced").waitFor()
       assert.equal(await search.inputValue(),"")
       assert.equal(await l(".workbar a[hidden]").count(),0)
       assert(await l("header .sign-out").isVisible())
@@ -83,8 +83,8 @@ async function run() {
     assert.equal(sections.length, 14);
     for (const id of sections) {
       const box = l("#" + id);
-      await box.locator("summary").first().click();
-      await box.locator("form select").first().waitFor();
+      await p.goto("/admin#"+id);
+      await box.locator(".advanced").click();await box.locator("form select").first().waitFor();
       await box
         .locator("form button:disabled")
         .first()
@@ -101,9 +101,15 @@ async function run() {
     }
     const create=async(area,action,fields)=>{
       const box=l("#"+area)
-      await box.locator("summary").first().click()
+      await p.goto("/admin#"+area)
       const f=box.locator("form").first()
-      await f.locator("select").first().selectOption(action)
+      if(area==="inventory"){
+        await box.getByRole("button",{name:"ایجاد واحد",exact:true}).click()
+        await box.locator("dialog[open] [name=title]").waitFor()
+      }else{
+        await box.locator(".advanced").click()
+        await f.locator("select").first().selectOption(action)
+      }
       for(const [key,val] of Object.entries(fields))await f.locator('[name="'+key+'"]').fill(val)
       const pending=p.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith(action.slice(5)))
       p.once("dialog", d=>d.accept())
@@ -117,8 +123,8 @@ async function run() {
     await create("referrals","post /referrer-types/create",{key:"Partner",name:"همکار",commissionPercent:"10"})
     await create("inventory","post /v1/api/Unit",{title:"بسته"})
     const link=l("#connections")
-    await link.locator("summary").click()
-    await link.locator("form select").first().selectOption("post /integration/keys")
+    await p.goto("/admin#connections")
+    await link.locator(".advanced").click();await link.locator("form select").first().selectOption("post /integration/keys")
     await link.locator("[name=name]").fill("Test connector")
     await link.locator('input[type=checkbox]').first().check()
     p.once("dialog",d=>d.accept())
@@ -126,8 +132,8 @@ async function run() {
     await link.getByText(/این کلید یک بار/).waitFor()
     await link.locator("summary").click()
     await p.setViewportSize({ width: 375, height: 820 });
-    await l("#coupons summary").click();
-    const form = l("#coupons form");
+    await p.goto("/admin#coupons");
+    await l("#coupons .advanced").click();const form = l("#coupons form");
     await form.locator("select").first().selectOption("post /v1/api/Coupons");
     await form.locator("[name=code]").fill("SAVE10");
     await form.locator("[name=kind]").selectOption("percent");
@@ -149,7 +155,7 @@ async function run() {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await l("#team summary").click();
+    await p.goto("/admin#team");
     await click("نقش جدید");
     await l("[name=roleName]").fill("مشاهده تخفیف");
     await l('[value="discount.read"]').check();
@@ -167,10 +173,10 @@ async function run() {
     await staff.locator("[name=Email]").fill("staff@example.org");
     await staff.locator("[name=Password]").fill("staff-demo-1234567");
     await staff.getByRole("button", { name: "ورود", exact: true }).click();
-    await staff.locator("#coupons").waitFor();
+    await staff.locator("#coupons").waitFor({state:"attached"});
     assert.equal(await staff.locator("#team").count(), 0);
-    await staff.locator("#products summary").click()
-    await staff.locator("#products form select").first().waitFor()
+    await staff.goto("/admin#products")
+    await staff.locator("#products .advanced").click();await staff.locator("#products form select").first().waitFor()
     assert.equal(await staff.locator("#products option[value^='post ']").count(),0)
     assert.equal(await staff.locator("[name=price0]").count(),0)
     assert.equal(await staff.locator("#products [role=alert]").count(),0)

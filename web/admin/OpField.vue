@@ -147,8 +147,8 @@ function add() {
       :type="
         ['integer', 'number'].includes(spec.type)
           ? 'number'
-          : spec.format === 'date'
-            ? 'date'
+          : ['date','email','password','url'].includes(spec.format)
+            ? spec.format
             : 'text'
       "
       :step="spec.type === 'integer' ? 1 : 'any'"
@@ -156,6 +156,9 @@ function add() {
       :max="spec.maximum"
       :required="required"
       :maxlength="spec.maxLength"
+      :minlength="spec.minLength"
+      :inputmode="spec.type==='integer'?'numeric':spec.type==='number'?'decimal':undefined"
+      :autocomplete="spec.format==='password'?'new-password':undefined"
       dir="auto"
       v-model="val"
     />

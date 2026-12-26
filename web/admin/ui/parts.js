@@ -75,7 +75,7 @@ export const Pagination = (
       "button",
       {
         type: "button",
-        "aria-label": text || "صفحهٔ " + i.toLocaleString(locale),
+        "aria-label": text || (locale==="fa"?"صفحهٔ ":"Page ") + i.toLocaleString(locale),
         disabled: i < 1 || i > total || (edges && !!text && i === p),
         "aria-current": !text && p === i ? "page" : undefined,
         onClick: () => emit("update:modelValue", i),
@@ -84,11 +84,11 @@ export const Pagination = (
     );
   const start = Math.max(1, Math.min(p - 1, total - 2));
   return h("nav", { class: "ck-pages", "aria-label": label }, [
-    edges && page(1, "اول"),
-    page(p - 1, "قبلی"),
+    edges && page(1,locale==="fa"?"اول":"First"),
+    page(p - 1,locale==="fa"?"قبلی":"Previous"),
     ...Array.from({ length: Math.min(3, total) }, (_, i) => page(start + i)),
-    page(p + 1, "بعدی"),
-    edges && page(total, "آخر"),
+    page(p + 1,locale==="fa"?"بعدی":"Next"),
+    edges && page(total,locale==="fa"?"آخر":"Last"),
   ]);
 };
 Pagination.props = {

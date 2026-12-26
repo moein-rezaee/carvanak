@@ -940,3 +940,15 @@ body.dark #app .action-form .action-heading {
     flex-basis: 100%;
   }
 }
+@media(min-width:961px){
+.market .products:has(#products){display:grid;grid-template-columns: minmax(230px,265px) minmax(0,1fr);column-gap:24px;align-items:start}
+.market .products #products{display:contents}
+.market #products h2{grid-area:1/2;align-self:center;margin-block-end:18px;padding-inline-end:160px}
+.market #products .view-switch{grid-area:1/2;justify-self:end;margin-block-end:18px}
+.market #products .search{grid-area:1/1/5/2;position:sticky;top:12px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:2px}
+.market #products .facets{margin:0;padding:18px;background:var(--bg);border-radius:var(--card);border:1px solid var(--line)}
+.market #products .pair{display:grid;grid-template-columns:1fr;gap:12px}
+.market #products .pair label{font-size:14px}
+.market .products:has(#products)>:not(#products){grid-column:2;min-width:0}
+.market .products:has(#products)>.tiles:not(.rows){grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr))}
+}

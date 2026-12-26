@@ -18,6 +18,7 @@ const id = useId();
     <select
       v-if="options"
       v-bind="$attrs"
+      :aria-required="!!$attrs.required || $attrs.required===''"
       :id="id"
       v-model="value"
       :aria-describedby="id + '-hint'"
@@ -28,6 +29,7 @@ const id = useId();
     <textarea
       v-else-if="multiline"
       v-bind="$attrs"
+      :aria-required="!!$attrs.required || $attrs.required===''"
       :id="id"
       v-model="value"
       :aria-describedby="id + '-hint'"
@@ -36,12 +38,13 @@ const id = useId();
     <input
       v-else
       v-bind="$attrs"
+      :aria-required="!!$attrs.required || $attrs.required===''"
       :id="id"
       v-model="value"
       :aria-describedby="id + '-hint'"
       :aria-invalid="!!error"
     />
-    <small :id="id + '-hint'" aria-live="polite"
+    <small :id="id + '-hint'" :class="{'ck-error':error}" aria-live="polite"
       >{{ error || help
       }}<span v-if="counter && !error && $attrs.maxlength">
         {{ String(value ?? "").length }} از {{ $attrs.maxlength }} نویسه</span

@@ -1,9 +1,12 @@
 <script setup>
-import { useId, ref, nextTick } from "vue";
+import { watch, useId, ref, nextTick } from "vue";
 const props = defineProps({ items: Array, label: String });
 const index = defineModel({ default: 0 }),
   id = useId(),
   bar = ref();
+watch(()=>props.items.length,n=>{
+  if(index.value>=n)index.value=Math.max(0,n-1)
+})
 function move(e) {
   const n = props.items.length,
     step = getComputedStyle(bar.value).direction === "rtl" ? -1 : 1;

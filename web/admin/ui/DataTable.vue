@@ -33,7 +33,7 @@ const props = defineProps({
   locale: { default: "fa" },
   delay: { default: 250 },
 });
-const emit = defineEmits(["retry", "loaded", "load-error"]);
+const emit = defineEmits(["retry", "loaded", "load-error", "visible"]);
 const selected = defineModel("selected", { default: () => [] });
 const f = computed(() => ({
   pagination: true,
@@ -125,6 +125,7 @@ const visible = computed(() =>
     ? processed.value
     : slicePage(processed.value, page.value, count.value),
 );
+watch(visible, rows => emit("visible",rows), { immediate:true })
 watch(
   [() => props.loadPage, params, page, count, attempt],
   async ([load, query, current, limit], _, cleanup) => {
@@ -561,7 +562,7 @@ const sortKey = ref("");
         :aria-label="title"
         :class="{ 'dt-sticky': f.sticky }"
         :style="{
-          width: columns.reduce((s, c) => s + width(c), extra * 48) + 'px',
+          width: columns.reduce((s, c) => s + width(c), extra * 48 + (f.actions ? 48 : 0)) + 'px',
         }"
       >
         <colgroup>
@@ -572,7 +573,7 @@ const sortKey = ref("");
             :key="c.key"
             :style="{ width: width(c) + 'px' }"
           />
-          <col v-if="f.actions" style="width: 48px" />
+          <col v-if="f.actions" style="width: 96px" />
         </colgroup>
         <thead>
           <tr>
@@ -642,7 +643,7 @@ const sortKey = ref("");
                 "
               ></span>
             </th>
-            <th v-if="f.actions" scope="col">
+            <th class="dt-actions" v-if="f.actions" scope="col">
               <span class="ck-hidden">عملیات</span>
             </th>
           </tr>
@@ -687,7 +688,7 @@ const sortKey = ref("");
                   }}</bdi></slot
                 >
               </td>
-              <td v-if="f.actions"><slot name="actions" :row="r" /></td>
+              <td class="dt-actions" v-if="f.actions"><slot name="actions" :row="r" /></td>
             </tr>
             <tr v-if="f.details && expanded.has(key(r))">
               <td :colspan="columns.length + extra">

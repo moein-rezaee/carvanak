@@ -86,9 +86,9 @@ export const stories = [
     "Alert · Toast",
     "bell",
     "خطای نیازمند اقدام را در صفحه نگه دارید. پیام شناور را برای نتیجهٔ کوتاه استفاده کنید.",
-    "tone, toast",
+    "tone, message, duration (ms), dismiss",
     "dismiss",
-    '<Notice tone="info">اطلاعات به‌روز شد</Notice>',
+    '<Toast tone="success" :duration="5000" message="اطلاعات به‌روز شد" @dismiss="clear" />',
   ],
   [
     "loading",
@@ -160,6 +160,7 @@ export const stories = [
     "href",
     '<Breadcrumb :items="path" />',
   ],
+ ["sidebar","منوی مدیریت","Workspace navigation","panel-right","جست‌وجو، باز و بسته کردن گروه‌ها و انتخاب بخش با صفحه‌کلید را امتحان کنید.","links, search, storageKey","click, input","workspace(bar, search, translate, storageKey)"],
 ].map(([id, title, en, icon, help, props, event, code], i) => ({
   id,
   title,

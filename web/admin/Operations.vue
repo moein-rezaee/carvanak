@@ -1,5 +1,9 @@
 <script setup>
 import { ref, computed, shallowRef, onMounted, onUnmounted } from "vue";
+import Overlay from "./ui/Overlay.vue"
+import Toast from "./ui/Toast.vue"
+import Button from "./ui/Button.vue";
+import {Notice, Empty} from "./ui/parts";
 import DataTable from "./ui/DataTable.vue";
 import OpField from "./OpField.vue";
 import OpValue from "./OpValue.vue";
@@ -25,6 +29,19 @@ const grants = document.querySelector("#app").dataset.grants.split(" "),
   owner = grants.includes("owner"),
   write = owner || grants.includes(p.module + ".write");
 const op = computed(() => ops.value.find((x) => x.key === selected.value));
+const advanced=ref(false),quick=ref(false)
+const homeOp=computed(()=>ops.value.find(a=>a.path===p.home&&a.method==="get")||ops.value.find(a=>a.method==="get"))
+const additions=computed(()=>ops.value.filter(a=>a.method==="post"&&/\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|Invoice|issue|Send)$/.test(a.path)))
+function launch(a,row){
+ const props=Object.values(a.schema.properties||{})
+ quick.value=a.method!=="get"&&!a.binary&&a.schema.type!=="array"&&props.length+a.params.length<=5&&!props.some(s=>s.$ref||["object","array"].includes(s.type))
+ choose(a,row)
+}
+function back(){
+ if(busy.value)return
+ quick.value=advanced.value=false
+ if(homeOp.value){choose(homeOp.value);run()}
+}
 const jumps = computed(() => {
   const value = selectedRow.value;
   if (!value) return [];
@@ -115,7 +132,7 @@ const display = computed(
   () => rows.value?.map((row, i) => ({ ...row, _idx: i })) || [],
 );
 const cols = computed(() => {
-  const keys = Object.keys(display.value[0] || {}).filter(
+  const keys = Array.from(new Set(display.value.flatMap(row=>Object.keys(row)))).filter(
     (k) =>
       k !== "_idx" &&
       display.value.some((r) => r[k] != null && typeof r[k] !== "object"),
@@ -143,12 +160,12 @@ const cols = computed(() => {
   ];
   return [...new Set(first.concat(keys))]
     .filter((k) => keys.includes(k))
-    .slice(0, 5)
+
     .map((key) => ({
       key,
       label: label(key, t),
       width: 150,
-      type: typeof display.value[0][key] === "number" ? "number" : "text",
+      type: typeof display.value.find(r=>r[key]!=null)?.[key] === "number" ? "number" : "text",
       format: (v) =>
         typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) : v,
     }));
@@ -211,6 +228,7 @@ function choose(a, row) {
 async function toggle(e) {
   opened.value = e.target.open;
   if (!opened.value) {
+    quick.value=advanced.value=false
     detail.value = result.value = undefined;
     file.value = null;
     params.value = {};
@@ -297,6 +315,7 @@ async function run() {
     if (!opened.value) return;
     result.value = out;
     if (a.method !== "get") {
+      quick.value=false
       notice.value = t("عملیات انجام شد.", "Saved.");
       if (a.path === "/tickets/reply") {
         choose(ops.value.find((x) => x.path === "/tickets/find"));
@@ -350,30 +369,24 @@ const selectedRow = computed(
     <summary>{{ title }} <small v-if="!write">{{t("فقط خواندن","Read only")}}</small></summary>
     <template v-if="opened">
       <Team v-if="module === 'identity'" :t="t" />
-      <p v-if="error" role="alert">{{ error }}</p>
-      <p v-if="notice" role="status">{{ notice }}</p>
+      <Toast :message="error" tone="danger" @dismiss="error=''"/>
+      <Toast :message="notice" tone="success" :duration="5000" @dismiss="notice=''"/>
       <template v-if="op">
         <div class="op-actions">
-          <button
-            :disabled="busy"
-            class="link"
-            @click="
-              choose(
-                ops.find((a) => a.path === home && a.method === 'get') ||
-                  ops.find((a) => a.method === 'get'),
-              );
-              run();
-            "
-          >
-            {{ t("بازگشت به فهرست", "Back to list") }}</button
-          ><a :href="'/admin/docs/' + module">Scalar ↗</a>
+          <Button v-if="op!==homeOp || detail" :disabled="busy" variant="outline" @click="back">{{t("بازگشت به فهرست","Back to list")}}</Button>
+          <template v-else>
+            <Button v-for="a in additions" :key="a.key" :disabled="busy" @click="launch(a)">{{a.title}}</Button>
+            <button type="button" class="link advanced" :aria-expanded="advanced" @click="advanced=!advanced">{{t("فیلترها و عملیات دیگر","Filters and more actions")}}</button>
+          </template>
         </div>
-        <form class="action-form" :data-method="op.method" @submit.prevent="run">
+        <component :is="quick?Overlay:'div'" v-bind="quick?{modelValue:true,title:op.title}:{}" @update:model-value="v=>{if(!v)back()}">
+        <Notice v-if="quick && error" tone="danger">{{error}}</Notice>
+        <form v-show="advanced || op!==homeOp || (!rows && !busy)" class="action-form" :data-method="op.method" @submit.prevent="run">
           <div class="action-heading">
           <strong>{{op.title}}</strong>
           <span>{{op.method==="get"?t("مشاهده","Read"):op.method==="delete"?t("حذف","Delete"):op.method==="post"?t("ثبت یا اجرا","Submit"):t("ویرایش","Edit")}}</span>
           </div>
-          <label
+          <label v-show="advanced || (!quick && !rows && op===homeOp)"
             >{{ t("عملیات", "Action")
             }}<select
               :value="selected"
@@ -431,11 +444,13 @@ const selectedRow = computed(
               "Amounts in IRR. Review before submitting.",
             )
           }}</small>
-          <button class="execute" :disabled="busy">
+          <Button class="execute" type="submit" :tone="op.method==='delete'?'danger':'primary'" :busy="busy">
             {{ busy ? t("در حال اجرا…", "Working…") : op.title }}
-          </button>
+          </Button>
         </form>
+        </component>
         <template v-if="rows">
+          <small v-if="paged && rows.length">{{ t('جست‌وجو، فیلتر و مرتب‌سازی جدول روی همین صفحه انجام می‌شود.', 'Table search, filters and sorting apply to this page.') }}</small>
           <DataTable
             v-if="cols.length"
             :key="selected + page"
@@ -444,7 +459,8 @@ const selectedRow = computed(
             :rows="display"
             row-key="_idx"
             :views="['table', 'cards', 'list']"
-            :features="{ actions: true, filters: true }"
+            :features="{ actions:true, filters:true, hide:true, density:true, reorder:true, pin:true, persist:true, pagination:!paged, size:!paged }"
+            :storage-key="anchor+'-'+selected"
             :locale="t('fa', 'en')"
           >
             <template #actions="{ row }"
@@ -455,11 +471,12 @@ const selectedRow = computed(
                 :aria-label="t('جزئیات', 'Details')"
                 @click="openRow(row)"
               >
-                •••
+                {{t("جزئیات","Details")}}
               </button></template
             >
           </DataTable>
-          <p v-else>{{ t("هنوز رکوردی وجود ندارد.", "No records yet.") }}</p>
+          <OpValue v-else-if="rows.length" :value="rows" :t="t" />
+          <Empty v-else :title="t('هنوز رکوردی وجود ندارد.', 'No records yet.')"/>
           <div v-if="paged" class="op-actions">
             <button :disabled="busy || page <= 1" @click="move(-1)">
               {{ t("قبلی", "Previous") }}</button
@@ -483,8 +500,8 @@ const selectedRow = computed(
           }}
         </p>
         <OpValue
-          v-if="detail || (!rows && result)"
-          :value="detail || result"
+          v-if="detail != null || (!rows && result != null)"
+          :value="detail ?? result"
           :t="t"
         />
         <template v-if="result?.ticket"
@@ -509,7 +526,7 @@ const selectedRow = computed(
             v-for="a in links"
             :key="a.key"
             :disabled="busy"
-            @click="choose(a, selectedRow)"
+            @click="launch(a, selectedRow)"
           >
             {{ a.title }}
           </button>

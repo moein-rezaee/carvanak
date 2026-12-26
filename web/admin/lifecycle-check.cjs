@@ -49,11 +49,15 @@ async function run() {
     await l("[name=Password]").fill("local-demo-1234567");
     await click("ساخت فروشگاه");
     await p.waitForURL("**/admin");
+    await p.goto("/admin#products");
+    await click("افزودن کالا");
     await l("[name=Name]").fill("کوله‌پشتی سفر");
     await l("[name=price0]").fill("900");
     await l("[name=stock0]").fill("7");
     await click("انتشار کالا");
-    await p.waitForURL("http://" + address + "/");
+    await p.waitForURL("**/admin#products");
+    await l(".edit-product").first().waitFor();
+    await p.goto("/");
     await l("article h2 a").first().click();
     const productURL = p.url();
     const modules = fs
@@ -77,7 +81,8 @@ async function run() {
         for (const m of modules)
           if (m.requires?.some((id) => off.has(id))) off.add(m.id);
       await p.goto("/admin/modules");
-      const visible = await l(".module-index article").evaluateAll((rows) =>
+      await l(".module-index .dt").waitFor();
+      const visible = await l(".module-index .dt strong[id]").evaluateAll((rows) =>
         rows.map((r) => r.id),
       );
       assert.deepEqual(

@@ -28,7 +28,7 @@ onUnmounted(() => clearTimeout(timer));
 <template>
   <label class="ck-search"
     ><slot /><input
-      type="search"
+      type="search" autocomplete="off" enterkeyhint="search"
       v-model="draft"
       :aria-label="label"
       :placeholder="label"

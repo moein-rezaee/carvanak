@@ -47,9 +47,31 @@ func variants(s catalog.Service, authenticate catalogAuthenticator) http.Handler
 			w.WriteHeader(503)
 			return
 		}
+		requested := r.URL.Query()["preview"]
+		if len(requested) > 100 {
+			bad(w, "ValidationFailed")
+			return
+		}
+		ids := map[string]bool{}
+		for _, id := range requested {
+			ids[id] = true
+		}
+		cards := []catalog.ProductDTO{}
+		for _, i := range snap.Items {
+			if len(ids) > 0 && !ids[i.Id] {
+				continue
+			}
+			cards = append(cards, catalog.ProductDTO{Code: i.Code, Media: snap.Media[strings.ToLower(strings.TrimSpace(i.Code))]})
+		}
+		if len(ids) > 0 {
+			s.Media.Fill(r.Context(), cards, false)
+		}
 		rows := []any{}
 		for _, i := range snap.Items {
-			row := map[string]any{"item": i, "revision": i.Revision, "price": i.NativePrice, "images": snap.Media[strings.ToLower(strings.TrimSpace(i.Code))]}
+			if len(ids) > 0 && !ids[i.Id] {
+				continue
+			}
+			row := map[string]any{"item": i, "revision": i.Revision, "price": i.NativePrice, "images": cards[len(rows)].Media}
 			rows = append(rows, row)
 		}
 		reply(w, 200, map[string]any{"rows": rows, "units": snap.Units, "minimumStock": snap.MinimumStock})

@@ -31,7 +31,11 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/admin/docs/")
 	if _, ok := registered.specs[id]; ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; worker-src blob:; frame-ancestors 'none'; base-uri 'none'")
+		ancestor := "'none'"
+		if r.URL.Query().Get("panel") == "1" {
+			ancestor = "'self'"
+		}
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; worker-src blob:; frame-ancestors "+ancestor+"; base-uri 'none'")
 		url := "/admin/docs/" + id + "/openapi.json"
 		if id == "integration" {
 			url = "/api/v1/openapi.json"
@@ -78,7 +82,7 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 				return
 			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 			moduleIndex.Execute(w, struct {
 				Fa      bool
 				Modules []module

@@ -11,6 +11,7 @@ import {
 const props = defineProps({
   label: { type: String, required: true },
   options: { type: Array, required: true },
+  required:Boolean,
   multiple: Boolean,
   searchable: Boolean,
   grouped: Boolean,
@@ -194,6 +195,8 @@ onUnmounted(() => document.removeEventListener("pointerdown", outside));
     <div class="ck-entry">
       <input
         role="combobox"
+        :aria-required="required"
+        :required="required && !values.some(v=>v!=null && v!=='')"
         :id="id"
         :aria-expanded="open"
         :aria-controls="id + '-list'"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import {normalize} from "./ui/normalize";
 import MediaPicker from "./MediaPicker.vue";
 import DatePicker from "./ui/DatePicker.vue";
 import ComboBox from "./ui/ComboBox.vue";
@@ -51,7 +52,7 @@ const dates = {
 };
 function reset(row?: Row) {
   const data = row
-    ? { ...row }
+    ? { ...(rows.value.find(x=>x.id===row.id) || row) }
     : nav
       ? {
           location: place.value,
@@ -166,17 +167,32 @@ function path(x: Row, list: Row[]) {
   }
   return names.join(" / ");
 }
-const parents = computed(() =>
-  (nav ? subset.value : rows.value.filter((x) => x.kind === "category")).filter(
-    (x) => x.id !== draft.value.id,
-  ),
-);
-const shown = computed(() =>
-  subset.value
-    .filter((x) => x.title.includes(filter.value))
-    .map((x) => ({ ...x, label: path(x, nav ? subset.value : rows.value) }))
-    .sort((a, b) => a.label.localeCompare(b.label)),
-);
+const tree = computed(() => {
+  const list=nav?subset.value:rows.value.filter(x=>x.kind==="category")
+  const children=new Map<string,Row[]>(),ids=new Set(list.map(x=>x.id))
+  for(const x of list){
+    const parent=ids.has(x.parent)?x.parent:""
+    if(!children.has(parent))children.set(parent,[])
+    children.get(parent)!.push(x)
+  }
+  const result:Row[]=[],seen=new Set()
+  function walk(id:string,depth:number,blocked:boolean){
+    for(const x of (children.get(id)||[]).sort((a,b)=>a.position-b.position||a.title.localeCompare(b.title,"fa"))){
+      if(seen.has(x.id))continue
+      seen.add(x.id)
+      const omit=blocked||x.id===draft.value.id
+      result.push({...x,depth,omit,label:path(x,list),branch:children.has(x.id)})
+      walk(x.id,depth+1,omit)
+    }
+  }
+  walk("",0,false)
+  return result
+})
+const parents=computed(()=>tree.value.filter(x=>!x.omit))
+const shown=computed(()=>{
+ const source=nav||kind.value==="category"?tree.value:subset.value.map(x=>({...x,label:path(x,rows.value),depth:0}))
+ return source.filter(x=>normalize(x.label).includes(normalize(filter.value)))
+})
 function options(k: string) {
   const src =
     k === "product"
@@ -283,14 +299,14 @@ function preview(v: Row) {
           {{ t("هنوز موردی برای نمایش نیست.", "No entries to display.") }}
         </p>
         <ul>
-          <li v-for="v in shown" :key="v.id">
+          <li v-for="v in shown" :key="v.id" :class="{child:v.depth}" :style="{paddingInlineStart:Math.min(v.depth,5)*14+'px'}">
             <button
               type="button"
               class="link"
               @click="reset(v)"
               :aria-pressed="draft.id === v.id"
             >
-              <bdi>{{ v.label }}</bdi><small>{{
+              <bdi :title="v.label"><span v-if="v.depth" aria-hidden="true">↳ </span>{{ v.depth && !filter ? v.title : v.label }}</bdi><small>{{
                 !v.published
                   ? t("پیش‌نویس", "Draft")
                   : v.start && Date.parse(v.start) > Date.now()
@@ -375,15 +391,9 @@ function preview(v: Row) {
               }}<input v-model="tags" /></label
           ></template>
         </template>
-        <label v-if="nav || kind === 'category' || kind === 'article'"
-          >{{ nav ? t("والد", "Parent") : t("دستهٔ بالادست", "Parent topic")
-          }}<select name="parent" v-model="draft.parent">
-            <option value="">{{ t("ریشه", "Root") }}</option>
-            <option v-for="v in parents" :value="v.id">
-              {{ path(v, parents) }}
-            </option>
-          </select></label
-        >
+        <ComboBox v-if="nav || kind === 'category' || kind === 'article'" searchable
+          v-model="draft.parent" :label="nav?t('والد','Parent'):t('دستهٔ بالادست','Parent topic')"
+          :options="[{value:'',label:t('ریشه','Root')},...parents.map(v=>({label:v.label,value:v.id}))]"/>
         <template
           v-if="
             nav
@@ -413,15 +423,7 @@ function preview(v: Row) {
           />
         </template>
         <template v-if="nav && !['group', 'link'].includes(draft.kind)">
-          <label
-            >{{ t("مقصد", "Destination")
-            }}<select required v-model="draft.target" name="target">
-              <option value="">—</option>
-              <option v-for="v in options(draft.kind)" :value="v.value">
-                {{ v.label }}
-              </option>
-            </select></label
-          >
+          <ComboBox searchable :label="t('مقصد','Destination')" v-model="draft.target" :options="options(draft.kind)" required/>
           <label
             class="pub-check"
             v-if="['topic', 'category'].includes(draft.kind)"

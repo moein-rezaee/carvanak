@@ -632,3 +632,8 @@
     gap: 10px;
   }
 }
+.dt .dt-actions{white-space:nowrap;vertical-align:middle}
+@container (min-width:640px){
+ .dt .dt-actions{position:sticky;inset-inline-end:0;z-index:1;background:var(--bg);border-inline-start:1px solid var(--line)}
+ .dt th.dt-actions{z-index:3}
+}

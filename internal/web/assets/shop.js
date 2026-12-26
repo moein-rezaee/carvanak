@@ -510,6 +510,11 @@
 
 (() => {
   const fa = document.documentElement.lang === "fa";
+  const wide = matchMedia("(min-width:961px)");
+  for (const filters of document.querySelectorAll("#products .facets")) {
+    if(wide.matches)filters.open=true;
+    wide.addEventListener("change",()=>{filters.open=wide.matches});
+  }
   for (const bar of document.querySelectorAll(".view-switch")) {
     const tiles = bar.closest(".products").querySelector(".tiles");
     if (!tiles) continue;

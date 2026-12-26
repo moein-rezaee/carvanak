@@ -1,13 +1,17 @@
 <script setup>
-import { ref, watch, useId } from "vue";
+import { onBeforeUnmount, ref, watch, useId } from "vue";
 defineProps({ title: String, drawer: Boolean });
 const open = defineModel({ default: false }),
   el = ref(),
   id = useId();
+let previous
+onBeforeUnmount(()=>{if(el.value?.open)el.value.close()})
 watch(
   [open, el],
   ([visible, d]) => {
-    if (d) visible ? d.showModal() : d.close();
+    if(!d)return
+    if(visible&&!d.open){previous=document.activeElement;d.showModal()}
+    else if(!visible&&d.open)d.close()
   },
   { flush: "post" },
 );
@@ -18,7 +22,7 @@ watch(
     class="ck-overlay"
     :class="{ 'ck-drawer': drawer }"
     :aria-labelledby="id"
-    @close="open = false"
+    @close="open = false; previous?.focus()"
     @click.self="el.close()"
   >
     <div>

@@ -1,3 +1,7 @@
+# ۶.۱۴ · [قرارداد صفحه و کنترل](ux-audit.md)
+
+مرجع اجرایی [پلی‌بوک](../web/preview/controls.html) و منبع مشترک `web/admin/ui` است. DataTable رویداد visible را برای دریافت رسانهٔ ردیف‌های قابل مشاهده منتشر می‌کند. Toast با message و tone و duration به میلی‌ثانیه و رویداد dismiss کار می‌کند. صفر یعنی بستن دستی. نگه داشتن اشاره‌گر یا تمرکز روی پیام زمان‌سنج را متوقف می‌کند. رنگ‌ها شامل default، primary، info، success، warning و danger هستند.
+
 # کنترل‌های اتمیک · مرحلهٔ ۶.۲.۲
 
 [جدول تعاملی](../web/preview/table.html) · [راهنمای امکانات و قرارداد](data-table.md)

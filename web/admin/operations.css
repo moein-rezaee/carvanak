@@ -279,8 +279,8 @@ body[data-mode="admin"] {
 }
 /* One workspace per deep link. Keep mounted editors and drafts intact. */
 body.focused #overview,
-body.focused #app > :not(:target):not(.create-product),
-body.focused:not(.catalog-editor) #app > .create-product {
+body.focused #app > :not(.current-page),
+body[data-mode="admin"]:not(.focused) #app {
   display: none !important;
 }
 body.focused #app > :target:not(#products),
@@ -579,3 +579,84 @@ body.focused #app > #products.op {
 }
 #app .dt .dt-views button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:8px;min-width:40px}
 #app .dt svg{flex:none}
+.nav-drawer{width:min(330px,94vw);height:100dvh;max-height:100dvh;max-width:100%;margin:0;margin-inline-end:auto;background:var(--bg);color:var(--ink);border:0;padding:16px;border-start-end-radius:var(--card);border-end-end-radius:var(--card)}
+.nav-drawer::backdrop{background:#10182780}
+.nav-drawer .admin-search{width:100%;margin-block:10px}
+.nav-drawer>button{width:100%;margin-block-end:12px;background:var(--primary);color:white}
+body:has(.nav-drawer[open]){overflow:hidden}
+body[data-mode=admin] .nav-drawer nav.workbar{display:flex;position:static;width:100%;max-width:none;flex-flow:column nowrap;gap:4px;overflow:visible;padding:0;border:none}
+body[data-mode=admin] .nav-drawer:not([open]){display:none}
+body[data-mode=admin]>header button.nav-toggle{width:44px;height:44px}
+@media(min-width:1051px){
+body[data-mode=admin].nav-small{--rail:78px}
+.nav-small nav.workbar{padding:10px}
+.nav-small .workbar a:not([hidden]),body.nav-small>header .brand{font-size:0;gap:0;justify-content:center}
+.nav-small .workbar details:not([hidden]){display:contents}
+.nav-small .workbar details summary{display:none}
+.nav-small .workbar details::details-content{content-visibility:visible}
+.nav-small .workbar a:not([hidden]){padding:12px}
+}
+body[data-mode=guides]{--soft:#f5f7fa;--line:#e1e6ec;--ink:#202935;background:var(--soft)}
+main.module-index[data-v-app]{display:block;width:min(94%,1420px)}
+.module-index .dt{display:block;background:var(--bg);border:1px solid var(--line);border-radius:var(--card);padding:16px}
+.module-index .dt header{width:auto;height:auto}
+.module-index .dt button{width:auto;background:var(--soft);color:var(--ink);min-height:44px}
+.module-index .dt button[aria-pressed=true]{background:var(--primary);color:white}
+.module-index .dt svg{width:18px;height:18px;flex:none}
+.module-index .dt a{display:inline-flex;align-items:center;min-height:40px;margin:3px;padding:6px 12px;text-decoration:none}
+.module-index .dt :is(th,td){white-space:normal;overflow-wrap:anywhere;line-height:1.75}
+.module-index .dt section{display:block}
+.module-index .dt article{padding:12px}
+@media(max-width:700px){.module-index .dt{padding:4px}.module-index .dt .dt-views button{padding:7px}}
+#app .publisher li.child{border-inline-start:1px solid var(--line);margin-inline-start:8px}
+#app .publisher li button[aria-pressed=true]{color:var(--primary-text);background:var(--primary-soft);border-color:var(--primary)}
+#app .publisher .ck-entry button{width:44px;min-width:44px;background:var(--soft);color:var(--ink);padding:4px}
+#app .publisher .ck-entry input{border:none;background:transparent}
+#app .publisher .ck-entry{background:var(--bg);border-radius:var(--control);border:1px solid var(--line)}
+#app .dt .dt-description dl{overflow-wrap:anywhere}
+#app .dt .dt-scroll{overscroll-behavior-inline:contain}
+
+/* A route owns the entire work area. Keep inactive drafts mounted. */
+body[data-mode="admin"]{--panel-gap:12px;--panel-control:36px;--panel-size:14px;font-size:var(--panel-size)}
+body[data-mode="admin"]>header{min-height:60px;padding-block:8px;gap:8px}
+body[data-mode="admin"] #app>.current-page{grid-column:1/-1;width:100%;max-width:none;min-width:0;margin:0;padding:var(--panel-gap)}
+body[data-mode="admin"] #app{padding-block:0 24px;margin-block-start:0}
+body[data-mode="admin"] #app>details[open]>summary{font-size:16px;margin-block-end:12px;padding-block-end:10px}
+body[data-mode="admin"] #app :is(h1,h2){font-size:17px}
+body[data-mode="admin"] :is(button,a):has(>svg){display:inline-flex;align-items:center;gap:8px}
+body[data-mode="admin"] :is(button,a)>svg{flex:none;vertical-align:middle}
+body[data-mode="admin"] .page-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:min(94%,1320px);margin:10px auto;font-size:13px}
+body[data-mode="admin"] .page-tools:empty{display:none}
+.page-tools a{color:var(--ink);padding:6px 9px;border-radius:var(--control);text-decoration:none}
+.page-tools a:hover{background:var(--soft)}
+.page-tools a:nth-last-child(2):has(+a[href$=".json"]){margin-inline-start:auto}
+#reference iframe{width:100%;height:calc(100dvh - 160px);border:0}
+#app #products .dt{min-width:0;width:100%;padding:10px}
+#app #products .edit-product{width:auto;padding:5px 8px;font-size:13px;color:var(--primary-text);background:var(--primary-soft)}
+#app #products form,#app .create-product{max-width:780px;margin-inline:auto}
+#app .module-index .dt a{padding:4px 8px;min-height:32px;font-size:13px}
+#app .module-index .dt{border:0;padding:0}
+@media(min-width:901px) and (pointer:fine){
+ body[data-mode="admin"] #app :is(button,input,select):not([type=checkbox],[type=radio],[type=file],.ck-square,.ck-day){min-height:var(--panel-control);font-size:13px;padding-block:5px}
+ body[data-mode="admin"] #app .dt :is(td,th){padding-block:7px;font-size:13px}
+ body[data-mode="admin"] .workbar :is(a,summary){min-height:36px;font-size:13px;padding-block:6px}
+}
+#app .dt{display:block;color:var(--ink)}
+#app .dt button:not(.ck-button,.edit-product){width:auto;background:var(--soft);color:var(--ink);padding:6px 10px}
+#app .dt button[aria-pressed=true]:not(.ck-button){background:var(--primary);color:var(--on-primary,white)}
+#app .dt .ck-button{width:auto}
+#app .dt .dt-views{gap:4px}
+#app .dt .dt-scroll{max-width:100%;overflow:auto}
+#app .dt .dt-photo img{object-fit:cover}
+#app .dt .dt-records{display:grid;min-width:0}
+#app .dt input[type=checkbox]{width:auto}
+#app .ck-toast button{background:transparent;color:inherit;width:36px}
+#app>section.current-page{display:block}
+#app .op .op-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:8px}
+#app .op .ck-overlay{width:min(94vw,540px);max-height:88dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--card)}
+#app .op .ck-overlay>div{padding:16px}
+#app .op .ck-overlay .op-fields{grid-template-columns:1fr}
+#app .op .ck-overlay .action-heading{display:none}
+#app .op .ck-overlay .between{display:flex;align-items:center;justify-content:space-between}
+#app .op .ck-overlay .icon{width:36px}
+#app .op .dt td:last-child button{white-space:nowrap}

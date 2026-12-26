@@ -1,5 +1,6 @@
 <script setup>
 defineProps({
+  type:{default:"button"},
   tone: { default: "primary" },
   variant: { default: "solid" },
   size: { default: "md" },
@@ -10,7 +11,7 @@ defineProps({
 </script>
 <template>
   <button
-    type="button"
+    :type="type"
     class="btn ck-button"
     :class="{ 'ck-square': iconLabel }"
     :aria-label="iconLabel"

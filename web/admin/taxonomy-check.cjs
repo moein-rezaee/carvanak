@@ -49,33 +49,42 @@ async function run() {
     await l("[name=Password]").fill("local-demo-1234567");
     await click("ساخت فروشگاه");
     await p.waitForURL("**/admin");
+    await p.goto("/admin#products");
+    await click("افزودن کالا");
     await l("[name=Name]").fill("کوله‌پشتی سفر");
     await l("[name=price0]").fill("900");
     await l("[name=stock0]").fill("7");
     await click("انتشار کالا");
-    await p.waitForURL("http://" + address + "/");
+    await p.waitForURL("**/admin#products");
+    await l(".edit-product").first().waitFor();
+    await p.goto("/");
     await p.goto("/admin");
-    await click("دریافت امتیازها");
+    await p.goto("/admin#ratings");await click("دریافت امتیازها");
     await p.getByText("امتیازی در صف نیست.").waitFor();
-    await click("دریافت دیدگاه‌ها");
+    await p.goto("/admin#reviews");await click("دریافت دیدگاه‌ها");
     await p.getByText("صف بررسی خالی است.").waitFor();
-    await l('a[href="/admin/modules"]').click();
-    const modules = await l(".module-index article").evaluateAll((nodes) =>
-      nodes.map((el) => el.id),
+    await l('a[href="#registry"]').click();
+    await l(".module-index .dt").waitFor();
+    const modules = await l(".module-index .dt strong[data-module-id]").evaluateAll((nodes) =>
+      nodes.map((el) => el.dataset.moduleId),
     );
     assert.equal(modules.length, 20);
+    await l('#registry a[href="/admin/docs/catalog"]').click();
+    await p.frameLocator("#reference iframe").locator("#api-reference").waitFor({state:"attached"});
+    await p.goto("/admin/modules");
     for (const id of modules) {
       const spec = JSON.parse(
         fs.readFileSync("internal/web/" + id + ".openapi.json", "utf8"),
       );
       const label = Object.values(Object.values(spec.paths)[0])[0].summary;
       assert.ok(label, id);
-      await l("#" + id + ' a[href="/admin/docs/' + id + '"]').click();
+      await l('a[href="/admin/docs/' + id + '"]').click();
       await p
         .getByText(label, { exact: true })
         .first()
         .waitFor({ timeout: 8000 });
       await p.goto("/admin/modules");
+      await l(".module-index .dt").waitFor();
     }
     await l('a[href="/admin#library"]').click();
     await l("#library[open]").waitFor({ timeout: 3000 });
@@ -86,13 +95,13 @@ async function run() {
     await click("بارگذاری");
     await l(".library-shell .asset img").waitFor();
     await l(".library-shell").screenshot({ path: "bin/media-admin.png" });
-    await l(".library-shell summary").click();
-    await l(".variant").first().click();
+    await p.goto("/admin#products");
+    await l(".edit-product").first().click();
     await click("افزودن تصویر کالا");
     await l("dialog[open] .asset").first().click();
     await click("ذخیره تغییرات");
-    await l(".variant").first().waitFor({ timeout: 3000 });
-    await l("#taxonomy summary").click();
+    await l(".edit-product").first().waitFor({ timeout: 3000 });
+    await l("#products .dt-photo img").first().waitFor();await p.goto("/admin#taxonomy");
     const add = async (name, parent) => {
       await click("افزودن");
       await l("#taxonomy form input").first().fill(name);
@@ -137,7 +146,7 @@ async function run() {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await l(".library-shell summary").click();
+    await p.goto("/admin#library");
     await l(".library-shell .asset").first().waitFor();
     assert.ok(
       await p.evaluate(
@@ -152,7 +161,7 @@ async function run() {
     );
     await p.goto("/");
     await l('img[src*="/media/library/"]').first().waitFor({ timeout: 3000 });
-    await l(".facets summary").click();
+    if (!(await l(".facets").evaluate(x=>x.open))) await l(".facets summary").click();
     await l("[name=categoryId]").selectOption({ label: "سفر" });
     await l("[name=brandId]").selectOption({ label: "پارس" });
     await l('.facets select[name^="attr."]').selectOption({ label: "پارچه" });
@@ -190,6 +199,7 @@ async function run() {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
       await p.goto("/admin/modules");
+      await l(".module-index .dt").waitFor();
       assert.equal(await l("#ratings").count(), disabled ? 0 : 1);
       for (const path of [
         "/admin/docs/ratings",
@@ -203,7 +213,7 @@ async function run() {
         );
       }
       await p.goto("/admin");
-      await l("#reviews").waitFor();
+      await l("#reviews").waitFor({state:"attached"});
       assert.equal(await l("#ratings").count(), disabled ? 0 : 1);
       await p.goto(productURL);
       await l("#feedback h2").waitFor();

@@ -54,8 +54,9 @@ async function run() {
       if (await root.evaluate((x) => x.tagName === "DETAILS" && !x.open))
         await root.locator("summary").first().click();
       if (await root.evaluate((x) => x.classList.contains("op")))
-        await root.locator("form select").first().waitFor();
+        await root.locator("form select").first().waitFor({state:"attached"});
       await shot(id, root);
+      if(await root.locator(".advanced").count())await root.locator(".advanced").click();
       const action = root.locator(".action-form > label select").first();
       if (await action.count()) {
         const choices = await action.locator("option").allTextContents();
@@ -82,7 +83,7 @@ async function run() {
       }
     }
     for (const [id, path, selector] of [
-      ["modules", "/admin/modules", ".module-index"],
+      ["modules", "/admin#registry", ".module-index .dt"],
       ["about", "/pages/about", ".reading"],
       ["contact", "/pages/contact", ".reading"],
       ["blog", "/blog", ".reading"],

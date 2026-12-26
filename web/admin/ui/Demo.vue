@@ -1,4 +1,6 @@
 <script setup>
+import Toast from "./Toast.vue"
+const toastTone=ref("success"),timed=ref(false)
 import ComboBox from "./ComboBox.vue";
 import DatePicker from "./DatePicker.vue";
 import { today, iso } from "./calendar.js";
@@ -219,9 +221,9 @@ const settings = computed(() => ({
   <div v-else-if="id === 'notice'" class="stack">
     <Notice tone="warning">تنها ۲ عدد از این کالا باقی مانده است.</Notice
     ><Button @click="toast = true">نمایش پیام</Button
-    ><Notice v-if="toast" toast tone="success" @dismiss="toast = false"
-      >تغییرات ذخیره شد.</Notice
-    >
+    ><label>رنگ پیام<select v-model="toastTone"><option v-for="tone in ['default','primary','success','info','warning','danger']" :key="tone">{{tone}}</option></select></label>
+    <label><input v-model="timed" type="checkbox"> بستن خودکار پس از ۵ ثانیه</label>
+    <Toast v-if="toast" message="تغییرات ذخیره شد." :tone="toastTone" :duration="timed?5000:0" @dismiss="toast=false"/>
   </div>
   <div v-else-if="id === 'loading'" class="stack">
     <template v-if="busy"><Loading skeleton /><Loading /></template>
