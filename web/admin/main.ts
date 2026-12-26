@@ -1,7 +1,9 @@
+import MediaLibrary from "./MediaLibrary.vue"
 import Taxonomy from "./Taxonomy.vue"
 import {manager} from './variants'
 import {createApp,h,ref} from 'vue'
 const {mode,unit,name}=document.body.dataset
+const library=ref(false)
 const setup=mode==='setup',admin=mode==='admin'
 const lang=ref(document.documentElement.lang)
 const t=(fa:string,en:string)=>lang.value==='fa'?fa:en
@@ -34,7 +36,7 @@ function select(label:string,key:string,options:string[][],val:string,change:(v:
  return h('label',[label,h('select',{name:key,value:val,onChange:(e:any)=>change(e.target.value)},options.map(([value,text])=>h('option',{value},text)))])
 }
 const money=()=>prices.value==='IRT'?t('تومان','Toman'):t('ریال','Rial')
-createApp({setup(){const panel=admin?manager(t):null;return ()=>[admin?h(Taxonomy,{t}):null,h('form',{onSubmit:submit},[
+createApp({setup(){const panel=admin?manager(t):null;return ()=>[admin?h(Taxonomy,{t}):null,admin?h('details',{class:'tax library-shell',onToggle:(e:Event)=>library.value=(e.target as HTMLDetailsElement).open},[h('summary',t('کتابخانهٔ رسانه','Media library')),library.value?h(MediaLibrary,{t}):null]):null,h('form',{onSubmit:submit},[
  h('small',setup?'CARVANAK   /   01':name),
  h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
  ...setup?[

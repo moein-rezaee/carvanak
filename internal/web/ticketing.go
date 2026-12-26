@@ -2,6 +2,7 @@ package web
 
 import (
 	"carvanak/internal/identity"
+	"carvanak/internal/media"
 	t "carvanak/internal/ticketing"
 	"encoding/json"
 	"errors"
@@ -34,7 +35,7 @@ func ticketError(w http.ResponseWriter, r *http.Request, e error) {
 	}
 	serviceProblem(w, r, status, string(f), "Ticket request failed.", f.Error())
 }
-func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profiles ReferralProfiles, verify CustomerVerifier, auth *BasketJWT) http.Handler {
+func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profiles ReferralProfiles, verify CustomerVerifier, auth *BasketJWT, libraries ...*media.Service) http.Handler {
 	owner := ownerSession(sessions)
 	return catalogRecovery(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.ToLower(strings.TrimSuffix(r.URL.Path, "/"))
@@ -43,6 +44,14 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 			op, ok = strings.CutPrefix(path, "/api/")
 		}
 		method := ticketRoutes[op]
+		if len(libraries) > 0 {
+			switch op {
+			case "tickets/upload", "my-tickets/upload":
+				method = "POST"
+			case "tickets/download", "my-tickets/download":
+				method = "GET"
+			}
+		}
 		if !ok || method == "" {
 			next.ServeHTTP(w, r)
 			return
@@ -125,6 +134,34 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 		q := map[string]string{}
 		for k, v := range r.URL.Query() {
 			q[strings.ToLower(k)] = v[0]
+		}
+		if action == "upload" || action == "download" {
+			id, err := uuid.Parse(q["id"])
+			if err != nil {
+				fail(t.Invalid)
+				return
+			}
+			ticket, err := s.Store.FindTicket(ctx, a, id.String())
+			if err != nil {
+				fail(err)
+				return
+			}
+			if action == "upload" {
+				if auth == nil && r.Header.Get("X-Carvanak") != "1" {
+					w.WriteHeader(403)
+					return
+				}
+				uploadMedia(w, r, libraries[0], ticket.ID, strconv.FormatBool(a.Staff)+":"+a.ID)
+				return
+			}
+			for _, m := range ticket.Messages {
+				if m.Attachment != nil && *m.Attachment == "media:"+q["file"] {
+					deliverMedia(w, r, libraries[0], q["file"], false, false, ticket.ID)
+					return
+				}
+			}
+			fail(t.Missing)
+			return
 		}
 		if a.Staff && (action == "search" || action == "stats") {
 			if auth != nil && !requiredInput(w, r, 0, "TenantId") {

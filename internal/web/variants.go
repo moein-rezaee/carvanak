@@ -49,7 +49,7 @@ func variants(s catalog.Service, authenticate catalogAuthenticator) http.Handler
 		}
 		rows := []any{}
 		for _, i := range snap.Items {
-			row := map[string]any{"item": i, "revision": i.Revision, "price": i.NativePrice}
+			row := map[string]any{"item": i, "revision": i.Revision, "price": i.NativePrice, "images": snap.Media[strings.ToLower(strings.TrimSpace(i.Code))]}
 			rows = append(rows, row)
 		}
 		reply(w, 200, map[string]any{"rows": rows, "units": snap.Units, "minimumStock": snap.MinimumStock})

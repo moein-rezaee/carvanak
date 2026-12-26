@@ -98,6 +98,15 @@ func (d DB) WriteTicket(ctx context.Context, a t.Actor, c t.Command) (v t.Ticket
 		return
 	}
 	if m := change.Message; m != nil {
+		if m.Attachment != nil && strings.HasPrefix(*m.Attachment, "media:") {
+			id := strings.TrimPrefix(*m.Attachment, "media:")
+			if !strings.HasPrefix(id, "m_") {
+				return v, t.Invalid
+			}
+			if err := replaceAssetRefs(ctx, tx, "message:"+m.ID, []string{id}, v.ID, strconv.FormatBool(a.Staff)+":"+a.ID); err != nil {
+				return v, t.Invalid
+			}
+		}
 		data, err := json.Marshal(m)
 		if err != nil {
 			return v, err

@@ -9,6 +9,7 @@ import (
 	"carvanak/internal/integration"
 	"carvanak/internal/invoice"
 	"carvanak/internal/licensing"
+	"carvanak/internal/media"
 	"carvanak/internal/notification"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
@@ -58,6 +59,7 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	dir := flag.String("data", "data", "persistent directory")
 	secure := flag.Bool("secure", false, "require secure cookies behind HTTPS")
+	quota := flag.Int64("media-quota", 16000000000, "managed media quota in bytes")
 	enabled := flag.Bool("product-media", true, "discover product images by SKU")
 	issue := flag.Bool("issue-customer-session", false, "read an independently verified phone from stdin and issue a one-hour personal token")
 	flag.Parse()
@@ -112,7 +114,23 @@ func main() {
 	defer root.Close()
 	images := localmedia.Files{Root: root}
 	mux := http.NewServeMux()
-	mux.Handle("GET /media/", images)
+	if *quota <= 0 {
+		log.Fatal("invalid media quota")
+	}
+	blobDir := filepath.Join(*dir, "blobs")
+	if e = os.MkdirAll(blobDir, 0700); e != nil {
+		log.Fatal(e)
+	}
+	blobs, e := os.OpenRoot(blobDir)
+	if e != nil {
+		log.Fatal(e)
+	}
+	defer blobs.Close()
+	library := media.New(db, localmedia.Storage{Root: blobs}, localmedia.WebP{}, *quota)
+	if e = library.Recover(ctx); e != nil {
+		log.Fatal(e)
+	}
+	web.MediaRoutes(mux, library, db, images)
 	products := catalog.Service{Store: db}
 	if *enabled {
 		products.Media = catalog.NewMedia(images)
@@ -181,7 +199,7 @@ func main() {
 	if err != nil {
 		log.Fatal("invalid ticketing JWT configuration")
 	}
-	handler = web.WithTickets(handler, ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}, db, profiles, verify, ticketJWT)
+	handler = web.WithTickets(handler, ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}, db, profiles, verify, ticketJWT, library)
 	referralJWT, err := web.NewBasketJWT(os.Getenv("CARVANAK_REFERRAL_JWT_ISSUER"), os.Getenv("CARVANAK_REFERRAL_JWT_AUDIENCE"), os.Getenv("CARVANAK_REFERRAL_JWT_SECRET"))
 	if err != nil {
 		log.Fatal("invalid referral JWT configuration")

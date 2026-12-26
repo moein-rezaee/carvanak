@@ -49,17 +49,38 @@ async function run() {
     await click("انتشار کالا");
     await p.waitForURL("http://" + address + "/");
     await p.goto("/admin");
-    await l(".tax summary").click();
+    await l(".library-shell summary").click();
+    await l(".library-shell input[type=file]").setInputFiles(
+      "web/preview/assets/0.webp",
+    );
+    await l(".library-shell [role=switch]").first().click();
+    await click("بارگذاری");
+    await l(".library-shell .asset img").waitFor();
+    await l(".library-shell").screenshot({ path: "bin/media-admin.png" });
+    await l(".library-shell summary").click();
+    await l(".variant").first().click();
+    await click("افزودن تصویر کالا");
+    await l("dialog[open] .asset").first().click();
+    await click("ذخیره تغییرات");
+    await l(".variant").first().waitFor({ timeout: 3000 });
+    await l(".tax:not(.library-shell) summary").click();
     const add = async (name, parent) => {
       await click("افزودن");
-      await l(".tax form input").first().fill(name);
-      if (parent) await l(".tax form select").selectOption({ label: parent });
+      await l(".tax:not(.library-shell) form input").first().fill(name);
+      if (name === "سفر") {
+        await click("انتخاب تصویر");
+        await l("dialog[open] .asset").first().click();
+      }
+      if (parent)
+        await l(".tax:not(.library-shell) form select").selectOption({
+          label: parent,
+        });
       if (name === "جنس") {
-        await l(".tax form select").selectOption("choice");
-        await l(".tax textarea").fill("پارچه\nچرم");
+        await l(".tax:not(.library-shell) form select").selectOption("choice");
+        await l(".tax:not(.library-shell) textarea").fill("پارچه\nچرم");
       }
       await click("ذخیره");
-      await l(".tax [role=status]").waitFor();
+      await l(".tax:not(.library-shell) [role=status]").waitFor();
     };
     await add("سفر");
     await add("کوله", "سفر");
@@ -76,18 +97,32 @@ async function run() {
     await form.locator("select").nth(1).selectOption({ label: "سفر / کوله" });
     await form.locator("select").last().selectOption({ label: "پارچه" });
     await click("ذخیره برای همهٔ تنوع‌ها");
-    await l(".tax [role=status]").waitFor();
+    await l(".tax:not(.library-shell) [role=status]").waitFor();
     await p.evaluate(() => document.fonts.ready);
-    await l(".tax").screenshot({ path: "bin/taxonomy-admin.png" });
+    await l(".tax:not(.library-shell)").screenshot({
+      path: "bin/taxonomy-admin.png",
+    });
     await p.setViewportSize({ width: 360, height: 800 });
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await p.locator("html").evaluate(el=>el.dir="ltr")
-    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await l(".library-shell summary").click();
+    await l(".library-shell .asset").first().waitFor();
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.locator("html").evaluate((el) => (el.dir = "ltr"));
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     await p.goto("/");
+    await l('img[src*="/media/library/"]').first().waitFor({ timeout: 3000 });
     await l(".facets summary").click();
     await l("[name=categoryId]").selectOption({ label: "سفر" });
     await l("[name=brandId]").selectOption({ label: "پارس" });

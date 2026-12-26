@@ -36,3 +36,23 @@ body[data-mode=admin]{background:#f5f7fa;color:#202935}
 @media(max-width:680px){.tax-grid,.tax .pair,.facets .pair{grid-template-columns:minmax(0,1fr)}.tax nav button{flex:1 1 40%}.tax-grid ul{max-height:190px}.tax form{padding:12px}body[data-mode=admin] header{height:auto;flex-wrap:wrap;gap:12px;padding-block:12px}}
 
 .specs a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.specs img{object-fit:contain;border-radius:8px}.tax .tax-asset{grid-column:1/-1;overflow-wrap:anywhere;direction:ltr}
+.library{display:grid;gap:14px;min-width:0;margin-block:16px}
+.media-space,.ck-overlay .between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.media-space progress{accent-color:#941b40;width:100%}
+.library .media-tools,.media-cards,.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));align-items:end;gap:12px;max-width:none;padding:12px;box-shadow:none}
+.library .media-tools label,.library input,.media-tools>*{min-width:0}
+.library .ck-choice{display:flex;align-items:center;gap:10px;padding-block:9px}
+.library .ck-choice input{width:auto;accent-color:#941b40}
+.library button.asset{background:#f5f7fa;color:#202935;border:1px solid #e1e6ec;border-radius:16px;padding:12px;display:grid;align-content:start;gap:8px;overflow-wrap:anywhere;height:100%}
+.asset img,.library dialog img,.gallery img{object-fit:contain;max-width:100%;margin:auto;border-radius:12px}
+.asset img,.asset>bdi:first-child{width:100%;height:130px;display:grid;place-items:center;background:white}
+.library small{color:#586575;letter-spacing:normal}
+.library button,.ck-overlay button{background:#941b40;border:0;border-radius:12px}
+.ck-overlay{width:min(820px,94vw);max-height:90dvh;border:0;border-radius:22px;padding:20px;color:#202935}
+.ck-overlay::backdrop{background:#11182770}
+.ck-overlay .icon{width:40px;height:40px;background:#edf1f6;color:#202935;padding:0}
+.ck-overlay form{margin-block:12px;overflow-wrap:anywhere}
+.library dialog .link{color:#a03920;background:transparent}
+.library button:disabled{opacity:.5}
+.gallery{grid-template-columns:repeat(auto-fit,minmax(95px,1fr));padding:0}
+.gallery img{display:block}

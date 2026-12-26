@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import MediaPicker from "./MediaPicker.vue";
 import Field from "./ui/Field.vue";
 import Choice from "./ui/Choice.vue";
 const { t } = defineProps<{ t: (fa: string, en: string) => string }>();
@@ -310,6 +311,24 @@ function assign() {
               pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,127}"
               dir="ltr"
               :label="t('کلید آیکون', 'Icon key')"
+            />
+            <MediaPicker
+              :t="t"
+              :label="t('انتخاب تصویر', 'Pick image')"
+              @pick="
+                (id) => {
+                  if (edit) edit.image = id;
+                }
+              "
+            />
+            <MediaPicker
+              :t="t"
+              :label="t('انتخاب آیکون', 'Pick icon')"
+              @pick="
+                (id) => {
+                  if (edit) edit.icon = id;
+                }
+              "
             />
             <small class="tax-asset" v-if="edit.image"
               >media/taxonomy/{{ edit.image }}.webp</small

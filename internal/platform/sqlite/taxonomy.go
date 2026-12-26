@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"slices"
+	"strconv"
 )
 
 const taxonomySchema = `
@@ -93,6 +94,9 @@ func (d DB) WriteTerm(ctx context.Context, t catalog.Term) (catalog.Term, error)
 	if e != nil {
 		return t, e
 	}
+	if e = catalogAssetRefs(ctx, tx, "term:"+strconv.FormatInt(t.ID, 10), []string{t.Image, t.Icon}); e != nil {
+		return t, e
+	}
 	t.Revision++
 	return t, tx.Commit()
 }
@@ -114,6 +118,9 @@ func (d DB) DeleteTerm(ctx context.Context, id, rev int64) error {
 	}
 	if used || revision != rev {
 		return catalog.InUse
+	}
+	if e = catalogAssetRefs(ctx, tx, "term:"+strconv.FormatInt(id, 10), nil); e != nil {
+		return e
 	}
 	if _, e = tx.ExecContext(ctx, "DELETE FROM catalog_terms WHERE id=?", id); e != nil {
 		return e

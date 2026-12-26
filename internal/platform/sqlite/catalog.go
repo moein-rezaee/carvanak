@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -286,6 +287,18 @@ func (d DB) UpdateVariant(c context.Context, id string, v catalog.VariantEdit) e
 	if v.Media == nil {
 		_, e = t.ExecContext(c, "UPDATE catalog_media SET code=? WHERE code=?", v.Code, code)
 	} else {
+		var assets []string
+		for _, url := range v.Media {
+			if id, ok := strings.CutPrefix(url, "/media/library/"); ok {
+				if !strings.HasPrefix(id, "m_") {
+					return catalog.Invalid
+				}
+				assets = append(assets, id)
+			}
+		}
+		if err := catalogAssetRefs(c, t, "sku:"+strconv.FormatInt(item, 10), assets); err != nil {
+			return err
+		}
 		if _, e = t.ExecContext(c, "DELETE FROM catalog_media WHERE code=?", code); e != nil {
 			return e
 		}
