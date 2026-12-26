@@ -8,7 +8,6 @@
 {{with .Reading.Menus.mobile}}<details class="mobile-links"><summary>{{if eq $.Shop.Lang "fa"}}فهرست{{else}}Menu{{end}}</summary>{{template "links" .}}</details>{{end}}
 {{with .Reading.Menus.account}}<details><summary>{{if eq $.Shop.Lang "fa"}}حساب من{{else}}Account{{end}}</summary>{{template "links" .}}</details>{{end}}
 </nav>{{end}}
-{{define "banners"}}{{range .}}{{if .Link}}<a href="{{.Link}}">{{end}}<picture class="feature">{{if .Mobile}}<source media="(max-width:640px)" srcset="/media/library/{{.Mobile}}">{{end}}<img src="/media/library/{{.Image}}" alt="{{.Title}}"></picture>{{if .Link}}</a>{{end}}{{end}}{{end}}
 {{define "reading"}}{{$fa:=eq .Shop.Lang "fa"}}<main class="reading">
 <a href="/">{{.Shop.Name}}</a>
 {{if or (eq .Reading.Entry.Kind "article") (eq .Reading.Entry.Kind "category")}} / <a href="/blog">{{if $fa}}مجله{{else}}Journal{{end}}</a>{{end}}

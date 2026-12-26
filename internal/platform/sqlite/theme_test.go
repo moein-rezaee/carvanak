@@ -36,3 +36,45 @@ func TestUpgradePublishingToThemes(t *testing.T) {
 		t.Fatal(body, target, err)
 	}
 }
+
+func TestHomeUpgrade20(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "v20.db")
+	d, e := Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	_, e = d.Exec(`ALTER TABLE theme_state DROP COLUMN home; ALTER TABLE theme_state DROP COLUMN home_revision;
+ INSERT INTO theme_packages(id,slug,name,version,layout,css) VALUES('sample','travel','Travel','1.0.0','{{ content }}','body{}');
+ UPDATE theme_state SET active='sample',previous='builtin',revision=3;PRAGMA user_version=20;`)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = d.Close(); e != nil {
+		t.Fatal(e)
+	}
+	d, e = Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer d.Close()
+	c := t.Context()
+	s, e := d.Themes(c)
+	if e != nil || s.Active != "sample" || s.Previous != "builtin" || s.Revision != 3 {
+		t.Fatal(s, e)
+	}
+	h, e := d.Home(c)
+	if e != nil || len(h.Sections) != 6 {
+		t.Fatal(h, e)
+	}
+	h.Sections[0].Heading = "سفر"
+	if e = d.SetHome(c, h); e != nil {
+		t.Fatal(e)
+	}
+	if e = d.SwitchTheme(c, "builtin", 3); e != nil {
+		t.Fatal(e)
+	}
+	h, e = d.Home(c)
+	if e != nil || h.Revision != 1 || h.Sections[0].Heading != "سفر" {
+		t.Fatal(h, e)
+	}
+}

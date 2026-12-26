@@ -56,7 +56,16 @@ async function run() {
       { cwd: "packaging/themes/anar" },
     );
     await p.goto("/admin#themes");
-    await l("#themes input").setInputFiles({
+    await l(".home-editor summary").click();
+    const products = l(".section-row").filter({ hasText: "کالاها" });
+    await products.locator("input").first().fill("منتخب کاروانک");
+    await products.getByText("بالاتر", { exact: true }).click();
+    await click("انتشار چیدمان");
+    await l(".home-editor [role=status]")
+      .filter({ hasText: "منتشر شد" })
+      .waitFor();
+    await l(".home-editor summary").click();
+    await l("#themes input[type=file]").setInputFiles({
       name: "anar.zip",
       mimeType: "application/zip",
       buffer: zip,
@@ -77,6 +86,9 @@ async function run() {
     const url = "http://" + address + "/";
     assert.equal((await publicPage.request.get(tab.url())).status(), 401);
     await publicPage.goto(url);
+    await publicPage
+      .getByText("منتخب کاروانک", { exact: true })
+      .waitFor({ timeout: 3000 });
     assert.equal(await publicPage.locator(".anar").count(), 0);
     await click("فعال‌سازی");
     await l("#themes .theme-version").first().locator("button").waitFor();
@@ -100,6 +112,9 @@ async function run() {
     await click("بازگشت به این نسخه");
     await l("#themes .theme-version").first().locator("small").waitFor();
     await publicPage.goto(url);
+    await publicPage
+      .getByText("منتخب کاروانک", { exact: true })
+      .waitFor({ timeout: 3000 });
     assert.equal(await publicPage.locator(".anar").count(), 0);
     assert.deepEqual(errors, []);
     console.log(

@@ -40,6 +40,8 @@ type State struct {
 	Themes   []Info `json:"themes"`
 }
 type Store interface {
+	Home(context.Context) (Home, error)
+	SetHome(context.Context, Home) error
 	Themes(context.Context) (State, error)
 	Theme(context.Context, string) (Bundle, error)
 	AddTheme(context.Context, Bundle) error

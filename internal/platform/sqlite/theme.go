@@ -4,6 +4,7 @@ import (
 	"carvanak/internal/theme"
 	"context"
 	"database/sql"
+	"encoding/json"
 )
 
 const themeSchema = `
@@ -56,4 +57,28 @@ func (d DB) AddTheme(c context.Context, b theme.Bundle) error {
 }
 func (d DB) SwitchTheme(c context.Context, id string, rev int64) error {
 	return changed(d.ExecContext(c, `UPDATE theme_state SET previous=active,active=?,revision=revision+1 WHERE revision=? AND (?='builtin' OR EXISTS(SELECT 1 FROM theme_packages WHERE id=?))`, id, rev, id, id))
+}
+
+const homeSchema = `ALTER TABLE theme_state ADD COLUMN home TEXT NOT NULL DEFAULT '' CHECK(home='' OR json_valid(home));
+ALTER TABLE theme_state ADD COLUMN home_revision INTEGER NOT NULL DEFAULT 0;
+PRAGMA user_version=21;`
+
+func (d DB) Home(c context.Context) (theme.Home, error) {
+	var raw string
+	var h theme.Home
+	if e := d.QueryRowContext(c, "SELECT home,home_revision FROM theme_state WHERE singleton=1").Scan(&raw, &h.Revision); e != nil {
+		return h, e
+	}
+	if raw == "" {
+		return theme.DefaultHome(), nil
+	}
+	e := json.Unmarshal([]byte(raw), &h.Sections)
+	return h, e
+}
+func (d DB) SetHome(c context.Context, h theme.Home) error {
+	raw, e := json.Marshal(h.Sections)
+	if e != nil {
+		return e
+	}
+	return changed(d.ExecContext(c, "UPDATE theme_state SET home=?,home_revision=home_revision+1 WHERE singleton=1 AND home_revision=?", string(raw), h.Revision))
 }

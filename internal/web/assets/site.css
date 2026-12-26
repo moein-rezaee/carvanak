@@ -98,3 +98,8 @@ main.module-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(
 .theme-panel button{width:auto}
 .theme-version small{border-radius:1rem;padding:.2rem .8rem;background:#ffe4a0;color:#513810}
 .theme-version a{color:#861538}
+.home-editor form{max-width:none;padding:0}
+.home-editor fieldset{width:100%;border:0;min-width:0}
+.section-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));align-items:center;gap:12px;padding:14px;border:1px solid #e1e6ec;background:white;border-radius:16px;margin-block-end:12px}
+.section-row nav{grid-column:1/-1;margin:0}
+.home-editor button:disabled{opacity:.5;cursor:default}

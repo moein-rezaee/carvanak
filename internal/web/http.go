@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-//go:embed assets page.html reading.html
+//go:embed assets page.html reading.html storefront.html
 var files embed.FS
 
 func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, carts ...basket.Service) http.Handler {
@@ -30,12 +30,16 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 	return NewShop(nil, auth, products, code, secure, customers, verify, jwtAuth, carts...)
 }
 func NewShop(publishing *Publishing, auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
-	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"display": func(n *catalog.Number, unit string) string {
+	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"row": func(d map[string]any, items []catalog.Product) map[string]any {
+		return map[string]any{"Shop": d["Shop"], "List": items}
+	}, "more": func(d map[string]any) map[string]any {
+		return map[string]any{"Shop": d["Shop"], "List": d["Front"].(storefront).Related}
+	}, "display": func(n *catalog.Number, unit string) string {
 		if unit == "IRT" {
-			return n.Shift(-1).String()
+			return priceText(n.Shift(-1).String())
 		}
-		return n.String()
-	}}).ParseFS(files, "page.html", "reading.html"))
+		return priceText(n.String())
+	}}).ParseFS(files, "page.html", "reading.html", "storefront.html"))
 	mux := http.NewServeMux()
 	if publishing != nil {
 		if publishing.Themes != nil {
@@ -160,6 +164,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		mode := "store"
 		var list, menuProducts []catalog.Product
 		var readingView reading
+		var front storefront
 		var terms catalog.Directory
 		var profile catalog.Classification
 		var facets catalog.Facets
@@ -200,7 +205,27 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 							w.WriteHeader(404)
 							return
 						}
-						list = snap.Group(product.Id)
+						if len(product.Prices) > 0 && product.Prices[0].SaleTypeId != nil {
+							front.Sale = *product.Prices[0].SaleTypeId
+						}
+						for _, g := range snap.Storefront() {
+							match := false
+							for _, item := range g.Items {
+								if item.PublicID == product.Id {
+									match = true
+									front.Selected = item
+									break
+								}
+							}
+							if match {
+								list = []catalog.Product{g}
+							} else if len(front.Related) < 5 {
+								front.Related = append(front.Related, g)
+							}
+							if len(list) > 0 && len(front.Related) == 5 {
+								break
+							}
+						}
 					} else {
 						list = snap.StorefrontFiltered(f)
 					}
@@ -256,15 +281,54 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 					}
 				}
 			}
+			if mode == "store" && r.URL.Path == "/" {
+				home := theme.DefaultHome()
+				if publishing != nil && publishing.Themes != nil && r.URL.Query().Get("sku") == "" {
+					home, e = publishing.Themes.Store.Home(c)
+					if e != nil {
+						w.WriteHeader(503)
+						return
+					}
+				}
+				var ok bool
+				all := list
+				list, ok = front.prepare(r, home, readingView, terms, list)
+				if !ok {
+					w.WriteHeader(404)
+					return
+				}
+				var groups map[string]catalog.Product
+				for i := range front.Shelves {
+					row := &front.Shelves[i]
+					if row.Kind != "showcase" {
+						continue
+					}
+					if groups == nil {
+						groups = map[string]catalog.Product{}
+						for _, g := range all {
+							groups[g.BusinessID] = g
+						}
+					}
+					row.Cards, e = collectionProducts(c, products.Store, row.Entries[0], terms, all, groups, row.Limit)
+					if e != nil {
+						editorialError(w, e)
+						return
+					}
+				}
+			}
 			if products.Media != nil {
 				var cards []catalog.ProductDTO
-				for _, g := range list {
+				fill := append(append([]catalog.Product{}, list...), front.Related...)
+				for _, row := range front.Shelves {
+					fill = append(fill, row.Cards...)
+				}
+				for _, g := range fill {
 					for _, v := range g.Items {
 						cards = append(cards, catalog.ProductDTO{Code: v.Code, Media: v.Media})
 					}
 				}
 				products.Media.Fill(c, cards, r.URL.Query().Get("sku") != "")
-				for _, g := range list {
+				for _, g := range fill {
 					for i := range g.Items {
 						g.Items[i].Media = cards[0].Media
 						cards = cards[1:]
@@ -278,7 +342,12 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			}
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		data := map[string]any{"Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
+		if mode == "store" {
+			front.metadata(r, s, list)
+		} else if mode != "reading" {
+			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		}
+		data := map[string]any{"ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
 		if publishing != nil && publishing.Themes != nil && (mode == "store" || mode == "reading") {
 			view := theme.View{Name: s.Name, Lang: s.Lang, Unit: s.Unit, Page: "home", Title: s.Name}
 			if mode == "reading" {

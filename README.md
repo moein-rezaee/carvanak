@@ -3,7 +3,7 @@
 
 فروشگاه فارسی‌محور برای خرده‌فروش، قابل نصب روی لینوکس با یک فایل اجرایی یا یک کانتینر. مشتری باید بتواند بدون حسابداری، سرویس ابری، مدل هوش مصنوعی و تیم زیرساخت، فروشگاه بسازد، کالا عرضه کند و سفارش بگیرد.
 
-[گزارش پیشرفت](docs/progress.md) · [نصب و پیش‌نمایش قالب](docs/modules/theme.md) · [۴۵ مسیر کاتالوگ](docs/modules/catalog-routes.md) · [۵۶ مسیر مشتریان](docs/modules/customer-routes.md)
+[گزارش پیشرفت](docs/progress.md) · [قالب اصلی و چیدمان](docs/storefront.md) · [نصب و پیش‌نمایش قالب](docs/modules/theme.md) · [۴۵ مسیر کاتالوگ](docs/modules/catalog-routes.md) · [۵۶ مسیر مشتریان](docs/modules/customer-routes.md)
 
 ## اجرای نسخه توسعه
 

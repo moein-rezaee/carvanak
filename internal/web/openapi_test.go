@@ -33,7 +33,7 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 	}
 	manual := map[string]string{
 		"content":      "GET/api/v1/content POST/api/v1/content PUT/api/v1/content/{id} DELETE/api/v1/content/{id}",
-		"theme":        "GET/api/v1/themes POST/api/v1/themes POST/api/v1/themes/{id}/activate POST/api/v1/themes/rollback",
+		"theme":        "GET/api/v1/themes/home PUT/api/v1/themes/home GET/api/v1/themes POST/api/v1/themes POST/api/v1/themes/{id}/activate POST/api/v1/themes/rollback",
 		"navigation":   "GET/api/v1/navigation POST/api/v1/navigation PUT/api/v1/navigation/{id} DELETE/api/v1/navigation/{id}",
 		"identity":     "POST/setup POST/login POST/logout",
 		"catalog":      "GET/api/v1/products POST/api/v1/products GET/api/v1/catalog/taxonomy GET/api/v1/catalog/classification POST/api/v1/catalog/terms PUT/api/v1/catalog/terms/{id} DELETE/api/v1/catalog/terms/{id} GET/api/v1/catalog/groups GET/api/v1/catalog/groups/{id} PUT/api/v1/catalog/groups/{id} GET/api/v1/catalog/variants PUT/api/v1/catalog/variants/{id}",

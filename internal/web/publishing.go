@@ -23,12 +23,14 @@ type Publishing struct {
 	Navigation navigation.Service
 }
 type reading struct {
-	Entry                     content.Entry
-	Articles, Banners, Topics []content.Entry
-	Crumbs                    []content.Entry
-	Menus                     map[string][]navigation.Node
-	Products                  []catalog.Product
-	Schema                    template.JS
+	Guides           []content.Entry
+	Entry            content.Entry
+	Articles, Topics []content.Entry
+	Featured         []content.Entry
+	Crumbs           []content.Entry
+	Menus            map[string][]navigation.Node
+	Products         []catalog.Product
+	Schema           template.JS
 }
 
 func editorialError(w http.ResponseWriter, e error) {
@@ -100,6 +102,11 @@ func (p Publishing) routes(mux *http.ServeMux, auth catalogAuthenticator, store 
 			editorialError(w, e)
 			return
 		}
+		snap, e := store.Snapshot(r.Context())
+		if e != nil {
+			w.WriteHeader(503)
+			return
+		}
 		origin := url.URL{Scheme: "http", Host: r.Host}
 		if r.TLS != nil {
 			origin.Scheme = "https"
@@ -114,6 +121,13 @@ func (p Publishing) routes(mux *http.ServeMux, auth catalogAuthenticator, store 
 		}
 		add("/")
 		add("/blog")
+		for _, g := range snap.Storefront() {
+			for _, v := range g.Items {
+				origin.RawQuery = "sku=" + url.QueryEscape(v.Code)
+				add("/")
+			}
+		}
+		origin.RawQuery = ""
 		for _, v := range content.Visible(list, time.Now()) {
 			if v.Path() != "" {
 				add(v.Path())
@@ -233,8 +247,11 @@ func (p Publishing) read(r *http.Request, store catalog.Store, terms catalog.Dir
 		if x.Kind == "category" {
 			child[x.Parent] = append(child[x.Parent], navigation.Node{Title: x.Title, URL: x.Path(), Image: x.Image})
 		}
-		if x.Kind == "banner" && path == "/" && r.URL.RawQuery == "" {
-			out.Banners = append(out.Banners, x)
+		if path == "/" && r.URL.Query().Get("sku") != "" && (x.Kind == "article" || x.Kind == "page") {
+			out.Guides = append(out.Guides, x)
+		}
+		if path == "/" && (x.Kind == "banner" || x.Kind == "collection" || x.Kind == "article") {
+			out.Featured = append(out.Featured, x)
 		}
 	}
 	if path != "/" && path != "/blog" && out.Entry.ID == "" {
@@ -309,40 +326,9 @@ func (p Publishing) read(r *http.Request, store catalog.Store, terms catalog.Dir
 			links[g.BusinessID] = productPath(g)
 			groups[g.BusinessID] = g
 		}
-		if len(v.Products) > 0 {
-			all = nil
-			for _, id := range v.Products {
-				if g, ok := groups[id]; ok {
-					all = append(all, g)
-				}
-			}
-		}
-		if v.Kind == "collection" || len(v.Products) > 0 {
-			keys := termKeys(terms)
-			var matches map[int64]bool
-			if v.Brand != "" || v.Category != "" {
-				if v.Brand != "" && keys[v.Brand] == 0 || v.Category != "" && keys[v.Category] == 0 {
-					all = nil
-				} else {
-					matches, e = store.Classified(ctx, catalog.Facets{Brand: keys[v.Brand], Category: keys[v.Category]})
-					if e != nil {
-						return out, e
-					}
-				}
-			}
-			for _, g := range all {
-				if matches != nil && !matches[g.ID] {
-					continue
-				}
-				if v.MaxPrice > 0 {
-					g.Items = slices.DeleteFunc(slices.Clone(g.Items), func(i catalog.Item) bool {
-						return i.DisplayPrice == nil || i.DisplayPrice.GreaterThan(catalog.Num(v.MaxPrice).Decimal)
-					})
-				}
-				if len(g.Items) > 0 {
-					out.Products = append(out.Products, g)
-				}
-			}
+		out.Products, e = collectionProducts(ctx, store, v, terms, all, groups, 0)
+		if e != nil {
+			return out, e
 		}
 	}
 	byPath := map[string]string{}
@@ -375,4 +361,48 @@ func (p Publishing) read(r *http.Request, store catalog.Store, terms catalog.Dir
 		out.Menus[loc] = navigation.Tree(items, loc, resolve)
 	}
 	return out, nil
+}
+
+func collectionProducts(ctx context.Context, store catalog.Store, v content.Entry, terms catalog.Directory, all []catalog.Product, groups map[string]catalog.Product, limit int) ([]catalog.Product, error) {
+	var result []catalog.Product
+	var e error
+	if len(v.Products) > 0 {
+		all = nil
+		for _, id := range v.Products {
+			if g, ok := groups[id]; ok {
+				all = append(all, g)
+			}
+		}
+	}
+	if v.Kind == "collection" || len(v.Products) > 0 {
+		keys := termKeys(terms)
+		var matches map[int64]bool
+		if v.Brand != "" || v.Category != "" {
+			if v.Brand != "" && keys[v.Brand] == 0 || v.Category != "" && keys[v.Category] == 0 {
+				all = nil
+			} else {
+				matches, e = store.Classified(ctx, catalog.Facets{Brand: keys[v.Brand], Category: keys[v.Category]})
+				if e != nil {
+					return nil, e
+				}
+			}
+		}
+		for _, g := range all {
+			if matches != nil && !matches[g.ID] {
+				continue
+			}
+			if v.MaxPrice > 0 {
+				g.Items = slices.DeleteFunc(slices.Clone(g.Items), func(i catalog.Item) bool {
+					return i.DisplayPrice == nil || i.DisplayPrice.GreaterThan(catalog.Num(v.MaxPrice).Decimal)
+				})
+			}
+			if len(g.Items) > 0 {
+				result = append(result, g)
+				if limit > 0 && len(result) == limit {
+					break
+				}
+			}
+		}
+	}
+	return result, nil
 }

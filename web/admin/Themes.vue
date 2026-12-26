@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HomeSections from "./HomeSections.vue";
 import { ref, onMounted, computed } from "vue";
 const { t } = defineProps<{ t: (fa: string, en: string) => string }>();
 type Item = { id: string; name: string; version: string };
@@ -77,6 +78,7 @@ onMounted(() => run());
 </script>
 <template>
   <div class="theme-panel">
+    <HomeSections :t="t" />
     <form @submit.prevent="install">
       <label
         >{{

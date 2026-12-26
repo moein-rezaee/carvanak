@@ -10,6 +10,15 @@ import (
 	"strings"
 )
 
+var shopHash = func() string {
+	src, err := files.ReadFile("assets/shop.js")
+	if err != nil {
+		panic(err)
+	}
+	hash := sha256.Sum256(src)
+	return "sha256-" + base64.StdEncoding.EncodeToString(hash[:])
+}()
+
 func themeRoutes(m *http.ServeMux, s *theme.Service, auth catalogAuthenticator) {
 	h := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -20,7 +29,22 @@ func themeRoutes(m *http.ServeMux, s *theme.Service, auth catalogAuthenticator) 
 		var v any
 		var err error
 		status := 200
-		if r.Method != "POST" {
+		if r.URL.Path == "/api/v1/themes/home" {
+			if r.Method == "PUT" {
+				if r.Header.Get("X-Carvanak") != "1" || strings.TrimSpace(strings.Split(r.Header.Get("Content-Type"), ";")[0]) != "application/json" {
+					w.WriteHeader(415)
+					return
+				}
+				var h theme.Home
+				if !taxonomyBody(w, r, &h) {
+					return
+				}
+				err = s.SaveHome(r.Context(), h)
+				status = 204
+			} else {
+				v, err = s.Store.Home(r.Context())
+			}
+		} else if r.Method != "POST" {
 			v, err = s.Store.Themes(r.Context())
 		} else if r.Header.Get("X-Carvanak") != "1" {
 			w.WriteHeader(415)
@@ -72,7 +96,7 @@ func themeRoutes(m *http.ServeMux, s *theme.Service, auth catalogAuthenticator) 
 			w.WriteHeader(503)
 		}
 	}
-	for _, route := range []string{"GET /api/v1/themes", "POST /api/v1/themes", "POST /api/v1/themes/{id}/activate", "POST /api/v1/themes/rollback"} {
+	for _, route := range []string{"GET /api/v1/themes/home", "PUT /api/v1/themes/home", "GET /api/v1/themes", "POST /api/v1/themes", "POST /api/v1/themes/{id}/activate", "POST /api/v1/themes/rollback"} {
 		m.HandleFunc(route, h)
 	}
 }
@@ -89,16 +113,22 @@ func decorate(w http.ResponseWriter, r *http.Request, s *theme.Service, auth cat
 			w.WriteHeader(400)
 			return false
 		}
-		if id == theme.Default {
-			return true
-		}
+
 	}
 	b, e := s.Store.Theme(r.Context(), id)
+	if id == theme.Default || (id == "" && e == theme.Missing) {
+		pre, post, err := s.Renderer.Render(theme.Bundle{Layout: primaryLayout}, v)
+		if err == nil {
+			data["Start"] = template.HTML(pre)
+			data["End"] = template.HTML(post)
+		}
+		return true
+	}
 	if e == nil {
 		pre, post, err := s.Renderer.Render(b, v)
 		if err == nil {
 			hash := sha256.Sum256([]byte(b.CSS))
-			w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'none'; style-src 'self' 'sha256-"+base64.StdEncoding.EncodeToString(hash[:])+"'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+			w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src '"+shopHash+"'; style-src 'self' 'sha256-"+base64.StdEncoding.EncodeToString(hash[:])+"'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 			data["Style"] = template.CSS(b.CSS)
 			data["Start"] = template.HTML(pre)
 			data["End"] = template.HTML(post)
