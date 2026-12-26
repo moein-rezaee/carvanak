@@ -121,6 +121,8 @@ func (r registry) resolve(csv string) (registry, []string, error) {
 }
 func (r registry) checkoutPath(p string) bool {
 	switch {
+	case strings.HasPrefix(p, "my-tickets/"):
+		return r.has("ticketing")
 	case p == "send" || p == "verify":
 		return r.has("customer") && r.has("notification")
 	case p == "logout":

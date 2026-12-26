@@ -993,6 +993,763 @@
           }
         }
       }
+    },
+    "/checkout/api/my-tickets/close": {
+      "post": {
+        "summary": "Close",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "ticketing_post_my_tickets_close",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/close.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ]
+      }
+    },
+    "/checkout/api/my-tickets/create": {
+      "post": {
+        "summary": "Create",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ticketId": {
+                      "type": "string"
+                    },
+                    "number": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "orderId": {
+                    "type": "string"
+                  },
+                  "productSlug": {
+                    "type": "string"
+                  },
+                  "attachment": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "message"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "ticketing_post_my_tickets_create",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/create.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ]
+      }
+    },
+    "/checkout/api/my-tickets/find": {
+      "get": {
+        "summary": "Read find",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ticket": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "tenantId": {
+                          "type": "string"
+                        },
+                        "number": {
+                          "type": "number"
+                        },
+                        "ownerId": {
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "type": "string"
+                        },
+                        "subject": {
+                          "type": "string"
+                        },
+                        "productSlug": {
+                          "nullable": true
+                        },
+                        "category": {
+                          "type": "number"
+                        },
+                        "priority": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "type": "number"
+                        },
+                        "assigneeId": {
+                          "nullable": true
+                        },
+                        "assigneeName": {
+                          "nullable": true
+                        },
+                        "lastMessageAtUtc": {
+                          "type": "string"
+                        },
+                        "resolvedAtUtc": {
+                          "nullable": true
+                        },
+                        "closedAtUtc": {
+                          "nullable": true
+                        },
+                        "createdAtUtc": {
+                          "type": "string"
+                        },
+                        "updatedAtUtc": {
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "tenantId": {
+                            "type": "string"
+                          },
+                          "ticketId": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "number"
+                          },
+                          "authorId": {
+                            "type": "string"
+                          },
+                          "authorName": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "isInternal": {
+                            "type": "boolean"
+                          },
+                          "attachment": {
+                            "nullable": true
+                          },
+                          "postedAtUtc": {
+                            "type": "string"
+                          },
+                          "createdAtUtc": {
+                            "type": "string"
+                          },
+                          "updatedAtUtc": {
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "ticketing_get_my_tickets_find",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/find."
+      }
+    },
+    "/checkout/api/my-tickets/reopen": {
+      "post": {
+        "summary": "Reopen",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "ticketing_post_my_tickets_reopen",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/reopen.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ]
+      }
+    },
+    "/checkout/api/my-tickets/reply": {
+      "post": {
+        "summary": "Reply",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "messageId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "attachment": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "ticketing_post_my_tickets_reply",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/reply.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ]
+      }
+    },
+    "/checkout/api/my-tickets/resolve": {
+      "post": {
+        "summary": "Resolve",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "ticketing_post_my_tickets_resolve",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/resolve.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ]
+      }
+    },
+    "/checkout/api/my-tickets/search": {
+      "get": {
+        "summary": "List my tickets",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "tenantId": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "number"
+                          },
+                          "ownerId": {
+                            "type": "string"
+                          },
+                          "ownerName": {
+                            "type": "string"
+                          },
+                          "subject": {
+                            "type": "string"
+                          },
+                          "productSlug": {
+                            "nullable": true
+                          },
+                          "category": {
+                            "type": "number"
+                          },
+                          "priority": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "number"
+                          },
+                          "assigneeId": {
+                            "nullable": true
+                          },
+                          "assigneeName": {
+                            "nullable": true
+                          },
+                          "lastMessageAtUtc": {
+                            "type": "string"
+                          },
+                          "resolvedAtUtc": {
+                            "nullable": true
+                          },
+                          "closedAtUtc": {
+                            "nullable": true
+                          },
+                          "createdAtUtc": {
+                            "type": "string"
+                          },
+                          "updatedAtUtc": {
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query"
+          },
+          {
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "ticketing_get_my_tickets_search",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/search."
+      }
+    },
+    "/checkout/api/my-tickets/upload": {
+      "post": {
+        "summary": "Upload",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/upload.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query"
+          },
+          {
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "operationId": "ticketing_post_my_tickets_upload"
+      }
+    },
+    "/checkout/api/my-tickets/download": {
+      "get": {
+        "summary": "Read download",
+        "tags": [
+          "Shopper support"
+        ],
+        "security": [
+          {
+            "shopper": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query"
+          },
+          {
+            "name": "file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ],
+        "operationId": "ticketing_get_my_tickets_download",
+        "description": "Private customer session. Same contract as /v1/api/my-tickets/download."
+      }
     }
   },
   "components": {

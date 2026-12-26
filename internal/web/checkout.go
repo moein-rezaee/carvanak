@@ -4,9 +4,11 @@ import (
 	"carvanak/internal/basket"
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
+	"carvanak/internal/media"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
 	"carvanak/internal/ratings"
+	"carvanak/internal/ticketing"
 	"crypto/sha256"
 	"errors"
 	"github.com/google/uuid"
@@ -19,6 +21,8 @@ import (
 )
 
 type Checkout struct {
+	Tickets   *ticketing.Service
+	Library   *media.Service
 	Ratings   *ratings.Service
 	Feedback  *Feedback
 	Auth      identity.Shopper
@@ -59,6 +63,10 @@ func (s Checkout) Handler() http.Handler {
 	}
 	mine := customerHTTP(s.Customers, verify, nil, http.NotFound)
 	var self http.Handler = basketHTTP(s.Carts, verify, nil, mine, nil, s.Shop)
+	support := Enabled("ticketing") && s.Tickets != nil && s.Library != nil
+	if support {
+		self = WithTickets(self, *s.Tickets, nil, s.Customers, verify, nil, s.Library)
+	}
 	if Enabled("order") {
 		self = WithOrders(self, s.Orders, nil, verify, nil)
 	}
@@ -91,7 +99,7 @@ func (s Checkout) Handler() http.Handler {
 	}
 	mux.HandleFunc("GET /checkout/api/session", func(w http.ResponseWriter, r *http.Request) {
 		p, ok := verify(r)
-		reply(w, 200, map[string]any{"basket": Enabled("basket"), "order": Enabled("order"), "payment": Enabled("payment"), "discount": Enabled("discount"), "referral": Enabled("referral"), "wishlist": Enabled("wishlist"), "reviews": Enabled("reviews"), "ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
+		reply(w, 200, map[string]any{"ticketing": support, "basket": Enabled("basket"), "order": Enabled("order"), "payment": Enabled("payment"), "discount": Enabled("discount"), "referral": Enabled("referral"), "wishlist": Enabled("wishlist"), "reviews": Enabled("reviews"), "ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
 	})
 	if Enabled("basket") {
 		mux.HandleFunc("POST /checkout/api/place", func(w http.ResponseWriter, r *http.Request) {
@@ -106,7 +114,7 @@ func (s Checkout) Handler() http.Handler {
 	// Only personal actions are available with the storefront cookie.
 	for _, route := range shopperRoutes {
 		method, path, _ := strings.Cut(route, " ")
-		if !registered.checkoutPath(path) {
+		if !registered.checkoutPath(path) || (strings.HasPrefix(path, "my-tickets/") && !support) {
 			continue
 		}
 		mux.HandleFunc(method+" /checkout/api/"+path, func(w http.ResponseWriter, r *http.Request) {
@@ -124,7 +132,7 @@ func (s Checkout) Handler() http.Handler {
 		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
-		if r.Method != "GET" && r.Method != "HEAD" && (r.Header.Get("X-Carvanak") != "1" || strings.Split(r.Header.Get("Content-Type"), ";")[0] != "application/json") {
+		if r.Method != "GET" && r.Method != "HEAD" && (r.Header.Get("X-Carvanak") != "1" || (r.URL.Path != "/checkout/api/my-tickets/upload" && strings.Split(r.Header.Get("Content-Type"), ";")[0] != "application/json")) {
 			w.WriteHeader(415)
 			return
 		}
@@ -223,4 +231,14 @@ func (s Checkout) place(w http.ResponseWriter, r *http.Request, p CustomerIdenti
 	reply(w, 200, result)
 }
 
-var shopperRoutes = []string{"GET Me/ProfileStatus", "GET Me/Customer", "POST Me/Customer", "GET Me/Addresses", "POST Me/Addresses", "PUT Me/Addresses/{id}", "DELETE Me/Addresses/{id}", "GET Me/Basket", "POST Me/Basket/Merge", "POST Me/Basket/Items", "PUT Me/Basket/Items/{id}", "DELETE Me/Basket/Items/{id}", "POST Me/Basket/ApplyCoupon", "DELETE Me/Basket/ApplyCoupon", "GET Me/Orders", "GET Me/Orders/{id}", "GET Me/Payments", "GET Me/Payments/{id}"}
+var shopperRoutes = []string{
+	"POST my-tickets/close",
+	"POST my-tickets/create",
+	"GET my-tickets/find",
+	"POST my-tickets/reopen",
+	"POST my-tickets/reply",
+	"POST my-tickets/resolve",
+	"GET my-tickets/search",
+	"POST my-tickets/upload",
+	"GET my-tickets/download",
+	"GET Me/ProfileStatus", "GET Me/Customer", "POST Me/Customer", "GET Me/Addresses", "POST Me/Addresses", "PUT Me/Addresses/{id}", "DELETE Me/Addresses/{id}", "GET Me/Basket", "POST Me/Basket/Merge", "POST Me/Basket/Items", "PUT Me/Basket/Items/{id}", "DELETE Me/Basket/Items/{id}", "POST Me/Basket/ApplyCoupon", "DELETE Me/Basket/ApplyCoupon", "GET Me/Orders", "GET Me/Orders/{id}", "GET Me/Payments", "GET Me/Payments/{id}"}

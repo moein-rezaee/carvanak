@@ -101,6 +101,10 @@
           "سبد تغییر کرده است. پیش از تأیید دوباره، سبد را بازبینی کنید.",
           "Basket changed. Review before retrying.",
         ),
+        413: t(
+          "حداکثر حجم پیوست ۸ مگابایت است.",
+          "Maximum attachment size is 8 MB.",
+        ),
         429: t(
           "تعداد درخواست‌ها زیاد است. بعداً تلاش کنید.",
           "Too many requests. Try later.",
@@ -528,6 +532,12 @@
     const o = await request("Me/Orders/" + id),
       box = panel(t("سفارش ثبت شد", "Order recorded"));
     box.append(el("bdi", o.number || o.id), el("p", money(o.netPrice)));
+    if (session.ticketing)
+      box.append(
+        button(t("پشتیبانی سفارش", "Order support"), () =>
+          compose(id, o.number),
+        ),
+      );
     for (const line of o.items || [])
       box.append(el("p", line.itemTitle + " × " + line.quantity));
     box.append(
@@ -631,6 +641,234 @@
     }
     screen.replaceChildren(box);
   }
+  const ticketPath = "my-tickets/";
+  const states = {
+    Open: t("باز", "Open"),
+    AwaitingSupport: t("منتظر پشتیبانی", "Awaiting support"),
+    AwaitingCustomer: t("منتظر پاسخ شما", "Awaiting you"),
+    Resolved: t("حل‌شده", "Resolved"),
+    Closed: t("بسته", "Closed"),
+  };
+  const categories = {
+    Technical: t("فنی", "Technical"),
+    Billing: t("مالی", "Billing"),
+    Training: t("آموزش", "Training"),
+    Feature: t("پیشنهاد", "Feature"),
+    Other: t("سایر", "Other"),
+  };
+  const priorities = {
+    Low: t("کم", "Low"),
+    Normal: t("معمولی", "Normal"),
+    High: t("زیاد", "High"),
+    Urgent: t("فوری", "Urgent"),
+  };
+  function choices(f, name, label, values, current) {
+    const select = field(f, name, label, "select", "", false);
+    for (const [key, value] of Object.entries(values))
+      select.add(new Option(value, key, false, key === current));
+  }
+  function messageField(f, name) {
+    const label = el("label", t("متن پیام", "Message")),
+      area = el("textarea");
+    area.name = name;
+    area.required = true;
+    area.maxLength = 2000;
+    area.rows = 4;
+    area.dir = "auto";
+    label.append(area);
+    f.append(label);
+  }
+  const stamp = (value) =>
+    new Date(value).toLocaleString(fa ? "fa-IR" : "en", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  async function tickets(page = 1, query = "", status = "") {
+    selectTab("tickets");
+    const result = await request(
+      ticketPath +
+        "search?" +
+        new URLSearchParams({ query, status, pageNumber: page, pageSize: 10 }),
+    );
+    const box = panel(t("تیکت‌های من", "My tickets")),
+      filters = form(t("جست‌وجو در تیکت‌ها", "Search tickets"), (v) =>
+        tickets(1, v.query, v.status),
+      );
+    field(
+      filters,
+      "query",
+      t("موضوع یا شماره", "Subject or number"),
+      "search",
+      query,
+      false,
+    );
+    choices(
+      filters,
+      "status",
+      t("وضعیت", "Status"),
+      { "": t("همه", "All"), ...states },
+      status,
+    );
+    filters.append(el("button", t("جست‌وجو", "Search")));
+    box.append(
+      button(t("تیکت جدید", "New ticket"), () => compose(), "primary"),
+      filters,
+    );
+    if (!result.items?.length)
+      box.append(el("p", t("تیکتی پیدا نشد.", "No matching tickets.")));
+    for (const item of result.items || []) {
+      const row = button(
+        "#" + item.number + " · " + item.subject,
+        () => thread(item.id, () => tickets(page, query, status)),
+        "quiet ticket-row",
+      );
+      row.append(
+        el("small", states[item.status] + " · " + stamp(item.lastMessageAtUtc)),
+      );
+      box.append(row);
+    }
+    if (page > 1)
+      box.append(
+        button(t("قبلی", "Previous"), () => tickets(page - 1, query, status)),
+      );
+    if (result.totalCount > page * 10)
+      box.append(
+        button(t("بعدی", "Next"), () => tickets(page + 1, query, status)),
+      );
+    screen.replaceChildren(box);
+  }
+  function compose(orderId, number) {
+    selectTab("tickets");
+    const f = form(t("تیکت جدید", "New ticket"), async (v) => {
+      const created = await request(ticketPath + "create", "POST", {
+        ...v,
+        orderId,
+      });
+      await thread(created.ticketId);
+    });
+    if (orderId)
+      f.append(el("bdi", t("سفارش ", "Order ") + (number || orderId)));
+    field(f, "subject", t("موضوع", "Subject")).maxLength = 120;
+    choices(f, "category", t("دسته", "Category"), categories, "Other");
+    choices(f, "priority", t("اولویت", "Priority"), priorities, "Normal");
+    messageField(f, "message");
+    f.append(
+      el(
+        "small",
+        t(
+          "بعد از ثبت، می‌توانید فایل را در پاسخ پیوست کنید.",
+          "Attach a file in a reply after creating the ticket.",
+        ),
+      ),
+      el("button", t("ثبت تیکت", "Submit ticket")),
+      button(t("انصراف", "Cancel"), () =>
+        orderId ? order(orderId) : tickets(),
+      ),
+    );
+    screen.replaceChildren(f);
+  }
+  async function thread(id, back = () => tickets()) {
+    selectTab("tickets");
+    const { ticket: x, messages } = await request(
+      ticketPath + "find?id=" + encodeURIComponent(id),
+    );
+    const box = panel("#" + x.number + " · " + x.subject);
+    box.classList.add("thread");
+    box.append(
+      el(
+        "strong",
+        [states[x.status], categories[x.category], priorities[x.priority]].join(
+          " · ",
+        ),
+      ),
+      button(t("همهٔ تیکت‌ها", "All tickets"), back),
+    );
+    if (x.orderId)
+      box.append(
+        button(t("سفارش مرتبط", "Linked order"), () => order(x.orderId)),
+      );
+    for (const m of messages || []) {
+      if (m.isInternal) continue;
+      const mine = m.author === "Customer",
+        bubble = el("section", null, mine ? "mine" : "support"),
+        text = el("p", m.text);
+      text.dir = "auto";
+      bubble.append(
+        el(
+          "small",
+          (mine ? t("شما", "You") : t("پشتیبانی", "Support")) +
+            " · " +
+            stamp(m.createdAtUtc),
+        ),
+        text,
+      );
+      if (m.attachment?.startsWith("media:")) {
+        const a = el("a", t("دریافت پیوست", "Download attachment"));
+        a.href =
+          "/checkout/api/my-tickets/download?" +
+          new URLSearchParams({ id, file: m.attachment.slice(6) });
+        a.download = "";
+        bubble.append(a);
+      }
+      box.append(bubble);
+    }
+    if (x.status !== "Closed") {
+      const f = form(t("پاسخ به تیکت", "Reply"), async ({ text }) => {
+        const file = input.files[0];
+        let attachment;
+        if (file) {
+          if (file.size > 8 * 1024 * 1024) throw fail(413);
+          const res = await fetch(
+            "/checkout/api/my-tickets/upload?" +
+              new URLSearchParams({ id, name: file.name }),
+            {
+              method: "POST",
+              headers: {
+                "X-Carvanak": "1",
+                "Content-Type": "application/octet-stream",
+              },
+              body: file,
+            },
+          );
+          if (!res.ok) throw fail(res.status);
+          attachment = "media:" + (await res.json()).id;
+        }
+        await request(ticketPath + "reply", "POST", { id, text, attachment });
+        await thread(id, back);
+      });
+      messageField(f, "text");
+      const input = field(
+        f,
+        "file",
+        t("پیوست خصوصی تا ۸ مگابایت", "Private attachment up to 8 MB"),
+        "file",
+        "",
+        false,
+      );
+      f.append(el("button", t("ارسال پاسخ", "Send reply")));
+      box.append(f);
+    }
+    const actions = el("div", null, "line");
+    function action(op, label) {
+      actions.append(
+        button(label, async () => {
+          if (
+            op === "close" &&
+            !confirm(t("تیکت بسته شود؟", "Close this ticket?"))
+          )
+            return;
+          await request(ticketPath + op, "POST", { id });
+          await thread(id, back);
+        }),
+      );
+    }
+    if (["Closed", "Resolved"].includes(x.status))
+      action("reopen", t("بازگشایی", "Reopen"));
+    else action("resolve", t("مشکل حل شد", "Mark resolved"));
+    if (x.status !== "Closed") action("close", t("بستن تیکت", "Close ticket"));
+    box.append(actions);
+    screen.replaceChildren(box);
+  }
   async function start() {
     session = await request("session");
     if (!session.authenticated) return login();
@@ -639,6 +877,7 @@
       cart: session.basket,
       orders: session.order,
       wishlist: session.wishlist,
+      tickets: session.ticketing,
     })) {
       tabs.querySelector('[data-tab="' + tab + '"]').hidden = !active;
     }
@@ -649,7 +888,17 @@
     return session.basket ? cart() : addresses();
   }
   tabs.onclick = (e) => {
-    const actions = { cart, addresses, orders, wishlist };
+    const actions = {
+      cart,
+      addresses,
+      orders,
+      wishlist,
+      tickets: async () => {
+        if (!(await request("Me/ProfileStatus")).hasCustomer)
+          return editor({}, true);
+        return tickets();
+      },
+    };
     if (e.target.dataset.tab) run(actions[e.target.dataset.tab]);
   };
   $("#leave").onclick = () =>

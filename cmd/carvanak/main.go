@@ -239,7 +239,11 @@ func main() {
 	if alerts.SMS != nil && alerts.Templates["otp"].ID != "" {
 		shopper.Sender = loginSMS{alerts}
 	}
-	checkout := web.Checkout{Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
+	var support *ticketing.Service
+	if web.Enabled("ticketing") {
+		support = &ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}
+	}
+	checkout := web.Checkout{Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
 	mux.Handle("/checkout", checkout)
 	mux.Handle("/checkout/", checkout)
 	if web.Enabled("licensing") {
@@ -248,7 +252,7 @@ func main() {
 	}
 	if web.Enabled("ticketing") {
 		ticketJWT := jwt("ticketing", "CARVANAK_TICKETING")
-		handler = web.WithTickets(handler, ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}, db, profiles, verify, ticketJWT, library)
+		handler = web.WithTickets(handler, *support, db, profiles, verify, ticketJWT, library)
 	}
 	if web.Enabled("referral") {
 		referralJWT := jwt("referral", "CARVANAK_REFERRAL")

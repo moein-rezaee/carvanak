@@ -77,6 +77,37 @@ async function run() {
     }
     await click("ثبت سفارش");
     await p.getByText("سفارش ثبت شد").waitFor();
+    await click("پشتیبانی سفارش");
+    await l("[name=subject]").fill("زمان تحویل");
+    await l("[name=message]").fill("کی می‌رسد؟");
+    await click("ثبت تیکت");
+    await l("[name=text]").fill("پیوست را ببینید");
+    await l("[name=file]").setInputFiles({
+      name: "check.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("sample"),
+    });
+    await click("ارسال پاسخ");
+    const attachment = await l(".thread a").getAttribute("href");
+    assert.equal(await (await p.request.get(attachment)).text(), "sample");
+    await click("مشکل حل شد");
+    await click("بازگشایی");
+    await l("[name=text]").waitFor();
+    p.once("dialog", (d) => d.accept());
+    await click("بستن تیکت");
+    await l("[name=text]").waitFor({ state: "detached" });
+    await click("همهٔ تیکت‌ها");
+    await l("[name=status]").selectOption("Closed");
+    await click("جست‌وجو");
+    await l(".ticket-row").first().click();
+    await click("بازگشایی");
+    await l("[name=text]").waitFor();
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await click("سفارش مرتبط");
     await click("مشاهدهٔ سفارش‌ها");
     await l("#screen button").first().waitFor();
     await p.goto("/");
@@ -129,6 +160,28 @@ async function run() {
     const result = new URL(callback.headers().location);
     await p.goto(process.argv[2] + result.pathname + result.search);
     await p.getByText("پرداخت موفق").waitFor();
+    await p.route("**/checkout", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        body: (await response.text()).replace(
+          'lang="fa" dir="rtl"',
+          'lang="en" dir="ltr"',
+        ),
+      });
+    });
+    await p.goto("/checkout");
+    await click("پشتیبانی");
+    await click("New ticket");
+    await fill("subject", "General inquiry");
+    await fill("message", "Hello");
+    await click("Submit ticket");
+    await p.getByText("Hello", { exact: true }).waitFor();
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     await click("خروج");
     await p.waitForURL(process.argv[2] + "/");
     assert.equal(
@@ -136,7 +189,7 @@ async function run() {
       401,
     );
     console.log(
-      "PASS customer login, merge, profile, edit, delete, quantity, pickup, signed-in add, bank redirect, verified receipt, logout",
+      "PASS customer login, merge, profile, edit, delete, quantity, pickup, tickets, private attachment, RTL and LTR, signed-in add, bank redirect, verified receipt, logout",
     );
   } catch (e) {
     console.error((await l("body").innerText()).slice(0, 450));

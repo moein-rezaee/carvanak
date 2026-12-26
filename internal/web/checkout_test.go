@@ -6,9 +6,12 @@ import (
 	"carvanak/internal/customer"
 	"carvanak/internal/identity"
 	"carvanak/internal/invoice"
+	"carvanak/internal/media"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/bridge"
+	"carvanak/internal/platform/localmedia"
+	"carvanak/internal/ticketing"
 	"context"
 	"encoding/json"
 	"errors"
@@ -111,7 +114,12 @@ func checkoutFixture(t *testing.T) (Checkout, *smsCapture) {
 	pay := &payment.Service{Store: d, Documents: d, Orders: adapter, Billing: billing, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: &recordingBank{}}}
 	carts := basket.Service{Store: d, Products: d, Profiles: customers, Orders: adapter, Payments: bridge.Payments{Service: pay}}
 	sms := &smsCapture{}
-	return Checkout{Ratings: NewRatings(d, d, d), Feedback: &Feedback{Wishes: d, Reviews: d, Products: d}, Shop: d, Customers: customers, Orders: orders, Payments: pay, Carts: carts, PublicURL: "https://shop.example", Auth: identity.Shopper{Store: d, Sender: sms}}, sms
+	root, err := os.OpenRoot(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { root.Close() })
+	return Checkout{Tickets: &ticketing.Service{Store: d, Orders: orders}, Library: media.New(d, localmedia.Storage{Root: root}, localmedia.WebP{}, 1<<20), Ratings: NewRatings(d, d, d), Feedback: &Feedback{Wishes: d, Reviews: d, Products: d}, Shop: d, Customers: customers, Orders: orders, Payments: pay, Carts: carts, PublicURL: "https://shop.example", Auth: identity.Shopper{Store: d, Sender: sms}}, sms
 }
 func TestCheckoutSession(t *testing.T) {
 	s, sms := checkoutFixture(t)
@@ -140,6 +148,8 @@ func TestCheckoutSession(t *testing.T) {
 		json.Unmarshal(w.Body.Bytes(), &out)
 		return out
 	}
+	call("GET", "my-tickets/search", "", 401)
+	call("GET", "tickets/search", "", 404)
 	call("GET", "Me/Basket", "", 401)
 	call("POST", "send", `{"phone":"۰۹۱۲۰۰۰۰۰۰۰"}`, 204)
 	call("POST", "verify", fmt.Sprintf(`{"phone":"%s","code":"%s"}`, testPhone, sms.code), 204)

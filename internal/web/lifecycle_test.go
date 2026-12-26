@@ -37,6 +37,9 @@ func TestModulePlan(t *testing.T) {
 					}
 				}
 			}
+			if strings.Contains(string(r.specs["identity"]), "/checkout/api/my-tickets/") != r.has("ticketing") {
+				t.Fatal("ticket alias availability")
+			}
 			if m.ID == "customer" && strings.Contains(string(r.specs["identity"]), "/checkout/api/Me/") {
 				t.Fatal("inactive customer aliases")
 			}
