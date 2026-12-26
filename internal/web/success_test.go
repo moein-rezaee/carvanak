@@ -40,6 +40,7 @@ func successStore(t *testing.T) sqlite.DB {
 			t.Fatal(err)
 		}
 	}
+	marketFixtureIDs(t, db)
 	_, err = db.Exec(`UPDATE catalog_items SET details='{"barcode":"001","taxRate":0.1,"weight":1.25,"brokerSellable":true}' WHERE id=1;
  UPDATE catalog_items SET details='{"volume":2.5,"consumerFee":450,"dutyRate":3,"isTaxExempt":true,"saleGroupId":"G","codingGroupId":"C","purchaseGroupId":"P"}' WHERE id=2;
  UPDATE catalog_items SET details='{"isActive":false}' WHERE id=3;
@@ -195,5 +196,14 @@ func TestCatalogSuccess(t *testing.T) {
 	}
 	if len(covered) != 39 {
 		t.Fatal(len(covered))
+	}
+}
+
+// Seed the exact identifiers and product codes of the recorded Market dataset.
+func marketFixtureIDs(t *testing.T, db sqlite.DB) {
+	t.Helper()
+	if _, e := db.Exec(`DELETE FROM integration_feed WHERE resource IN ('items','prices'); UPDATE catalog_items SET sku=cast(id AS text),public_id=printf('10000000-0000-4000-8000-%012x',id);
+ UPDATE catalog_prices SET id=printf('20000000-0000-4000-8000-%012x',item_id) WHERE is_native=1;`); e != nil {
+		t.Fatal(e)
 	}
 }

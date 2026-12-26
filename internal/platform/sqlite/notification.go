@@ -25,11 +25,15 @@ func (d DB) Subscribe(ctx context.Context, s notification.Subscription) (uuid.UU
 	var id uuid.UUID
 	var rev int
 	e = d.QueryRowContext(ctx, `INSERT INTO notification_subscriptions(id,endpoint,user_id,phone,document,created) VALUES(?,?,?,?,?,?)
- ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,phone=excluded.phone,document=excluded.document,active=1,revision=revision+1 RETURNING id,revision`, uuid.NewString(), s.Endpoint, s.User, s.Phone, string(data), time.Now().Unix()).Scan(&id, &rev)
+ ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,phone=excluded.phone,document=excluded.document,active=1,revision=revision+1
+ WHERE user_id IS excluded.user_id AND (user_id IS NOT NULL OR phone=excluded.phone) RETURNING id,revision`, uuid.NewString(), s.Endpoint, s.User, s.Phone, string(data), time.Now().Unix()).Scan(&id, &rev)
+	if errors.Is(e, sql.ErrNoRows) {
+		return uuid.Nil, false, nil
+	}
 	return id, rev > 1, e
 }
-func (d DB) Unsubscribe(ctx context.Context, ep string) (bool, error) {
-	r, e := d.ExecContext(ctx, "DELETE FROM notification_subscriptions WHERE endpoint=?", ep)
+func (d DB) Unsubscribe(ctx context.Context, s notification.Subscription) (bool, error) {
+	r, e := d.ExecContext(ctx, "DELETE FROM notification_subscriptions WHERE endpoint=? AND user_id IS ? AND (user_id IS NOT NULL OR phone=?)", s.Endpoint, s.User, s.Phone)
 	if e != nil {
 		return false, e
 	}

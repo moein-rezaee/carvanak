@@ -39,7 +39,7 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 	mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
 	api := customerHTTP(customers, verify, ownerSession(auth.Store), catalogHTTP(products, ownerSession(auth.Store)))
 	if len(carts) > 0 {
-		api = basketHTTP(carts[0], verify, ownerSession(auth.Store), api, jwtAuth)
+		api = basketHTTP(carts[0], verify, ownerSession(auth.Store), api, jwtAuth, auth.Store)
 	}
 	mux.HandleFunc("/v1/api/", api)
 	mux.Handle("GET /assets/", http.FileServerFS(files))
@@ -191,7 +191,12 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 				w.WriteHeader(500)
 				return
 			}
-			facets, e = nativeFacets(r.URL.Query())
+			terms, e = products.Store.Directory(c)
+			if e != nil {
+				taxonomyError(w, e)
+				return
+			}
+			facets, e = nativeFacets(r.URL.Query(), terms)
 			if e != nil {
 				taxonomyError(w, e)
 				return
@@ -211,11 +216,6 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 				list = kept
 			}
 			if r.URL.Path == "/" {
-				terms, e = products.Store.Directory(c)
-				if e != nil {
-					taxonomyError(w, e)
-					return
-				}
 				if r.URL.Query().Get("sku") != "" && len(list) > 0 && len(terms) > 0 {
 					profile, e = products.Store.Classification(c, list[0].ID)
 					if e != nil {

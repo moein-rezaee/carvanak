@@ -5,12 +5,12 @@ import Field from "./ui/Field.vue";
 import Choice from "./ui/Choice.vue";
 const { t } = defineProps<{ t: (fa: string, en: string) => string }>();
 type Term = {
-  id: number;
+  id: string;
   revision: number;
   kind: string;
   name: string;
   slug: string;
-  parent?: number;
+  parent?: string;
   position: number;
   image?: string;
   icon?: string;
@@ -18,13 +18,13 @@ type Term = {
   options?: string[];
   children?: Term[];
 };
-type Group = { id: number; name: string };
+type Group = { id: string; name: string };
 type Profile = {
   revision: number;
-  primary: number;
-  brand: number;
-  categories: number[];
-  values: Record<number, string>;
+  primary: string;
+  brand: string;
+  categories: string[];
+  values: Record<string, string>;
 };
 const tabs = [
   ["category", t("دسته‌بندی", "Categories")],
@@ -51,9 +51,9 @@ const active = ref("category"),
   selected = ref<Group>(),
   profile = ref<Profile>(),
   search = ref(""),
-  cursor = ref(0);
+  cursor = ref("");
 const paths = computed(() => {
-  const list: { id: number; name: string }[] = [];
+  const list: { id: string; name: string }[] = [];
   function flatten(nodes: Term[], prefix: string) {
     for (const node of nodes) {
       const name = prefix + node.name;
@@ -118,18 +118,18 @@ async function refresh() {
   tree.value = data.tree;
   ready.value = true;
 }
-function start(id = 0) {
+function start(id = "") {
   const term = terms.value.find((v) => v.id === id);
   edit.value = term
-    ? { ...term, parent: term.parent || 0 }
+    ? { ...term, parent: term.parent || "" }
     : {
-        id: 0,
+        id: "",
         revision: 0,
         slug: "",
         name: "",
         position: 0,
         kind: active.value,
-        ...(active.value === "attribute" ? { type: "text" } : { parent: 0 }),
+        ...(active.value === "attribute" ? { type: "text" } : { parent: "" }),
       };
   choices.value = term?.options?.join("\n") || "";
 }
@@ -140,7 +140,7 @@ function selectTab(kind: string) {
     selected.value = undefined;
     profile.value = undefined;
     await refresh();
-    if (kind === "group") await load(0);
+    if (kind === "group") await load('');
   });
 }
 function save() {
@@ -170,9 +170,9 @@ function remove() {
     message.value = t("حذف شد.", "Deleted.");
   });
 }
-async function load(after: number) {
+async function load(after: string) {
   const rows = await request(
-    "groups?after=" + after + "&q=" + encodeURIComponent(search.value),
+    "groups?" + (after ? "after="+after+"&" : "") + "q=" + encodeURIComponent(search.value),
   );
   groups.value = rows;
   cursor.value = after;
@@ -200,7 +200,7 @@ function assign() {
           ? p.categories[0]
           : p.categories.length
             ? p.primary
-            : 0,
+            : "",
     });
     p.revision++;
     message.value = t(
@@ -289,7 +289,7 @@ function assign() {
           <label v-if="active === 'category'"
             >{{ t("والد", "Parent")
             }}<select v-model="edit.parent">
-              <option :value="0">{{ t("ریشه", "Root") }}</option>
+              <option value="">{{ t("ریشه", "Root") }}</option>
               <option
                 v-for="p in paths"
                 :key="p.id"
@@ -370,7 +370,7 @@ function assign() {
       </template>
       <template v-else>
         <div>
-          <form class="tax-search" @submit.prevent="run(() => load(0))">
+          <form class="tax-search" @submit.prevent="run(() => load(''))">
             <Field
               v-model="search"
               type="search"
@@ -392,7 +392,7 @@ function assign() {
           <p v-if="!groups.length">
             {{ t("کالایی پیدا نشد.", "No product found.") }}
           </p>
-          <button v-if="cursor" class="link" @click="run(() => load(0))">
+          <button v-if="cursor" class="link" @click="run(() => load(''))">
             {{ t("از ابتدا", "First page") }}
           </button>
           <button
@@ -407,7 +407,7 @@ function assign() {
           <label
             >{{ t("برند", "Brand")
             }}<select v-model="profile.brand">
-              <option :value="0">—</option>
+              <option value="">—</option>
               <option v-for="b in brands" :key="b.id" :value="b.id">
                 {{ b.name }}
               </option>

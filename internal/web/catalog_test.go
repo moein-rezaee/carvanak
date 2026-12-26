@@ -27,6 +27,7 @@ func TestCatalogRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	marketFixtureIDs(t, db)
 	s, e := db.Snapshot(t.Context())
 	if e != nil {
 		t.Fatal(e)

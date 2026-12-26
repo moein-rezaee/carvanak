@@ -45,13 +45,13 @@ func (d DB) ReferralTypes(ctx context.Context, f r.Filter) (r.Page[r.Type], erro
 	return referralPage[r.Type](ctx, d, f, q)
 }
 func (d DB) Members(ctx context.Context, f r.Filter) (r.Page[r.Member], error) {
-	return referralPage[r.Member](ctx, d, f, "FROM referral_referrers WHERE (?='' OR owner=?) AND (?='' OR id=?)", f.Owner, f.Owner, f.MemberID, f.MemberID)
+	return referralPage[r.Member](ctx, d, f, "FROM referral_referrers WHERE (?='' OR owner COLLATE BINARY=?) AND (?='' OR id=?)", f.Owner, f.Owner, f.MemberID, f.MemberID)
 }
 func attributionQuery(f r.Filter) (string, []any) {
 	q := "FROM referral_attributions WHERE 1=1"
 	var args []any
 	if f.Owner != "" {
-		q += " AND member IN (SELECT id FROM referral_referrers WHERE owner=?)"
+		q += " AND member IN (SELECT id FROM referral_referrers WHERE owner COLLATE BINARY=?)"
 		args = append(args, f.Owner)
 	}
 	if f.MemberID != "" {

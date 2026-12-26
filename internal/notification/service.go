@@ -64,7 +64,7 @@ type Payload struct {
 }
 type Store interface {
 	Subscribe(context.Context, Subscription) (uuid.UUID, bool, error)
-	Unsubscribe(context.Context, string) (bool, error)
+	Unsubscribe(context.Context, Subscription) (bool, error)
 	ActiveSubscriptions(context.Context, *uuid.UUID, string) ([]Subscription, error)
 	RecordDelivery(context.Context, Subscription, bool) error
 	Preferences(context.Context, uuid.UUID) (*Preferences, error)

@@ -119,10 +119,10 @@ func (d DB) SnapshotItems(c context.Context, ids []string) (s catalog.Snapshot, 
 		v := &s.SaleTypes[i]
 		sales[v.Id] = v
 	}
-	s.Items, e = readRows(c, t, `SELECT i.details,i.revision,i.public_id,i.sku,p.id,p.name,i.color,i.size,cast(i.stock as text),coalesce(i.primary_unit,''),coalesce(i.secondary_unit,'') FROM catalog_items i JOIN catalog_products p ON p.id=i.product`+where+` ORDER BY i.id`, func(r *sql.Rows, v *catalog.ItemDTO) error {
+	s.Items, e = readRows(c, t, `SELECT i.details,i.revision,i.public_id,i.sku,p.id,p.business_id,p.name,i.color,i.size,cast(i.stock as text),coalesce(i.primary_unit,''),coalesce(i.secondary_unit,'') FROM catalog_items i JOIN catalog_products p ON p.id=i.product`+where+` ORDER BY i.id`, func(r *sql.Rows, v *catalog.ItemDTO) error {
 		var meta, id, code, title, color, size, primary, secondary string
 		var qty catalog.Number
-		if err := r.Scan(&meta, &v.Revision, &id, &code, &v.GroupID, &title, &color, &size, &qty, &primary, &secondary); err != nil {
+		if err := r.Scan(&meta, &v.Revision, &id, &code, &v.GroupID, &v.GroupPublicID, &title, &color, &size, &qty, &primary, &secondary); err != nil {
 			return err
 		}
 		v.IsActive = true
@@ -150,7 +150,7 @@ func (d DB) SnapshotItems(c context.Context, ids []string) (s catalog.Snapshot, 
 		v := &s.Items[i]
 		items[v.Id] = v
 	}
-	s.Prices, e = readRows(c, t, `SELECT p.details,p.id,p.id=printf('20000000-0000-4000-8000-%012x',i.id),i.public_id,coalesce(p.sale_type,''),coalesce(p.unit,''),coalesce(p.currency,''),p.fee FROM catalog_prices p JOIN catalog_items i ON i.id=p.item_id`+where+` ORDER BY p.rowid`, func(r *sql.Rows, v *catalog.PriceDTO) error {
+	s.Prices, e = readRows(c, t, `SELECT p.details,p.id,p.is_native,i.public_id,coalesce(p.sale_type,''),coalesce(p.unit,''),coalesce(p.currency,''),p.fee FROM catalog_prices p JOIN catalog_items i ON i.id=p.item_id`+where+` ORDER BY p.rowid`, func(r *sql.Rows, v *catalog.PriceDTO) error {
 		var meta, id, item, sale, unit, curr string
 		var fee catalog.Number
 		var native bool
@@ -277,7 +277,7 @@ func (d DB) UpdateVariant(c context.Context, id string, v catalog.VariantEdit) e
 		}
 		return e
 	}
-	result, e := t.ExecContext(c, "UPDATE catalog_prices SET fee=?,unit=? WHERE id=printf('20000000-0000-4000-8000-%012x',?)", v.Price, v.PrimaryUnitId, item)
+	result, e := t.ExecContext(c, "UPDATE catalog_prices SET fee=?,unit=? WHERE is_native=1 AND item_id=?", v.Price, v.PrimaryUnitId, item)
 	if e != nil {
 		return e
 	}

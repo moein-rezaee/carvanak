@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"carvanak/internal/catalog"
+	"carvanak/internal/customer"
 	"carvanak/internal/media"
 	"carvanak/internal/platform/localmedia"
 	"carvanak/internal/ticketing"
@@ -20,6 +21,11 @@ import (
 func TestMediaLibrary(t *testing.T) {
 	d, b, _, orders := discountFixture(t)
 	ctx := t.Context()
+	if e := d.CustomerTransaction(ctx, func(r customer.Repository) error {
+		return r.Save("Customer", customer.Row{"id": "second", "normalized": customer.Phone("09122222222")})
+	}); e != nil {
+		t.Fatal(e)
+	}
 	root, e := os.OpenRoot(t.TempDir())
 	if e != nil {
 		t.Fatal(e)
@@ -33,6 +39,9 @@ func TestMediaLibrary(t *testing.T) {
 	mux := http.NewServeMux()
 	MediaRoutes(mux, s, d, http.NotFoundHandler())
 	h := WithTickets(mux, ticketing.Service{Store: d, Orders: orders}, d, b.Profiles, func(r *http.Request) (CustomerIdentity, bool) {
+		if r.Header.Get("Authorization") == "second" {
+			return CustomerIdentity{VerifiedPhone: "09122222222"}, true
+		}
 		return CustomerIdentity{VerifiedPhone: testPhone}, r.Header.Get("Authorization") == "buyer"
 	}, nil, s)
 	call := func(who, method, path, body string, status int) *httptest.ResponseRecorder {
@@ -116,6 +125,9 @@ func TestMediaLibrary(t *testing.T) {
 	call("buyer", "GET", download, "", 404)
 	call("buyer", "POST", tickets+"reply", `{"id":"`+ticket+`","text":"answer","attachment":"media:`+file+`"}`, 200)
 	call("", "GET", download, "", 401)
+	call("second", "GET", download, "", 404)
+	call("second", "POST", tickets+"upload?id="+ticket+"&name=b.txt", "other", 404)
+	call("second", "POST", tickets+"reply", `{"id":"`+ticket+`","text":"other"}`, 404)
 	if call("buyer", "GET", download, "", 200).Body.String() != "private" {
 		t.Fatal("ticket")
 	}

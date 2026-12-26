@@ -43,7 +43,7 @@ func migrate(db *sql.DB) error {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 16 {
+	if v > 17 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -133,6 +133,11 @@ func migrate(db *sql.DB) error {
 			return e
 		}
 	}
+	if v < 17 {
+		if e = migratePublicIDs(tx); e != nil {
+			return e
+		}
+	}
 	return tx.Commit()
 }
 func (d DB) Shop(c context.Context) (s identity.Shop, e error) {
@@ -199,7 +204,7 @@ func (d DB) Save(c context.Context, p catalog.Product) error {
 		if e != nil {
 			return e
 		}
-		if _, e = t.ExecContext(c, "INSERT INTO catalog_prices(id,item_id,sale_type,unit,currency,fee) VALUES(printf('20000000-0000-4000-8000-%012x',?),?,'00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',?)", item, item, v.Price); e != nil {
+		if _, e = t.ExecContext(c, "INSERT INTO catalog_prices(id,item_id,sale_type,unit,currency,fee,is_native) VALUES(carvanak_uuid(),?,'00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',?,1)", item, v.Price); e != nil {
 			return e
 		}
 	}

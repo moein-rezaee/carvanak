@@ -17,7 +17,12 @@ type Owner struct {
 	Email      string
 	Salt, Hash []byte
 }
+type PublicUsers interface {
+	PublicUsers(context.Context, []string) (map[string]string, error)
+	UserSubject(context.Context, string) (string, error)
+}
 type Store interface {
+	PublicUsers
 	Shop(context.Context) (Shop, error)
 	Install(context.Context, Shop, Owner) error
 	Owner(context.Context) (Owner, error)

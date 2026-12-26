@@ -59,7 +59,7 @@ func TestLifecycle(t *testing.T) {
 	defer db.Close()
 	server = handler()
 	w := call("/", "", 200)
-	for _, v := range []string{"پیراهن", "ناموجود", "1250", "1500", "/media/product/1/cover.webp?media-v=2"} {
+	for _, v := range []string{"پیراهن", "ناموجود", "1250", "1500", "/media/product/", "/cover.webp?media-v=2"} {
 		if !strings.Contains(w.Body.String(), v) {
 			t.Fatal(w.Body.String())
 		}

@@ -112,13 +112,14 @@ func (d DB) WritePrice(ctx context.Context, id string, v *catalog.PriceWrite) (s
 	}
 	defer tx.Rollback()
 	var row int64
+	var native bool
 	if id != "" {
-		if e = tx.QueryRowContext(ctx, "SELECT item_id FROM catalog_prices WHERE id=?", id).Scan(&row); e != nil {
+		if e = tx.QueryRowContext(ctx, "SELECT item_id,is_native FROM catalog_prices WHERE id=?", id).Scan(&row, &native); e != nil {
 			return "", listingError(e)
 		}
 	}
 	if v == nil {
-		if id == fmt.Sprintf("20000000-0000-4000-8000-%012x", row) {
+		if native {
 			var sellable bool
 			if e = tx.QueryRowContext(ctx, `SELECT stock>0 OR coalesce(json_extract(details,'$.isSellable'),1) FROM catalog_items WHERE id=?`, row).Scan(&sellable); e != nil {
 				return "", e
@@ -137,19 +138,17 @@ func (d DB) WritePrice(ctx context.Context, id string, v *catalog.PriceWrite) (s
 			return "", catalog.Invalid
 		}
 		row = target
-		native := fmt.Sprintf("20000000-0000-4000-8000-%012x", row)
+
 		create := id == ""
 		if create {
 			var exists bool
-			if e = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM catalog_prices WHERE id=?)", native).Scan(&exists); e != nil {
+			if e = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM catalog_prices WHERE item_id=? AND is_native=1)", row).Scan(&exists); e != nil {
 				return "", e
 			}
-			id = native
-			if exists {
-				id = uuid.NewString()
-			}
+			native = !exists
+			id = uuid.NewString()
 		}
-		if id == native && (!v.Fee.IsPositive() || !v.Fee.IsInteger() || v.Fee.IntPart() <= 0 || v.Fee.String() != fmt.Sprint(v.Fee.IntPart())) {
+		if native && (!v.Fee.IsPositive() || !v.Fee.IsInteger() || v.Fee.IntPart() <= 0 || v.Fee.String() != fmt.Sprint(v.Fee.IntPart())) {
 			return "", catalog.Invalid
 		}
 		meta := v.PriceDTO
@@ -161,11 +160,11 @@ func (d DB) WritePrice(ctx context.Context, id string, v *catalog.PriceWrite) (s
 		if err != nil {
 			return "", err
 		}
-		query := "UPDATE catalog_prices SET item_id=?,sale_type=?,unit=?,currency=?,fee=?,details=? WHERE id=?"
+		query := "UPDATE catalog_prices SET item_id=?,sale_type=?,unit=?,currency=?,fee=?,details=?,is_native=? WHERE id=?"
 		if create {
-			query = "INSERT INTO catalog_prices(item_id,sale_type,unit,currency,fee,details,id) VALUES(?,?,?,?,?,?,?)"
+			query = "INSERT INTO catalog_prices(item_id,sale_type,unit,currency,fee,details,is_native,id) VALUES(?,?,?,?,?,?,?,?)"
 		}
-		_, e = tx.ExecContext(ctx, query, row, v.SaleTypeId, v.UnitId, v.CurrencyId, v.Fee.String(), string(raw), id)
+		_, e = tx.ExecContext(ctx, query, row, v.SaleTypeId, v.UnitId, v.CurrencyId, v.Fee.String(), string(raw), native, id)
 	}
 	if e != nil {
 		return "", listingError(e)

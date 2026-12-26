@@ -70,6 +70,9 @@
           },
           "400": {
             "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Subscription missing or owned by another principal"
           }
         },
         "requestBody": {
@@ -82,7 +85,8 @@
             }
           }
         },
-        "operationId": "notification_post_v1_api_Push_Subscribe"
+        "operationId": "notification_post_v1_api_Push_Subscribe",
+        "description": "The verified owner must match the subscription. Anonymous endpoints cannot replace authenticated registrations or vice versa."
       }
     },
     "/v1/api/Push/Unsubscribe": {
@@ -116,6 +120,9 @@
           },
           "400": {
             "description": "Invalid request or validation failure"
+          },
+          "404": {
+            "description": "Subscription missing or owned by another principal"
           }
         },
         "requestBody": {
@@ -133,7 +140,8 @@
             }
           }
         },
-        "operationId": "notification_post_v1_api_Push_Unsubscribe"
+        "operationId": "notification_post_v1_api_Push_Unsubscribe",
+        "description": "The verified owner must match the subscription. Anonymous endpoints cannot replace authenticated registrations or vice versa."
       }
     },
     "/v1/api/Push/Send": {

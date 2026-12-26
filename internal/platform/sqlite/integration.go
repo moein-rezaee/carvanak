@@ -31,31 +31,40 @@ func migrateIntegration(tx *sql.Tx) error {
 		return e
 	}
 	for kind, p := range projections {
-		// Older partial installations may lack a module. Only publish installed sources.
-		var present bool
-		if e := tx.QueryRow("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)", p.table).Scan(&present); e != nil {
-			return e
-		}
-		if !present {
+		if kind == "products" || kind == "items" || kind == "prices" {
 			continue
 		}
-		if _, e := tx.Exec("INSERT INTO integration_feed(resource,entity,deleted) SELECT ?, "+p.id+",0 FROM "+p.table+" WHERE "+p.id+" IS NOT NULL", kind); e != nil {
-			return e
+		if err := publishProjection(tx, kind, p); err != nil {
+			return err
 		}
-		for _, op := range []string{"INSERT", "UPDATE", "DELETE"} {
-			ref := "NEW." + p.id
-			deleted := "0"
-			prune := ""
-			if op == "DELETE" {
-				ref = "OLD." + p.id
-				deleted = "1"
-				prune = "DELETE FROM integration_feed WHERE deleted=1 AND seq<=(SELECT seq FROM integration_feed WHERE deleted=1 ORDER BY seq DESC LIMIT 1 OFFSET 10000);"
-			}
-			q := "CREATE TRIGGER publish_" + p.table + "_" + op + " AFTER " + op + " ON " + p.table + " WHEN " + ref + " IS NOT NULL BEGIN " +
-				"INSERT INTO integration_feed(resource,entity,deleted) VALUES('" + kind + "'," + ref + "," + deleted + ") ON CONFLICT(resource,entity) DO UPDATE SET seq=excluded.seq,deleted=excluded.deleted;" + prune + " END;"
-			if _, e := tx.Exec(q); e != nil {
-				return e
-			}
+	}
+	return nil
+}
+func publishProjection(tx *sql.Tx, kind string, p projection) error {
+	// Older partial installations may lack a module. Only publish installed sources.
+	var present bool
+	if e := tx.QueryRow("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)", p.table).Scan(&present); e != nil {
+		return e
+	}
+	if !present {
+		return nil
+	}
+	if _, e := tx.Exec("INSERT INTO integration_feed(resource,entity,deleted) SELECT ?, "+p.id+",0 FROM "+p.table+" WHERE "+p.id+" IS NOT NULL", kind); e != nil {
+		return e
+	}
+	for _, op := range []string{"INSERT", "UPDATE", "DELETE"} {
+		ref := "NEW." + p.id
+		deleted := "0"
+		prune := ""
+		if op == "DELETE" {
+			ref = "OLD." + p.id
+			deleted = "1"
+			prune = "DELETE FROM integration_feed WHERE deleted=1 AND seq<=(SELECT seq FROM integration_feed WHERE deleted=1 ORDER BY seq DESC LIMIT 1 OFFSET 10000);"
+		}
+		q := "CREATE TRIGGER publish_" + p.table + "_" + op + " AFTER " + op + " ON " + p.table + " WHEN " + ref + " IS NOT NULL BEGIN " +
+			"INSERT INTO integration_feed(resource,entity,deleted) VALUES('" + kind + "'," + ref + "," + deleted + ") ON CONFLICT(resource,entity) DO UPDATE SET seq=excluded.seq,deleted=excluded.deleted;" + prune + " END;"
+		if _, e := tx.Exec(q); e != nil {
+			return e
 		}
 	}
 	return nil
@@ -135,7 +144,11 @@ func loadProjection(ctx context.Context, tx *sql.Tx, v *i.Change) error {
 		return i.Missing
 	}
 	var b []byte
-	e := tx.QueryRowContext(ctx, "SELECT "+p.body+" FROM "+p.table+" AS src WHERE src."+p.id+"=?", v.ID).Scan(&b)
+	where := "src." + p.id + "=?"
+	if v.Resource == "products" {
+		where = "src.public_key=unhex(replace(?, '-', ''))"
+	}
+	e := tx.QueryRowContext(ctx, "SELECT "+p.body+" FROM "+p.table+" AS src WHERE "+where, v.ID).Scan(&b)
 	if e == nil {
 		v.Data = b
 	}

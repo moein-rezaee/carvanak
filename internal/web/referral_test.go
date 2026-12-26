@@ -84,6 +84,7 @@ func TestReferralAPI(t *testing.T) {
 	if call(partner, "my-referrers/find", "", 200)["id"] != member {
 		t.Fatal(mine)
 	}
+	call(testPhone, "my-referrers/find?id="+member, "", 404)
 	call("admin", "referrers/find?id="+member, "", 200)
 	call("admin", "referrers/search", "", 200)
 	call(testPhone, "referrers/search", "", 403)
@@ -181,6 +182,9 @@ func TestReferralBank(t *testing.T) {
 		t.Fatal(e)
 	}
 	m, e := d.RegisterMember(ctx, "owner-2", "t")
+	if page, err := d.Members(ctx, ref.Filter{Owner: "OWNER-2", Page: 1, Size: 10}); err != nil || len(page.Items) != 0 {
+		t.Fatal("case-sensitive owner", page, err)
+	}
 	if e != nil {
 		t.Fatal(e)
 	}

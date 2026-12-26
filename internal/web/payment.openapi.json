@@ -43,7 +43,8 @@
                             "nullable": true
                           },
                           "userId": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Stable public account identifier. Numeric and phone subjects are projected as opaque UUIDs."
                           },
                           "amount": {
                             "type": "number"
@@ -140,7 +141,8 @@
             "schema": {
               "type": "string"
             },
-            "in": "query"
+            "in": "query",
+            "description": "Public account identifier. Personal routes use the authenticated principal."
           },
           {
             "name": "invoiceId",
@@ -275,7 +277,8 @@
                             "nullable": true
                           },
                           "userId": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Stable public account identifier. Numeric and phone subjects are projected as opaque UUIDs."
                           },
                           "amount": {
                             "type": "number"
@@ -372,7 +375,8 @@
             "schema": {
               "type": "string"
             },
-            "in": "query"
+            "in": "query",
+            "description": "Public account identifier. Personal routes use the authenticated principal."
           },
           {
             "name": "invoiceId",
@@ -1035,7 +1039,8 @@
             "type": "string"
           },
           "userId": {
-            "type": "string"
+            "type": "string",
+            "description": "Stable public account identifier. Numeric and phone subjects are projected as opaque UUIDs."
           }
         },
         "type": "object"

@@ -4882,7 +4882,7 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
 }, au = {
   key: 1,
   role: "status"
-}, uu = ["inert"], cu = ["aria-pressed", "onClick"], fu = { key: 0 }, du = { value: 0 }, hu = ["disabled", "value"], pu = {
+}, uu = ["inert"], cu = ["aria-pressed", "onClick"], fu = { key: 0 }, du = { value: "" }, hu = ["disabled", "value"], pu = {
   key: 1,
   class: "pair"
 }, gu = {
@@ -4907,7 +4907,7 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
       ["number", e.t("عدد", "Number")],
       ["choice", e.t("گزینه‌ای", "Choice")],
       ["boolean", e.t("بله یا خیر", "Boolean")]
-    ], s = W("category"), l = W([]), i = W([]), r = W(), o = W(""), a = W(!1), d = W(""), f = W(""), h = W(!1), p = W([]), v = W(), _ = W(), k = W(""), R = W(0), I = Kt(() => {
+    ], s = W("category"), l = W([]), i = W([]), r = W(), o = W(""), a = W(!1), d = W(""), f = W(""), h = W(!1), p = W([]), v = W(), _ = W(), k = W(""), R = W(""), I = Kt(() => {
       const U = [];
       function w(m, D) {
         for (const Te of m) {
@@ -4954,23 +4954,23 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
       const U = await J("taxonomy");
       l.value = U.terms, i.value = U.tree, h.value = !0;
     }
-    function ae(U = 0) {
+    function ae(U = "") {
       var m;
       const w = l.value.find((D) => D.id === U);
-      r.value = w ? { ...w, parent: w.parent || 0 } : {
-        id: 0,
+      r.value = w ? { ...w, parent: w.parent || "" } : {
+        id: "",
         revision: 0,
         slug: "",
         name: "",
         position: 0,
         kind: s.value,
-        ...s.value === "attribute" ? { type: "text" } : { parent: 0 }
+        ...s.value === "attribute" ? { type: "text" } : { parent: "" }
       }, o.value = ((m = w == null ? void 0 : w.options) == null ? void 0 : m.join(`
 `)) || "";
     }
     function de(U) {
       se(async () => {
-        s.value = U, r.value = void 0, v.value = void 0, _.value = void 0, await re(), U === "group" && await Y(0);
+        s.value = U, r.value = void 0, v.value = void 0, _.value = void 0, await re(), U === "group" && await Y("");
       });
     }
     function pe() {
@@ -4987,7 +4987,7 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
     }
     async function Y(U) {
       const w = await J(
-        "groups?after=" + U + "&q=" + encodeURIComponent(k.value)
+        "groups?" + (U ? "after=" + U + "&" : "") + "q=" + encodeURIComponent(k.value)
       );
       p.value = w, R.value = U, v.value = void 0, _.value = void 0;
     }
@@ -5005,7 +5005,7 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
         await J("groups/" + v.value.id, "PUT", {
           ...U,
           values: w,
-          primary: U.categories.length === 1 ? U.categories[0] : U.categories.length ? U.primary : 0
+          primary: U.categories.length === 1 ? U.categories[0] : U.categories.length ? U.primary : ""
         }), U.revision++, d.value = e.t(
           "طبقه‌بندی همهٔ تنوع‌ها ذخیره شد.",
           "Classification saved for all variants."
@@ -5177,7 +5177,7 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
           F("div", null, [
             F("form", {
               class: "tax-search",
-              onSubmit: w[12] || (w[12] = _t((m) => se(() => Y(0)), ["prevent"]))
+              onSubmit: w[12] || (w[12] = _t((m) => se(() => Y("")), ["prevent"]))
             }, [
               ee(De, {
                 modelValue: k.value,
@@ -5206,7 +5206,7 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
             R.value ? (A(), O("button", {
               key: 1,
               class: "link",
-              onClick: w[13] || (w[13] = (m) => se(() => Y(0)))
+              onClick: w[13] || (w[13] = (m) => se(() => Y("")))
             }, P(e.t("از ابتدا", "First page")), 1)) : fe("", !0),
             p.value.length === 50 ? (A(), O("button", {
               key: 2,
@@ -5223,7 +5223,7 @@ const lu = "after", iu = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               Ie(F("select", {
                 "onUpdate:modelValue": w[15] || (w[15] = (m) => _.value.brand = m)
               }, [
-                w[19] || (w[19] = F("option", { value: 0 }, "—", -1)),
+                w[19] || (w[19] = F("option", { value: "" }, "—", -1)),
                 (A(!0), O(ie, null, Oe(K.value, (m) => (A(), O("option", {
                   key: m.id,
                   value: m.id

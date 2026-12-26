@@ -32,6 +32,7 @@ func basketFixture(t *testing.T) (sqlite.DB, basket.Service, string, string) {
 	if e := d.Save(ctx, catalog.Product{Name: "آزمون", Items: []catalog.Item{{Stock: 10, Price: 150000}}}); e != nil {
 		t.Fatal(e)
 	}
+	marketFixtureIDs(t, d)
 	data, e := d.Snapshot(ctx)
 	if e != nil {
 		t.Fatal(e)
@@ -285,6 +286,17 @@ func TestBasketProductionRouter(t *testing.T) {
 		r.Header.Set("Authorization", "Bearer test-session")
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
+		if tc.path == selfPath {
+			var body struct {
+				User string `json:"userId"`
+			}
+			if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || uuid.Validate(body.User) != nil {
+				t.Fatal(body, err)
+			}
+			if original, err := d.UserSubject(ctx, body.User); err != nil || original != testPhone {
+				t.Fatal(original, err)
+			}
+		}
 		if w.Code != tc.want {
 			t.Fatal(tc.path, w.Code, w.Body.String())
 		}

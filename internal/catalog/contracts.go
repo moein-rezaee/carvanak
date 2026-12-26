@@ -30,12 +30,13 @@ func same(a, b string) bool { return strings.EqualFold(a, b) }
 func blank(a string) bool   { return strings.TrimSpace(a) == "" }
 
 type ItemDTO struct {
-	NativePrice int64  `json:"-"`
-	Revision    int64  `json:"-"`
-	GroupID     int64  `json:"-"`
-	GroupName   string `json:"-"`
-	Color       string `json:"-"`
-	Size        string `json:"-"`
+	NativePrice   int64  `json:"-"`
+	Revision      int64  `json:"-"`
+	GroupPublicID string `json:"-"`
+	GroupID       int64  `json:"-"`
+	GroupName     string `json:"-"`
+	Color         string `json:"-"`
+	Size          string `json:"-"`
 
 	Id                  string   `json:"id"`
 	Code                string   `json:"code"`

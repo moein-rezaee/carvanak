@@ -16,9 +16,10 @@ type Item struct {
 	Price, Stock int64
 }
 type Product struct {
-	ID    int64
-	Name  string
-	Items []Item
+	ID         int64  `json:"-"`
+	BusinessID string `json:"id"`
+	Name       string
+	Items      []Item
 }
 type Store interface {
 	ListingWriter

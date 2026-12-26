@@ -25,9 +25,6 @@
     "schemas": {
       "catalog_Product": {
         "properties": {
-          "id": {
-            "type": "integer"
-          },
           "items": {
             "items": {
               "properties": {
@@ -74,6 +71,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "type": "object"
@@ -712,9 +713,6 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "id": {
-                            "type": "integer"
-                          },
                           "revision": {
                             "type": "integer"
                           },
@@ -726,9 +724,6 @@
                           },
                           "slug": {
                             "type": "string"
-                          },
-                          "parent": {
-                            "type": "integer"
                           },
                           "position": {
                             "type": "integer"
@@ -747,6 +742,14 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "parent": {
+                            "type": "string",
+                            "description": "Public UUID or empty when unset"
                           }
                         }
                       }
@@ -794,20 +797,27 @@
                     "revision": {
                       "type": "integer"
                     },
-                    "brand": {
-                      "type": "integer"
-                    },
-                    "primary": {
-                      "type": "integer"
-                    },
                     "values": {
-                      "type": "object"
+                      "type": "object",
+                      "description": "Attribute UUID to value",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
                     },
                     "categories": {
                       "type": "array",
                       "items": {
-                        "type": "integer"
+                        "type": "string",
+                        "format": "uuid"
                       }
+                    },
+                    "brand": {
+                      "type": "string",
+                      "description": "Public UUID or empty when unset"
+                    },
+                    "primary": {
+                      "type": "string",
+                      "description": "Public UUID or empty when unset"
                     }
                   }
                 }
@@ -839,7 +849,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -853,11 +864,12 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
                       "name": {
                         "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
                       }
                     }
                   }
@@ -881,7 +893,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -896,20 +909,27 @@
                     "revision": {
                       "type": "integer"
                     },
-                    "brand": {
-                      "type": "integer"
-                    },
-                    "primary": {
-                      "type": "integer"
-                    },
                     "values": {
-                      "type": "object"
+                      "type": "object",
+                      "description": "Attribute UUID to value",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
                     },
                     "categories": {
                       "type": "array",
                       "items": {
-                        "type": "integer"
+                        "type": "string",
+                        "format": "uuid"
                       }
+                    },
+                    "brand": {
+                      "type": "string",
+                      "description": "Public UUID or empty when unset"
+                    },
+                    "primary": {
+                      "type": "string",
+                      "description": "Public UUID or empty when unset"
                     }
                   }
                 }
@@ -933,7 +953,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -973,23 +994,27 @@
                   "revision": {
                     "type": "integer"
                   },
-                  "brand": {
-                    "type": "integer"
-                  },
-                  "primary": {
-                    "type": "integer"
-                  },
                   "categories": {
                     "type": "array",
                     "items": {
-                      "type": "integer"
+                      "type": "string",
+                      "format": "uuid"
                     }
                   },
                   "values": {
                     "type": "object",
                     "additionalProperties": {
                       "type": "string"
-                    }
+                    },
+                    "description": "Attribute UUID to value"
+                  },
+                  "brand": {
+                    "type": "string",
+                    "description": "Public UUID or empty when unset"
+                  },
+                  "primary": {
+                    "type": "string",
+                    "description": "Public UUID or empty when unset"
                   }
                 }
               }
@@ -1024,9 +1049,6 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "id": {
-                      "type": "integer"
-                    },
                     "revision": {
                       "type": "integer"
                     },
@@ -1038,9 +1060,6 @@
                     },
                     "slug": {
                       "type": "string"
-                    },
-                    "parent": {
-                      "type": "integer"
                     },
                     "position": {
                       "type": "integer"
@@ -1059,6 +1078,14 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "parent": {
+                      "type": "string",
+                      "description": "Public UUID or empty when unset"
                     }
                   }
                 }
@@ -1091,9 +1118,6 @@
                   "slug": {
                     "type": "string"
                   },
-                  "parent": {
-                    "type": "integer"
-                  },
                   "position": {
                     "type": "integer"
                   },
@@ -1111,6 +1135,10 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "parent": {
+                    "type": "string",
+                    "description": "Public UUID or empty when unset"
                   }
                 }
               }
@@ -1129,7 +1157,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -1153,9 +1182,6 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "id": {
-                      "type": "integer"
-                    },
                     "revision": {
                       "type": "integer"
                     },
@@ -1167,9 +1193,6 @@
                     },
                     "slug": {
                       "type": "string"
-                    },
-                    "parent": {
-                      "type": "integer"
                     },
                     "position": {
                       "type": "integer"
@@ -1188,6 +1211,14 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "parent": {
+                      "type": "string",
+                      "description": "Public UUID or empty when unset"
                     }
                   }
                 }
@@ -1223,9 +1254,6 @@
                   "slug": {
                     "type": "string"
                   },
-                  "parent": {
-                    "type": "integer"
-                  },
                   "position": {
                     "type": "integer"
                   },
@@ -1243,6 +1271,10 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "parent": {
+                    "type": "string",
+                    "description": "Public UUID or empty when unset"
                   }
                 }
               }
@@ -1259,7 +1291,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -1374,7 +1407,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -1572,7 +1606,8 @@
             "name": "categoryId",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "string",
+              "format": "uuid"
             },
             "in": "query"
           },
@@ -1580,7 +1615,8 @@
             "name": "brandId",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "string",
+              "format": "uuid"
             },
             "in": "query"
           },

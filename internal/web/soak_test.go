@@ -50,14 +50,31 @@ func TestCommerceSoak(t *testing.T) {
 	d := customerDB(t)
 	_, err = d.Exec(`
  WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<10000)
- INSERT INTO catalog_products SELECT i,'کالای آزمایشی '||i FROM n;
+ INSERT INTO catalog_products(id,name) SELECT i,'کالای آزمایشی '||i FROM n;
  INSERT INTO catalog_items(product,color,size,stock,primary_unit)
  SELECT id,'سبز',v,1000000,'00000000-0000-4000-8000-000000000001' FROM catalog_products CROSS JOIN (SELECT 'S' v UNION ALL SELECT 'M' UNION ALL SELECT 'L');
- INSERT INTO catalog_prices(id,item_id,sale_type,unit,currency,fee)
- SELECT printf('20000000-0000-4000-8000-%012x',id),id,'00000000-0000-4000-8000-000000000003',primary_unit,'00000000-0000-4000-8000-000000000002',150000 FROM catalog_items;`)
+ INSERT INTO catalog_prices(id,item_id,sale_type,unit,currency,fee,is_native)
+ SELECT carvanak_uuid(),id,'00000000-0000-4000-8000-000000000003',primary_unit,'00000000-0000-4000-8000-000000000002',150000,1 FROM catalog_items;`)
 	if err != nil {
 		t.Fatal(err)
 	}
+	ids := make([]string, variants+1)
+	rows, err := d.Query("SELECT id,public_id FROM catalog_items")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var key int
+		var value string
+		if err = rows.Scan(&key, &value); err != nil {
+			t.Fatal(err)
+		}
+		ids[key] = value
+	}
+	if err = rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	rows.Close()
 	profiles := customer.Service{Store: d}
 	orders := order.Service{Store: d, Products: d, Customers: profiles}
 	billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: profiles, Products: d}
@@ -92,7 +109,7 @@ func TestCommerceSoak(t *testing.T) {
 			if round%5 == 0 {
 				item = 1
 			}
-			body := fmt.Sprintf(`{"itemId":"10000000-0000-4000-8000-%012x","saleTypeId":"00000000-0000-4000-8000-000000000003","quantity":1}`, item)
+			body := fmt.Sprintf(`{"itemId":"%s","saleTypeId":"00000000-0000-4000-8000-000000000003","quantity":1}`, ids[item])
 			if status, v := requestCustomer(h, "POST", selfPath+"/Items", body); status != 200 {
 				return fmt.Errorf("add %d %v", status, v)
 			}

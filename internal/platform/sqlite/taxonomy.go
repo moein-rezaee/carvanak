@@ -33,7 +33,7 @@ type termQuery interface {
 }
 
 func directory(ctx context.Context, q termQuery) (catalog.Directory, error) {
-	rows, e := q.QueryContext(ctx, "SELECT id,kind,coalesce(parent,0),name,slug,position,image,icon,type,options,revision FROM catalog_terms ORDER BY position,id")
+	rows, e := q.QueryContext(ctx, "SELECT id,business_id,kind,coalesce(parent,0),name,slug,position,image,icon,type,options,revision FROM catalog_terms ORDER BY position,id")
 	if e != nil {
 		return nil, e
 	}
@@ -42,13 +42,17 @@ func directory(ctx context.Context, q termQuery) (catalog.Directory, error) {
 	for rows.Next() {
 		var t catalog.Term
 		var opts string
-		if e = rows.Scan(&t.ID, &t.Kind, &t.Parent, &t.Name, &t.Slug, &t.Position, &t.Image, &t.Icon, &t.Type, &opts, &t.Revision); e != nil {
+		if e = rows.Scan(&t.ID, &t.PublicID, &t.Kind, &t.Parent, &t.Name, &t.Slug, &t.Position, &t.Image, &t.Icon, &t.Type, &opts, &t.Revision); e != nil {
 			return nil, e
 		}
 		if e = json.Unmarshal([]byte(opts), &t.Options); e != nil {
 			return nil, e
 		}
 		d = append(d, t)
+	}
+	idx := d.Index()
+	for i := range d {
+		d[i].ParentKey = idx[d[i].Parent].PublicID
 	}
 	return d, rows.Err()
 }
@@ -98,6 +102,10 @@ func (d DB) WriteTerm(ctx context.Context, t catalog.Term) (catalog.Term, error)
 		return t, e
 	}
 	t.Revision++
+	if e = tx.QueryRowContext(ctx, "SELECT business_id FROM catalog_terms WHERE id=?", t.ID).Scan(&t.PublicID); e != nil {
+		return t, e
+	}
+	t.ParentKey = terms.Index()[t.Parent].PublicID
 	return t, tx.Commit()
 }
 func optionJSON(t catalog.Term) string { b, _ := json.Marshal(t.Options); return string(b) }
@@ -209,7 +217,7 @@ func (d DB) Classification(ctx context.Context, id int64) (catalog.Classificatio
 	return c, rows.Err()
 }
 func (d DB) ProductGroups(ctx context.Context, q string, after int) ([]catalog.GroupRef, error) {
-	rows, e := d.QueryContext(ctx, `SELECT id,name FROM catalog_products WHERE id>? AND instr(lower(name),lower(?))>0 ORDER BY id LIMIT 50`, after, q)
+	rows, e := d.QueryContext(ctx, `SELECT id,business_id,name FROM catalog_products WHERE id>? AND instr(lower(name),lower(?))>0 ORDER BY id LIMIT 50`, after, q)
 	if e != nil {
 		return nil, e
 	}
@@ -217,7 +225,7 @@ func (d DB) ProductGroups(ctx context.Context, q string, after int) ([]catalog.G
 	out := []catalog.GroupRef{}
 	for rows.Next() {
 		var g catalog.GroupRef
-		if e = rows.Scan(&g.ID, &g.Name); e != nil {
+		if e = rows.Scan(&g.ID, &g.PublicID, &g.Name); e != nil {
 			return nil, e
 		}
 		out = append(out, g)

@@ -26,6 +26,7 @@ func orderFixture(t *testing.T) (sqlite.DB, order.Service) {
 	if e := d.Save(t.Context(), catalog.Product{Name: "آزمون", Items: []catalog.Item{{Stock: 10, Price: 150000}}}); e != nil {
 		t.Fatal(e)
 	}
+	marketFixtureIDs(t, d)
 	if e := d.CustomerTransaction(t.Context(), func(r customer.Repository) error {
 		return r.Save("Customer", customer.Row{"id": "customer", "normalized": customer.Phone(testPhone)})
 	}); e != nil {

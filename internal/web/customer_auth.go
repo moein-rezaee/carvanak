@@ -4,6 +4,7 @@ import (
 	"carvanak/internal/identity"
 	"crypto/sha256"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -27,4 +28,39 @@ func LocalCustomer(s identity.CustomerSessions) CustomerVerifier {
 		}
 		return principal, true
 	}
+}
+
+var phoneSubject = regexp.MustCompile(`^[+0-9۰-۹٠-٩]+$`)
+
+// Project only after authorization. Never persist these DTOs or use them for ownership checks.
+func publicOwners(w http.ResponseWriter, r *http.Request, d identity.PublicUsers, owners ...*string) bool {
+	var keys []string
+	for _, s := range owners {
+		if phoneSubject.MatchString(*s) {
+			keys = append(keys, *s)
+		}
+	}
+	if len(keys) == 0 {
+		return true
+	}
+	if d == nil {
+		w.WriteHeader(503)
+		return false
+	}
+	ids, e := d.PublicUsers(r.Context(), keys)
+	if e != nil {
+		unexpected(w, r)
+		return false
+	}
+	for _, s := range owners {
+		if phoneSubject.MatchString(*s) {
+			id := ids[*s]
+			if id == "" {
+				w.WriteHeader(503)
+				return false
+			}
+			*s = id
+		}
+	}
+	return true
 }

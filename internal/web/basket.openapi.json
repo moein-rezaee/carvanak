@@ -225,7 +225,8 @@
                       "type": "number"
                     },
                     "userId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Stable public account identifier. Numeric and phone subjects are projected as opaque UUIDs."
                     },
                     "couponCode": {
                       "nullable": true
@@ -430,7 +431,8 @@
                       "type": "number"
                     },
                     "userId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Stable public account identifier. Numeric and phone subjects are projected as opaque UUIDs."
                     },
                     "couponCode": {
                       "nullable": true
@@ -581,7 +583,8 @@
                       "type": "number"
                     },
                     "userId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Stable public account identifier. Numeric and phone subjects are projected as opaque UUIDs."
                     },
                     "couponCode": {
                       "nullable": true
@@ -1106,7 +1109,8 @@
             "type": "string"
           },
           "userId": {
-            "type": "string"
+            "type": "string",
+            "description": "Stable public account identifier. Numeric and phone subjects are projected as opaque UUIDs."
           }
         },
         "type": "object"

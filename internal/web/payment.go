@@ -211,6 +211,9 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 				problem(w, nil)
 				return
 			}
+			if !publicOwners(w, r, sessions, &record.User) {
+				return
+			}
 			reply(w, 200, record.Payment)
 		case "paged":
 			f, ok := paymentFilter(w, r)
@@ -220,7 +223,29 @@ func (a PaymentAPI) Wrap(next http.Handler, sessions identity.Store, verify Cust
 			if me {
 				f.User = p.Subject
 			}
-			respond(s.Store.Payments(ctx, f))
+			if !me && sessions != nil && f.User != "" {
+				if phoneSubject.MatchString(f.User) {
+					bad(w, "InvalidUserID")
+					return
+				}
+				key, err := sessions.UserSubject(ctx, f.User)
+				if err != nil {
+					unexpected(w, r)
+					return
+				}
+				f.User = key
+			}
+			page, err := s.Store.Payments(ctx, f)
+			if err == nil {
+				owners := make([]*string, len(page.Items))
+				for j := range page.Items {
+					owners[j] = &page.Items[j].User
+				}
+				if !publicOwners(w, r, sessions, owners...) {
+					return
+				}
+			}
+			respond(page, err)
 		}
 	})
 }

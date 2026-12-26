@@ -88,6 +88,17 @@ func WithNotifications(next http.Handler, s n.Service, sessions identity.Store, 
 		} else if verify != nil {
 			p, ok = verify(r)
 		}
+		var binding n.Subscription
+		if ok && (op == "subscribe" || op == "unsubscribe") {
+			if id, e := uuid.Parse(p.Subject); e == nil && id != uuid.Nil {
+				binding.User = &id
+			}
+			binding.Phone = p.VerifiedPhone
+			if binding.User == nil && binding.Phone == "" {
+				w.WriteHeader(403)
+				return
+			}
+		}
 		if op == "send" || op == "preferences" {
 			if !ok && auth == nil && sessions != nil {
 				if a, yes := owner(r); yes {
@@ -136,15 +147,14 @@ func WithNotifications(next http.Handler, s n.Service, sessions identity.Store, 
 			}
 			sub := n.Subscription{Endpoint: q.Endpoint, P256dh: q.Keys.P256dh, Auth: q.Keys.Auth, Agent: r.UserAgent(), Platform: q.Platform, Expiration: q.ExpirationTime}
 			// Do not let an anonymous endpoint receive private messages for a supplied account.
-			if ok {
-				if id, e := uuid.Parse(p.Subject); e == nil {
-					sub.User = &id
-				}
-				sub.Phone = p.VerifiedPhone
-			}
+			sub.User, sub.Phone = binding.User, binding.Phone
 			id, updated, e := s.Store.Subscribe(ctx, sub)
 			if e != nil {
 				unexpected(w, r)
+				return
+			}
+			if id == uuid.Nil {
+				w.WriteHeader(404)
 				return
 			}
 			msg := "اشتراک با موفقیت ثبت شد"
@@ -157,7 +167,8 @@ func WithNotifications(next http.Handler, s n.Service, sessions identity.Store, 
 			if !bind(&q) {
 				return
 			}
-			deleted, e := s.Store.Unsubscribe(ctx, q.Endpoint)
+			binding.Endpoint = q.Endpoint
+			deleted, e := s.Store.Unsubscribe(ctx, binding)
 			if e != nil {
 				unexpected(w, r)
 				return

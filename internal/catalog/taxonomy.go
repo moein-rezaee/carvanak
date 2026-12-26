@@ -18,24 +18,28 @@ type TaxonomyStore interface {
 	Assign(context.Context, int64, Classification) error
 	Classification(context.Context, int64) (Classification, error)
 	Classified(context.Context, Facets) (map[int64]bool, error)
+	GroupID(context.Context, string) (int64, error)
 	ProductGroups(context.Context, string, int) ([]GroupRef, error)
 }
 type GroupRef struct {
-	ID   int64  `json:"id"`
-	Name string `json:"name"`
+	ID       int64  `json:"-"`
+	PublicID string `json:"id"`
+	Name     string `json:"name"`
 }
 type Term struct {
-	ID       int64    `json:"id"`
-	Revision int64    `json:"revision"`
-	Kind     string   `json:"kind"`
-	Name     string   `json:"name"`
-	Slug     string   `json:"slug"`
-	Parent   int64    `json:"parent,omitempty"`
-	Position int      `json:"position"`
-	Image    string   `json:"image,omitempty"`
-	Icon     string   `json:"icon,omitempty"`
-	Type     string   `json:"type,omitempty"`
-	Options  []string `json:"options,omitempty"`
+	ID        int64    `json:"-"`
+	PublicID  string   `json:"id"`
+	Revision  int64    `json:"revision"`
+	Kind      string   `json:"kind"`
+	Name      string   `json:"name"`
+	Slug      string   `json:"slug"`
+	Parent    int64    `json:"-"`
+	ParentKey string   `json:"parent,omitempty"`
+	Position  int      `json:"position"`
+	Image     string   `json:"image,omitempty"`
+	Icon      string   `json:"icon,omitempty"`
+	Type      string   `json:"type,omitempty"`
+	Options   []string `json:"options,omitempty"`
 }
 type Directory []Term
 type Branch struct {

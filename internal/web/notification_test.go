@@ -56,6 +56,10 @@ func TestNotificationMarketHTTP(t *testing.T) {
 		if c.Method == "OPTIONS" {
 			r.Header.Set("Access-Control-Request-Method", "POST")
 		}
+		// Keep ownership constant across creation, renewal and removal.
+		if i == 17 || i == 35 {
+			c.Role = "SuperAdmin"
+		}
 		if c.Role != "" {
 			claims := jwt.MapClaims{"sub": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "phone_number": "09120000000", "role": c.Role, "iss": "fixture", "aud": "notify", "exp": 2051222400}
 			for k, v := range c.Overrides {
@@ -104,10 +108,10 @@ func TestNotificationMarketHTTP(t *testing.T) {
 }
 
 func TestNotificationBindingOwnership(t *testing.T) {
-	db := customerDB(t)
 	owner := uuid.New()
 	other := uuid.New()
 	for _, verified := range []bool{false, true} {
+		db := customerDB(t)
 		h := WithNotifications(http.NotFoundHandler(), notification.Service{Store: db}, db, func(*http.Request) (CustomerIdentity, bool) {
 			return CustomerIdentity{Subject: owner.String(), VerifiedPhone: testPhone}, verified
 		}, nil, "")
@@ -127,4 +131,26 @@ func TestNotificationBindingOwnership(t *testing.T) {
 			t.Fatal(subs)
 		}
 	}
+}
+
+func TestSubscriptionIsolation(t *testing.T) {
+	db := customerDB(t)
+	owner, other := uuid.NewString(), uuid.NewString()
+	call := func(subject, op string, want int) {
+		h := WithNotifications(http.NotFoundHandler(), notification.Service{Store: db}, db, func(*http.Request) (CustomerIdentity, bool) { return CustomerIdentity{Subject: subject}, subject != "" }, nil, "")
+		r := httptest.NewRequest("POST", "/v1/api/Push/"+op, strings.NewReader(`{"endpoint":"https://example.test/only","keys":{"auth":"a","p256dh":"b"}}`))
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s got %d want %d", op, w.Code, want)
+		}
+	}
+	call(owner, "subscribe", 200)
+	for _, who := range []string{"", other} {
+		call(who, "subscribe", 404)
+		call(who, "unsubscribe", 404)
+	}
+	call(owner, "subscribe", 200)
+	call(owner, "unsubscribe", 200)
 }

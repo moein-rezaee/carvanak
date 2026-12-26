@@ -12,10 +12,15 @@ import (
 	"time"
 
 	"carvanak/internal/basket"
+	"carvanak/internal/identity"
 	"github.com/google/uuid"
 )
 
-func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc, auth *BasketJWT) http.HandlerFunc {
+func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc, auth *BasketJWT, users ...identity.PublicUsers) http.HandlerFunc {
+	var directory identity.PublicUsers
+	if len(users) > 0 {
+		directory = users[0]
+	}
 	var locks sync.Map
 	return catalogRecovery(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/api/"), "/"))
@@ -138,7 +143,7 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 		}
 		if admin {
 			if tail == "paged" {
-				basketPage(w, r, s)
+				basketPage(w, r, s, directory)
 				return
 			}
 			c, e := s.Store.BasketByID(r.Context(), q.LineID.String())
@@ -148,6 +153,9 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 			}
 			if c == nil {
 				problem(w, nil)
+				return
+			}
+			if !publicOwners(w, r, directory, &c.User) {
 				return
 			}
 			reply(w, 200, c)
@@ -186,10 +194,13 @@ func basketHTTP(s basket.Service, verify CustomerVerifier, owner catalogAuthenti
 			}
 			return
 		}
+		if cart, ok := result.(*basket.Cart); ok && !publicOwners(w, r, directory, &cart.User) {
+			return
+		}
 		reply(w, 200, result)
 	})
 }
-func basketPage(w http.ResponseWriter, r *http.Request, s basket.Service) {
+func basketPage(w http.ResponseWriter, r *http.Request, s basket.Service, directory identity.PublicUsers) {
 	fields := map[string][]string{}
 	read := func(name string, def int) int {
 		for k, a := range r.URL.Query() {
@@ -216,6 +227,13 @@ func basketPage(w http.ResponseWriter, r *http.Request, s basket.Service) {
 	items, total, e := s.Store.BasketPage(r.Context(), page, size)
 	if e != nil {
 		unexpected(w, r)
+		return
+	}
+	owners := make([]*string, len(items))
+	for j := range items {
+		owners[j] = &items[j].User
+	}
+	if !publicOwners(w, r, directory, owners...) {
 		return
 	}
 	reply(w, 200, map[string]any{"items": items, "totalCount": total, "pageNumber": page, "pageSize": size})

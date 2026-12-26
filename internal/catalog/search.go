@@ -241,7 +241,7 @@ func (s Snapshot) group(products []ProductDTO) []Product {
 		if !ok {
 			idx = len(out)
 			groups[v.GroupID] = idx
-			out = append(out, Product{ID: v.GroupID, Name: v.GroupName})
+			out = append(out, Product{ID: v.GroupID, BusinessID: v.GroupPublicID, Name: v.GroupName})
 		}
 		line := Item{Media: p.Media, Code: v.Code, PublicID: v.Id, Color: v.Color, Size: v.Size, Stock: p.Stock.IntPart(), Unavailable: !p.Stock.IsPositive() || p.Stock.LessThan(s.MinimumStock.Decimal) || len(p.Prices) == 0}
 		if len(p.Prices) > 0 {

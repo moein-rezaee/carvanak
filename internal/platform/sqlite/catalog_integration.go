@@ -42,7 +42,7 @@ func applyCatalogMutation(ctx context.Context, tx *sql.Tx, w i.Write) (i.Result,
 		if !catalog.ValidNativePrice(w.Price) {
 			return out, i.Invalid
 		}
-		res, err := tx.ExecContext(ctx, "UPDATE catalog_prices SET fee=? WHERE id=printf('20000000-0000-4000-8000-%012x',?) AND item_id=?", w.Price, item, item)
+		res, err := tx.ExecContext(ctx, "UPDATE catalog_prices SET fee=? WHERE is_native=1 AND item_id=?", w.Price, item)
 		if err != nil {
 			return out, err
 		}
@@ -61,8 +61,8 @@ func applyCatalogMutation(ctx context.Context, tx *sql.Tx, w i.Write) (i.Result,
 }
 
 var catalogExports = map[string]projection{
-	"products":   {"catalog_products", "id", `json_object('id',id,'name',name)`},
-	"items":      {"catalog_items", "public_id", `json_object('id',public_id,'productId',product,'sku',sku,'color',color,'size',size,'stock',stock,'revision',revision,'unitId',primary_unit,'secondaryUnitId',secondary_unit,'details',json(details))`},
+	"products":   {"catalog_products", "business_id", `json_object('id',business_id,'name',name)`},
+	"items":      {"catalog_items", "public_id", `json_object('id',public_id,'productId',(SELECT business_id FROM catalog_products WHERE id=src.product),'sku',sku,'color',color,'size',size,'stock',stock,'revision',revision,'unitId',primary_unit,'secondaryUnitId',secondary_unit,'details',json_remove(details,'$.id'))`},
 	"prices":     {"catalog_prices", "id", `json_object('id',id,'itemId',(SELECT public_id FROM catalog_items WHERE id=src.item_id),'fee',fee,'unitId',unit,'currencyId',currency,'saleTypeId',sale_type)`},
 	"stocks":     {"catalog_stocks", "id", `json_object('id',id,'code',code,'title',title,'active',active)`},
 	"units":      {"catalog_units", "id", `json_object('id',id,'title',title)`},
