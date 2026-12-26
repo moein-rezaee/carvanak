@@ -47,7 +47,7 @@ const grants=document.getElementById("app")?.dataset.grants?.split(" ")||[]
 const canAdd=grants.includes("owner")||grants.includes("catalog.write")
 createApp({setup(){
  const slots = mountPages(pages,t)
- return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?h('button',{type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):h('form',{onSubmit:submit},[
+ return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?h('button',{type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):h('form',{class:admin?'create-product':'access-form',onSubmit:submit},[
  h('small',setup?'CARVANAK   /   01':name),
  h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
  ...setup?[
@@ -110,8 +110,28 @@ if(admin){
  createApp(Overview,{pages,t}).mount('#overview')
  function mark(){
  const id=location.hash||'#overview'
+ const target=document.getElementById(id.slice(1))
+ const focused=!!target && target.parentElement?.id==='app'
+ document.body.classList.toggle('focused',focused)
+ document.body.classList.toggle('catalog-editor',focused && id==='#products')
+ if(focused)window.scrollTo(0,0)
  for(const a of bar.querySelectorAll('a')){if(a.hash===id){a.setAttribute('aria-current','page');bar.scrollTop=a.offsetTop-bar.clientHeight/2}else a.removeAttribute('aria-current')}
  }
  mark()
  window.addEventListener('hashchange',mark)
+}
+
+// Closing a deep-linked editor returns to the module directory without
+// destroying other mounted drafts or adding a redundant history entry.
+if (admin) {
+ document.getElementById("app")?.addEventListener("toggle", event => {
+   const panel=event.target
+   if (!(panel instanceof HTMLDetailsElement) || panel.open ||
+       panel.parentElement?.id!=="app" || location.hash !== "#"+panel.id) return
+   history.replaceState(null,"",location.pathname+location.search)
+   document.body.classList.remove("focused","catalog-editor")
+   document.querySelector(".workbar [aria-current]")?.removeAttribute("aria-current")
+   document.querySelector('.workbar [href="#overview"]')?.setAttribute("aria-current","page")
+   panel.scrollIntoView({block:"nearest"})
+ },true)
 }

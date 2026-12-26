@@ -717,6 +717,9 @@
               ? t("مهلت پرداخت تمام شد", "Expired")
               : t("پرداخت ناموفق", "Payment failed"),
     );
+    box.classList.add("receipt-panel");
+    box.dataset.state =
+      p.status === 3 ? "success" : p.status <= 2 ? "waiting" : "failed";
     box.append(
       el("p", money(p.amount)),
       el(
@@ -745,6 +748,16 @@
     box.append(button(t("بررسی دوباره", "Refresh"), () => receipt(id)));
     screen.replaceChildren(box);
   }
+  function recordLink(title, code, amount, action, icon) {
+    const row = button("", action, "quiet record-link");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS(svg.namespaceURI, "use");
+    use.setAttribute("href", "/assets/navigation.svg#" + icon);
+    svg.setAttribute("aria-hidden", "true");
+    svg.append(use);
+    row.append(svg, el("span", title), el("bdi", code), el("strong", amount));
+    return row;
+  }
   async function orders(page = 1) {
     selectTab("orders");
     const [os, ps] = await Promise.all(
@@ -757,19 +770,22 @@
     const box = panel(t("سفارش‌ها و پرداخت‌ها", "Orders & payments"));
     for (const o of os.items || [])
       box.append(
-        button(
-          t("سفارش ", "Order ") +
-            (o.number || o.id) +
-            " · " +
-            money(o.netPrice),
+        recordLink(
+          t("سفارش", "Order"),
+          o.number || o.id.slice(0, 8),
+          money(o.netPrice),
           () => order(o.id),
+          "shopping-bag",
         ),
       );
     for (const p of ps.items || [])
       box.append(
-        button(
-          t("پرداخت ", "Payment ") + money(p.amount) + " · " + p.id.slice(0, 8),
+        recordLink(
+          t("پرداخت", "Payment"),
+          p.id.slice(0, 8),
+          money(p.amount),
           () => receipt(p.id),
+          "credit-card",
         ),
       );
     if (!os.totalCount && !ps.totalCount)
@@ -1200,9 +1216,12 @@
     );
     for (const x of v.items || [])
       box.append(
-        button(
-          (x.number || x.id.slice(0, 8)) + " · " + money(x.netPrice ?? x.price),
+        recordLink(
+          quotes ? t("پیش‌فاکتور", "Quote") : t("فاکتور", "Invoice"),
+          x.number || x.id.slice(0, 8),
+          money(x.netPrice ?? x.price),
           () => documentView(x.id, quotes, page),
+          "clipboard-list",
         ),
       );
     if (!v.totalCount)

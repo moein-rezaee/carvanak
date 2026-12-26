@@ -238,12 +238,342 @@ body[data-mode="admin"] {
   outline: 3px solid #e8ab26;
   outline-offset: 3px;
 }
-.op summary small{font-weight:400;margin-inline-start:8px}
-[data-mode=admin] #app>*{min-inline-size:0}
-[data-mode=admin] #reviews,[data-mode=admin] #ratings{display:block;background:white;padding:18px;border:1px solid var(--line);border-radius:20px}
-[data-mode=admin] #reviews button,[data-mode=admin] #ratings button{background:var(--brand);border-color:transparent;border-radius:12px}
-[data-mode=admin] #reviews button+button,[data-mode=admin] #ratings button+button{margin-block-start:8px}
-[data-mode=admin] #app .variant{color:var(--ink);background:var(--soft)}
-[data-mode=admin] #app .variant span{color:var(--muted)}
-[data-mode=admin] #app .variant:hover{background:#e8ecf1}
-[data-mode=admin] :is(button,input,select,textarea):focus-visible{outline:2px solid #aa6714;outline-offset:2px}
+.op summary small {
+  font-weight: 400;
+  margin-inline-start: 8px;
+}
+[data-mode="admin"] #app > * {
+  min-inline-size: 0;
+}
+[data-mode="admin"] #reviews,
+[data-mode="admin"] #ratings {
+  display: block;
+  background: white;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+[data-mode="admin"] #reviews button,
+[data-mode="admin"] #ratings button {
+  background: var(--brand);
+  border-color: transparent;
+  border-radius: 12px;
+}
+[data-mode="admin"] #reviews button + button,
+[data-mode="admin"] #ratings button + button {
+  margin-block-start: 8px;
+}
+[data-mode="admin"] #app .variant {
+  color: var(--ink);
+  background: var(--soft);
+}
+[data-mode="admin"] #app .variant span {
+  color: var(--muted);
+}
+[data-mode="admin"] #app .variant:hover {
+  background: #e8ecf1;
+}
+[data-mode="admin"] :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid #aa6714;
+  outline-offset: 2px;
+}
+/* One workspace per deep link. Keep mounted editors and drafts intact. */
+body.focused #overview,
+body.focused #app > :not(:target):not(.create-product),
+body.focused:not(.catalog-editor) #app > .create-product {
+  display: none !important;
+}
+body.focused #app > :target:not(#products),
+body.focused #products.op {
+  grid-column: 1/-1;
+}
+body.focused #app > #products.op {
+  grid-column: 1/-1;
+}
+#app
+  :is(
+    .tax,
+    .library,
+    .theme-panel,
+    .team,
+    .publisher,
+    .op,
+    .create-product,
+    #products,
+    #ratings,
+    #reviews
+  ) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+#app > :is(details, section, form),
+#app > #products > div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--card);
+  padding: clamp(14px, 2vw, 26px);
+  box-shadow: none;
+}
+#app > details:not([open]) {
+  padding-block: 0;
+}
+#app > details[open] > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 16px;
+  margin-block-end: 18px;
+  border-block-end: 1px solid var(--line);
+  font-size: 19px;
+}
+#app > details[open] > summary:before,
+#app h1:before {
+  content: "";
+  inline-size: 5px;
+  block-size: 22px;
+  border-radius: 6px;
+  background: var(--accent);
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+#app :is(h1, h2, h3) {
+  font-size: 19px;
+  line-height: 1.7;
+}
+#app .create-product {
+  max-width: none;
+}
+#app
+  :is(
+    .tax,
+    .op,
+    .team,
+    .library,
+    .publisher,
+    .theme-panel,
+    .theme-version,
+    .section-row
+  )
+  :is(form, fieldset, .section-row, .theme-version):not(.op-fields) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border-radius: var(--card);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  padding: 16px;
+  gap: 14px;
+}
+#app
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea):not(
+    .dt *
+  ) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--control);
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  font: inherit;
+  min-height: 44px;
+}
+#app input[type="file"]::file-selector-button {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 12px;
+  margin-inline-end: 10px;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font: inherit;
+}
+#app
+  :is(
+    label,
+    fieldset,
+    .op-fields,
+    .pair,
+    .pub-grid > *,
+    .tax-grid > *,
+    .media-tools > *
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+#app label {
+  font-size: 14px;
+  gap: 6px;
+  font-weight: 700;
+}
+#app label :is(input, textarea, select) {
+  font-weight: 400;
+}
+#app :is(.check, .pub-check) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#app input:is([type="checkbox"], [type="radio"]) {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: var(--primary);
+}
+#app .team .check {
+  background: var(--bg);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+}
+#app .team .check:has(:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+#app .required-mark {
+  color: var(--danger-text);
+}
+#app button:not(.dt *, .link, .variant, [aria-pressed], :disabled) {
+  border: none;
+  background: var(--primary);
+  color: white;
+  min-height: 42px;
+  border-radius: var(--control);
+  padding: 9px 16px;
+}
+#app .link,
+#app .op-actions a {
+  background: var(--neutral-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 14px;
+  border-radius: var(--control);
+  min-height: 42px;
+}
+#app button:disabled {
+  background: var(--disabled-soft);
+  color: var(--disabled-text);
+  opacity: 1;
+  cursor: not-allowed;
+}
+#app .action-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#app .action-heading span {
+  border-radius: 10px;
+  padding: 3px 12px;
+  font-size: 13px;
+  background: var(--info-soft);
+  color: var(--info-text);
+  white-space: nowrap;
+}
+#app .action-form:not([data-method="get"]) .action-heading span {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+#app .action-form[data-method="delete"] .action-heading span,
+#app [role="alert"]:not(:empty) {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+#app .action-form[data-method="delete"] button.execute:not(:disabled) {
+  background: var(--danger);
+}
+#app [role="status"]:not(:empty) {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+#app :is([role="status"], [role="alert"]):not(:empty) {
+  padding: 10px 14px;
+  border-radius: var(--control);
+}
+#app .execute {
+  justify-self: end;
+  min-width: 150px;
+  max-width: 100%;
+}
+#app .variant {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+}
+#app :is(.variant, .asset, .tax-entry):hover {
+  border-color: var(--brand);
+}
+#app :is(.op, .tax) summary::marker {
+  color: var(--muted);
+}
+#app .media-cards .asset {
+  border-radius: var(--control);
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  #app .execute {
+    width: 100%;
+  }
+  #app .op-actions {
+    gap: 8px;
+  }
+  #app :is(.op-fields, .pair, .pub-grid, .tax-grid, .section-row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .op-fields:has(> .check:only-child) {
+    display: flex;
+  }
+  #app .op-actions > * {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  #app :is(.theme-version, .media-tools, .pub-line, .tax-entry) {
+    flex-wrap: wrap;
+  }
+  #app > details[open] > summary {
+    font-size: 17px;
+  }
+}
+.operation-date {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 8px;
+}
+#app .ck-date input {
+  padding-right: 48px;
+}
+#app .ck-date button,
+#app .ck-calendar button:not([aria-pressed="true"]) {
+  background: transparent;
+  color: var(--ink);
+  width: auto;
+  padding: 6px;
+  min-height: 38px;
+}
+#app .ck-date button {
+  width: 44px;
+}
+#app .ck-calendar {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--dialog);
+  box-shadow: var(--shadow);
+}
+#app .ck-calendar::backdrop {
+  background: rgb(15 23 42 / 48%);
+}
+#app .ck-calendar button[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+  padding: 6px;
+}
+#app .ck-calendar button:hover {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}

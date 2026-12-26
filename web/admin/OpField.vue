@@ -1,4 +1,5 @@
 <script setup>
+import OperationDate from "./OperationDate.vue";
 import { computed } from "vue";
 import { resolve, label } from "./operations";
 const p = defineProps(["doc", "schema", "field", "t", "required", "path"]);
@@ -104,8 +105,20 @@ function add() {
       />
     </div>
   </fieldset>
+  <OperationDate
+    v-else-if="['date', 'date-time'].includes(spec.format) && !pick"
+    v-model="val"
+    :field="field"
+    :label="label(field, t) + (required ? ' *' : '')"
+    :required="required"
+    :with-time="spec.format === 'date-time'"
+    :calendar="t('persian', 'gregory')"
+  />
   <label v-else
-    >{{ label(field, t) }}{{ required ? " *" : "" }}
+    ><span
+      >{{ label(field, t)
+      }}<b v-if="required" aria-hidden="true" class="required-mark"> *</b></span
+    >
     <select v-if="pick" :name="field" v-model="val" :required="required">
       <option value="">—</option>
       <option v-for="k in pick" :value="k">{{ t(values[k] || k, k) }}</option>
@@ -126,26 +139,6 @@ function add() {
       rows="4"
       dir="auto"
       v-model="val"
-      :required="required"
-    />
-    <input
-      v-else-if="spec.format === 'date-time'"
-      :name="field"
-      type="datetime-local"
-      :value="
-        val
-          ? new Date(
-              Date.parse(val) - new Date(val).getTimezoneOffset() * 60000,
-            )
-              .toISOString()
-              .slice(0, 16)
-          : ''
-      "
-      @change="
-        val = $event.target.value
-          ? new Date($event.target.value).toISOString()
-          : ''
-      "
       :required="required"
     />
     <input

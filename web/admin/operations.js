@@ -307,6 +307,15 @@ const verbs = {
 };
 export const label = (k, t) =>
   t(words[k] || names[k] || k, k.replace(/([a-z])([A-Z])/g, "$1 $2"));
+const actionNames = {
+  "/v1/api/products/{sku}/verify": "بررسی اعتبار کد محصول",
+  "/v1/api/Product/WithoutImageExcel/Download/{trackId}": "دریافت فایل محصولات بدون تصویر",
+  "/v1/api/Defaults": "نمایش پیش‌فرض‌های کاتالوگ",
+  "/v1/api/City/ByProvince/{provinceId}": "شهرهای استان",
+  "/v1/api/Province/ByCountry/{countryId}": "استان‌های کشور",
+  "/checkout/api/moderation": "صف بررسی دیدگاه‌ها",
+  "/checkout/api/ratings/pending": "صف بررسی امتیازها",
+};
 export function operations(doc, mod, t, write, owner, anchor) {
   const result = [];
   for (const [path, methods] of Object.entries(doc.paths)) {
@@ -352,14 +361,14 @@ export function operations(doc, mod, t, write, owner, anchor) {
           delete: "حذف",
         }[method];
       const title = t(
-        (verbs[kind]
+        actionNames[path] || (verbs[kind]
           ? (["keys", "Preferences"].includes(kind) ? v + " " : "") +
             verbs[kind]
           : parts.length > 1
-            ? v + " " + kind
+            ? v + " " + ({media:"رسانه‌های",library:"کتابخانهٔ",content:"محتوای",navigation:"منوهای",themes:"قالب‌های",home:"صفحهٔ اصلی",rollback:"بازگشت به قالب قبلی"}[kind] || kind)
             : v) +
           " " +
-          (names[resource] || resource),
+          (names[resource] || ({api:"فروشگاه",media:"رسانه"})[resource] || resource),
         method.toUpperCase() + " · " + parts.join(" / "),
       );
       const content = o.requestBody?.content || {};

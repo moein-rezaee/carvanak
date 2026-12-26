@@ -191,6 +191,7 @@ async function run() {
       process.argv[2] + "/checkout?paymentId=" + id + "&status=succeeded",
     );
     await p.getByText("وضعیت پرداخت نامشخص است").waitFor();
+    await l(".receipt-panel[data-state=waiting]").waitFor();
     const callback = await p.request.post("/v1/api/Payment/Callback/Sep", {
       form: { ResNum: id, State: "OK", RefNum: "synthetic" },
       maxRedirects: 0,
@@ -199,6 +200,7 @@ async function run() {
     const result = new URL(callback.headers().location);
     await p.goto(process.argv[2] + result.pathname + result.search);
     await p.getByText("پرداخت موفق").waitFor();
+    await l(".receipt-panel[data-state=success]").waitFor();
     await p.route("**/checkout", async (route) => {
       const response = await route.fetch();
       await route.fulfill({

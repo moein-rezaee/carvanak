@@ -75,6 +75,7 @@ let pending;
 function jump([anchor, path, key, value]) {
   const target = document.getElementById(anchor);
   if (!target) return;
+  if (location.hash) location.hash = anchor;
   target.dispatchEvent(
     new CustomEvent("record", { detail: { path, key, value } }),
   );
@@ -367,7 +368,11 @@ const selectedRow = computed(
             {{ t("بازگشت به فهرست", "Back to list") }}</button
           ><a :href="'/admin/docs/' + module">Scalar ↗</a>
         </div>
-        <form @submit.prevent="run">
+        <form class="action-form" :data-method="op.method" @submit.prevent="run">
+          <div class="action-heading">
+          <strong>{{op.title}}</strong>
+          <span>{{op.method==="get"?t("مشاهده","Read"):op.method==="delete"?t("حذف","Delete"):op.method==="post"?t("ثبت یا اجرا","Submit"):t("ویرایش","Edit")}}</span>
+          </div>
           <label
             >{{ t("عملیات", "Action")
             }}<select
@@ -426,7 +431,7 @@ const selectedRow = computed(
               "Amounts in IRR. Review before submitting.",
             )
           }}</small>
-          <button :disabled="busy">
+          <button class="execute" :disabled="busy">
             {{ busy ? t("در حال اجرا…", "Working…") : op.title }}
           </button>
         </form>

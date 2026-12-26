@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="{{if .Fa}}fa{{else}}en{{end}}" dir="{{if .Fa}}rtl{{else}}ltr{{end}}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</title><link rel="stylesheet" href="/assets/site.css"></head>
-<body data-mode="admin">
+<title>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</title><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/shell.css"></head>
+<body data-mode="guides">
 <header><h1>{{if .Fa}}راهنمای ماژول‌ها{{else}}Module guides{{end}}</h1><a href="/admin">{{if .Fa}}بازگشت به مدیریت{{else}}Back to admin{{end}}</a></header>
 <main class="module-index">
 {{range .Modules}}<article id="{{.ID}}">
