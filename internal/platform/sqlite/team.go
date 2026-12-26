@@ -1,0 +1,144 @@
+package sqlite
+
+import (
+	"carvanak/internal/identity"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+)
+
+const teamDDL = `
+CREATE TABLE IF NOT EXISTS identity_roles(id TEXT PRIMARY KEY,name TEXT UNIQUE NOT NULL,scopes TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS identity_members(id TEXT PRIMARY KEY,email TEXT UNIQUE COLLATE NOCASE NOT NULL,role TEXT NOT NULL REFERENCES identity_roles(id),active INTEGER NOT NULL,salt BLOB NOT NULL,password BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS identity_staff_sessions(hash BLOB PRIMARY KEY,member TEXT NOT NULL REFERENCES identity_members(id),expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS identity_session_member ON identity_staff_sessions(member);
+CREATE TABLE IF NOT EXISTS identity_events(id INTEGER PRIMARY KEY, actor TEXT NOT NULL,operation TEXT NOT NULL,status INTEGER NOT NULL,at INTEGER NOT NULL);
+PRAGMA user_version=25;`
+
+func (d DB) TeamDirectory(ctx context.Context) (identity.Directory, error) {
+	out := identity.Directory{Roles: []identity.Role{}, Members: []identity.Member{}}
+	rows, e := d.QueryContext(ctx, "SELECT id,name,scopes FROM identity_roles ORDER BY name")
+	if e != nil {
+		return out, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var v identity.Role
+		var s string
+		if e = rows.Scan(&v.ID, &v.Name, &s); e != nil {
+			return out, e
+		}
+		if e = json.Unmarshal([]byte(s), &v.Scopes); e != nil {
+			return out, e
+		}
+		out.Roles = append(out.Roles, v)
+	}
+	if e = rows.Err(); e != nil {
+		return out, e
+	}
+	rows, e = d.QueryContext(ctx, "SELECT id,email,role,active FROM identity_members ORDER BY email")
+	if e != nil {
+		return out, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var v identity.Member
+		if e = rows.Scan(&v.ID, &v.Email, &v.Role, &v.Active); e != nil {
+			return out, e
+		}
+		out.Members = append(out.Members, v)
+	}
+	if e = rows.Err(); e != nil {
+		return out, e
+	}
+	rows, e = d.QueryContext(ctx, "SELECT actor,operation,status,at FROM identity_events ORDER BY id DESC LIMIT 50")
+	if e != nil {
+		return out, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var v identity.Event
+		if e = rows.Scan(&v.Actor, &v.Operation, &v.Status, &v.At); e != nil {
+			return out, e
+		}
+		out.Events = append(out.Events, v)
+	}
+	return out, rows.Err()
+}
+func (d DB) SaveRole(c context.Context, v identity.Role, remove bool) error {
+	b, e := json.Marshal(v.Scopes)
+	if e != nil {
+		return e
+	}
+	if remove {
+		var id string
+		return d.QueryRowContext(c, "DELETE FROM identity_roles WHERE id=? AND NOT EXISTS(SELECT 1 FROM identity_members WHERE role=?) RETURNING id", v.ID, v.ID).Scan(&id)
+	}
+	_, e = d.ExecContext(c, "INSERT INTO identity_roles VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,scopes=excluded.scopes", v.ID, v.Name, string(b))
+	return e
+}
+func (d DB) SaveMember(c context.Context, m identity.Member, o identity.Owner) error {
+	tx, e := d.BeginTx(c, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	var exists bool
+	if e = tx.QueryRowContext(c, "SELECT EXISTS(SELECT 1 FROM identity_roles WHERE id=?) AND NOT EXISTS(SELECT 1 FROM identity_owner WHERE lower(email)=lower(?))", m.Role, m.Email).Scan(&exists); e != nil || !exists {
+		return identity.Invalid
+	}
+	r, e := tx.ExecContext(c, "UPDATE identity_members SET email=?,role=?,active=?,salt=coalesce(?,salt),password=coalesce(?,password) WHERE id=?", m.Email, m.Role, m.Active, o.Salt, o.Hash, m.ID)
+	if e != nil {
+		return e
+	}
+	if n, _ := r.RowsAffected(); n == 0 {
+		if len(o.Hash) == 0 {
+			return identity.Invalid
+		}
+		if _, e = tx.ExecContext(c, "INSERT INTO identity_members VALUES(?,?,?,?,?,?)", m.ID, m.Email, m.Role, m.Active, o.Salt, o.Hash); e != nil {
+			return e
+		}
+	}
+	if _, e = tx.ExecContext(c, "DELETE FROM identity_staff_sessions WHERE member=?", m.ID); e != nil {
+		return e
+	}
+	return tx.Commit()
+}
+func (d DB) StaffCredential(c context.Context, email string) (id string, o identity.Owner, e error) {
+	e = d.QueryRowContext(c, "SELECT id,salt,password FROM identity_members WHERE email=? AND active=1", email).Scan(&id, &o.Salt, &o.Hash)
+	return
+}
+func (d DB) StartStaff(c context.Context, id string, password []byte, key [32]byte, exp int64) error {
+	if _, e := d.ExecContext(c, "DELETE FROM identity_staff_sessions WHERE expires<=unixepoch()"); e != nil {
+		return e
+	}
+	r, e := d.ExecContext(c, "INSERT INTO identity_staff_sessions SELECT ?,id,? FROM identity_members WHERE id=? AND active=1 AND password=?", key[:], exp, id, password)
+	if e != nil {
+		return e
+	}
+	if n, _ := r.RowsAffected(); n != 1 {
+		return identity.Invalid
+	}
+	return nil
+}
+func (d DB) StaffAccess(c context.Context, key [32]byte) (string, []string, error) {
+	var raw, id string
+	e := d.QueryRowContext(c, "SELECT m.id,r.scopes FROM identity_staff_sessions s JOIN identity_members m ON m.id=s.member JOIN identity_roles r ON r.id=m.role WHERE s.hash=? AND s.expires>unixepoch() AND m.active=1", key[:]).Scan(&id, &raw)
+	if errors.Is(e, sql.ErrNoRows) {
+		return "", nil, nil
+	}
+	if e != nil {
+		return "", nil, e
+	}
+	var scopes []string
+	if e = json.Unmarshal([]byte(raw), &scopes); e != nil {
+		return "", nil, e
+	}
+	return id, scopes, nil
+}
+
+func (d DB) RecordAccess(c context.Context, v identity.Event) error {
+	_, e := d.ExecContext(c, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,?,unixepoch())", v.Actor, v.Operation, v.Status)
+	return e
+}

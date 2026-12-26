@@ -33,3 +33,23 @@ func (d DB) Favorite(c context.Context, u, id string, on bool) (bool, error) {
 	n, e := r.RowsAffected()
 	return n > 0, e
 }
+
+func (d DB) PopularWishes(ctx context.Context, offset int) ([]string, []int, error) {
+	rows, err := d.QueryContext(ctx, "SELECT item,count(*) AS n FROM wishlist_items GROUP BY item ORDER BY n DESC,item LIMIT 51 OFFSET ?", offset)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	var ids []string
+	var counts []int
+	for rows.Next() {
+		var id string
+		var n int
+		if err = rows.Scan(&id, &n); err != nil {
+			return nil, nil, err
+		}
+		ids = append(ids, id)
+		counts = append(counts, n)
+	}
+	return ids, counts, rows.Err()
+}

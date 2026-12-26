@@ -9,5 +9,12 @@
   "requires": [
     "order",
     "media"
+  ],
+  "admin": [
+    {
+      "anchor": "support",
+      "fa": "صندوق پشتیبانی",
+      "en": "Support inbox"
+    }
   ]
 }

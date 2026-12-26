@@ -86,7 +86,7 @@ type catalogAuthenticator func(*http.Request) (catalogPrincipal, bool)
 func ownerSession(store identity.Store) catalogAuthenticator {
 	return func(r *http.Request) (catalogPrincipal, bool) {
 		c, e := r.Cookie("carvanak")
-		if e != nil || !store.Valid(r.Context(), sha256.Sum256([]byte(c.Value)), time.Now().Unix()) {
+		if e != nil || !staffAuthorized(r) && !store.Valid(r.Context(), sha256.Sum256([]byte(c.Value)), time.Now().Unix()) {
 			return catalogPrincipal{}, false
 		}
 		return catalogPrincipal{Role: "SuperAdmin"}, true

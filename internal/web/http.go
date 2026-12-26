@@ -143,7 +143,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 				}
 				set("", -1)
 			case "/api/v1/products":
-				if !auth.Store.Valid(c, key, time.Now().Unix()) {
+				if !staffAuthorized(r) && !auth.Store.Valid(c, key, time.Now().Unix()) {
 					w.WriteHeader(401)
 					return
 				}
@@ -181,7 +181,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			mode = "setup"
 		case "/admin":
 			mode = "login"
-			if auth.Store.Valid(c, key, time.Now().Unix()) {
+			if staffAuthorized(r) || auth.Store.Valid(c, key, time.Now().Unix()) {
 				mode = "admin"
 			}
 		default:
@@ -359,7 +359,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		} else if mode != "reading" {
 			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		}
-		data := map[string]any{"ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": registered.modules, "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
+		data := map[string]any{"ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": visibleModules(r), "Grants": staffGrants(r), "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
 		if publishing != nil && publishing.Themes != nil && (mode == "store" || mode == "reading") {
 			view := theme.View{Name: s.Name, Lang: s.Lang, Unit: s.Unit, Page: "home", Title: s.Name}
 			if mode == "reading" {

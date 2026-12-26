@@ -1,0 +1,515 @@
+<script setup>
+import { ref, computed, shallowRef, onMounted, onUnmounted } from "vue";
+import DataTable from "./ui/DataTable.vue";
+import OpField from "./OpField.vue";
+import OpValue from "./OpValue.vue";
+import Team from "./Team.vue";
+import { label, operations, send, clean } from "./operations";
+const p = defineProps(["module", "anchor", "title", "home", "t"]);
+const t = p.t,
+  doc = shallowRef(),
+  ops = shallowRef([]),
+  selected = ref(""),
+  params = ref({}),
+  body = ref({}),
+  result = shallowRef(),
+  detail = shallowRef(),
+  busy = ref(false),
+  error = ref(""),
+  notice = ref(""),
+  opened = ref(false),
+  file = ref(),
+  thread = ref(),
+  root = ref();
+const grants = document.querySelector("#app").dataset.grants.split(" "),
+  owner = grants.includes("owner"),
+  write = owner || grants.includes(p.module + ".write");
+const op = computed(() => ops.value.find((x) => x.key === selected.value));
+const jumps = computed(() => {
+  const value = selectedRow.value;
+  if (!value) return [];
+  const order = value.orderId || (p.module === "order" ? value.id : null);
+  const invoice = value.invoiceId || (p.module === "invoice" ? value.id : null);
+  const customer = value.customerId;
+  return [
+    [
+      "orders",
+      "/v1/api/Order/{id}",
+      "id",
+      order,
+      t("سفارش مرتبط", "Linked order"),
+    ],
+    [
+      "customers",
+      "/v1/api/Customer/{id}",
+      "id",
+      customer,
+      t("پرونده مشتری", "Customer record"),
+    ],
+    [
+      "invoices",
+      "/v1/api/Invoice/{id}",
+      "id",
+      invoice,
+      t("فاکتور مرتبط", "Linked invoice"),
+    ],
+    [
+      "invoices",
+      "/v1/api/Invoice/Paged",
+      "orderId",
+      order,
+      t("فاکتورهای سفارش", "Order invoices"),
+    ],
+    [
+      "orders",
+      "/v1/api/Order/Paged",
+      "customerId",
+      p.module === "customer" && op.value?.resource?.endsWith("Customer")
+        ? value.id
+        : null,
+      t("سفارش‌های مشتری", "Customer orders"),
+    ],
+  ].filter(([a, , , v]) => v && a !== p.anchor && document.getElementById(a));
+});
+let pending;
+function jump([anchor, path, key, value]) {
+  const target = document.getElementById(anchor);
+  if (!target) return;
+  target.dispatchEvent(
+    new CustomEvent("record", { detail: { path, key, value } }),
+  );
+  target.scrollIntoView({ block: "start" });
+}
+function follow() {
+  if (!pending || busy.value) return;
+  const { path, key, value } = pending;
+  pending = null;
+  const a = ops.value.find((x) => x.method === "get" && x.path === path);
+  if (!a) return;
+  choose(a);
+  params.value[key] = value;
+  run();
+}
+function incoming(e) {
+  if (busy.value) return;
+  pending = e.detail;
+  if (root.value.open) follow();
+  else root.value.open = true;
+}
+onMounted(() => root.value.addEventListener("record", incoming));
+onUnmounted(() => {
+  pending = null;
+});
+const rows = computed(() => {
+  const v = result.value;
+  return Array.isArray(v)
+    ? v
+    : Array.isArray(v?.items) && !v.id && !v.ticket
+      ? v.items
+      : Array.isArray(v?.keys)
+        ? v.keys
+        : null;
+});
+const display = computed(
+  () => rows.value?.map((row, i) => ({ ...row, _idx: i })) || [],
+);
+const cols = computed(() => {
+  const keys = Object.keys(display.value[0] || {}).filter(
+    (k) =>
+      k !== "_idx" &&
+      display.value.some((r) => r[k] != null && typeof r[k] !== "object"),
+  );
+  const first = [
+    "number",
+    "subject",
+    "title",
+    "name",
+    "firstName",
+    "lastName",
+    "companyName",
+    "code",
+    "amount",
+    "netPrice",
+    "status",
+    "count",
+    "active",
+    "value",
+    "isPaid",
+    "isClosed",
+    "phoneNumber",
+    "createdAtUtc",
+    "id",
+  ];
+  return [...new Set(first.concat(keys))]
+    .filter((k) => keys.includes(k))
+    .slice(0, 5)
+    .map((key) => ({
+      key,
+      label: label(key, t),
+      width: 150,
+      type: typeof display.value[0][key] === "number" ? "number" : "text",
+      format: (v) =>
+        typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) : v,
+    }));
+});
+const base = computed(() => doc.value?.servers?.[0]?.url || "");
+const links = computed(() =>
+  ops.value.filter(
+    (a) =>
+      a.resource === op.value?.resource &&
+      a !== op.value &&
+      (a.path.includes("{") ||
+        a.params.some((k) => k.name === "id") ||
+        a.schema.properties?.id ||
+        a.schema.properties?.paymentId) &&
+      !a.path.endsWith("/upload") &&
+      !a.path.endsWith("/download"),
+  ),
+);
+const page = computed(() => Number(params.value.pageNumber) || 1);
+const paged = computed(() =>
+  op.value?.params.some((k) => k.name === "pageNumber"),
+);
+const next = computed(
+  () =>
+    result.value?.hasNext ??
+    (result.value?.totalCount != null
+      ? page.value * (result.value.pageSize || params.value.pageSize || 20) <
+        result.value.totalCount
+      : rows.value?.length >= (params.value.pageSize || 20)),
+);
+function choose(a, row) {
+  if (!a) return;
+  selected.value = a.key;
+  params.value = {};
+  body.value = a.schema.type === "array" ? [] : {};
+  result.value = detail.value = thread.value = file.value = undefined;
+  error.value = notice.value = "";
+  for (const k of a.params) {
+    const v =
+      row?.[k.name] ??
+      { pageNumber: 1, pageSize: 20, tenantId: "local" }[k.name];
+    if (v != null) params.value[k.name] = v;
+  }
+  if (a.schema.properties?.tenantId) body.value.tenantId = "local";
+  if (row) {
+    if (a.method === "put" && !a.path.endsWith("/Status"))
+      for (const k in a.schema.properties)
+        if (row[k] != null) body.value[k] = JSON.parse(JSON.stringify(row[k]));
+    if (a.schema.properties?.id) body.value.id = row.id;
+    if (a.schema.properties?.paymentId) body.value.paymentId = row.id;
+    if (a.path === "/tickets/reply") thread.value = row.id;
+    if (
+      a.method === "get" &&
+      a.params.every((k) => !k.required || params.value[k.name])
+    )
+      run();
+    root.value.scrollIntoView({ block: "start" });
+  }
+}
+async function toggle(e) {
+  opened.value = e.target.open;
+  if (!opened.value) {
+    detail.value = result.value = undefined;
+    file.value = null;
+    params.value = {};
+    body.value = {};
+    return;
+  }
+  if (busy.value) return;
+  if (!doc.value) {
+    try {
+      doc.value = await send("/admin/docs/" + p.module + "/openapi.json");
+      ops.value = operations(doc.value, p.module, t, write, owner,p.anchor);
+    } catch {
+      error.value = t(
+        "بارگیری بخش ناموفق بود. دوباره باز کنید.",
+        "Reopen to retry.",
+      );
+      return;
+    }
+  }
+  if (pending) {
+    follow();
+    return;
+  }
+  const first =
+    ops.value.find((a) => a.path === p.home && a.method === "get") ||
+    ops.value.find((a) => a.method === "get");
+  choose(first);
+  if (first) await run();
+}
+function url(a) {
+  let path = a.path;
+  const q = new URLSearchParams();
+  for (const k of a.params) {
+    const v = params.value[k.name];
+    if (k.in === "path") {
+      if (!v || [".", ".."].includes(v) || /[/?#\\]/.test(v))
+        throw Error(t("شناسه را بررسی کنید.", "Check the identifier."));
+      path = path.replace("{" + k.name + "}", encodeURIComponent(v));
+    } else if (v != null && v !== "") q.set(k.name, v);
+  }
+  return base.value + path + (q.size ? "?" + q : "");
+}
+async function run() {
+  if (busy.value) return;
+  const a = op.value;
+  if (
+    a.method !== "get" &&
+    !confirm(
+      [
+        a.title,
+        params.value.id ||
+          body.value.id ||
+          body.value.paymentId ||
+          body.value.code,
+        body.value.broadcast ? t("ارسال به همه", "Broadcast to everyone") : "",
+        t("تغییر ثبت شود؟", "Apply this change?"),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    )
+  )
+    return;
+  busy.value = true;
+  error.value = notice.value = "";
+  result.value = detail.value = undefined;
+  try {
+    let data = clean(body.value);
+    if (a.binary) data = file.value;
+    if (a.path === "/tickets/reply" && file.value) {
+      const asset = await send(
+        base.value +
+          "/tickets/upload?" +
+          new URLSearchParams({ id: data.id, name: file.value.name }),
+        "post",
+        file.value,
+      );
+      data.attachment = "media:" + asset.id;
+    }
+    const out = await send(
+      url(a),
+      a.method,
+      a.method === "get" ? undefined : data,
+    );
+    if (!opened.value) return;
+    result.value = out;
+    if (a.method !== "get") {
+      notice.value = t("عملیات انجام شد.", "Saved.");
+      if (a.path === "/tickets/reply") {
+        choose(ops.value.find((x) => x.path === "/tickets/find"));
+        params.value.id = data.id;
+        result.value = await send(url(op.value));
+      } else if (!out) {
+        choose(
+          ops.value.find((x) => x.path === p.home && x.method === "get") ||
+            ops.value.find((x) => x.method === "get"),
+        );
+        result.value = await send(url(op.value));
+        notice.value = t("تغییر ثبت شد.", "Saved.");
+      }
+    }
+  } catch (e) {
+    error.value =
+      {
+        401: t("دوباره وارد شوید.", "Please sign in again."),
+        403: t("اجازه این عملیات را ندارید.", "Access denied."),
+        404: t("موردی پیدا نشد.", "Not found."),
+        409: t("اطلاعات تغییر کرده یا تکراری است.", "Conflict or duplicate."),
+      }[e.status] ||
+      e.message ||
+      t("درخواست انجام نشد.", "Request failed.");
+  } finally {
+    busy.value = false;
+  }
+}
+function move(n) {
+  params.value.pageNumber = page.value + n;
+  run();
+}
+function openRow(row) {
+  detail.value = rows.value[row._idx];
+  const a = links.value.find(
+    (a) =>
+      a.method === "get" &&
+      (a.path.endsWith("/{id}") || a.path.endsWith("/find")),
+  );
+  if (a && detail.value.id) choose(a, detail.value);
+}
+const selectedRow = computed(
+  () =>
+    detail.value ||
+    result.value?.ticket ||
+    (result.value?.id || result.value?.code ? result.value : null),
+);
+</script>
+<template>
+  <details ref="root" class="op" :id="anchor" @toggle.self="toggle">
+    <summary>{{ title }} <small v-if="!write">{{t("فقط خواندن","Read only")}}</small></summary>
+    <template v-if="opened">
+      <Team v-if="module === 'identity'" :t="t" />
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="notice" role="status">{{ notice }}</p>
+      <template v-if="op">
+        <div class="op-actions">
+          <button
+            :disabled="busy"
+            class="link"
+            @click="
+              choose(
+                ops.find((a) => a.path === home && a.method === 'get') ||
+                  ops.find((a) => a.method === 'get'),
+              );
+              run();
+            "
+          >
+            {{ t("بازگشت به فهرست", "Back to list") }}</button
+          ><a :href="'/admin/docs/' + module">Scalar ↗</a>
+        </div>
+        <form @submit.prevent="run">
+          <label
+            >{{ t("عملیات", "Action")
+            }}<select
+              :value="selected"
+              :disabled="busy"
+              @change="choose(ops.find((a) => a.key === $event.target.value))"
+            >
+              <option v-for="a in ops" :key="a.key" :value="a.key">
+                {{ a.title }}
+              </option>
+            </select></label
+          >
+          <fieldset :key="selected" :disabled="busy" class="op-fields">
+            <OpField
+              v-for="k in op.params"
+              :key="k.name"
+              :schema="k.schema"
+              :doc="doc"
+              :field="k.name"
+              v-model="params[k.name]"
+              :required="k.required"
+              :path="op.path"
+              :t="t"
+            />
+            <OpField
+              v-for="(s, k) in op.schema.properties"
+              :key="'b' + k"
+              :schema="s"
+              :doc="doc"
+              :field="k"
+              v-model="body[k]"
+              :required="op.schema.required?.includes(k)"
+              :path="op.path"
+              :t="t"
+            />
+            <OpField
+              v-if="op.schema.type === 'array'"
+              :schema="op.schema"
+              :doc="doc"
+              field="items"
+              v-model="body"
+              :path="op.path"
+              :t="t"
+            />
+            <label v-if="op.binary || op.path === '/tickets/reply'"
+              >{{ t("پیوست خصوصی", "Private attachment")
+              }}<input
+                type="file"
+                :required="op.binary"
+                @change="file = $event.target.files[0]"
+            /></label>
+          </fieldset>
+          <small v-if="op.method !== 'get'">{{
+            t(
+              "مبالغ به ریال وارد می‌شوند. پیش از ثبت، مقادیر را بررسی کنید.",
+              "Amounts in IRR. Review before submitting.",
+            )
+          }}</small>
+          <button :disabled="busy">
+            {{ busy ? t("در حال اجرا…", "Working…") : op.title }}
+          </button>
+        </form>
+        <template v-if="rows">
+          <DataTable
+            v-if="cols.length"
+            :key="selected + page"
+            :title="title"
+            :columns="cols"
+            :rows="display"
+            row-key="_idx"
+            :views="['table', 'cards', 'list']"
+            :features="{ actions: true, filters: true }"
+            :locale="t('fa', 'en')"
+          >
+            <template #actions="{ row }"
+              ><button
+                type="button"
+                class="link"
+                :disabled="busy"
+                :aria-label="t('جزئیات', 'Details')"
+                @click="openRow(row)"
+              >
+                •••
+              </button></template
+            >
+          </DataTable>
+          <p v-else>{{ t("هنوز رکوردی وجود ندارد.", "No records yet.") }}</p>
+          <div v-if="paged" class="op-actions">
+            <button :disabled="busy || page <= 1" @click="move(-1)">
+              {{ t("قبلی", "Previous") }}</button
+            >{{ page
+            }}<button :disabled="busy || !next" @click="move(1)">
+              {{ t("بعدی", "Next") }}
+            </button>
+          </div>
+        </template>
+        <div class="op-actions" v-if="jumps.length">
+          <button v-for="j in jumps" class="link" @click="jump(j)">
+            {{ j[4] }}
+          </button>
+        </div>
+        <p v-if="result?.token || result?.activationKey" role="status">
+          {{
+            t(
+              "این کلید یک بار نمایش داده می‌شود. آن را در جای امن ذخیره کنید.",
+              "Save the one-time key securely.",
+            )
+          }}
+        </p>
+        <OpValue
+          v-if="detail || (!rows && result)"
+          :value="detail || result"
+          :t="t"
+        />
+        <template v-if="result?.ticket"
+          ><template v-for="msg in result.messages"
+            ><a
+              v-if="msg.attachment?.startsWith('media:')"
+              :href="
+                base +
+                '/tickets/download?id=' +
+                encodeURIComponent(result.ticket.id) +
+                '&file=' +
+                encodeURIComponent(msg.attachment.slice(6))
+              "
+              download
+              >{{ t("دریافت پیوست", "Download attachment") }} ·
+              {{ msg.authorName }}</a
+            ></template
+          ></template
+        >
+        <div class="op-actions" v-if="selectedRow">
+          <button
+            v-for="a in links"
+            :key="a.key"
+            :disabled="busy"
+            @click="choose(a, selectedRow)"
+          >
+            {{ a.title }}
+          </button>
+        </div>
+      </template>
+    </template>
+  </details>
+</template>

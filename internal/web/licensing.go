@@ -84,7 +84,7 @@ func WithLicensing(next http.Handler, s l.Service, sessions identity.Store, auth
 						fail(l.Denied)
 						return
 					}
-					a = l.Actor{ID: "owner", Tenant: "local", Operator: true}
+					a = l.Actor{ID: workerID(r), Tenant: "local", Operator: true}
 				}
 			}
 			if a.ID == "" {

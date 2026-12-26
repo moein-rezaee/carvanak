@@ -15,6 +15,11 @@
       "anchor": "products",
       "fa": "کالاها",
       "en": "Products"
+    },
+    {
+      "anchor": "inventory",
+      "fa": "موجودی و قیمت‌گذاری",
+      "en": "Inventory and pricing"
     }
   ],
   "openapi": "catalog.openapi.json",

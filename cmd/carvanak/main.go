@@ -42,6 +42,7 @@ import (
 
 type installationStore struct {
 	identity.Store
+	identity.Team
 	keyPath string
 }
 
@@ -218,7 +219,7 @@ func main() {
 			publishing.Themes = &theme.Service{Store: db, Decoder: liquid.ZIP{}, Renderer: &liquid.Engine{}}
 		}
 	}
-	var handler http.Handler = web.NewShop(publishing, identity.Service{Store: installationStore{Store: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
+	var handler http.Handler = web.NewShop(publishing, identity.Service{Store: installationStore{Store: db, Team: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
 	if web.Enabled("order") {
 		handler = web.WithOrders(handler, orders, db, verify, orderJWT)
 	}
@@ -234,6 +235,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+		web.OwnerSMS(mux, db, alerts)
 	}
 	shopper := identity.Shopper{Store: db}
 	if alerts.SMS != nil && alerts.Templates["otp"].ID != "" {
@@ -244,6 +246,7 @@ func main() {
 		support = &ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}
 	}
 	checkout := web.Checkout{Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
+	web.OwnerOperations(mux, db, db, db, db, products.Store)
 	mux.Handle("/checkout", checkout)
 	mux.Handle("/checkout/", checkout)
 	if web.Enabled("licensing") {
@@ -266,7 +269,7 @@ func main() {
 		handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
 	}
 	mux.Handle("/", web.WithIntegrationDocs(handler, db, web.Scalar{}))
-	srv := http.Server{Addr: *addr, Handler: mux, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	srv := http.Server{Addr: *addr, Handler: web.TeamAccess(mux, db, db), ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	drained := make(chan error, 1)
 	go func() {
 		<-ctx.Done()

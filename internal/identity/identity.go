@@ -53,7 +53,13 @@ func (s Service) Login(ctx context.Context, email, pass string) (string, error) 
 	if e != nil {
 		return "", e
 	}
-	if subtle.ConstantTimeCompare(derive(pass, o.Salt), o.Hash) != 1 || !strings.EqualFold(o.Email, strings.TrimSpace(email)) {
+	if !strings.EqualFold(o.Email, strings.TrimSpace(email)) {
+		if team, ok := s.Store.(Team); ok {
+			return StaffLogin(ctx, team, email, pass)
+		}
+		return "", Invalid
+	}
+	if subtle.ConstantTimeCompare(derive(pass, o.Salt), o.Hash) != 1 {
 		return "", Invalid
 	}
 	return s.session(ctx)

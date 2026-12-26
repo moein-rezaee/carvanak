@@ -8,5 +8,12 @@
   "openapi": "integration.openapi.json",
   "requires": [
     "payment"
+  ],
+  "admin": [
+    {
+      "anchor": "connections",
+      "fa": "کلیدها و گزارش اتصال",
+      "en": "Integration access"
+    }
   ]
 }

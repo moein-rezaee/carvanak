@@ -1,0 +1,256 @@
+@import "./ui/table.css";
+@import "./ui/controls.css";
+body[data-mode="admin"] {
+  --brand: #941b40;
+  --bg: white;
+  --line: #dce1ea;
+  --ink: #212936;
+  --muted: #596578;
+  --soft: #f4f6fa;
+  --tint: #fff4f6;
+  accent-color: var(--brand);
+  color: var(--ink);
+  background: #f4f6f9;
+}
+[data-mode="admin"] header {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 78px;
+  border-color: var(--line);
+  padding-block: 14px;
+}
+[data-mode="admin"] small {
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.workbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: min(1100px, 92%);
+  margin: 18px auto 0;
+}
+.workbar a,
+.op-actions a {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.workbar a:hover,
+.workbar a:focus-visible {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.op {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  min-width: 0;
+  scroll-margin-block-start: 18px;
+  overflow-wrap: anywhere;
+}
+.op summary {
+  padding: 18px 22px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--brand);
+}
+.op[open] {
+  grid-column: 1/-1;
+  padding: 0 clamp(12px, 3vw, 26px) 20px;
+}
+.op[open] summary {
+  padding-inline: 0;
+  border-bottom: 1px solid var(--line);
+  margin-block-end: 16px;
+}
+.op[open] summary::marker {
+  color: #d7900b;
+}
+.op button {
+  border-radius: 12px;
+  background: var(--brand);
+  border-color: transparent;
+  width: auto;
+  min-height: 42px;
+}
+.op button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.op .link,
+.op .dt button {
+  background: var(--soft);
+  color: var(--ink);
+  padding: 7px 12px;
+}
+.op .dt button[aria-pressed="true"] {
+  color: white;
+  background: var(--brand);
+}
+.op .dt {
+  display: block;
+  color: var(--ink);
+  margin-block: 14px;
+}
+.op .dt svg {
+  width: 18px;
+  height: 18px;
+}
+.op .dt small {
+  font-size: 14px;
+}
+.op .dt aside {
+  display: block;
+}
+.op .dt input[type="checkbox"] {
+  width: auto;
+}
+.op form {
+  max-width: none;
+  padding: 16px;
+  border: 0;
+  background: var(--soft);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.op .op-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  align-items: start;
+  gap: 12px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.op-fields:empty {
+  display: none;
+}
+.op .wide {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.op textarea,
+.op input,
+.op select {
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #c9d1de;
+  font: inherit;
+  padding: 10px;
+}
+.op .check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.op .check input {
+  width: auto;
+}
+.op :focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.op-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-block: 14px;
+}
+.op [role="alert"] {
+  color: #a11634;
+}
+.op [role="status"] {
+  color: #087553;
+}
+.op dl {
+  display: grid;
+  grid-template-columns: minmax(85px, 25%) minmax(0, 1fr);
+  margin: 12px 0;
+}
+.op dt,
+.op dd {
+  margin: 0;
+  padding: 8px;
+  border-block-end: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+.op dt {
+  color: var(--muted);
+}
+.op ol {
+  padding-inline-start: 18px;
+}
+@media (max-width: 680px) {
+  .workbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-block: 6px;
+    white-space: nowrap;
+  }
+  .op dl {
+    display: block;
+  }
+  .op dt {
+    border: 0;
+    padding-block-end: 0;
+  }
+  .op form {
+    padding: 12px;
+  }
+  .op .op-actions button {
+    flex: auto;
+  }
+  [data-mode="admin"] header {
+    font-size: 14px;
+    gap: 10px;
+  }
+}
+.admin-search {
+  max-width: min(1100px, 92%);
+  margin: 18px auto 0;
+}
+.admin-search label {
+  font-weight: bold;
+  gap: 8px;
+}
+.admin-search input {
+  font-weight: 400;
+  border-radius: 16px;
+  border-color: var(--line);
+}
+.op .dt > header {
+  height: auto;
+  max-width: 100%;
+}
+.op .dt section {
+  display: block;
+}
+.op .dt .dt-records {
+  min-width: 0;
+}
+.op .dt .dt-scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.op button:focus-visible,
+.workbar a:focus-visible {
+  outline: 3px solid #e8ab26;
+  outline-offset: 3px;
+}
+.op summary small{font-weight:400;margin-inline-start:8px}
+[data-mode=admin] #app>*{min-inline-size:0}
+[data-mode=admin] #reviews,[data-mode=admin] #ratings{display:block;background:white;padding:18px;border:1px solid var(--line);border-radius:20px}
+[data-mode=admin] #reviews button,[data-mode=admin] #ratings button{background:var(--brand);border-color:transparent;border-radius:12px}
+[data-mode=admin] #reviews button+button,[data-mode=admin] #ratings button+button{margin-block-start:8px}
+[data-mode=admin] #app .variant{color:var(--ink);background:var(--soft)}
+[data-mode=admin] #app .variant span{color:var(--muted)}
+[data-mode=admin] #app .variant:hover{background:#e8ecf1}
+[data-mode=admin] :is(button,input,select,textarea):focus-visible{outline:2px solid #aa6714;outline-offset:2px}

@@ -166,6 +166,41 @@
           }
         }
       }
+    },
+    "/admin/api/popular-wishes": {
+      "get": {
+        "summary": "Popular saved items",
+        "tags": [
+          "Owner"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Popular saved items"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

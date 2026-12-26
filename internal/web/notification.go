@@ -207,3 +207,32 @@ func WithNotifications(next http.Handler, s n.Service, sessions identity.Store, 
 		}
 	})
 }
+
+// Owner SMS uses configured business templates without exposing the internal delivery key.
+func OwnerSMS(m *http.ServeMux, store identity.Store, s n.Service) {
+	m.Handle("POST /v1/api/Notifications/Business", http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		if _, ok := ownerSession(store)(r); !ok {
+			w.WriteHeader(401)
+			return
+		}
+		if r.Header.Get("X-Carvanak") != "1" {
+			w.WriteHeader(403)
+			return
+		}
+		var input n.Message
+		if !contractBody(w, r, &input, notificationFields) || !validSMS(w, r, input) {
+			return
+		}
+		if strings.EqualFold(strings.TrimSpace(input.TemplateKey), "otp") {
+			w.WriteHeader(403)
+			return
+		}
+		result := s.SendSMS(r.Context(), input)
+		if !result.Success {
+			reply(w, 502, result)
+			return
+		}
+		reply(w, 200, result)
+	})))
+}

@@ -1,0 +1,244 @@
+package web
+
+import (
+	"carvanak/internal/identity"
+	"context"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/json"
+	"github.com/google/uuid"
+	"io"
+	"log"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+)
+
+type staffKey struct{}
+type workerKey struct{}
+
+func workerID(r *http.Request) string {
+	if id, ok := r.Context().Value(workerKey{}).(string); ok {
+		return id
+	}
+	return "owner"
+}
+
+type auditResponse struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *auditResponse) WriteHeader(code int) {
+	if w.status == 0 {
+		w.status = code
+	}
+	w.ResponseWriter.WriteHeader(code)
+}
+func (w *auditResponse) Write(b []byte) (int, error) {
+	if w.status == 0 {
+		w.status = 200
+	}
+	return w.ResponseWriter.Write(b)
+}
+func audit(team identity.Team, w http.ResponseWriter, r *http.Request, action string, fn http.HandlerFunc) {
+	out := &auditResponse{ResponseWriter: w}
+	fn(out, r)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 2*time.Second)
+	defer cancel()
+	if err := team.RecordAccess(ctx, identity.Event{Actor: workerID(r), Operation: action, Status: out.status}); err != nil {
+		log.Print("cannot record administration event")
+	}
+}
+func delegable(id string) bool { return id != "identity" && id != "integration" && id != "theme" }
+
+func staffScopes(r *http.Request) []string {
+	v, _ := r.Context().Value(staffKey{}).([]string)
+	return v
+}
+func staffAuthorized(r *http.Request) bool { return staffScopes(r) != nil }
+func staffGrants(r *http.Request) string {
+	if !staffAuthorized(r) {
+		return "owner"
+	}
+	return strings.Join(staffScopes(r), " ")
+}
+func visibleModules(r *http.Request) []module {
+	if !staffAuthorized(r) {
+		return registered.modules
+	}
+	var out []module
+	for _, m := range registered.modules {
+		if granted(staffScopes(r), m.ID, false) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+func granted(scopes []string, id string, write bool) bool {
+	return delegable(id) && (slices.Contains(scopes, id+".write") || !write && slices.Contains(scopes, id+".read"))
+}
+func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
+	manage := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		if staffAuthorized(r) {
+			w.WriteHeader(403)
+			return
+		}
+		if _, ok := ownerSession(store)(r); !ok {
+			w.WriteHeader(401)
+			return
+		}
+		if r.Method == "GET" {
+			d, e := team.TeamDirectory(r.Context())
+			if e != nil {
+				w.WriteHeader(503)
+				return
+			}
+			var scopes []string
+			for _, mod := range registered.modules {
+				if delegable(mod.ID) {
+					scopes = append(scopes, mod.ID+".read", mod.ID+".write")
+				}
+			}
+			reply(w, 200, map[string]any{"roles": d.Roles, "members": d.Members, "available": scopes, "events": d.Events})
+			return
+		}
+		if r.Header.Get("X-Carvanak") != "1" || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+			w.WriteHeader(403)
+			return
+		}
+		var in struct {
+			Role     *identity.Role
+			Member   *identity.Member
+			Password string
+			Remove   bool
+		}
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
+		dec.DisallowUnknownFields()
+		if dec.Decode(&in) != nil || dec.Decode(new(any)) != io.EOF || (in.Role == nil) == (in.Member == nil) {
+			w.WriteHeader(400)
+			return
+		}
+		var e error
+		if v := in.Role; v != nil {
+			v.Name = strings.TrimSpace(v.Name)
+			if v.ID == "" && !in.Remove {
+				v.ID = uuid.NewString()
+			}
+			if uuid.Validate(v.ID) != nil || strings.EqualFold(v.Name, "SuperAdmin") || strings.EqualFold(v.Name, "owner") || v.Name == "" || len(v.Name) > 150 || len(v.Scopes) == 0 || len(v.Scopes) > 64 {
+				w.WriteHeader(400)
+				return
+			}
+			existing, err := team.TeamDirectory(r.Context())
+			if err != nil {
+				w.WriteHeader(503)
+				return
+			}
+			var current []string
+			for _, role := range existing.Roles {
+				if role.ID == v.ID {
+					current = role.Scopes
+				}
+			}
+			for _, scope := range v.Scopes {
+				id, op, _ := strings.Cut(scope, ".")
+				if (!Enabled(id) && !slices.Contains(current, scope)) || !delegable(id) || (op != "read" && op != "write") {
+					w.WriteHeader(400)
+					return
+				}
+			}
+			e = team.SaveRole(r.Context(), *v, in.Remove)
+		} else {
+			e = identity.ManageMember(r.Context(), team, *in.Member, in.Password)
+		}
+		if e == identity.Invalid {
+			w.WriteHeader(400)
+			return
+		}
+		if e != nil {
+			w.WriteHeader(409)
+			return
+		}
+		w.WriteHeader(204)
+	}
+	m.HandleFunc("GET /admin/api/team", manage)
+	m.Handle("POST /admin/api/team", http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := ownerSession(store)(r); !ok {
+			w.WriteHeader(401)
+			return
+		}
+		audit(team, w, r, "identity.team", manage)
+	})))
+}
+
+//go:embed staff-routes.json
+var approvedStaffRoutes []byte
+
+// Staff credentials are separate from owner sessions. Only a matched operation
+// on an enabled module can grant the legacy handler its request-local privilege.
+func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http.Handler {
+	teamRoutes(m, store, team)
+	rules := http.NewServeMux()
+	var approved map[string][]string
+	if e := json.Unmarshal(approvedStaffRoutes, &approved); e != nil {
+		panic(e)
+	}
+	for id, patterns := range approved {
+		if !delegable(id) || !Enabled(id) {
+			continue
+		}
+		for _, pattern := range patterns {
+			method, _, _ := strings.Cut(pattern, " ")
+			rules.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+				write := method != "GET"
+				if !granted(staffScopes(r), id, write) || write && r.Header.Get("X-Carvanak") != "1" {
+					w.WriteHeader(403)
+					return
+				}
+				if write {
+					audit(team, w, r, pattern, m.ServeHTTP)
+					return
+				}
+				m.ServeHTTP(w, r)
+			})
+		}
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token := cookieValue(r, "carvanak")
+		p := r.URL.Path
+		if token == "" || p == "/logout" || p == "/login" || strings.HasPrefix(p, "/assets/") || p == "/" {
+			m.ServeHTTP(w, r)
+			return
+		}
+		actor, scopes, e := team.StaffAccess(r.Context(), sha256.Sum256([]byte(token)))
+		if e != nil {
+			w.WriteHeader(503)
+			return
+		}
+		if scopes == nil {
+			m.ServeHTTP(w, r)
+			return
+		}
+		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
+		if r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
+			m.ServeHTTP(w, restricted)
+			return
+		}
+		if strings.HasPrefix(p, "/admin/docs/") {
+			id, _, _ := strings.Cut(strings.TrimPrefix(p, "/admin/docs/"), "/")
+			if granted(scopes, id, false) {
+				m.ServeHTTP(w, restricted)
+				return
+			}
+			w.WriteHeader(403)
+			return
+		}
+		if _, pattern := rules.Handler(r); pattern != "" {
+			rules.ServeHTTP(w, restricted)
+			return
+		}
+		m.ServeHTTP(w, r)
+	})
+}

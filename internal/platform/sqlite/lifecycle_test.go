@@ -61,7 +61,7 @@ func TestModuleStorageCycle(t *testing.T) {
 		t.Fatal(v, e)
 	}
 	var version, broken int
-	if e := d.QueryRow("SELECT user_version,(SELECT count(*) FROM pragma_foreign_key_check) FROM pragma_user_version").Scan(&version, &broken); e != nil || version != 24 || broken != 0 {
+	if e := d.QueryRow("SELECT user_version,(SELECT count(*) FROM pragma_foreign_key_check) FROM pragma_user_version").Scan(&version, &broken); e != nil || version != 25 || broken != 0 {
 		t.Fatal(version, broken, e)
 	}
 }

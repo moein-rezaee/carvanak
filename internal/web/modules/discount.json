@@ -9,5 +9,12 @@
   "requires": [
     "catalog",
     "customer"
+  ],
+  "admin": [
+    {
+      "anchor": "coupons",
+      "fa": "کدهای تخفیف",
+      "en": "Coupons"
+    }
   ]
 }

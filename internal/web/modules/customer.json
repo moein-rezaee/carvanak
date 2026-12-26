@@ -11,6 +11,11 @@
       "anchor": "locations",
       "fa": "کشور، استان و شهر",
       "en": "Address locations"
+    },
+    {
+      "anchor": "customers",
+      "fa": "پروندهٔ مشتریان",
+      "en": "Customers"
     }
   ],
   "requires": [

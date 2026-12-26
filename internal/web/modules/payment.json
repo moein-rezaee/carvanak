@@ -8,5 +8,12 @@
   "openapi": "payment.openapi.json",
   "requires": [
     "invoice"
+  ],
+  "admin": [
+    {
+      "anchor": "payments",
+      "fa": "پرداخت و بازپرداخت",
+      "en": "Payments and refunds"
+    }
   ]
 }

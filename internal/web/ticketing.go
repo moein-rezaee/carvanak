@@ -105,7 +105,7 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 						fail(t.Forbidden)
 						return
 					}
-					a.ID = "owner"
+					a.ID = workerID(r)
 					a.Name = "مدیر فروشگاه"
 				}
 			}

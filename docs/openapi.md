@@ -1,4 +1,4 @@
-# مرجع API کاروانک · مرحلهٔ ۶.۱۰
+# مرجع API کاروانک · مرحلهٔ ۶.۱۱
 
 تعداد عملیات مربوط به نصب پیش‌فرض است. [ماژول‌های فعال](module-lifecycle.md) تعیین می‌کنند کدام مسیرها و اسناد نمایش داده شوند.
 
@@ -6,7 +6,7 @@
 
 | سند | تعداد عملیات | مسیر Scalar |
 |---|---:|---|
-| [علاقه‌مندی‌ها](../internal/web/wishlist.openapi.json) | 3 | `/admin/docs/wishlist` |
+| [علاقه‌مندی‌ها](../internal/web/wishlist.openapi.json) | 4 | `/admin/docs/wishlist` |
 | [امتیازها](../internal/web/ratings.openapi.json) | 5 | `/admin/docs/ratings` |
 | [دیدگاه‌ها](../internal/web/reviews.openapi.json) | 5 | `/admin/docs/reviews` |
 | [سبد خرید](../internal/web/basket.openapi.json) | 15 | `/admin/docs/basket` |
@@ -16,18 +16,18 @@
 | [کاتالوگ](../internal/web/catalog.openapi.json) | 57 | `/admin/docs/catalog` |
 | [مشتریان](../internal/web/customer.openapi.json) | 56 | `/admin/docs/customer` |
 | [تخفیف](../internal/web/discount.openapi.json) | 5 | `/admin/docs/discount` |
-| [هویت](../internal/web/identity.openapi.json) | 35 | `/admin/docs/identity` |
+| [هویت](../internal/web/identity.openapi.json) | 39 | `/admin/docs/identity` |
 | [یکپارچه‌سازی](../internal/web/integration.openapi.json) | 11 | `/admin/docs/integration` |
 | [فاکتور](../internal/web/invoice.openapi.json) | 12 | `/admin/docs/invoice` |
 | [لایسنس](../internal/web/licensing.openapi.json) | 16 | `/admin/docs/licensing` |
 | [رسانه](../internal/web/media.openapi.json) | 6 | `/admin/docs/media` |
-| [اعلان‌ها](../internal/web/notification.openapi.json) | 7 | `/admin/docs/notification` |
+| [اعلان‌ها](../internal/web/notification.openapi.json) | 9 | `/admin/docs/notification` |
 | [سفارش‌ها](../internal/web/order.openapi.json) | 15 | `/admin/docs/order` |
 | [پرداخت](../internal/web/payment.openapi.json) | 10 | `/admin/docs/payment` |
 | [ارجاع](../internal/web/referral.openapi.json) | 17 | `/admin/docs/referral` |
 | [پشتیبانی](../internal/web/ticketing.openapi.json) | 22 | `/admin/docs/ticketing` |
 
-۹ عملیات پشتیبانی حساب مشتری با کوکی در سند هویت قرار دارند. مجموع ۳۱۱ جفت مسیر و روش HTTP است. ۵۷ عملیات کاتالوگ شامل ۴۵ مسیر مرجع، ۱۰ عملیات مدیریت بومی و خواندن و نوشتن /api/v1/products است. برای تیکت، ارجاع و لایسنس هر دو پیشوند /v1/api و /api در بخش servers یک سند تعریف شده‌اند. مسیرهای هم‌معنی دوباره شمرده نمی‌شوند. صفحات HTML، دارایی‌های قالب، healthz، HEAD و OPTIONS خودکار عملیات تجاری نیستند.
+۹ عملیات پشتیبانی حساب مشتری با کوکی در سند هویت قرار دارند. مجموع ۳۱۸ جفت مسیر و روش HTTP است. ۵۷ عملیات کاتالوگ شامل ۴۵ مسیر مرجع، ۱۰ عملیات مدیریت بومی و خواندن و نوشتن /api/v1/products است. برای تیکت، ارجاع و لایسنس هر دو پیشوند /v1/api و /api در بخش servers یک سند تعریف شده‌اند. مسیرهای هم‌معنی دوباره شمرده نمی‌شوند. صفحات HTML، دارایی‌های قالب، healthz، HEAD و OPTIONS خودکار عملیات تجاری نیستند.
 
 نشست مالک فقط برای نمایش راهنما لازم است. مجوز اجرای هر درخواست را سرویس مقصد بررسی می‌کند. مسیرهای شخصی به هویت مشتری نیاز دارند. برای درخواست‌های مدیریتی تغییردهنده، هدر X-Carvanak را در مسیرهای مشخص‌شده ارسال کنید. مقادیر کلید و توکن را داخل اسناد ذخیره نکنید. /api/v1/openapi.json همچنان فقط مرجع ۱۱ عملیات اتصال خارجی است.
 
@@ -43,4 +43,4 @@
 
 با go test ./internal/web -run TestModuleOpenAPICoverage -v تطابق روش، مسیر و پارامترهای مسیر را بررسی کنید. در ماژول‌های دارای جدول مسیر، منبع مقایسه همان جدول است. برای هندلرهای دست‌نویس فهرست مورد انتظار در آزمون نگهداری می‌شود. تغییر آن‌ها باید همراه تغییر آزمون باشد.
 
-هر ۲۰ سند با swagger-parser به‌صورت محلی بررسی شدند. آزمون Chrome در web/admin/taxonomy-check.cjs در یک فروشگاه موقت اولین عملیات هر مرجع را در Scalar پیدا می‌کند. نمونه‌های ذخیره‌شدهٔ مرجع تغییر نکرده‌اند. آزمون‌های اختلاف رفتار، پاسخ محلی مورد انتظار برای موارد قبلی ۵۰۱ را جداگانه بررسی می‌کنند. این آزمون‌ها تمام عملیات ۳۱۱گانه را روی سرویس‌های زندهٔ بیرونی اجرا نمی‌کنند.
+هر ۲۰ سند با swagger-parser به‌صورت محلی بررسی شدند. آزمون Chrome در web/admin/taxonomy-check.cjs در یک فروشگاه موقت اولین عملیات هر مرجع را در Scalar پیدا می‌کند. نمونه‌های ذخیره‌شدهٔ مرجع تغییر نکرده‌اند. آزمون‌های اختلاف رفتار، پاسخ محلی مورد انتظار برای موارد قبلی ۵۰۱ را جداگانه بررسی می‌کنند. این آزمون‌ها تمام عملیات ۳۱۸گانه را روی سرویس‌های زندهٔ بیرونی اجرا نمی‌کنند.

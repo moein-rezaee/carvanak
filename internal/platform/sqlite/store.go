@@ -65,7 +65,7 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 24 {
+	if v > 25 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -230,10 +230,13 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 			return errors.New("cannot disable payment with open or unsettled transactions; restore payment and its dependencies first")
 		}
 	}
-	if v != 24 {
-		if _, e = tx.Exec("PRAGMA user_version=24"); e != nil {
+	if v < 25 {
+		if _, e = tx.Exec(teamDDL); e != nil {
 			return e
 		}
+	}
+	if _, e = tx.Exec("PRAGMA user_version=25"); e != nil {
+		return e
 	}
 	return tx.Commit()
 }
@@ -275,6 +278,9 @@ func (d DB) Valid(c context.Context, h [32]byte, now int64) bool {
 	return d.QueryRowContext(c, "SELECT 1 FROM identity_sessions WHERE hash=? AND expires>?", h[:], now).Scan(&n) == nil
 }
 func (d DB) Revoke(c context.Context, h [32]byte) error {
+	if _, err := d.ExecContext(c, "DELETE FROM identity_staff_sessions WHERE hash=?", h[:]); err != nil {
+		return err
+	}
 	_, e := d.ExecContext(c, "DELETE FROM identity_sessions WHERE hash=?", h[:])
 	return e
 }
@@ -326,4 +332,13 @@ func (d DB) CustomerPhone(ctx context.Context, hash [32]byte, now int64) (string
 	var p string
 	e := d.QueryRowContext(ctx, "SELECT phone FROM identity_customer_sessions WHERE hash=? AND expires>?", hash[:], now).Scan(&p)
 	return p, e
+}
+
+func (d DB) ActiveOwners(ctx context.Context) (n int, err error) {
+	err = d.QueryRowContext(ctx, "SELECT count(*) FROM identity_sessions WHERE expires>unixepoch()").Scan(&n)
+	return
+}
+func (d DB) EndOtherOwners(ctx context.Context, current [32]byte) error {
+	_, err := d.ExecContext(ctx, "DELETE FROM identity_sessions WHERE hash<>?", current[:])
+	return err
 }

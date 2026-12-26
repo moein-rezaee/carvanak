@@ -5,5 +5,12 @@
   "guideFa": "برای دسترسی به مدیریت از نشست مالک فروشگاه استفاده کنید.",
   "guideEn": "Sign in with the store owner account for administration.",
   "document": "docs/modules/identity.md",
-  "openapi": "identity.openapi.json"
+  "openapi": "identity.openapi.json",
+  "admin": [
+    {
+      "anchor": "team",
+      "fa": "دسترسی‌ها و نشست‌ها",
+      "en": "Team and access"
+    }
+  ]
 }

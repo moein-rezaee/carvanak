@@ -8,5 +8,12 @@
   "openapi": "licensing.openapi.json",
   "requires": [
     "invoice"
+  ],
+  "admin": [
+    {
+      "anchor": "licenses",
+      "fa": "مجوزهای نرم‌افزار",
+      "en": "Licenses"
+    }
   ]
 }

@@ -8,5 +8,12 @@
   "openapi": "invoice.openapi.json",
   "requires": [
     "order"
+  ],
+  "admin": [
+    {
+      "anchor": "invoices",
+      "fa": "فاکتور و رسید",
+      "en": "Invoices and receipts"
+    }
   ]
 }

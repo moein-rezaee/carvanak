@@ -134,7 +134,7 @@ func TestUpgradeBackup(t *testing.T) {
 	}
 	version := number("PRAGMA prior.user_version")
 	var integrity string
-	if e = d.QueryRow("PRAGMA integrity_check").Scan(&integrity); e != nil || integrity != "ok" || number("PRAGMA user_version") != 24 || number("SELECT count(*) FROM pragma_foreign_key_check") != 0 {
+	if e = d.QueryRow("PRAGMA integrity_check").Scan(&integrity); e != nil || integrity != "ok" || number("PRAGMA user_version") != 25 || number("SELECT count(*) FROM pragma_foreign_key_check") != 0 {
 		t.Fatal("integrity check failed", e)
 	}
 	rows, e := d.Query("SELECT name FROM prior.sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'")
@@ -174,5 +174,5 @@ func TestUpgradeBackup(t *testing.T) {
 		}
 		checked += count
 	}
-	t.Logf("v%d -> v24: %d source tables, %d rows checked, customers=%d orders=%d payments=%d invoices=%d", version, len(tables), checked, number("SELECT count(*) FROM customer_customers"), number("SELECT count(*) FROM order_orders"), number("SELECT count(*) FROM payment_payments"), number("SELECT count(*) FROM invoice_invoices"))
+	t.Logf("v%d -> v25: %d source tables, %d rows checked, customers=%d orders=%d payments=%d invoices=%d", version, len(tables), checked, number("SELECT count(*) FROM customer_customers"), number("SELECT count(*) FROM order_orders"), number("SELECT count(*) FROM payment_payments"), number("SELECT count(*) FROM invoice_invoices"))
 }

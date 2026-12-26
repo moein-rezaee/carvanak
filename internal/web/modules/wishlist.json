@@ -6,7 +6,13 @@
   "guideEn": "Account favorites",
   "document": "docs/modules/wishlist.md",
   "openapi": "wishlist.openapi.json",
-  "admin": [],
+  "admin": [
+    {
+      "anchor": "popular",
+      "fa": "کالاهای محبوب",
+      "en": "Popular items"
+    }
+  ],
   "requires": [
     "catalog",
     "customer"

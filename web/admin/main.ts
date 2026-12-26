@@ -1,3 +1,5 @@
+import './operations.css'
+import {normalize} from './ui/normalize.js'
 import {mountPages} from './pages'
 import {createApp,h,ref} from 'vue'
 const {mode,unit,name}=document.body.dataset
@@ -33,10 +35,19 @@ function select(label:string,key:string,options:string[][],val:string,change:(v:
  return h('label',[label,h('select',{name:key,value:val,onChange:(e:any)=>change(e.target.value)},options.map(([value,text])=>h('option',{value},text)))])
 }
 const money=()=>prices.value==='IRT'?t('تومان','Toman'):t('ریال','Rial')
+const search=document.querySelector<HTMLInputElement>("#workspace-search")
+if(search){
+ const nav=Array.from(document.querySelectorAll<HTMLAnchorElement>(".workbar a"))
+ search.addEventListener("input",()=>{for(const a of nav)a.hidden=!normalize(a.textContent+" "+a.hash+(a.hash==="#support"?" تیکت":"")).includes(normalize(search.value))})
+ search.addEventListener("keydown",event=>{if(event.key==="Enter")nav.find(a=>!a.hidden)?.click()})
+ for(const a of nav)a.addEventListener("click",()=>{if(location.hash===a.hash)revealPage()})
+}
 const pages = new Set(document.getElementById('app')?.dataset.pages?.trim().split(/\s+/))
+const grants=document.getElementById("app")?.dataset.grants?.split(" ")||[]
+const canAdd=grants.includes("owner")||grants.includes("catalog.write")
 createApp({setup(){
  const slots = mountPages(pages,t)
- return ()=>[...slots.before.map(render=>render()),admin&&!pages.has('products')?h('button',{type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):h('form',{onSubmit:submit},[
+ return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?h('button',{type:'button',onClick:()=>send('/logout',{})},t('خروج','Sign out')):h('form',{onSubmit:submit},[
  h('small',setup?'CARVANAK   /   01':name),
  h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
  ...setup?[

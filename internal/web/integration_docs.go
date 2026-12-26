@@ -82,7 +82,7 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 			moduleIndex.Execute(w, struct {
 				Fa      bool
 				Modules []module
-			}{shop.Lang == "fa", registered.modules})
+			}{shop.Lang == "fa", visibleModules(r)})
 		case path == "/admin/docs":
 			if Enabled("integration") {
 				http.Redirect(w, r, "/admin/docs/integration", 302)

@@ -8,5 +8,12 @@
   "openapi": "referral.openapi.json",
   "requires": [
     "invoice"
+  ],
+  "admin": [
+    {
+      "anchor": "referrals",
+      "fa": "معرف‌ها و پاداش‌ها",
+      "en": "Referrals"
+    }
   ]
 }

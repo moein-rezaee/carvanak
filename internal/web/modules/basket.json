@@ -8,5 +8,12 @@
   "openapi": "basket.openapi.json",
   "requires": [
     "order"
+  ],
+  "admin": [
+    {
+      "anchor": "baskets",
+      "fa": "سبدهای خرید",
+      "en": "Baskets"
+    }
   ]
 }

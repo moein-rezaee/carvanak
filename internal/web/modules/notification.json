@@ -8,5 +8,12 @@
   "openapi": "notification.openapi.json",
   "requires": [
     "identity"
+  ],
+  "admin": [
+    {
+      "anchor": "messages",
+      "fa": "اعلان‌ها و اشتراک پوش",
+      "en": "Notifications"
+    }
   ]
 }

@@ -1,0 +1,170 @@
+// Run from the repository root with a freshly built bin/qa63. No existing shop is used.
+const { chromium } = require("playwright-core");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs"),
+  assert = require("node:assert/strict");
+const net = require("node:net");
+async function run() {
+  const socket = net.createServer();
+  await new Promise((resolve) => socket.listen(0, "127.0.0.1", resolve));
+  const address = "127.0.0.1:" + socket.address().port;
+  await new Promise((resolve) => socket.close(resolve));
+  const dir = fs.mkdtempSync("bin/catalog-test-");
+  const start = (disabled = "") =>
+    spawn("./bin/qa63", ["-data", dir, "-addr", address], {
+      env: {
+        CARVANAK_DISABLED_MODULES: disabled,
+        PATH: process.env.PATH,
+        HOME: process.env.HOME,
+      },
+      stdio: "inherit",
+    });
+  let app = start(),
+    browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.CARVANAK_TEST_CHROME,
+    });
+    const p = await browser.newPage({
+      baseURL: "http://" + address,
+      viewport: { width: 1280, height: 910 },
+    });
+    p.setDefaultTimeout(4500);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    const l = (s) => p.locator(s);
+    const click = (name) =>
+      p.getByRole("button", { name, exact: true }).click();
+    for (let i = 0; i < 100; i++) {
+      if ((await fetch("http://" + address + "/healthz").catch(() => null))?.ok)
+        break;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await p.goto("/setup");
+    await l("[name=Name]").fill("فروشگاه آزمایشی");
+    await l("[name=Code]").fill(
+      fs.readFileSync(dir + "/setup.key", "utf8").trim(),
+    );
+    await l("[name=Email]").fill("shop@example.org");
+    await l("[name=Password]").fill("local-demo-1234567");
+    await click("ساخت فروشگاه");
+    await p.waitForURL("**/admin");
+    p.on("response", (r) => {
+      if (r.status() >= 400)
+        console.error(r.status(), new URL(r.url()).pathname);
+    });
+    await l(".op").first().waitFor();
+    const sections = await l(".op").evaluateAll((els) => els.map((x) => x.id));
+    assert.equal(sections.length, 14);
+    for (const id of sections) {
+      const box = l("#" + id);
+      await box.locator("summary").first().click();
+      await box.locator("form select").first().waitFor();
+      await box
+        .locator("form button:disabled")
+        .first()
+        .waitFor({ state: "detached" });
+      assert.equal(await box.locator("[role=alert]").count(), 0, id);
+      const action = box.locator("form select").first();
+      const options = await action
+        .locator("option")
+        .evaluateAll((os) => os.map((o) => o.value));
+      for (const value of options) await action.selectOption(value);
+      assert.deepEqual(errors, []);
+      console.log("PASS", id, options.length);
+      await box.locator("summary").first().click();
+    }
+    const create=async(area,action,fields)=>{
+      const box=l("#"+area)
+      await box.locator("summary").first().click()
+      const f=box.locator("form").first()
+      await f.locator("select").first().selectOption(action)
+      for(const [key,val] of Object.entries(fields))await f.locator('[name="'+key+'"]').fill(val)
+      const pending=p.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith(action.slice(5)))
+      p.once("dialog", d=>d.accept())
+      await f.locator("button").last().click()
+      const res=await pending
+      assert.ok(res.ok(),area+" "+res.status()+" "+(await res.text()).slice(0,250))
+      await box.locator("[role=status]").first().waitFor()
+      await box.locator("summary").first().click()
+    }
+    await create("customers","post /v1/api/RealCustomer",{firstName:"بهار",lastName:"مهر",phoneNumber:"09120000000"})
+    await create("referrals","post /referrer-types/create",{key:"Partner",name:"همکار",commissionPercent:"10"})
+    await create("inventory","post /v1/api/Unit",{title:"بسته"})
+    const link=l("#connections")
+    await link.locator("summary").click()
+    await link.locator("form select").first().selectOption("post /integration/keys")
+    await link.locator("[name=name]").fill("Test connector")
+    await link.locator('input[type=checkbox]').first().check()
+    p.once("dialog",d=>d.accept())
+    await link.locator("form button").last().click()
+    await link.getByText(/این کلید یک بار/).waitFor()
+    await link.locator("summary").click()
+    await p.setViewportSize({ width: 375, height: 820 });
+    await l("#coupons summary").click();
+    const form = l("#coupons form");
+    await form.locator("select").first().selectOption("post /v1/api/Coupons");
+    await form.locator("[name=code]").fill("SAVE10");
+    await form.locator("[name=kind]").selectOption("percent");
+    await form.locator("[name=value]").fill("10");
+    p.once("dialog", (d) => d.accept());
+    await form.locator("button").last().click();
+    await l("#coupons [role=status]").waitFor();
+    await l("#coupons .op-actions button").first().click();
+    await l("#coupons .dt").waitFor();
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await l("#team summary").click();
+    await click("نقش جدید");
+    await l("[name=roleName]").fill("مشاهده تخفیف");
+    await l('[value="discount.read"]').check();
+    await l('[value="catalog.read"]').check()
+    await click("ذخیره نقش");
+    await click("همکار جدید");
+    await l("[name=staffEmail]").fill("staff@example.org");
+    await l("[name=staffPassword]").fill("staff-demo-1234567");
+    await l("#team [name=roleId]").selectOption({ index: 1 });
+    await click("ذخیره همکار");
+    await click("ویرایش همکار");
+    const staff = await browser.newPage({ baseURL: "http://" + address });
+    staff.setDefaultTimeout(4000);
+    await staff.goto("/admin");
+    await staff.locator("[name=Email]").fill("staff@example.org");
+    await staff.locator("[name=Password]").fill("staff-demo-1234567");
+    await staff.getByRole("button", { name: "ورود", exact: true }).click();
+    await staff.locator("#coupons").waitFor();
+    assert.equal(await staff.locator("#team").count(), 0);
+    await staff.locator("#products summary").click()
+    await staff.locator("#products form select").first().waitFor()
+    assert.equal(await staff.locator("#products option[value^='post ']").count(),0)
+    assert.equal(await staff.locator("[name=price0]").count(),0)
+    assert.equal(await staff.locator("#products [role=alert]").count(),0)
+    assert.equal((await staff.request.get("/v1/api/Coupons")).status(), 200);
+    assert.equal(
+      (
+        await staff.request.post("/v1/api/Coupons", {
+          headers: { "X-Carvanak": "1" },
+          data: { code: "NO", kind: "percent", value: 10 },
+        })
+      ).status(),
+      403,
+    );
+    assert.notEqual((await staff.request.get("/admin/api/team")).status(), 200);
+    await l("#team form [type=checkbox]").uncheck();
+    await click("ذخیره همکار");
+    await click("ویرایش همکار");
+    assert.equal((await staff.request.get("/v1/api/Coupons")).status(), 401);
+    assert.deepEqual(errors, []);
+    console.log("PASS owner role and restrictions");
+  } finally {
+    await browser?.close();
+    app.kill("SIGTERM");
+  }
+}
+run().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

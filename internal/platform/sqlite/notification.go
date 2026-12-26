@@ -98,3 +98,8 @@ func (d DB) SavePreferences(ctx context.Context, p notification.Preferences) err
 	_, e = d.ExecContext(ctx, "INSERT INTO notification_preferences VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET document=excluded.document", p.User.String(), string(data))
 	return e
 }
+
+func (d DB) PushCounts(ctx context.Context) (active, inactive int, err error) {
+	err = d.QueryRowContext(ctx, "SELECT count(*) FILTER(WHERE active=1), count(*) FILTER(WHERE active=0) FROM notification_subscriptions").Scan(&active, &inactive)
+	return
+}

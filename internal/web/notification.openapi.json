@@ -453,6 +453,106 @@
         },
         "operationId": "notification_post_v1_api_Notifications_Send"
       }
+    },
+    "/v1/api/Push/Counts": {
+      "get": {
+        "summary": "Push subscription counts",
+        "tags": [
+          "Owner"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Push subscription counts"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/api/Notifications/Business": {
+      "post": {
+        "summary": "Send business SMS using configured template (OTP excluded)",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "nullable": true
+                    },
+                    "errorMessage": {
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "400": {
+            "description": "Invalid request or validation failure"
+          }
+        },
+        "description": "Notification key required when configured.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notification_Message"
+              }
+            }
+          }
+        },
+        "operationId": "owner_business_sms",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

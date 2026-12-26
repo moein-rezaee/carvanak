@@ -34,11 +34,11 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 	manual := map[string]string{
 		"ratings":      "GET/checkout/api/ratings/{kind}/{key} PUT/checkout/api/ratings/{kind}/{key} DELETE/checkout/api/ratings/{kind}/{key} GET/checkout/api/ratings/pending PUT/checkout/api/ratings/pending/{id}",
 		"reviews":      "GET/checkout/api/reviews/{id} PUT/checkout/api/reviews/{id} DELETE/checkout/api/reviews/{id} GET/checkout/api/moderation PUT/checkout/api/moderation/{id}",
-		"wishlist":     "GET/checkout/api/wishlist PUT/checkout/api/wishlist/{id} DELETE/checkout/api/wishlist/{id}",
+		"wishlist":     "GET/admin/api/popular-wishes GET/checkout/api/wishlist PUT/checkout/api/wishlist/{id} DELETE/checkout/api/wishlist/{id}",
 		"content":      "GET/api/v1/content POST/api/v1/content PUT/api/v1/content/{id} DELETE/api/v1/content/{id}",
 		"theme":        "GET/api/v1/themes/home PUT/api/v1/themes/home GET/api/v1/themes POST/api/v1/themes POST/api/v1/themes/{id}/activate POST/api/v1/themes/rollback",
 		"navigation":   "GET/api/v1/navigation POST/api/v1/navigation PUT/api/v1/navigation/{id} DELETE/api/v1/navigation/{id}",
-		"identity":     "POST/setup POST/login POST/logout GET/checkout/api/session POST/checkout/api/send POST/checkout/api/verify POST/checkout/api/logout POST/checkout/api/place",
+		"identity":     "GET/admin/api/team POST/admin/api/team GET/admin/api/sessions DELETE/admin/api/sessions/others POST/setup POST/login POST/logout GET/checkout/api/session POST/checkout/api/send POST/checkout/api/verify POST/checkout/api/logout POST/checkout/api/place",
 		"catalog":      "GET/api/v1/products POST/api/v1/products GET/api/v1/catalog/taxonomy GET/api/v1/catalog/classification POST/api/v1/catalog/terms PUT/api/v1/catalog/terms/{id} DELETE/api/v1/catalog/terms/{id} GET/api/v1/catalog/groups GET/api/v1/catalog/groups/{id} PUT/api/v1/catalog/groups/{id} GET/api/v1/catalog/variants PUT/api/v1/catalog/variants/{id}",
 		"media":        "GET/api/v1/media POST/api/v1/media GET/api/v1/media/{id} PUT/api/v1/media/{id} DELETE/api/v1/media/{id} GET/media/library/{id}",
 		"integration":  "GET/integration/keys POST/integration/keys DELETE/integration/keys/{id} GET/integration/audit GET/connection GET/changes GET/resources/{resource}/{id} POST/inventory/adjustments POST/inventory/adjustments/batch POST/prices/updates POST/prices/updates/batch",
@@ -46,7 +46,7 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 		"order":        "GET/Me/Orders POST/Me/Orders GET/Me/Orders/{id} GET/Order/Paged GET/Order/{id} POST/Order PUT/Order/{id} DELETE/Order/{id} POST/Order/{id}/Close POST/Order/{id}/Unclose PUT/Order/{id}/Status POST/Order/Batch POST/Order/WalletTopUps POST/Order/CloseBatch POST/Order/UncloseBatch",
 		"invoice":      "GET/Me/Invoices GET/Me/Invoices/PurchaseAnalysis GET/Me/Invoices/{id} GET/Invoice/{id} GET/Invoice/Paged POST/Invoice POST/Invoice/Batch POST/Invoice/BasedOnOrder POST/Invoice/BasedOnQuotation POST/Receipt POST/Receipt/BasedOnInvoice GET/Receipt/ByQuotation/{id}",
 		"payment":      "GET/Payment/Paged GET/Payment/{id} GET/Me/Payments GET/Me/Payments/{id} POST/Payment POST/Payment/WalletTopUps POST/Payment/Verify POST/Payment/Refund POST/Payment/Callback/Sep",
-		"notification": "POST/Notifications/Send GET/Push/vapid-public-key POST/Push/Subscribe POST/Push/Unsubscribe POST/Push/Send GET/Push/Preferences/{userId} PUT/Push/Preferences/{userId}",
+		"notification": "GET/Push/Counts POST/Notifications/Business POST/Notifications/Send GET/Push/vapid-public-key POST/Push/Subscribe POST/Push/Unsubscribe POST/Push/Send GET/Push/Preferences/{userId} PUT/Push/Preferences/{userId}",
 		"discount":     "GET/Coupons POST/Coupons GET/Coupons/{code} PUT/Coupons/{code} GET/Coupons/{code}/Redemptions",
 	}
 	add("payment", "POST", "/callback/irantarakonesh")

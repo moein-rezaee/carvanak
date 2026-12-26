@@ -1750,6 +1750,172 @@
         "operationId": "ticketing_get_my_tickets_download",
         "description": "Private customer session. Same contract as /v1/api/my-tickets/download."
       }
+    },
+    "/admin/api/sessions": {
+      "get": {
+        "summary": "Active owner sessions",
+        "tags": [
+          "Owner"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active owner sessions"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/api/sessions/others": {
+      "delete": {
+        "summary": "Sign out other owner sessions",
+        "tags": [
+          "Owner"
+        ],
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sign out other owner sessions"
+          },
+          "401": {
+            "description": "Owner session required"
+          },
+          "503": {
+            "description": "Unavailable"
+          },
+          "403": {
+            "description": "Owner header required"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ]
+      }
+    },
+    "/admin/api/team": {
+      "get": {
+        "tags": [
+          "Owner"
+        ],
+        "summary": "List staff, roles and available scopes",
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List staff, roles and available scopes"
+          },
+          "401": {
+            "description": "Owner only"
+          },
+          "403": {
+            "description": "Permission denied"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Owner"
+        ],
+        "summary": "Save member, change credentials or manage a role",
+        "security": [
+          {
+            "owner": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Save member, change credentials or manage a role"
+          },
+          "401": {
+            "description": "Owner only"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "400": {
+            "description": "Invalid role or staff details"
+          },
+          "409": {
+            "description": "Duplicate email, name or assigned role"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Carvanak"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "scopes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "member": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "roleId": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "password": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "remove": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
