@@ -13,7 +13,8 @@ import (
 
 type DB struct{ *sql.DB }
 
-func Open(path string) (DB, error) {
+func Open(path string) (DB, error) { return OpenModules(path, true) }
+func OpenModules(path string, withRatings bool) (DB, error) {
 	abs, e := filepath.Abs(path)
 	if e != nil {
 		return DB{}, e
@@ -24,13 +25,14 @@ func Open(path string) (DB, error) {
 		return DB{}, e
 	}
 	db.SetMaxOpenConns(1)
-	if e = migrate(db); e != nil {
+	if e = migrateModules(db, withRatings); e != nil {
 		db.Close()
 		return DB{}, e
 	}
 	return DB{db}, nil
 }
-func migrate(db *sql.DB) (err error) {
+func migrate(db *sql.DB) error { return migrateModules(db, true) }
+func migrateModules(db *sql.DB, withRatings bool) (err error) {
 	if _, e := db.Exec("PRAGMA journal_mode=WAL"); e != nil {
 		return e
 	}
@@ -46,7 +48,11 @@ func migrate(db *sql.DB) (err error) {
 	if e = conn.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); e != nil {
 		return e
 	}
-	if current == 23 {
+	if current == 24 {
+		if withRatings {
+			_, err = conn.ExecContext(ctx, ratingsSchema)
+			return err
+		}
 		return nil
 	}
 	if _, e = conn.ExecContext(ctx, "PRAGMA foreign_keys=OFF; PRAGMA legacy_alter_table=ON"); e != nil {
@@ -67,7 +73,7 @@ func migrate(db *sql.DB) (err error) {
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 23 {
+	if v > 24 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -189,6 +195,19 @@ func migrate(db *sql.DB) (err error) {
 	}
 	if v < 23 {
 		if _, e = tx.Exec(feedbackSchema); e != nil {
+			return e
+		}
+	}
+	if v < 24 {
+		var existing bool
+		if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM reviews_entries)").Scan(&existing); e != nil {
+			return e
+		}
+		sqlText := "ALTER TABLE reviews_entries DROP COLUMN stars; PRAGMA user_version=24;"
+		if withRatings || existing {
+			sqlText = ratingsSchema + splitRatings
+		}
+		if _, e = tx.Exec(sqlText); e != nil {
 			return e
 		}
 	}

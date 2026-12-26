@@ -13,7 +13,7 @@ func TestFeedbackUpgrade(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if _, e = d.Exec(`DROP TABLE wishlist_items;DROP TABLE reviews_entries;INSERT INTO options_shop VALUES(1,'sample','fa','IRT','physical');PRAGMA user_version=22;`); e != nil {
+	if _, e = d.Exec(`DROP TABLE ratings_votes;DROP TABLE wishlist_items;DROP TABLE reviews_entries;INSERT INTO options_shop VALUES(1,'sample','fa','IRT','physical');PRAGMA user_version=22;`); e != nil {
 		t.Fatal(e)
 	}
 	d.Close()

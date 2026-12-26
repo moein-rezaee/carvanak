@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func TestFeedbackPrivacy(t *testing.T) {
+func interactionFixture(t *testing.T) (string, func(string, string, string, string, int) string) {
 	s, _ := checkoutFixture(t)
 	h := s.Handler()
 	c := t.Context()
@@ -46,6 +46,47 @@ func TestFeedbackPrivacy(t *testing.T) {
 		}
 		return w.Body.String()
 	}
+	return id, call
+}
+func TestRatingPrivacy(t *testing.T) {
+	id, call := interactionFixture(t)
+	product, seller := "ratings/product/"+id, "ratings/seller/store"
+	call("", "PUT", product, `{"stars":5}`, 401)
+	call("a", "PUT", product, `{"stars":0}`, 400)
+	call("a", "PUT", product, `{"stars":6}`, 400)
+	call("a", "PUT", "ratings/other/"+id, `{"stars":2}`, 404)
+	call("a", "PUT", "ratings/seller/other", `{"stars":2}`, 404)
+	call("a", "PUT", product, `{"stars":5}`, 204)
+	call("b", "GET", "ratings/pending", "", 403)
+	pending := func() string {
+		var q []struct{ ID string }
+		if json.Unmarshal([]byte(call("owner", "GET", "ratings/pending", "", 200)), &q) != nil || len(q) != 1 {
+			t.Fatal(q)
+		}
+		return "ratings/pending/" + q[0].ID
+	}
+	old := pending()
+	call("a", "PUT", product, `{"stars":4}`, 204)
+	call("owner", "PUT", old, `{"approve":true}`, 409)
+	if strings.Contains(call("b", "GET", product, "", 200), "pending") {
+		t.Fatal("private score leaked")
+	}
+	call("owner", "PUT", pending(), `{"approve":true}`, 204)
+	call("a", "PUT", seller, `{"stars":1}`, 204)
+	call("owner", "PUT", pending(), `{"approve":false}`, 204)
+	call("b", "DELETE", product, "{}", 204)
+	call("a", "PUT", "reviews/"+id, `{"text":"separate"}`, 204)
+	call("a", "DELETE", "reviews/"+id, "{}", 204)
+	if !strings.Contains(call("", "GET", product, "", 200), `"average":4`) || !strings.Contains(call("", "GET", seller, "", 200), `"count":0`) {
+		t.Fatal("mixed targets")
+	}
+	call("a", "DELETE", product, "{}", 204)
+	if !strings.Contains(call("a", "GET", seller, "", 200), "rejected") {
+		t.Fatal("missing seller vote")
+	}
+}
+func TestFeedbackPrivacy(t *testing.T) {
+	id, call := interactionFixture(t)
 	wish, review := "wishlist/"+id, "reviews/"+id
 	call("", "PUT", wish, "{}", 401)
 	call("a", "PUT", "wishlist/1", "{}", 404)
@@ -58,8 +99,8 @@ func TestFeedbackPrivacy(t *testing.T) {
 	call("b", "DELETE", wish, "{}", 204)
 	call("a", "DELETE", wish, "{}", 204)
 	call("a", "PUT", review, `{"stars":6,"text":"bad"}`, 400)
-	call("a", "PUT", review, `{"stars":3,"text":"  "}`, 400)
-	call("a", "PUT", review, `{"stars":5,"text":"private"}`, 204)
+	call("a", "PUT", review, `{"text":"  "}`, 400)
+	call("a", "PUT", review, `{"text":"private"}`, 204)
 	call("a", "GET", "moderation", "", 403)
 	queue := func() string {
 		t.Helper()
@@ -70,7 +111,7 @@ func TestFeedbackPrivacy(t *testing.T) {
 		return "moderation/" + x.Reviews[0].ID
 	}
 	old := queue()
-	call("a", "PUT", review, `{"stars":4,"text":"replacement"}`, 204)
+	call("a", "PUT", review, `{"text":"replacement"}`, 204)
 	call("owner", "PUT", old, `{"approve":true}`, 409)
 	if strings.Contains(call("b", "GET", review, "", 200), "replacement") {
 		t.Fatal("unmoderated")
@@ -80,7 +121,7 @@ func TestFeedbackPrivacy(t *testing.T) {
 	if !strings.Contains(call("", "GET", review, "", 200), "replacement") {
 		t.Fatal("missing approved")
 	}
-	call("a", "PUT", review, `{"stars":1,"text":"edited"}`, 204)
+	call("a", "PUT", review, `{"text":"edited"}`, 204)
 	call("owner", "PUT", queue(), `{"approve":false}`, 204)
 	if strings.Contains(call("", "GET", review, "", 200), "edited") {
 		t.Fatal("rejected")
@@ -106,5 +147,30 @@ func TestFeedbackIndependentRegistration(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestRatingsDisabled(t *testing.T) {
+	original := registered
+	defer func() { registered = original }()
+	registered = registered.without("ratings")
+	s, _ := checkoutFixture(t)
+	if s.Ratings != nil || registered.specs["ratings"] != nil {
+		t.Fatal("disabled rating contribution")
+	}
+	for _, m := range registered.modules {
+		for _, p := range m.Admin {
+			if p.Anchor == "ratings" {
+				t.Fatal("admin page still registered")
+			}
+		}
+	}
+	h := s.Handler()
+	for path, want := range map[string]int{"ratings/seller/store": 404, "ratings/pending": 404, "moderation": 403, "wishlist": 401} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "/checkout/api/"+path, nil))
+		if w.Code != want {
+			t.Fatal(path, w.Code)
+		}
 	}
 }

@@ -2,7 +2,7 @@
   "id": "reviews",
   "fa": "دیدگاه‌ها",
   "en": "Reviews",
-  "guideFa": "انتشار دیدگاه و امتیاز پس از بررسی مالک",
+  "guideFa": "انتشار دیدگاه پس از بررسی مالک",
   "guideEn": "Moderated product reviews",
   "document": "docs/modules/reviews.md",
   "openapi": "reviews.openapi.json",

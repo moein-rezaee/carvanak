@@ -297,6 +297,85 @@
     tools.append(toggle);
     compare();
     const account = api("session");
+    async function mountRating(kind, key, title, session) {
+      const path = "ratings/" + kind + "/" + encodeURIComponent(key),
+        panel = node("section");
+      panel.className = "rating-panel";
+      panel.dataset.rating = kind;
+      root.insertBefore(panel, comments);
+      async function draw() {
+        const data = await api(path);
+        panel.replaceChildren(
+          node("h3", title),
+          node(
+            "p",
+            data.count
+              ? number.format(+data.average.toFixed(2)) +
+                  " ★ · " +
+                  number.format(data.count) +
+                  t(" رأی", " votes")
+              : t("هنوز امتیازی منتشر نشده است.", "No published ratings."),
+          ),
+        );
+        if (!session.authenticated) return;
+        const picker = node("select");
+        picker.setAttribute("aria-label", title);
+        picker.add(new Option(t("انتخاب امتیاز", "Choose rating"), ""));
+        for (let i = 5; i >= 1; i--)
+          picker.add(new Option(number.format(i) + " ★", i));
+        picker.value = data.mine?.stars || "";
+        panel.append(
+          picker,
+          action(t("ثبت امتیاز", "Save rating"), async () => {
+            if (!picker.value) {
+              picker.focus();
+              return;
+            }
+            await api(path, "PUT", { stars: +picker.value });
+            await draw();
+          }),
+        );
+        if (data.mine)
+          panel.append(
+            action(t("حذف امتیاز", "Remove rating"), async () => {
+              await api(path, "DELETE", {});
+              await draw();
+            }),
+            node(
+              "small",
+              {
+                pending: t("در انتظار تأیید امتیاز", "Rating pending"),
+                approved: t("امتیاز منتشر شد", "Published"),
+                rejected: t("امتیاز رد شد", "Declined"),
+              }[data.mine.state],
+            ),
+          );
+      }
+      try {
+        await draw();
+      } catch {
+        panel.replaceChildren(
+          node("p", t("امتیاز در دسترس نیست.", "Rating unavailable.")),
+        );
+      }
+    }
+    account
+      .then((session) => {
+        if (!session.ratings) return;
+        mountRating(
+          "product",
+          id,
+          t("امتیاز این کالا", "Product rating"),
+          session,
+        );
+        mountRating(
+          "seller",
+          "store",
+          t("امتیاز فروشنده", "Seller rating"),
+          session,
+        );
+      })
+      .catch(() => {});
     async function renderFavorite() {
       if (!(await account).authenticated) return;
       let saved = (await api("wishlist")).some((x) => x.id === id);
@@ -329,12 +408,7 @@
       ]);
       comments.replaceChildren(node("h2", t("دیدگاه کاربران", "Reviews")));
       if (session.authenticated) {
-        const stars = node("select"),
-          text = node("textarea");
-        stars.setAttribute("aria-label", t("امتیاز", "Rating"));
-        for (let i = 5; i >= 1; i--)
-          stars.add(new Option("★ " + number.format(i), i));
-        stars.value = data.mine?.stars || 5;
+        const text = node("textarea");
         text.maxLength = 1000;
         text.placeholder = t(
           "تجربه‌تان از این کالا را بنویسید",
@@ -343,7 +417,6 @@
         text.setAttribute("aria-label", text.placeholder);
         text.value = data.mine?.text || "";
         comments.append(
-          stars,
           text,
           action(
             data.mine
@@ -355,7 +428,6 @@
                 return;
               }
               await api("reviews/" + id, "PUT", {
-                stars: +stars.value,
                 text: text.value,
               });
               await render();
@@ -387,18 +459,8 @@
         tools.append(login);
       }
       if (data.reviews.length) {
-        const avg =
-          data.reviews.reduce((a, b) => a + b.stars, 0) / data.reviews.length;
-        comments.append(
-          node(
-            "h3",
-            t("میانگین دیدگاه‌های نمایش‌داده‌شده ", "Displayed average ") +
-              number.format(+avg.toFixed(1)) +
-              " ★",
-          ),
-        );
         for (const r of data.reviews) {
-          const line = node("blockquote", "★".repeat(r.stars) + " · " + r.text);
+          const line = node("blockquote", r.text);
           line.dir = "auto";
           comments.append(line);
         }

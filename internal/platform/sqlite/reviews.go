@@ -7,7 +7,7 @@ import (
 )
 
 func (d DB) Submit(c context.Context, u string, r reviews.Review) error {
-	_, e := d.ExecContext(c, `INSERT INTO reviews_entries(public_id,subject,item,stars,body,state) VALUES(?,?,?,?,?,'pending') ON CONFLICT(subject,item) DO UPDATE SET public_id=excluded.public_id,stars=excluded.stars,body=excluded.body,state='pending'`, uuid.NewString(), u, r.Item, r.Stars, r.Text)
+	_, e := d.ExecContext(c, `INSERT INTO reviews_entries(public_id,subject,item,body,state) VALUES(?,?,?,?,'pending') ON CONFLICT(subject,item) DO UPDATE SET public_id=excluded.public_id,body=excluded.body,state='pending'`, uuid.NewString(), u, r.Item, r.Text)
 	return e
 }
 func (d DB) RemoveOpinion(c context.Context, u, item string) error {
@@ -27,7 +27,7 @@ func (d DB) Moderate(c context.Context, id string, approve bool) (bool, error) {
 	return n > 0, e
 }
 func (d DB) Opinions(c context.Context, item, u string) ([]reviews.Review, error) {
-	q := "SELECT public_id,item,stars,body,state FROM reviews_entries WHERE "
+	q := "SELECT public_id,item,body,state FROM reviews_entries WHERE "
 	args := []any{}
 	switch {
 	case item == "":
@@ -47,7 +47,7 @@ func (d DB) Opinions(c context.Context, item, u string) ([]reviews.Review, error
 	out := []reviews.Review{}
 	for rows.Next() {
 		var r reviews.Review
-		if e = rows.Scan(&r.ID, &r.Item, &r.Stars, &r.Text, &r.State); e != nil {
+		if e = rows.Scan(&r.ID, &r.Item, &r.Text, &r.State); e != nil {
 			return nil, e
 		}
 		out = append(out, r)

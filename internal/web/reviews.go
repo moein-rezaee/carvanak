@@ -91,13 +91,12 @@ func reviewRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 				return
 			case "PUT":
 				var in struct {
-					Stars int
-					Text  string
+					Text string
 				}
 				if !taxonomyBody(w, r, &in) {
 					return
 				}
-				v := reviews.Review{Item: id, Stars: in.Stars, Text: in.Text}
+				v := reviews.Review{Item: id, Text: in.Text}
 				if !v.Valid() {
 					w.WriteHeader(400)
 					return

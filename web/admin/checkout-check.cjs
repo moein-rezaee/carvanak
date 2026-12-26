@@ -85,6 +85,10 @@ async function run() {
     await l("#feedback table").waitFor();
     await click("افزودن به علاقه‌مندی‌ها");
     await p.getByText("حذف از علاقه‌مندی‌ها").waitFor();
+    const score = l('[data-rating="product"]');
+    await score.locator("select").selectOption("4");
+    await score.getByText("ثبت امتیاز").click();
+    await score.getByText("در انتظار تأیید امتیاز").waitFor();
     await l("#feedback textarea").fill("کوله برای سفر");
     await click("ارسال دیدگاه");
     await p.getByText("در انتظار تأیید", { exact: true }).waitFor();
@@ -92,6 +96,9 @@ async function run() {
     await l("#feedback table").waitFor();
     await click("حذف از مقایسه");
     await click("حذف دیدگاه");
+    await score.getByText("در انتظار تأیید امتیاز").waitFor();
+    await score.getByText("حذف امتیاز").click();
+    await score.getByText("حذف امتیاز").waitFor({ state: "detached" });
     await p.getByText("ارسال دیدگاه").waitFor();
     await p.goto("/checkout");
     await click("علاقه‌مندی‌ها");

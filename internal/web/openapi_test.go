@@ -32,6 +32,7 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 		add("ticketing", "GET", "/"+g+"/download")
 	}
 	manual := map[string]string{
+		"ratings":      "GET/checkout/api/ratings/{kind}/{key} PUT/checkout/api/ratings/{kind}/{key} DELETE/checkout/api/ratings/{kind}/{key} GET/checkout/api/ratings/pending PUT/checkout/api/ratings/pending/{id}",
 		"reviews":      "GET/checkout/api/reviews/{id} PUT/checkout/api/reviews/{id} DELETE/checkout/api/reviews/{id} GET/checkout/api/moderation PUT/checkout/api/moderation/{id}",
 		"wishlist":     "GET/checkout/api/wishlist PUT/checkout/api/wishlist/{id} DELETE/checkout/api/wishlist/{id}",
 		"content":      "GET/api/v1/content POST/api/v1/content PUT/api/v1/content/{id} DELETE/api/v1/content/{id}",
@@ -52,7 +53,7 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 	for id, ops := range manual {
 		prefix := "/v1/api/"
 		switch id {
-		case "wishlist", "reviews", "identity", "catalog", "integration", "media", "content", "navigation", "theme":
+		case "ratings", "wishlist", "reviews", "identity", "catalog", "integration", "media", "content", "navigation", "theme":
 			prefix = "/"
 		}
 		for _, op := range strings.Fields(ops) {

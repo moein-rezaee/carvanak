@@ -6,6 +6,7 @@ import (
 	"carvanak/internal/identity"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
+	"carvanak/internal/ratings"
 	"crypto/sha256"
 	"errors"
 	"github.com/google/uuid"
@@ -18,6 +19,7 @@ import (
 )
 
 type Checkout struct {
+	Ratings   *ratings.Service
 	Feedback  *Feedback
 	Auth      identity.Shopper
 	Shop      identity.Store
@@ -49,6 +51,9 @@ func (s Checkout) online() bool {
 func (s Checkout) Handler() http.Handler {
 	mux := http.NewServeMux()
 	verify := LocalCustomer(s.Auth.Store)
+	if s.Ratings != nil {
+		ratingRoutes(mux, verify, ownerSession(s.Shop), *s.Ratings)
+	}
 	if s.Feedback != nil {
 		s.feedbackRoutes(mux, verify)
 	}
@@ -80,7 +85,7 @@ func (s Checkout) Handler() http.Handler {
 	})
 	mux.HandleFunc("GET /checkout/api/session", func(w http.ResponseWriter, r *http.Request) {
 		p, ok := verify(r)
-		reply(w, 200, map[string]any{"authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
+		reply(w, 200, map[string]any{"ratings": s.Ratings != nil, "authenticated": ok, "phone": p.VerifiedPhone, "online": s.online(), "sms": s.Auth.Sender != nil})
 	})
 	mux.HandleFunc("POST /checkout/api/place", func(w http.ResponseWriter, r *http.Request) {
 		p, ok := verify(r)

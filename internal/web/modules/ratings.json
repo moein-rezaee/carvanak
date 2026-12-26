@@ -1,0 +1,16 @@
+{
+  "id": "ratings",
+  "fa": "امتیازها",
+  "en": "Ratings",
+  "guideFa": "مدیریت امتیاز مستقل کالا و فروشنده",
+  "guideEn": "Moderate ratings independently of reviews",
+  "document": "docs/modules/ratings.md",
+  "openapi": "ratings.openapi.json",
+  "admin": [
+    {
+      "anchor": "ratings",
+      "fa": "بررسی امتیازها",
+      "en": "Rating moderation"
+    }
+  ]
+}

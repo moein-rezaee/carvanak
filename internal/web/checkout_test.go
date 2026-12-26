@@ -111,7 +111,7 @@ func checkoutFixture(t *testing.T) (Checkout, *smsCapture) {
 	pay := &payment.Service{Store: d, Documents: d, Orders: adapter, Billing: billing, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: &recordingBank{}}}
 	carts := basket.Service{Store: d, Products: d, Profiles: customers, Orders: adapter, Payments: bridge.Payments{Service: pay}}
 	sms := &smsCapture{}
-	return Checkout{Feedback: &Feedback{Wishes: d, Reviews: d, Products: d}, Shop: d, Customers: customers, Orders: orders, Payments: pay, Carts: carts, PublicURL: "https://shop.example", Auth: identity.Shopper{Store: d, Sender: sms}}, sms
+	return Checkout{Ratings: NewRatings(d, d, d), Feedback: &Feedback{Wishes: d, Reviews: d, Products: d}, Shop: d, Customers: customers, Orders: orders, Payments: pay, Carts: carts, PublicURL: "https://shop.example", Auth: identity.Shopper{Store: d, Sender: sms}}, sms
 }
 func TestCheckoutSession(t *testing.T) {
 	s, sms := checkoutFixture(t)

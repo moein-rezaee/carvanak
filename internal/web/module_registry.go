@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"os"
 	"regexp"
 	"strings"
 )
@@ -81,10 +82,27 @@ func readRegistry(files fs.FS) (registry, error) {
 	return out, nil
 }
 
+// Resolve optional modules once at startup, before building routes and opening SQLite.
+func (r registry) without(id string) registry {
+	enabled := registry{specs: make(map[string][]byte)}
+	for _, m := range r.modules {
+		if m.ID != id {
+			enabled.modules = append(enabled.modules, m)
+			if b, ok := r.specs[m.ID]; ok {
+				enabled.specs[m.ID] = b
+			}
+		}
+	}
+	return enabled
+}
+
 var registered = func() registry {
 	r, e := readRegistry(builtins)
 	if e != nil {
 		panic(e)
+	}
+	if os.Getenv("CARVANAK_DISABLE_RATINGS") == "1" {
+		return r.without("ratings")
 	}
 	return r
 }()

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Reviews",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "paths": {
     "/checkout/api/reviews/{id}": {
@@ -42,11 +42,6 @@
                             "type": "string",
                             "format": "uuid"
                           },
-                          "stars": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 5
-                          },
                           "text": {
                             "type": "string"
                           },
@@ -62,7 +57,6 @@
                         "required": [
                           "id",
                           "item",
-                          "stars",
                           "text",
                           "state"
                         ]
@@ -79,11 +73,6 @@
                           "type": "string",
                           "format": "uuid"
                         },
-                        "stars": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 5
-                        },
                         "text": {
                           "type": "string"
                         },
@@ -99,7 +88,6 @@
                       "required": [
                         "id",
                         "item",
-                        "stars",
                         "text",
                         "state"
                       ],
@@ -164,11 +152,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "stars": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5
-                  },
                   "text": {
                     "type": "string",
                     "minLength": 1,
@@ -176,7 +159,6 @@
                   }
                 },
                 "required": [
-                  "stars",
                   "text"
                 ]
               }
@@ -264,11 +246,6 @@
                             "type": "string",
                             "format": "uuid"
                           },
-                          "stars": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 5
-                          },
                           "text": {
                             "type": "string"
                           },
@@ -284,7 +261,6 @@
                         "required": [
                           "id",
                           "item",
-                          "stars",
                           "text",
                           "state"
                         ]

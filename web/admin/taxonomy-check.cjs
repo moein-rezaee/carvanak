@@ -10,11 +10,17 @@ async function run() {
   const address = "127.0.0.1:" + socket.address().port;
   await new Promise((resolve) => socket.close(resolve));
   const dir = fs.mkdtempSync("bin/catalog-test-");
-  const app = spawn("./bin/qa63", ["-data", dir, "-addr", address], {
-    env: { PATH: process.env.PATH, HOME: process.env.HOME },
-    stdio: "inherit",
-  });
-  let browser;
+  const start = (disabled = false) =>
+    spawn("./bin/qa63", ["-data", dir, "-addr", address], {
+      env: {
+        CARVANAK_DISABLE_RATINGS: disabled ? "1" : "0",
+        PATH: process.env.PATH,
+        HOME: process.env.HOME,
+      },
+      stdio: "inherit",
+    });
+  let app = start(),
+    browser;
   try {
     browser = await chromium.launch({
       executablePath: process.env.CARVANAK_TEST_CHROME,
@@ -49,13 +55,15 @@ async function run() {
     await click("انتشار کالا");
     await p.waitForURL("http://" + address + "/");
     await p.goto("/admin");
+    await click("دریافت امتیازها");
+    await p.getByText("امتیازی در صف نیست.").waitFor();
     await click("دریافت دیدگاه‌ها");
     await p.getByText("صف بررسی خالی است.").waitFor();
     await l('a[href="/admin/modules"]').click();
     const modules = await l(".module-index article").evaluateAll((nodes) =>
       nodes.map((el) => el.id),
     );
-    assert.equal(modules.length, 19);
+    assert.equal(modules.length, 20);
     for (const id of modules) {
       const spec = JSON.parse(
         fs.readFileSync("internal/web/" + id + ".openapi.json", "utf8"),
@@ -168,6 +176,40 @@ async function run() {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    const productURL = p.url();
+    for (const disabled of [true, false]) {
+      const done = new Promise((resolve) => app.once("exit", resolve));
+      app.kill("SIGTERM");
+      await done;
+      app = start(disabled);
+      for (let i = 0; i < 100; i++) {
+        if (
+          (await fetch("http://" + address + "/healthz").catch(() => null))?.ok
+        )
+          break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      await p.goto("/admin/modules");
+      assert.equal(await l("#ratings").count(), disabled ? 0 : 1);
+      for (const path of [
+        "/admin/docs/ratings",
+        "/admin/docs/ratings/openapi.json",
+        "/checkout/api/ratings/seller/store",
+      ]) {
+        assert.equal(
+          (await p.request.get(path)).status(),
+          disabled ? 404 : 200,
+          path,
+        );
+      }
+      await p.goto("/admin");
+      await l("#reviews").waitFor();
+      assert.equal(await l("#ratings").count(), disabled ? 0 : 1);
+      await p.goto(productURL);
+      await l("#feedback h2").waitFor();
+      if (!disabled) await l('[data-rating="seller"]').waitFor();
+      assert.equal(await l(".rating-panel").count(), disabled ? 0 : 2);
+    }
     assert.deepEqual(errors, []);
     console.log(
       "PASS isolated setup, product, tree, brand, attribute, primary, filters and SKU",

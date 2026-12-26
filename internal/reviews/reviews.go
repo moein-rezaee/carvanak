@@ -7,16 +7,16 @@ import (
 )
 
 type Review struct {
-	ID    string `json:"id"`
-	Item  string `json:"item"`
-	Stars int    `json:"stars"`
+	ID   string `json:"id"`
+	Item string `json:"item"`
+
 	Text  string `json:"text"`
 	State string `json:"state"`
 }
 
 func (r *Review) Valid() bool {
 	r.Text = strings.TrimSpace(r.Text)
-	return r.Stars >= 1 && r.Stars <= 5 && r.Text != "" && utf8.RuneCountInString(r.Text) <= 1000 && !strings.ContainsRune(r.Text, 0)
+	return r.Text != "" && utf8.RuneCountInString(r.Text) <= 1000 && !strings.ContainsRune(r.Text, 0)
 }
 
 type Store interface {

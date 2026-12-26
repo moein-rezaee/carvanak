@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 const { t } = defineProps<{ t: (a: string, b: string) => string }>();
-type Entry = { id: string; text: string; stars: number; item: string };
+type Entry = { id: string; text: string; item: string };
 const rows = ref<Entry[]>([]),
   items = ref<{ name: string; code: string }[]>([]),
   busy = ref(false),
@@ -42,10 +42,7 @@ async function load(id = "", approve = false) {
     </button>
     <p role="status">{{ message }}</p>
     <div v-for="(row, i) in rows" :key="row.id">
-      <b
-        >{{ items[i]?.name }} · {{ items[i]?.code }} ·
-        {{ "★".repeat(row.stars) }}</b
-      >
+      <b>{{ items[i]?.name }} · {{ items[i]?.code }}</b>
       <p dir="auto" style="overflow-wrap: anywhere">{{ row.text }}</p>
       <button :disabled="busy" @click="load(row.id, true)">
         {{ t("انتشار", "Publish") }}

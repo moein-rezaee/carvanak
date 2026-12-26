@@ -72,3 +72,7 @@ header{flex-wrap:wrap;padding-block:14px}.brand{font-size:20px;max-width:58%;gap
 #feedback table{width:100%;border-collapse:collapse}
 #feedback :is(td,th){min-inline-size:120px;padding:12px;text-align:start;border-block-end:1px solid #8884}
 #feedback blockquote{margin:0;padding:16px;border-inline-start:3px solid #dea324}
+#feedback .rating-panel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-block-end:1px solid var(--line);padding-block:14px}
+#feedback .rating-panel h3{margin:0;margin-inline-end:auto}
+#feedback .rating-panel p{margin:0;padding-inline:8px}
+#feedback .rating-panel small{flex-basis:100%}
