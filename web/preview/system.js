@@ -12,7 +12,7 @@ const roles = [
 ];
 const rolePanel = `<section class="box"><div class="between"><h2>رنگ‌های معنایی</h2><button class="btn outline" data-act="dark">${icon("moon", 17)}حالت تاریک</button></div>
 <div class="roles">${roles.map(([tone, title, text, i]) => `<div class="role"><div class="row"><i style="background:var(--${tone})"></i><div><b>${title}</b><small lang="en" dir="ltr">${tone}</small></div></div><span class="pill" data-tone="${tone}">${icon(i, 15)}${text}</span></div>`).join("")}</div>
-<div class="between controls-title"><h2>حالت‌های دکمه</h2><select aria-label="رنگ دکمه" id="tone">${roles.map(([tone, title]) => `<option value="${tone}">${title}</option>`).join("")}</select></div>
+<div class="between controls-title"><h2>حالت‌های دکمه</h2><div id="tone" data-options='${JSON.stringify(roles.map(([value,label])=>({value,label})))}'></div></div>
 <div class="row variants">${[
   ["solid", "توپر"],
   ["soft", "ملایم"],
@@ -53,7 +53,7 @@ const groups = [
   [
     "field",
     "ورودی متن",
-    "برچسب پایدار بالای ورودی و راهنما زیر آن باشد. تغییر زمینه و رنگ برچسب، فوکوس را نشان می‌دهد.",
+    "برچسب بالای ورودی یا در ردیف کوتاه سمت راست قرار می‌گیرد. راهنما و پیام اعتبارسنجی زیر ورودی می‌آیند. در کنترل عددی، فاصلهٔ دکمه‌ها از لبه‌ها ۴ پیکسل است. تغییر زمینه و رنگ برچسب، فوکوس را نشان می‌دهد.",
   ],
   [
     "select",
@@ -103,7 +103,7 @@ const groups = [
   [
     "tabs",
     "زبانه و آکاردئون",
-    "زبانه‌ها عرض برابر دارند. عنوان آکاردئون سرتاسر قابل کلیک است و فلش وضعیت باز را نشان می‌دهد. در حالت باز، عنوان و بدنه یک سطح پیوسته با دو شدت رنگ نیلی دارند. متن بدنه کمی تو‌رفته است و خط جداکننده ندارد.",
+    "زبانه‌ها عرض برابر دارند. عنوان آکاردئون سرتاسر قابل کلیک است و فلش وضعیت باز را نشان می‌دهد. عنوان و بدنه دو درجهٔ متفاوت از زمینهٔ خنثی دارند و رنگ متن هنگام باز شدن ثابت می‌ماند. متن بدنه کمی تو‌رفته است و خط جداکننده ندارد.",
   ],
   [
     "pages",
@@ -114,8 +114,16 @@ const groups = [
   [
     "sidebar",
     "ناوبری",
-    "مسیر جاری از هاور قابل تشخیص باشد. زیرگروه‌ها در فارسی از راست تراز شوند.",
+    "گروه‌ها با آیکون و تورفتگی تفکیک می‌شوند. در حالت جمع، عنوان سمت چپ آیکون ظاهر می‌شود. نشان نیلی برای مورد تازه و قرمز برای فوریت است. در حالت جمع، توضیح نشان در راهنمای آیکون می‌آید.",
   ],
+  ["tree","درخت موقعیت‌ها","کشور، استان و شهر با تورفتگی تفکیک می‌شوند. باز کردن شاخه نباید انتخاب شهر را تغییر دهد."],
+  ["tags","چیپس و برچسب","برای چند مقدار آزاد از TagsInput استفاده کنید. حذف هر برچسب با نام آن در دسترس است."],
+["upload", "بارگذاری فایل", "فایل را انتخاب کنید. توقف، ادامه، لغو و تلاش مجدد در صف محلی شبیه‌سازی می‌شوند."],
+["composer", "پیام و پیوست", "پیام را با پیوست بنویسید. ارسال در این نمونه محلی است."],
+["media", "انتخاب رسانه", "تصویر را جست‌وجو و تأیید کنید. بستن پنجره انتخاب قبلی را حفظ می‌کند."],
+["relation", "رکورد مرتبط", "برای تشخیص خریداران هم‌نام از شهر و نشانی کمک بگیرید."],
+["time", "ساعت انتشار", "ساعت و دقیقه را با کلیدهای جهت یا اعداد وارد کنید."],
+["actions", "عملیات ردیف و تأیید", "پیش از حذف، اثر عملیات را توضیح دهید. امکان انصراف و بازگردانی را حفظ کنید."],
 ];
 app.innerHTML = `<nav class="between"><strong>راهنمای طراحی کاروانک</strong><a href="controls.html">آزمایشگاه کنترل‌ها</a></nav>
 <section class="box"><h1>طراحی رابط فارسی</h1><p>پیدا · متن کنترل ۱۳ تا ۱۴ پیکسل · فاصلهٔ درون گروه ۴ تا ۸ و بین گروه‌ها ۱۲ تا ۱۶ پیکسل</p>
@@ -123,7 +131,7 @@ app.innerHTML = `<nav class="between"><strong>راهنمای طراحی کارو
 <p>نیلی برای اقدام اصلی، زعفرانی برای انتخاب و تأکید، بنفش برای اطلاعات مکمل است. موفقیت، هشدار و خطا معنای مستقل دارند. حداقل کنتراست متن عادی ۴٫۵ به ۱ و نشانه‌های ضروری ۳ به ۱ است.</p></section>
 <section class="box"><h2>پالت رنگ</h2><div class="row">${colors.map(([k, n]) => `<div class="swatch"><i style="background:var(--${k})"></i><b>${n}</b><br><small dir="ltr">${getComputedStyle(document.body).getPropertyValue("--" + k)}</small></div>`).join("")}</div></section>
 ${rolePanel}
-<section class="box"><h2>رفتار و کاربرد ۱۷ گروه</h2><div class="guide-index">${groups.map(([id, title, rule]) => `<a href="controls.html#${id}"><strong>${title}</strong><span>${rule}</span></a>`).join("")}</div></section>`;
+<section class="box"><h2>رفتار و کاربرد ${groups.length.toLocaleString("fa")} گروه</h2><div class="guide-index">${groups.map(([id, title, rule]) => `<a href="controls.html#${id}"><strong>${title}</strong><span>${rule}</span></a>`).join("")}</div></section>`;
 actions.sample = () =>
   show("پیش‌نمایش کنترل", "این پنجره با کلید Escape یا دکمهٔ بستن بسته می‌شود.");
 actions.dark = (_, button) => {
@@ -136,9 +144,9 @@ actions.dark = (_, button) => {
   button.innerHTML =
     icon(dark ? "sun" : "moon", 17) + (dark ? "حالت روشن" : "حالت تاریک");
 };
-document.querySelector("#tone").onchange = (e) => {
+document.querySelector("#tone").addEventListener("tone-change", (e) => {
   for (const b of document.querySelectorAll(".variants [data-variant]")) {
-    b.dataset.tone = e.target.value;
-    b.disabled = e.target.value === "disabled";
+    b.dataset.tone = e.detail;
+    b.disabled = e.detail === "disabled";
   }
-};
+});

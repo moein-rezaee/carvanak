@@ -8,6 +8,11 @@ import DatePicker from "./DatePicker.vue";
 import { today, iso } from "./calendar.js";
 import { ref, watch, computed } from "vue";
 import Button from "./Button.vue";
+import UploadDemo from "./lab/UploadDemo.vue";
+import SpecialDemo from "./lab/SpecialDemo.vue";
+import TreeDemo from "./lab/TreeDemo.vue";
+import TagsDemo from "./lab/TagsDemo.vue";
+import InputGallery from "./lab/InputGallery.vue";
 import Field from "./Field.vue";
 import Choice from "./Choice.vue";
 import {DropdownMenuRoot,DropdownMenuTrigger,DropdownMenuPortal,DropdownMenuContent,DropdownMenuItem,
@@ -37,7 +42,6 @@ const props = defineProps({
 });
 const emit = defineEmits(["result"]);
 const value = ref(""),
-  notes = ref(""),
   active = ref(true),
   accepted = ref(false),
   delivery = ref("پست"),
@@ -139,21 +143,7 @@ const settings = computed(() => ({
       >{{ start || "…" }} → {{ end || "…" }}</output
     >
   </div>
-  <div class="stack" v-else-if="id === 'field'">
-    <Field
-      label="نام محصول"
-      v-model="value"
-      placeholder="کوله‌پشتی سفر"
-      maxlength="60"
-      counter
-    /><Field
-      label="توضیح کوتاه"
-      multiline
-      v-model="notes"
-      rows="2"
-      placeholder="ویژگی‌های محصول را بنویسید"
-    />
-  </div>
+  <InputGallery v-else-if="id === 'field'" />
   <div class="stack" v-else-if="id === 'select'">
     <ComboBox show-label
       label="شهر"
@@ -296,6 +286,10 @@ const settings = computed(() => ({
     <Pagination edges v-model="page" :total="12" />
     <p>صفحهٔ {{ page }} از ۱۲</p>
   </div>
+  <UploadDemo v-else-if="id==='upload'"/>
+  <SpecialDemo v-else-if="['media','time','relation','composer','actions'].includes(id)" :id="id" :key="id"/>
+  <TreeDemo v-else-if="id==='tree'"/>
+  <TagsDemo v-else-if="id==='tags'"/>
   <Breadcrumb
     v-else
     :items="[

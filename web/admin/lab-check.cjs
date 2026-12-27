@@ -26,7 +26,7 @@ async function run() {
       links.map((a) => a.hash.slice(1)),
     );
     console.log(ids);
-    assert.ok(ids.length === 17);
+    assert.ok(ids.length === 25);
     for (const width of [1440, 1100]) {
       await page.setViewportSize({ width, height: 900 });
       for (const dark of [false, true]) {
@@ -95,7 +95,7 @@ async function run() {
             }
           }
           for (const control of await find(
-            ".stage .ck-button:visible,.stage .ck-field input:visible,.stage textarea:visible,.stage .lab-anchor:visible",
+            ".stage .ck-button:visible,.stage .ck-field input:visible,.stage textarea:visible,.sample-input:visible,.sample-input input:visible,.stage .lab-anchor:visible",
           ).all()) {
             assert.equal(
               await control.evaluate((el) => getComputedStyle(el).borderRadius),
@@ -104,20 +104,195 @@ async function run() {
             );
           }
           switch (id) {
-            case "field":
-              for (const field of await find(
-                ".stage .ck-field input,.stage textarea",
-              ).all()) {
-                await field.fill("آزمایش متن فارسی");
-                assert.equal(
-                  await field.evaluate(
-                    (el) => getComputedStyle(el).outlineStyle,
+            case "tree": {
+              await find("[role=treeitem]")
+                .filter({ hasText: "استان فارس" })
+                .click();
+              await find("[role=treeitem]")
+                .filter({ hasText: "شیراز" })
+                .click();
+              await find("[role=treeitem][aria-selected=true]")
+                .filter({ hasText: "شیراز" })
+                .waitFor();
+              await shot("branch");
+              const choose = async (i, name) => {
+                await find(".tree-tools .lab-anchor button").nth(i).click();
+                await page.getByRole("option", { name, exact: true }).click();
+              };
+              await choose(0, "چندانتخابی");
+              await find("[role=treeitem]")
+                .filter({ hasText: "شیراز" })
+                .click();
+              assert.equal(
+                await find(
+                  ".lab-tree [role=checkbox][aria-checked=true]",
+                ).count(),
+                2,
+              );
+              await choose(1, "فقط آیکون");
+              await shot("checks");
+              await page.getByRole("button", { name: "مشاهده شیراز" }).click();
+              await find(".lab-dialog").waitFor();
+              await page.keyboard.press("Escape");
+              await choose(1, "فقط متن");
+              await shot("text-action");
+              assert.equal(await find(".lab-tree button svg").count(), 0);
+              assert.equal(
+                await find(".lab-tree [aria-selected=true]").count(),
+                2,
+              );
+              break;
+            }
+            case "upload": {
+              const input = find(".upload-demo input[type=file]");
+              const file = path.resolve(__dirname, "../preview/assets/0.webp");
+              await input.setInputFiles([file, file]);
+              await find(".upload-demo [role=alert]").waitFor();
+              await click(".upload-demo [role=switch]");
+              const act = (name) =>
+                page.getByRole("button", { name, exact: true }).click();
+              await act("بارگذاری");
+              await act("توقف");
+              await act("ادامه");
+              await find("article[data-state=failed]").waitFor();
+              await shot("interrupted");
+              await act("تلاش مجدد");
+              await find("article[data-state=done]").waitFor({ timeout: 6000 });
+              await click(".upload-demo button[aria-label^=حذف]");
+              assert.equal(await find(".upload-demo article").count(), 0);
+              break;
+            }
+            case "media": {
+              await click(".lab-special button");
+              await click(".media-options button");
+              await shot("gallery");
+              await page.getByText("تأیید تصویر", { exact: true }).click();
+              await find(".lab-special img").waitFor();
+              break;
+            }
+            case "composer": {
+              await find(".composer textarea").fill("تست پیام");
+              await find(".composer textarea").press("Control+Enter");
+              await page.getByText("تست پیام", { exact: true }).waitFor();
+              break;
+            }
+            case "actions": {
+              await click(".lab-special button");
+              await shot("confirm");
+              await page
+                .getByRole("button", { name: "حذف", exact: true })
+                .click();
+              await page.getByText("بازگردانی تصویر").click();
+              break;
+            }
+            case "time": {
+              await find(".lab-hour [role=spinbutton]")
+                .first()
+                .press("ArrowUp");
+              break;
+            }
+            case "relation": {
+              await find(".lab-special input:visible").fill("شیراز");
+              await click("[role=option]");
+              await page.getByText("شیراز، باغ ارم").waitFor();
+              break;
+            }
+            case "tags": {
+              await find("#entry-tags").fill("کمپینگ");
+              await find("#entry-tags").press("Enter");
+              await click('[aria-label="حذف کمپینگ"]');
+              assert.equal(await find(".tag-chip").count(), 2);
+              break;
+            }
+            case "sidebar": {
+              const nav = find(".workspace-story");
+              await nav.getByText("دسته‌بندی‌ها", { exact: true }).click();
+              await click(".nav-toggle");
+              const catalog = nav.locator('[aria-label^="کاتالوگ"]');
+              assert.equal(await nav.locator(".nav-dot").count(), 2);
+              await catalog.hover();
+              await find(".nav-hint").first().waitFor();
+              await shot("rail");
+              await catalog.click();
+              await nav
+                .locator("[aria-current=page]")
+                .filter({ hasText: "دسته‌بندی‌ها" })
+                .waitFor();
+              await nav.getByText("پرداخت‌ها", { exact: true }).click();
+              await nav
+                .locator("[aria-current=page]")
+                .filter({ hasText: "پرداخت‌ها" })
+                .waitFor();
+              const search = nav.locator("input");
+              await search.fill("تیکت");
+              await nav.getByText("تیکت‌ها", { exact: true }).click();
+              await nav
+                .locator("[aria-current=page]")
+                .filter({ hasText: "تیکت‌ها" })
+                .waitFor();
+              await nav.locator("[aria-expanded]").first().focus();
+              await shot("navigation");
+              assert.ok(
+                await nav
+                  .locator("button,input")
+                  .evaluateAll((els) =>
+                    els.every(
+                      (el) =>
+                        getComputedStyle(el).borderWidth === "0px" &&
+                        getComputedStyle(el).outlineStyle === "none",
+                    ),
                   ),
-                  "none",
-                );
-              }
+              );
+              break;
+            }
+            case "field": {
+              const form = find(".field-gallery");
+              const title = form.locator("[name=title]");
+              await title.fill("آ");
+              await title.press("Tab");
+              await form
+                .locator("[role=alert]")
+                .filter({ hasText: "حداقل" })
+                .waitFor();
+              await title.fill("کوله‌پشتی");
+              assert.equal(
+                await title.evaluate((el) => getComputedStyle(el).outlineStyle),
+                "none",
+              );
+              await form.locator("[name=email]").fill("mail@example.com");
+              await form.locator("[name=phone]").fill("۰۹۱۲۳۴۵۶۷۸۹");
+              await form.locator("[name=url]").fill("https://example.com");
+              await form.locator("[name=password]").fill("example-text");
+              await click(".sample-input [aria-pressed]");
+              assert.equal(
+                await form.locator("[name=password]").getAttribute("type"),
+                "text",
+              );
+              assert.ok(
+                await form
+                  .locator(".sample-input:has(#lab-count)")
+                  .evaluate((el) => {
+                    const box = el.getBoundingClientRect();
+                    const buttons = [...el.querySelectorAll("button")]
+                      .map((b) => b.getBoundingClientRect())
+                      .sort((a, b) => a.x - b.x);
+                    return [
+                      buttons[0].left - box.left,
+                      box.right - buttons[1].right,
+                      ...buttons.flatMap((b) => [
+                        b.top - box.top,
+                        box.bottom - b.bottom,
+                      ]),
+                    ].every((n) => Math.abs(n - 4) < 0.6);
+                  }),
+              );
+              await click('[aria-label="افزایش تعداد"]');
+              await form.locator("textarea").fill("آزمایش متن فارسی");
+              assert.equal(await form.locator("[role=alert]").count(), 0);
+              assert.equal(await form.locator("[role=status]").count(), 5);
               await shot("focused");
               break;
+            }
             case "validation":
               await click(".stage [type=submit]");
               await find(".stage [aria-invalid=true]").waitFor();
@@ -204,36 +379,52 @@ async function run() {
               await find(".dt-extra").filter({ hasText: "نمایش" }).click();
               await find(".lab-layout").waitFor();
               await shot("display");
-              assert.equal(await find(".multi-toggle").count(),0);
-              const positions=find(".lab-position");
-              const rows=find("tbody tr");
-              const buyers=await rows.locator("td:nth-child(4)").allTextContents();
+              assert.equal(await find(".multi-toggle").count(), 0);
+              const positions = find(".lab-position");
+              const rows = find("tbody tr");
+              const buyers = await rows
+                .locator("td:nth-child(4)")
+                .allTextContents();
               await click('[aria-label="بالا بردن خریدار"]');
               await page.waitForTimeout(240);
-              assert.match(await positions.first().innerText(),/خریدار/);
-              assert.match(await find("thead th > button").first().innerText(),/خریدار/);
-              assert.deepEqual(await rows.locator("td:nth-child(3)").allTextContents(),buyers);
+              assert.match(await positions.first().innerText(), /خریدار/);
+              assert.match(
+                await find("thead th > button").first().innerText(),
+                /خریدار/,
+              );
+              assert.deepEqual(
+                await rows.locator("td:nth-child(3)").allTextContents(),
+                buyers,
+              );
               await shot("reordered");
               await click('[aria-label="پایین بردن خریدار"]');
               await page.waitForTimeout(240);
-              assert.deepEqual(await rows.locator("td:nth-child(4)").allTextContents(),buyers);
+              assert.deepEqual(
+                await rows.locator("td:nth-child(4)").allTextContents(),
+                buyers,
+              );
               await positions.nth(1).locator("[aria-pressed]").click();
-              assert.match(await positions.first().innerText(),/خریدار/);
-              assert.ok(await find('[aria-label="پایین بردن خریدار"]').isDisabled());
+              assert.match(await positions.first().innerText(), /خریدار/);
+              assert.ok(
+                await find('[aria-label="پایین بردن خریدار"]').isDisabled(),
+              );
               await positions.first().locator("[aria-pressed]").click();
               await page.waitForTimeout(240);
               const checks = find(".lab-position [role=checkbox]");
-              assert.equal(await checks.count(),5);
-              const buyer = find("thead th").filter({hasText:"خریدار"});
+              assert.equal(await checks.count(), 5);
+              const buyer = find("thead th").filter({ hasText: "خریدار" });
               await checks.nth(1).click();
-              assert.equal(await buyer.count(),0);
+              assert.equal(await buyer.count(), 0);
               await page.waitForTimeout(300);
-              const fill = el => getComputedStyle(el).backgroundColor;
-              assert.notEqual(await checks.first().evaluate(fill),await checks.nth(1).evaluate(fill));
+              const fill = (el) => getComputedStyle(el).backgroundColor;
+              assert.notEqual(
+                await checks.first().evaluate(fill),
+                await checks.nth(1).evaluate(fill),
+              );
               await shot("columns");
               await checks.nth(1).press("Space");
-              assert.equal(await buyer.count(),1);
-              for(let i=1;i<5;i++) await checks.nth(i).click();
+              assert.equal(await buyer.count(), 1);
+              for (let i = 1; i < 5; i++) await checks.nth(i).click();
               assert.ok(await checks.first().isDisabled());
               await click(".lab-position > button[aria-pressed]");
               await find(".lab-layout button")
@@ -266,7 +457,7 @@ async function run() {
               await headings.first().click();
               assert.equal(await find("thead th[aria-sort]").count(), 0);
               await headings.first().click();
-              await headings.nth(1).click({modifiers:["Shift"]});
+              await headings.nth(1).click({ modifiers: ["Shift"] });
               assert.equal(await find(".lab-rank").count(), 2);
               await shot("multi");
               await click(".lab-sort button:last-child");
@@ -446,20 +637,28 @@ async function run() {
               await aligned(".lab-tabs button", true);
               await find("[role=tab]").last().click();
               await click(".stack button[aria-expanded]");
-              await page.mouse.move(0,0);
+              await page.mouse.move(0, 0);
               await page.waitForTimeout(300);
               const answer = find(".lab-answer");
               await answer.waitFor();
-              assert.ok(await answer.evaluate(el => {
-                const panel = el.closest(".lab-disclosure");
-                const fill = getComputedStyle(panel).backgroundColor;
-                return fill !== "rgba(0, 0, 0, 0)" &&
-                  fill !== getComputedStyle(panel.querySelector(".lab-fold")).backgroundColor &&
-                  [panel,el].every(node => getComputedStyle(node).borderWidth === "0px");
-              }));
+              assert.ok(
+                await answer.evaluate((el) => {
+                  const panel = el.closest(".lab-disclosure");
+                  const fill = getComputedStyle(el).backgroundColor;
+                  return (
+                    fill !== "rgba(0, 0, 0, 0)" &&
+                    fill !==
+                      getComputedStyle(panel.querySelector(".lab-fold"))
+                        .backgroundColor &&
+                    [panel, el].every(
+                      (node) => getComputedStyle(node).borderWidth === "0px",
+                    )
+                  );
+                }),
+              );
               await shot("expanded");
               await find(".lab-fold").press("Space");
-              await answer.waitFor({state:"hidden"});
+              await answer.waitFor({ state: "hidden" });
               break;
             case "notice":
               await click(".stage .ck-button");
@@ -488,6 +687,24 @@ async function run() {
         )
           await click('[data-act="dark"]');
         await page.waitForTimeout(400);
+        assert.ok(
+          await find("#app > section.box").evaluateAll(
+            (els) =>
+              els.length > 0 &&
+              els.every(
+                (el) =>
+                  parseFloat(getComputedStyle(el).paddingInlineStart) >= 20,
+              ),
+          ),
+        );
+        assert.equal(await find("select:visible").count(), 0);
+        await click("#tone .lab-anchor button");
+        await find("[role=option]").filter({ hasText: "موفق" }).click();
+        await find(".variants [data-tone=success]").first().waitFor();
+        await click("#tone .lab-anchor button");
+        await page.keyboard.press("Home");
+        await page.keyboard.press("Enter");
+        await find(".variants [data-tone=primary]").first().waitFor();
         console.log(
           "guide",
           await find(".guide-index a")
