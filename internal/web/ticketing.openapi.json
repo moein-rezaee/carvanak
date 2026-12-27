@@ -6,6 +6,20 @@
     "description": "Carvanak · ticketing. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
   },
   "paths": {
+    "/admin/api/ticket-assignees": {
+      "get": {
+        "servers": [{"url": "/"}],
+        "summary": "List active support assignees",
+        "description": "Local owner or staff session with ticketing.write. Only active writers are eligible. The label is for internal display only. Send the id as assigneeId to tickets/assign.",
+        "security": [{"owner": []}],
+        "responses": {
+          "200": {"description": "Eligible staff", "content": {"application/json": {"schema": {"type": "array", "items": {"type": "object", "required": ["id", "name", "label"], "properties": {"id": {"type": "string", "format": "uuid"}, "name": {"type": "string"}, "label": {"type": "string"}}}}}}},
+          "401": {"description": "Sign in required"},
+          "403": {"description": "Ticket write permission required"},
+          "503": {"description": "Directory unavailable"}
+        }
+      }
+    },
     "/my-tickets/close": {
       "post": {
         "summary": "Close",

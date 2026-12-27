@@ -411,6 +411,13 @@ async function run() {
     console.log("PASS quotation conversion and idempotent retry")
     await postFinance("Invoice/Batch",{invoices:[documentData,documentData]})
     console.log("PASS batch invoices")
+    const regular=await postFinance("Order",source)
+    const byOrder=await postFinance("Invoice/BasedOnOrder",{orderId:regular.id})
+    assert.equal((await postFinance("Invoice/BasedOnOrder",{orderId:regular.id})).id,byOrder.id)
+    const item={itemId:product.id,saleTypeId:(await getPage("SaleType"))[0].id,quantity:1,requestedQty:1}
+    await postFinance("Item/ValidateBatch",[product.id])
+    for(const path of ["Price/ResolveBatch","Stock/CheckAvailabilityBatch","Catalog/CheckoutValidate"])await postFinance(path,{items:[item]})
+    console.log("PASS order invoice retry, item, price, stock and checkout validations")
 
     // Seed only the queue response. Read receipts go through real authenticated SQLite.
     let notices=[{id:"notice-one",item:"product",text:"نظر اول"}]
@@ -438,9 +445,18 @@ async function run() {
     await link.locator(".advanced").click();await pickChoice(link.locator("form select").first(),"post /integration/keys")
     await link.locator("[name=name]").fill("Test connector")
     await link.locator('input[type=checkbox]').first().check()
+    const issuedKey=p.waitForResponse(r=>r.url().endsWith("/integration/keys")&&r.request().method()==="POST")
     await link.locator("form button").last().click()
     await l(".confirm-submit").click()
     await link.getByText(/این کلید یک بار/).waitFor()
+    const keyId=(await (await issuedKey).json()).key.id
+    await pickChoice(link.locator("form select").first(),"delete /integration/keys/{id}")
+    await link.locator("form [name=id]").fill(keyId)
+    const revoked=p.waitForResponse(r=>r.request().method()==="DELETE"&&r.url().endsWith(keyId))
+    await link.locator(".execute").click()
+    await l(".confirm-submit").click()
+    assert.equal((await revoked).status(),204)
+    console.log("PASS connector issue and revoke")
     await link.locator("summary").click()
     await p.setViewportSize({ width: 375, height: 820 });
     await p.goto("/admin#coupons");
@@ -497,6 +513,11 @@ async function run() {
     const uuid=require("node:crypto").randomUUID
     const member=uuid()
     sql(`INSERT INTO referral_referrers(id,owner,type_id,code,document) SELECT '${member}','qa',id,'TEST614','{}' FROM referral_types WHERE key='agent614' COLLATE NOCASE LIMIT 1`)
+    for(const action of ["suspend","activate"]){
+      const response=await postFinance("referrers/"+action,{id:member})
+      assert.equal(response.active,action==="activate")
+    }
+    console.log("PASS suspend and activate referrer")
     const refs=[uuid(),uuid()]
     for(const id of refs){
       const doc={id,purchaseId:uuid(),referrerId:member,amount:100000,commissionPercent:6,commission:6000,status:"accrued",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}
@@ -539,6 +560,7 @@ async function run() {
     await submitAction(licenses,"post /licenses/suspend",f=>f.locator("[name=reason]").fill("بررسی"))
     await submitAction(licenses,"post /licenses/resume")
     await submitAction(licenses,"post /licenses/renew")
+    await submitAction(licenses,"post /licenses/unbind")
     await submitAction(licenses,"post /licenses/revoke",f=>f.locator("[name=reason]").fill("پایان آزمایش"))
     assert.equal(await licenses.locator('[data-action="post /licenses/renew"]').count(),0)
     console.log("PASS license issue, amendment, suspend, resume, renew and revoke")
@@ -624,6 +646,37 @@ async function run() {
     assert.equal((await staff.request.get("/v1/api/Coupons")).status(), 401);
     assert.deepEqual(errors, []);
     console.log("PASS owner role and restrictions");
+    const headers={"X-Carvanak":"1"}
+    const verify=await p.request.post("/v1/api/Payment/Verify",{headers,data:{paymentId:uuid(),referenceNumber:"test"}})
+    assert.equal(verify.status(),404)
+    const push=await p.request.post("/v1/api/Push/Send",{headers,data:{userId:subject,title:"آزمایش",body:"اعلان تستی"}})
+    assert.ok(push.ok(),await push.text())
+    const sms=await p.request.post("/v1/api/Notifications/Business",{headers,data:{phoneNumber:"09120000000",templateKey:"otp",parameters:["test"]}})
+    assert.equal(sms.status(),403)
+    console.log("PASS missing payment, no-subscriber push and restricted SMS template")
+    const failures=[]
+    const openRemoval=await p.request.delete("/v1/api/Order/"+ids[1],{headers})
+    assert.equal(openRemoval.status(),409)
+    await postFinance("Order/"+ids[1]+"/Close",{})
+    const isolated={}
+    for(const [kind,data] of Object.entries({Item:{code:"REMOVE-614",type:1},SaleType:{market:1},Unit:{},Currency:{precisionCount:2}})){
+      const title="مستقل "+kind
+      isolated[kind]=(await postFinance(kind,{title,...data})).id
+      assert.ok(isolated[kind],kind)
+    }
+    for(const [kind,id] of [["Order",ids[1]],...await Promise.all(["Price","Phone","Address","City","Province","Country","LegalCustomer","RealCustomer","CustomerCategory","Stock","SaleType","Currency","Unit","Item"].map(async k=>[k,isolated[k]||(await getPage(k))[0]?.id]))]){
+      if(!id){failures.push("no "+kind);continue}
+      const path="/v1/api/"+kind+"/"+id
+      const removed=await p.request.delete(path,{headers})
+      const found=await p.request.get(path)
+      if(!removed.ok()||found.ok()&&(await found.json()).isActive!==false)failures.push(kind+" "+removed.status()+"/"+found.status())
+      else console.log("PASS remove",kind)
+    }
+    const others=await p.request.delete("/admin/api/sessions/others",{headers})
+    assert.ok(others.ok(),await others.text())
+    assert.ok((await p.request.get("/admin/api/me")).ok())
+    console.log("PASS revoke other sessions")
+    assert.deepEqual(failures,[])
   } finally {
     await browser?.close();
     app.kill("SIGTERM");

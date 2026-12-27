@@ -205,3 +205,28 @@ func (d DB) ReadNotices(ctx context.Context, id string, keys []string) error {
 	}
 	return tx.Commit()
 }
+
+func (d DB) EligibleStaff(ctx context.Context, scope, id string) ([]identity.Candidate, error) {
+	rows, err := d.QueryContext(ctx, `SELECT m.id, coalesce(trim(c.name),''), m.email
+ FROM identity_members m JOIN identity_roles r ON r.id=m.role
+ LEFT JOIN identity_staff_cards c ON c.actor=m.id
+ WHERE m.active=1 AND (?1='' OR m.id=?1)
+ AND EXISTS(SELECT 1 FROM json_each(r.scopes) WHERE value=?2)
+ ORDER BY 2,3`, id, scope)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []identity.Candidate{}
+	for rows.Next() {
+		var v identity.Candidate
+		if err := rows.Scan(&v.ID, &v.Name, &v.Label); err != nil {
+			return nil, err
+		}
+		if v.Name != "" {
+			v.Label = v.Name + " · " + v.Label
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}

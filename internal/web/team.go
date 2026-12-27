@@ -182,6 +182,30 @@ var approvedStaffRoutes []byte
 // Staff credentials are separate from owner sessions. Only a matched operation
 // on an enabled module can grant the legacy handler its request-local privilege.
 func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http.Handler {
+	if Enabled("ticketing") {
+		m.HandleFunc("GET /admin/api/ticket-assignees", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "private, no-store")
+			if _, ok := ownerSession(store)(r); !ok {
+				w.WriteHeader(401)
+				return
+			}
+			if staffAuthorized(r) && !granted(staffScopes(r), "ticketing", true) {
+				w.WriteHeader(403)
+				return
+			}
+			candidates, ok := team.(identity.Candidates)
+			if !ok {
+				w.WriteHeader(503)
+				return
+			}
+			list, err := candidates.EligibleStaff(r.Context(), "ticketing.write", "")
+			if err != nil {
+				w.WriteHeader(503)
+				return
+			}
+			reply(w, 200, list)
+		})
+	}
 	teamRoutes(m, store, team)
 	staffCardRoutes(m, store, team)
 	rules := http.NewServeMux()
@@ -226,7 +250,7 @@ func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http
 			return
 		}
 		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
-		if p == "/admin/api/me" || p == "/admin/api/me/notices" || r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
+		if p == "/admin/api/ticket-assignees" || p == "/admin/api/me" || p == "/admin/api/me/notices" || r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
 			m.ServeHTTP(w, restricted)
 			return
 		}

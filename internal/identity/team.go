@@ -86,3 +86,13 @@ func ManageMember(ctx context.Context, t Team, m Member, password string) error 
 	}
 	return t.SaveMember(ctx, m, o)
 }
+
+// Candidate exposes only the identity needed to delegate work.
+type Candidate struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Label string `json:"label"`
+}
+type Candidates interface {
+	EligibleStaff(context.Context, string, string) ([]Candidate, error)
+}

@@ -18,6 +18,7 @@ async function run() {
     });
     p.setDefaultTimeout(4500);
     const issues = [];
+    await p.route("**/*",route=>{if(["GET","HEAD","OPTIONS"].includes(route.request().method()))return route.continue();issues.push("Unexpected write "+route.request().url());return route.abort()})
     p.on("pageerror", (e) => issues.push(e.message));
     async function shot(name, root) {
       await root.first().waitFor();
@@ -46,7 +47,7 @@ async function run() {
       .evaluateAll((as) =>
         as.map((a) => a.hash.slice(1)).filter((x) => !["overview","registry","reference-integration"].includes(x)),
       );
-    let count = 0;
+    let count = 0; const attempts=[];
     console.log(ids.join(" "));
     for (const id of ids) {
       await p.goto("/admin#" + id);
@@ -64,6 +65,29 @@ async function run() {
         for (let i = 0; i < choices.length; i++) {
           await pickChoice(action,{ index: i });
           await shot(id + "-action-" + i, root.locator(".action-form"));
+          const key=await action.inputValue()
+          if(!key.startsWith("get ")){
+            const submit=root.locator(".action-form .execute")
+            let state="disabled"
+            if(await submit.isEnabled()){
+              await submit.click()
+              const confirm=p.locator(".confirm-action .confirm-buttons")
+              const invalid=await root.locator(".action-form :invalid").count()
+              if(await confirm.isVisible()){
+                await confirm.locator("button").first().click()
+                await confirm.waitFor({state:"detached"})
+                state="cancelled"
+              }else if(invalid)state="invalid"
+              else {
+                await p.locator(".ck-toast:visible,[role=alert]:visible,.confirm-action .confirm-buttons").first().waitFor()
+                if(await confirm.isVisible()){
+                  await confirm.locator("button").first().click()
+                  state="cancelled"
+                }else state="validation"
+              }
+            }
+            attempts.push({id,key,state})
+          }
           if (id === "coupons" && i === 1) {
             const field = root.locator(".operation-date").first();
             await field.locator(".ck-date button").click();
@@ -85,6 +109,8 @@ async function run() {
     }
     if(process.env.ADMIN_ONLY){
       assert.deepEqual(issues,[])
+      fs.writeFileSync(out+"/checks.json",JSON.stringify(attempts,null,2))
+      console.log("PASS",attempts.length,"write controls")
       console.log("PASS",count,"admin actions",out)
       return
     }

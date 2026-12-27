@@ -105,6 +105,20 @@ func TestTeamLifecycle(t *testing.T) {
 	call(staff, "POST", "/v1/api/Coupons", "{}", 403)
 	call(token, "POST", team, `{"role":{"id":"`+role.ID+`","name":"sales","scopes":["discount.write"]}}`, 204)
 	call(staff, "POST", "/v1/api/Coupons", "{}", 204)
+	const agents = "/admin/api/ticket-assignees"
+	call("", "GET", agents, "", 401)
+	call(staff, "GET", agents, "", 403)
+	call(token, "POST", team, `{"role":{"id":"`+role.ID+`","name":"sales","scopes":["ticketing.read"]}}`, 204)
+	call(staff, "GET", agents, "", 403)
+	call(token, "POST", team, `{"role":{"id":"`+role.ID+`","name":"sales","scopes":["ticketing.write"]}}`, 204)
+	for _, session := range []string{token, staff} {
+		raw := call(session, "GET", agents, "", 200)
+		if !strings.Contains(raw, "Staff Only") || strings.Contains(raw, "12345") || strings.Contains(raw, "scopes") {
+			t.Fatal("unexpected ticket directory fields")
+		}
+	}
+	call(token, "POST", team, `{"role":{"id":"`+role.ID+`","name":"sales","scopes":["discount.write"]}}`, 204)
+	call(staff, "GET", agents, "", 403)
 	raw := call(token, "GET", team, "", 200)
 	if strings.Contains(raw, "secret-password") || !strings.Contains(raw, "POST /v1/api/Coupons") {
 		t.Fatal("audit")

@@ -316,6 +316,36 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 				*dest = strconv.Itoa(n)
 			}
 		}
+		if action == "assign" && auth == nil {
+			c.AssigneeName = ""
+			target := strings.TrimSpace(c.Assignee)
+			if target == "" {
+				target = a.ID
+			}
+			if target == "owner" && a.ID == "owner" {
+				c.Assignee = ""
+			} else {
+				directory, ok := sessions.(identity.Candidates)
+				if !ok {
+					fail(t.Forbidden)
+					return
+				}
+				choices, err := directory.EligibleStaff(ctx, "ticketing.write", target)
+				if err != nil {
+					w.WriteHeader(503)
+					return
+				}
+				if len(choices) != 1 {
+					fail(t.Forbidden)
+					return
+				}
+				c.Assignee = choices[0].ID
+				c.AssigneeName = choices[0].Name
+				if c.AssigneeName == "" {
+					c.AssigneeName = "پشتیبان"
+				}
+			}
+		}
 		c.Action = action
 		if action != "create" {
 			if missingID(w, r, c.ID, "Id", "Id") {

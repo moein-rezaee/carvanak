@@ -332,6 +332,7 @@ export function operations(doc, mod, t, write, owner, anchor) {
   const result = [];
   for (const [path, methods] of Object.entries(doc.paths)) {
     if (
+      path === "/admin/api/ticket-assignees" ||
       path.includes("/Me/") ||
       path.startsWith("/my-") ||
       (path.includes("WalletTopUps") && mod!=="order") ||

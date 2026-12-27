@@ -36,23 +36,55 @@ async function run(){
   await tab.waitForFunction(()=>Number(document.querySelector("#library .media-space")?.dataset.bytes)>0)
   return Number(await tab.locator("#library .media-space").getAttribute("data-bytes"))
  }
+ const admin=async data=>{
+  const res=await context.request.post("/admin/api/team",{headers:{"X-Carvanak":"1"},data})
+  assert.equal(res.status(),204,await res.text())
+ }
+ const directory=async()=>await (await context.request.get("/admin/api/team")).json()
+ const seed=Date.now()
+ const staff=async (scope,active)=>{
+  const name=scope+seed+active
+  await admin({role:{name,scopes:[scope]}})
+  const roleId=(await directory()).roles.find(x=>x.name===name).id
+  await admin({member:{email:name+"@example.org",roleId,active},password:require("node:crypto").randomUUID()})
+  return (await directory()).members.find(x=>x.roleId===roleId)
+ }
+ const writer=await staff("ticketing.write",true)
+ const reader=await staff("ticketing.read",true)
+ const inactive=await staff("ticketing.write",false)
  const before=await storage(p)
  await room(p)
  const pick=require("./ui/pick.cjs")
- const route=async(action)=>{
+ const route=async(action,delegate=false)=>{
    const response=p.waitForResponse(r=>r.url().endsWith("/tickets/"+action))
    const fresh=p.waitForResponse(r=>r.url().includes("/tickets/find?"))
-   await p.locator(action==="triage"?"[data-triage]":"[data-assign]").click()
+   await p.locator(delegate?"[data-delegate]":action==="resolve"?"[data-resolve]":action==="triage"?"[data-triage]":"[data-assign]").click()
    await p.locator(".confirm-submit").click()
    assert.equal((await response).status(),204)
    return (await (await fresh).json()).ticket
  }
  await p.locator("[data-routing]").click()
+ const choices=p.locator(".delegate select")
+ await choices.waitFor({state:"attached"})
+ await pick(choices,writer.id)
+ for(const denied of [reader,inactive])assert.equal(await choices.locator('option[value="'+denied.id+'"]').count(),0)
  for(const width of [390,1440]){
    await p.setViewportSize({width,height:900})
    await p.screenshot({path:out+"/routing"+width+".png"})
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  }
+ const delegated=await route("assign",true)
+ assert.equal(delegated.assigneeId,writer.id)
+ assert.ok(!delegated.assigneeName.includes("@"))
+ await admin({member:{...writer,active:false}})
+ for(const denied of [reader,inactive,writer]){
+  const rejected=await context.request.post("/v1/api/tickets/assign",{headers:{"X-Carvanak":"1"},data:{id:delegated.id,assigneeId:denied.id}})
+  assert.equal(rejected.status(),403)
+ }
+ console.log("PASS direct delegation, inactive, read-only and stale selection denied")
+ await p.locator("[data-routing]").click()
+ await route("release")
+ await p.locator("[data-routing]").click()
  const assigned=await route("assign")
  assert.ok(assigned.assigneeId)
  await p.locator("[data-routing]").click()
@@ -63,7 +95,12 @@ async function run(){
  assert.equal(updated.category,"Billing")
  await p.locator("[data-routing]").click()
  assert.ok(!(await route("release")).assigneeId)
- console.log("PASS assign, triage, release")
+ await p.locator("[data-routing]").click()
+ assert.equal((await route("resolve")).status,"Resolved")
+ await p.locator(".chat-head").getByRole("button",{name:"بازگشایی"}).click()
+ await p.locator(".confirm-submit").click()
+ await p.locator(".chat-head").getByRole("button",{name:"بستن تیکت"}).waitFor()
+ console.log("PASS assign, triage, release, resolve and reopen")
  await p.locator(".write-bar textarea").fill("آزمون بازیابی دو پیوست")
  await p.locator(".inbox input[multiple]").setInputFiles([7,1100000].map((n,i)=>({name:"part"+i+".txt",mimeType:"text/plain",buffer:Buffer.alloc(n,65+i)})))
  await p.route("**/tickets/upload?**",r=>r.request().url().includes("offset=1048576")?r.abort():r.continue())

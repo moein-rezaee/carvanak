@@ -16,6 +16,7 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 		}
 		expected[id][method+" "+path] = true
 	}
+	add("ticketing", "GET", "/admin/api/ticket-assignees")
 	for _, r := range catalogRoutes {
 		add("catalog", r.Method, r.Path)
 	}

@@ -64,21 +64,34 @@ async function open(row,refresh=false){
   if(changed&&history.value)history.value.scrollTop=history.value.scrollHeight
  }catch(e){if(token===seq)failure(e)}
 }
-const routing=ref(null)
+const routing=ref(null),agents=ref([]),target=ref("")
+async function toggleRouting(){
+ if(routing.value){routing.value=null;return}
+ const ticket=room.value.ticket
+ routing.value={category:ticket.category,priority:ticket.priority}
+ agents.value=[]
+ target.value=""
+ try{
+  const list=await send("/admin/api/ticket-assignees")
+  if(routing.value && room.value?.ticket.id===ticket.id)agents.value=list.filter(x=>x.id!==ticket.assigneeId)
+ }catch(e){if(routing.value)failure(e)}
+}
 const categories={Technical:"فنی",Billing:"مالی",Training:"آموزش",Feature:"درخواست قابلیت",Other:"سایر"}
 const prompts={
  assign:["این تیکت به شما واگذار شود؟","Assign this ticket to yourself?"],
  release:["مسئول تیکت برداشته شود؟","Release this ticket?"],
  triage:["دسته و اولویت ذخیره شود؟","Save category and priority?"],
+ resolve:["تیکت حل‌شده علامت بخورد؟","Mark as resolved?"],
  close:["تیکت بسته شود؟","Close ticket?"],reopen:["تیکت باز شود؟","Reopen ticket?"]
 }
-async function apply(action){
+async function apply(action,assigneeId=""){
  if(busy.value)return
  const id=room.value.ticket.id
- if(action!=="reply"&&!await ask(p.t(...prompts[action])))return
+ if(action!=="reply"&&!await ask(assigneeId?p.t("واگذاری تیکت به ","Assign ticket to ")+agents.value.find(x=>x.id===assigneeId)?.label+"؟":p.t(...prompts[action])))return
  busy.value=true;error.value=""
  try{
   const data=action==="triage"?{id,...routing.value}:{id}
+  if(assigneeId)data.assigneeId=assigneeId
   let transfer
   if(action==="reply"){
    data.text=text.value.trim()
@@ -123,9 +136,14 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
   <div class="chat-head"><button class="to-chats" :aria-label="t('فهرست','List')" :disabled="busy" @click="room=null;seq++"><Glyph name="chevron-left"/></button>
    <span class="avatar">{{(room.ticket.ownerName||"؟").slice(0,1)}}</span><strong>{{room.ticket.ownerName}}<small>{{room.ticket.subject}}</small></strong>
    <span class="priority" :class="room.ticket.priority">{{priority(room.ticket.priority)}}</span>
-   <button v-if="write && room.ticket.status!=='Closed'" :disabled="busy" data-routing :aria-expanded="!!routing" @click="routing=routing?null:{category:room.ticket.category,priority:room.ticket.priority}">{{room.ticket.assigneeName||t("مدیریت تیکت","Manage ticket")}}</button>
-   <button v-if="write" :disabled="busy" @click="apply(room.ticket.status==='Closed'?'reopen':'close')">{{room.ticket.status==="Closed"?t("بازگشایی","Reopen"):t("بستن تیکت","Close ticket")}}</button>
+   <button v-if="write && room.ticket.status!=='Closed'" :disabled="busy" data-routing :aria-expanded="!!routing" @click="toggleRouting">{{room.ticket.assigneeName||t("مدیریت تیکت","Manage ticket")}}</button>
+   <button v-if="write" :disabled="busy" @click="apply(['Closed','Resolved'].includes(room.ticket.status)?'reopen':'close')">{{["Closed","Resolved"].includes(room.ticket.status)?t("بازگشایی","Reopen"):t("بستن تیکت","Close ticket")}}</button>
    <div v-if="routing&&write" class="ticket-routing">
+    <div v-if="agents.length" class="delegate">
+     <label>{{t("مسئول جدید","New assignee")}}<SelectBox><select v-model="target" name="assigneeId"><option value="">{{t("انتخاب همکار","Select staff")}}</option><option v-for="person in agents" :key="person.id" :value="person.id">{{person.label}}</option></select></SelectBox></label>
+     <button data-delegate :disabled="busy||!target||target===room.ticket.assigneeId" @click="apply('assign',target)">{{t("واگذاری","Assign")}}</button>
+    </div>
+    <button v-if="room.ticket.status!=='Resolved'" :disabled="busy" data-resolve @click="apply('resolve')">{{t("حل شد","Resolve")}}</button>
     <button :disabled="busy" data-assign @click="apply(room.ticket.assigneeId?'release':'assign')">{{room.ticket.assigneeId?t("حذف مسئول","Release"):t("واگذاری به من","Assign to me")}}</button>
     <label>{{t("دسته","Category")}}<SelectBox><select name="category" v-model="routing.category"><option v-for="(label,key) in categories" :value="key">{{t(label,key)}}</option></select></SelectBox></label>
     <label>{{t("اولویت","Priority")}}<SelectBox><select name="priority" v-model="routing.priority"><option v-for="k in ['Low','Normal','High','Urgent']" :value="k">{{priority(k)}}</option></select></SelectBox></label>
@@ -153,6 +171,6 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
 </template>
 
 <style scoped>
-.ticket-routing{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
-.ticket-routing label{display:grid;gap:3px;flex:1 1 115px;min-width:0}
+.ticket-routing,.delegate{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.delegate{min-width:0;justify-content:start}.delegate label{flex-grow:1!important;max-inline-size:26rem}.delegate label{max-width:100%}.ticket-routing label{display:grid;gap:3px;flex:1 1 115px;min-width:0}
 </style>
