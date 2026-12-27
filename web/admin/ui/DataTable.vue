@@ -421,7 +421,6 @@ const sortKey = ref("");
           format(Object.keys(filters).length)
         }}</span></Button
       >
-      <slot v-if="f.hide && view === 'table'" name="columns" :items="props.columns" :shown="columns.map(c=>c.key)" :choose="chooseColumns" />
       <button
         v-if="configurable || f.csv || (f.sort && f.multiSort)"
         class="dt-more-button"
@@ -468,7 +467,7 @@ const sortKey = ref("");
       :filters="filters"
       @apply="filters = $event"
     />
-    <slot v-if="settings" name="displaySettings" :prefs="prefs" :features="f" :move="move" :reset="resetLayout" :saved="saved" :close="()=>settings=false">
+    <slot v-if="settings" name="displaySettings" :shown="columns.map(c=>c.key)" :choose="chooseColumns" :prefs="prefs" :features="f" :move="move" :reset="resetLayout" :saved="saved" :close="()=>settings=false">
     <div class="inline-config" role="group" aria-label="تنظیمات نمایش"
       ><div class="dt-form">
         <label v-if="f.density"

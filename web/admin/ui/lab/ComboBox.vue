@@ -18,7 +18,6 @@ import {
 import Glyph from "../Glyph.vue";
 import { normalize } from "../normalize";
 const props = defineProps({
-  summary: Boolean,
   showLabel: Boolean,
   label: String,
   options: Array,
@@ -74,7 +73,7 @@ function search(value) {
   emit("search", value);
 }
 function backspace() {
-  if (props.multiple && !props.summary && !query.value)
+  if (props.multiple && !query.value)
     update(selected.value.slice(0, -1));
 }
 </script>
@@ -91,7 +90,7 @@ function backspace() {
     @update:open="!$event && search('')"
   >
     <ComboboxAnchor ref="anchor" class="lab-anchor">
-      <template v-if="multiple && !summary">
+      <template v-if="multiple">
         <button
           v-for="value in selected"
           :key="value"
@@ -107,7 +106,7 @@ function backspace() {
         :aria-label="label"
         :aria-required="required"
         :readonly="!searchable"
-        :display-value="summary ? () => label : multiple ? () => '' : itemLabel"
+        :display-value="multiple ? () => '' : itemLabel"
         :placeholder="multiple && selected.length ? '' : placeholder"
         @input="search($event.target.value)"
         @keydown.backspace="backspace"

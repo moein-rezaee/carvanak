@@ -1,5 +1,4 @@
 <script setup>
-import ComboBox from "./ComboBox.vue";
 import Empty from "./lab/Empty.vue";
 import SelectBox from "./SelectBox.vue"
 import { ref, computed, shallowRef } from "vue";
@@ -209,13 +208,7 @@ const sizes = [5, 10, 25, 50];
       :error="mode === 'error' ? 'ارتباط آزمایشی قطع شد.' : ''"
       @retry="mode = 'ready'"
     >
-      <template #columns="{items,shown,choose}">
-        <div class="lab-columns">
-          <ComboBox multiple summary label="ستون‌ها" :model-value="shown" @update:model-value="choose"
-            :options="items.map(c=>({value:c.key,label:c.label,disabled:shown.length===1 && shown.includes(c.key)}))"/>
-        </div>
-      </template>
-      <template #displaySettings="{prefs,features:f,move,reset,saved,close}">
+      <template #displaySettings="{shown,choose,prefs,features:f,move,reset,saved,close}">
         <Overlay drawer title="تنظیمات نمایش" :model-value="true" @update:model-value="close">
           <div class="lab-layout">
             <label v-if="f.density">تراکم ردیف‌ها
@@ -223,10 +216,15 @@ const sizes = [5, 10, 25, 50];
                 <option value="compact">فشرده</option><option value="normal">معمولی</option><option value="comfortable">باز</option>
               </select></SelectBox>
             </label>
-            <strong v-if="f.reorder || f.pin">چیدمان ستون‌ها</strong>
+            <strong v-if="f.hide || f.reorder || f.pin">چیدمان ستون‌ها</strong>
             <template v-for="(key,i) in prefs.order" :key="key">
-              <div v-if="f.reorder || f.pin" class="lab-position">
-                <span>{{ columns.find(c=>c.key===key).label }}</span>
+              <div v-if="f.hide || f.reorder || f.pin" class="lab-position">
+                <Choice v-if="f.hide"
+                  :model-value="shown.includes(key)"
+                  :disabled="shown.length === 1 && shown.includes(key)"
+                  @update:model-value="choose($event ? [...shown, key] : shown.filter(k => k !== key))"
+                >{{ columns.find(c=>c.key===key).label }}</Choice>
+                <span v-else>{{ columns.find(c=>c.key===key).label }}</span>
                 <button v-if="f.pin" :disabled="f.hide && prefs.hidden.includes(key)" :aria-pressed="prefs.pin===key" @click="prefs.pin=prefs.pin===key?null:key">{{prefs.pin===key?'آزاد کردن':'ثابت'}}</button>
                 <template v-if="f.reorder">
                   <button :disabled="!i" :aria-label="'بالا بردن '+columns.find(c=>c.key===key).label" @click="move(i,-1)">↑</button>

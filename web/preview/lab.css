@@ -602,8 +602,6 @@ body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(.lab-anchor,button:not([r
 .lab-skeleton dd i {margin-inline-start:auto;width:55%}
 .lab-skeleton article:nth-child(even) dd i {width:68%}
 .lab-skeleton .dt-expand {display:flex;align-items:center;width:84px}
-#lab .lab-columns {width:152px;flex:none}
-#lab .lab-columns .lab-anchor {height:36px;background:var(--soft)}
 .lab-popup [role=option]:has(.option-check) {justify-content:start;gap:8px}
 .lab-popup .option-check {pointer-events:none;min-height:18px;flex:none}
 .lab-result {display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 12px;color:var(--ink);font-size:14px}
@@ -615,11 +613,11 @@ body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(.lab-anchor,button:not([r
 .lab-layout {display:grid;gap:12px}
 .lab-layout .choice {display:block;width:100%;margin-top:6px}
 .lab-position {display:flex;align-items:center;gap:6px}
-.lab-position > span {margin-inline-end:auto}
-.lab-position button {min-width:32px;height:32px;background:var(--soft);border:0;border-radius:var(--lab-radius);color:var(--ink)}
-.lab-position button:disabled {opacity:.45}
-.lab-position button:enabled:hover {background:var(--hover)}
-.lab-position button[aria-pressed=true] {background:var(--primary-soft);color:var(--primary-text)}
+.lab-position > :is(span,.lab-choice) {margin-inline-end:auto}
+.lab-position > button {min-width:32px;height:32px;background:var(--soft);border:0;border-radius:var(--lab-radius);color:var(--ink)}
+.lab-position > button:disabled {opacity:.45}
+.lab-position > button:enabled:hover {background:var(--hover)}
+.lab-position > button[aria-pressed=true] {background:var(--primary-soft);color:var(--primary-text)}
 #lab .dt:has(.lab-result) .dt-foot,
 #lab .dt:has(.lab-result[role=alert]) .dt-head h2 small {display:none}
 #lab .dt th:focus-within:not(:has(:focus-visible)) {outline:none;box-shadow:none}

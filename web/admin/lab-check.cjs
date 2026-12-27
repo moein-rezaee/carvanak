@@ -200,24 +200,24 @@ async function run() {
               await shot("failure");
               await click(".lab-result button");
               await find("tbody tr").first().waitFor();
-              await click(".lab-columns button");
-              await find(".option-check").first().waitFor();
-              await shot("columns");
-              const columnItem = find("[role=option]").filter({
-                hasText: "خریدار",
-              });
-              await columnItem.click();
-              assert.equal(
-                await find("thead th").filter({ hasText: "خریدار" }).count(),
-                0,
-              );
-              await columnItem.click();
-              await page.keyboard.press("Escape");
               await click(".dt-more-button");
               await find(".dt-extra").filter({ hasText: "نمایش" }).click();
               await find(".lab-layout").waitFor();
               await shot("display");
-              await click(".lab-position button");
+              const checks = find(".lab-position [role=checkbox]");
+              assert.equal(await checks.count(),5);
+              const buyer = find("thead th").filter({hasText:"خریدار"});
+              await checks.nth(1).click();
+              assert.equal(await buyer.count(),0);
+              await page.waitForTimeout(300);
+              const fill = el => getComputedStyle(el).backgroundColor;
+              assert.notEqual(await checks.first().evaluate(fill),await checks.nth(1).evaluate(fill));
+              await shot("columns");
+              await checks.nth(1).press("Space");
+              assert.equal(await buyer.count(),1);
+              for(let i=1;i<5;i++) await checks.nth(i).click();
+              assert.ok(await checks.first().isDisabled());
+              await click(".lab-position > button[aria-pressed]");
               await find(".lab-layout button")
                 .filter({ hasText: "بازنشانی" })
                 .click();
