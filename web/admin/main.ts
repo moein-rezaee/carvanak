@@ -1,3 +1,4 @@
+import NoticeMenu from "./NoticeMenu.vue"
 import {adminHints} from "./ui/adminHints"
 import StaffCard from "./StaffCard.vue"
 import './operations.css'
@@ -189,67 +190,11 @@ if(admin){
  icon(logout,"log-out",logout.textContent!)
  const shop=top.querySelector<HTMLElement>('a[href="/"]:not(.brand)')
  if(shop)icon(shop,"globe",shop.textContent!)
- if(pages.has("messages")){
-   const bell=document.createElement("a")
-   bell.href="#messages";icon(bell,"bell",t("اعلان‌ها","Notifications"))
-   top.append(bell)
-   const queue=document.createElement("details")
-   queue.className="head-queue"
-   const summary=document.createElement("summary")
-   icon(summary,"bell",t("اعلان‌ها و موارد در انتظار بررسی","Notifications and pending reviews"))
-   const list=document.createElement("div")
-   list.append(bell);bell.textContent=t("مدیریت اعلان‌ها","Manage notifications");bell.className=""
-   queue.append(summary,list);top.append(queue)
-   const badge=document.createElement("small")
-   summary.append(badge)
-   const receipts="/admin/api/me/notices"
-   const seen=new Set<string>()
-   const groups=new Map<string,{link:HTMLAnchorElement,title:string,keys:string[]}>()
-   const render=()=>{
-     let total=0
-     for(const {link,title,keys} of groups.values()){
-       const n=keys.filter(k=>!seen.has(k)).length
-       total+=n
-       link.classList.toggle("pending",n>0)
-       link.textContent=title+" · "+keys.length.toLocaleString(lang.value)+(n?" · "+n.toLocaleString(lang.value)+t(" جدید"," new"):keys.length?t(" · خوانده شده"," · Read"):"")
-     }
-     badge.hidden=!total
-     badge.textContent=total.toLocaleString(lang.value)
-     summary.setAttribute("aria-label",t("اعلان‌های خوانده‌نشده ","Unread notifications ")+badge.textContent)
-   }
-   render()
-   fetch(receipts,{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(keys=>{for(const k of keys)seen.add(k);render()}).catch(()=>{})
-   for(const [key,path,title] of [["reviews","/checkout/api/moderation",t("دیدگاه‌ها","Reviews")],["ratings","/checkout/api/ratings/pending",t("امتیازها","Ratings")]]){
-     if(!pages.has(key))continue
-     const link=document.createElement("a");link.href="#"+key;list.append(link)
-     const group={link,title,keys:[] as string[]}
-     groups.set(key,group)
-     let seq=0
-     async function refresh(){
-       const n=++seq
-       const r=await fetch(path,{cache:"no-store"})
-       if(!r.ok)return
-       const data=await r.json()
-       if(n!==seq)return
-       group.keys=(data.reviews||data).map((v:{id:string})=>key+"/"+v.id)
-       render()
-     }
-     link.onclick=async()=>{
-       const keys=group.keys.filter(k=>!seen.has(k))
-       if(!keys.length)return
-       try{
-         const r=await fetch(receipts,{method:"PUT",headers:{"X-Carvanak":"1","Content-Type":"application/json"},body:JSON.stringify({keys})})
-         if(r.ok){keys.forEach(k=>seen.add(k));render()}
-       }catch{}
-     }
-     const sync=()=>refresh().catch(()=>{})
-     sync()
-     queue.addEventListener("toggle",()=>{if(queue.open)sync()})
-     window.addEventListener(key+"-count",sync)
-   }
-   list.onclick=()=>queue.open=false
-   document.addEventListener("pointerdown",e=>{if(!queue.contains(e.target as Node))queue.open=false})
-   queue.onkeydown=e=>{if(e.key==="Escape"){queue.open=false;summary.focus()}}
+ if(["messages","reviews","ratings"].some(key=>pages.has(key))){
+   const host=document.createElement("div")
+   host.className="notice-host"
+   top.append(host)
+   createApp(NoticeMenu,{pages,t,locale:lang.value}).mount(host)
  }
  logout.append(document.createTextNode(t("خروج","Sign out")));bar.append(logout,logoutError)
  const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',provinces:'layers',cities:'store',reviews:'messages-square',themes:'store'}

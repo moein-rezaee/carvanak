@@ -453,14 +453,15 @@ async function run() {
 
     // Seed only the queue response. Read receipts go through real authenticated SQLite.
     let notices=[{id:"notice-one",item:"product",text:"نظر اول"}]
-    await p.route("**/checkout/api/moderation",route=>route.fulfill({json:{reviews:notices}}))
+    await p.route("**/checkout/api/moderation*",route=>route.fulfill({json:{reviews:notices}}))
     await p.goto("/admin?notices=1#overview")
     const queue=l(".head-queue")
-    const reviewLink=queue.locator('a[href="#reviews"]')
+    const reviewLink=queue.locator(".notice-row").filter({hasText:"نظر اول"})
     await queue.locator("summary").click()
     await reviewLink.filter({hasText:"جدید"}).waitFor()
     const receipt=p.waitForResponse(r=>r.url().endsWith("/admin/api/me/notices")&&r.request().method()==="PUT")
     await reviewLink.click()
+    await l(".notice-detail .notice-content").getByText("نظر اول").waitFor()
     assert.equal((await receipt).status(),204)
     await p.goto("/admin?notices=2#overview")
     await queue.locator("summary").click()
@@ -470,7 +471,7 @@ async function run() {
     await queue.locator("summary").click()
     await reviewLink.filter({hasText:"جدید"}).waitFor()
     await queue.locator("summary").click()
-    await p.unroute("**/checkout/api/moderation")
+    await p.unroute("**/checkout/api/moderation*")
     console.log("PASS persisted notice and replacement with same count")
     const link=l("#connections")
     await p.goto("/admin#connections")
