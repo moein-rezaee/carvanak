@@ -1,5 +1,5 @@
 const roles = [
-  ["primary", "اصلی", "ذخیره", "bookmark"],
+  ["primary", "اصلی", "ادامه", "bookmark"],
   ["secondary", "ثانویه", "پسندیدن", "heart"],
   ["accent", "تأکید", "پیشنهاد ویژه", "star"],
   ["success", "موفق", "پرداخت شده", "circle-check"],
@@ -26,13 +26,17 @@ const rolePanel = `<section class="box"><div class="between"><h2>رنگ‌های
   .join("")}<button class="btn" disabled>غیرفعال</button></div>
 </section>`;
 const colors = [
-  ["brand", "اناری · رنگ اصلی"],
-  ["coral", "مرجانی · رنگ دوم"],
+  ["soft", "زمینه"],
+  ["bg", "سطح"],
+  ["ink", "متن"],
+  ["muted", "متن کمکی"],
+  ["brand", "نیلی · رنگ اصلی"],
+  ["coral", "بنفش · رنگ دوم"],
   ["accent", "زعفرانی · تأکید"],
 ];
 app.innerHTML = `<nav class="between">${brand}<div class="row"><a href="controls.html">کنترل‌های تعاملی</a><a href="index.html">فروشگاه</a><a href="product.html">محصول</a><a href="admin.html">پیشخوان</a></div></nav>
-<section class="box"><div class="between"><h1>سیستم طراحی کاروانک</h1><span class="pill">نسخهٔ آزمایشی ۰٫۳</span></div><p>پایه‌های مشترک فروشگاه و پنل مدیریت</p></section>
-<section class="box"><h2>پالت رنگ</h2><div class="row">${colors.map(([k, n]) => `<div class="swatch"><i style="background:var(--${k})"></i><b>${n}</b><br><small dir="ltr">${getComputedStyle(document.documentElement).getPropertyValue("--" + k)}</small></div>`).join("")}</div></section>
+<section class="box"><div class="between"><h1>سیستم طراحی کاروانک</h1><span class="pill">در انتظار تأیید</span></div><p>پیشنهاد پنل مدیریت · نمونهٔ رنگ روی کنترل‌های فعلی</p></section>
+<section class="box"><h2>پالت رنگ</h2><div class="row">${colors.map(([k, n]) => `<div class="swatch"><i style="background:var(--${k})"></i><b>${n}</b><br><small dir="ltr">${getComputedStyle(document.body).getPropertyValue("--" + k)}</small></div>`).join("")}</div></section>
 ${rolePanel}<div class="grid"><section class="box"><h2>تایپوگرافی · پیدا</h2><div class="sample">سفر از همین‌جا شروع می‌شود</div><p>هوای خنک کوهستان و یک شب پرستاره در دامنهٔ دماوند.</p><br>${price(4890000)}<p><small>شناسهٔ کالا <bdi dir="ltr">ARV-204</bdi> · موجود در انبار</small></p></section>
 <section class="box"><h2>کنترل‌ها و وضعیت‌ها</h2><div class="row controlset"><button class="btn primary" data-act="sample">${icon("plus")}افزودن</button><button class="btn outline" data-act="sample">پیش‌نمایش</button>${control("heart", "پسندیدن", "fav", "outline")}</div><div class="row"><button disabled class="btn">ناموجود</button><span class="pill" data-tone="info">${icon("truck", 16)}ارسال شده</span></div></section>
 <section class="box"><h2>فرم و بازخورد</h2><label>نام کالا<input value="چادر آروان"></label><label>تعداد<input type="number" value="0" min="1" aria-invalid="true" aria-describedby="hint"></label><small class="error" id="hint">حداقل یک عدد انتخاب کنید.</small></section></div>
@@ -52,6 +56,9 @@ document.querySelector("[type=number]").oninput = (e) => {
 
 actions.dark = (_, button) => {
   const dark = document.body.classList.toggle("dark");
+  document.querySelectorAll(".swatch small").forEach((label, index) => {
+    label.textContent = getComputedStyle(document.body).getPropertyValue("--" + colors[index][0]);
+  });
   button.innerHTML =
     icon(dark ? "sun" : "moon", 17) + (dark ? "حالت روشن" : "حالت تاریک");
 };
