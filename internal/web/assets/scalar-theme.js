@@ -10,6 +10,12 @@
   };
   align(document.body);
   new MutationObserver(changes => {
-    for (const change of changes) for (const node of change.addedNodes) align(node);
-  }).observe(document.body, {subtree: true, childList: true});
+    for (const change of changes) {
+      if (change.type === "attributes") {
+        if (change.target.matches(selector)) align(change.target);
+      } else {
+        for (const node of change.addedNodes) align(node);
+      }
+    }
+  }).observe(document.body, {subtree: true, childList: true, attributeFilter: ["class"]});
 })();

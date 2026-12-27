@@ -1,0 +1,35 @@
+/* Scoped to the embedded API reference. Scalar sets its theme after mounting. */
+@media (min-width: 720px) {
+ html body.light-mode, html body .light-mode {
+  --scalar-background-1:#fff;
+  --scalar-background-2:#edf3fa;
+  --scalar-background-3:#dae6f4;
+  --scalar-background-code:#f8fbff;
+  --sample-text:#20344f;
+  --sample-keyword:#6731a2;
+  --sample-string:#075795;
+  --sample-number:#a23426;
+  --sample-muted:#536781;
+ }
+ html body .request-card {padding:0!important;overflow:hidden}
+ html body .request-card button:is(:hover,:focus) {
+  outline:none!important;
+  box-shadow:none!important;
+  border-color:transparent!important;
+  background:var(--scalar-background-3)!important;
+  color:var(--scalar-color-1)!important;
+ }
+ html body .scalar-card, html body .scalar-card-content {
+  box-shadow:none!important;
+  border:0!important;
+ }
+ html body .scalar-card .scalar-card-content {
+  background:var(--scalar-background-code)!important;
+ }
+ html body .scalar-card .hljs {color:var(--sample-text)}
+ html body .scalar-card .hljs :is(.hljs-keyword,.hljs-built_in,.hljs-title) {color:var(--sample-keyword)}
+ html body .scalar-card .hljs :is(.hljs-string,.hljs-attr,.hljs-attribute,.hljs-params,.hljs-variable,.hljs-property) {color:var(--sample-string)}
+ html body .scalar-card .hljs :is(.hljs-number,.hljs-symbol,.hljs-literal) {color:var(--sample-number)}
+ html body .scalar-card .hljs :is(.hljs-punctuation,.hljs-comment),
+ html body .scalar-card .hljs .line::before {color:var(--sample-muted);opacity:1}
+}
