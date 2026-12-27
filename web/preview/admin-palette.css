@@ -131,6 +131,6 @@ body [data-tone="neutral"] { --tone-on: var(--neutral-on); }
 body [data-tone="disabled"] { --tone-on: var(--disabled-on); }
 body [data-tone="secondary"] { --tone-on: var(--secondary-on); }
 body [data-tone="accent"] { --tone-on: var(--accent-on); }
-body[data-mode="admin"] .brand svg {color:var(--brand)}
+body[data-mode="admin"] .brand svg {display:none}
 body .swatch i {box-shadow:inset 0 0 0 1px var(--line)}
 body .role .pill {font-weight:400}
