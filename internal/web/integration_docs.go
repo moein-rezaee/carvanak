@@ -40,7 +40,11 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if id == "integration" {
 			url = "/api/v1/openapi.json"
 		}
-		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/` + id + `/reference.js"></script></body></html>`
+		mode := "false"
+		if r.URL.Query().Get("mode") == "dark" {
+			mode = "true"
+		}
+		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{"darkMode":` + mode + `,"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/` + id + `/reference.js"></script></body></html>`
 		w.Write([]byte(ioText))
 		return
 	} else {

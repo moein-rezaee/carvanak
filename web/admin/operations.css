@@ -891,3 +891,81 @@ body[data-mode=admin] #app .module-index .dt a{background:var(--info-soft);color
 .inbox .drop-file:has(.queued-files) {flex-wrap:wrap;max-width:100%}
 .inbox .queued-files {flex-basis:100%}
 .relation-picker {min-inline-size:0;display:grid;align-content:start;gap:.3rem}.relation-picker .ck-pages{justify-content:start;flex-wrap:wrap}
+
+/* Admin workspace: one set of surfaces and interaction states. */
+body.dark[data-mode=admin] {
+ --bg:#202934;--soft:#16202b;--ink:#e6edf4;--muted:#a9bacb;--edge:#354150;
+ --info-soft:#223e53;--info-text:#acdafa;--success-soft:#193e37;--success-text:#95e4cc;
+ --danger-soft:#442c38;--danger-text:#ffb8bf;--warning-soft:#473925;--warning-text:#ffda91;
+ --primary:#a13b5e;--accent:#edb544;--secondary:#e68b9e;background:#111923;color:var(--ink)
+}
+body[data-mode=admin]{--positive:#127655;--control:7px}
+body.dark[data-mode=admin]{--positive:#137658}
+body[data-mode=admin] :is(button,input,textarea,a,summary):is(:hover,:focus){outline:none!important}
+body[data-mode=admin] :is(button,input,textarea,a,summary):focus-visible{box-shadow:inset 0 -2px var(--accent)!important}
+body[data-mode=admin] #app :is(.ck-entry,.ck-combo,.admin-search):focus-within{outline:none!important;box-shadow:none}
+body[data-mode=admin] #app :is(.add-action,.team>.op-actions:first-of-type button,.team form button:not(.link,.ck-combo *),.execute:not([data-tone=danger]),.staff-card-form button[type=submit],.media-tools button.add-action,.send-message):not(:disabled),
+body[data-mode=admin] .staff-card-form>button:last-child:not(:disabled){background:var(--positive)!important;color:white!important}
+body[data-mode=admin] #app .return-list{margin-inline-start:auto;display:inline-flex;gap:7px;align-items:center}
+body[data-mode=admin] #app :is(.ck-entry,.dt-views,.ck-button){border-radius:var(--control)}
+body[data-mode=admin] #app .ck-combo .ck-entry{gap:3px;padding:0 6px;min-height:34px;background:var(--bg);color:var(--ink);border:1px solid var(--edge)}
+body[data-mode=admin] #app .ck-entry input[role=combobox]{height:34px;min-height:0;padding:3px 4px;margin:0;background:transparent;border:none}
+body[data-mode=admin] #app .ck-entry button{width:26px;min-height:26px;height:26px;padding:0}
+body[data-mode=admin] #app .dt-views{padding:2px;gap:2px;border:1px solid var(--edge);margin:0}
+body[data-mode=admin] #app .inline-filters form,body[data-mode=admin] #app .action-form{background:var(--soft);border:0}
+body[data-mode=admin] #app .action-form .op-fields{align-items:end}
+body[data-mode=admin] .head-queue>div a{padding:7px 10px;line-height:1.55;border-radius:6px;color:var(--muted)}
+body[data-mode=admin] .head-queue>div a:hover{background:var(--soft);color:var(--ink)}
+.head-queue a.pending:before{content:"";display:inline-block;width:7px;height:7px;background:var(--accent);border-radius:50%;margin-inline-end:7px}
+body[data-mode=admin] nav.workbar{inset-block-start:0;padding-block-start:0}
+body[data-mode=admin] .workbar :is(a,summary){text-align:start}
+body[data-mode=admin] .workbar .staff-card{display:flex;align-items:center;gap:6px;padding:10px 0}
+body[data-mode=admin] .workbar .staff-card>.profile-button{background:transparent;min-width:0;padding:4px;flex:1}
+.staff-card .profile-button span>*{display:block}
+.staff-card .profile-button b{font-size:17px}
+body[data-mode=admin] .workbar .staff-card>button:first-child{width:36px;height:36px;flex:none;padding:0;display:grid;place-items:center;background:var(--soft);color:var(--ink);border:0;border-radius:7px}
+.nav-small .staff-card .profile-button span{display:none}
+body[data-mode=admin].nav-small .staff-card{flex-direction:column}
+body[data-mode=admin] #app .session-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;background:var(--soft);border-radius:8px}
+body[data-mode=admin] #app .team .op-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+body[data-mode=admin] #app .team .op-actions button{width:auto;margin:0;display:inline-flex;align-items:center;gap:6px}
+body[data-mode=admin] #app .theme-panel form:has(.drop-file){display:grid;grid-template-columns:1fr;gap:12px}
+body[data-mode=admin] #app .theme-panel form>.add-action{justify-self:start;width:auto}
+body[data-mode=admin] #app .library .media-tools{grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:end;border:0;padding:14px;background:var(--soft)}
+body[data-mode=admin] #app .library .media-search{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto;background:transparent;padding-inline:0}
+body[data-mode=admin] #app .media-tools>button{margin:0;width:auto}
+body[data-mode=admin] #app .ck-choice input[role=switch]{appearance:none;display:inline-block;flex:none;width:36px;height:20px;min-height:20px;padding:0;margin:0;position:relative;border:0;border-radius:20px;background:#687789;cursor:pointer}
+body[data-mode=admin] #app .ck-choice input[role=switch]:checked{background:var(--positive)}
+body[data-mode=admin] #app .ck-choice input[role=switch]:before{content:"";position:absolute;inset:auto;inset-block-start:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:white;transform:none}
+body[data-mode=admin] #app .ck-choice input[role=switch]:checked:before{inset-inline-start:19px}
+body[data-mode=admin] #app .ck-choice input[role=switch]:after{display:none}
+.media-space progress.occupied::-webkit-progress-value{background:var(--accent);min-width:4px}
+.media-space progress.occupied::-moz-progress-bar{background:var(--accent)}
+body[data-mode=admin] #app .inbox{width:100%;grid-column:1/-1;min-width:0;align-items:stretch}
+body[data-mode=admin] #app .inbox>section{padding:0;overflow:hidden}
+body[data-mode=admin] #app .inbox .chat-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--bg)}
+.chat-head small{display:block;font-weight:400;color:var(--muted)}
+body[data-mode=admin] #app .inbox .history article{border:none;margin:0;min-width:0;width:fit-content;padding:9px 13px}
+body[data-mode=admin] #app .inbox .history article p{padding:0;margin:4px 0}
+body[data-mode=admin] #app .inbox form.composer{display:grid;grid-template-columns:1fr;gap:6px;min-width:0;border:none;background:transparent;padding:10px;margin:0}
+body[data-mode=admin] #app .inbox .write-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;padding:5px;gap:6px;background:var(--bg);border-radius:12px}
+body[data-mode=admin] #app .inbox .write-bar textarea{field-sizing:content;resize:none;min-height:36px;max-height:144px;line-height:24px;padding:6px;width:100%;border:0;background:transparent;margin:0}
+body[data-mode=admin] #app .inbox .write-bar button{display:grid;place-items:center;height:36px;width:36px;min-height:36px;margin:0;padding:0;background:var(--soft);color:var(--ink);border-radius:9px}
+@media(min-width:761px){.inbox .to-chats{display:none}}
+@media(max-width:760px){
+ body[data-mode=admin] #app .library :is(.media-tools,.media-search){grid-template-columns:1fr 1fr;gap:10px}
+ body[data-mode=admin] #app .library .media-tools>.ck-field{grid-column:1/-1}
+ body[data-mode=admin] #app .inbox .history{height:42dvh}
+}
+body[data-mode=admin] a[href$="/openapi.json"]::after{display:inline-block;margin-inline-start:7px;vertical-align:middle;font-size:17px}
+body[data-mode=admin] #app .reply-editor{display:grid;gap:14px}
+body[data-mode=admin] #app .reply-editor textarea{width:100%;margin-block-start:8px;min-height:110px}
+body[data-mode=admin] #app .team .op-actions strong,body[data-mode=admin] #app .team .op-actions bdi{margin-inline-end:auto}
+body[data-mode=admin] #app .team form button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body[data-mode=admin] #app .team .op-actions:has(strong,bdi){background:var(--soft);border-radius:8px;padding:8px 12px}
+body[data-mode=admin] #app .team .op-actions:has(strong) button:last-child{color:var(--danger-text);background:var(--danger-soft)}
+body[data-mode=admin] #app .team .op-actions:has(strong,bdi) button:first-of-type{color:var(--warning-text);background:var(--warning-soft)}
+body[data-mode=admin] #app .inbox .chat-head strong{flex:1 1 80px;overflow-wrap:anywhere}
+body[data-mode=admin] #app .inbox .chat-head button{font-size:12px;padding-inline:9px;background:var(--soft);color:var(--ink);margin:0}
+body[data-mode=admin] #app .inbox .queued-files button{background:var(--info-soft);color:var(--info-text);display:flex;align-items:center;gap:6px;margin:0}
+body[data-mode=admin] #app #support .inbox{max-width:none}body[data-mode=admin] #app form button[type=submit]:not(:disabled,[data-tone=danger],.link){background:var(--positive);color:white}

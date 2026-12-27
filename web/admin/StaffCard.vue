@@ -38,8 +38,8 @@ async function save(){
 </script>
 <template>
 <button class="profile-button" :title="error||t('نمایهٔ من','My profile')" :disabled="!card" @click="draft={...card};error='';open=true">
- <img v-if="card?.portrait" class="staff-photo" :src="'data:image/jpeg;base64,'+card.portrait" alt=""><span v-else class="avatar">{{card?.name?.slice(0,1)||(owner?'م':'ه')}}</span>
- <span><b>{{card?.name||(owner?t("مدیر فروشگاه","Owner"):t("همکار","Staff"))}}</b><bdi v-if="card?.phone">{{card.phone}}</bdi></span>
+ <img v-if="card?.portrait" class="staff-photo" :src="'data:image/jpeg;base64,'+card.portrait" alt="">
+ <span><b>{{t("کاروانک","Carvanak")}}</b><small>{{card?.name}}</small><bdi v-if="card?.phone">{{card.phone}}</bdi></span>
 </button>
 <Overlay v-model="open" :title="t('نمایهٔ من','My profile')">
  <form class="staff-card-form" @submit.prevent="save">

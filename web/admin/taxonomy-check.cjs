@@ -60,10 +60,10 @@ async function run() {
     await l(".edit-product").first().waitFor();
     await p.goto("/");
     await p.goto("/admin");
-    await p.goto("/admin#ratings");await click("دریافت امتیازها");
-    await p.getByText("امتیازی در صف نیست.").waitFor();
-    await p.goto("/admin#reviews");await click("دریافت دیدگاه‌ها");
-    await p.getByText("صف بررسی خالی است.").waitFor();
+    await p.goto("/admin#ratings");await l("#ratings").waitFor();
+    await l("#ratings").getByText("موردی در انتظار بررسی نیست.").waitFor();
+    await p.goto("/admin#reviews");await l("#reviews").waitFor();
+    await l("#reviews").getByText("موردی در انتظار بررسی نیست.").waitFor();
     await l('.workbar details[data-group="Administration"] summary').click();await l('.workbar a[href="#registry"]').click();
     await l(".module-index .dt").waitFor();
     const modules = await l(".module-index .dt strong[data-module-id]").evaluateAll((nodes) =>
@@ -93,8 +93,16 @@ async function run() {
       "web/preview/assets/0.webp",
     );
     await l(".library-shell [role=switch]").first().click();
+    let attempts=0
+    await p.route("**/api/v1/media?**",route=>{
+      if(route.request().method()==="POST"&&++attempts===1)return route.abort("connectionreset")
+      return route.continue()
+    })
     await click("بارگذاری");
     await l(".library-shell .asset img").waitFor();
+    assert.equal(attempts,2)
+    assert.equal(await l(".library-shell .asset").count(),1)
+    await p.unroute("**/api/v1/media?**")
     await l(".library-shell").screenshot({ path: "bin/media-admin.png" });
     await p.goto("/admin#products");
     await l(".edit-product").first().click();

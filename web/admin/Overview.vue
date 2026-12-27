@@ -107,7 +107,7 @@ onMounted(() => {
             <polyline
               :points="points.join(' ')"
               fill="none"
-              stroke="currentColor"
+              stroke="var(--secondary,#cb6484)"
               stroke-width="3"
             />
             <circle
@@ -116,7 +116,7 @@ onMounted(() => {
               :cx="x"
               :cy="y"
               r="5"
-              stroke="currentColor"
+              stroke="var(--secondary,#cb6484)"
               stroke-width="2"
               fill="var(--bg)"
             />
@@ -126,14 +126,14 @@ onMounted(() => {
           <h2>{{ t("وضعیت همین سفارش‌ها", "Order breakdown") }}</h2>
           <div class="ring">
             <svg viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="42" stroke="var(--info)" />
+              <circle cx="50" cy="50" r="42" stroke="var(--secondary,#cb6484)" />
               <circle
                 cx="50"
                 cy="50"
                 r="42"
                 pathLength="100"
                 :stroke-dasharray="(closed * 100) / rows.length + ' 100'"
-                stroke="var(--success)"
+                stroke="var(--accent)"
               /></svg
             ><b>{{ fmt.format(rows.length) }}</b>
           </div>

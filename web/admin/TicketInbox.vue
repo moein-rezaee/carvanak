@@ -3,10 +3,10 @@ import {attached,uploadAttachments} from "./ticketFiles"
 import {ref,watch,onMounted,onUnmounted,nextTick} from "vue"
 import {send} from "./operations"
 import {ask} from "./ui/confirm"
-import DropFile from "./ui/DropFile.vue"
-import Choice from "./ui/Choice.vue"
+import MessageComposer from "./ui/MessageComposer.vue"
+import Glyph from "./ui/Glyph.vue"
 const p=defineProps(["base","write","t","initial"])
-const tickets=ref([]),room=ref(),text=ref(""),file=ref(),internal=ref(false),error=ref(""),busy=ref(false),loading=ref(false),more=ref(false),sentinel=ref(),history=ref()
+const tickets=ref([]),room=ref(),text=ref(""),file=ref(),error=ref(""),busy=ref(false),loading=ref(false),more=ref(false),sentinel=ref(),history=ref()
 const fa=document.documentElement.lang==="fa"
 const priority=k=>fa?({Low:"کم",Normal:"عادی",Medium:"متوسط",High:"زیاد",Urgent:"فوری",Critical:"بحرانی"}[k]||k):k
 const time=s=>new Date(s).toLocaleString(fa?"fa-IR":"en",{dateStyle:"short",timeStyle:"short"})
@@ -39,7 +39,7 @@ async function open(row,refresh=false){
   room.value=data
   Object.assign(row,data.ticket,{lastText:data.messages?.at(-1)?.text})
   row.unread=0
-  if(!refresh){text.value="";file.value=null;internal.value=false;error.value=""}
+  if(!refresh){text.value="";file.value=null;error.value=""}
   await nextTick()
   if(changed&&history.value)history.value.scrollTop=history.value.scrollHeight
  }catch(e){if(token===seq)failure(e)}
@@ -52,11 +52,11 @@ async function apply(action){
  try{
   const data={id}
   if(action==="reply"){
-   data.text=text.value.trim();data.isInternal=internal.value
+   data.text=text.value.trim()
    if(file.value?.length)data.attachments=await uploadAttachments(p.base,id,file.value)
   }
   await send(path(action),"post",data)
-  if(action==="reply"){text.value="";file.value=null;internal.value=false}
+  if(action==="reply"){text.value="";file.value=null}
   await open(tickets.value.find(x=>x.id===id),true)
  }catch(e){failure(e)}finally{busy.value=false}
 }
@@ -82,8 +82,8 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
   <p v-if="!tickets.length">{{t("تیکتی ثبت نشده است.","No tickets yet.")}}</p>
  </aside>
  <section v-if="room">
-  <div class="chat-head"><button :disabled="busy" @click="room=null;seq++">{{t("فهرست","List")}}</button>
-   <strong>{{room.ticket.ownerName}} · {{room.ticket.subject}}</strong>
+  <div class="chat-head"><button class="to-chats" :aria-label="t('فهرست','List')" :disabled="busy" @click="room=null;seq++"><Glyph name="chevron-left"/></button>
+   <span class="avatar">{{(room.ticket.ownerName||"؟").slice(0,1)}}</span><strong>{{room.ticket.ownerName}}<small>{{room.ticket.subject}}</small></strong>
    <span class="priority" :class="room.ticket.priority">{{priority(room.ticket.priority)}}</span>
    <button v-if="write" :disabled="busy" @click="apply(room.ticket.status==='Closed'?'reopen':'close')">{{room.ticket.status==="Closed"?t("بازگشایی","Reopen"):t("بستن تیکت","Close ticket")}}</button>
   </div>
@@ -95,12 +95,7 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
     <time :datetime="m.postedAtUtc">{{time(m.postedAtUtc)}}<span v-if="m.author==='Support'&&!m.isInternal"> · {{m.read?t("خوانده شد","Read"):t("ارسال شد","Sent")}}</span></time>
    </article>
   </div>
-  <form v-if="write&&room.ticket.status!=='Closed'" @submit.prevent="apply('reply')">
-   <textarea required maxlength="2000" v-model="text" :disabled="busy" :placeholder="t('متن پیام','Message')" :aria-label="t('متن پیام','Message')"/>
-   <DropFile v-model="file" :max="5" :limit="8388608" :disabled="busy" :label="t('پیوست تا ۵ فایل','Up to 5 files')"/>
-   <Choice v-model="internal" :disabled="busy">{{t("یادداشت داخلی","Internal note")}}</Choice>
-   <button :disabled="busy||!text.trim()">{{internal?t("ثبت یادداشت","Save note"):t("ارسال","Send")}}</button>
-  </form>
+  <MessageComposer v-if="write&&room.ticket.status!=='Closed'" v-model="text" v-model:files="file" :busy="busy" :t="t" @send="apply('reply')"/>
  </section>
  <p v-else>{{t("یک گفتگو را انتخاب کنید.","Select a conversation.")}}</p>
 </div>

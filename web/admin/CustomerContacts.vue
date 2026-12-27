@@ -61,7 +61,7 @@ async function submit(row,remove=false){
  </div>
  <Toast v-if="!draft" :message="error" tone="danger" @dismiss="error=''"/>
  <Toast :message="success" tone="success" :duration="5000" @dismiss="success=''"/>
- <DataTable v-if="kind&&(!draft||phone)" :key="kind" :title="title" :columns="columns" :rows="(phone?customer.phones:customer.addresses)||[]" row-key="id" :action-width="178" :features="{actions:write,filters:true}" :views="['table','cards','list']" :locale="t('fa','en')">
+ <DataTable v-if="kind&&(!draft||phone)" :key="kind" :title="title" :columns="columns" :rows="(phone?customer.phones:customer.addresses)||[]" row-key="id" :action-width="178" :features="{actions:write,filters:true}" :views="['table','cards']" :locale="t('fa','en')">
   <template #toolbar><Button class="add-action" v-if="write" :disabled="busy" @click="edit()">{{t("افزودن","Add")}}</Button></template>
   <template #actions="{row}"><div class="place-actions"><RowAction icon="pencil" :label="t('ویرایش','Edit')" :disabled="busy" @click="edit(row)"/><RowAction icon="trash" tone="danger" :label="t('حذف','Delete')" :disabled="busy" @click="submit(row,true)"/></div></template>
  </DataTable>

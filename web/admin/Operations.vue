@@ -1,6 +1,7 @@
 <script setup>
 import {attached,uploadAttachments} from "./ticketFiles"
 import RecordDetails from "./RecordDetails.vue"
+import Glyph from "./ui/Glyph.vue"
 import TicketInbox from "./TicketInbox.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import RowAction from "./ui/RowAction.vue"
@@ -407,17 +408,21 @@ const selectedRow = computed(
       <Team v-if="module === 'identity'" :t="t" />
       <Toast :message="error" tone="danger" @dismiss="error=''"/>
       <Toast :message="notice" tone="success" :duration="5000" @dismiss="notice=''"/>
-      <template v-if="op">
+      <div v-if="module==='identity'&&op===homeOp&&!advanced" class="session-bar">
+          <span>{{t("نشست‌های فعال مالک","Active owner sessions")}} · {{result?.activeSessions??"–"}}</span>
+          <button v-if="write&&result?.activeSessions>1" @click="launch(ops.find(a=>a.path==='/admin/api/sessions/others'))"><Glyph name="log-out"/>{{t("خروج سایر نشست‌ها","End other sessions")}}</button>
+        </div>
+        <template v-if="op">
         <div class="op-actions">
-          <Button v-if="op!==homeOp || detail" :disabled="busy" variant="outline" @click="back">{{t("بازگشت به فهرست","Back to list")}}</Button>
+          <Button class="return-list" v-if="op!==homeOp || detail" :disabled="busy" variant="outline" @click="back">{{t("بازگشت به فهرست","Back to list")}}<Glyph name="rotate-ccw" :size="16"/></Button>
           <template v-else>
-            <Button class="add-action" v-for="a in additions" :key="a.key" :disabled="busy" @click="launch(a)">{{a.title}}</Button>
+            <Button class="add-action" v-for="a in additions" :key="a.key" :disabled="busy" @click="launch(a)"><Glyph name="plus" :size="16"/>{{a.title}}</Button>
             <button type="button" class="link advanced" :aria-expanded="advanced" @click="advanced=!advanced">{{t("فیلترها و عملیات دیگر","Filters and more actions")}}</button>
           </template>
         </div>
         <component :is="quick?Overlay:'div'" v-bind="quick?{modelValue:true,title:op.title}:{}" @update:model-value="v=>{if(!v)back()}">
         <Notice v-if="quick && error" tone="danger">{{error}}</Notice>
-        <form v-show="advanced || (op.method!=='get' || !selectedRow) && (op!==homeOp || (!rows && !busy))" class="action-form" :data-method="op.method" @submit.prevent="run">
+        <form v-show="advanced || module!=='identity' && (op.method!=='get' || !selectedRow) && (op!==homeOp || (!rows && !busy))" class="action-form" :data-method="op.method" @submit.prevent="run">
           <div class="action-heading">
           <strong>{{op.title}}</strong>
           <span>{{op.method==="get"?t("مشاهده","Read"):op.method==="delete"?t("حذف","Delete"):op.method==="post"?t("ثبت یا اجرا","Submit"):t("ویرایش","Edit")}}</span>
@@ -452,6 +457,7 @@ const selectedRow = computed(
               :schema="s"
               :doc="doc"
               :field="k"
+              :customer="op.schema.properties.customerId?(body.customerId||''):undefined"
               v-model="body[k]"
               :required="op.schema.required?.includes(k)"
               :path="op.path"
@@ -489,7 +495,7 @@ const selectedRow = computed(
             :columns="cols"
             :rows="display"
             row-key="_idx"
-            :views="['table', 'cards', 'list']"
+            :views="['table', 'cards']"
             :features="{ actions:true, filters:true, hide:true, density:true, reorder:true, pin:true, persist:true, pagination:!paged, size:!paged }"
             :storage-key="anchor+'-'+selected"
             :locale="t('fa', 'en')"
@@ -530,7 +536,7 @@ const selectedRow = computed(
         <CustomerContacts v-if="module==='customer' && selectedRow?.id && op.resource?.endsWith('Customer') && op.method==='get'" :key="selectedRow.id" :customer="selectedRow" :write="write" :t="t" @reload="reloadCustomer"/>
         <RecordDetails v-if="selectedRow&&['customer','referral','discount'].includes(module)" :record="selectedRow" :types="types" :module="module" :t="t"/>
         <OpValue
-          v-else-if="detail != null || (!rows && result != null)"
+          v-else-if="(module!=='identity'||advanced)&& (detail != null || (!rows && result != null))"
           :value="detail ?? result"
           :t="t"
         />

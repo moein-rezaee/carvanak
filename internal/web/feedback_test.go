@@ -120,7 +120,13 @@ func TestFeedbackPrivacy(t *testing.T) {
 		t.Fatal("unmoderated")
 	}
 	call("owner", "PUT", queue(), `{"approve":false,"reply":"invalid"}`, 400)
-	call("owner", "PUT", queue(), `{"approve":true,"reply":"thank you"}`, 204)
+	call("owner", "PUT", queue(), `{"reply":"thank you"}`, 204)
+	for _, who := range []string{"", "a", "b"} {
+		if strings.Contains(call(who, "GET", review, "", 200), "thank you") != (who == "a") {
+			t.Fatal("private reply visibility", who)
+		}
+	}
+	call("owner", "PUT", queue(), `{"approve":true}`, 204)
 	if !strings.Contains(call("", "GET", review, "", 200), "thank you") {
 		t.Fatal("missing reply")
 	}

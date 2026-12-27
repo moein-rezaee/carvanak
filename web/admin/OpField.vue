@@ -1,16 +1,18 @@
 <script setup>
+import CustomerAddressPicker from "./CustomerAddressPicker.vue"
 import RelationPicker from "./RelationPicker.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import OperationDate from "./OperationDate.vue";
 import { computed } from "vue";
 import { resolve, label } from "./operations";
-const p = defineProps(["doc", "schema", "field", "t", "required", "path"]);
+const p = defineProps(["doc", "schema", "field", "t", "required", "path","customer"]);
 const access=new Set(document.querySelector("#app")?.dataset.pages?.split(/\s+/))
 const relation=computed(()=>{
  if(spec.value.type!=="string")return
  const current=p.path.match(/^\/v1\/api\/(Order|Payment|Invoice|Item|Customer|Stock|SaleType|Unit|Currency|Country|City|Province|CustomerCategory)\/\{id\}/)?.[1]
- const target=p.field==="id"?current:({orderId:"Order",invoiceId:"Invoice",paymentId:"Payment",customerId:"Customer",itemId:"Item",unitId:"Unit",primaryUnitId:"Unit",secondaryUnitId:"Unit",stockId:"Stock",currencyId:"Currency",saleTypeId:"SaleType",customerCategoryId:"CustomerCategory",provinceId:"Province",cityId:"City",countryId:"Country"})[p.field]
- const page=({Order:"orders",Invoice:"invoices",Payment:"payments",Customer:"customers",CustomerCategory:"customers",Province:"provinces",City:"cities",Country:"locations"})[target]||"inventory"
+ const referral=p.path.startsWith("/referrer")||p.path.startsWith("/attributions")
+ const target=referral&&(p.field==="typeId"||p.field==="id"&&p.path.startsWith("/referrer-types/"))?"referrer-types":referral&&(p.field==="referrerId"||p.field==="id"&&p.path.startsWith("/referrers/"))?"referrers":p.field==="id"?current:({orderId:"Order",invoiceId:"Invoice",paymentId:"Payment",customerId:"Customer",itemId:"Item",unitId:"Unit",primaryUnitId:"Unit",secondaryUnitId:"Unit",stockId:"Stock",currencyId:"Currency",saleTypeId:"SaleType",customerCategoryId:"CustomerCategory",provinceId:"Province",cityId:"City",countryId:"Country"})[p.field]
+ const page=({referrers:"referrals","referrer-types":"referrals",Order:"orders",Invoice:"invoices",Payment:"payments",Customer:"customers",CustomerCategory:"customers",Province:"provinces",City:"cities",Country:"locations"})[target]||"inventory"
  return access.has(page)?target:undefined
 })
 const val = defineModel();
@@ -117,6 +119,7 @@ function add() {
       />
     </div>
   </fieldset>
+  <CustomerAddressPicker v-else-if="field==='addressId'&&access.has('customers')&&customer!==undefined" v-model="val" :customer="customer" :t="t" :required="required"/>
   <RelationPicker v-else-if="relation" :key="relation" :kind="relation" :label="label(field,t)" :required="required" :t="t" v-model="val"/>
   <OperationDate
     v-else-if="['date', 'date-time'].includes(spec.format) && !pick"

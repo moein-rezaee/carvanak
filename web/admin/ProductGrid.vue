@@ -53,7 +53,7 @@ const items=computed(()=>p.rows.map(r=>({
 </script>
 <template>
 <DataTable :action-width="198" @visible="previews" :rows="items" :columns="columns" :locale="locale" row-key="id" image-key="photo" image-alt-key="title"
- :title="t('کالاها و تنوع‌ها','Products and variants')" :views="['table','cards','list']" storage-key="catalog-products"
+ :title="t('کالاها و تنوع‌ها','Products and variants')" :views="['table','cards']" storage-key="catalog-products"
  :features="{actions:true,filters:true,hide:true,persist:true,density:true,reorder:true,pin:true}">
  <template #toolbar><Button class="add-action" @click="addProduct()">{{t("افزودن کالا","Add product")}}</Button></template>
  <template #cell-state="{row}"><span class="state-chip" :class="row.source.item.isActive&&row.source.item.isSellable&&row.stock>0?'success':'warning'">{{row.state}}</span></template>

@@ -69,7 +69,7 @@ async function save(){
  <summary>{{level.title}}</summary>
  <Toast v-if="!opened" tone="danger" :message="error" @dismiss="error=''"/>
  <Toast tone="success" :message="success" :duration="5000" @dismiss="success=''"/>
- <DataTable :action-width="170" :key="depth" :title="level.title" :rows="rows" :columns="columns" row-key="id" :locale="t('fa','en')" :views="['table','cards','list']" :features="{actions:true,filters:true,density:true,persist:true}" :storage-key="'places-'+depth" :aria-busy="busy">
+ <DataTable :action-width="170" :key="depth" :title="level.title" :rows="rows" :columns="columns" row-key="id" :locale="t('fa','en')" :views="['table','cards']" :features="{actions:true,filters:true,density:true,persist:true}" :storage-key="'places-'+depth" :aria-busy="busy">
   <template #toolbar><Button class="add-action" :disabled="busy" @click="edit()">{{t("افزودن","Add")}}</Button></template>
   <template #actions="{row}"><div class="place-actions"><RowAction icon="pencil" :label="t('ویرایش','Edit')" :disabled="busy" @click="edit(row)"/><RowAction icon="trash" tone="danger" :label="t('حذف','Delete')" :disabled="busy" @click="edit(row,true)"/></div></template>
  </DataTable>

@@ -56,11 +56,17 @@ func reviewRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 		}
 		in.Reply = strings.TrimSpace(in.Reply)
 		answer := reviews.Review{Text: in.Reply}
-		if in.Approve == nil || in.Reply != "" && (!*in.Approve || !answer.Valid()) {
+		if in.Approve == nil && in.Reply == "" || in.Reply != "" && ((in.Approve != nil && !*in.Approve) || !answer.Valid()) {
 			w.WriteHeader(400)
 			return
 		}
-		ok, e := store.ModerateWithReply(r.Context(), r.PathValue("id"), *in.Approve, in.Reply)
+		var ok bool
+		var e error
+		if in.Approve == nil {
+			ok, e = store.ReplyPending(r.Context(), r.PathValue("id"), in.Reply)
+		} else {
+			ok, e = store.ModerateWithReply(r.Context(), r.PathValue("id"), *in.Approve, in.Reply)
+		}
 		if e != nil {
 			w.WriteHeader(503)
 		} else if !ok {

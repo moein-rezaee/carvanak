@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {uploadRetry} from "./ui/uploadRetry"
 import Glyph from "./ui/Glyph.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import DropFile from "./ui/DropFile.vue"
@@ -154,7 +155,7 @@ function upload() {
   const file = input.value;
   if (!file) return;
   run(async () => {
-    const f = await request(
+    const f = await uploadRetry(()=>request(
       "?" +
         new URLSearchParams({
           name: file.name,
@@ -164,7 +165,7 @@ function upload() {
         }),
       "POST",
       file,
-    );
+    ));
     search.value = "";
     folder.value = target.value;
     unused.value = false;
@@ -204,10 +205,10 @@ async function save(remove = false) {
 <template>
   <div class="library">
     <div class="media-space">
-      <strong>{{ t("فضای آزاد","Available") }} · <bdi>{{bytes(Math.max(0,quota-used))}}</bdi></strong>
-      <span>{{ t("فضای مصرف‌شده", "Storage used") }}</span
+      <strong>{{t("فضای مصرف‌شده","Storage used")}}</strong>
+      <span>{{(quota?used/quota:0).toLocaleString(t("fa","en"),{style:"percent",maximumFractionDigits:3})}}</span
       ><bdi>{{ bytes(used) }} / {{ bytes(quota) }}</bdi
-      ><progress
+      ><progress :class="{occupied:used>0}"
         :max="quota || 1"
         :value="used"
         :aria-label="t('فضای رسانه', 'Storage')"
@@ -256,7 +257,7 @@ async function save(remove = false) {
     <nav class="folder-strip" v-if="folders.length" :aria-label="t('پوشه‌ها','Folders')">
        <button v-for="name in ['',...crumbs,...children]" type="button" :aria-pressed="folder===name" :disabled="busy" @click="browse(name)"><Glyph name="folder-open" :size="17"/>{{name.split("/").pop()||t("همهٔ فایل‌ها","All files")}}</button>
     </nav>
-    <form class="media-tools" @submit.prevent="run(() => list())">
+    <form class="media-tools media-search" @submit.prevent="run(() => list())">
       <Field
         v-model="search"
         type="search"

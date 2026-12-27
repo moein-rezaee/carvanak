@@ -6,6 +6,7 @@ import {send} from "./operations"
 const p=defineProps(["kind","label","required","t"])
 const model=defineModel()
 const customer=p.kind==="Customer",base="/v1/api/"+p.kind
+const referral=p.kind.startsWith("referrer")
 const rows=ref([]),failed=ref(false),loading=ref(false)
 const current=ref(1),total=ref(1),query=ref("")
 let timer,seq=0
@@ -17,7 +18,7 @@ function option(row){
   const ref=row.number||row.providerTrackingCode||row.providerPaymentId||String(row.id).slice(-8)
   return {value:row.id,label:[ref,row.provider,date,Number.isFinite(amount)?amount.toLocaleString(p.t("fa","en")):""].filter(Boolean).join(" · ")}
  }
- const name=customer?[row.firstName,row.lastName,row.companyName].filter(Boolean).join(" "):row.title||row.name
+ const name=referral?row.displayName||row.name:customer?[row.firstName,row.lastName,row.companyName].filter(Boolean).join(" "):row.title||row.name
  return {value:row.id,label:[name,row.code,customer&&row.phone].filter(Boolean).join(" · ")||row.id,keywords:row.barcode||""}
 }
 function search(term="",page=1){
@@ -29,12 +30,12 @@ function search(term="",page=1){
   loading.value=true
   try{
    const keys=!term||(!customer&&p.kind!=="Item")?[""]:customer?(/^\d/.test(term)?["phone","code"]:["firstName","lastName","companyName"]):["title","code","barcode"]
-   const pages=await Promise.all(keys.map(k=>send(base+"/Paged?pageSize=100&pageNumber="+page+(k?"&"+k+"="+encodeURIComponent(term):""))))
+   const pages=await Promise.all(keys.map(k=>send(base+(referral?"/search":"/Paged")+"?pageSize=100&pageNumber="+page+(k?"&"+k+"="+encodeURIComponent(term):""))))
    const map=new Map(pages.flatMap(page=>page.items||[]).map(row=>[row.id,option(row)]))
    const resultPages=Math.max(1,...pages.map(v=>Math.ceil(v.totalCount/(v.pageSize||100))||1))
    if(id&&!map.has(id)){
     const selected=rows.value.find(o=>o.value===id)
-    map.set(id,selected||option(await send(base+"/"+encodeURIComponent(id))))
+    map.set(id,selected||(referral?{value:id,label:p.t("انتخاب قبلی","Previous selection")}:option(await send(base+"/"+encodeURIComponent(id)))))
    }
    if(n===seq){current.value=page;total.value=resultPages;rows.value=[...map.values()];failed.value=false}
   }catch{if(n===seq)failed.value=true}

@@ -1,4 +1,5 @@
 <script setup>
+import Glyph from "./ui/Glyph.vue"
 import Choice from "./ui/Choice.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import {ask} from "./ui/confirm"
@@ -82,12 +83,12 @@ onMounted(() => load());
           password = '';
         "
       >
-        {{ t("نقش جدید", "New role") }}</button
+        <Glyph name="plus" :size="16"/>{{ t("نقش جدید", "New role") }}</button
       ><button
         :disabled="!data.roles.length"
         @click="edit({ email: '', roleId: '', active: true })"
       >
-        {{ t("همکار جدید", "Add staff") }}
+        <Glyph name="plus" :size="16"/>{{ t("همکار جدید", "Add staff") }}
       </button>
     </div>
     <form v-if="role" @submit.prevent="load({ role })">
@@ -112,7 +113,7 @@ onMounted(() => load());
         >{{ k }} · {{ t("ماژول غیرفعال", "Inactive module") }}</small
       >
       <button :disabled="busy || !role.scopes.length">
-        {{ t("ذخیره نقش", "Save role") }}</button><button
+        <Glyph name="badge-check" :size="16"/>{{ t("ذخیره نقش", "Save role") }}</button><button
         type="button"
         class="link"
         @click="role = null"
@@ -153,7 +154,7 @@ onMounted(() => load());
         }}</Choice
       >
       <button :disabled="busy">
-        {{ t("ذخیره همکار", "Save staff") }}</button><button
+        <Glyph name="badge-check" :size="16"/>{{ t("ذخیره همکار", "Save staff") }}</button><button
         type="button"
         class="link"
         @click="
@@ -164,6 +165,7 @@ onMounted(() => load());
         {{ t("لغو", "Cancel") }}
       </button>
     </form>
+    <p v-if="!data.roles.length&&!role">{{t("برای افزودن همکار، ابتدا یک نقش بسازید و دسترسی‌های آن را مشخص کنید.","Create a role before adding staff.")}}</p>
     <h3 v-if="data.roles.length">{{t("نقش‌ها","Roles")}}</h3>
     <div v-for="r in data.roles" :key="r.id" class="op-actions">
       <strong>{{ r.name }}</strong
@@ -175,13 +177,13 @@ onMounted(() => load());
           password = '';
         "
       >
-        {{ t("ویرایش نقش", "Edit role") }}</button
+        <Glyph name="pencil" :size="16"/>{{ t("ویرایش نقش", "Edit role") }}</button
       ><button
         class="link"
         :disabled="busy || data.members.some((m) => m.roleId === r.id)"
         @click="remove(r)"
       >
-        {{ t("حذف نقش", "Remove role") }}
+        <Glyph name="trash" :size="16"/>{{ t("حذف نقش", "Remove role") }}
       </button>
     </div>
     <h3 v-if="data.members.length">{{t("همکاران","Staff")}}</h3>
@@ -190,7 +192,7 @@ onMounted(() => load());
       >{{ data.roles.find((r) => r.id === m.roleId)?.name }} ·
       {{ m.active ? t("فعال", "Active") : t("غیرفعال", "Disabled")
       }}<button class="link" @click="edit(m)">
-        {{ t("ویرایش همکار", "Edit staff") }}
+        <Glyph name="pencil" :size="16"/>{{ t("ویرایش همکار", "Edit staff") }}
       </button>
     </div>
     <details v-if="data.events?.length">

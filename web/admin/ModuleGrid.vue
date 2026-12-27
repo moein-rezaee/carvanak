@@ -14,7 +14,7 @@ const columns=[
 </script>
 <template>
 <DataTable :title="t('ماژول‌های فعال','Active modules')" :rows="rows" :columns="columns" row-key="id"
- :locale="t('fa','en')" :sizes="[25,10,50]" :views="['table','cards','list']"
+ :locale="t('fa','en')" :sizes="[25,10,50]" :views="['table','cards']"
  :features="{filters:true,hide:true,reorder:true,density:true,persist:true}" storage-key="modules">
  <template #heading="{row}"><strong :id="embedded?undefined:row.id" :data-module-id="row.id">{{row.name}}</strong></template>
  <template #cell-name="{row}"><strong :data-module-id="row.id" :id="embedded?undefined:row.id">{{row.name}}</strong></template>

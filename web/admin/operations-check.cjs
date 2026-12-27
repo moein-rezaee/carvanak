@@ -98,6 +98,20 @@ async function run() {
     await folders.getByText("عکس",{exact:true}).waitFor()
     await manage("حذف پوشهٔ خالی")
     await folders.getByText("عکس",{exact:true}).waitFor({state:"hidden"})
+    await p.goto("/admin#team")
+    await l(".profile-button").click()
+    const portrait=l(".portrait-editor")
+    await portrait.locator("input").setInputFiles("web/preview/assets/0.webp")
+    await portrait.locator("img").waitFor()
+    await l(".staff-card .staff-card-form>button").click()
+    await l(".profile-button img").waitFor()
+    await p.reload()
+    await l(".profile-button img").evaluate(img=>img.decode())
+    await l(".profile-button").click()
+    await portrait.locator("button").last().click()
+    await l(".staff-card .staff-card-form>button").click()
+    await l(".profile-button img").waitFor({state:"detached"})
+    console.log("PASS portrait save, reload, remove")
     const sections = await l(".op").evaluateAll((els) => els.map((x) => x.id));
     assert.equal(sections.length, 14);
     for (const id of sections) {
@@ -137,6 +151,23 @@ async function run() {
       assert.ok(res.ok(),area+" "+res.status()+" "+(await res.text()).slice(0,250))
       await box.locator("[role=status]").first().waitFor()
       await box.locator("summary").first().click()
+    }
+    for(const [index,anchor] of ["locations","provinces","cities"].entries()){
+      await p.goto("/admin#"+anchor)
+      const area=l("#"+anchor),form=area.locator("dialog[open] form")
+      await area.getByRole("button",{name:"افزودن",exact:true}).click()
+      for(const suffix of ["اول","دوم"]){
+        if(suffix==="دوم")await area.getByRole("button",{name:"ویرایش",exact:true}).first().click()
+        const label=["کشور","استان","شهر"][index]+" "+suffix
+        await form.locator("[name=name]").fill(label)
+        if(index&&suffix==="اول"){
+          await form.getByRole("combobox").click()
+          await form.getByRole("option").first().click()
+        }
+        await form.locator("button[type=submit]").click()
+        await area.locator(".dt").getByText(label,{exact:true}).first().waitFor()
+      }
+      console.log("PASS create/edit",anchor)
     }
     async function place(kind,data){
       const res=await p.request.post("/v1/api/"+kind,{headers:{"X-Carvanak":"1"},data})
@@ -199,7 +230,7 @@ async function run() {
     await l("#coupons .op-actions button").first().click();
     await l("#coupons .dt").waitFor();
     const switches=l("#coupons .dt-views button")
-    assert.equal(await switches.count(),3)
+    assert.equal(await switches.count(),2)
     for(const choice of await switches.all()){
       await choice.click()
       assert.equal(await choice.getAttribute("aria-pressed"),"true")

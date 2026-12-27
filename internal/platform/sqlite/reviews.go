@@ -14,6 +14,14 @@ func (d DB) RemoveOpinion(c context.Context, u, item string) error {
 	_, e := d.ExecContext(c, "DELETE FROM reviews_entries WHERE subject=? AND item=?", u, item)
 	return e
 }
+func (d DB) ReplyPending(c context.Context, id, answer string) (bool, error) {
+	r, e := d.ExecContext(c, "UPDATE reviews_entries SET staff_reply=? WHERE public_id=? AND state='pending'", answer, id)
+	if e != nil {
+		return false, e
+	}
+	n, e := r.RowsAffected()
+	return n > 0, e
+}
 func (d DB) Moderate(c context.Context, id string, approve bool) (bool, error) {
 	return d.ModerateWithReply(c, id, approve, "")
 }
@@ -22,7 +30,7 @@ func (d DB) ModerateWithReply(c context.Context, id string, approve bool, answer
 	if approve {
 		state = "approved"
 	}
-	r, e := d.ExecContext(c, "UPDATE reviews_entries SET state=?,staff_reply=? WHERE public_id=? AND state='pending'", state, answer, id)
+	r, e := d.ExecContext(c, "UPDATE reviews_entries SET state=?,staff_reply=coalesce(nullif(?,''),staff_reply) WHERE public_id=? AND state='pending'", state, answer, id)
 	if e != nil {
 		return false, e
 	}

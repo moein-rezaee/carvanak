@@ -23,6 +23,7 @@ func (r *Review) Valid() bool {
 }
 
 type Store interface {
+	ReplyPending(context.Context, string, string) (bool, error)
 	PendingOpinions(context.Context, string) ([]Review, error)
 	ModerateWithReply(context.Context, string, bool, string) (bool, error)
 	Opinions(context.Context, string, string) ([]Review, error)

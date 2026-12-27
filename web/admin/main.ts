@@ -124,18 +124,18 @@ if(admin){
  const toggle=document.createElement("button")
  toggle.type="button";toggle.className="nav-toggle"
  toggle.setAttribute("aria-label",t("منوی مدیریت","Management menu"))
- toggle.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#chevron-left"/></svg>'
+ toggle.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#menu"/></svg>'
  const mobile=matchMedia("(max-width:1050px)")
  const close=document.createElement("button")
- close.textContent=t("بستن منو","Close menu")
+ close.innerHTML=toggle.innerHTML;close.setAttribute("aria-label",t("بستن منو","Close menu"))
  close.onclick=()=>drawer.close()
  drawer.append(close)
  const placeholder=document.createComment("workspace")
- bar.before(placeholder);document.body.append(drawer);top.querySelector(".brand")!.after(toggle)
+ bar.before(placeholder);document.body.append(drawer);top.querySelector(".brand")!.replaceWith(toggle)
  function position(){
    drawer.close()
-   if(mobile.matches)drawer.append(bar)
-   else placeholder.after(bar)
+   if(mobile.matches){top.prepend(toggle);drawer.append(bar);card.prepend(close)}
+   else {placeholder.after(bar);card.prepend(toggle)}
    toggle.setAttribute("aria-expanded",String(!mobile.matches&&!document.body.classList.contains("nav-small")))
  }
  position();mobile.addEventListener("change",position)
@@ -149,7 +149,7 @@ if(admin){
     drawer.showModal();toggle.setAttribute("aria-expanded","true")
     drawer.prepend(search!.closest(".admin-search")!);search!.focus()
  }})
- drawer.addEventListener("close",()=>{if(drawer.querySelector(".admin-search"))toggle.after(search!.closest(".admin-search")!)})
+ drawer.addEventListener("close",()=>{if(drawer.querySelector(".admin-search"))top.prepend(search!.closest(".admin-search")!)})
  for(const a of bar.querySelectorAll("a")){
     a.title=a.textContent||""
     a.addEventListener("click",()=>{drawer.close();if(location.hash===a.hash)revealPage()})
@@ -191,7 +191,7 @@ if(admin){
    for(const [key,path,text] of [["reviews","/checkout/api/moderation",t("دیدگاه‌ها","Reviews")],["ratings","/checkout/api/ratings/pending",t("امتیازها","Ratings")]]){
      if(!pages.has(key))continue
      const a=document.createElement("a");a.href="#"+key;a.textContent=text;list.append(a)
-     const render=(n:number)=>{update(key,n);a.textContent=text+" · "+n.toLocaleString(lang.value)}
+     const render=(n:number)=>{a.classList.toggle("pending",n>0);update(key,n);a.textContent=text+" · "+n.toLocaleString(lang.value)}
      fetch(path).then(r=>r.ok?r.json():null).then(v=>{if(v)render((v.reviews||v).length)}).catch(()=>{})
      window.addEventListener(key+"-count",e=>render((e as CustomEvent).detail))
    }
@@ -207,13 +207,14 @@ if(admin){
  }
  const box=document.querySelector<HTMLElement>('.admin-search')!
  box.querySelector('label')!.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="/assets/navigation.svg#search"/></svg>')
- toggle.after(box)
+ if(mobile.matches)toggle.after(box);else top.prepend(box)
  const dark=document.createElement('button')
  dark.type='button'
  dark.setAttribute('aria-label',t('تغییر روشنایی','Toggle theme'))
  function theme(on:boolean){
  document.body.classList.toggle('dark',on)
  dark.setAttribute('aria-pressed',String(on))
+ document.querySelectorAll<HTMLIFrameElement>('iframe[src*="?panel=1"]').forEach(frame=>{const url=new URL(frame.src);url.searchParams.set("mode",on?"dark":"light");frame.src=url.href})
  dark.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#'+(on?'sun':'moon')+'"/></svg>'
  }
  dark.onclick=()=>{theme(!document.body.classList.contains('dark'));localStorage.setItem('admin-theme',document.body.classList.contains('dark')?'dark':'light')}
@@ -281,7 +282,7 @@ if(admin){
        link(t("ماژول‌ها","Modules"),"#registry")
        link("OpenAPI","/admin/docs/"+doc+"/openapi.json")
        const frame=document.createElement("iframe")
-       frame.title="Scalar · "+doc;frame.src="/admin/docs/"+doc+"?panel=1"
+       frame.title="Scalar · "+doc;frame.src="/admin/docs/"+doc+"?panel=1&mode="+(document.body.classList.contains("dark")?"dark":"light")
        reference.append(frame)
      }
    }

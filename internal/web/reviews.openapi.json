@@ -395,11 +395,12 @@
                   "reply": {
                     "type": "string",
                     "maxLength": 1000,
-                    "description": "Optional staff response. Allowed only when approving."
+                    "description": "Omit approve to reply privately while pending. Publication preserves the reply. A rejection cannot include a new reply."
                   }
                 },
-                "required": [
-                  "approve"
+                "anyOf": [
+                  {"required": ["approve"]},
+                  {"required": ["reply"]}
                 ]
               }
             }
