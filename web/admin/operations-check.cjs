@@ -380,6 +380,37 @@ async function run() {
     await pickChoice(l("#payments .resource-bar select"),"wallet")
     assert.ok((await filtered).ok())
     console.log("PASS wallet payment filter")
+    const postFinance=async(path,data)=>{
+      const r=await p.request.post("/v1/api/"+path,{headers:{"X-Carvanak":"1"},data})
+      assert.ok(r.ok(),path+" "+await r.text())
+      return r.status()===204?null:r.json()
+    }
+    const source={customerId:buyer.id,items:[{itemId:product.id,quantity:1,fee:120000,price:120000,netPrice:120000}]}
+    const {ids}=await postFinance("Order/Batch",{orders:[source,source]})
+    assert.equal(new Set(ids).size,2)
+    for(const action of ["CloseBatch","UncloseBatch"]){
+      await postFinance("Order/"+action,{ids})
+      for(const id of ids)assert.equal((await (await p.request.get("/v1/api/Order/"+id)).json()).closed,action==="CloseBatch")
+    }
+    console.log("PASS batch order creation, close, reopen and readback")
+    await p.goto("/admin#invoices")
+    await p.reload()
+    const area=l("#invoices")
+    await area.locator(".advanced").click()
+    await pickChoice(area.locator("form select").first(),"post /v1/api/Invoice/BasedOnQuotation")
+    await relation(area,"quotationId",/./)
+    const converting=p.waitForResponse(r=>r.url().endsWith("/Invoice/BasedOnQuotation"))
+    await area.locator(".execute:visible").click()
+    await l(".confirm-submit").click()
+    const converted=await converting
+    assert.ok(converted.ok(),await converted.text())
+    const original=converted.request().postDataJSON()
+    assert.ok(ids.includes(original.quotationId))
+    assert.equal((await postFinance("Invoice/BasedOnQuotation",original)).id,(await converted.json()).id)
+    await paper.waitFor()
+    console.log("PASS quotation conversion and idempotent retry")
+    await postFinance("Invoice/Batch",{invoices:[documentData,documentData]})
+    console.log("PASS batch invoices")
 
     // Seed only the queue response. Read receipts go through real authenticated SQLite.
     let notices=[{id:"notice-one",item:"product",text:"نظر اول"}]
@@ -461,6 +492,33 @@ async function run() {
       await partner.getByText(title,{exact:true}).first().waitFor()
     }
     console.log("PASS create/edit referral type")
+    // Seed only this run's fresh database. Exercise decisions and readback through HTTP.
+    const sql=query=>require("node:child_process").execFileSync("sqlite3",[dir+"/shop.db",".timeout 5000",query],{encoding:"utf8"}).trim()
+    const uuid=require("node:crypto").randomUUID
+    const member=uuid()
+    sql(`INSERT INTO referral_referrers(id,owner,type_id,code,document) SELECT '${member}','qa',id,'TEST614','{}' FROM referral_types WHERE key='agent614' COLLATE NOCASE LIMIT 1`)
+    const refs=[uuid(),uuid()]
+    for(const id of refs){
+      const doc={id,purchaseId:uuid(),referrerId:member,amount:100000,commissionPercent:6,commission:6000,status:"accrued",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}
+      sql(`INSERT INTO referral_attributions(id,purchase,member,status,document) VALUES('${id}','${doc.purchaseId}','${member}','accrued','${JSON.stringify(doc)}')`)
+    }
+    await pickChoice(l("#referrals .resource-list"),"get /attributions/search")
+    for(const action of ["settle","cancel"]){
+      const row=l("#referrals .dt :is(tbody tr,.dt-records article)").filter({hasText:"در انتظار تسویه"}).first()
+      await row.getByRole("button",{name:"جزئیات"}).click()
+      await l('#referrals [data-action="post /attributions/'+action+'"]').click()
+      if(action==="settle")await typeForm.locator("[name=settlementRef]").fill("QA614")
+      const changed=p.waitForResponse(r=>r.url().endsWith("/attributions/"+action))
+      await typeForm.locator(".execute").click()
+      await l(".confirm-submit").click()
+      const res=await changed
+      assert.ok(res.ok(),await res.text())
+      const updated=await res.json()
+      assert.equal(updated.status,action==="settle"?"settled":"cancelled")
+      assert.equal(sql("SELECT status FROM referral_attributions WHERE id='"+updated.id+"'"),updated.status)
+      await l("#referrals .dt :is(tbody tr,.dt-records article)").filter({hasText:action==="settle"?"تسویه‌شده":"لغوشده"}).first().waitFor()
+    }
+    console.log("PASS settlement and cancellation persisted")
     await p.goto("/admin#licenses")
     const licenses=l("#licenses")
     await licenses.locator(".add-action").first().click()
@@ -484,6 +542,14 @@ async function run() {
     await submitAction(licenses,"post /licenses/revoke",f=>f.locator("[name=reason]").fill("پایان آزمایش"))
     assert.equal(await licenses.locator('[data-action="post /licenses/renew"]').count(),0)
     console.log("PASS license issue, amendment, suspend, resume, renew and revoke")
+    await p.reload()
+    await licenses.locator(".advanced").click()
+    await pickChoice(licenses.locator("form select").first(),"post /signing-keys/rotate")
+    const rotated=p.waitForResponse(r=>r.url().endsWith("/signing-keys/rotate"))
+    await issueKey.locator(".execute").click()
+    await l(".confirm-submit").click()
+    assert.ok((await rotated).ok())
+    console.log("PASS rotate disposable tenant signing key")
     await p.goto("/admin#messages")
     const messages=l("#messages")
     await messages.locator(".advanced").click()
@@ -547,6 +613,11 @@ async function run() {
       403,
     );
     assert.notEqual((await staff.request.get("/admin/api/team")).status(), 200);
+    for(const path of ["Invoice/Batch","Order/CloseBatch","Receipt","Payment/Refund"]){
+      const denied=await staff.request.post("/v1/api/"+path,{headers:{"X-Carvanak":"1"},data:{}})
+      assert.equal(denied.status(),403,path)
+    }
+    console.log("PASS restricted staff cannot mutate financial records")
     await l("#team form [type=checkbox]").uncheck();
     await click("ذخیره همکار");
     await click("ویرایش همکار");

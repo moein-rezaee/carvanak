@@ -18,7 +18,7 @@ function option(row){
  if(["Payment","Order","Invoice"].includes(p.kind)){
   const stamp=new Date(row.date||row.createdAt)
   const date=Number.isNaN(stamp.valueOf())?"":stamp.toLocaleDateString(p.t("fa-IR","en"))
-  const amount=Number(row.amount??row.netPrice)
+  const amount=Number(row.amount??row.netPrice??row.totalAmount)
   const ref=row.number||row.providerTrackingCode||row.providerPaymentId||String(row.id).slice(-8)
   return {value:row.id,label:[ref,row.provider,date,Number.isFinite(amount)?amount.toLocaleString(p.t("fa","en")):""].filter(Boolean).join(" · ")}
  }

@@ -38,6 +38,32 @@ async function run(){
  }
  const before=await storage(p)
  await room(p)
+ const pick=require("./ui/pick.cjs")
+ const route=async(action)=>{
+   const response=p.waitForResponse(r=>r.url().endsWith("/tickets/"+action))
+   const fresh=p.waitForResponse(r=>r.url().includes("/tickets/find?"))
+   await p.locator(action==="triage"?"[data-triage]":"[data-assign]").click()
+   await p.locator(".confirm-submit").click()
+   assert.equal((await response).status(),204)
+   return (await (await fresh).json()).ticket
+ }
+ await p.locator("[data-routing]").click()
+ for(const width of [390,1440]){
+   await p.setViewportSize({width,height:900})
+   await p.screenshot({path:out+"/routing"+width+".png"})
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
+ const assigned=await route("assign")
+ assert.ok(assigned.assigneeId)
+ await p.locator("[data-routing]").click()
+ await pick(p.locator(".ticket-routing select[name=priority]"),"High")
+ await pick(p.locator(".ticket-routing select[name=category]"),"Billing")
+ const updated=await route("triage")
+ assert.equal(updated.priority,"High")
+ assert.equal(updated.category,"Billing")
+ await p.locator("[data-routing]").click()
+ assert.ok(!(await route("release")).assigneeId)
+ console.log("PASS assign, triage, release")
  await p.locator(".write-bar textarea").fill("آزمون بازیابی دو پیوست")
  await p.locator(".inbox input[multiple]").setInputFiles([7,1100000].map((n,i)=>({name:"part"+i+".txt",mimeType:"text/plain",buffer:Buffer.alloc(n,65+i)})))
  await p.route("**/tickets/upload?**",r=>r.request().url().includes("offset=1048576")?r.abort():r.continue())

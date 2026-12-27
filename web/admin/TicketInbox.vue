@@ -4,6 +4,7 @@ import {ref,watch,onMounted,onUnmounted,nextTick} from "vue"
 import {send} from "./operations"
 import {ask} from "./ui/confirm"
 import MessageComposer from "./ui/MessageComposer.vue"
+import SelectBox from "./ui/SelectBox.vue"
 import Glyph from "./ui/Glyph.vue"
 const p=defineProps(["base","write","t","initial"])
 const tickets=ref([]),room=ref(),text=ref(""),file=ref(),error=ref(""),busy=ref(false),loading=ref(false),more=ref(false),sentinel=ref(),history=ref()
@@ -52,7 +53,7 @@ async function open(row,refresh=false){
   Object.assign(row,data.ticket,{lastText:data.messages?.at(-1)?.text})
   row.unread=0
   if(!refresh){
-   text.value="";file.value=null;error.value="";draft.value=undefined
+   routing.value=null;text.value="";file.value=null;error.value="";draft.value=undefined
    if(p.write){
     const saved=await recoverTicket(row.id).catch(()=>null)
     if(token!==seq)return
@@ -63,13 +64,21 @@ async function open(row,refresh=false){
   if(changed&&history.value)history.value.scrollTop=history.value.scrollHeight
  }catch(e){if(token===seq)failure(e)}
 }
+const routing=ref(null)
+const categories={Technical:"فنی",Billing:"مالی",Training:"آموزش",Feature:"درخواست قابلیت",Other:"سایر"}
+const prompts={
+ assign:["این تیکت به شما واگذار شود؟","Assign this ticket to yourself?"],
+ release:["مسئول تیکت برداشته شود؟","Release this ticket?"],
+ triage:["دسته و اولویت ذخیره شود؟","Save category and priority?"],
+ close:["تیکت بسته شود؟","Close ticket?"],reopen:["تیکت باز شود؟","Reopen ticket?"]
+}
 async function apply(action){
  if(busy.value)return
  const id=room.value.ticket.id
- if(action!=="reply"&&!await ask(action==="close"?p.t("تیکت بسته شود؟","Close ticket?"):p.t("تیکت باز شود؟","Reopen ticket?")))return
+ if(action!=="reply"&&!await ask(p.t(...prompts[action])))return
  busy.value=true;error.value=""
  try{
-  const data={id}
+  const data=action==="triage"?{id,...routing.value}:{id}
   let transfer
   if(action==="reply"){
    data.text=text.value.trim()
@@ -79,6 +88,7 @@ async function apply(action){
    }
   }
   await send(path(action),"post",data)
+  routing.value=null
   if(action==="reply"){
    text.value="";file.value=null
    if(transfer)await transfer.clear().catch(()=>{})
@@ -113,7 +123,14 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
   <div class="chat-head"><button class="to-chats" :aria-label="t('فهرست','List')" :disabled="busy" @click="room=null;seq++"><Glyph name="chevron-left"/></button>
    <span class="avatar">{{(room.ticket.ownerName||"؟").slice(0,1)}}</span><strong>{{room.ticket.ownerName}}<small>{{room.ticket.subject}}</small></strong>
    <span class="priority" :class="room.ticket.priority">{{priority(room.ticket.priority)}}</span>
+   <button v-if="write && room.ticket.status!=='Closed'" :disabled="busy" data-routing :aria-expanded="!!routing" @click="routing=routing?null:{category:room.ticket.category,priority:room.ticket.priority}">{{room.ticket.assigneeName||t("مدیریت تیکت","Manage ticket")}}</button>
    <button v-if="write" :disabled="busy" @click="apply(room.ticket.status==='Closed'?'reopen':'close')">{{room.ticket.status==="Closed"?t("بازگشایی","Reopen"):t("بستن تیکت","Close ticket")}}</button>
+   <div v-if="routing&&write" class="ticket-routing">
+    <button :disabled="busy" data-assign @click="apply(room.ticket.assigneeId?'release':'assign')">{{room.ticket.assigneeId?t("حذف مسئول","Release"):t("واگذاری به من","Assign to me")}}</button>
+    <label>{{t("دسته","Category")}}<SelectBox><select name="category" v-model="routing.category"><option v-for="(label,key) in categories" :value="key">{{t(label,key)}}</option></select></SelectBox></label>
+    <label>{{t("اولویت","Priority")}}<SelectBox><select name="priority" v-model="routing.priority"><option v-for="k in ['Low','Normal','High','Urgent']" :value="k">{{priority(k)}}</option></select></SelectBox></label>
+    <button :disabled="busy" data-triage @click="apply('triage')">{{t("ذخیره","Save")}}</button>
+   </div>
   </div>
   <div ref="history" class="history" role="log">
    <article v-for="m in room.messages" :key="m.id" :class="{out:m.author==='Support',note:m.isInternal}">
@@ -134,3 +151,8 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
  <p v-else>{{t("یک گفتگو را انتخاب کنید.","Select a conversation.")}}</p>
 </div>
 </template>
+
+<style scoped>
+.ticket-routing{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.ticket-routing label{display:grid;gap:3px;flex:1 1 115px;min-width:0}
+</style>

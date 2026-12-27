@@ -351,7 +351,7 @@ export function operations(doc, mod, t, write, owner, anchor) {
     )
       continue;
     if (mod === "integration" && !path.startsWith("/integration/")) continue;
-    if (mod === "payment" && path === "/v1/api/Payment") continue;
+    if (mod === "payment" && ["/v1/api/Payment","/v1/api/Payment/Refund"].includes(path)) continue;
     if (
       mod === "licensing" &&
       (/\/licenses\/(verify|activate)$/.test(path) ||

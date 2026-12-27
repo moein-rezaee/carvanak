@@ -242,7 +242,7 @@ const cols = computed(() => {
         p.module==="payment"&&key==="status"?([null,t("ایجادشده","Created"),t("در انتظار","Pending"),t("موفق","Succeeded"),t("ناموفق","Failed"),t("لغوشده","Cancelled"),t("منقضی","Expired")][v]||v):
         key==="customerType"&&[1,2].includes(Number(v))?(Number(v)===1?t("حقیقی","Individual"):t("حقوقی","Company")):typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) :
         /At(Utc)?$/.test(key)&&typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString(t("fa-IR","en"),{dateStyle:"short",timeStyle:"short"}):
-        p.module==="referral"&&key==="status"&&[1,2].includes(v)?(v===1?t("فعال","Active"):t("معلق","Suspended")):v,
+        p.module==="referral"&&key==="status"&&["settled","accrued","cancelled"].includes(v)?t(({settled:"تسویه‌شده",accrued:"در انتظار تسویه",cancelled:"لغوشده"})[v],v):p.module==="referral"&&key==="status"&&[1,2].includes(v)?(v===1?t("فعال","Active"):t("معلق","Suspended")):v,
     }));
 });
 const base = computed(() => doc.value?.servers?.[0]?.url || "");
@@ -259,6 +259,7 @@ const links = computed(() =>
       !(p.module==="order" && a.path.endsWith(selectedRow.value?.closed?"/Close":"/Unclose")) &&
       !(p.module==="licensing" && selectedRow.value?.status==="Revoked" && a.method!=="get") &&
       !(p.module==="licensing" && (a.path.endsWith("/resume")&&selectedRow.value?.status!=="Suspended" || a.path.endsWith("/suspend")&&selectedRow.value?.status!=="Active")) &&
+      !(a.path.startsWith("/attributions/") && selectedRow.value?.status!=="accrued") &&
       !a.path.endsWith("/upload") &&
       !a.path.endsWith("/download"),
   ),
@@ -381,6 +382,7 @@ async function run() {
           body.value.paymentId ||
           body.value.code,
         a.path==="/licenses/renew"&&!body.value.expiresAtUtc?t("با تاریخ خالی مجوز بدون انقضا خواهد بود.","An empty date removes expiry."):"",
+        a.path.startsWith("/attributions/")&&contextRow.value?t("کمیسیون","Commission")+" "+Number(contextRow.value.commission).toLocaleString(t("fa","en"))+" "+(body.value.settlementRef||""):"",
         standalone.value?receiptTotal.value.toLocaleString(t("fa","en")):"",
         receiving.value?t("با ثبت رسید، فاکتور تسویه می‌شود.","This receipt settles the invoice."):"",
         body.value.broadcast ? t("ارسال به همه", "Broadcast to everyone") : "",
@@ -443,7 +445,7 @@ async function run() {
           try{result.value=await send(url(view));notice.value=t("تغییر ثبت شد.","Saved.")}
           catch{error.value=t("تغییر ثبت شد. فهرست را دوباره باز کنید.","Saved. Reopen the list.")}
         }
-      }else if ((a.path==="/v1/api/Invoice"||wallet.value) && out?.id){
+      }else if ((["/v1/api/Invoice","/v1/api/Invoice/BasedOnQuotation","/v1/api/Invoice/BasedOnOrder"].includes(a.path)||wallet.value) && out?.id){
         const view=ops.value.find(x=>x.method==="get"&&x.path===(wallet.value?"/v1/api/Order/{id}":"/v1/api/Invoice/{id}"))
         if(view){
           choose(view)
@@ -571,7 +573,7 @@ const selectedRow = computed(
             <WalletOrder v-if="wallet" v-model="body" :t="t"/>
             <InvoiceEditor v-if="issuing" v-model="body" :t="t"/>
             <OpField
-              v-for="(s, k) in (issuing||wallet)?{}:receiving?Object.fromEntries(Object.entries(op.schema.properties).filter(([k])=>['drafts','date','description','discount'].includes(k))):op.schema.properties" v-show="!(standalone&&['idempotencyKey','invoiceId'].includes(k)) && !(contextRow&&k==='id'&&module==='licensing') && !(listState&&op.method==='put'&&((module==='referral'&&k==='id')||(module==='discount'&&k==='code'))) && (op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k))"
+              v-for="(s, k) in (issuing||wallet)?{}:receiving?Object.fromEntries(Object.entries(op.schema.properties).filter(([k])=>['drafts','date','description','discount'].includes(k))):op.schema.properties" v-show="!(standalone&&['idempotencyKey','invoiceId'].includes(k)) && !(contextRow&&k==='id'&&['licensing','referral'].includes(module)) && !(listState&&op.method==='put'&&((module==='referral'&&k==='id')||(module==='discount'&&k==='code'))) && (op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k))"
               :key="'b' + k"
               :schema="s"
               :doc="doc"
@@ -679,6 +681,7 @@ const selectedRow = computed(
             ></template
           ></template
         >
+        <p v-if="module==='payment' && selectedRow?.status===3 && write" role="note">{{t("برای استرداد، مرجع پرداخت و مبلغ را با پنل درگاه سپ تطبیق دهید و بازپرداخت را همان‌جا انجام دهید. استرداد خودکار در دسترس نیست.","Verify the reference and amount in the SEP dashboard and issue the refund there. Automatic refunds are unavailable.")}}</p>
         <div class="op-actions" v-if="selectedRow">
           <button
             v-for="a in links" :data-action="a.key"
