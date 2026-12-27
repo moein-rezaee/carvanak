@@ -14,6 +14,7 @@ async function run(){
  context.setDefaultTimeout(7500)
  const page=async(width=1440)=>{
    const p=await context.newPage()
+   require("./ui/evidence.cjs")(p)
    p.on("pageerror",e=>console.error(e.message))
    p.on("response",r=>{if(r.status()>=400)console.error(new URL(r.url()).pathname,r.status())})
    await p.setViewportSize({width,height:900})

@@ -265,6 +265,7 @@ onUnmounted(() => document.removeEventListener("pointerdown", outside));
         <div
           v-for="o in group.rows"
           :key="o.value"
+          :data-value="o.value"
           role="option"
           :id="id + '-opt' + o.index"
           :aria-selected="chosen(o)"

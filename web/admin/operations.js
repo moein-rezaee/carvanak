@@ -81,7 +81,7 @@ customerType:"نوع مشتری",createdAt:"تاریخ ایجاد",updatedAt:"ت
   referenceNumber: "شماره مرجع",
   refNum: "شماره مرجع بانک",
   resNum: "شماره درخواست",
-  purchaseId: "شناسه خرید",
+  purchaseId: "فاکتور پرداخت‌شده",
   purchaseRef: "مرجع خرید",
   settlementRef: "مرجع تسویه",
   templateKey: "نام الگوی پیامک",
@@ -385,7 +385,12 @@ export function operations(doc, mod, t, write, owner, anchor) {
         method.toUpperCase() + " · " + parts.join(" / "),
       );
       const content = o.requestBody?.content || {};
-      const schema = resolve(doc, content["application/json"]?.schema || {});
+      let schema = resolve(doc, content["application/json"]?.schema || {});
+      // The owner endpoint accepts a paid invoice and code. Tenant fields belong to the partner API.
+      if (path === "/attributions/record" && mod === "referral") {
+        const { purchaseId, code } = schema.properties
+        schema = { type: "object", properties: { purchaseId, code }, required: ["purchaseId", "code"] }
+      }
       const params = (o.parameters || []).filter((p) =>
         ["path", "query"].includes(p.in) && !(path==="/tickets/search"&&p.name==="preview"),
       );

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import SelectBox from "./ui/SelectBox.vue"
-import TermTree from "./ui/TermTree.vue"
+import DataTable from "./ui/DataTable.vue"
+import RowAction from "./ui/RowAction.vue"
+import Glyph from "./ui/Glyph.vue"
 import {ask} from "./ui/confirm"
 import { ref, computed } from "vue";
 import MediaPicker from "./MediaPicker.vue";
@@ -69,13 +71,30 @@ const paths = computed(() => {
 });
 const brands = computed(() => terms.value.filter((v) => v.kind === "brand"));
 const attrs = computed(() => terms.value.filter((v) => v.kind === "attribute"));
-const entries = computed(() =>
-  active.value === "category"
-    ? paths.value
-    : active.value === "brand"
-      ? brands.value
-      : attrs.value,
-);
+const entries = computed(()=>{
+ const parents=new Map(paths.value.map(x=>[x.id,x.name]))
+ return terms.value.filter(x=>x.kind===active.value).map(x=>({
+ id:x.id,name:x.name,slug:x.slug,position:x.position,
+ parent:parents.get(x.parent||"")||t("ریشه","Root"),
+ type:types.find(([key])=>key===x.type)?.[1]||"—"
+ }))
+})
+const columns=computed(()=>[
+ {key:"name",label:t("نام","Name")},
+ ...(active.value==="category"?[{key:"parent",label:t("مسیر والد","Parent path")}]:[]),
+ ...(active.value==="attribute"?[{key:"type",label:t("نوع مقدار","Value type")}]:[{key:"slug",label:t("نامک","Slug")}]),
+ {key:"position",label:t("ترتیب","Position"),type:"number" as const}
+])
+function invalidParent(id:string){
+ const byId=new Map(terms.value.map(x=>[x.id,x.parent]))
+ const seen=new Set<string>()
+ while(id&&!seen.has(id)){
+  if(id===edit.value?.id)return true
+  seen.add(id)
+  id=byId.get(id)||""
+ }
+ return false
+}
 async function request(path: string, method = "GET", data?: object) {
   const res = await fetch("/api/v1/catalog/" + path, {
     method,
@@ -163,8 +182,8 @@ function save() {
     message.value = t("ذخیره شد.", "Saved.");
   });
 }
-async function remove() {
-  const v = edit.value!;
+async function remove(id:string) {
+  const v = terms.value.find(x=>x.id===id)!;
   if (!await ask(t("حذف شود؟ ", "Delete? ") + v.name)) return;
   run(async () => {
     await request("terms/" + v.id, "DELETE", { revision: v.revision });
@@ -230,29 +249,22 @@ function assign() {
         )
       }}
     </summary>
-    <nav>
-      <button
-        v-for="[key, title] in tabs"
-        :key="key"
-        type="button"
-        :disabled="busy"
-        :aria-pressed="active === key"
-        @click="selectTab(key)"
-      >
-        {{ title }}
-      </button>
-    </nav>
+    <div class="resource-bar" v-if="!edit">
+      <SelectBox><select class="resource-list" :value="active" :disabled="busy" :aria-label="t('نوع فهرست','List type')" @change="selectTab(($event.target as HTMLSelectElement).value)">
+        <option v-for="[key,title] in tabs" :key="key" :value="key">{{title}}</option>
+      </select></SelectBox>
+      <button v-if="active!=='group'" type="button" class="add-action" :disabled="busy" @click="start()"><Glyph name="plus"/>{{t("افزودن","Add")}}</button>
+    </div>
+    <div class="term-heading" v-else><strong>{{edit.id?t("ویرایش","Edit"):t("افزودن","Add")}} · {{tabs.find(x=>x[0]===active)?.[1]}}</strong>
+    <button class="return-list" :aria-label="t('بازگشت به فهرست','Back to list')" @click="edit=undefined"><Glyph name="chevron-left"/></button></div>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="message" role="status">{{ message }}</p>
     <div v-if="ready" class="tax-grid" :inert="busy">
       <template v-if="active !== 'group'">
-        <div>
-          <button type="button" class="add-action" @click="start()">
-            {{ t("افزودن", "Add") }}
-          </button>
-          <TermTree :key="active" :nodes="active==='category'?tree:entries" :selected="edit?.id" :t="t" @pick="start"/>
-        </div>
-        <form v-if="edit" :key="edit.id" @submit.prevent="save">
+        <DataTable v-if="!edit" :key="active" :columns="columns" :rows="entries" :title="tabs.find(x=>x[0]===active)?.[1]" row-key="id" :views="['table','cards']" :features="{actions:true,filters:true}" :locale="t('fa','en')" @open="start($event.id)">
+          <template #actions="{row}"><RowAction icon="pencil" :label="t('ویرایش','Edit')" @click="start(row.id)"/><RowAction icon="trash" tone="danger" :label="t('حذف','Delete')" @click="remove(row.id)"/></template>
+        </DataTable>
+        <form v-else :key="edit.id" class="term-editor" @submit.prevent="save">
           <Field
             v-model="edit.name"
             :label="t('نام', 'Name')"
@@ -285,7 +297,7 @@ function assign() {
               <option
                 v-for="p in paths"
                 :key="p.id"
-                :disabled="p.id === edit.id"
+                :disabled="invalidParent(p.id)"
                 :value="p.id"
               >
                 {{ p.name }}
@@ -342,23 +354,8 @@ function assign() {
               >{{ t("هر گزینه در یک سطر", "One option per line")
               }}<textarea required rows="4" v-model="choices" /></label
           ></template>
-          <button>{{ t("ذخیره", "Save") }}</button><button
-            type="button"
-            class="link"
-            v-if="edit.id"
-            @click="remove"
-          >
-            {{ t("حذف", "Delete") }}
-          </button>
+          <div class="term-actions"><button type="submit" class="add-action"><Glyph name="check"/>{{ t("ذخیره", "Save") }}</button></div>
         </form>
-        <p v-else>
-          {{
-            t(
-              "یک مورد را انتخاب کنید یا مورد تازه بسازید.",
-              "Select an entry or create one.",
-            )
-          }}
-        </p>
       </template>
       <template v-else>
         <div>

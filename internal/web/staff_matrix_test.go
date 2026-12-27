@@ -45,14 +45,20 @@ func TestAdminPermissionMatrix(t *testing.T) {
 		// Other grants cannot change the result. Test all four local states
 		// against all four states of every other module, including reserved ones.
 		for _, other := range registered.modules {
-			if other.ID == module {
-				continue
-			}
+			// The diagonal exercises all other modules simultaneously.
 			for mask := 0; mask < 16; mask++ {
 				staff.scopes = []string{}
 				for bit, scope := range []string{module + ".read", module + ".write", other.ID + ".read", other.ID + ".write"} {
 					if mask&(1<<bit) != 0 {
-						staff.scopes = append(staff.scopes, scope)
+						if bit >= 2 && other.ID == module {
+							for _, peer := range registered.modules {
+								if peer.ID != module && delegable(peer.ID) {
+									staff.scopes = append(staff.scopes, peer.ID+scope[len(module):])
+								}
+							}
+						} else {
+							staff.scopes = append(staff.scopes, scope)
+						}
 					}
 				}
 				for _, pattern := range patterns {
@@ -87,4 +93,32 @@ func TestAdminPermissionMatrix(t *testing.T) {
 			t.Fatal(id)
 		}
 	}
+}
+
+// Exhaust the transition table. Every prefix of any role's scope list
+// ends in one of these four states, including repeated or reordered grants.
+func TestRoleScopeTransitions(t *testing.T) {
+	count := 0
+	for _, target := range registered.modules {
+		id := target.ID
+		for state := accessBits(0); state < 4; state++ {
+			for _, source := range registered.modules {
+				for i, verb := range []string{"read", "write", "unknown"} {
+					want := state
+					if source.ID == id && i < 2 {
+						want |= 1 << i
+					}
+					got := state.add(source.ID+"."+verb, id+".read", id+".write")
+					if got != want {
+						t.Fatalf("%s %d + %s.%s: got %d want %d", id, state, source.ID, verb, got, want)
+					}
+					count++
+				}
+			}
+		}
+	}
+	if count == 0 {
+		t.Fatal("empty role transition matrix")
+	}
+	t.Logf("%d permission transitions", count)
 }

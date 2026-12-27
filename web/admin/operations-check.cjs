@@ -12,7 +12,7 @@ async function run() {
   await new Promise((resolve) => socket.close(resolve));
   const dir = fs.mkdtempSync("bin/catalog-test-");
   const start = (disabled = "") =>
-    spawn("./bin/qa63", ["-data", dir, "-addr", address], {
+    spawn(process.env.ADMIN_TEST_SMS==="1"?"./bin/qa614-sms":"./bin/qa63", ["-data", dir, "-addr", address], {
       env: {
         CARVANAK_DISABLED_MODULES: disabled,
         PATH: process.env.PATH,
@@ -31,6 +31,7 @@ async function run() {
       viewport: { width: 1280, height: 910 },
     });
     p.setDefaultTimeout(4500);
+    require("./ui/evidence.cjs")(p)
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     const l = (s) => p.locator(s);
@@ -280,6 +281,7 @@ async function run() {
       const section=["CustomerCategory","LegalCustomer","RealCustomer"].includes(kind)?"customers":"inventory"
       const field=kind==="RealCustomer"?"firstName":kind==="LegalCustomer"?"companyName":"title"
       await p.goto("/admin#"+section)
+      await p.reload()
       const area=l("#"+section)
       const list=area.locator(".resource-list")
       if(await area.locator(".return-list:visible").count())await area.locator(".return-list").click()
@@ -385,11 +387,40 @@ async function run() {
       assert.ok(r.ok(),path+" "+await r.text())
       return r.status()===204?null:r.json()
     }
+    async function fillFields(root,data){
+      for(const [name,value] of Object.entries(data)){
+        if(Array.isArray(value)){
+          const group=root.locator('[data-array="'+name+'"]').first()
+          for(const [i,row] of value.entries()){
+            const rows=group.locator(":scope > .nested-row")
+            if(await rows.count()<=i)await group.locator(":scope > button").click()
+            await fillFields(rows.nth(i),typeof row==="object"?row:{[name]:row})
+          }
+          continue
+        }
+        const picker=root.locator('[data-relation="'+name+'"]').first()
+        if(await picker.count()){
+          await picker.getByRole("combobox").click()
+          await picker.locator('[role=option][data-value="'+value+'"]').click()
+        }else{
+          const field=root.locator('[name="'+name+'"]').first()
+          if(await field.count())await field.fill(String(value))
+        }
+      }
+    }
+    async function submitUI(section,path,data){
+      console.log("SUBMIT",path)
+      const form=await advancedAction(section,"post /v1/api/"+path)
+      await fillFields(form,data)
+      const r=await commitAction(form,"POST","/v1/api/"+path)
+      assert.ok(r.ok(),path+" "+r.status()+" "+(await r.text()).slice(0,120))
+      return r.status()===204?null:r.json()
+    }
     const source={customerId:buyer.id,items:[{itemId:product.id,quantity:1,fee:120000,price:120000,netPrice:120000}]}
-    const {ids}=await postFinance("Order/Batch",{orders:[source,source]})
+    const {ids}=await submitUI("orders","Order/Batch",{orders:[source,source]})
     assert.equal(new Set(ids).size,2)
     for(const action of ["CloseBatch","UncloseBatch"]){
-      await postFinance("Order/"+action,{ids})
+      await submitUI("orders","Order/"+action,{ids})
       for(const id of ids)assert.equal((await (await p.request.get("/v1/api/Order/"+id)).json()).closed,action==="CloseBatch")
     }
     console.log("PASS batch order creation, close, reopen and readback")
@@ -409,14 +440,15 @@ async function run() {
     assert.equal((await postFinance("Invoice/BasedOnQuotation",original)).id,(await converted.json()).id)
     await paper.waitFor()
     console.log("PASS quotation conversion and idempotent retry")
-    await postFinance("Invoice/Batch",{invoices:[documentData,documentData]})
+    const saleForBatch=(await getPage("SaleType"))[0]
+    await submitUI("invoices","Invoice/Batch",{invoices:[documentData,documentData].map(d=>({...d,saleTypeId:(saleForBatch.id)}))})
     console.log("PASS batch invoices")
-    const regular=await postFinance("Order",source)
-    const byOrder=await postFinance("Invoice/BasedOnOrder",{orderId:regular.id})
+    const regular=await submitUI("orders","Order",source)
+    const byOrder=await submitUI("invoices","Invoice/BasedOnOrder",{orderId:regular.id})
     assert.equal((await postFinance("Invoice/BasedOnOrder",{orderId:regular.id})).id,byOrder.id)
     const item={itemId:product.id,saleTypeId:(await getPage("SaleType"))[0].id,quantity:1,requestedQty:1}
-    await postFinance("Item/ValidateBatch",[product.id])
-    for(const path of ["Price/ResolveBatch","Stock/CheckAvailabilityBatch","Catalog/CheckoutValidate"])await postFinance(path,{items:[item]})
+    await submitUI("inventory","Item/ValidateBatch",{items:[product.id]})
+    for(const path of ["Price/ResolveBatch","Stock/CheckAvailabilityBatch","Catalog/CheckoutValidate"])await submitUI("inventory",path,{items:[item]})
     console.log("PASS order invoice retry, item, price, stock and checkout validations")
 
     // Seed only the queue response. Read receipts go through real authenticated SQLite.
@@ -512,12 +544,17 @@ async function run() {
     const sql=query=>require("node:child_process").execFileSync("sqlite3",[dir+"/shop.db",".timeout 5000",query],{encoding:"utf8"}).trim()
     const uuid=require("node:crypto").randomUUID
     const member=uuid()
-    sql(`INSERT INTO referral_referrers(id,owner,type_id,code,document) SELECT '${member}','qa',id,'TEST614','{}' FROM referral_types WHERE key='agent614' COLLATE NOCASE LIMIT 1`)
+    sql(`INSERT INTO referral_referrers(id,owner,type_id,code,document) SELECT '${member}','qa',id,'TEST614',json_object('id','${member}','code','TEST614','typeId',id,'ownerId','qa','displayName','همکار تست','active',json('true')) FROM referral_types WHERE key='agent614' COLLATE NOCASE LIMIT 1`)
     for(const action of ["suspend","activate"]){
-      const response=await postFinance("referrers/"+action,{id:member})
+      const form=await advancedAction("referrals","post /referrers/"+action)
+      await fillFields(form,{id:member})
+      const result=await commitAction(form,"POST","/referrers/"+action)
+      assert.ok(result.ok(),await result.text())
+      const response=await result.json()
       assert.equal(response.active,action==="activate")
     }
     console.log("PASS suspend and activate referrer")
+    await p.reload()
     const refs=[uuid(),uuid()]
     for(const id of refs){
       const doc={id,purchaseId:uuid(),referrerId:member,amount:100000,commissionPercent:6,commission:6000,status:"accrued",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}
@@ -540,6 +577,11 @@ async function run() {
       await l("#referrals .dt :is(tbody tr,.dt-records article)").filter({hasText:action==="settle"?"تسویه‌شده":"لغوشده"}).first().waitFor()
     }
     console.log("PASS settlement and cancellation persisted")
+    const recordForm=await advancedAction("referrals","post /attributions/record")
+    await fillFields(recordForm,{purchaseId:sql("SELECT id FROM invoice_invoices WHERE paid_by IS NOT NULL LIMIT 1"),code:"TEST614"})
+    const recorded=await commitAction(recordForm,"POST","/attributions/record")
+    assert.ok(recorded.ok(),await recorded.text())
+    console.log("PASS paid invoice referral")
     await p.goto("/admin#licenses")
     const licenses=l("#licenses")
     await licenses.locator(".add-action").first().click()
@@ -647,13 +689,32 @@ async function run() {
     assert.deepEqual(errors, []);
     console.log("PASS owner role and restrictions");
     const headers={"X-Carvanak":"1"}
+    const verifiedId=uuid()
+    sql(`INSERT INTO payment_payments(id,user_id,purpose,reference,provider,status,created,updated,done,version,document) VALUES('${verifiedId}','${subject}',1,'qa614',1,3,1,1,1,1,'${JSON.stringify({id:verifiedId,userId:subject,status:3,provider:1,amount:120000,Done:true})}')`)
+    await submitUI("payments","Payment/Verify",{paymentId:verifiedId,referenceNumber:"qa614"})
+    if(process.env.ADMIN_TEST_SMS==="1")await submitUI("messages","Notifications/Business",{phoneNumber:"09120000000",templateKey:"order",parameters:["614"]})
     const verify=await p.request.post("/v1/api/Payment/Verify",{headers,data:{paymentId:uuid(),referenceNumber:"test"}})
     assert.equal(verify.status(),404)
-    const push=await p.request.post("/v1/api/Push/Send",{headers,data:{userId:subject,title:"آزمایش",body:"اعلان تستی"}})
-    assert.ok(push.ok(),await push.text())
+    await submitUI("messages","Push/Send",{userId:subject,title:"آزمایش",body:"اعلان تستی"})
     const sms=await p.request.post("/v1/api/Notifications/Business",{headers,data:{phoneNumber:"09120000000",templateKey:"otp",parameters:["test"]}})
     assert.equal(sms.status(),403)
     console.log("PASS missing payment, no-subscriber push and restricted SMS template")
+    async function advancedAction(section,key){
+      await p.goto("/admin#"+section)
+      await p.reload()
+      const area=l("#"+section)
+      const toggle=area.locator(".advanced")
+      await toggle.waitFor()
+      if(await toggle.getAttribute("aria-expanded")!=="true")await toggle.click()
+      await pickChoice(area.locator(".action-form > label select").first(),key)
+      return area.locator(".action-form")
+    }
+    async function commitAction(form,method,path){
+      const response=p.waitForResponse(r=>r.request().method()===method && new URL(r.url()).pathname.endsWith(path))
+      await form.locator(".execute").click()
+      await l(".confirm-submit").click()
+      return response
+    }
     const failures=[]
     const openRemoval=await p.request.delete("/v1/api/Order/"+ids[1],{headers})
     assert.equal(openRemoval.status(),409)
@@ -667,12 +728,20 @@ async function run() {
     for(const [kind,id] of [["Order",ids[1]],...await Promise.all(["Price","Phone","Address","City","Province","Country","LegalCustomer","RealCustomer","CustomerCategory","Stock","SaleType","Currency","Unit","Item"].map(async k=>[k,isolated[k]||(await getPage(k))[0]?.id]))]){
       if(!id){failures.push("no "+kind);continue}
       const path="/v1/api/"+kind+"/"+id
-      const removed=await p.request.delete(path,{headers})
+      const section=kind==="Order"?"orders":/^(Item|Stock|SaleType|Currency|Unit|Price)$/.test(kind)?"inventory":"customers"
+      const form=await advancedAction(section,"delete /v1/api/"+kind+"/{id}")
+      const picker=form.locator('[data-relation="id"]')
+      const options=await p.request.get("/v1/api/"+kind+"/Paged?pageSize=100"+(kind==="Item"?"&includeInactive=true":"")+"&pageNumber=1")
+      const index=(await options.json()).items.findIndex(row=>row.id===id)
+      assert.ok(index>=0,kind)
+      await picker.getByRole("combobox").click()
+      await picker.getByRole("option").nth(index).click()
+      const removed=await commitAction(form,"DELETE",path)
       const found=await p.request.get(path)
       if(!removed.ok()||found.ok()&&(await found.json()).isActive!==false)failures.push(kind+" "+removed.status()+"/"+found.status())
       else console.log("PASS remove",kind)
     }
-    const others=await p.request.delete("/admin/api/sessions/others",{headers})
+    const others=await commitAction(await advancedAction("team","delete /admin/api/sessions/others"),"DELETE","/admin/api/sessions/others")
     assert.ok(others.ok(),await others.text())
     assert.ok((await p.request.get("/admin/api/me")).ok())
     console.log("PASS revoke other sessions")

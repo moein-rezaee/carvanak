@@ -1071,3 +1071,33 @@ body.nav-small .admin-hint{text-align:left}
  #app .commerce-doc td{text-align:start}
  #app .commerce-doc td::before{color:var(--muted)}
 }
+
+/* Common list header and query drawer */
+#app .list-tools,#app .term-heading,#app #taxonomy .resource-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .list-tools :is(.resource-bar,.op-actions){margin:0;width:auto}
+#app .list-tools .op-actions:empty,#app .list-tools:empty{display:none}
+#app .list-tools .server-filter{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;color:white;background:var(--primary)}
+body[data-mode=admin] #app .server-query{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));align-items:start;gap:16px 10px;padding:12px 0;background:none}
+#app .server-query .op-actions{grid-column:1/-1}
+#app .term-heading{justify-content:space-between}
+#app #taxonomy .tax-grid:has(>.term-editor,>.dt){display:block}
+body[data-mode=admin] #app #taxonomy .term-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;max-width:920px;margin:12px 0;padding:16px}
+#app #taxonomy .term-editor>*{min-width:0;margin:0}
+#app #taxonomy .term-editor :is(.pair,.term-actions){grid-column:1/-1}
+#app #taxonomy .term-actions button{width:auto;background:var(--positive);color:white}
+#app .commerce-doc .paper-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,36%);gap:18px;margin-block-start:14px;align-items:start}
+#app .commerce-doc .paper-foot dl{max-width:none;margin:0}
+#app .commerce-doc .paper-foot dl div{align-items:center;padding:5px 10px}
+#app .commerce-doc .paper-foot :is(dt,dd){border:0;padding:0;margin:0}
+#app .commerce-doc .paper-note{color:var(--muted);padding-block:6px}
+#app .commerce-doc .paper-sign{display:none}
+@media screen and (max-width:650px){
+ body[data-mode=admin] #app #taxonomy .term-editor,#app .commerce-doc .paper-foot{grid-template-columns:minmax(0,1fr);gap:10px;padding:0}
+}
+@media print{
+ #app .commerce-doc .paper-sign{display:flex;justify-content:space-between;padding:18mm 12mm 0;break-inside:avoid}
+ #app .commerce-doc .paper-foot{break-inside:avoid}
+ #app .commerce-doc thead{display:table-header-group}
+ #app .commerce-doc .paper-foot dl div:last-child{border-top:1pt solid}
+}
+body[data-mode=admin] #app .op dialog.ck-drawer{inset-block:0;margin-block:0;max-height:100dvh;border-radius:0;border:0}

@@ -203,6 +203,7 @@ const cols = computed(() => {
     (k) =>
       k !== "_idx" &&
       !(["referral","customer","discount","invoice","order","payment","catalog","licensing"].includes(p.module)&&(/Id$/.test(k)||k==="id")) &&
+      !(p.module==="payment" && ["callbackUrl","returnUrl"].includes(k)) &&
       display.value.some((r) => r[k] != null && typeof r[k] !== "object"),
   );
   const first = [
@@ -264,6 +265,17 @@ const links = computed(() =>
       !a.path.endsWith("/download"),
   ),
 );
+const filtering=ref(false),draftFilters=ref({})
+const filterFields=computed(()=>op.value?.method==="get"?op.value.params.filter(k=>k.in==="query"&&!["pageSize","pageNumber","purpose"].includes(k.name)):[])
+const applied=computed(()=>filterFields.value.filter(k=>params.value[k.name]!=null&&params.value[k.name]!==""))
+function applyFilters(reset=false){
+ const next={...params.value}
+ for(const {name} of filterFields.value)next[name]=reset?undefined:draftFilters.value[name]
+ if(paged.value)next.pageNumber=1
+ params.value=next
+ filtering.value=false
+ run()
+}
 const page = computed(() => Number(params.value.pageNumber) || 1);
 const paged = computed(() =>
   op.value?.params.some((k) => k.name === "pageNumber"),
@@ -516,6 +528,7 @@ const selectedRow = computed(
           <button v-if="write&&result?.activeSessions>1" @click="launch(ops.find(a=>a.path==='/admin/api/sessions/others'))"><Glyph name="log-out"/>{{t("خروج سایر نشست‌ها","End other sessions")}}</button>
         </div>
         <template v-if="op">
+        <div class="list-tools">
         <div v-if="module==='payment'&&op===homeOp&&!detail" class="resource-bar">
           <SelectBox><select v-model="params.purpose" :disabled="busy" :aria-label="t('نوع پرداخت','Payment purpose')" @change="move(1-page)">
            <option value="">{{t('همهٔ پرداخت‌ها','All payments')}}</option><option value="wallet">{{t('شارژ کیف پول','Wallet top-ups')}}</option><option value="checkout">{{t('خرید','Checkout')}}</option>
@@ -530,9 +543,17 @@ const selectedRow = computed(
         <div class="op-actions">
           <template v-if="!returning">
             <Button class="add-action" v-for="a in (grouped&&op!==homeOp?additions.filter(x=>x===insertAction):additions)" :key="a.key" :disabled="busy" @click="launch(a)"><Glyph name="plus" :size="16"/>{{a.title}}</Button>
-            <button type="button" class="link advanced" :aria-expanded="advanced" @click="advanced=!advanced">{{t("فیلترها و عملیات دیگر","Filters and more actions")}}</button>
+            <button type="button" class="link advanced" :aria-expanded="advanced" @click="advanced=!advanced">{{t("عملیات پیشرفته","Advanced actions")}}</button>
           </template>
         </div>
+        <button class="server-filter" v-if="!returning&&!advanced&&filterFields.length" :disabled="busy" @click="draftFilters={...params};filtering=true"><Glyph name="funnel"/>{{t("فیلتر","Filter")}} {{applied.length||""}}</button>
+        </div>
+        <Overlay v-if="filtering" v-model="filtering" drawer :title="t('فیلتر همهٔ صفحات','Filter all pages')">
+         <form class="server-query" @submit.prevent="applyFilters()">
+          <OpField v-for="k in filterFields" :key="k.name" :schema="k.schema" :doc="doc" :field="k.name" v-model="draftFilters[k.name]" :path="op.path" :t="t"/>
+          <div class="op-actions"><Button type="submit">{{t("اعمال فیلتر","Apply")}}</Button><button type="button" class="link" @click="applyFilters(true)">{{t("پاک کردن","Clear")}}</button></div>
+         </form>
+        </Overlay>
         <component :is="quick?Overlay:'div'" v-bind="quick?{modelValue:true,title:op.title}:{}" @update:model-value="v=>{if(!v)back()}">
         <Notice v-if="quick && error" tone="danger">{{error}}</Notice>
         <form v-show="advanced || module!=='identity' && (op.method!=='get' || !selectedRow) && ((op!==homeOp&&!grouped) || (!rows && !busy))" class="action-form" :data-method="op.method" @submit.prevent="run">
@@ -608,7 +629,7 @@ const selectedRow = computed(
         </component>
         <TicketInbox v-if="module==='ticketing' && op===homeOp && rows && !advanced" :initial="result" :base="base" :t="t" :write="write" />
         <template v-else-if="rows && !detail">
-          <small v-if="paged && rows.length">{{ t('جست‌وجو، فیلتر و مرتب‌سازی جدول روی همین صفحه انجام می‌شود.', 'Table search, filters and sorting apply to this page.') }}</small>
+          <small v-if="paged && rows.length">{{ t('جست‌وجو و مرتب‌سازی در صفحهٔ فعلی', 'Search and sort this page.') }}</small>
           <DataTable
             v-if="cols.length"
             :key="selected + page"
@@ -618,7 +639,7 @@ const selectedRow = computed(
             row-key="_idx"
             @open="openRow"
             :views="['table', 'cards']"
-            :features="{ actions:true, filters:true, hide:true, density:true, reorder:true, pin:true, persist:true, pagination:!paged, size:!paged }"
+            :features="{ actions:true, filters:!paged, hide:true, density:true, reorder:true, pin:true, persist:true, pagination:!paged, size:!paged }"
             :storage-key="anchor+'-'+selected"
             :locale="t('fa', 'en')"
           >

@@ -13,8 +13,9 @@ const invoice=computed(()=>p.module==="invoice")
 const title=computed(()=>payment.value?p.t("گزارش پرداخت","Payment report"):invoice.value?p.t("فاکتور فروش","Invoice"):p.t("سفارش","Order"))
 const address=computed(()=>customer.value?.addresses?.find(a=>a.id===p.record.addressId))
 const buyer=computed(()=>[customer.value?.companyName,customer.value?.firstName,customer.value?.lastName].filter(Boolean).join(" "))
-const columns=[["quantity","تعداد","Qty"],["fee","فی","Unit price"],["price","مبلغ","Gross"],["discount","تخفیف","Discount"],["tax","مالیات","Tax"],["duty","عوارض","Duty"],["addition","اضافات","Extra"],["netPrice","خالص","Net"]]
-const totals=computed(()=>columns.slice(2).filter(([k])=>p.record[k]!=null))
+const fields=[["quantity","تعداد","Qty"],["fee","فی","Unit price"],["price","مبلغ","Gross"],["discount","تخفیف","Discount"],["tax","مالیات","Tax"],["duty","عوارض","Duty"],["addition","اضافات","Extra"],["netPrice","خالص","Net"]]
+const columns=computed(()=>fields.filter(([k])=>!["tax","addition","duty","discount"].includes(k)||p.record.items?.some(x=>Number(x[k]))))
+const totals=computed(()=>fields.slice(2).filter(([k])=>p.record[k]!=null&&(k==="price"||k==="netPrice"||Number(p.record[k]))))
 const status=computed(()=>payment.value?["",p.t("ایجادشده","Created"),p.t("در انتظار","Pending"),p.t("موفق","Succeeded"),p.t("ناموفق","Failed"),p.t("لغوشده","Cancelled"),p.t("منقضی","Expired")][p.record.status]:invoice.value?(p.record.isPaid?p.t("پرداخت شده","Paid"):p.t("پرداخت نشده","Unpaid")):(p.record.closed?p.t("بسته","Closed"):p.t("باز","Open")))
 watch(()=>p.record,async(r,_,cleanup)=>{
  let stale=false
@@ -64,8 +65,12 @@ function print(){window.print()}
    <td v-for="[k,fa,en] in columns" :key="k" :data-label="t(fa,en)">{{num(line[k])}}</td>
   </tr></tbody></table>
   <p v-if="!record.items?.length">{{t("قلمی در سند ثبت نشده است.","No lines recorded.")}}</p>
-  <dl><div v-for="[k,fa,en] in totals" :key="k"><dt>{{t(fa,en)}}</dt><dd>{{num(record[k])}}</dd></div></dl>
-  <p v-if="record.description">{{record.description}}</p>
+  <div class="paper-foot"><div class="paper-note">
+   <strong>{{t("تعداد اقلام","Lines")}} · {{num(record.items?.length||0)}}</strong>
+   <p v-if="record.description">{{record.description}}</p>
+   <p v-if="record.notes && record.notes!==record.description">{{record.notes}}</p>
+  </div><dl><div v-for="[k,fa,en] in totals" :key="k"><dt>{{t(fa,en)}}</dt><dd>{{num(record[k])}}</dd></div></dl>
+  </div><div class="paper-sign">{{t("امضای فروشنده","Seller signature")}} <span>{{t("امضای خریدار","Buyer signature")}}</span></div>
  </template>
 </div>
 </template>

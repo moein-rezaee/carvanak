@@ -150,7 +150,7 @@ async function run() {
       }
       await click("ذخیره");
       await l("#taxonomy [role=status]").waitFor();
-      const entry=l("#taxonomy .tax-entry").filter({hasText:name}).first()
+      const entry=l("#taxonomy .dt tbody tr").filter({hasText:name}).first()
       await entry.click()
       const pos=l("#taxonomy form input[type=number]").first()
       await pos.fill("3")
@@ -160,15 +160,16 @@ async function run() {
       await l("#taxonomy form").waitFor({state:"detached"})
       await entry.click()
       assert.equal(await pos.inputValue(),"3")
+      await l("#taxonomy .return-list").click()
       console.log("PASS edit term",name)
     };
     await add("سفر");
     await add("کوله", "سفر");
-    await click("برند");
+    await pickChoice(l("#taxonomy .resource-list"),"brand");
     await add("پارس");
-    await click("ویژگی");
+    await pickChoice(l("#taxonomy .resource-list"),"attribute");
     await add("جنس");
-    await click("اتصال به محصول");
+    await pickChoice(l("#taxonomy .resource-list"),"group");
     await l(".tax-entry").first().click();
     const form = l(".tax-grid>form");
     await pickChoice(form.locator("select").first(),{ label: "پارس" });

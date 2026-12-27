@@ -80,7 +80,33 @@ func visibleModules(r *http.Request) []module {
 	return out
 }
 func granted(scopes []string, id string, write bool) bool {
-	return delegable(id) && (slices.Contains(scopes, id+".write") || !write && slices.Contains(scopes, id+".read"))
+	if !delegable(id) {
+		return false
+	}
+	readKey, writeKey := id+".read", id+".write"
+	var state accessBits
+	for _, scope := range scopes {
+		state = state.add(scope, readKey, writeKey)
+	}
+	return state&canWrite != 0 || !write && state&canRead != 0
+}
+
+type accessBits uint8
+
+const (
+	canRead accessBits = 1 << iota
+	canWrite
+)
+
+// A permission decision depends only on the two grants for the requested module.
+func (state accessBits) add(scope, readKey, writeKey string) accessBits {
+	switch scope {
+	case readKey:
+		return state | canRead
+	case writeKey:
+		return state | canWrite
+	}
+	return state
 }
 func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
 	manage := func(w http.ResponseWriter, r *http.Request) {
