@@ -1385,9 +1385,39 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
   text-align:center;padding:0;font-variant-numeric:tabular-nums;cursor:pointer;
  }
  body[data-mode=admin] #app .module-index .page-size [role=option] {
-  display:grid;grid-template-columns:1fr 14px;gap:2px;text-align:center;padding-inline:4px;
+  display:grid;grid-template-columns:1fr;place-items:center;text-align:center;padding-inline:4px;
  }
- body[data-mode=admin] #app .module-index .page-size [aria-selected=true] {color:var(--picker-text);font-weight:550}
+ body[data-mode=admin] #app .module-index .page-size [role=option] span[aria-hidden] {display:none}
+ body[data-mode=admin] #app .module-index .page-size [aria-selected=true] {background:var(--picker-active);color:var(--picker-text);font-weight:550}
  body[data-mode=admin] #app .module-index .page-size [role=option]:hover {background:var(--picker-hover)}
- body[data-mode=admin] #app .module-index .page-size [data-active=true] {background:var(--picker-active);color:var(--picker-text)}
+ body[data-mode=admin] #app .module-index .page-size [data-active=true]:not([aria-selected=true]) {background:var(--picker-hover);color:var(--picker-text)}
+}
+@media(min-width:1051px){
+ body[data-mode=admin] #app .module-index .dt-foot .ck-pages {
+  gap:6px;--page-rest:#eef3f9;--page-hover:#d8e7fc;--page-focus:#235595;
+  --page-current:#941c45;--page-disabled:#77869b;
+ }
+ body.dark[data-mode=admin] #app .module-index .dt-foot .ck-pages {
+  --page-rest:#243952;--page-hover:#325777;--page-focus:#246791;
+  --page-current:#b82b57;--page-disabled:#8495ab;
+ }
+ body[data-mode=admin] #app .module-index .dt-foot .ck-pages button {
+  width:32px;height:32px;min-height:32px;min-width:32px;
+  background:var(--page-rest);color:var(--ink);font-size:13px;font-weight:450;
+  border:0;border-radius:8px;outline:none;box-shadow:none;text-decoration:none;filter:none;
+ }
+ body[data-mode=admin] #app .module-index .ck-pages svg {width:18px;height:18px;display:block}
+ body[data-mode=admin] #app .module-index .dt-foot .ck-pages button:disabled {
+  background:transparent;color:var(--page-disabled);opacity:1;cursor:default;
+ }
+ body[data-mode=admin] #app .module-index .dt-foot .ck-pages button:enabled:hover {background:var(--page-hover)}
+ body[data-mode=admin] #app .module-index .dt-foot .ck-pages button[aria-current=page] {
+  background:var(--page-current);color:white;font-weight:550;
+ }
+ body[data-mode=admin] #app .module-index .dt-foot .ck-pages button:enabled:focus-visible {
+  background:var(--page-focus);color:white;
+ }
+ body[data-mode=admin] #app .module-index .dt-foot .ck-pages button[aria-current=page]:focus-visible {
+  background:color-mix(in srgb,var(--page-current) 78%,black);
+ }
 }
