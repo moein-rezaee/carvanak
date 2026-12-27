@@ -34,30 +34,104 @@ const colors = [
   ["coral", "بنفش · رنگ دوم"],
   ["accent", "زعفرانی · تأکید"],
 ];
-app.innerHTML = `<nav class="between">${brand}<div class="row"><a href="controls.html">کنترل‌های تعاملی</a><a href="index.html">فروشگاه</a><a href="product.html">محصول</a><a href="admin.html">پیشخوان</a></div></nav>
-<section class="box"><div class="between"><h1>سیستم طراحی کاروانک</h1><span class="pill">در انتظار تأیید</span></div><p>پیشنهاد پنل مدیریت · نمونهٔ رنگ روی کنترل‌های فعلی</p></section>
+const groups = [
+  [
+    "table",
+    "جدول",
+    "فیلتر از کشوی چپ اعمال می‌شود. سرستون را برای ترتیب صعودی، نزولی یا حذف ترتیب بزنید. با فعال کردن چندستونی یا نگه‌داشتن Shift، ستون بعدی را اضافه کنید. عدد کنار فلش اولویت است.",
+  ],
+  [
+    "button",
+    "دکمه",
+    "یک اقدام اصلی در هر گروه. دکمهٔ آیکونی مربع و هم‌ارتفاع دکمهٔ متنی باشد.",
+  ],
+  [
+    "date",
+    "تاریخ",
+    "ابتدا و انتهای بازه برچسب جدا دارند. پایان پیش از شروع مجاز نیست.",
+  ],
+  [
+    "field",
+    "ورودی متن",
+    "برچسب پایدار بالای ورودی و راهنما زیر آن باشد. تغییر زمینه و رنگ برچسب، فوکوس را نشان می‌دهد.",
+  ],
+  [
+    "select",
+    "کمبوباکس",
+    "عرض فهرست برابر کنترل است. با کلیدهای جهت حرکت کنید، با Enter انتخاب و با Escape ببندید.",
+  ],
+  [
+    "choice",
+    "انتخاب",
+    "سوییچ برای تغییر فوری، چک‌باکس برای انتخاب مستقل و رادیو برای یک گزینه از گروه است.",
+  ],
+  [
+    "validation",
+    "اعتبارسنجی",
+    "خطای قابل اصلاح کنار همان فیلد قرار می‌گیرد. خطا فقط با رنگ منتقل نمی‌شود.",
+  ],
+  [
+    "badge",
+    "نشان",
+    "وضعیت را با عبارت کوتاه بنویسید. حذف برچسب باید نام دسترس‌پذیر داشته باشد.",
+  ],
+  [
+    "notice",
+    "پیام",
+    "اخطار پایدار نزدیک موضوع، تأیید گذرا پس از موفقیت نمایش داده شود.",
+  ],
+  [
+    "loading",
+    "بارگذاری",
+    "ابعاد محتوا را هنگام انتظار حفظ و وضعیت را برای صفحه‌خوان اعلام کنید.",
+  ],
+  [
+    "empty",
+    "نتیجهٔ خالی",
+    "علت خالی بودن را توضیح دهید و مسیر رفع فیلتر را نشان دهید.",
+  ],
+  [
+    "overlay",
+    "پنجره و کشو",
+    "کشو برای تنظیمات زمینه‌ای و پنجره برای تصمیم کوتاه است. پس از بستن، فوکوس به آغازگر برگردد.",
+  ],
+  [
+    "dropdown",
+    "منوی عملیات",
+    "عملیات کم‌کاربرد را گروه‌بندی کنید. نام و میانبر به حرکت ماوس وابسته نباشند.",
+  ],
+  [
+    "tabs",
+    "زبانه و آکاردئون",
+    "زبانه‌ها عرض برابر دارند. عنوان آکاردئون سرتاسر قابل کلیک است و فلش وضعیت باز را نشان می‌دهد.",
+  ],
+  [
+    "pages",
+    "صفحه‌بندی",
+    "در فارسی ابتدا و قبل به راست اشاره می‌کنند. اعداد وسط‌چین و گزینهٔ جاری بدون تیک است.",
+  ],
+  ["path", "مسیر", "از ریشه تا صفحهٔ جاری حرکت کنید. آخرین بخش لینک نیست."],
+  [
+    "sidebar",
+    "ناوبری",
+    "مسیر جاری از هاور قابل تشخیص باشد. زیرگروه‌ها در فارسی از راست تراز شوند.",
+  ],
+];
+app.innerHTML = `<nav class="between"><strong>راهنمای طراحی کاروانک</strong><a href="controls.html">آزمایشگاه کنترل‌ها</a></nav>
+<section class="box"><h1>طراحی رابط فارسی</h1><p>پیدا · متن کنترل ۱۳ تا ۱۴ پیکسل · فاصلهٔ درون گروه ۴ تا ۸ و بین گروه‌ها ۱۲ تا ۱۶ پیکسل</p>
+<p>ارتفاع کوچک، عادی و بزرگ به‌ترتیب ۳۲، ۳۶ و ۴۰ پیکسل است. در هر ردیف، لبه‌های کنترل‌ها با حداکثر یک پیکسل اختلاف هم‌تراز باشند. عنوان، راهنما و خطا ردیف جدا دارند. در عرض کم، گروه کامل به خط بعد می‌رود.</p>
+<p>نیلی برای اقدام اصلی، زعفرانی برای انتخاب و تأکید، بنفش برای اطلاعات مکمل است. موفقیت، هشدار و خطا معنای مستقل دارند. حداقل کنتراست متن عادی ۴٫۵ به ۱ و نشانه‌های ضروری ۳ به ۱ است.</p></section>
 <section class="box"><h2>پالت رنگ</h2><div class="row">${colors.map(([k, n]) => `<div class="swatch"><i style="background:var(--${k})"></i><b>${n}</b><br><small dir="ltr">${getComputedStyle(document.body).getPropertyValue("--" + k)}</small></div>`).join("")}</div></section>
-${rolePanel}<div class="grid"><section class="box"><h2>تایپوگرافی · پیدا</h2><div class="sample">سفر از همین‌جا شروع می‌شود</div><p>هوای خنک کوهستان و یک شب پرستاره در دامنهٔ دماوند.</p><br>${price(4890000)}<p><small>شناسهٔ کالا <bdi dir="ltr">ARV-204</bdi> · موجود در انبار</small></p></section>
-<section class="box"><h2>کنترل‌ها و وضعیت‌ها</h2><div class="row controlset"><button class="btn primary" data-act="sample">${icon("plus")}افزودن</button><button class="btn outline" data-act="sample">پیش‌نمایش</button>${control("heart", "پسندیدن", "fav", "outline")}</div><div class="row"><button disabled class="btn">ناموجود</button><span class="pill" data-tone="info">${icon("truck", 16)}ارسال شده</span></div></section>
-<section class="box"><h2>فرم و بازخورد</h2><label>نام کالا<input value="چادر آروان"></label><label>تعداد<input type="number" value="0" min="1" aria-invalid="true" aria-describedby="hint"></label><small class="error" id="hint">حداقل یک عدد انتخاب کنید.</small></section></div>
-<section class="box"><h2>ترکیب اجزا</h2><div class="row"><a class="box card" href="product.html">${image(0, products[0][0])}<h3>${products[0][0]}</h3>${price(products[0][2])}</a><div class="spec"><p><b>اتم‌ها</b><br>دکمه، آیکون، برچسب و ورودی</p><p><b>ترکیب‌های کوچک</b><br>قیمت با واحد پول، جستجو و انتخاب تعداد</p><p><b>بخش‌های مستقل</b><br>کارت محصول، گالری، نمودار فروش و فهرست سفارش‌ها</p><small>گام فاصله ۴ پیکسل · شعاع کنترل ۱۳، کارت ۲۰ و پنجره ۲۶ پیکسل</small></div></div></section>`;
+${rolePanel}
+<section class="box"><h2>رفتار و کاربرد ۱۷ گروه</h2><div class="guide-index">${groups.map(([id, title, rule]) => `<a href="controls.html#${id}"><strong>${title}</strong><span>${rule}</span></a>`).join("")}</div></section>`;
 actions.sample = () =>
   show("پیش‌نمایش کنترل", "این پنجره با کلید Escape یا دکمهٔ بستن بسته می‌شود.");
-actions.fav = (_, el) => {
-  const v = el.getAttribute("aria-pressed") !== "true";
-  el.setAttribute("aria-pressed", v);
-  el.querySelector("svg").style.fill = v ? "var(--coral)" : "none";
-};
-document.querySelector("[type=number]").oninput = (e) => {
-  const ok = e.target.value !== "" && e.target.validity.valid;
-  e.target.setAttribute("aria-invalid", !ok);
-  document.querySelector("#hint").hidden = ok;
-};
-
 actions.dark = (_, button) => {
   const dark = document.body.classList.toggle("dark");
   document.querySelectorAll(".swatch small").forEach((label, index) => {
-    label.textContent = getComputedStyle(document.body).getPropertyValue("--" + colors[index][0]);
+    label.textContent = getComputedStyle(document.body).getPropertyValue(
+      "--" + colors[index][0],
+    );
   });
   button.innerHTML =
     icon(dark ? "sun" : "moon", 17) + (dark ? "حالت روشن" : "حالت تاریک");

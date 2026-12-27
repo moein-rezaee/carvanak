@@ -59,7 +59,151 @@ async function run() {
             path: out + "/" + id + width + dark + ".png",
           });
           console.log(width, dark, id);
+          const shot = (name) =>
+            page.screenshot({ path: out + "/" + name + width + dark + ".png" });
+          async function checkPopup(selector) {
+            const anchor = find(selector + " .lab-anchor:visible").first();
+            await anchor.locator("button").last().click();
+            const popup = find(".lab-options").first();
+            await popup.waitFor();
+            await page.waitForTimeout(120);
+            assert.ok(
+              Math.abs(
+                (await anchor.boundingBox()).width -
+                  (await popup.boundingBox()).width,
+              ) < 1,
+              selector,
+            );
+            await shot(selector.slice(1));
+            await page.keyboard.press("Escape");
+          }
+          async function aligned(selector, equalWidth = false) {
+            const rects = await find(selector).evaluateAll((nodes) =>
+              nodes.map((el) => el.getBoundingClientRect().toJSON()),
+            );
+            assert.ok(rects.length > 1, selector);
+            for (const rect of rects) {
+              if (equalWidth)
+                assert.ok(Math.abs(rect.width - rects[0].width) <= 1, selector);
+              for (const peer of rects)
+                if (rect.top < peer.bottom && peer.top < rect.bottom)
+                  assert.ok(
+                    Math.abs(rect.top - peer.top) <= 1 &&
+                      Math.abs(rect.bottom - peer.bottom) <= 1,
+                    selector + JSON.stringify(rects),
+                  );
+            }
+          }
+          for (const control of await find(
+            ".stage .ck-button:visible,.stage .ck-field input:visible,.stage textarea:visible,.stage .lab-anchor:visible",
+          ).all()) {
+            assert.equal(
+              await control.evaluate((el) => getComputedStyle(el).borderRadius),
+              "8px",
+              id,
+            );
+          }
           switch (id) {
+            case "field":
+              for (const field of await find(
+                ".stage .ck-field input,.stage textarea",
+              ).all()) {
+                await field.fill("آزمایش متن فارسی");
+                assert.equal(
+                  await field.evaluate(
+                    (el) => getComputedStyle(el).outlineStyle,
+                  ),
+                  "none",
+                );
+              }
+              await shot("focused");
+              break;
+            case "validation":
+              await click(".stage [type=submit]");
+              await find(".stage [aria-invalid=true]").waitFor();
+              await shot("invalid");
+              break;
+            case "table": {
+              await click(".dt-options summary");
+              const boxes = await find(
+                ".dt-presets > button,.dt-presets .lab-anchor",
+              ).evaluateAll((els) =>
+                els.map((e) => [
+                  e.getBoundingClientRect().height,
+                  e.getBoundingClientRect().bottom,
+                ]),
+              );
+              assert.equal(boxes.length, 4);
+              assert.ok(
+                boxes.every(
+                  ([height, bottom]) =>
+                    height === 36 && Math.abs(bottom - boxes[0][1]) <= 1,
+                ),
+                JSON.stringify(boxes),
+              );
+              await shot("settings");
+              await checkPopup(".dt-presets");
+              async function dataMode(text) {
+                await click(".dt-presets .lab-anchor button");
+                await find("[role=option]").filter({ hasText: text }).click();
+              }
+              await dataMode("بارگذاری");
+              await click(".dt-options summary");
+              await find("tbody.lab-skeleton").waitFor();
+              assert.equal(
+                await find(".lab-skeleton tr:first-child td").count(),
+                await find("thead th").count(),
+              );
+              assert.equal(await find(".dt .ck-spin").count(), 0);
+              await shot("skeleton");
+              await click(".dt-options summary");
+              await dataMode("دادهٔ نمونه");
+              await click(".dt-options summary");
+              await aligned(
+                ".dt-primary > :is(.ck-search,.grid-filter,.dt-more-button)",
+              );
+              await aligned(".dt-views button", true);
+              await checkPopup(".page-size");
+              const headings = find("thead th > button");
+              await headings.first().click();
+              await find("thead th[aria-sort=ascending]").waitFor();
+              await headings.nth(1).click({ modifiers: ["Shift"] });
+              assert.match(await headings.nth(1).innerText(), /↑/);
+              await shot("sorted");
+              await headings.first().click();
+              await find("thead th[aria-sort=descending]").waitFor();
+              await headings.first().click();
+              assert.equal(await find("thead th[aria-sort]").count(), 0);
+              await click(".multi-toggle");
+              await headings.first().click();
+              await headings.nth(1).click();
+              assert.equal(await find(".lab-rank").count(), 2);
+              await shot("multi");
+              await click(".lab-sort button:last-child");
+              assert.equal(await find(".lab-rank").count(), 0);
+              await click(".multi-toggle");
+              await click(".grid-filter");
+              await find(".lab-filter").waitFor();
+              assert.equal((await find(".lab-drawer").boundingBox()).x, 0);
+              await aligned(".lab-filter fieldset input[type=number]");
+              await shot("drawer");
+              await checkPopup(".lab-filter");
+              await find(".lab-filter").waitFor();
+              await find(".lab-filter input:not([type]):not([role])")
+                .first()
+                .fill("نگار");
+              await click(".lab-filter [type=submit]");
+              await find(".grid-filter span").first().waitFor();
+              await find("tbody tr")
+                .first()
+                .filter({ hasText: "نگار" })
+                .waitFor();
+              await click(".grid-filter");
+              await find(".lab-filter button")
+                .filter({ hasText: "پاک کردن همه" })
+                .click();
+              break;
+            }
             case "pages":
               await click('.lab-pages [aria-label="بعدی"]');
               await find(".lab-pages [data-selected]")
@@ -210,8 +354,10 @@ async function run() {
               await find("output:not(:empty)").waitFor();
               break;
             case "tabs":
+              await aligned(".lab-tabs button", true);
               await find("[role=tab]").last().click();
               await click(".stack button[aria-expanded]");
+              await shot("expanded");
               break;
             case "notice":
               await click(".stage .ck-button");
@@ -221,7 +367,42 @@ async function run() {
         }
       }
     }
+    await page.goto(
+      pathToFileURL(path.resolve(__dirname, "../preview/system.html")).href,
+    );
+    assert.deepEqual(
+      await find(".guide-index a").evaluateAll((links) =>
+        links.map((a) => a.hash.slice(1)),
+      ),
+      ids,
+    );
+    for (const width of [1100, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const dark of [false, true]) {
+        if (
+          (await page
+            .locator("body")
+            .evaluate((el) => el.classList.contains("dark"))) !== dark
+        )
+          await click('[data-act="dark"]');
+        await page.waitForTimeout(400);
+        console.log(
+          "guide",
+          await find(".guide-index a")
+            .first()
+            .evaluate((el) => [
+              getComputedStyle(el).backgroundColor,
+              getComputedStyle(el.lastChild).color,
+            ]),
+        );
+        await page.screenshot({
+          path: out + "/guide" + width + dark + ".png",
+          fullPage: true,
+        });
+      }
+    }
     assert.deepEqual(errors, []);
+    console.log("PASS");
   } finally {
     await browser.close();
   }

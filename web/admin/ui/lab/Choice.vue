@@ -1,4 +1,5 @@
 <script setup>
+import Glyph from "../Glyph.vue";
 import {
   CheckboxRoot,
   CheckboxIndicator,
@@ -20,7 +21,9 @@ const selected = defineModel();
       :model-value="mixed ? 'indeterminate' : selected"
       @update:model-value="selected = $event"
     >
-      <CheckboxIndicator>{{ mixed ? "−" : "✓" }}</CheckboxIndicator>
+      <CheckboxIndicator
+        ><span v-if="mixed">−</span><Glyph v-else name="check" :size="14"
+      /></CheckboxIndicator>
     </CheckboxRoot>
     <slot />
   </label>

@@ -165,16 +165,15 @@ const sizes = [5, 10, 25, 50];
           <option value="empty">بدون نتیجه</option>
           <option value="error">خطا</option>
         </select></SelectBox>
-      </div>
-      <div>
-        <label
-          >انتخاب ردیف
-          <SelectBox><select v-model="features.selection">
+        <div class="lab-selection">
+          <span>انتخاب ردیف</span>
+          <SelectBox><select aria-label="انتخاب ردیف" v-model="features.selection">
             <option value="">خاموش</option>
             <option value="single">تکی</option>
             <option value="multiple">چندتایی</option>
-          </select></SelectBox></label
-        >
+          </select></SelectBox></div>
+      </div>
+      <div class="lab-features">
         <Choice kind="switch" v-model="remote">شبیه‌سازی سرور</Choice
         ><Choice kind="switch" v-model="ltr">چپ‌چین</Choice>
         <Choice
@@ -208,6 +207,40 @@ const sizes = [5, 10, 25, 50];
       :error="mode === 'error' ? 'ارتباط آزمایشی قطع شد.' : ''"
       @retry="mode = 'ready'"
     >
+      <template #sortTools="{ active, toggle, clear, orders }">
+        <div class="lab-sort">
+          <button type="button" class="multi-toggle" :aria-pressed="active" @click="toggle">
+            <Glyph name="list-filter" :size="16"/>چندستونی
+          </button>
+          <button v-if="orders.length" type="button" @click="clear">پاک کردن ترتیب</button>
+        </div>
+      </template>
+      <template #sortLabel="{ column, order, rank, multi }">
+        {{ column.label }}
+        <span v-if="order" class="lab-rank">
+          <span class="ck-hidden">{{ order.desc ? 'نزولی' : 'صعودی' }}، اولویت</span>
+          <bdi dir="ltr">{{ order.desc ? '↓' : '↑' }}{{ money(rank) }}</bdi>
+        </span>
+        <span v-else aria-hidden="true" class="lab-sort-hint" :class="{enabled:multi}">↕</span>
+      </template>
+      <template #loadingRows="{ columns: shown, features: f, size }">
+        <tbody class="lab-skeleton" aria-hidden="true">
+          <tr v-for="i in Math.min(size,10)" :key="i">
+            <td v-if="f.selection"><i class="square"/></td>
+            <td v-if="f.details"><i class="square"/></td>
+            <td v-for="col in shown" :key="col.key">
+              <div><i v-if="col.key===shown[0].key && f.images" class="photo"/><i/></div>
+            </td>
+            <td v-if="f.actions"><i class="square"/></td>
+          </tr>
+        </tbody>
+      </template>
+      <template #loading="{view}">
+        <span class="ck-hidden" role="status">دریافت سفارش‌ها</span>
+        <div v-if="view!=='table'" class="dt-records lab-skeleton" aria-hidden="true">
+          <article v-for="n in 3" :key="n"><i class="photo"/><i/><i/></article>
+        </div>
+      </template>
       <template #heading="{ row }">{{ row.product }}</template>
       <template #cell-id="{ value }"
         ><strong>‌#{{ money(value) }}</strong></template

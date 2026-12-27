@@ -12,7 +12,7 @@ import Field from "./Field.vue";
 import Choice from "./Choice.vue";
 import {DropdownMenuRoot,DropdownMenuTrigger,DropdownMenuPortal,DropdownMenuContent,DropdownMenuItem,
   RadioGroupRoot,RadioGroupItem,RadioGroupIndicator,TooltipRoot,TooltipTrigger,TooltipPortal,TooltipContent,
-  AccordionRoot,AccordionItem,AccordionTrigger,AccordionContent} from "reka-ui"
+  AccordionRoot,AccordionItem,AccordionHeader,AccordionTrigger,AccordionContent} from "reka-ui"
 import Overlay from "./Overlay.vue";
 import Tabs from "./Tabs.vue";
 import Glyph from "./Glyph.vue";
@@ -236,7 +236,7 @@ const settings = computed(() => ({
     <Toast v-if="toast" :message="messages[toastTone]" :tone="toastTone" :duration="timed?5000:0" @dismiss="toast=false"/>
   </div>
   <div v-else-if="id === 'loading'" class="stack">
-    <template v-if="busy"><Loading skeleton /><Loading /></template>
+    <template v-if="busy"><Loading skeleton /></template>
     <p v-else>۱۲ سفارش دریافت شد.</p>
     <Button variant="outline" @click="busy = !busy">{{
       busy ? "پایان بارگذاری" : "شروع دوباره"
@@ -288,8 +288,8 @@ const settings = computed(() => ({
       >{{
         ["وزن ۳۰۰ گرم", "ارسال رایگان", "تا ۱۲ ماه"][index]
       }}</Tabs><AccordionRoot type="single" collapsible>
-      <AccordionItem value="return"><AccordionTrigger class="btn">شرایط بازگشت <Glyph name="chevron-down"/></AccordionTrigger>
-       <AccordionContent>تا ۷ روز پس از تحویل</AccordionContent>
+      <AccordionItem value="return"><AccordionHeader><AccordionTrigger class="lab-fold">شرایط بازگشت <Glyph name="chevron-down"/></AccordionTrigger></AccordionHeader>
+       <AccordionContent class="lab-answer">تا ۷ روز پس از تحویل</AccordionContent>
       </AccordionItem>
     </AccordionRoot>
   </div>

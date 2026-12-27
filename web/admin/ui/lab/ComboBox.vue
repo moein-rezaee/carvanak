@@ -31,8 +31,10 @@ const props = defineProps({
   placeholder: { default: "انتخاب کنید" },
 });
 const anchor = ref();
+const compact = ref(false);
 const inDialog = ref(false);
 onMounted(() => {
+  compact.value = !!anchor.value?.$el?.closest(".page-size");
   inDialog.value = !!anchor.value?.$el?.closest("dialog");
 });
 const model = defineModel();
@@ -122,6 +124,7 @@ function backspace() {
     <ComboboxPortal :disabled="inDialog">
       <ComboboxContent
         class="lab-popup lab-options"
+        :class="{ 'lab-page-options': compact }"
         position="popper"
         :side-offset="5"
         :collision-padding="10"
@@ -145,7 +148,10 @@ function backspace() {
                 )
               "
             >
-              {{ item.label }}<ComboboxItemIndicator>✓</ComboboxItemIndicator>
+              {{ item.label
+              }}<ComboboxItemIndicator v-if="!compact"
+                ><Glyph name="check" :size="14"
+              /></ComboboxItemIndicator>
             </ComboboxItem>
           </ComboboxGroup>
         </ComboboxViewport>

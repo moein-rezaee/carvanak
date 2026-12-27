@@ -13,6 +13,8 @@ export default {
         if (!importer?.startsWith(root)) return;
         const replacements = [
           "Choice.vue",
+          "Field.vue",
+          "TableFilters.vue",
           "Overlay.vue",
           "ComboBox.vue",
           "Tabs.vue",

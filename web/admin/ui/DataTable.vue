@@ -290,6 +290,13 @@ function drag(e, c) {
 function order(c) {
   return params.value.sort.find((o) => o.key === c.key);
 }
+function toggleMulti() {
+  additive.value = !additive.value;
+  if (!additive.value) sort.value = sort.value.slice(0, 1);
+}
+function clearSort() {
+  sort.value = [];
+}
 function change(c, event) {
   sort.value = cycleSort(
     sort.value,
@@ -372,6 +379,8 @@ const sortKey = ref("");
           }}</span>
         </button>
       </div>
+      <slot v-if="f.sort && f.multiSort && view === 'table'" name="sortTools"
+        :active="additive" :toggle="toggleMulti" :clear="clearSort" :orders="params.sort" />
       <slot name="toolbar" />
     </div>
     <div
@@ -415,7 +424,7 @@ const sortKey = ref("");
       </button>
       <Button
         v-show="more" class="dt-extra"
-        v-if="f.sort && f.multiSort"
+        v-if="f.sort && f.multiSort && (!$slots.sortTools || view !== 'table')"
         :aria-pressed="additive"
         size="sm"
         :variant="additive ? 'soft' : 'outline'"
@@ -693,6 +702,7 @@ const sortKey = ref("");
                   f.multiSort ? 'با Shift چند ستون را مرتب کنید' : c.label
                 "
               >
+                <slot name="sortLabel" :column="c" :order="order(c)" :rank="params.sort.indexOf(order(c))+1" :multi="additive && f.multiSort">
                 {{ c.label }}
                 <span
                   >{{ order(c) ? (order(c).desc ? "↓" : "↑") : ""
@@ -701,7 +711,7 @@ const sortKey = ref("");
                       ? format(sort.indexOf(order(c)) + 1)
                       : ""
                   }}</span
-                ></button
+                ></slot></button
               ><template v-else>{{ c.label }}</template>
               <span
                 class="dt-handle"
@@ -775,9 +785,12 @@ const sortKey = ref("");
               </td></tr
           ></template>
         </tbody>
+        <slot v-if="busy" name="loadingRows" :columns="columns" :features="f" :size="size" />
       </table>
     </div>
-    <div v-if="busy" class="dt-message"><Loading skeleton /><Loading /></div>
+    <template v-if="busy">
+      <slot name="loading" :view="view"><div class="dt-message"><Loading skeleton /><Loading /></div></slot>
+    </template>
     <div v-else-if="error" class="dt-message">
       <Notice tone="danger">{{ error }}</Notice><Button size="sm" @click="retry"
         >تلاش مجدد</Button

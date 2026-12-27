@@ -144,6 +144,11 @@
           font-size: 12px;
         }
       }
+    .guide-index {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:12px}
+      .guide-index a {display:grid;align-content:start;gap:6px;padding:14px;background:var(--soft);border-radius:8px}
+      .guide-index a:hover {background:var(--hover)}
+      .guide-index strong,nav a {color:var(--primary-text)}
+      .guide-index span,section p {color:var(--ink);font-size:14px;line-height:1.9}
     </style>
     <script defer src="icons.js"></script>
     <script defer src="ui.js"></script>

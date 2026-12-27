@@ -28,7 +28,18 @@ const page = defineModel();
     :sibling-count="1"
   >
     <PaginationList v-slot="{ items }" class="ck-pages lab-pages">
-      <PaginationFirst v-if="edges" aria-label="اول">»</PaginationFirst>
+      <PaginationFirst v-if="edges" aria-label="اول"
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m12 6-6 6 6 6m6-12-6 6 6 6" /></svg
+      ></PaginationFirst>
       <PaginationPrev aria-label="قبلی"
         ><Glyph name="chevron-left"
       /></PaginationPrev>
@@ -44,7 +55,18 @@ const page = defineModel();
       <PaginationNext aria-label="بعدی"
         ><Glyph name="chevron-left"
       /></PaginationNext>
-      <PaginationLast v-if="edges" aria-label="آخر">«</PaginationLast>
+      <PaginationLast v-if="edges" aria-label="آخر"
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m12 6-6 6 6 6m6-12-6 6 6 6" /></svg
+      ></PaginationLast>
     </PaginationList>
   </PaginationRoot>
 </template>

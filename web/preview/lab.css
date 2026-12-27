@@ -382,7 +382,7 @@ fieldset {
 #lab .layout {grid-template-columns:224px minmax(0,1fr);gap:28px;padding-block-start:20px}
 #lab aside {padding:10px;border-radius:12px;position:sticky;top:16px;scrollbar-width:thin}
 #lab aside h3 {margin:16px 8px 6px;font-size:12px}
-#lab aside a {font-size:13px;font-weight:400;padding:5px 8px;border-radius:7px;margin-block:4px}
+#lab aside a {font-size:13px;font-weight:400;padding:5px 8px;border-radius:var(--lab-radius);margin-block:4px}
 #lab aside a:hover:not([aria-current]) {background:var(--hover)}
 #lab .find {padding:5px 10px;border-radius:8px;min-height:36px}
 #lab .find input {outline:none;box-shadow:none;border:0;background:transparent;font-size:13px}
@@ -524,3 +524,74 @@ body .lab-choice button[role=switch][data-state=checked] {background:var(--accen
 @media(prefers-reduced-motion:reduce){
   body .lab-choice button[role=switch],.lab-choice [role=switch] span {transition:none}
 }
+
+/* Desktop lab. Reka portals sit outside #lab. */
+.lab-popup.lab-options {box-sizing:border-box;min-width:0;max-width:var(--reka-combobox-trigger-width);overflow-x:hidden;overflow-wrap:anywhere}
+.lab-page-options [role=option] {justify-content:center}
+.lab-choice [role=checkbox] > span {display:grid;place-items:center;line-height:1}
+.lab-choice [role=checkbox] svg {display:block;stroke-width:2.5}
+#lab .lab-pages button svg {width:17px;height:17px;transform:none}
+#lab .lab-pages :dir(rtl):is([aria-label="اول"],[aria-label="قبلی"]) svg,
+#lab .lab-pages :dir(ltr):is([aria-label="آخر"],[aria-label="بعدی"]) svg {transform:rotate(180deg)}
+#lab :is(.lab-tabs,.dt-views) {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:3px}
+#lab :is(.lab-tabs,.dt-views) button {min-width:0;justify-content:center;padding:4px 8px;min-height:32px}
+#lab .lab-fold {display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;background:var(--soft);border:0;border-radius:var(--lab-radius);color:var(--ink);font:inherit}
+#lab .lab-fold:hover {background:var(--hover)}
+.lab-fold[data-state=open] svg {transform:rotate(180deg)}
+.lab-answer {padding:8px 10px;color:var(--muted)}
+.lab-filter {display:grid;gap:14px;min-width:0}
+.lab-filter fieldset {margin:0;padding:0;border:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lab-filter legend {padding:0;margin-bottom:4px;font-weight:600}
+.lab-filter .row {position:sticky;bottom:0;background:var(--bg);padding-block:6px}
+.lab-filter .ck-field {min-width:0;gap:4px}
+.lab-filter .lab-caption {display:block;margin-bottom:4px}
+.lab-filter .ck-field label {color:var(--muted)}
+body[data-mode=admin] :is(#lab,.lab-dialog) .ck-field :is(input,textarea):not([role=combobox]) {box-sizing:border-box;width:100%;padding:6px 10px;border:0;border-radius:var(--lab-radius);background:var(--soft);color:var(--ink);font-size:14px;min-height:36px}
+body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(input,textarea):focus {outline:none!important;box-shadow:none!important}
+body[data-mode=admin] :is(#lab,.lab-dialog) .ck-field :is(input,textarea):focus:not([role=combobox]),.lab-dialog .lab-anchor:focus-within {background:color-mix(in srgb,var(--ink) 10%,var(--soft))}
+#lab thead button:hover {color:var(--primary-text);background:var(--hover)}
+#lab th[aria-sort]:not([aria-sort=none]) button {color:var(--primary-text)}
+@media(forced-colors:active){body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(input,textarea):focus {outline:2px solid Highlight!important}}
+#lab .dt-options .dt-presets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:12px}
+#lab .dt-presets > button,#lab .dt-presets .lab-anchor {height:36px;min-height:36px;width:100%;margin:0;padding-block:0;box-sizing:border-box}
+#lab .dt-presets :is(.choice,.lab-combo,.lab-selection) {width:100%;min-width:0;display:block;margin:0}
+#lab .dt-options .lab-features {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px 12px;align-items:center;margin-top:12px}
+#lab .lab-features .lab-choice {display:flex;align-items:center;justify-content:start;gap:8px;margin:0}
+.dt-presets {container-type:inline-size}
+@container(max-width:620px){#lab .dt-presets > * {grid-column:span 2}}
+
+/* Align the interactive track independently of label and feedback rows. */
+#lab :is(.dt-primary,.dt-presets,.knobs,.demo-row),.lab-filter fieldset {--track:36px;align-items:center}
+#lab .dt-options .dt-presets,#lab .knobs {align-items:end}
+#lab .dt-primary > :is(.ck-search,.ck-button,.dt-more-button),.lab-filter fieldset :is(.ck-field input,.ck-date input) {
+  height:var(--track);min-height:var(--track);box-sizing:border-box;padding-block:0;margin-block:0
+}
+#lab .dt-primary > .ck-search input {min-height:0;height:100%;padding-block:0}
+#lab .dt-primary > .dt-more-button {width:var(--track);display:grid;place-items:center;padding:0}
+#lab .dt-primary > .grid-filter {background:var(--primary-soft);color:var(--primary-text);border:none;box-shadow:none}
+#lab .dt-primary > .grid-filter:hover {background:var(--hover)}
+:is(#lab,.lab-dialog) .ck-field:focus-within label {color:var(--primary-text);font-weight:600}
+.lab-filter fieldset {align-items:start}
+.lab-filter fieldset > .ck-field {display:grid;grid-template-rows:subgrid;grid-row:span 3}
+#lab .knobs .lab-anchor {min-width:0}
+#lab .dt-presets .lab-anchor input {min-width:0}
+#lab .lab-fold {font-size:14px;font-weight:500}
+
+body[data-mode=admin] {--lab-radius:8px}
+body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(.lab-anchor,button:not([role=switch],[role=checkbox],[role=radio]),.ck-search,.find,.ck-date,.ck-field input,.ck-field textarea) {border-radius:var(--lab-radius)}
+#lab .dt-head {flex-wrap:wrap;gap:8px}
+#lab .dt-head h2 {margin-inline-end:auto}
+.lab-sort,.lab-sort button,.lab-skeleton td div {display:flex;align-items:center;gap:6px}
+#lab .lab-sort button {min-height:32px;padding:4px 8px;color:var(--muted);background:var(--soft);border:0;font-size:13px}
+#lab .lab-sort button:hover {background:var(--hover)}
+#lab .lab-sort button[aria-pressed=true],#lab .dt th .lab-rank {background:var(--primary-soft);color:var(--primary-text)}
+#lab .dt th button {display:inline-flex;align-items:center;gap:4px;min-height:32px}
+.lab-rank {padding:1px 5px;border-radius:5px;font-size:12px}
+.lab-sort-hint {opacity:0}
+.lab-sort-hint.enabled,button:is(:hover,:focus-visible) .lab-sort-hint {opacity:1}
+.lab-skeleton i {display:block;width:70%;height:10px;border-radius:4px;background:var(--line)}
+.lab-skeleton tr:nth-child(even) td:nth-child(odd) i:not(.photo,.square) {width:52%}
+.lab-skeleton .square {width:16px;height:16px}
+.lab-skeleton .photo {width:32px;height:32px;flex:none;border-radius:var(--lab-radius)}
+.lab-skeleton td {height:52px}
+.lab-skeleton article {display:grid;gap:12px}
