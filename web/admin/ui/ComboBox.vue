@@ -15,6 +15,7 @@ const props = defineProps({
   multiple: Boolean,
   searchable: Boolean,
   grouped: Boolean,
+  navigation: Boolean,
   clearable: Boolean,
   disabled: Boolean,
   loading: Boolean,
@@ -22,7 +23,7 @@ const props = defineProps({
   placeholder: { default: "انتخاب کنید" },
 });
 const model = defineModel();
-const emit = defineEmits(["search"]);
+const emit = defineEmits(["search","navigate"]);
 const id = useId(),
   root = ref(),
   input = ref(),
@@ -100,6 +101,36 @@ watch(
     if (v) close();
   },
 );
+function toggleList() {
+  input.value.focus()
+  if (open.value) close()
+  else show()
+}
+const popup = ref()
+function placeList() {
+  if (!open.value || !popup.value) return
+  const box = root.value.getBoundingClientRect()
+  const list = popup.value
+  const width = Math.max(box.width, 184)
+  const left = getComputedStyle(root.value).direction === "rtl" ? box.right - width : box.left
+  const above = innerHeight - box.bottom < 190 && box.top > innerHeight - box.bottom
+  Object.assign(list.style, {
+    width: width+"px",
+    left: Math.max(8,Math.min(left,innerWidth-width-8))+"px",
+    top: above ? "auto" : box.bottom+5+"px",
+    bottom: above ? innerHeight-box.top+5+"px" : "auto"
+  })
+}
+watch(open,(visible,_,cleanup)=>{
+  if (!props.navigation || !visible) return
+  placeList()
+  window.addEventListener("scroll",placeList,true)
+  window.addEventListener("resize",placeList)
+  cleanup(()=>{
+    window.removeEventListener("scroll",placeList,true)
+    window.removeEventListener("resize",placeList)
+  })
+},{flush:"post"})
 function show() {
   if (props.disabled || open.value) return;
   open.value = true;
@@ -121,7 +152,8 @@ function pick(item) {
     else model.value = [...values.value, item.value];
     query.value = "";
   } else {
-    model.value = item.value;
+    if (props.navigation) emit("navigate",item.value)
+    else model.value = item.value;
     close();
   }
   input.value.focus();
@@ -194,6 +226,7 @@ onUnmounted(() => document.removeEventListener("pointerdown", outside));
     <label :for="id">{{ label }}</label>
     <div class="ck-entry">
       <input
+        ref="input"
         role="combobox"
         :aria-required="required"
         :required="required && !values.some(v=>v!=null && v!=='')"
@@ -237,16 +270,14 @@ onUnmounted(() => document.removeEventListener("pointerdown", outside));
         :aria-label="open ? 'بستن فهرست' : 'باز کردن فهرست'"
         :disabled="disabled"
         @mousedown.prevent
-        @click="
-          input.focus();
-          open ? close() : show();
-        "
+        @click="toggleList"
       >
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
       </button>
     </div>
     <div
       class="ck-list"
+      ref="popup"
       v-show="open"
       role="listbox"
       :aria-label="label"

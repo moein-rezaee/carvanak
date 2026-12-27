@@ -62,7 +62,9 @@ function mountRegistry(root:HTMLElement, source=root){
      requires:m.dataset.requires?.trim().split(/\s+/).filter(Boolean).map(id=>titles.get(id)||id).join("، ")||"—",
      pages:controls.map(a=>a.text).join(" "),docs:references.map(a=>a.text).join(" "),controls,references}
  })
- createApp(ModuleGrid,{rows:records,t}).mount(root)
+ const grid=createApp(ModuleGrid,{rows:records,t})
+ grid.config.idPrefix="registry"
+ grid.mount(root)
 }
 if(mode==="guides")mountRegistry(document.querySelector<HTMLElement>(".module-index")!)
 else createApp({setup(){

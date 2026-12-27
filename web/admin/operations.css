@@ -1345,3 +1345,36 @@ body.dark[data-mode=admin] dialog.copy-fallback {background:#192d44}
 .copy-fallback::backdrop {background:#07162b66}
 body[data-mode=admin] .copy-fallback input {display:block;width:100%;margin:14px 0;padding:10px;border:0;background:var(--soft);color:var(--ink);text-align:left;outline:none;box-shadow:none}
 body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var(--info-text);background:var(--info-soft)}
+.module-index .module-picker .ck-list {position:fixed;inset:auto;margin:0;z-index:100}
+@media(min-width:1051px){
+ body[data-mode=admin] #app .module-index .module-picker {
+  width:min(100%,150px);margin:0;--picker-field:#eef3f9;--picker-menu:#fff;
+  --picker-hover:#e3edf9;--picker-active:#d1e4ff;--picker-text:#164a88;
+ }
+ body.dark[data-mode=admin] #app .module-index .module-picker {
+  --picker-field:#253952;--picker-menu:#192d44;--picker-hover:#274563;
+  --picker-active:#305b80;--picker-text:#e0f3ff;
+ }
+ body[data-mode=admin] #app .module-index .module-picker .ck-entry {
+  border:0;background:var(--picker-field);min-height:32px;border-radius:8px;
+ }
+ body[data-mode=admin] #app .module-index .module-picker .ck-entry:hover {background:var(--picker-hover)}
+ body[data-mode=admin] #app .module-index .module-picker .ck-entry:focus-within {background:var(--picker-active)}
+ body[data-mode=admin] #app .module-index .module-picker input[role=combobox] {
+  height:32px;padding-inline:10px 0;font:inherit;font-size:13px;font-weight:400;text-align:start;
+ }
+ .module-picker input::placeholder {color:var(--ink);opacity:1}
+ body[data-mode=admin] #app .module-index .module-picker .ck-entry button {
+  width:30px;height:32px;color:var(--picker-text);outline:none;box-shadow:none;
+ }
+ .module-picker [aria-expanded=true]+button svg {transform:rotate(180deg)}
+ body[data-mode=admin] #app .module-index .module-picker .ck-list {
+  border:0;background:var(--picker-menu);border-radius:9px;padding:5px;box-shadow:0 6px 24px #06183230;
+ }
+ body[data-mode=admin] #app .module-index .module-picker [role=option] {
+  font-size:13px;font-weight:400;color:var(--ink);min-block-size:31px;padding:4px 9px;box-shadow:none;
+ }
+ body[data-mode=admin] #app .module-index .module-picker [role=option]+[role=option] {margin-block-start:3px}
+ .module-picker [role=option]:hover {background:var(--picker-hover)}
+ .module-picker [role=option][data-active=true] {background:var(--picker-active);color:var(--picker-text)}
+}
