@@ -1311,3 +1311,37 @@ body[data-mode=admin] .head-queue>div a,body[data-mode=admin] .notice-detail a {
 body[data-mode=admin] .notice-detail {border:0;background:var(--bg);color:var(--ink);width:min(440px,92vw)}
 .notice-detail .notice-content {overflow-wrap:anywhere}
 .notice-detail .notice-content p {white-space:pre-wrap;line-height:1.9;max-height:50vh;overflow:auto}
+@media(min-width:1051px){
+ body[data-mode=admin] .head-queue summary small {
+  display:grid;place-items:center;box-sizing:border-box;inline-size:max-content;min-inline-size:18px;
+  aspect-ratio:1;border-radius:50%;padding:0 3px;line-height:1;font-size:11px;font-weight:550;
+  font-variant-numeric:tabular-nums;inset-block-start:-2px;inset-inline-end:-2px;
+  background:#be2550;color:white;pointer-events:none;
+ }
+}
+@media(min-width:1051px){
+ body[data-mode=admin] :is(.page-tools,#app .module-index .dt) a[href$="/openapi.json"] {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;
+  position:relative;color:var(--info-text);background:var(--info-soft);border:0;outline:none;
+  border-radius:8px;text-decoration:none;box-shadow:none;white-space:nowrap;vertical-align:middle;
+ }
+ body[data-mode=admin] :is(.page-tools,#app .module-index .dt) a[href$="/openapi.json"]:is(:hover,:focus-visible) {
+  background:color-mix(in srgb,var(--info-text) 20%,var(--bg));filter:none;
+ }
+ body[data-mode=admin] a[href$="/openapi.json"]::after {
+  content:"";width:18px;height:18px;margin:0;background:currentColor;color:inherit;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center/contain no-repeat;
+ }
+ body[data-mode=admin] a[href$="/openapi.json"][data-copied]::after {
+  mask:none;background:none;content:"✓";line-height:18px;text-align:center;
+ }
+}
+.copy-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body[data-mode=admin] dialog.copy-fallback {
+ width:min(440px,92vw);padding:22px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);
+ box-shadow:0 12px 40px #07162b38;font-size:14px;
+}
+body.dark[data-mode=admin] dialog.copy-fallback {background:#192d44}
+.copy-fallback::backdrop {background:#07162b66}
+body[data-mode=admin] .copy-fallback input {display:block;width:100%;margin:14px 0;padding:10px;border:0;background:var(--soft);color:var(--ink);text-align:left;outline:none;box-shadow:none}
+body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var(--info-text);background:var(--info-soft)}

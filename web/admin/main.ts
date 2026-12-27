@@ -222,12 +222,43 @@ if(admin){
  theme(localStorage.getItem('admin-theme')==='dark')
  top.append(dark)
  createApp(Overview,{pages,t}).mount('#overview')
+ const copied=document.createElement("span")
+ copied.className="copy-status"
+ copied.setAttribute("role","status")
+ document.body.append(copied)
+ const timers=new WeakMap<HTMLAnchorElement,number>()
  document.addEventListener("click",async event=>{
    const a=(event.target as Element).closest<HTMLAnchorElement>('a[href$="/openapi.json"]')
    if(!a||!a.href.startsWith(location.origin+"/admin/docs/"))return
    event.preventDefault()
-   try{await navigator.clipboard.writeText(a.href);a.dataset.copied="true";setTimeout(()=>delete a.dataset.copied,2000)}
-   catch{window.prompt(t("کپی نشانی","Copy address"),a.href)}
+   if(a.dataset.copying)return
+   a.dataset.copying="true"
+   clearTimeout(timers.get(a))
+   delete a.dataset.copied
+   copied.textContent=""
+   try{
+     await navigator.clipboard.writeText(a.href)
+     const message=t("نشانی کپی شد","Address copied")
+     copied.textContent=message
+     a.dataset.copied=message
+     timers.set(a,window.setTimeout(()=>delete a.dataset.copied,2200))
+   }catch{
+     const dialog=document.createElement("dialog")
+     dialog.className="copy-fallback"
+     const label=document.createElement("label")
+     label.textContent=t("کپی خودکار ممکن نشد. نشانی را دستی کپی کنید.","Automatic copy unavailable. Copy the address manually.")
+     dialog.setAttribute("aria-label",t("کپی نشانی OpenAPI","Copy OpenAPI address"))
+     const field=document.createElement("input")
+     field.readOnly=true;field.dir="ltr";field.value=a.href
+     field.onclick=()=>field.select()
+     label.append(field)
+     const close=document.createElement("button")
+     close.textContent=t("بستن","Close")
+     close.onclick=()=>dialog.close()
+     dialog.onclose=()=>{dialog.remove();a.focus()}
+     dialog.append(label,close);document.body.append(dialog)
+     dialog.showModal();field.select()
+   }finally{delete a.dataset.copying}
  })
  const app=document.getElementById("app")!
  const registry=document.createElement("section")
