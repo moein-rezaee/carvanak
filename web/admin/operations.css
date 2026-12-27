@@ -1467,3 +1467,14 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
  body[data-mode=admin] .workbar .account-nav dialog input:not([readonly]) {background:var(--soft)}
  body[data-mode=admin] .workbar .account-nav dialog input:not([readonly]):focus {background:var(--field-focus)}
 }
+
+@media(min-width:1051px){
+ #overview .dash-title h1 {display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+ #overview .dash-title h1 bdi {font-size:15px;font-weight:450;color:var(--muted);max-inline-size:100%;overflow-wrap:anywhere}
+ #overview .dash-title a {
+  background:var(--control-rest);color:var(--ink);font-weight:500;
+  min-block-size:36px;padding:6px 12px;border-radius:8px;
+ }
+ #overview .dash-title a:hover {background:var(--field-hover)}
+ #overview .dash-title a:focus-visible {background:var(--field-focus);text-decoration:underline;text-underline-offset:4px}
+}

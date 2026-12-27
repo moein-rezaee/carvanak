@@ -1,6 +1,7 @@
 #!/bin/sh
 # Use a fresh disposable copy. The last two tests edit the operator and revoke its session.
 set -eu
+node web/admin/review-coverage.cjs
 test "${DISPOSABLE_ADMIN_TEST:-}" = 1
 export DESKTOP_ONLY=1
 failed=0
