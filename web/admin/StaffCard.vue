@@ -1,11 +1,13 @@
 <script setup>
 import {ref,onMounted} from "vue"
+import Glyph from "./ui/Glyph.vue"
 import Overlay from "./ui/Overlay.vue"
 import {send} from "./operations"
 const {t,owner}=defineProps(["t","owner"])
 const card=ref(),draft=ref({}),open=ref(false),busy=ref(false),error=ref("")
 const endpoint="/admin/api/me"
-onMounted(async()=>{try{card.value=await send(endpoint)}catch{error.value=t("بارگیری نمایه ممکن نشد.","Could not load profile.")}})
+async function load(){error.value="";try{card.value=await send(endpoint)}catch{error.value=t("بارگیری نمایه ممکن نشد.","Could not load profile.")}}
+onMounted(load)
 async function photo(event){
  const f=event.target.files[0]
  event.target.value=""
@@ -28,7 +30,7 @@ async function save(){
  if(busy.value)return
  busy.value=true
  try{
-  const v={name:draft.value.name.trim(),phone:draft.value.phone.replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)&15).trim()}
+  const v={name:(draft.value.name||"").trim(),phone:(draft.value.phone||"").replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)&15).trim()}
   if(draft.value.portrait!==card.value.portrait)v.portrait=draft.value.portrait
   await send(endpoint,"put",v)
   card.value=await send(endpoint);open.value=false
@@ -37,14 +39,16 @@ async function save(){
 }
 </script>
 <template>
-<button class="profile-button" :title="error||t('نمایهٔ من','My profile')" :disabled="!card" @click="draft={...card};error='';open=true">
+<button class="profile-button" aria-haspopup="dialog" :aria-label="t('نمایهٔ من','My profile')+' '+(card?.name||'')" :disabled="!card&&!error" @click="card ? (draft={...card},error='',open=true) : load()">
  <img v-if="card?.portrait" class="staff-photo" :src="'data:image/jpeg;base64,'+card.portrait" alt="">
- <span><b>{{t("کاروانک","Carvanak")}}</b><small>{{card?.name}}</small><bdi v-if="card?.phone">{{card.phone}}</bdi></span>
+ <Glyph v-else class="staff-placeholder" name="user-round" :size="24"/>
+ <span><b>{{t("کاروانک","Carvanak")}}</b><small>{{card?.name || (!card && error ? t("تلاش دوباره","Retry") : t("نمایهٔ من","My profile"))}}</small><bdi dir="ltr" v-if="card?.phone">{{card.phone}}</bdi></span>
 </button>
 <Overlay v-model="open" :title="t('نمایهٔ من','My profile')">
  <form class="staff-card-form" @submit.prevent="save">
   <div class="portrait-editor">
    <img v-if="draft.portrait" class="staff-photo" :src="'data:image/jpeg;base64,'+draft.portrait" alt="">
+   <Glyph v-else class="staff-placeholder" name="user-round" :size="32"/>
    <input hidden ref="photoInput" type="file" accept="image/png,image/jpeg,image/webp" @change="photo">
    <button type="button" :disabled="busy" @click="$refs.photoInput.click()">{{t("انتخاب عکس","Choose photo")}}</button>
    <button type="button" v-if="draft.portrait" :disabled="busy" @click="draft.portrait=''">{{t("حذف عکس","Remove photo")}}</button>

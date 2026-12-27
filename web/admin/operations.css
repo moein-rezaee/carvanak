@@ -1241,3 +1241,49 @@ body[data-mode=admin]>header .workspace-results {
   background:#c33769;
  }
 }
+@media (min-width:1051px) {
+ body[data-mode=admin] .workbar .staff-card>.profile-button {
+  padding:6px;gap:9px;border-radius:8px;outline:none;box-shadow:none;
+ }
+ .staff-card .profile-button span {min-width:0;line-height:1.55}
+ .staff-card .profile-button :is(small,bdi) {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+ .staff-card .profile-button bdi {text-align:start;direction:ltr;width:fit-content;max-width:100%}
+ .staff-card .staff-placeholder {color:var(--info-text);flex:none}
+ .staff-card .profile-button :is(img,svg) {width:34px;height:34px;border-radius:8px;flex:none}
+ .staff-card .profile-button svg {padding:5px;background:var(--info-soft)}
+ body[data-mode=admin].nav-small .workbar .staff-card>.profile-button {justify-content:center;padding:4px;width:42px}
+ body[data-mode=admin] .workbar .staff-card>.profile-button:hover {background:var(--nav-hover)}
+ body[data-mode=admin] .workbar .staff-card>.profile-button:focus-visible {background:var(--nav-focus)}
+ body[data-mode=admin] .workbar .staff-card dialog :is(input,button) {
+  border:0;outline:none;box-shadow:none;min-height:36px;font-size:13px;font-weight:450;
+ }
+ body[data-mode=admin] .workbar .staff-card dialog input:focus {background:var(--nav-focus)}
+ body[data-mode=admin] .workbar .staff-card dialog button:hover {filter:brightness(.93)}
+ body[data-mode=admin] .workbar .staff-card dialog button:focus-visible {background:var(--nav-current)!important;color:white!important}
+ body[data-mode=admin] .workbar .staff-card .portrait-editor button {width:auto;padding:6px 12px}
+ body[data-mode=admin] .workbar .staff-card .portrait-editor button+button {background:var(--danger-soft);color:var(--danger-text)}
+ .staff-card .portrait-editor :is(img,svg) {width:52px;height:52px;border-radius:10px}
+ .staff-card .portrait-editor svg {padding:10px;background:var(--soft)}
+ body.dark[data-mode=admin] .workbar .staff-card dialog {background:#16263b}
+}
+.admin-wordmark {display:none}
+@media (min-width:1051px) {
+ body[data-mode=admin]>header .admin-wordmark {display:block;flex:none;font-size:18px;color:var(--ink);margin-inline-end:6px}
+ .staff-card .profile-button span>b {display:none}
+ .staff-card .profile-button span>small {font-size:13px;font-weight:550}
+ body[data-mode=admin] .workbar .sign-out {
+  background:#fff0f3;color:#a21c42;border:0;box-shadow:none;outline:none;border-radius:8px;
+ }
+ body.dark[data-mode=admin] .workbar .sign-out {background:#43263b;color:#ffb6ca}
+ body[data-mode=admin].nav-small .workbar .sign-out {font-size:0;gap:0;justify-content:center;padding:0}
+ body[data-mode=admin] nav.workbar .sign-out:hover {background:#ad2149;color:white}
+ body[data-mode=admin] nav.workbar .sign-out:focus-visible {background:#831439;color:white}
+ body.dark[data-mode=admin] nav.workbar .sign-out:focus-visible {background:#c03360;color:white}
+ body[data-mode=admin] .workbar .sign-out svg {color:inherit;flex:none}
+ .workbar .logout-error {font-size:12px;color:var(--danger-text);overflow-wrap:anywhere}
+}
+@media (min-width:1051px) {
+ body[data-mode=admin] .workbar :is(.staff-card button,.sign-out):focus-visible {
+  text-decoration:none;filter:none;
+ }
+}

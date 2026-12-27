@@ -26,7 +26,7 @@ async function send(path:string,body:object){
    document.querySelector<HTMLFormElement>('.create-product')?.reset()
    window.dispatchEvent(new Event('product-created'))
    location.hash='products'
- }else location.assign(path==='/logout'?'/':'/admin')
+ }else location.assign('/admin')
  return
  }
  if(admin&&res.status===401){location.reload();return}
@@ -166,7 +166,21 @@ if(admin){
  const logout=document.createElement("button")
  logout.className="sign-out"
  logout.textContent=t("خروج","Sign out")
- logout.onclick=async()=>{logout.disabled=true;await send("/logout",{});logout.disabled=false}
+ const logoutError=document.createElement("span")
+ logoutError.className="logout-error"
+ logoutError.setAttribute("role","alert")
+ logoutError.hidden=true
+ logout.onclick=async()=>{
+  logout.disabled=true
+  logoutError.hidden=true
+  try{
+   const response=await fetch("/logout",{method:"POST",headers:{"Content-Type":"application/json","X-Carvanak":"1"},body:"{}"})
+   if(response.status===204){location.replace("/admin");return}
+  }catch{ /* Keep the current view available for retry. */ }
+  logout.disabled=false
+  logoutError.textContent=t("خروج انجام نشد. دوباره تلاش کنید.","Sign out failed. Try again.")
+  logoutError.hidden=false
+ }
  function icon(el:HTMLElement,name:string,label:string){
     el.title=label;el.setAttribute('aria-label',label)
     el.classList.add('head-icon')
@@ -237,7 +251,7 @@ if(admin){
    document.addEventListener("pointerdown",e=>{if(!queue.contains(e.target as Node))queue.open=false})
    queue.onkeydown=e=>{if(e.key==="Escape"){queue.open=false;summary.focus()}}
  }
- logout.append(document.createTextNode(t("خروج","Sign out")));bar.append(logout)
+ logout.append(document.createTextNode(t("خروج","Sign out")));bar.append(logout,logoutError)
  const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',provinces:'layers',cities:'store',reviews:'messages-square',themes:'store'}
  for(const a of bar.querySelectorAll('a')){
  const id=a.hash.slice(1)
@@ -246,6 +260,10 @@ if(admin){
  const box=document.querySelector<HTMLElement>('.admin-search')!
  box.querySelector('label')!.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="/assets/navigation.svg#search"/></svg>')
  if(mobile.matches)toggle.after(box);else top.prepend(box)
+ const wordmark=document.createElement("strong")
+ wordmark.className="admin-wordmark"
+ wordmark.textContent=t("کاروانک","Carvanak")
+ box.before(wordmark)
  const dark=document.createElement('button')
  dark.type='button'
  dark.setAttribute('aria-label',t('تغییر روشنایی','Toggle theme'))
