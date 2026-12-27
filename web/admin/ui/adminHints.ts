@@ -29,7 +29,12 @@ export function adminHints(){
    tip.hidden=false
    const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight
    let x=r.left+(r.width-w)/2,y=r.top-h-8
-   if(el.closest(".workbar")){
+   if(rail){
+    const edge=rail.getBoundingClientRect()
+    x=rail.matches(":dir(rtl)")?edge.left-w-8:edge.right+8
+    const header=document.querySelector("body > header")?.getBoundingClientRect()
+    y=Math.max(r.top+(r.height-h)/2,(header?.bottom ?? 0)+4)
+   }else if(el.closest(".workbar")){
     x=r.left>w+8?r.left-w-8:r.right+8
     y=r.top+(r.height-h)/2
    }else if(y<6)y=r.bottom+8
@@ -43,6 +48,7 @@ export function adminHints(){
   if(active&&!active.contains((e as FocusEvent).relatedTarget as Node|null))hide()
  })
  document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()})
+ document.addEventListener("input",hide,true)
  document.addEventListener("scroll",hide,true)
  document.addEventListener("click",hide,true)
  window.addEventListener("resize",hide)
