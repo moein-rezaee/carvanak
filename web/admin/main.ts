@@ -122,6 +122,8 @@ if(admin){
  const card=document.createElement("div");card.className="staff-card";bar.prepend(card);createApp(StaffCard,{t,owner:grants.includes("owner")}).mount(card)
  const drawer=document.createElement("dialog")
  drawer.className="nav-drawer"
+ drawer.id="management-drawer"
+ bar.id ||= "management-links"
  drawer.setAttribute("aria-label",t("منوی مدیریت","Management menu"))
  const toggle=document.createElement("button")
  toggle.type="button";toggle.className="nav-toggle"
@@ -129,29 +131,34 @@ if(admin){
  toggle.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#menu"/></svg>'
  const mobile=matchMedia("(max-width:1050px)")
  const close=document.createElement("button")
- close.innerHTML=toggle.innerHTML;close.setAttribute("aria-label",t("بستن منو","Close menu"))
+ close.type="button"
+ close.innerHTML='<svg aria-hidden="true"><use href="/assets/navigation.svg#x"/></svg>';close.setAttribute("aria-label",t("بستن منو","Close menu"))
  close.onclick=()=>drawer.close()
  drawer.append(close)
  const placeholder=document.createComment("workspace")
  bar.before(placeholder);document.body.append(drawer);top.querySelector(".brand")!.replaceWith(toggle)
+ let collapsed=false
+ function syncMenu(){
+   document.body.classList.toggle("nav-small",!mobile.matches && collapsed)
+   toggle.setAttribute("aria-controls",mobile.matches?drawer.id:bar.id)
+   toggle.setAttribute("aria-expanded",String(mobile.matches?drawer.open:!collapsed))
+   toggle.setAttribute("aria-label",mobile.matches?t("باز کردن منو","Open menu"):
+     collapsed?t("گسترش منو","Expand menu"):t("جمع کردن منو","Collapse menu"))
+ }
  function position(){
    drawer.close()
    if(mobile.matches){top.prepend(toggle);drawer.append(bar);card.prepend(close)}
    else {close.remove();placeholder.after(bar);card.prepend(toggle)}
-   toggle.setAttribute("aria-expanded",String(!mobile.matches&&!document.body.classList.contains("nav-small")))
+   syncMenu()
  }
  position();mobile.addEventListener("change",position)
  toggle.onclick=()=>{
-   if(mobile.matches){drawer.showModal();toggle.setAttribute("aria-expanded","true")}
-   else toggle.setAttribute("aria-expanded",String(!document.body.classList.toggle("nav-small")))
+   if(mobile.matches){drawer.showModal();close.focus()}
+   else collapsed=!collapsed
+   syncMenu()
  }
- drawer.onclose=()=>{if(mobile.matches)toggle.setAttribute("aria-expanded","false")}
+ drawer.onclose=()=>{syncMenu();if(mobile.matches&&!drawer.open)toggle.focus({preventScroll:true})}
  drawer.onclick=e=>{if(e.target===drawer)drawer.close()}
- search!.addEventListener("input",()=>{if(mobile.matches&&search!.value&&!drawer.open){
-    drawer.showModal();toggle.setAttribute("aria-expanded","true")
-    drawer.prepend(search!.closest(".admin-search")!);search!.focus()
- }})
- drawer.addEventListener("close",()=>{if(drawer.querySelector(".admin-search"))top.prepend(search!.closest(".admin-search")!)})
  for(const a of bar.querySelectorAll("a")){
     a.setAttribute("aria-label",a.textContent?.trim()||"")
     a.addEventListener("click",()=>{drawer.close();if(location.hash===a.hash)revealPage()})
