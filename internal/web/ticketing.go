@@ -155,7 +155,7 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 				return
 			}
 			for _, m := range ticket.Messages {
-				if m.Attachment != nil && *m.Attachment == "media:"+q["file"] {
+				if (m.Attachment != nil && *m.Attachment == "media:"+q["file"]) || slices.Contains(m.Attachments, "media:"+q["file"]) {
 					deliverMedia(w, r, libraries[0], q["file"], false, false, ticket.ID)
 					return
 				}
@@ -203,7 +203,11 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 					fail(t.Invalid)
 					return
 				}
-				v, e := s.Store.FindTicket(ctx, a, id.String())
+				find := s.Store.FindTicket
+				if auth == nil && r.Header.Get("X-Carvanak") == "1" && (!a.Staff || q["view"] == "chat") {
+					find = s.Store.ReadTicket
+				}
+				v, e := find(ctx, a, id.String())
 				respond(map[string]any{"ticket": v, "messages": v.Messages}, e)
 			case "stats":
 				respond(s.Store.TicketStats(ctx, a, t.Filter{}))

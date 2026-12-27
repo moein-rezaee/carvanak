@@ -254,6 +254,19 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 			}
 		}
 	}
+	if enabled("ticketing") {
+		if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS ticketing_seen(ticket TEXT NOT NULL,staff INTEGER NOT NULL,reader TEXT NOT NULL,seq INTEGER NOT NULL,PRIMARY KEY(ticket,staff,reader))"); e != nil {
+			return e
+		}
+	}
+	if enabled("media") {
+		if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS media_folders(path TEXT PRIMARY KEY)"); e != nil {
+			return e
+		}
+	}
+	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_portraits(actor TEXT PRIMARY KEY,jpeg BLOB NOT NULL)"); e != nil {
+		return e
+	}
 	if _, e = tx.Exec("PRAGMA user_version=26"); e != nil {
 		return e
 	}

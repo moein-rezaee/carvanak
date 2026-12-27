@@ -2580,6 +2580,11 @@
                     "phone": {
                       "type": "string",
                       "maxLength": 20
+                    },
+                    "portrait": {
+                      "type": "string",
+                      "format": "byte",
+                      "description": "Square JPEG up to 320px and 128 KiB. Omit to keep, empty to remove."
                     }
                   }
                 }
@@ -2621,6 +2626,11 @@
                   "phone": {
                     "type": "string",
                     "maxLength": 20
+                  },
+                  "portrait": {
+                    "type": "string",
+                    "format": "byte",
+                    "description": "Square JPEG up to 320px and 128 KiB. Omit to keep, empty to remove."
                   }
                 }
               }

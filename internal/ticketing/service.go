@@ -39,6 +39,7 @@ type Metadata struct {
 	Updated *time.Time `json:"updatedAtUtc"`
 }
 type Ticket struct {
+	Unread   int    `json:"unread,omitempty"`
 	LastText string `json:"lastText,omitempty"`
 	Metadata
 	OwnerName    string    `json:"ownerName"`
@@ -60,6 +61,8 @@ type Ticket struct {
 	Messages   []Message  `json:"-"`
 }
 type Message struct {
+	Attachments []string `json:"attachments,omitempty"`
+	Read        bool     `json:"read,omitempty"`
 	Metadata
 	TicketID   string    `json:"ticketId"`
 	Author     string    `json:"author"`
@@ -80,19 +83,20 @@ type Event struct {
 	Occurred time.Time `json:"occurredAtUtc"`
 }
 type Command struct {
-	Action       string `json:"-"`
-	ID           string `json:"id"`
-	Subject      string `json:"subject"`
-	Order        string `json:"orderId"`
-	Category     string `json:"category"`
-	Priority     string `json:"priority"`
-	Assignee     string `json:"assigneeId"`
-	Body         string `json:"text"`
-	Message      string `json:"message"`
-	Product      string `json:"productSlug"`
-	Attachment   string `json:"attachment"`
-	AssigneeName string `json:"assigneeName"`
-	Internal     bool   `json:"isInternal"`
+	Attachments  []string `json:"attachments,omitempty"`
+	Action       string   `json:"-"`
+	ID           string   `json:"id"`
+	Subject      string   `json:"subject"`
+	Order        string   `json:"orderId"`
+	Category     string   `json:"category"`
+	Priority     string   `json:"priority"`
+	Assignee     string   `json:"assigneeId"`
+	Body         string   `json:"text"`
+	Message      string   `json:"message"`
+	Product      string   `json:"productSlug"`
+	Attachment   string   `json:"attachment"`
+	AssigneeName string   `json:"assigneeName"`
+	Internal     bool     `json:"isInternal"`
 }
 type Filter struct {
 	Preview                                                  bool
@@ -254,13 +258,27 @@ func (t *Ticket) Apply(a Actor, c Command, now time.Time) (Change, error) {
 		if a.Staff {
 			author = "Support"
 		}
-		change.Message = &Message{Metadata: metadata(), TicketID: t.ID, Author: author, AuthorID: a.ID, AuthorName: a.Name, Body: strings.TrimSpace(c.Body), Attachment: optional(c.Attachment), Internal: c.Internal, Posted: now}
+		if len(c.Attachments) > 5 || len(c.Attachments) > 0 && c.Attachment != "" {
+			return Change{}, Invalid
+		}
+		seen := map[string]bool{}
+		for _, key := range c.Attachments {
+			if seen[key] || !strings.HasPrefix(key, "media:m_") || len(key) > 100 {
+				return Change{}, Invalid
+			}
+			seen[key] = true
+		}
+		if len(c.Attachments) > 0 {
+			c.Attachment = c.Attachments[0]
+		}
+		change.Message = &Message{Attachments: c.Attachments, Metadata: metadata(), TicketID: t.ID, Author: author, AuthorID: a.ID, AuthorName: a.Name, Body: strings.TrimSpace(c.Body), Attachment: optional(c.Attachment), Internal: c.Internal, Posted: now}
 	}
 	change.Event = &Event{Metadata: metadata(), TicketID: t.ID, Actor: a.ID, Action: "ticket." + action, Outcome: "succeeded", Detail: detail, Occurred: now}
 	return change, nil
 }
 
 type Store interface {
+	ReadTicket(context.Context, Actor, string) (Ticket, error)
 	WriteTicket(context.Context, Actor, Command) (Ticket, error)
 	FindTicket(context.Context, Actor, string) (Ticket, error)
 	Tickets(context.Context, Actor, Filter) (Page[Ticket], error)

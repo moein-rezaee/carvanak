@@ -254,6 +254,20 @@
                           },
                           "updatedAtUtc": {
                             "nullable": true
+                          },
+                          "attachments": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^media:m_"
+                            },
+                            "maxItems": 5,
+                            "uniqueItems": true,
+                            "description": "Supply instead of attachment for multiple private files."
+                          },
+                          "read": {
+                            "type": "boolean",
+                            "description": "True if opened by the other party."
                           }
                         }
                       }
@@ -393,6 +407,16 @@
                   },
                   "attachment": {
                     "type": "string"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^media:m_"
+                    },
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "description": "Supply instead of attachment for multiple private files."
                   }
                 },
                 "required": [
@@ -965,6 +989,20 @@
                           },
                           "updatedAtUtc": {
                             "nullable": true
+                          },
+                          "attachments": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^media:m_"
+                            },
+                            "maxItems": 5,
+                            "uniqueItems": true,
+                            "description": "Supply instead of attachment for multiple private files."
+                          },
+                          "read": {
+                            "type": "boolean",
+                            "description": "True if opened by the other party."
                           }
                         }
                       }
@@ -993,6 +1031,17 @@
               "format": "uuid"
             },
             "in": "query"
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chat"
+              ]
+            },
+            "description": "Local chat with X-Carvanak 1 acknowledges visible messages."
           }
         ],
         "operationId": "ticketing_get_tickets_find"
@@ -1211,6 +1260,16 @@
                   },
                   "isInternal": {
                     "type": "boolean"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^media:m_"
+                    },
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "description": "Supply instead of attachment for multiple private files."
                   }
                 },
                 "required": [
@@ -1369,6 +1428,10 @@
                           },
                           "updatedAtUtc": {
                             "nullable": true
+                          },
+                          "unread": {
+                            "type": "integer",
+                            "description": "Unopened customer messages for this staff member. Omitted at zero."
                           },
                           "lastText": {
                             "type": "string",

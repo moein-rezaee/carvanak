@@ -36,6 +36,12 @@ func ticketByID(ctx context.Context, tx *sql.Tx, a t.Actor, id string) (v t.Tick
 	return
 }
 func (d DB) FindTicket(ctx context.Context, a t.Actor, id string) (v t.Ticket, e error) {
+	return d.readConversation(ctx, a, id, false)
+}
+func (d DB) ReadTicket(ctx context.Context, a t.Actor, id string) (t.Ticket, error) {
+	return d.readConversation(ctx, a, id, true)
+}
+func (d DB) readConversation(ctx context.Context, a t.Actor, id string, mark bool) (v t.Ticket, e error) {
 	tx, e := d.BeginTx(ctx, nil)
 	if e != nil {
 		return v, e
@@ -45,7 +51,13 @@ func (d DB) FindTicket(ctx context.Context, a t.Actor, id string) (v t.Ticket, e
 	if e != nil {
 		return v, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT document FROM ticketing_messages WHERE ticket=? AND (? OR internal=0) ORDER BY seq", id, a.Staff)
+	var last, opposite int64
+	if mark {
+		if e = tx.QueryRowContext(ctx, "SELECT coalesce(max(seq),0) FROM ticketing_seen WHERE ticket=? AND staff=?", id, !a.Staff).Scan(&opposite); e != nil {
+			return v, e
+		}
+	}
+	rows, e := tx.QueryContext(ctx, "SELECT seq,document FROM ticketing_messages WHERE ticket=? AND (? OR internal=0) ORDER BY seq", id, a.Staff)
 	if e != nil {
 		return v, e
 	}
@@ -53,15 +65,23 @@ func (d DB) FindTicket(ctx context.Context, a t.Actor, id string) (v t.Ticket, e
 	for rows.Next() {
 		var raw []byte
 		var m t.Message
-		if e = rows.Scan(&raw); e != nil {
+		if e = rows.Scan(&last, &raw); e != nil {
 			return
 		}
 		if e = json.Unmarshal(raw, &m); e != nil {
 			return
 		}
+		m.Read = mark && !m.Internal && (m.Author == "Support") == a.Staff && last <= opposite
 		v.Messages = append(v.Messages, m)
 	}
-	return v, rows.Err()
+	if e = rows.Err(); e != nil || !mark || last == 0 {
+		return v, e
+	}
+	_, e = tx.ExecContext(ctx, "INSERT INTO ticketing_seen(ticket,staff,reader,seq) VALUES(?,?,?,?) ON CONFLICT(ticket,staff,reader) DO UPDATE SET seq=excluded.seq WHERE excluded.seq>seq", id, a.Staff, a.ID, last)
+	if e != nil {
+		return v, e
+	}
+	return v, tx.Commit()
 }
 func (d DB) WriteTicket(ctx context.Context, a t.Actor, c t.Command) (v t.Ticket, e error) {
 	tx, e := d.BeginTx(ctx, nil)
@@ -103,7 +123,13 @@ func (d DB) WriteTicket(ctx context.Context, a t.Actor, c t.Command) (v t.Ticket
 			if !strings.HasPrefix(id, "m_") {
 				return v, t.Invalid
 			}
-			if err := replaceAssetRefs(ctx, tx, "message:"+m.ID, []string{id}, v.ID, strconv.FormatBool(a.Staff)+":"+a.ID); err != nil {
+			ids := []string{id}
+			for i, key := range m.Attachments {
+				if i > 0 {
+					ids = append(ids, strings.TrimPrefix(key, "media:"))
+				}
+			}
+			if err := replaceAssetRefs(ctx, tx, "message:"+m.ID, ids, v.ID, strconv.FormatBool(a.Staff)+":"+a.ID); err != nil {
 				return v, t.Invalid
 			}
 		}
@@ -148,7 +174,7 @@ func ticketFilter(a t.Actor, f t.Filter) (string, []any) {
 	}
 	return q, args
 }
-func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, args []any, preview bool) (t.Page[T], error) {
+func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, args []any, preview bool, reader string) (t.Page[T], error) {
 	p := t.Page[T]{Items: []T{}}
 	f.Page = max(1, f.Page)
 	f.Size = min(100, max(1, f.Size))
@@ -165,7 +191,8 @@ func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, ar
 	}
 	projection := "document"
 	if preview {
-		projection = "json_set(document, '$.lastText', (SELECT substr(json_extract(m.document, '$.text'),1,160) FROM ticketing_messages m WHERE m.ticket=ticketing_tickets.id ORDER BY m.seq DESC LIMIT 1))"
+		args = append([]any{reader}, args...)
+		projection = "json_set(document, '$.unread', (SELECT count(*) FROM ticketing_messages m WHERE m.ticket=ticketing_tickets.id AND m.internal=0 AND json_extract(m.document,'$.author')<>'Support' AND m.seq>coalesce((SELECT seq FROM ticketing_seen WHERE ticket=ticketing_tickets.id AND staff=1 AND reader=?),0)), '$.lastText', (SELECT substr(json_extract(m.document, '$.text'),1,160) FROM ticketing_messages m WHERE m.ticket=ticketing_tickets.id ORDER BY m.seq DESC LIMIT 1))"
 	}
 	rows, e := tx.QueryContext(ctx, "SELECT "+projection+" "+q+" ORDER BY "+sort+" DESC LIMIT ? OFFSET ?", append(args, f.Size, (f.Page-1)*f.Size)...)
 	if e != nil {
@@ -187,7 +214,7 @@ func ticketPage[T any](ctx context.Context, d DB, f t.Filter, q, sort string, ar
 }
 func (d DB) Tickets(ctx context.Context, a t.Actor, f t.Filter) (t.Page[t.Ticket], error) {
 	q, args := ticketFilter(a, f)
-	return ticketPage[t.Ticket](ctx, d, f, q, "number", args, a.Staff && f.Preview)
+	return ticketPage[t.Ticket](ctx, d, f, q, "number", args, a.Staff && f.Preview, a.ID)
 }
 func (d DB) TicketEvents(ctx context.Context, a t.Actor, f t.Filter) (t.Page[t.Event], error) {
 	if !a.Staff {
@@ -199,7 +226,7 @@ func (d DB) TicketEvents(ctx context.Context, a t.Actor, f t.Filter) (t.Page[t.E
 		q += " AND ticket=?"
 		args = append(args, f.ID)
 	}
-	return ticketPage[t.Event](ctx, d, f, q, "seq", args, false)
+	return ticketPage[t.Event](ctx, d, f, q, "seq", args, false, "")
 }
 func (d DB) TicketStats(ctx context.Context, a t.Actor, f t.Filter) (out t.Stats, e error) {
 	if !a.Staff {

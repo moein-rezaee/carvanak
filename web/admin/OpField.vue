@@ -1,9 +1,18 @@
 <script setup>
+import RelationPicker from "./RelationPicker.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import OperationDate from "./OperationDate.vue";
 import { computed } from "vue";
 import { resolve, label } from "./operations";
 const p = defineProps(["doc", "schema", "field", "t", "required", "path"]);
+const access=new Set(document.querySelector("#app")?.dataset.pages?.split(/\s+/))
+const relation=computed(()=>{
+ if(spec.value.type!=="string")return
+ const current=p.path.match(/^\/v1\/api\/(Order|Payment|Invoice|Item|Customer|Stock|SaleType|Unit|Currency|Country|City|Province|CustomerCategory)\/\{id\}/)?.[1]
+ const target=p.field==="id"?current:({orderId:"Order",invoiceId:"Invoice",paymentId:"Payment",customerId:"Customer",itemId:"Item",unitId:"Unit",primaryUnitId:"Unit",secondaryUnitId:"Unit",stockId:"Stock",currencyId:"Currency",saleTypeId:"SaleType",customerCategoryId:"CustomerCategory",provinceId:"Province",cityId:"City",countryId:"Country"})[p.field]
+ const page=({Order:"orders",Invoice:"invoices",Payment:"payments",Customer:"customers",CustomerCategory:"customers",Province:"provinces",City:"cities",Country:"locations"})[target]||"inventory"
+ return access.has(page)?target:undefined
+})
 const val = defineModel();
 const spec = computed(() => resolve(p.doc, p.schema) || {});
 const pick = computed(
@@ -108,6 +117,7 @@ function add() {
       />
     </div>
   </fieldset>
+  <RelationPicker v-else-if="relation" :key="relation" :kind="relation" :label="label(field,t)" :required="required" :t="t" v-model="val"/>
   <OperationDate
     v-else-if="['date', 'date-time'].includes(spec.format) && !pick"
     v-model="val"

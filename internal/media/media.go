@@ -66,6 +66,7 @@ type Page struct {
 	Total   int      `json:"total"`
 }
 type Repository interface {
+	OrganizeMedia(context.Context, Organization) error
 	StageMedia(context.Context, string) error
 	PendingMedia(context.Context) ([]string, error)
 	ForgetMedia(context.Context, string) error
@@ -255,4 +256,45 @@ func (s *Service) Info(ctx context.Context, id string) (File, error) {
 		return File{}, Missing
 	}
 	return f, e
+}
+
+type Organization struct {
+	Action      string `json:"action"`
+	Source      string `json:"source"`
+	Destination string `json:"destination"`
+	Files       []struct {
+		ID       string `json:"id"`
+		Revision int64  `json:"revision"`
+	} `json:"files"`
+}
+
+func (s *Service) Organize(ctx context.Context, v Organization) error {
+	a, b := v.Source, v.Destination
+	if !folder(a) || !folder(b) || strings.TrimSpace(a) != a || strings.TrimSpace(b) != b {
+		return Invalid
+	}
+	switch v.Action {
+	case "move":
+		if len(v.Files) < 1 || len(v.Files) > 30 || a != "" {
+			return Invalid
+		}
+	case "create":
+		if a != "" || b == "" {
+			return Invalid
+		}
+	case "rename":
+		if a == "" || b == "" || strings.HasPrefix(b+"/", a+"/") {
+			return Invalid
+		}
+	case "remove":
+		if a == "" || b != "" {
+			return Invalid
+		}
+	default:
+		return Invalid
+	}
+	if v.Action != "move" && len(v.Files) > 0 {
+		return Invalid
+	}
+	return s.repo.OrganizeMedia(ctx, v)
 }

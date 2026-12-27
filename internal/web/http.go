@@ -417,7 +417,11 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		}
 	}
 	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		policy := "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		if r.URL.Path == "/admin" {
+			policy += "; img-src 'self' data:"
+		}
+		w.Header().Set("Content-Security-Policy", policy)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		mux.ServeHTTP(w, r)
 	}))

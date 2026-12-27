@@ -1,4 +1,5 @@
 <script setup>
+import {attached,uploadAttachments} from "./ticketFiles"
 import RecordDetails from "./RecordDetails.vue"
 import TicketInbox from "./TicketInbox.vue"
 import SelectBox from "./ui/SelectBox.vue"
@@ -335,16 +336,7 @@ async function run() {
   try {
     let data = clean(body.value);
     if (a.binary) data = file.value;
-    if (a.path === "/tickets/reply" && file.value) {
-      const asset = await send(
-        base.value +
-          "/tickets/upload?" +
-          new URLSearchParams({ id: data.id, name: file.value.name }),
-        "post",
-        file.value,
-      );
-      data.attachment = "media:" + asset.id;
-    }
+    if(a.path==="/tickets/reply"&&file.value?.length)data.attachments=await uploadAttachments(base.value,data.id,file.value)
     const out = await send(
       url(a),
       a.method,
@@ -455,7 +447,7 @@ const selectedRow = computed(
               :t="t"
             />
             <OpField
-              v-for="(s, k) in op.schema.properties"
+              v-for="(s, k) in op.schema.properties" v-show="op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k)"
               :key="'b' + k"
               :schema="s"
               :doc="doc"
@@ -474,7 +466,7 @@ const selectedRow = computed(
               :path="op.path"
               :t="t"
             />
-            <DropFile v-if="op.binary || op.path === '/tickets/reply'" v-model="file" :label="t('پیوست خصوصی','Private attachment')" :disabled="busy" />
+            <DropFile v-if="op.binary || op.path === '/tickets/reply'" v-model="file" :max="op.path==='/tickets/reply'?5:1" :limit="op.path==='/tickets/reply'?8388608:undefined" :label="t('پیوست خصوصی','Private attachment')" :disabled="busy" />
           </fieldset>
           <small v-if="op.method !== 'get'">{{
             t(
@@ -545,17 +537,17 @@ const selectedRow = computed(
         <template v-if="result?.ticket"
           ><template v-for="msg in result.messages"
             ><a
-              v-if="msg.attachment?.startsWith('media:')"
+              v-for="(key,i) in attached(msg)" :key="key"
               :href="
                 base +
                 '/tickets/download?id=' +
                 encodeURIComponent(result.ticket.id) +
                 '&file=' +
-                encodeURIComponent(msg.attachment.slice(6))
+                encodeURIComponent(key.slice(6))
               "
               download
               >{{ t("دریافت پیوست", "Download attachment") }} ·
-              {{ msg.authorName }}</a
+              {{ msg.authorName }} · {{ i+1 }}</a
             ></template
           ></template
         >

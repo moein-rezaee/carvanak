@@ -1,11 +1,12 @@
 <script setup>
+import {attached,uploadAttachments} from "./ticketFiles"
 import {ref,watch,onMounted,onUnmounted,nextTick} from "vue"
 import {send} from "./operations"
 import {ask} from "./ui/confirm"
 import DropFile from "./ui/DropFile.vue"
 import Choice from "./ui/Choice.vue"
 const p=defineProps(["base","write","t","initial"])
-const tickets=ref([]),room=ref(),text=ref(""),file=ref(),internal=ref(false),error=ref(""),busy=ref(false),loading=ref(false),more=ref(false),sentinel=ref(),history=ref(),seen=ref({})
+const tickets=ref([]),room=ref(),text=ref(""),file=ref(),internal=ref(false),error=ref(""),busy=ref(false),loading=ref(false),more=ref(false),sentinel=ref(),history=ref()
 const fa=document.documentElement.lang==="fa"
 const priority=k=>fa?({Low:"کم",Normal:"عادی",Medium:"متوسط",High:"زیاد",Urgent:"فوری",Critical:"بحرانی"}[k]||k):k
 const time=s=>new Date(s).toLocaleString(fa?"fa-IR":"en",{dateStyle:"short",timeStyle:"short"})
@@ -29,15 +30,15 @@ async function load(){
 }
 async function open(row,refresh=false){
  if(!refresh&&room.value?.ticket.id===row.id)return
- if(!refresh&&(text.value||file.value)&&!await ask(p.t("پیش‌نویس کنار گذاشته شود؟","Discard draft?")))return
+ if(!refresh&&(text.value||file.value?.length)&&!await ask(p.t("پیش‌نویس کنار گذاشته شود؟","Discard draft?")))return
  const token=++seq
  try{
-  const data=await send(path("find",row.id))
+  const data=await send(path("find",row.id)+"&view=chat")
   if(token!==seq)return
   const changed=!refresh||room.value?.messages?.length!==data.messages?.length
   room.value=data
   Object.assign(row,data.ticket,{lastText:data.messages?.at(-1)?.text})
-  seen.value[row.id]=data.ticket.lastMessageAtUtc
+  row.unread=0
   if(!refresh){text.value="";file.value=null;internal.value=false;error.value=""}
   await nextTick()
   if(changed&&history.value)history.value.scrollTop=history.value.scrollHeight
@@ -52,10 +53,7 @@ async function apply(action){
   const data={id}
   if(action==="reply"){
    data.text=text.value.trim();data.isInternal=internal.value
-   if(file.value){
-    const asset=await send(path("upload")+"?"+new URLSearchParams({id,name:file.value.name}),"post",file.value)
-    data.attachment="media:"+asset.id
-   }
+   if(file.value?.length)data.attachments=await uploadAttachments(p.base,id,file.value)
   }
   await send(path(action),"post",data)
   if(action==="reply"){text.value="";file.value=null;internal.value=false}
@@ -67,7 +65,7 @@ onMounted(()=>{
  observer.observe(sentinel.value)
  timer=setInterval(()=>{
   const row=tickets.value.find(x=>x.id===room.value?.ticket.id)
-  if(row&&!busy.value&&!document.hidden)open(row,true)
+  if(history.value?.getClientRects().length&&row&&!busy.value&&!document.hidden)open(row,true)
  },30000)
 })
 onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
@@ -78,7 +76,7 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
  <aside>
   <button type="button" v-for="r in tickets" :key="r.id" :disabled="busy" @click="open(r)" :aria-pressed="room?.ticket.id===r.id">
    <span class="avatar">{{(r.ownerName||"؟").slice(0,1)}}</span><span><b>{{r.ownerName||r.subject}}</b><small>{{r.lastText||r.subject}}</small></span>
-   <span class="priority" :class="r.priority">{{priority(r.priority)}}<i v-if="seen[r.id]!==r.lastMessageAtUtc" :title="t('در این نشست باز نشده','Not opened this session')"> •</i></span>
+   <span class="priority" :class="r.priority">{{priority(r.priority)}}<i v-if="r.unread" :title="t('خوانده نشده','Unread')"> · {{r.unread.toLocaleString(t("fa","en"))}}</i></span>
   </button>
   <div ref="sentinel"><button v-if="more" :disabled="loading" @click="load">{{t("بیشتر","More")}}</button></div>
   <p v-if="!tickets.length">{{t("تیکتی ثبت نشده است.","No tickets yet.")}}</p>
@@ -93,13 +91,13 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
    <article v-for="m in room.messages" :key="m.id" :class="{out:m.author==='Support',note:m.isInternal}">
     <b>{{m.authorName}} {{m.isInternal?t("· داخلی","· Internal"):""}}</b>
     <p dir="auto">{{m.text}}</p>
-    <a v-if="m.attachment?.startsWith('media:')" :href="path('download',room.ticket.id)+'&file='+encodeURIComponent(m.attachment.slice(6))" download>{{t("دریافت پیوست","Download")}}</a>
-    <time :datetime="m.postedAtUtc">{{time(m.postedAtUtc)}}</time>
+    <a v-for="(key,i) in attached(m)" :key="key" :href="path('download',room.ticket.id)+'&file='+encodeURIComponent(key.slice(6))" download>{{t("دریافت پیوست","Download")}} {{(i+1).toLocaleString(t("fa","en"))}}</a>
+    <time :datetime="m.postedAtUtc">{{time(m.postedAtUtc)}}<span v-if="m.author==='Support'&&!m.isInternal"> · {{m.read?t("خوانده شد","Read"):t("ارسال شد","Sent")}}</span></time>
    </article>
   </div>
   <form v-if="write&&room.ticket.status!=='Closed'" @submit.prevent="apply('reply')">
    <textarea required maxlength="2000" v-model="text" :disabled="busy" :placeholder="t('متن پیام','Message')" :aria-label="t('متن پیام','Message')"/>
-   <DropFile v-model="file" :disabled="busy" :label="t('پیوست','Attachment')"/>
+   <DropFile v-model="file" :max="5" :limit="8388608" :disabled="busy" :label="t('پیوست تا ۵ فایل','Up to 5 files')"/>
    <Choice v-model="internal" :disabled="busy">{{t("یادداشت داخلی","Internal note")}}</Choice>
    <button :disabled="busy||!text.trim()">{{internal?t("ثبت یادداشت","Save note"):t("ارسال","Send")}}</button>
   </form>

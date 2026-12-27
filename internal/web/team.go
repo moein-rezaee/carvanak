@@ -1,12 +1,14 @@
 package web
 
 import (
+	"bytes"
 	"carvanak/internal/identity"
 	"context"
 	"crypto/sha256"
 	_ "embed"
 	"encoding/json"
 	"github.com/google/uuid"
+	"image/jpeg"
 	"io"
 	"log"
 	"net/http"
@@ -276,6 +278,21 @@ func staffCardRoutes(m *http.ServeMux, store identity.Store, team identity.Team)
 		if len([]rune(v.Name)) > 90 || len(v.Phone) > 20 || strings.ContainsAny(v.Name, "\r\n\x00") || strings.Trim(v.Phone, "+0123456789 -") != "" {
 			w.WriteHeader(400)
 			return
+		}
+		if v.Portrait != nil && len(*v.Portrait) > 0 {
+			raw := *v.Portrait
+			cfg, err := jpeg.DecodeConfig(bytes.NewReader(raw))
+			if err != nil || len(raw) > 128*1024 || cfg.Width != cfg.Height || cfg.Width > 320 {
+				w.WriteHeader(400)
+				return
+			}
+			img, err := jpeg.Decode(bytes.NewReader(raw))
+			var buf bytes.Buffer
+			if err != nil || jpeg.Encode(&buf, img, &jpeg.Options{Quality: 86}) != nil {
+				w.WriteHeader(400)
+				return
+			}
+			*v.Portrait = buf.Bytes()
 		}
 		if team.SaveStaffCard(r.Context(), id, v) != nil {
 			w.WriteHeader(503)

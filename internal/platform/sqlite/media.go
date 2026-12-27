@@ -124,7 +124,7 @@ func (d DB) MediaPage(ctx context.Context, q media.Query) (media.Page, error) {
 	if e = tx.QueryRowContext(ctx, "SELECT coalesce(sum(size+thumb),0) FROM media_files").Scan(&p.Used); e != nil {
 		return p, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT DISTINCT folder FROM media_files WHERE folder<>'' AND ticket='' ORDER BY folder")
+	rows, e := tx.QueryContext(ctx, "SELECT DISTINCT folder FROM media_files WHERE folder<>'' AND ticket='' UNION SELECT path FROM media_folders ORDER BY 1")
 	if e != nil {
 		return p, e
 	}
@@ -254,4 +254,67 @@ func catalogAssetRefs(ctx context.Context, tx *sql.Tx, owner string, ids []strin
 		return catalog.Invalid
 	}
 	return err
+}
+
+func (d DB) OrganizeMedia(ctx context.Context, v media.Organization) error {
+	tx, e := d.BeginTx(ctx, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	a, b := v.Source, v.Destination
+	if v.Action == "move" {
+		for _, f := range v.Files {
+			r, err := tx.ExecContext(ctx, "UPDATE media_files SET folder=?,revision=revision+1 WHERE id=? AND revision=? AND ticket=''", b, f.ID, f.Revision)
+			if err != nil {
+				return err
+			}
+			if n, err := r.RowsAffected(); err != nil || n != 1 {
+				return media.Conflict
+			}
+		}
+		return tx.Commit()
+	}
+	const paths = "(SELECT path FROM media_folders UNION ALL SELECT folder FROM media_files WHERE ticket='')"
+	const subtree = "(path=?1 OR substr(path,1,length(?1)+1)=?1||'/')"
+	if b != "" {
+		var exists bool
+		if e = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM "+paths+" WHERE "+subtree+")", b).Scan(&exists); e != nil {
+			return e
+		}
+		if exists {
+			return media.Conflict
+		}
+	}
+	switch v.Action {
+	case "create":
+		_, e = tx.ExecContext(ctx, "INSERT INTO media_folders VALUES(?)", b)
+	case "remove":
+		var r sql.Result
+		r, e = tx.ExecContext(ctx, "DELETE FROM media_folders WHERE path=?1 AND (SELECT count(*) FROM "+paths+" WHERE "+subtree+")=1", a)
+		if e == nil {
+			if n, err := r.RowsAffected(); err != nil || n != 1 {
+				return media.Conflict
+			}
+		}
+	case "rename":
+		var longest int
+		if e = tx.QueryRowContext(ctx, "SELECT coalesce(max(length(path)),0) FROM "+paths+" WHERE "+subtree, a).Scan(&longest); e != nil {
+			return e
+		}
+		if longest == 0 {
+			return media.Missing
+		}
+		if longest+len([]rune(b))-len([]rune(a)) > 180 {
+			return media.Invalid
+		}
+		if _, e = tx.ExecContext(ctx, "UPDATE media_folders SET path=?2||substr(path,length(?1)+1) WHERE "+subtree, a, b); e != nil {
+			return e
+		}
+		_, e = tx.ExecContext(ctx, "UPDATE media_files SET folder=?2||substr(folder,length(?1)+1),revision=revision+1 WHERE ticket='' AND "+strings.ReplaceAll(subtree, "path", "folder"), a, b)
+	}
+	if e != nil {
+		return e
+	}
+	return tx.Commit()
 }

@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -130,6 +131,49 @@ func TestMediaLibrary(t *testing.T) {
 	call("second", "POST", tickets+"reply", `{"id":"`+ticket+`","text":"other"}`, 404)
 	if call("buyer", "GET", download, "", 200).Body.String() != "private" {
 		t.Fatal("ticket")
+	}
+	a1 := id(call("owner", "POST", "/api/tickets/upload?id="+ticket+"&name=x.txt", "first", 201), "id")
+	a2 := id(call("owner", "POST", "/api/tickets/upload?id="+ticket+"&name=y.txt", "second", 201), "id")
+	post := func(b string, status int) {
+		call("owner", "POST", "/api/tickets/reply", `{"id":"`+ticket+`","text":"files","attachments":["media:`+a1+`","media:`+b+`"]}`, status)
+	}
+	post(a1, 400)
+	post(file, 400)
+	post(a2, 200)
+	chat := func() string {
+		return call("owner", "GET", "/api/tickets/find?view=chat&id="+ticket, "", 200).Body.String()
+	}
+	preview := func() string { return call("owner", "GET", "/api/tickets/search?preview=1", "", 200).Body.String() }
+	if !strings.Contains(preview(), `"unread":2`) {
+		t.Fatal("missing unread count")
+	}
+	if strings.Contains(chat(), `"read":true`) {
+		t.Fatal("premature receipt")
+	}
+	if strings.Contains(preview(), `"unread":`) {
+		t.Fatal("unread count not cleared")
+	}
+	call("buyer", "GET", tickets+"find?id="+ticket, "", 200)
+	if !strings.Contains(chat(), `"read":true`) {
+		t.Fatal("missing receipt")
+	}
+	for _, key := range []string{a1, a2} {
+		link := tickets + "download?id=" + ticket + "&file=" + key
+		call("buyer", "GET", link, "", 200)
+		call("second", "GET", link, "", 404)
+	}
+	org := func(body string, status int) { call("owner", "POST", api+"?organize=1", body, status) }
+	org(`{"action":"create","destination":"album/one"}`, 204)
+	org(`{"action":"rename","source":"album","destination":"album/sub"}`, 400)
+	org(`{"action":"rename","source":"album","destination":"book"}`, 204)
+	org(`{"action":"remove","source":"book/one"}`, 204)
+	movable := id(call("owner", "POST", api+"?name=z.txt", "example", 201), "id")
+	org(`{"action":"move","destination":"book","files":[{"id":"`+movable+`","revision":1},{"id":"`+a1+`","revision":1}]}`, 409)
+	org(`{"action":"move","destination":"book","files":[{"id":"`+movable+`","revision":1}]}`, 204)
+	org(`{"action":"remove","source":"book"}`, 409)
+	org(`{"action":"rename","source":"book","destination":"gallery"}`, 204)
+	if !strings.Contains(call("owner", "GET", api+"/"+movable, "", 200).Body.String(), `"folder":"gallery"`) {
+		t.Fatal("folder rename")
 	}
 	tiny := media.New(d, store, localmedia.WebP{}, 1)
 	if _, e = tiny.Upload(ctx, media.Upload{Edit: media.Edit{Name: "test"}, MIME: "text/plain"}, bytes.NewBufferString("too much")); e != media.Full {

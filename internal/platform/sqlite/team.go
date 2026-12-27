@@ -144,13 +144,31 @@ func (d DB) RecordAccess(c context.Context, v identity.Event) error {
 }
 
 func (d DB) StaffCard(ctx context.Context, id string) (v identity.StaffCard, e error) {
-	e = d.QueryRowContext(ctx, "SELECT name,phone FROM identity_staff_cards WHERE actor=?", id).Scan(&v.Name, &v.Phone)
+	e = d.QueryRowContext(ctx, "SELECT name,phone,(SELECT jpeg FROM identity_portraits WHERE actor=?1) FROM identity_staff_cards WHERE actor=?1", id).Scan(&v.Name, &v.Phone, &v.Portrait)
 	if errors.Is(e, sql.ErrNoRows) {
 		e = nil
 	}
 	return
 }
 func (d DB) SaveStaffCard(ctx context.Context, id string, v identity.StaffCard) error {
-	_, e := d.ExecContext(ctx, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?) ON CONFLICT(actor) DO UPDATE SET name=excluded.name,phone=excluded.phone", id, v.Name, v.Phone)
-	return e
+	tx, e := d.BeginTx(ctx, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	if v.Portrait != nil {
+		if len(*v.Portrait) == 0 {
+			_, e = tx.ExecContext(ctx, "DELETE FROM identity_portraits WHERE actor=?", id)
+		} else {
+			_, e = tx.ExecContext(ctx, "INSERT INTO identity_portraits(actor,jpeg) VALUES(?,?) ON CONFLICT(actor) DO UPDATE SET jpeg=excluded.jpeg", id, *v.Portrait)
+		}
+		if e != nil {
+			return e
+		}
+	}
+	_, e = tx.ExecContext(ctx, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?) ON CONFLICT(actor) DO UPDATE SET name=excluded.name,phone=excluded.phone", id, v.Name, v.Phone)
+	if e != nil {
+		return e
+	}
+	return tx.Commit()
 }

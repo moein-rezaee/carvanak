@@ -1,11 +1,15 @@
 package web
 
 import (
+	"bytes"
 	"carvanak/internal/identity"
 	"carvanak/internal/notification"
 	"carvanak/internal/platform/sqlite"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
+	"image"
+	"image/jpeg"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -74,7 +78,20 @@ func TestTeamLifecycle(t *testing.T) {
 	}
 	call(staff, "GET", team, "", 401)
 	call("", "GET", "/admin/api/me", "", 401)
+	var picture bytes.Buffer
+	if err := jpeg.Encode(&picture, image.NewRGBA(image.Rect(0, 0, 16, 16)), nil); err != nil {
+		t.Fatal(err)
+	}
+	call(staff, "PUT", "/admin/api/me", `{"portrait":"YWJj"}`, 400)
+	call(staff, "PUT", "/admin/api/me", `{"portrait":"`+base64.StdEncoding.EncodeToString(picture.Bytes())+`"}`, 204)
 	call(staff, "PUT", "/admin/api/me", `{"name":"Staff Only","phone":"12345"}`, 204)
+	if !strings.Contains(call(staff, "GET", "/admin/api/me", "", 200), "portrait") || strings.Contains(call(token, "GET", "/admin/api/me", "", 200), "portrait") {
+		t.Fatal("portrait isolation")
+	}
+	call(staff, "PUT", "/admin/api/me", `{"name":"Staff Only","phone":"12345","portrait":""}`, 204)
+	if strings.Contains(call(staff, "GET", "/admin/api/me", "", 200), "portrait") {
+		t.Fatal("portrait removal")
+	}
 	if strings.Contains(call(token, "GET", "/admin/api/me", "", 200), "Staff Only") || !strings.Contains(call(staff, "GET", "/admin/api/me", "", 200), "Staff Only") {
 		t.Fatal("staff profile isolation")
 	}

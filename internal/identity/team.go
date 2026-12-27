@@ -35,8 +35,9 @@ type Directory struct {
 	Members []Member `json:"members"`
 }
 type StaffCard struct {
-	Name  string `json:"name"`
-	Phone string `json:"phone"`
+	Portrait *[]byte `json:"portrait,omitempty"`
+	Name     string  `json:"name"`
+	Phone    string  `json:"phone"`
 }
 type Team interface {
 	StaffCard(context.Context, string) (StaffCard, error)

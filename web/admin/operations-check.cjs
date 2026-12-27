@@ -82,6 +82,22 @@ async function run() {
       await l("#support summary").first().click()
       await l("#overview").waitFor()
     }
+    await p.goto("/admin#library")
+    const library=l("#library")
+    const folders=library.locator(".folder-strip")
+    const manage=async(name,path)=>{
+      await library.getByRole("button",{name,exact:true}).click()
+      const form=l("dialog[open] .staff-card-form")
+      if(path)await form.locator("input").fill(path)
+      await form.locator("button").last().click()
+      await form.waitFor({state:"hidden"})
+    }
+    await manage("پوشهٔ جدید","آزمون")
+    await folders.getByText("آزمون",{exact:true}).waitFor()
+    await manage("تغییر مسیر پوشه","عکس")
+    await folders.getByText("عکس",{exact:true}).waitFor()
+    await manage("حذف پوشهٔ خالی")
+    await folders.getByText("عکس",{exact:true}).waitFor({state:"hidden"})
     const sections = await l(".op").evaluateAll((els) => els.map((x) => x.id));
     assert.equal(sections.length, 14);
     for (const id of sections) {
@@ -179,7 +195,7 @@ async function run() {
     await form.locator("[name=value]").fill("10");
     await form.locator("button").last().click();
     await l(".confirm-submit").click()
-    await l("#coupons [role=status]").waitFor();
+    await l("#coupons .ck-toast[data-tone=success]").waitFor();
     await l("#coupons .op-actions button").first().click();
     await l("#coupons .dt").waitFor();
     const switches=l("#coupons .dt-views button")

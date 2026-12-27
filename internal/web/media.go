@@ -162,6 +162,18 @@ func MediaRoutes(mux *http.ServeMux, s *media.Service, sessions identity.Store, 
 			}
 			reply(w, 200, p)
 		case "POST":
+			if q.Get("organize") == "1" {
+				var v media.Organization
+				if !taxonomyBody(w, r, &v) {
+					return
+				}
+				if e := s.Organize(ctx, v); e != nil {
+					mediaError(w, e)
+					return
+				}
+				w.WriteHeader(204)
+				return
+			}
 			uploadMedia(w, r, s, "", "")
 		case "PUT", "DELETE":
 			var v media.Edit

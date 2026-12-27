@@ -3,7 +3,7 @@ import Glyph from "./ui/Glyph.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import DropFile from "./ui/DropFile.vue"
 import {ask} from "./ui/confirm"
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
 import Field from "./ui/Field.vue";
 import Choice from "./ui/Choice.vue";
 import Overlay from "./ui/Overlay.vue";
@@ -77,7 +77,7 @@ async function run(fn: () => Promise<void>) {
   } catch (e) {
     const messages: Record<number, string> = {
       409: t(
-        "فایل در حال استفاده، تکراری با دسترسی متفاوت یا نسخه قدیمی است.",
+        "پوشه تکراری یا پر است، فایل در استفاده است یا نسخه تغییر کرده است.",
         "In use, different access for duplicate or stale version.",
       ),
       413: t(
@@ -97,6 +97,39 @@ async function run(fn: () => Promise<void>) {
     busy.value = false;
   }
 }
+const selected=ref<Asset[]>([]),selecting=ref(false),action=ref(""),destination=ref(""),organizing=ref(false)
+const tree=computed(()=>Array.from(new Set(folders.value.flatMap(f=>f.split("/").map((_,i,a)=>a.slice(0,i+1).join("/"))))))
+const children=computed(()=>tree.value.filter(f=>f.split("/").slice(0,-1).join("/")===folder.value))
+const crumbs=computed(()=>folder.value?folder.value.split("/").map((_,i,a)=>a.slice(0,i+1).join("/")):[])
+function browse(f:string){
+ folder.value=target.value=f
+ search.value="";unused.value=false
+ run(()=>list())
+}
+function choose(f:Asset){
+ if(picker)return emit("pick",f.id)
+ if(!selecting.value)return change(f)
+ selected.value=selected.value.includes(f)?selected.value.filter(x=>x!==f):[...selected.value,f]
+}
+function organize(kind:string){
+ error.value=""
+ action.value=kind
+ destination.value=kind==="rename"?folder.value:kind==="create"&&folder.value?folder.value+"/":""
+ organizing.value=true
+}
+function commitOperation(){
+ run(async()=>{
+  const move=action.value==="move"
+  await request("?organize=1","POST",JSON.stringify({
+    action:action.value,source:move||action.value==="create"?"":folder.value,
+    destination:destination.value.trim(),files:move?selected.value.map(({id,revision})=>({id,revision})):[]
+  }))
+  folder.value=target.value=action.value==="remove"?crumbs.value.at(-2)||"":destination.value.trim()
+  organizing.value=selecting.value=false;search.value="";unused.value=false
+  await list()
+  note.value=t("تغییرات ذخیره شد.","Changes saved.")
+ })
+}
 async function list(start = 0) {
   const data = await request(
     "?" +
@@ -108,6 +141,7 @@ async function list(start = 0) {
         offset: String(start),
       }),
   );
+  selected.value=[]
   files.value = data.files;
   folders.value = data.folders;
   used.value = data.used;
@@ -132,7 +166,7 @@ function upload() {
       file,
     );
     search.value = "";
-    folder.value = "";
+    folder.value = target.value;
     unused.value = false;
     input.value = undefined;
     await list();
@@ -203,8 +237,24 @@ async function save(remove = false) {
         "Images up to 12 MiB, other files up to 64 MiB. Images are converted to WebP.",
       )
     }}</small>
+    <div v-if="!picker" class="file-actions">
+      <button class="add-action" :disabled="busy" @click="organize('create')">{{t("پوشهٔ جدید","New folder")}}</button>
+      <button v-if="folder" :disabled="busy" @click="organize('rename')">{{t("تغییر مسیر پوشه","Rename folder")}}</button>
+      <button v-if="folder&&!children.length&&!total" :disabled="busy" @click="organize('remove')">{{t("حذف پوشهٔ خالی","Remove empty folder")}}</button>
+      <button :disabled="busy" :aria-pressed="selecting" @click="selecting=!selecting;selected=[]">{{selecting?t("لغو انتخاب","Cancel"):t("انتخاب چند فایل","Select files")}}</button>
+      <button v-if="selected.length" :disabled="busy" @click="organize('move')">{{t("انتقال","Move")}} · {{selected.length.toLocaleString(t("fa","en"))}}</button>
+    </div>
+    <Overlay v-model="organizing" :title="t('مدیریت پوشه‌ها','Manage folders')">
+     <form class="staff-card-form" @submit.prevent="commitOperation">
+      <p v-if="action==='remove'">{{t("پوشهٔ خالی حذف شود؟","Delete empty folder?")}} <bdi>{{folder}}</bdi></p>
+      <label v-else-if="action==='move'">{{t("مقصد","Destination")}}<SelectBox><select v-model="destination"><option value="">{{t("ریشه","Root")}}</option><option v-for="name in tree" :key="name">{{name}}</option></select></SelectBox></label>
+      <Field v-else v-model="destination" :label="t('مسیر جدید پوشه','New folder path')" required maxlength="180"/>
+      <p v-if="error" role="alert">{{error}}</p>
+      <button :disabled="busy">{{action==="remove"?t("حذف","Delete"):t("ذخیره","Save")}}</button>
+     </form>
+    </Overlay>
     <nav class="folder-strip" v-if="folders.length" :aria-label="t('پوشه‌ها','Folders')">
-       <button v-for="name in ['',...folders]" type="button" :aria-pressed="folder===name" :disabled="busy" @click="folder=name;run(()=>list())"><Glyph name="folder-open" :size="17"/>{{name||t("همهٔ فایل‌ها","All files")}}</button>
+       <button v-for="name in ['',...crumbs,...children]" type="button" :aria-pressed="folder===name" :disabled="busy" @click="browse(name)"><Glyph name="folder-open" :size="17"/>{{name.split("/").pop()||t("همهٔ فایل‌ها","All files")}}</button>
     </nav>
     <form class="media-tools" @submit.prevent="run(() => list())">
       <Field
@@ -214,9 +264,9 @@ async function save(remove = false) {
       />
       <label
         >{{ t("پوشه", "Folder")
-        }}<SelectBox><select v-model="folder">
+        }}<SelectBox><select v-model="folder" @change="browse(folder)">
           <option value="">{{ t("همه", "All") }}</option>
-          <option v-for="name in folders" :key="name">{{ name }}</option>
+          <option v-for="name in tree" :key="name">{{ name }}</option>
         </select></SelectBox></label
       >
       <Choice v-model="unused">{{ t("بدون ارجاع", "Unlinked") }}</Choice>
@@ -224,7 +274,7 @@ async function save(remove = false) {
         {{ t("جست‌وجو در رسانه", "Find media") }}
       </button>
     </form>
-    <p v-if="error && !dialog" role="alert">{{ error }}</p>
+    <p v-if="error && !dialog && !organizing" role="alert">{{ error }}</p>
     <p role="status">{{ busy ? t("در حال پردازش…", "Working…") : note }}</p>
     <div class="media-cards">
       <button
@@ -232,8 +282,9 @@ async function save(remove = false) {
         :key="f.id"
         type="button"
         class="asset"
-        @click="picker ? emit('pick', f.id) : change(f)"
+        :aria-pressed="selecting?selected.includes(f):undefined" @click="choose(f)"
       >
+        <span v-if="selecting">{{selected.includes(f)?t("✓ انتخاب شد","✓ Selected"):t("انتخاب","Select")}}</span>
         <img
           v-if="f.thumbnail"
           :src="url(f.id) + '?thumb=1'"
