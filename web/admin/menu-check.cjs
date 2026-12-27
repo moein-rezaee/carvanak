@@ -23,6 +23,12 @@ async function run(){
   await p.waitForTimeout(320)
   const shot=async width=>p.screenshot({path:out+"/menu-"+mode+width+".png",clip:{x:width-(width===390?390:290),y:0,width:width===390?390:290,height:320}})
   await shot(1440)
+  if(process.env.DESKTOP_ONLY){
+   assert.equal(await menu.getAttribute("aria-expanded"),"false")
+   await menu.click()
+   assert.equal(await menu.getAttribute("aria-expanded"),"true")
+   continue
+  }
   await size(390)
   await p.locator("body>header .nav-toggle").tap()
   await drawer.waitFor()

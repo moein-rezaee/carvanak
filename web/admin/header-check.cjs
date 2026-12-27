@@ -8,7 +8,7 @@ async function run(){
  console.log(out)
  const browser=await chromium.launch({executablePath:process.env.CARVANAK_TEST_CHROME})
  try{
- for(const width of [1440,390]){
+ for(const width of (process.env.DESKTOP_ONLY ? [1440,1100] : [1440,390])){
   const p=await browser.newPage({baseURL,storageState:process.argv[3],hasTouch:true,viewport:{width,height:900}})
   p.setDefaultTimeout(5000)
   await p.goto("/admin#overview")
@@ -30,7 +30,7 @@ async function run(){
      return s+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4)
     },0)
     const x=lum(getComputedStyle(el,"::placeholder").color),y=lum(getComputedStyle(box).backgroundColor)
-    return {contrast:(Math.max(x,y)+.05)/(Math.min(x,y)+.05),top:a.top-b.top,bottom:b.bottom-a.bottom-parseFloat(getComputedStyle(head).borderBottomWidth),left:a.left-b.left,right:b.right-a.right}
+    return {contrast:(Math.max(x,y)+.05)/(Math.min(x,y)+.05),top:a.top-b.top,bottom:b.bottom-a.bottom-parseFloat(getComputedStyle(head).borderBottomWidth),left:a.left-b.left,right:b.right-(head.querySelector(".admin-wordmark")?.getBoundingClientRect().right||a.right)}
    })
    console.log(width,mode,measurements)
    const rect=await input.boundingBox()

@@ -12,7 +12,7 @@ async function run(){
  p.setDefaultTimeout(6000)
  const title=p.locator(".dash-title")
  const toggle=p.locator("body>header button[aria-pressed]").first()
- for(const width of [1440,390]){
+ for(const width of (process.env.DESKTOP_ONLY ? [1440,1100] : [1440,390])){
   await p.setViewportSize({width,height:900})
   await p.goto("/admin#overview")
   await p.locator(".metrics").waitFor()
