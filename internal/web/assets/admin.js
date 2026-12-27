@@ -14,8 +14,8 @@ function Do() {
       if (!s.isConnected) return a();
       e.textContent = o, e.hidden = !1;
       const d = s.getBoundingClientRect(), h = e.offsetWidth, p = e.offsetHeight;
-      let y = d.left + (d.width - h) / 2, g = d.top - p - 8;
-      s.closest(".workbar") ? (y = d.left > h + 8 ? d.left - h - 8 : d.right + 8, g = d.top + (d.height - p) / 2) : g < 6 && (g = d.bottom + 8), e.style.left = Math.max(6, Math.min(y, innerWidth - h - 6)) + "px", e.style.top = Math.max(6, Math.min(g, innerHeight - p - 6)) + "px";
+      let g = d.left + (d.width - h) / 2, y = d.top - p - 8;
+      s.closest(".workbar") ? (g = d.left > h + 8 ? d.left - h - 8 : d.right + 8, y = d.top + (d.height - p) / 2) : y < 6 && (y = d.bottom + 8), e.style.left = Math.max(6, Math.min(g, innerWidth - h - 6)) + "px", e.style.top = Math.max(6, Math.min(y, innerHeight - p - 6)) + "px";
     }, 280));
   }
   document.addEventListener("pointerover", (i) => {
@@ -1020,15 +1020,15 @@ function xu(e, t = !1, l = yl) {
   }
 }
 function Vu(e, t, l = Ge) {
-  const { immediate: a, deep: n, once: i, scheduler: s, augmentJob: o, call: c } = l, r = (x) => n ? x : Mt(x) || n === !1 || n === 0 ? _t(x, 1) : _t(x);
-  let d, h, p, y, g = !1, w = !1;
-  if (ht(e) ? (h = () => e.value, g = Mt(e)) : Rl(e) ? (h = () => r(e), g = !0) : Te(e) ? (w = !0, g = e.some((x) => Rl(x) || Mt(x)), h = () => e.map((x) => {
-    if (ht(x))
-      return x.value;
-    if (Rl(x))
-      return r(x);
-    if (Me(x))
-      return c ? c(x, 2) : x();
+  const { immediate: a, deep: n, once: i, scheduler: s, augmentJob: o, call: c } = l, r = (V) => n ? V : Mt(V) || n === !1 || n === 0 ? _t(V, 1) : _t(V);
+  let d, h, p, g, y = !1, $ = !1;
+  if (ht(e) ? (h = () => e.value, y = Mt(e)) : Rl(e) ? (h = () => r(e), y = !0) : Te(e) ? ($ = !0, y = e.some((V) => Rl(V) || Mt(V)), h = () => e.map((V) => {
+    if (ht(V))
+      return V.value;
+    if (Rl(V))
+      return r(V);
+    if (Me(V))
+      return c ? c(V, 2) : V();
   })) : Me(e) ? t ? h = c ? () => c(e, 2) : e : h = () => {
     if (p) {
       tl();
@@ -1038,45 +1038,45 @@ function Vu(e, t, l = Ge) {
         ll();
       }
     }
-    const x = yl;
+    const V = yl;
     yl = d;
     try {
-      return c ? c(e, 3, [y]) : e(y);
+      return c ? c(e, 3, [g]) : e(g);
     } finally {
-      yl = x;
+      yl = V;
     }
   } : h = zt, t && n) {
-    const x = h, B = n === !0 ? 1 / 0 : n;
-    h = () => _t(x(), B);
+    const V = h, B = n === !0 ? 1 / 0 : n;
+    h = () => _t(V(), B);
   }
-  const V = Zo(), b = () => {
-    d.stop(), V && V.active && Kn(V.effects, d);
+  const C = Zo(), b = () => {
+    d.stop(), C && C.active && Kn(C.effects, d);
   };
   if (i && t) {
-    const x = t;
+    const V = t;
     t = (...B) => {
-      x(...B), b();
+      V(...B), b();
     };
   }
-  let U = w ? new Array(e.length).fill(ya) : ya;
-  const R = (x) => {
-    if (!(!(d.flags & 1) || !d.dirty && !x))
+  let U = $ ? new Array(e.length).fill(ya) : ya;
+  const R = (V) => {
+    if (!(!(d.flags & 1) || !d.dirty && !V))
       if (t) {
         const B = d.run();
-        if (n || g || (w ? B.some((N, K) => Pt(N, U[K])) : Pt(B, U))) {
+        if (n || y || ($ ? B.some((N, J) => Pt(N, U[J])) : Pt(B, U))) {
           p && p();
           const N = yl;
           yl = d;
           try {
-            const K = [
+            const J = [
               B,
               // pass undefined as the old value when it's changed for the first time
-              U === ya ? void 0 : w && U[0] === ya ? [] : U,
-              y
+              U === ya ? void 0 : $ && U[0] === ya ? [] : U,
+              g
             ];
-            U = B, c ? c(t, 3, K) : (
+            U = B, c ? c(t, 3, J) : (
               // @ts-expect-error
-              t(...K)
+              t(...J)
             );
           } finally {
             yl = N;
@@ -1085,13 +1085,13 @@ function Vu(e, t, l = Ge) {
       } else
         d.run();
   };
-  return o && o(R), d = new Cs(h), d.scheduler = s ? () => s(R, !1) : R, y = (x) => xu(x, !1, d), p = d.onStop = () => {
-    const x = Ea.get(d);
-    if (x) {
+  return o && o(R), d = new Cs(h), d.scheduler = s ? () => s(R, !1) : R, g = (V) => xu(V, !1, d), p = d.onStop = () => {
+    const V = Ea.get(d);
+    if (V) {
       if (c)
-        c(x, 4);
+        c(V, 4);
       else
-        for (const B of x) B();
+        for (const B of V) B();
       Ea.delete(d);
     }
   }, t ? a ? R(!0) : U = d.run() : s ? s(R.bind(null, !0), !0) : d.run(), b.pause = d.pause.bind(d), b.resume = d.resume.bind(d), b.stop = b, b;
@@ -1314,13 +1314,13 @@ const zs = Symbol("_vte"), Uu = (e) => e.__isTeleport, Zl = (e) => e && (e.disab
       mc: d,
       pc: h,
       pbc: p,
-      o: { insert: y, querySelector: g, createText: w, createComment: V }
+      o: { insert: g, querySelector: y, createText: $, createComment: C }
     } = r, b = Zl(t.props);
-    let { shapeFlag: U, children: R, dynamicChildren: x } = t;
+    let { shapeFlag: U, children: R, dynamicChildren: V } = t;
     if (e == null) {
-      const B = t.el = w(""), N = t.anchor = w("");
-      y(B, l, a), y(N, l, a);
-      const K = (se, ce) => {
+      const B = t.el = $(""), N = t.anchor = $("");
+      g(B, l, a), g(N, l, a);
+      const J = (se, ce) => {
         U & 16 && d(
           R,
           se,
@@ -1332,10 +1332,10 @@ const zs = Symbol("_vte"), Uu = (e) => e.__isTeleport, Zl = (e) => e && (e.disab
           c
         );
       }, D = () => {
-        const se = t.target = Tn(t.props, g), ce = Ws(se, t, w, y);
-        se && (s !== "svg" && Si(se) ? s = "svg" : s !== "mathml" && xi(se) && (s = "mathml"), n && n.isCE && (n.ce._teleportTargets || (n.ce._teleportTargets = /* @__PURE__ */ new Set())).add(se), b || (K(se, ce), Sa(t, !1)));
+        const se = t.target = Tn(t.props, y), ce = Ws(se, t, $, g);
+        se && (s !== "svg" && Si(se) ? s = "svg" : s !== "mathml" && xi(se) && (s = "mathml"), n && n.isCE && (n.ce._teleportTargets || (n.ce._teleportTargets = /* @__PURE__ */ new Set())).add(se), b || (J(se, ce), Sa(t, !1)));
       };
-      b && (K(l, N), Sa(t, !0)), $i(t.props) ? (t.el.__isMounted = !1, Ct(() => {
+      b && (J(l, N), Sa(t, !0)), $i(t.props) ? (t.el.__isMounted = !1, Ct(() => {
         D(), delete t.el.__isMounted;
       }, i)) : D();
     } else {
@@ -1357,10 +1357,10 @@ const zs = Symbol("_vte"), Uu = (e) => e.__isTeleport, Zl = (e) => e && (e.disab
         return;
       }
       t.el = e.el, t.targetStart = e.targetStart;
-      const B = t.anchor = e.anchor, N = t.target = e.target, K = t.targetAnchor = e.targetAnchor, D = Zl(e.props), se = D ? l : N, ce = D ? B : K;
-      if (s === "svg" || Si(N) ? s = "svg" : (s === "mathml" || xi(N)) && (s = "mathml"), x ? (p(
+      const B = t.anchor = e.anchor, N = t.target = e.target, J = t.targetAnchor = e.targetAnchor, D = Zl(e.props), se = D ? l : N, ce = D ? B : J;
+      if (s === "svg" || Si(N) ? s = "svg" : (s === "mathml" || xi(N)) && (s = "mathml"), V ? (p(
         e.dynamicChildren,
-        x,
+        V,
         se,
         n,
         i,
@@ -1387,7 +1387,7 @@ const zs = Symbol("_vte"), Uu = (e) => e.__isTeleport, Zl = (e) => e && (e.disab
       else if ((t.props && t.props.to) !== (e.props && e.props.to)) {
         const ge = t.target = Tn(
           t.props,
-          g
+          y
         );
         ge && ga(
           t,
@@ -1399,7 +1399,7 @@ const zs = Symbol("_vte"), Uu = (e) => e.__isTeleport, Zl = (e) => e && (e.disab
       } else D && ga(
         t,
         N,
-        K,
+        J,
         r,
         1
       );
@@ -1417,15 +1417,15 @@ const zs = Symbol("_vte"), Uu = (e) => e.__isTeleport, Zl = (e) => e && (e.disab
       props: p
     } = e;
     if (h && (n(r), n(d)), i && n(c), s & 16) {
-      const y = i || !Zl(p);
-      for (let g = 0; g < o.length; g++) {
-        const w = o[g];
+      const g = i || !Zl(p);
+      for (let y = 0; y < o.length; y++) {
+        const $ = o[y];
         a(
-          w,
+          $,
           t,
           l,
-          y,
-          !!w.dynamicChildren
+          g,
+          !!$.dynamicChildren
         );
       }
     }
@@ -1449,57 +1449,57 @@ function ga(e, t, l, { o: { insert: a }, m: n }, i = 2) {
 function Au(e, t, l, a, n, i, {
   o: { nextSibling: s, parentNode: o, querySelector: c, insert: r, createText: d }
 }, h) {
-  function p(w, V, b, U) {
-    V.anchor = h(
-      s(w),
-      V,
-      o(w),
+  function p($, C, b, U) {
+    C.anchor = h(
+      s($),
+      C,
+      o($),
       l,
       a,
       n,
       i
-    ), V.targetStart = b, V.targetAnchor = U;
+    ), C.targetStart = b, C.targetAnchor = U;
   }
-  const y = t.target = Tn(
+  const g = t.target = Tn(
     t.props,
     c
-  ), g = Zl(t.props);
-  if (y) {
-    const w = y._lpa || y.firstChild;
+  ), y = Zl(t.props);
+  if (g) {
+    const $ = g._lpa || g.firstChild;
     if (t.shapeFlag & 16)
-      if (g)
+      if (y)
         p(
           e,
           t,
-          w,
-          w && s(w)
+          $,
+          $ && s($)
         );
       else {
         t.anchor = s(e);
-        let V = w;
-        for (; V; ) {
-          if (V && V.nodeType === 8) {
-            if (V.data === "teleport start anchor")
-              t.targetStart = V;
-            else if (V.data === "teleport anchor") {
-              t.targetAnchor = V, y._lpa = t.targetAnchor && s(t.targetAnchor);
+        let C = $;
+        for (; C; ) {
+          if (C && C.nodeType === 8) {
+            if (C.data === "teleport start anchor")
+              t.targetStart = C;
+            else if (C.data === "teleport anchor") {
+              t.targetAnchor = C, g._lpa = t.targetAnchor && s(t.targetAnchor);
               break;
             }
           }
-          V = s(V);
+          C = s(C);
         }
-        t.targetAnchor || Ws(y, t, d, r), h(
-          w && s(w),
+        t.targetAnchor || Ws(g, t, d, r), h(
+          $ && s($),
           t,
-          y,
+          g,
           l,
           a,
           n,
           i
         );
       }
-    Sa(t, g);
-  } else g && t.shapeFlag & 16 && p(e, t, e, s(e));
+    Sa(t, y);
+  } else y && t.shapeFlag & 16 && p(e, t, e, s(e));
   return t.anchor && s(t.anchor);
 }
 const Eu = Hs;
@@ -1539,9 +1539,9 @@ const Ma = /* @__PURE__ */ new WeakMap();
 function _l(e, t, l, a, n = !1) {
   if (Te(e)) {
     e.forEach(
-      (g, w) => _l(
-        g,
-        t && (Te(t) ? t[w] : t),
+      (y, $) => _l(
+        y,
+        t && (Te(t) ? t[$] : t),
         l,
         a,
         n
@@ -1553,43 +1553,43 @@ function _l(e, t, l, a, n = !1) {
     a.shapeFlag & 512 && a.type.__asyncResolved && a.component.subTree.component && _l(e, t, l, a.component.subTree);
     return;
   }
-  const i = a.shapeFlag & 4 ? on(a.component) : a.el, s = n ? null : i, { i: o, r: c } = e, r = t && t.r, d = o.refs === Ge ? o.refs = {} : o.refs, h = o.setupState, p = Xe(h), y = h === Ge ? ms : (g) => Ye(p, g);
+  const i = a.shapeFlag & 4 ? on(a.component) : a.el, s = n ? null : i, { i: o, r: c } = e, r = t && t.r, d = o.refs === Ge ? o.refs = {} : o.refs, h = o.setupState, p = Xe(h), g = h === Ge ? ms : (y) => Ye(p, y);
   if (r != null && r !== c) {
     if (Vi(t), ot(r))
-      d[r] = null, y(r) && (h[r] = null);
+      d[r] = null, g(r) && (h[r] = null);
     else if (ht(r)) {
       r.value = null;
-      const g = t;
-      g.k && (d[g.k] = null);
+      const y = t;
+      y.k && (d[y.k] = null);
     }
   }
   if (Me(c))
     ca(c, o, 12, [s, d]);
   else {
-    const g = ot(c), w = ht(c);
-    if (g || w) {
-      const V = () => {
+    const y = ot(c), $ = ht(c);
+    if (y || $) {
+      const C = () => {
         if (e.f) {
-          const b = g ? y(c) ? h[c] : d[c] : c.value;
+          const b = y ? g(c) ? h[c] : d[c] : c.value;
           if (n)
             Te(b) && Kn(b, i);
           else if (Te(b))
             b.includes(i) || b.push(i);
-          else if (g)
-            d[c] = [i], y(c) && (h[c] = d[c]);
+          else if (y)
+            d[c] = [i], g(c) && (h[c] = d[c]);
           else {
             const U = [i];
             c.value = U, e.k && (d[e.k] = U);
           }
-        } else g ? (d[c] = s, y(c) && (h[c] = s)) : w && (c.value = s, e.k && (d[e.k] = s));
+        } else y ? (d[c] = s, g(c) && (h[c] = s)) : $ && (c.value = s, e.k && (d[e.k] = s));
       };
       if (s) {
         const b = () => {
-          V(), Ma.delete(e);
+          C(), Ma.delete(e);
         };
         b.id = -1, Ma.set(e, b), Ct(b, l);
       } else
-        Vi(e), V();
+        Vi(e), C();
     }
   }
 }
@@ -1781,9 +1781,9 @@ const Un = (e) => e ? wo(e) ? on(e) : Un(e.parent) : null, ea = (
     const { ctx: l, setupState: a, data: n, props: i, accessCache: s, type: o, appContext: c } = e;
     let r;
     if (t[0] !== "$") {
-      const y = s[t];
-      if (y !== void 0)
-        switch (y) {
+      const g = s[t];
+      if (g !== void 0)
+        switch (g) {
           case 1:
             return a[t];
           case 2:
@@ -1865,17 +1865,17 @@ function Hu(e) {
     created: d,
     beforeMount: h,
     mounted: p,
-    beforeUpdate: y,
-    updated: g,
-    activated: w,
-    deactivated: V,
+    beforeUpdate: g,
+    updated: y,
+    activated: $,
+    deactivated: C,
     beforeDestroy: b,
     beforeUnmount: U,
     destroyed: R,
-    unmounted: x,
+    unmounted: V,
     render: B,
     renderTracked: N,
-    renderTriggered: K,
+    renderTriggered: J,
     errorCaptured: D,
     serverPrefetch: se,
     // public API
@@ -1888,8 +1888,8 @@ function Hu(e) {
   } = t;
   if (r && Wu(r, a, null), s)
     for (const X in s) {
-      const $ = s[X];
-      Me($) && (a[X] = $.bind(l));
+      const S = s[X];
+      Me(S) && (a[X] = S.bind(l));
     }
   if (n) {
     const X = n.call(l, l);
@@ -1897,9 +1897,9 @@ function Hu(e) {
   }
   if (An = !0, i)
     for (const X in i) {
-      const $ = i[X], I = Me($) ? $.bind(l, l) : Me($.get) ? $.get.bind(l, l) : zt, C = !Me($) && Me($.set) ? $.set.bind(l) : zt, k = le({
+      const S = i[X], I = Me(S) ? S.bind(l, l) : Me(S.get) ? S.get.bind(l, l) : zt, w = !Me(S) && Me(S.set) ? S.set.bind(l) : zt, k = te({
         get: I,
-        set: C
+        set: w
       });
       Object.defineProperty(a, X, {
         enumerable: !0,
@@ -1913,21 +1913,21 @@ function Hu(e) {
       lo(o[X], a, l, X);
   if (c) {
     const X = Me(c) ? c.call(l) : c;
-    Reflect.ownKeys(X).forEach(($) => {
-      Qu($, X[$]);
+    Reflect.ownKeys(X).forEach((S) => {
+      Qu(S, X[S]);
     });
   }
   d && Pi(d, e, "c");
-  function ke(X, $) {
-    Te($) ? $.forEach((I) => X(I.bind(l))) : $ && X($.bind(l));
+  function ke(X, S) {
+    Te(S) ? S.forEach((I) => X(I.bind(l))) : S && X(S.bind(l));
   }
-  if (ke(ju, h), ke(Tt, p), ke(qu, y), ke(Xs, g), ke(Ru, w), ke(Mu, V), ke(Bu, D), ke(Fu, N), ke(Lu, K), ke(ni, U), ke(Gt, x), ke(Du, se), Te(ce))
+  if (ke(ju, h), ke(Tt, p), ke(qu, g), ke(Xs, y), ke(Ru, $), ke(Mu, C), ke(Bu, D), ke(Fu, N), ke(Lu, J), ke(ni, U), ke(Gt, V), ke(Du, se), Te(ce))
     if (ce.length) {
       const X = e.exposed || (e.exposed = {});
-      ce.forEach(($) => {
-        Object.defineProperty(X, $, {
-          get: () => l[$],
-          set: (I) => l[$] = I,
+      ce.forEach((S) => {
+        Object.defineProperty(X, S, {
+          get: () => l[S],
+          set: (I) => l[S] = I,
           enumerable: !0
         });
       });
@@ -2122,8 +2122,8 @@ function Yu(e, t) {
       },
       mount(d, h, p) {
         if (!c) {
-          const y = r._ceVNode || M(a, n);
-          return y.appContext = i, p === !0 ? p = "svg" : p === !1 && (p = void 0), e(y, d, p), c = !0, r._container = d, d.__vue_app__ = r, on(y.component);
+          const g = r._ceVNode || M(a, n);
+          return g.appContext = i, p === !0 ? p = "svg" : p === !1 && (p = void 0), e(g, d, p), c = !0, r._container = d, d.__vue_app__ = r, on(g.component);
         }
       },
       onUnmount(d) {
@@ -2197,23 +2197,23 @@ function _u(e, t, l, a) {
         let p = d[h];
         if (nn(e.emitsOptions, p))
           continue;
-        const y = t[p];
+        const g = t[p];
         if (c)
           if (Ye(i, p))
-            y !== i[p] && (i[p] = y, r = !0);
+            g !== i[p] && (i[p] = g, r = !0);
           else {
-            const g = Ot(p);
-            n[g] = On(
+            const y = Ot(p);
+            n[y] = On(
               c,
               o,
-              g,
               y,
+              g,
               e,
               !1
             );
           }
         else
-          y !== i[p] && (i[p] = y, r = !0);
+          g !== i[p] && (i[p] = g, r = !0);
       }
     }
   } else {
@@ -2307,8 +2307,8 @@ function ro(e, t, l = !1) {
   if (!Me(e)) {
     const d = (h) => {
       c = !0;
-      const [p, y] = ro(h, t, !0);
-      pt(s, p), y && o.push(...y);
+      const [p, g] = ro(h, t, !0);
+      pt(s, p), g && o.push(...g);
     };
     !l && t.mixins.length && t.mixins.forEach(d), e.extends && d(e.extends), e.mixins && e.mixins.forEach(d);
   }
@@ -2323,25 +2323,25 @@ function ro(e, t, l = !1) {
     for (const d in i) {
       const h = Ot(d);
       if (Ai(h)) {
-        const p = i[d], y = s[h] = Te(p) || Me(p) ? { type: p } : pt({}, p), g = y.type;
-        let w = !1, V = !0;
-        if (Te(g))
-          for (let b = 0; b < g.length; ++b) {
-            const U = g[b], R = Me(U) && U.name;
+        const p = i[d], g = s[h] = Te(p) || Me(p) ? { type: p } : pt({}, p), y = g.type;
+        let $ = !1, C = !0;
+        if (Te(y))
+          for (let b = 0; b < y.length; ++b) {
+            const U = y[b], R = Me(U) && U.name;
             if (R === "Boolean") {
-              w = !0;
+              $ = !0;
               break;
-            } else R === "String" && (V = !1);
+            } else R === "String" && (C = !1);
           }
         else
-          w = Me(g) && g.name === "Boolean";
-        y[
+          $ = Me(y) && y.name === "Boolean";
+        g[
           0
           /* shouldCast */
-        ] = w, y[
+        ] = $, g[
           1
           /* shouldCastTrue */
-        ] = V, (w || Ye(y, "default")) && o.push(h);
+        ] = C, ($ || Ye(g, "default")) && o.push(h);
       }
     }
   const r = [s, o];
@@ -2407,26 +2407,26 @@ function ir(e, t) {
     setElementText: d,
     parentNode: h,
     nextSibling: p,
-    setScopeId: y = zt,
-    insertStaticContent: g
-  } = e, w = (S, A, j, ae = null, _ = null, ee = null, de = void 0, fe = null, re = !!A.dynamicChildren) => {
-    if (S === A)
+    setScopeId: g = zt,
+    insertStaticContent: y
+  } = e, $ = (x, A, j, ae = null, _ = null, ee = null, de = void 0, fe = null, re = !!A.dynamicChildren) => {
+    if (x === A)
       return;
-    S && !Kl(S, A) && (ae = We(S), Z(S, _, ee, !0), S = null), A.patchFlag === -2 && (re = !1, A.dynamicChildren = null);
+    x && !Kl(x, A) && (ae = We(x), Z(x, _, ee, !0), x = null), A.patchFlag === -2 && (re = !1, A.dynamicChildren = null);
     const { type: ne, ref: Ve, shapeFlag: ye } = A;
     switch (ne) {
       case sn:
-        V(S, A, j, ae);
+        C(x, A, j, ae);
         break;
       case al:
-        b(S, A, j, ae);
+        b(x, A, j, ae);
         break;
       case Va:
-        S == null && U(A, j, ae, de);
+        x == null && U(A, j, ae, de);
         break;
       case q:
         G(
-          S,
+          x,
           A,
           j,
           ae,
@@ -2439,7 +2439,7 @@ function ir(e, t) {
         break;
       default:
         ye & 1 ? B(
-          S,
+          x,
           A,
           j,
           ae,
@@ -2449,7 +2449,7 @@ function ir(e, t) {
           fe,
           re
         ) : ye & 6 ? z(
-          S,
+          x,
           A,
           j,
           ae,
@@ -2459,7 +2459,7 @@ function ir(e, t) {
           fe,
           re
         ) : (ye & 64 || ye & 128) && ne.process(
-          S,
+          x,
           A,
           j,
           ae,
@@ -2471,45 +2471,45 @@ function ir(e, t) {
           Y
         );
     }
-    Ve != null && _ ? _l(Ve, S && S.ref, ee, A || S, !A) : Ve == null && S && S.ref != null && _l(S.ref, null, ee, S, !0);
-  }, V = (S, A, j, ae) => {
-    if (S == null)
+    Ve != null && _ ? _l(Ve, x && x.ref, ee, A || x, !A) : Ve == null && x && x.ref != null && _l(x.ref, null, ee, x, !0);
+  }, C = (x, A, j, ae) => {
+    if (x == null)
       a(
         A.el = o(A.children),
         j,
         ae
       );
     else {
-      const _ = A.el = S.el;
-      A.children !== S.children && r(_, A.children);
+      const _ = A.el = x.el;
+      A.children !== x.children && r(_, A.children);
     }
-  }, b = (S, A, j, ae) => {
-    S == null ? a(
+  }, b = (x, A, j, ae) => {
+    x == null ? a(
       A.el = c(A.children || ""),
       j,
       ae
-    ) : A.el = S.el;
-  }, U = (S, A, j, ae) => {
-    [S.el, S.anchor] = g(
-      S.children,
+    ) : A.el = x.el;
+  }, U = (x, A, j, ae) => {
+    [x.el, x.anchor] = y(
+      x.children,
       A,
       j,
       ae,
-      S.el,
-      S.anchor
+      x.el,
+      x.anchor
     );
-  }, R = ({ el: S, anchor: A }, j, ae) => {
+  }, R = ({ el: x, anchor: A }, j, ae) => {
     let _;
-    for (; S && S !== A; )
-      _ = p(S), a(S, j, ae), S = _;
+    for (; x && x !== A; )
+      _ = p(x), a(x, j, ae), x = _;
     a(A, j, ae);
-  }, x = ({ el: S, anchor: A }) => {
+  }, V = ({ el: x, anchor: A }) => {
     let j;
-    for (; S && S !== A; )
-      j = p(S), n(S), S = j;
+    for (; x && x !== A; )
+      j = p(x), n(x), x = j;
     n(A);
-  }, B = (S, A, j, ae, _, ee, de, fe, re) => {
-    A.type === "svg" ? de = "svg" : A.type === "math" && (de = "mathml"), S == null ? N(
+  }, B = (x, A, j, ae, _, ee, de, fe, re) => {
+    A.type === "svg" ? de = "svg" : A.type === "math" && (de = "mathml"), x == null ? N(
       A,
       j,
       ae,
@@ -2519,7 +2519,7 @@ function ir(e, t) {
       fe,
       re
     ) : se(
-      S,
+      x,
       A,
       _,
       ee,
@@ -2527,43 +2527,43 @@ function ir(e, t) {
       fe,
       re
     );
-  }, N = (S, A, j, ae, _, ee, de, fe) => {
+  }, N = (x, A, j, ae, _, ee, de, fe) => {
     let re, ne;
-    const { props: Ve, shapeFlag: ye, transition: we, dirs: $e } = S;
-    if (re = S.el = s(
-      S.type,
+    const { props: Ve, shapeFlag: ye, transition: we, dirs: $e } = x;
+    if (re = x.el = s(
+      x.type,
       ee,
       Ve && Ve.is,
       Ve
-    ), ye & 8 ? d(re, S.children) : ye & 16 && D(
-      S.children,
+    ), ye & 8 ? d(re, x.children) : ye & 16 && D(
+      x.children,
       re,
       null,
       ae,
       _,
-      pn(S, ee),
+      pn(x, ee),
       de,
       fe
-    ), $e && hl(S, null, ae, "created"), K(re, S, S.scopeId, de, ae), Ve) {
+    ), $e && hl(x, null, ae, "created"), J(re, x, x.scopeId, de, ae), Ve) {
       for (const Fe in Ve)
         Fe !== "value" && !Xl(Fe) && i(re, Fe, null, Ve[Fe], ee, ae);
-      "value" in Ve && i(re, "value", null, Ve.value, ee), (ne = Ve.onVnodeBeforeMount) && Lt(ne, ae, S);
+      "value" in Ve && i(re, "value", null, Ve.value, ee), (ne = Ve.onVnodeBeforeMount) && Lt(ne, ae, x);
     }
-    $e && hl(S, null, ae, "beforeMount");
+    $e && hl(x, null, ae, "beforeMount");
     const Ae = sr(_, we);
     Ae && we.beforeEnter(re), a(re, A, j), ((ne = Ve && Ve.onVnodeMounted) || Ae || $e) && Ct(() => {
-      ne && Lt(ne, ae, S), Ae && we.enter(re), $e && hl(S, null, ae, "mounted");
+      ne && Lt(ne, ae, x), Ae && we.enter(re), $e && hl(x, null, ae, "mounted");
     }, _);
-  }, K = (S, A, j, ae, _) => {
-    if (j && y(S, j), ae)
+  }, J = (x, A, j, ae, _) => {
+    if (j && g(x, j), ae)
       for (let ee = 0; ee < ae.length; ee++)
-        y(S, ae[ee]);
+        g(x, ae[ee]);
     if (_) {
       let ee = _.subTree;
       if (A === ee || go(ee.type) && (ee.ssContent === A || ee.ssFallback === A)) {
         const de = _.vnode;
-        K(
-          S,
+        J(
+          x,
           de,
           de.scopeId,
           de.slotScopeIds,
@@ -2571,10 +2571,10 @@ function ir(e, t) {
         );
       }
     }
-  }, D = (S, A, j, ae, _, ee, de, fe, re = 0) => {
-    for (let ne = re; ne < S.length; ne++) {
-      const Ve = S[ne] = fe ? ul(S[ne]) : Bt(S[ne]);
-      w(
+  }, D = (x, A, j, ae, _, ee, de, fe, re = 0) => {
+    for (let ne = re; ne < x.length; ne++) {
+      const Ve = x[ne] = fe ? ul(x[ne]) : Bt(x[ne]);
+      $(
         null,
         Ve,
         A,
@@ -2586,22 +2586,22 @@ function ir(e, t) {
         fe
       );
     }
-  }, se = (S, A, j, ae, _, ee, de) => {
-    const fe = A.el = S.el;
+  }, se = (x, A, j, ae, _, ee, de) => {
+    const fe = A.el = x.el;
     let { patchFlag: re, dynamicChildren: ne, dirs: Ve } = A;
-    re |= S.patchFlag & 16;
-    const ye = S.props || Ge, we = A.props || Ge;
+    re |= x.patchFlag & 16;
+    const ye = x.props || Ge, we = A.props || Ge;
     let $e;
-    if (j && pl(j, !1), ($e = we.onVnodeBeforeUpdate) && Lt($e, j, A, S), Ve && hl(A, S, j, "beforeUpdate"), j && pl(j, !0), (ye.innerHTML && we.innerHTML == null || ye.textContent && we.textContent == null) && d(fe, ""), ne ? ce(
-      S.dynamicChildren,
+    if (j && pl(j, !1), ($e = we.onVnodeBeforeUpdate) && Lt($e, j, A, x), Ve && hl(A, x, j, "beforeUpdate"), j && pl(j, !0), (ye.innerHTML && we.innerHTML == null || ye.textContent && we.textContent == null) && d(fe, ""), ne ? ce(
+      x.dynamicChildren,
       ne,
       fe,
       j,
       ae,
       pn(A, _),
       ee
-    ) : de || $(
-      S,
+    ) : de || S(
+      x,
       A,
       fe,
       null,
@@ -2620,14 +2620,14 @@ function ir(e, t) {
           (Q !== st || Ee === "value") && i(fe, Ee, st, Q, _, j);
         }
       }
-      re & 1 && S.children !== A.children && d(fe, A.children);
+      re & 1 && x.children !== A.children && d(fe, A.children);
     } else !de && ne == null && ge(fe, ye, we, j, _);
     (($e = we.onVnodeUpdated) || Ve) && Ct(() => {
-      $e && Lt($e, j, A, S), Ve && hl(A, S, j, "updated");
+      $e && Lt($e, j, A, x), Ve && hl(A, x, j, "updated");
     }, ae);
-  }, ce = (S, A, j, ae, _, ee, de) => {
+  }, ce = (x, A, j, ae, _, ee, de) => {
     for (let fe = 0; fe < A.length; fe++) {
-      const re = S[fe], ne = A[fe], Ve = (
+      const re = x[fe], ne = A[fe], Ve = (
         // oldVNode may be an errored async setup() component inside Suspense
         // which will not have a mounted element
         re.el && // - In the case of a Fragment, we need to provide the actual parent
@@ -2641,7 +2641,7 @@ function ir(e, t) {
           j
         )
       );
-      w(
+      $(
         re,
         ne,
         Ve,
@@ -2653,12 +2653,12 @@ function ir(e, t) {
         !0
       );
     }
-  }, ge = (S, A, j, ae, _) => {
+  }, ge = (x, A, j, ae, _) => {
     if (A !== j) {
       if (A !== Ge)
         for (const ee in A)
           !Xl(ee) && !(ee in j) && i(
-            S,
+            x,
             ee,
             A[ee],
             null,
@@ -2668,14 +2668,14 @@ function ir(e, t) {
       for (const ee in j) {
         if (Xl(ee)) continue;
         const de = j[ee], fe = A[ee];
-        de !== fe && ee !== "value" && i(S, ee, fe, de, _, ae);
+        de !== fe && ee !== "value" && i(x, ee, fe, de, _, ae);
       }
-      "value" in j && i(S, "value", A.value, j.value, _);
+      "value" in j && i(x, "value", A.value, j.value, _);
     }
-  }, G = (S, A, j, ae, _, ee, de, fe, re) => {
-    const ne = A.el = S ? S.el : o(""), Ve = A.anchor = S ? S.anchor : o("");
+  }, G = (x, A, j, ae, _, ee, de, fe, re) => {
+    const ne = A.el = x ? x.el : o(""), Ve = A.anchor = x ? x.anchor : o("");
     let { patchFlag: ye, dynamicChildren: we, slotScopeIds: $e } = A;
-    $e && (fe = fe ? fe.concat($e) : $e), S == null ? (a(ne, j, ae), a(Ve, j, ae), D(
+    $e && (fe = fe ? fe.concat($e) : $e), x == null ? (a(ne, j, ae), a(Ve, j, ae), D(
       // #10007
       // such fragment like `<></>` will be compiled into
       // a fragment which doesn't have a children.
@@ -2690,8 +2690,8 @@ function ir(e, t) {
       re
     )) : ye > 0 && ye & 64 && we && // #2715 the previous fragment could've been a BAILed one as a result
     // of renderSlot() with no valid children
-    S.dynamicChildren ? (ce(
-      S.dynamicChildren,
+    x.dynamicChildren ? (ce(
+      x.dynamicChildren,
       we,
       j,
       _,
@@ -2703,12 +2703,12 @@ function ir(e, t) {
     // #2134 or if it's a component root, it may also get moved around
     // as the component is being moved.
     (A.key != null || _ && A === _.subTree) && oi(
-      S,
+      x,
       A,
       !0
       /* shallow */
-    )) : $(
-      S,
+    )) : S(
+      x,
       A,
       j,
       Ve,
@@ -2718,8 +2718,8 @@ function ir(e, t) {
       fe,
       re
     );
-  }, z = (S, A, j, ae, _, ee, de, fe, re) => {
-    A.slotScopeIds = fe, S == null ? A.shapeFlag & 512 ? _.ctx.activate(
+  }, z = (x, A, j, ae, _, ee, de, fe, re) => {
+    A.slotScopeIds = fe, x == null ? A.shapeFlag & 512 ? _.ctx.activate(
       A,
       j,
       ae,
@@ -2733,110 +2733,110 @@ function ir(e, t) {
       ee,
       de,
       re
-    ) : ie(S, A, re);
-  }, L = (S, A, j, ae, _, ee, de) => {
-    const fe = S.component = xr(
-      S,
+    ) : ie(x, A, re);
+  }, L = (x, A, j, ae, _, ee, de) => {
+    const fe = x.component = xr(
+      x,
       ae,
       _
     );
-    if (Js(S) && (fe.ctx.renderer = Y), Vr(fe, !1, de), fe.asyncDep) {
-      if (_ && _.registerDep(fe, ke, de), !S.el) {
+    if (Js(x) && (fe.ctx.renderer = Y), Vr(fe, !1, de), fe.asyncDep) {
+      if (_ && _.registerDep(fe, ke, de), !x.el) {
         const re = fe.subTree = M(al);
-        b(null, re, A, j), S.placeholder = re.el;
+        b(null, re, A, j), x.placeholder = re.el;
       }
     } else
       ke(
         fe,
-        S,
+        x,
         A,
         j,
         _,
         ee,
         de
       );
-  }, ie = (S, A, j) => {
-    const ae = A.component = S.component;
-    if (pr(S, A, j))
+  }, ie = (x, A, j) => {
+    const ae = A.component = x.component;
+    if (pr(x, A, j))
       if (ae.asyncDep && !ae.asyncResolved) {
         X(ae, A, j);
         return;
       } else
         ae.next = A, ae.update();
     else
-      A.el = S.el, ae.vnode = A;
-  }, ke = (S, A, j, ae, _, ee, de) => {
+      A.el = x.el, ae.vnode = A;
+  }, ke = (x, A, j, ae, _, ee, de) => {
     const fe = () => {
-      if (S.isMounted) {
-        let { next: ye, bu: we, u: $e, parent: Ae, vnode: Fe } = S;
+      if (x.isMounted) {
+        let { next: ye, bu: we, u: $e, parent: Ae, vnode: Fe } = x;
         {
-          const O = mo(S);
+          const O = mo(x);
           if (O) {
-            ye && (ye.el = Fe.el, X(S, ye, de)), O.asyncDep.then(() => {
-              S.isUnmounted || fe();
+            ye && (ye.el = Fe.el, X(x, ye, de)), O.asyncDep.then(() => {
+              x.isUnmounted || fe();
             });
             return;
           }
         }
         let Ee = ye, st;
-        pl(S, !1), ye ? (ye.el = Fe.el, X(S, ye, de)) : ye = Fe, we && $a(we), (st = ye.props && ye.props.onVnodeBeforeUpdate) && Lt(st, Ae, ye, Fe), pl(S, !0);
-        const Q = Oi(S), W = S.subTree;
-        S.subTree = Q, w(
-          W,
+        pl(x, !1), ye ? (ye.el = Fe.el, X(x, ye, de)) : ye = Fe, we && $a(we), (st = ye.props && ye.props.onVnodeBeforeUpdate) && Lt(st, Ae, ye, Fe), pl(x, !0);
+        const Q = Oi(x), K = x.subTree;
+        x.subTree = Q, $(
+          K,
           Q,
           // parent may have changed if it's in a teleport
-          h(W.el),
+          h(K.el),
           // anchor may have changed if it's in a fragment
-          We(W),
-          S,
+          We(K),
+          x,
           _,
           ee
-        ), ye.el = Q.el, Ee === null && yr(S, Q.el), $e && Ct($e, _), (st = ye.props && ye.props.onVnodeUpdated) && Ct(
+        ), ye.el = Q.el, Ee === null && yr(x, Q.el), $e && Ct($e, _), (st = ye.props && ye.props.onVnodeUpdated) && Ct(
           () => Lt(st, Ae, ye, Fe),
           _
         );
       } else {
         let ye;
-        const { el: we, props: $e } = A, { bm: Ae, m: Fe, parent: Ee, root: st, type: Q } = S, W = Nl(A);
-        pl(S, !1), Ae && $a(Ae), !W && (ye = $e && $e.onVnodeBeforeMount) && Lt(ye, Ee, A), pl(S, !0);
+        const { el: we, props: $e } = A, { bm: Ae, m: Fe, parent: Ee, root: st, type: Q } = x, K = Nl(A);
+        pl(x, !1), Ae && $a(Ae), !K && (ye = $e && $e.onVnodeBeforeMount) && Lt(ye, Ee, A), pl(x, !0);
         {
           st.ce && // @ts-expect-error _def is private
           st.ce._def.shadowRoot !== !1 && st.ce._injectChildStyle(Q);
-          const O = S.subTree = Oi(S);
-          w(
+          const O = x.subTree = Oi(x);
+          $(
             null,
             O,
             j,
             ae,
-            S,
+            x,
             _,
             ee
           ), A.el = O.el;
         }
-        if (Fe && Ct(Fe, _), !W && (ye = $e && $e.onVnodeMounted)) {
+        if (Fe && Ct(Fe, _), !K && (ye = $e && $e.onVnodeMounted)) {
           const O = A;
           Ct(
             () => Lt(ye, Ee, O),
             _
           );
         }
-        (A.shapeFlag & 256 || Ee && Nl(Ee.vnode) && Ee.vnode.shapeFlag & 256) && S.a && Ct(S.a, _), S.isMounted = !0, A = j = ae = null;
+        (A.shapeFlag & 256 || Ee && Nl(Ee.vnode) && Ee.vnode.shapeFlag & 256) && x.a && Ct(x.a, _), x.isMounted = !0, A = j = ae = null;
       }
     };
-    S.scope.on();
-    const re = S.effect = new Cs(fe);
-    S.scope.off();
-    const ne = S.update = re.run.bind(re), Ve = S.job = re.runIfDirty.bind(re);
-    Ve.i = S, Ve.id = S.uid, re.scheduler = () => li(Ve), pl(S, !0), ne();
-  }, X = (S, A, j) => {
-    A.component = S;
-    const ae = S.vnode.props;
-    S.vnode = A, S.next = null, _u(S, A.props, ae, j), ar(S, A.children, j), tl(), Ci(S), ll();
-  }, $ = (S, A, j, ae, _, ee, de, fe, re = !1) => {
-    const ne = S && S.children, Ve = S ? S.shapeFlag : 0, ye = A.children, { patchFlag: we, shapeFlag: $e } = A;
+    x.scope.on();
+    const re = x.effect = new Cs(fe);
+    x.scope.off();
+    const ne = x.update = re.run.bind(re), Ve = x.job = re.runIfDirty.bind(re);
+    Ve.i = x, Ve.id = x.uid, re.scheduler = () => li(Ve), pl(x, !0), ne();
+  }, X = (x, A, j) => {
+    A.component = x;
+    const ae = x.vnode.props;
+    x.vnode = A, x.next = null, _u(x, A.props, ae, j), ar(x, A.children, j), tl(), Ci(x), ll();
+  }, S = (x, A, j, ae, _, ee, de, fe, re = !1) => {
+    const ne = x && x.children, Ve = x ? x.shapeFlag : 0, ye = A.children, { patchFlag: we, shapeFlag: $e } = A;
     if (we > 0) {
       if (we & 128) {
-        C(
+        w(
           ne,
           ye,
           j,
@@ -2863,7 +2863,7 @@ function ir(e, t) {
         return;
       }
     }
-    $e & 8 ? (Ve & 16 && Pe(ne, _, ee), ye !== ne && d(j, ye)) : Ve & 16 ? $e & 16 ? C(
+    $e & 8 ? (Ve & 16 && Pe(ne, _, ee), ye !== ne && d(j, ye)) : Ve & 16 ? $e & 16 ? w(
       ne,
       ye,
       j,
@@ -2883,14 +2883,14 @@ function ir(e, t) {
       fe,
       re
     ));
-  }, I = (S, A, j, ae, _, ee, de, fe, re) => {
-    S = S || El, A = A || El;
-    const ne = S.length, Ve = A.length, ye = Math.min(ne, Ve);
+  }, I = (x, A, j, ae, _, ee, de, fe, re) => {
+    x = x || El, A = A || El;
+    const ne = x.length, Ve = A.length, ye = Math.min(ne, Ve);
     let we;
     for (we = 0; we < ye; we++) {
       const $e = A[we] = re ? ul(A[we]) : Bt(A[we]);
-      w(
-        S[we],
+      $(
+        x[we],
         $e,
         j,
         null,
@@ -2902,7 +2902,7 @@ function ir(e, t) {
       );
     }
     ne > Ve ? Pe(
-      S,
+      x,
       _,
       ee,
       !0,
@@ -2919,14 +2919,14 @@ function ir(e, t) {
       re,
       ye
     );
-  }, C = (S, A, j, ae, _, ee, de, fe, re) => {
+  }, w = (x, A, j, ae, _, ee, de, fe, re) => {
     let ne = 0;
     const Ve = A.length;
-    let ye = S.length - 1, we = Ve - 1;
+    let ye = x.length - 1, we = Ve - 1;
     for (; ne <= ye && ne <= we; ) {
-      const $e = S[ne], Ae = A[ne] = re ? ul(A[ne]) : Bt(A[ne]);
+      const $e = x[ne], Ae = A[ne] = re ? ul(A[ne]) : Bt(A[ne]);
       if (Kl($e, Ae))
-        w(
+        $(
           $e,
           Ae,
           j,
@@ -2942,9 +2942,9 @@ function ir(e, t) {
       ne++;
     }
     for (; ne <= ye && ne <= we; ) {
-      const $e = S[ye], Ae = A[we] = re ? ul(A[we]) : Bt(A[we]);
+      const $e = x[ye], Ae = A[we] = re ? ul(A[we]) : Bt(A[we]);
       if (Kl($e, Ae))
-        w(
+        $(
           $e,
           Ae,
           j,
@@ -2963,7 +2963,7 @@ function ir(e, t) {
       if (ne <= we) {
         const $e = we + 1, Ae = $e < Ve ? A[$e].el : ae;
         for (; ne <= we; )
-          w(
+          $(
             null,
             A[ne] = re ? ul(A[ne]) : Bt(A[ne]),
             j,
@@ -2977,7 +2977,7 @@ function ir(e, t) {
       }
     } else if (ne > we)
       for (; ne <= ye; )
-        Z(S[ne], _, ee, !0), ne++;
+        Z(x[ne], _, ee, !0), ne++;
     else {
       const $e = ne, Ae = ne, Fe = /* @__PURE__ */ new Map();
       for (ne = Ae; ne <= we; ne++) {
@@ -2986,11 +2986,11 @@ function ir(e, t) {
       }
       let Ee, st = 0;
       const Q = we - Ae + 1;
-      let W = !1, O = 0;
+      let K = !1, O = 0;
       const xe = new Array(Q);
       for (ne = 0; ne < Q; ne++) xe[ne] = 0;
       for (ne = $e; ne <= ye; ne++) {
-        const Re = S[ne];
+        const Re = x[ne];
         if (st >= Q) {
           Z(Re, _, ee, !0);
           continue;
@@ -3004,7 +3004,7 @@ function ir(e, t) {
               tt = Ee;
               break;
             }
-        tt === void 0 ? Z(Re, _, ee, !0) : (xe[tt - Ae] = ne + 1, tt >= O ? O = tt : W = !0, w(
+        tt === void 0 ? Z(Re, _, ee, !0) : (xe[tt - Ae] = ne + 1, tt >= O ? O = tt : K = !0, $(
           Re,
           A[tt],
           j,
@@ -3016,13 +3016,13 @@ function ir(e, t) {
           re
         ), st++);
       }
-      const ut = W ? or(xe) : El;
+      const ut = K ? or(xe) : El;
       for (Ee = ut.length - 1, ne = Q - 1; ne >= 0; ne--) {
         const Re = Ae + ne, tt = A[Re], E = A[Re + 1], F = Re + 1 < Ve ? (
           // #13559, fallback to el placeholder for unresolved async component
           E.el || E.placeholder
         ) : ae;
-        xe[ne] === 0 ? w(
+        xe[ne] === 0 ? $(
           null,
           tt,
           j,
@@ -3032,32 +3032,32 @@ function ir(e, t) {
           de,
           fe,
           re
-        ) : W && (Ee < 0 || ne !== ut[Ee] ? k(tt, j, F, 2) : Ee--);
+        ) : K && (Ee < 0 || ne !== ut[Ee] ? k(tt, j, F, 2) : Ee--);
       }
     }
-  }, k = (S, A, j, ae, _ = null) => {
-    const { el: ee, type: de, transition: fe, children: re, shapeFlag: ne } = S;
+  }, k = (x, A, j, ae, _ = null) => {
+    const { el: ee, type: de, transition: fe, children: re, shapeFlag: ne } = x;
     if (ne & 6) {
-      k(S.component.subTree, A, j, ae);
+      k(x.component.subTree, A, j, ae);
       return;
     }
     if (ne & 128) {
-      S.suspense.move(A, j, ae);
+      x.suspense.move(A, j, ae);
       return;
     }
     if (ne & 64) {
-      de.move(S, A, j, Y);
+      de.move(x, A, j, Y);
       return;
     }
     if (de === q) {
       a(ee, A, j);
       for (let ye = 0; ye < re.length; ye++)
         k(re[ye], A, j, ae);
-      a(S.anchor, A, j);
+      a(x.anchor, A, j);
       return;
     }
     if (de === Va) {
-      R(S, A, j);
+      R(x, A, j);
       return;
     }
     if (ae !== 2 && ne & 1 && fe)
@@ -3065,7 +3065,7 @@ function ir(e, t) {
         fe.beforeEnter(ee), a(ee, A, j), Ct(() => fe.enter(ee), _);
       else {
         const { leave: ye, delayLeave: we, afterLeave: $e } = fe, Ae = () => {
-          S.ctx.isUnmounted ? n(ee) : a(ee, A, j);
+          x.ctx.isUnmounted ? n(ee) : a(ee, A, j);
         }, Fe = () => {
           ee._isLeaving && ee[Ou](
             !0
@@ -3078,7 +3078,7 @@ function ir(e, t) {
       }
     else
       a(ee, A, j);
-  }, Z = (S, A, j, ae = !1, _ = !1) => {
+  }, Z = (x, A, j, ae = !1, _ = !1) => {
     const {
       type: ee,
       props: de,
@@ -3089,22 +3089,22 @@ function ir(e, t) {
       patchFlag: ye,
       dirs: we,
       cacheIndex: $e
-    } = S;
-    if (ye === -2 && (_ = !1), fe != null && (tl(), _l(fe, null, j, S, !0), ll()), $e != null && (A.renderCache[$e] = void 0), Ve & 256) {
-      A.ctx.deactivate(S);
+    } = x;
+    if (ye === -2 && (_ = !1), fe != null && (tl(), _l(fe, null, j, x, !0), ll()), $e != null && (A.renderCache[$e] = void 0), Ve & 256) {
+      A.ctx.deactivate(x);
       return;
     }
-    const Ae = Ve & 1 && we, Fe = !Nl(S);
+    const Ae = Ve & 1 && we, Fe = !Nl(x);
     let Ee;
-    if (Fe && (Ee = de && de.onVnodeBeforeUnmount) && Lt(Ee, A, S), Ve & 6)
-      Ue(S.component, j, ae);
+    if (Fe && (Ee = de && de.onVnodeBeforeUnmount) && Lt(Ee, A, x), Ve & 6)
+      Ue(x.component, j, ae);
     else {
       if (Ve & 128) {
-        S.suspense.unmount(j, ae);
+        x.suspense.unmount(j, ae);
         return;
       }
-      Ae && hl(S, null, A, "beforeUnmount"), Ve & 64 ? S.type.remove(
-        S,
+      Ae && hl(x, null, A, "beforeUnmount"), Ve & 64 ? x.type.remove(
+        x,
         A,
         j,
         Y,
@@ -3121,69 +3121,69 @@ function ir(e, t) {
         j,
         !1,
         !0
-      ) : (ee === q && ye & 384 || !_ && Ve & 16) && Pe(re, A, j), ae && De(S);
+      ) : (ee === q && ye & 384 || !_ && Ve & 16) && Pe(re, A, j), ae && De(x);
     }
     (Fe && (Ee = de && de.onVnodeUnmounted) || Ae) && Ct(() => {
-      Ee && Lt(Ee, A, S), Ae && hl(S, null, A, "unmounted");
+      Ee && Lt(Ee, A, x), Ae && hl(x, null, A, "unmounted");
     }, j);
-  }, De = (S) => {
-    const { type: A, el: j, anchor: ae, transition: _ } = S;
+  }, De = (x) => {
+    const { type: A, el: j, anchor: ae, transition: _ } = x;
     if (A === q) {
-      ze(j, ae);
+      He(j, ae);
       return;
     }
     if (A === Va) {
-      x(S);
+      V(x);
       return;
     }
     const ee = () => {
       n(j), _ && !_.persisted && _.afterLeave && _.afterLeave();
     };
-    if (S.shapeFlag & 1 && _ && !_.persisted) {
+    if (x.shapeFlag & 1 && _ && !_.persisted) {
       const { leave: de, delayLeave: fe } = _, re = () => de(j, ee);
-      fe ? fe(S.el, ee, re) : re();
+      fe ? fe(x.el, ee, re) : re();
     } else
       ee();
-  }, ze = (S, A) => {
+  }, He = (x, A) => {
     let j;
-    for (; S !== A; )
-      j = p(S), n(S), S = j;
+    for (; x !== A; )
+      j = p(x), n(x), x = j;
     n(A);
-  }, Ue = (S, A, j) => {
-    const { bum: ae, scope: _, job: ee, subTree: de, um: fe, m: re, a: ne } = S;
-    Ei(re), Ei(ne), ae && $a(ae), _.stop(), ee && (ee.flags |= 8, Z(de, S, A, j)), fe && Ct(fe, A), Ct(() => {
-      S.isUnmounted = !0;
+  }, Ue = (x, A, j) => {
+    const { bum: ae, scope: _, job: ee, subTree: de, um: fe, m: re, a: ne } = x;
+    Ei(re), Ei(ne), ae && $a(ae), _.stop(), ee && (ee.flags |= 8, Z(de, x, A, j)), fe && Ct(fe, A), Ct(() => {
+      x.isUnmounted = !0;
     }, A);
-  }, Pe = (S, A, j, ae = !1, _ = !1, ee = 0) => {
-    for (let de = ee; de < S.length; de++)
-      Z(S[de], A, j, ae, _);
-  }, We = (S) => {
-    if (S.shapeFlag & 6)
-      return We(S.component.subTree);
-    if (S.shapeFlag & 128)
-      return S.suspense.next();
-    const A = p(S.anchor || S.el), j = A && A[zs];
+  }, Pe = (x, A, j, ae = !1, _ = !1, ee = 0) => {
+    for (let de = ee; de < x.length; de++)
+      Z(x[de], A, j, ae, _);
+  }, We = (x) => {
+    if (x.shapeFlag & 6)
+      return We(x.component.subTree);
+    if (x.shapeFlag & 128)
+      return x.suspense.next();
+    const A = p(x.anchor || x.el), j = A && A[zs];
     return j ? p(j) : A;
   };
   let et = !1;
-  const he = (S, A, j) => {
-    S == null ? A._vnode && Z(A._vnode, null, null, !0) : w(
+  const he = (x, A, j) => {
+    x == null ? A._vnode && Z(A._vnode, null, null, !0) : $(
       A._vnode || null,
-      S,
+      x,
       A,
       null,
       null,
       null,
       j
-    ), A._vnode = S, et || (et = !0, Ci(), Ls(), et = !1);
+    ), A._vnode = x, et || (et = !0, Ci(), Ls(), et = !1);
   }, Y = {
-    p: w,
+    p: $,
     um: Z,
     m: k,
     r: De,
     mt: L,
     mc: D,
-    pc: $,
+    pc: S,
     pbc: ce,
     n: We,
     o: e
@@ -3259,23 +3259,23 @@ function ui(e, t, l = Ge) {
   let r;
   if (ua) {
     if (i === "sync") {
-      const y = rr();
-      r = y.__watcherHandles || (y.__watcherHandles = []);
+      const g = rr();
+      r = g.__watcherHandles || (g.__watcherHandles = []);
     } else if (!c) {
-      const y = () => {
+      const g = () => {
       };
-      return y.stop = zt, y.resume = zt, y.pause = zt, y;
+      return g.stop = zt, g.resume = zt, g.pause = zt, g;
     }
   }
   const d = kt;
-  o.call = (y, g, w) => Wt(y, d, g, w);
+  o.call = (g, y, $) => Wt(g, d, y, $);
   let h = !1;
-  i === "post" ? o.scheduler = (y) => {
-    Ct(y, d && d.suspense);
-  } : i !== "sync" && (h = !0, o.scheduler = (y, g) => {
-    g ? y() : li(y);
-  }), o.augmentJob = (y) => {
-    t && (y.flags |= 4), h && (y.flags |= 2, d && (y.id = d.uid, y.i = d));
+  i === "post" ? o.scheduler = (g) => {
+    Ct(g, d && d.suspense);
+  } : i !== "sync" && (h = !0, o.scheduler = (g, y) => {
+    y ? g() : li(g);
+  }), o.augmentJob = (g) => {
+    t && (g.flags |= 4), h && (g.flags |= 2, d && (g.id = d.uid, g.i = d));
   };
   const p = Vu(e, t, o);
   return ua && (r ? r.push(p) : c && p()), p;
@@ -3300,19 +3300,19 @@ function yt(e, t, l = Ge) {
   const a = di(), n = Ot(t), i = il(t), s = po(e, n), o = Cu((c, r) => {
     let d, h = Ge, p;
     return dr(() => {
-      const y = e[n];
-      Pt(d, y) && (d = y, r());
+      const g = e[n];
+      Pt(d, g) && (d = g, r());
     }), {
       get() {
         return c(), l.get ? l.get(d) : d;
       },
-      set(y) {
-        const g = l.set ? l.set(y) : y;
-        if (!Pt(g, d) && !(h !== Ge && Pt(y, h)))
+      set(g) {
+        const y = l.set ? l.set(g) : g;
+        if (!Pt(y, d) && !(h !== Ge && Pt(g, h)))
           return;
-        const w = a.vnode.props;
-        w && // check if parent has passed v-model
-        (t in w || n in w || i in w) && (`onUpdate:${t}` in w || `onUpdate:${n}` in w || `onUpdate:${i}` in w) || (d = y, r()), a.emit(`update:${t}`, g), Pt(y, g) && Pt(y, h) && !Pt(g, p) && r(), h = y, p = g;
+        const $ = a.vnode.props;
+        $ && // check if parent has passed v-model
+        (t in $ || n in $ || i in $) && (`onUpdate:${t}` in $ || `onUpdate:${n}` in $ || `onUpdate:${i}` in $) || (d = g, r()), a.emit(`update:${t}`, y), Pt(g, y) && Pt(g, h) && !Pt(y, p) && r(), h = g, p = y;
       }
     };
   });
@@ -3387,49 +3387,49 @@ function Oi(e) {
     renderCache: d,
     props: h,
     data: p,
-    setupState: y,
-    ctx: g,
-    inheritAttrs: w
-  } = e, V = Ra(e);
+    setupState: g,
+    ctx: y,
+    inheritAttrs: $
+  } = e, C = Ra(e);
   let b, U;
   try {
     if (l.shapeFlag & 4) {
-      const x = n || a, B = x;
+      const V = n || a, B = V;
       b = Bt(
         r.call(
           B,
-          x,
+          V,
           d,
           h,
-          y,
+          g,
           p,
-          g
+          y
         )
       ), U = o;
     } else {
-      const x = t;
+      const V = t;
       b = Bt(
-        x.length > 1 ? x(
+        V.length > 1 ? V(
           h,
           { attrs: o, slots: s, emit: c }
-        ) : x(
+        ) : V(
           h,
           null
         )
       ), U = t.props ? o : mr(o);
     }
-  } catch (x) {
-    ta.length = 0, ln(x, e, 1), b = M(al);
+  } catch (V) {
+    ta.length = 0, ln(V, e, 1), b = M(al);
   }
   let R = b;
-  if (U && w !== !1) {
-    const x = Object.keys(U), { shapeFlag: B } = R;
-    x.length && B & 7 && (i && x.some(Wn) && (U = hr(
+  if (U && $ !== !1) {
+    const V = Object.keys(U), { shapeFlag: B } = R;
+    V.length && B & 7 && (i && V.some(Wn) && (U = hr(
       U,
       i
     )), R = Dl(R, U, !1, !0));
   }
-  return l.dirs && (R = Dl(R, null, !1, !0), R.dirs = R.dirs ? R.dirs.concat(l.dirs) : l.dirs), l.transition && ai(R, l.transition), b = R, Ra(V), b;
+  return l.dirs && (R = Dl(R, null, !1, !0), R.dirs = R.dirs ? R.dirs.concat(l.dirs) : l.dirs), l.transition && ai(R, l.transition), b = R, Ra(C), b;
 }
 const mr = (e) => {
   let t;
@@ -3659,7 +3659,7 @@ function Dl(e, t, l = !1, a = !1) {
     c.clone(d)
   ), d;
 }
-function J(e = " ", t = 0) {
+function W(e = " ", t = 0) {
   return M(sn, null, e, t);
 }
 function Cr(e, t) {
@@ -3697,7 +3697,7 @@ function ri(e, t) {
       const n = t._;
       !n && !oo(t) ? t._ctx = mt : n === 3 && mt && (mt.slots._ === 1 ? t._ = 1 : (t._ = 2, e.patchFlag |= 1024));
     }
-  else Me(t) ? (t = { default: t, _ctx: mt }, l = 32) : (t = String(t), a & 64 ? (l = 16, t = [J(t)]) : l = 8);
+  else Me(t) ? (t = { default: t, _ctx: mt }, l = 32) : (t = String(t), a & 64 ? (l = 16, t = [W(t)]) : l = 8);
   e.children = t, e.shapeFlag |= l;
 }
 function rl(...e) {
@@ -3919,7 +3919,7 @@ function Ur(e, t = !0) {
 function Ar(e) {
   return Me(e) && "__vccOpts" in e;
 }
-const le = (e, t) => Su(e, t, ua);
+const te = (e, t) => Su(e, t, ua);
 function pe(e, t, l) {
   try {
     qa(-1);
@@ -4870,29 +4870,29 @@ function cd(e, t, l, a, n, i) {
     if (!(r === "/admin/api/ticket-assignees" || r.includes("/Me/") || r.startsWith("/my-") || r.includes("WalletTopUps") && t !== "order" || r.includes("/Debug/") || r.includes("/Callback/") || r.startsWith("/callback/")) && !(t === "wishlist" && r !== "/admin/api/popular-wishes") && !(t === "identity" && !r.startsWith("/admin/api/sessions")) && !(t === "catalog" && !r.startsWith("/v1/") && !["products", "taxonomy"].includes(i)) && !(t === "reviews" && r !== "/checkout/api/moderation" || t === "ratings" && r !== "/checkout/api/ratings/pending") && !(t === "notification" && r !== "/v1/api/Notifications/Business" && !/^\/v1\/api\/Push\/(Counts|Send|Preferences)/.test(r)) && !(t === "integration" && !r.startsWith("/integration/")) && !(t === "payment" && ["/v1/api/Payment", "/v1/api/Payment/Refund"].includes(r)) && !(t === "licensing" && (/\/licenses\/(verify|activate)$/.test(r) || !n && r.startsWith("/signing-keys/"))))
       for (const [h, p] of Object.entries(d)) {
         if (!a && h !== "get") continue;
-        const y = r.replace(/^\/(v1\/api\/|admin\/api\/)?/, "").split("/").filter((B) => !B.startsWith("{")), g = y[0], w = y.at(-1), V = {
+        const g = r.replace(/^\/(v1\/api\/|admin\/api\/)?/, "").split("/").filter((B) => !B.startsWith("{")), y = g[0], $ = g.at(-1), C = {
           get: r.includes("{") ? "جزئیات" : "مشاهده",
           put: "ویرایش",
           post: "ایجاد",
           delete: "حذف"
         }[h], b = l(
-          dd[r] || (Qi[w] ? (["keys", "Preferences"].includes(w) ? V + " " : "") + Qi[w] : y.length > 1 ? V + " " + ({ media: "رسانه‌های", library: "کتابخانهٔ", content: "محتوای", navigation: "منوهای", themes: "قالب‌های", home: "صفحهٔ اصلی", rollback: "بازگشت به قالب قبلی" }[w] || w) : V) + " " + (Po[g] || { api: "فروشگاه", media: "رسانه" }[g] || g),
-          h.toUpperCase() + " · " + y.join(" / ")
+          dd[r] || (Qi[$] ? (["keys", "Preferences"].includes($) ? C + " " : "") + Qi[$] : g.length > 1 ? C + " " + ({ media: "رسانه‌های", library: "کتابخانهٔ", content: "محتوای", navigation: "منوهای", themes: "قالب‌های", home: "صفحهٔ اصلی", rollback: "بازگشت به قالب قبلی" }[$] || $) : C) + " " + (Po[y] || { api: "فروشگاه", media: "رسانه" }[y] || y),
+          h.toUpperCase() + " · " + g.join(" / ")
         ), U = ((o = p.requestBody) == null ? void 0 : o.content) || {};
         let R = Nn(e, ((c = U["application/json"]) == null ? void 0 : c.schema) || {});
         if (r === "/attributions/record" && t === "referral") {
           const { purchaseId: B, code: N } = R.properties;
           R = { type: "object", properties: { purchaseId: B, code: N }, required: ["purchaseId", "code"] };
         }
-        const x = (p.parameters || []).filter(
+        const V = (p.parameters || []).filter(
           (B) => ["path", "query"].includes(B.in) && !(r === "/tickets/search" && B.name === "preview")
         );
         s.push({
           title: b,
           method: h,
           path: r,
-          resource: g,
-          params: x,
+          resource: y,
+          params: V,
           schema: R,
           binary: !!p.requestBody && !U["application/json"],
           key: h + " " + r
@@ -4965,8 +4965,8 @@ const fd = ["title", "disabled"], vd = ["src"], md = { key: 0 }, hd = { class: "
         d = await createImageBitmap(r);
         const h = document.createElement("canvas"), p = Math.min(d.width, d.height);
         h.width = h.height = 256;
-        const y = h.getContext("2d");
-        y.fillStyle = "#fff", y.fillRect(0, 0, 256, 256), y.drawImage(d, (d.width - p) / 2, (d.height - p) / 2, p, p, 0, 0, 256, 256), l.value.portrait = h.toDataURL("image/jpeg", 0.88).split(",")[1];
+        const g = h.getContext("2d");
+        g.fillStyle = "#fff", g.fillRect(0, 0, 256, 256), g.drawImage(d, (d.width - p) / 2, (d.height - p) / 2, p, p, 0, 0, 256, 256), l.value.portrait = h.toDataURL("image/jpeg", 0.88).split(",")[1];
       } catch {
         i.value = e.t("تصویر معتبر تا ۸ مگابایت انتخاب کنید.", "Choose an image up to 8 MiB.");
       } finally {
@@ -4993,7 +4993,7 @@ const fd = ["title", "disabled"], vd = ["src"], md = { key: 0 }, hd = { class: "
           class: "profile-button",
           title: i.value || e.t("نمایهٔ من", "My profile"),
           disabled: !t.value,
-          onClick: r[0] || (r[0] = (y) => {
+          onClick: r[0] || (r[0] = (g) => {
             l.value = { ...t.value }, i.value = "", a.value = !0;
           })
         }, [
@@ -5011,7 +5011,7 @@ const fd = ["title", "disabled"], vd = ["src"], md = { key: 0 }, hd = { class: "
         ], 8, fd),
         M(Kt, {
           modelValue: a.value,
-          "onUpdate:modelValue": r[5] || (r[5] = (y) => a.value = y),
+          "onUpdate:modelValue": r[5] || (r[5] = (g) => a.value = g),
           title: e.t("نمایهٔ من", "My profile")
         }, {
           default: oe(() => [
@@ -5036,19 +5036,19 @@ const fd = ["title", "disabled"], vd = ["src"], md = { key: 0 }, hd = { class: "
                 v("button", {
                   type: "button",
                   disabled: n.value,
-                  onClick: r[1] || (r[1] = (y) => c.$refs.photoInput.click())
+                  onClick: r[1] || (r[1] = (g) => c.$refs.photoInput.click())
                 }, f(e.t("انتخاب عکس", "Choose photo")), 9, yd),
                 l.value.portrait ? (u(), m("button", {
                   key: 1,
                   type: "button",
                   disabled: n.value,
-                  onClick: r[2] || (r[2] = (y) => l.value.portrait = "")
+                  onClick: r[2] || (r[2] = (g) => l.value.portrait = "")
                 }, f(e.t("حذف عکس", "Remove photo")), 9, gd)) : P("", !0)
               ]),
               v("label", null, [
-                J(f(e.t("نام و نام خانوادگی", "Full name")), 1),
+                W(f(e.t("نام و نام خانوادگی", "Full name")), 1),
                 be(v("input", {
-                  "onUpdate:modelValue": r[3] || (r[3] = (y) => l.value.name = y),
+                  "onUpdate:modelValue": r[3] || (r[3] = (g) => l.value.name = g),
                   maxlength: "90",
                   autocomplete: "name"
                 }, null, 512), [
@@ -5056,9 +5056,9 @@ const fd = ["title", "disabled"], vd = ["src"], md = { key: 0 }, hd = { class: "
                 ])
               ]),
               v("label", null, [
-                J(f(e.t("شماره تماس", "Phone")), 1),
+                W(f(e.t("شماره تماس", "Phone")), 1),
                 be(v("input", {
-                  "onUpdate:modelValue": r[4] || (r[4] = (y) => l.value.phone = y),
+                  "onUpdate:modelValue": r[4] || (r[4] = (g) => l.value.phone = g),
                   type: "tel",
                   dir: "ltr",
                   maxlength: "20",
@@ -5103,41 +5103,41 @@ function $d(e, t, l, a) {
     }
   }
   const r = () => {
-    var y, g;
+    var g, y;
     const p = Rt(t.value);
-    for (const w of n) w.hidden = !Rt(w.textContent + " " + w.hash + (w.hash === "#support" ? " تیکت" : "") + " " + (((g = (y = w.closest("details")) == null ? void 0 : y.querySelector("summary")) == null ? void 0 : g.textContent) || "")).includes(p);
-    for (const w of i)
-      w.hidden = !w.querySelector("a:not([hidden])"), w.open = p ? !w.hidden : !!o[w.dataset.group] || !!w.querySelector("[aria-current]");
-    d.textContent = n.some((w) => !w.hidden) ? "" : l("بخشی پیدا نشد", "No matching section");
+    for (const $ of n) $.hidden = !Rt($.textContent + " " + $.hash + ($.hash === "#support" ? " تیکت" : "") + " " + (((y = (g = $.closest("details")) == null ? void 0 : g.querySelector("summary")) == null ? void 0 : y.textContent) || "")).includes(p);
+    for (const $ of i)
+      $.hidden = !$.querySelector("a:not([hidden])"), $.open = p ? !$.hidden : !!o[$.dataset.group] || !!$.querySelector("[aria-current]");
+    d.textContent = n.some(($) => !$.hidden) ? "" : l("بخشی پیدا نشد", "No matching section");
   };
-  for (const [p, y, g] of [...Cd, ["سایر", "Other", ""]]) {
-    const w = [...s].filter((B) => !g || g.split(" ").includes(B.hash.slice(1)));
-    if (!w.length) continue;
-    const V = document.createElement("details"), b = document.createElement("summary");
-    V.dataset.group = y, b.textContent = l(p, y);
+  for (const [p, g, y] of [...Cd, ["سایر", "Other", ""]]) {
+    const $ = [...s].filter((B) => !y || y.split(" ").includes(B.hash.slice(1)));
+    if (!$.length) continue;
+    const C = document.createElement("details"), b = document.createElement("summary");
+    C.dataset.group = g, b.textContent = l(p, g);
     const U = document.createElement("small");
-    U.className = "nav-count", U.textContent = w.length.toLocaleString(document.documentElement.lang), b.append(U), V.append(b);
-    const R = /* @__PURE__ */ new Map(), x = { catalog: l("کاتالوگ", "Catalog"), customer: l("مشتریان", "Customers"), identity: l("هویت", "Identity"), content: l("محتوا", "Content") };
-    for (const B of w) {
+    U.className = "nav-count", U.textContent = $.length.toLocaleString(document.documentElement.lang), b.append(U), C.append(b);
+    const R = /* @__PURE__ */ new Map(), V = { catalog: l("کاتالوگ", "Catalog"), customer: l("مشتریان", "Customers"), identity: l("هویت", "Identity"), content: l("محتوا", "Content") };
+    for (const B of $) {
       const N = B.dataset.module || "";
-      if (y === "Locations" || !x[N] || w.filter((K) => K.dataset.module === N).length < 2) {
-        V.append(B);
+      if (g === "Locations" || !V[N] || $.filter((J) => J.dataset.module === N).length < 2) {
+        C.append(B);
         continue;
       }
       if (!R.has(N)) {
-        const K = document.createElement("details"), D = document.createElement("summary");
-        K.dataset.group = y + "-" + N;
+        const J = document.createElement("details"), D = document.createElement("summary");
+        J.dataset.group = g + "-" + N;
         const se = document.createElement("span");
-        se.textContent = x[N], se.className = "branch-title", D.append(se), K.append(D), V.append(K), R.set(N, K), i.push(K), K.open = o[K.dataset.group] ?? !0, o[K.dataset.group] = K.open, D.addEventListener("click", () => {
-          t.value || (o[K.dataset.group] = !K.open, c());
+        se.textContent = V[N], se.className = "branch-title", D.append(se), J.append(D), C.append(J), R.set(N, J), i.push(J), J.open = o[J.dataset.group] ?? !0, o[J.dataset.group] = J.open, D.addEventListener("click", () => {
+          t.value || (o[J.dataset.group] = !J.open, c());
         });
       }
       R.get(N).append(B);
     }
-    for (const B of w) s.delete(B);
-    V.open = o[y] ?? i.length === 0, o[y] = V.open, b.addEventListener("click", () => {
-      Rt(t.value) || (o[y] = !V.open, c());
-    }), i.push(V), e.append(V);
+    for (const B of $) s.delete(B);
+    C.open = o[g] ?? i.length === 0, o[g] = C.open, b.addEventListener("click", () => {
+      Rt(t.value) || (o[g] = !C.open, c());
+    }), i.push(C), e.append(C);
   }
   const d = document.createElement("span");
   d.className = "search-empty", d.setAttribute("role", "status"), e.append(d);
@@ -5145,23 +5145,23 @@ function $d(e, t, l, a) {
     t.value = "", r();
   };
   t.addEventListener("input", r), t.addEventListener("keydown", (p) => {
-    var y;
-    p.isComposing || (p.key === "Escape" && h(), p.key === "Enter" && ((y = e.querySelector("a:not([hidden])")) == null || y.click()));
+    var g;
+    p.isComposing || (p.key === "Escape" && h(), p.key === "Enter" && ((g = e.querySelector("a:not([hidden])")) == null || g.click()));
   });
   for (const p of n) p.addEventListener("click", h);
-  return function(y) {
-    var g;
-    for (const w of n)
-      if (w.hash === y) {
-        w.setAttribute("aria-current", "page");
-        const V = w.closest("details");
-        if (V) {
-          V.open = !0;
-          const b = (g = V.parentElement) == null ? void 0 : g.closest("details");
+  return function(g) {
+    var y;
+    for (const $ of n)
+      if ($.hash === g) {
+        $.setAttribute("aria-current", "page");
+        const C = $.closest("details");
+        if (C) {
+          C.open = !0;
+          const b = (y = C.parentElement) == null ? void 0 : y.closest("details");
           b && (b.open = !0);
         }
-        e.clientHeight && (e.scrollTop += w.getBoundingClientRect().top - e.getBoundingClientRect().top - e.clientHeight / 2);
-      } else w.removeAttribute("aria-current");
+        e.clientHeight && (e.scrollTop += $.getBoundingClientRect().top - e.getBoundingClientRect().top - e.clientHeight / 2);
+      } else $.removeAttribute("aria-current");
   };
 }
 const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required", "id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-autocomplete", "disabled", "readonly", "value", "placeholder"], Id = ["disabled"], Pd = ["aria-label", "disabled"], Td = ["aria-label", "aria-multiselectable", "aria-busy", "id"], Ud = ["role", "aria-label"], Ad = { key: 0 }, Ed = ["data-value", "id", "aria-selected", "aria-disabled", "data-active", "onClick"], Od = { "aria-hidden": "true" }, Rd = {
@@ -5193,15 +5193,15 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
   }),
   emits: /* @__PURE__ */ ft(["search"], ["update:modelValue"]),
   setup(e, { emit: t }) {
-    const l = e, a = yt(e, "modelValue"), n = t, i = fa(), s = T(), o = T(), c = T(!1), r = T(""), d = T(-1), h = le(
+    const l = e, a = yt(e, "modelValue"), n = t, i = fa(), s = T(), o = T(), c = T(!1), r = T(""), d = T(-1), h = te(
       () => l.multiple ? a.value ?? [] : a.value == null ? [] : [a.value]
-    ), p = le(
+    ), p = te(
       () => l.options.map(
         (G) => typeof G == "string" ? { value: G, label: G } : G
       )
-    ), y = le(
+    ), g = te(
       () => new Map(p.value.map((G) => [G.value, G.label]))
-    ), g = le(
+    ), y = te(
       () => p.value.map((G) => {
         const z = l.grouped ? G.group || "سایر" : "";
         return {
@@ -5210,19 +5210,19 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
           term: Rt(G.label + " " + z + " " + (G.keywords || ""))
         };
       })
-    ), w = le(() => {
+    ), $ = te(() => {
       const G = /* @__PURE__ */ new Map();
       if (l.loading) return [];
       const z = Rt(r.value);
-      for (const { item: ie, key: ke, term: X } of g.value)
+      for (const { item: ie, key: ke, term: X } of y.value)
         X.includes(z) && (G.has(ke) || G.set(ke, []), G.get(ke).push(ie));
       let L = 0;
       return Array.from(G, ([ie, ke]) => ({
         name: ie,
         rows: ke.map((X) => ({ ...X, index: L++ }))
       }));
-    }), V = le(() => w.value.flatMap((G) => G.rows)), b = (G) => h.value.includes(G.value), U = (G) => G.disabled || !b(G) && l.multiple && l.max != null && h.value.length >= l.max, R = le(() => V.value.filter((G) => !U(G)));
-    function x(G) {
+    }), C = te(() => $.value.flatMap((G) => G.rows)), b = (G) => h.value.includes(G.value), U = (G) => G.disabled || !b(G) && l.multiple && l.max != null && h.value.length >= l.max, R = te(() => C.value.filter((G) => !U(G)));
+    function V(G) {
       d.value = G, zl(
         () => {
           var z, L;
@@ -5232,27 +5232,27 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
     }
     function B() {
       var G;
-      x(((G = R.value.find(b) || R.value[0]) == null ? void 0 : G.index) ?? -1);
+      V(((G = R.value.find(b) || R.value[0]) == null ? void 0 : G.index) ?? -1);
     }
     Ke(R, () => {
       c.value && B();
     }), Ke(r, (G) => n("search", G)), Ke(
       () => l.disabled,
       (G) => {
-        G && K();
+        G && J();
       }
     );
     function N() {
       l.disabled || c.value || (c.value = !0, B());
     }
-    function K() {
+    function J() {
       c.value = !1, r.value = "", d.value = -1;
     }
     function D(G) {
       a.value = h.value.filter((z) => z !== G), o.value.focus();
     }
     function se(G) {
-      !G || U(G) || (l.multiple ? (b(G) ? D(G.value) : a.value = [...h.value, G.value], r.value = "") : (a.value = G.value, K()), o.value.focus());
+      !G || U(G) || (l.multiple ? (b(G) ? D(G.value) : a.value = [...h.value, G.value], r.value = "") : (a.value = G.value, J()), o.value.focus());
     }
     function ce(G) {
       if (G.isComposing) return;
@@ -5261,15 +5261,15 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
         return;
       }
       if (G.key === "Escape" && c.value) {
-        G.preventDefault(), G.stopPropagation(), K();
+        G.preventDefault(), G.stopPropagation(), J();
         return;
       }
       if (G.key === "Tab") {
-        K();
+        J();
         return;
       }
       if (G.key === "Enter" || !l.searchable && G.key === " ") {
-        G.preventDefault(), c.value ? se(V.value[d.value]) : N();
+        G.preventDefault(), c.value ? se(C.value[d.value]) : N();
         return;
       }
       if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(G.key) || l.searchable && ["Home", "End"].includes(G.key) && r.value)
@@ -5278,18 +5278,18 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
       const z = R.value, L = c.value;
       if (N(), !z.length) return;
       const ie = z.findIndex((X) => X.index === d.value), ke = G.key === "Home" ? 0 : G.key === "End" ? z.length - 1 : L ? (ie + (G.key === "ArrowDown" ? 1 : -1) + z.length) % z.length : G.key === "ArrowUp" ? z.length - 1 : Math.max(ie, 0);
-      x(z[ke].index);
+      V(z[ke].index);
     }
     function ge(G) {
       var z;
-      !s.value.contains(G.target) && !((z = s.value.closest("dialog")) != null && z.contains(G.target)) && K();
+      !s.value.contains(G.target) && !((z = s.value.closest("dialog")) != null && z.contains(G.target)) && J();
     }
     return Tt(() => document.addEventListener("pointerdown", ge)), Gt(() => document.removeEventListener("pointerdown", ge)), (G, z) => (u(), m("div", {
       class: "ck-combo",
       ref_key: "root",
       ref: s,
       onFocusout: z[5] || (z[5] = (L) => {
-        s.value.contains(L.relatedTarget) || K();
+        s.value.contains(L.relatedTarget) || J();
       })
     }, [
       v("label", { for: H(i) }, f(e.label), 9, Sd),
@@ -5306,7 +5306,7 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
           autocomplete: "off",
           disabled: e.disabled,
           readonly: !e.searchable,
-          value: c.value && e.searchable ? r.value : e.multiple ? "" : y.value.get(a.value) ?? a.value ?? "",
+          value: c.value && e.searchable ? r.value : e.multiple ? "" : g.value.get(a.value) ?? a.value ?? "",
           placeholder: c.value && e.searchable ? "جست‌وجو…" : e.placeholder,
           onKeydown: ce,
           onClick: N,
@@ -5320,7 +5320,7 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
           disabled: e.disabled,
           "aria-label": "پاک کردن انتخاب",
           onClick: z[1] || (z[1] = (L) => {
-            a.value = e.multiple ? [] : null, K(), o.value.focus();
+            a.value = e.multiple ? [] : null, J(), o.value.focus();
           })
         }, " × ", 8, Id)) : P("", !0),
         v("button", {
@@ -5331,7 +5331,7 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
           onMousedown: z[2] || (z[2] = je(() => {
           }, ["prevent"])),
           onClick: z[3] || (z[3] = (L) => {
-            o.value.focus(), c.value ? K() : N();
+            o.value.focus(), c.value ? J() : N();
           })
         }, [...z[6] || (z[6] = [
           v("svg", {
@@ -5359,7 +5359,7 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
         onMousedown: z[4] || (z[4] = je(() => {
         }, ["prevent"]))
       }, [
-        (u(!0), m(q, null, ue(w.value, (L) => (u(), m("div", {
+        (u(!0), m(q, null, ue($.value, (L) => (u(), m("div", {
           key: L.name,
           role: L.name ? "group" : void 0,
           "aria-label": L.name || void 0
@@ -5375,11 +5375,11 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
             "data-active": d.value === ie.index,
             onClick: (ke) => se(ie)
           }, [
-            J(f(ie.label), 1),
+            W(f(ie.label), 1),
             v("span", Od, f(b(ie) ? "✓" : ""), 1)
           ], 8, Ed))), 128))
         ], 8, Ud))), 128)),
-        V.value.length ? P("", !0) : (u(), m("p", Rd, f(e.loading ? "در حال دریافت…" : "گزینه‌ای پیدا نشد"), 1))
+        C.value.length ? P("", !0) : (u(), m("p", Rd, f(e.loading ? "در حال دریافت…" : "گزینه‌ای پیدا نشد"), 1))
       ], 40, Td), [
         [$l, c.value]
       ]),
@@ -5388,11 +5388,11 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
           class: "pill",
           key: L
         }, [
-          J(f(y.value.get(L) ?? L), 1),
+          W(f(g.value.get(L) ?? L), 1),
           v("button", {
             type: "button",
             disabled: e.disabled,
-            "aria-label": "حذف " + (y.value.get(L) ?? L),
+            "aria-label": "حذف " + (g.value.get(L) ?? L),
             onClick: (ie) => D(L)
           }, " × ", 8, Nd)
         ]))), 128))
@@ -5406,13 +5406,13 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
     const t = T(), l = Ul([]), a = T(), n = T(""), i = T(!1), s = T(!1);
     let o = "";
     function c() {
-      var g, w, V;
-      const d = (g = t.value) == null ? void 0 : g.querySelector("select");
+      var y, $, C;
+      const d = (y = t.value) == null ? void 0 : y.querySelector("select");
       if (!d) return;
       const h = Array.from(d.options, (b, U) => ({ label: b.label, value: U, disabled: b.disabled })), p = JSON.stringify(h);
       p !== o && (l.value = h, o = p), a.value = d.selectedIndex < 0 ? null : d.selectedIndex, i.value = d.disabled, s.value = d.required && !d.value;
-      const y = d.closest("label");
-      n.value = d.getAttribute("aria-label") || ((V = (w = y == null ? void 0 : y.firstChild) == null ? void 0 : w.textContent) == null ? void 0 : V.trim()) || d.name || "انتخاب";
+      const g = d.closest("label");
+      n.value = d.getAttribute("aria-label") || ((C = ($ = g == null ? void 0 : g.firstChild) == null ? void 0 : $.textContent) == null ? void 0 : C.trim()) || d.name || "انتخاب";
     }
     function r(d) {
       const h = t.value.querySelector("select");
@@ -5427,8 +5427,8 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
         hidden: "",
         onChange: c,
         onInvalidCapture: h[0] || (h[0] = je((p) => {
-          var y;
-          return (y = t.value.querySelector("input")) == null ? void 0 : y.focus();
+          var g;
+          return (g = t.value.querySelector("input")) == null ? void 0 : g.focus();
         }, ["prevent"]))
       }, [
         $t(d.$slots, "default")
@@ -5444,7 +5444,7 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
       }, null, 8, ["label", "options", "disabled", "required", "searchable", "model-value"])
     ], 512));
   }
-}, qd = ["width", "height"], Dd = ["innerHTML"], Ld = ["href"], He = {
+}, qd = ["width", "height"], Dd = ["innerHTML"], Ld = ["href"], ze = {
   __name: "Glyph",
   props: { name: String, size: { default: 19 } },
   setup(e) {
@@ -5485,7 +5485,7 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
         loading: "lazy",
         decoding: "async",
         onError: n[0] || (n[0] = (i) => l.value = !0)
-      }, null, 40, Bd)) : (u(), ve(He, {
+      }, null, 40, Bd)) : (u(), ve(ze, {
         key: 1,
         name: "package"
       }))
@@ -5495,27 +5495,27 @@ const Sd = ["for"], xd = { class: "ck-entry" }, Vd = ["aria-required", "required
 function zd(e, t, { search: l = "", filters: a = {}, sort: n = [], locale: i = "fa" }) {
   const s = Rt(l), o = t.filter((h) => h.searchable !== !1), c = [];
   for (const { key: h, type: p } of t) {
-    const y = a[h];
-    if (y != null) {
+    const g = a[h];
+    if (g != null) {
       if (p === "number" || p === "date") {
-        const g = p === "number" ? (w) => Number(
-          String(w).replace(/[۰-۹٠-٩]/g, (V) => V.charCodeAt(0) & 15)
+        const y = p === "number" ? ($) => Number(
+          String($).replace(/[۰-۹٠-٩]/g, (C) => C.charCodeAt(0) & 15)
         ) : String;
-        for (const w of ["min", "max"]) {
-          if (y[w] == null || y[w] === "") continue;
-          const V = g(y[w]);
+        for (const $ of ["min", "max"]) {
+          if (g[$] == null || g[$] === "") continue;
+          const C = y(g[$]);
           c.push(
-            (b) => b[h] != null && b[h] !== "" && (w === "min" ? g(b[h]) >= V : g(b[h]) <= V)
+            (b) => b[h] != null && b[h] !== "" && ($ === "min" ? y(b[h]) >= C : y(b[h]) <= C)
           );
         }
-      } else if (Array.isArray(y)) {
-        if (y.length) {
-          const g = new Set(y);
-          c.push((w) => g.has(w[h]));
+      } else if (Array.isArray(g)) {
+        if (g.length) {
+          const y = new Set(g);
+          c.push(($) => y.has($[h]));
         }
-      } else if (Rt(y)) {
-        const g = Rt(y);
-        c.push((w) => Rt(w[h]).includes(g));
+      } else if (Rt(g)) {
+        const y = Rt(g);
+        c.push(($) => Rt($[h]).includes(y));
       }
     }
   }
@@ -5528,12 +5528,12 @@ function zd(e, t, { search: l = "", filters: a = {}, sort: n = [], locale: i = "
     sensitivity: "base"
   }).compare;
   return r.slice().sort((h, p) => {
-    for (const { key: y, desc: g } of n) {
-      const w = h[y], V = p[y];
-      if (w == null && V == null) continue;
-      if (w == null || V == null) return w == null ? 1 : -1;
-      const b = typeof w == "number" && typeof V == "number" ? w - V : d(w, V);
-      if (b) return g ? -b : b;
+    for (const { key: g, desc: y } of n) {
+      const $ = h[g], C = p[g];
+      if ($ == null && C == null) continue;
+      if ($ == null || C == null) return $ == null ? 1 : -1;
+      const b = typeof $ == "number" && typeof C == "number" ? $ - C : d($, C);
+      if (b) return y ? -b : b;
     }
     return 0;
   });
@@ -5807,99 +5807,99 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
   }),
   emits: ["update:modelValue"],
   setup(e) {
-    const t = e, l = le(
+    const t = e, l = te(
       () => t.calendar === "gregory" ? Uo : lc
-    ), a = ($) => l.value.parts($), n = ($, I) => l.value.start($, I), i = ($) => l.value.display($), s = ($) => l.value.parse($), o = le(() => l.value.months), c = yt(e, "modelValue"), r = fa(), d = T(), h = T(), p = T(""), y = T(""), g = T(kn()), w = T(kn()), V = le(
+    ), a = (S) => l.value.parts(S), n = (S, I) => l.value.start(S, I), i = (S) => l.value.display(S), s = (S) => l.value.parse(S), o = te(() => l.value.months), c = yt(e, "modelValue"), r = fa(), d = T(), h = T(), p = T(""), g = T(""), y = T(kn()), $ = T(kn()), C = te(
       () => t.min ? Math.max(_i, wa(t.min)) : _i
-    ), b = le(
+    ), b = te(
       () => t.max ? Math.min(es, wa(t.max)) : es
-    ), U = le(() => c.value ? wa(c.value) : null), R = le(() => a(g.value)), x = le(() => n(R.value.year, R.value.month)), B = le(
+    ), U = te(() => c.value ? wa(c.value) : null), R = te(() => a(y.value)), V = te(() => n(R.value.year, R.value.month)), B = te(
       () => R.value.month === 12 ? n(R.value.year + 1) : n(R.value.year, R.value.month + 1)
-    ), N = le(
+    ), N = te(
       () => Array.from(
-        { length: Math.max(0, a(b.value).year - a(V.value).year + 1) },
-        ($, I) => a(V.value).year + I
+        { length: Math.max(0, a(b.value).year - a(C.value).year + 1) },
+        (S, I) => a(C.value).year + I
       )
     );
-    function K($) {
-      return $ >= V.value && $ <= b.value;
+    function J(S) {
+      return S >= C.value && S <= b.value;
     }
-    function D($ = "") {
+    function D(S = "") {
       var I;
-      y.value = $, (I = h.value) == null || I.setCustomValidity($);
+      g.value = S, (I = h.value) == null || I.setCustomValidity(S);
     }
-    function se($) {
+    function se(S) {
       D(
-        $ == null ? p.value.trim() ? "تاریخ معتبر وارد کنید." : t.required ? "انتخاب تاریخ الزامی است." : "" : K($) ? "" : "تاریخ خارج از بازهٔ مجاز است."
+        S == null ? p.value.trim() ? "تاریخ معتبر وارد کنید." : t.required ? "انتخاب تاریخ الزامی است." : "" : J(S) ? "" : "تاریخ خارج از بازهٔ مجاز است."
       );
     }
     Ke(
       [c, h, l],
-      ([$]) => {
-        const I = $ ? wa($) : null;
-        p.value = I === null ? "" : Number.isFinite(I) ? i(I) : $, $ ? se(I) : D();
+      ([S]) => {
+        const I = S ? wa(S) : null;
+        p.value = I === null ? "" : Number.isFinite(I) ? i(I) : S, S ? se(I) : D();
       },
       { immediate: !0 }
-    ), Ke([V, b], () => se(s(p.value)));
+    ), Ke([C, b], () => se(s(p.value)));
     function ce() {
-      const $ = s(p.value);
-      se($), y.value || (c.value = $ === null ? "" : qn($), $ !== null && (p.value = i($)));
+      const S = s(p.value);
+      se(S), g.value || (c.value = S === null ? "" : qn(S), S !== null && (p.value = i(S)));
     }
-    function ge($) {
-      K($) && (c.value = qn($), p.value = i($), D(), d.value.close());
+    function ge(S) {
+      J(S) && (c.value = qn(S), p.value = i(S), D(), d.value.close());
     }
     function G() {
       p.value = "", c.value = "", D(), d.value.close(), h.value.focus();
     }
-    function z($, I = !0) {
-      g.value = Math.max(V.value, Math.min(b.value, $)), I && zl(() => {
-        var C;
-        return (C = d.value.querySelector('[tabindex="0"]')) == null ? void 0 : C.focus();
+    function z(S, I = !0) {
+      y.value = Math.max(C.value, Math.min(b.value, S)), I && zl(() => {
+        var w;
+        return (w = d.value.querySelector('[tabindex="0"]')) == null ? void 0 : w.focus();
       });
     }
     function L() {
-      w.value = kn(), d.value.showModal(), z(Number.isFinite(U.value) ? U.value : w.value);
+      $.value = kn(), d.value.showModal(), z(Number.isFinite(U.value) ? U.value : $.value);
     }
-    function ie($, I, C = !1) {
-      const k = I === 12 ? n($ + 1) : n($, I + 1);
-      z(Math.min(n($, I) + R.value.date - 1, k - 1), C);
+    function ie(S, I, w = !1) {
+      const k = I === 12 ? n(S + 1) : n(S, I + 1);
+      z(Math.min(n(S, I) + R.value.date - 1, k - 1), w);
     }
-    function ke($, I = !1) {
-      const { year: C, month: k } = a($ > 0 ? B.value : x.value - 1);
-      ie(C, k, I);
+    function ke(S, I = !1) {
+      const { year: w, month: k } = a(S > 0 ? B.value : V.value - 1);
+      ie(w, k, I);
     }
-    function X($) {
-      const I = g.value, C = getComputedStyle(d.value).direction === "rtl", k = {
-        ArrowLeft: C ? 1 : -1,
-        ArrowRight: C ? -1 : 1,
+    function X(S) {
+      const I = y.value, w = getComputedStyle(d.value).direction === "rtl", k = {
+        ArrowLeft: w ? 1 : -1,
+        ArrowRight: w ? -1 : 1,
         ArrowUp: -7,
         ArrowDown: 7,
         Home: -wn(I),
         End: 6 - wn(I)
-      }[$.key];
+      }[S.key];
       if (k !== void 0) z(I + k);
-      else if (["PageUp", "PageDown"].includes($.key)) {
-        const Z = $.key === "PageUp" ? -1 : 1;
-        $.shiftKey ? ie(R.value.year + Z, R.value.month, !0) : ke(Z, !0);
+      else if (["PageUp", "PageDown"].includes(S.key)) {
+        const Z = S.key === "PageUp" ? -1 : 1;
+        S.shiftKey ? ie(R.value.year + Z, R.value.month, !0) : ke(Z, !0);
       } else return;
-      $.preventDefault();
+      S.preventDefault();
     }
-    return ($, I) => (u(), m("div", ac, [
+    return (S, I) => (u(), m("div", ac, [
       v("label", { for: H(r) }, f(e.label), 9, nc),
       v("div", ic, [
         be(v("input", {
           ref_key: "input",
           ref: h,
           id: H(r),
-          "onUpdate:modelValue": I[0] || (I[0] = (C) => p.value = C),
+          "onUpdate:modelValue": I[0] || (I[0] = (w) => p.value = w),
           dir: "ltr",
           placeholder: e.calendar === "gregory" ? "۲۰۲۶/۰۱/۰۱" : "۱۴۰۵/۰۱/۰۱",
           required: e.required,
           disabled: e.disabled,
-          "aria-invalid": !!y.value,
+          "aria-invalid": !!g.value,
           "aria-describedby": H(r) + "hint",
-          onInput: I[1] || (I[1] = (C) => D()),
-          onInvalid: I[2] || (I[2] = (C) => se(s(p.value))),
+          onInput: I[1] || (I[1] = (w) => D()),
+          onInvalid: I[2] || (I[2] = (w) => se(s(p.value))),
           onBlur: ce,
           onKeydown: [
             nl(je(ce, ["prevent"]), ["enter"]),
@@ -5912,7 +5912,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           type: "button",
           "aria-haspopup": "dialog",
           "aria-label": "تقویم " + e.label,
-          disabled: e.disabled || V.value > b.value,
+          disabled: e.disabled || C.value > b.value,
           onClick: L
         }, [...I[10] || (I[10] = [
           v("svg", {
@@ -5939,14 +5939,14 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
       v("small", {
         id: H(r) + "hint",
         "aria-live": "polite",
-        class: it({ "ck-error": y.value })
-      }, f(y.value || "سال / ماه / روز"), 11, uc),
+        class: it({ "ck-error": g.value })
+      }, f(g.value || "سال / ماه / روز"), 11, uc),
       v("dialog", {
         class: "ck-calendar",
         ref_key: "popup",
         ref: d,
         "aria-label": "انتخاب " + e.label,
-        onClick: I[9] || (I[9] = je((C) => d.value.close(), ["self"]))
+        onClick: I[9] || (I[9] = je((w) => d.value.close(), ["self"]))
       }, [
         v("div", null, [
           v("div", dc, [
@@ -5954,28 +5954,28 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             v("button", {
               type: "button",
               "aria-label": "بستن",
-              onClick: I[3] || (I[3] = (C) => d.value.close())
+              onClick: I[3] || (I[3] = (w) => d.value.close())
             }, " × ")
           ]),
           v("div", cc, [
             v("button", {
               type: "button",
               "aria-label": "ماه قبل",
-              disabled: x.value <= V.value,
-              onClick: I[4] || (I[4] = (C) => ke(-1))
+              disabled: V.value <= C.value,
+              onClick: I[4] || (I[4] = (w) => ke(-1))
             }, " ‹ ", 8, fc),
             M(Qe, null, {
               default: oe(() => [
                 v("select", {
                   "aria-label": "ماه",
                   value: R.value.month,
-                  onChange: I[5] || (I[5] = (C) => ie(R.value.year, +C.target.value))
+                  onChange: I[5] || (I[5] = (w) => ie(R.value.year, +w.target.value))
                 }, [
-                  (u(!0), m(q, null, ue(o.value, (C, k) => (u(), m("option", {
-                    key: C,
+                  (u(!0), m(q, null, ue(o.value, (w, k) => (u(), m("option", {
+                    key: w,
                     value: k + 1,
-                    disabled: k + 1 < (R.value.year === a(V.value).year ? a(V.value).month : 1) || k + 1 > (R.value.year === a(b.value).year ? a(b.value).month : 12)
-                  }, f(C), 9, mc))), 128))
+                    disabled: k + 1 < (R.value.year === a(C.value).year ? a(C.value).month : 1) || k + 1 > (R.value.year === a(b.value).year ? a(b.value).month : 12)
+                  }, f(w), 9, mc))), 128))
                 ], 40, vc)
               ]),
               _: 1
@@ -5985,12 +5985,12 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
                 v("select", {
                   "aria-label": "سال",
                   value: R.value.year,
-                  onChange: I[6] || (I[6] = (C) => ie(+C.target.value, R.value.month))
+                  onChange: I[6] || (I[6] = (w) => ie(+w.target.value, R.value.month))
                 }, [
-                  (u(!0), m(q, null, ue(N.value, (C) => (u(), m("option", {
-                    key: C,
-                    value: C
-                  }, f(H(Al)(C)), 9, pc))), 128))
+                  (u(!0), m(q, null, ue(N.value, (w) => (u(), m("option", {
+                    key: w,
+                    value: w
+                  }, f(H(Al)(w)), 9, pc))), 128))
                 ], 40, hc)
               ]),
               _: 1
@@ -5999,33 +5999,33 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
               type: "button",
               "aria-label": "ماه بعد",
               disabled: B.value > b.value,
-              onClick: I[7] || (I[7] = (C) => ke(1))
+              onClick: I[7] || (I[7] = (w) => ke(1))
             }, " › ", 8, yc)
           ]),
           v("div", {
             class: "ck-grid",
             onKeydown: X
           }, [
-            (u(), m(q, null, ue(["ش", "ی", "د", "س", "چ", "پ", "ج"], (C) => v("small", { key: C }, f(C), 1)), 64)),
-            (u(!0), m(q, null, ue(H(wn)(x.value), (C) => (u(), m("span", {
-              key: "pad" + C
+            (u(), m(q, null, ue(["ش", "ی", "د", "س", "چ", "پ", "ج"], (w) => v("small", { key: w }, f(w), 1)), 64)),
+            (u(!0), m(q, null, ue(H(wn)(V.value), (w) => (u(), m("span", {
+              key: "pad" + w
             }))), 128)),
-            (u(!0), m(q, null, ue(B.value - x.value, (C) => (u(), m("button", {
+            (u(!0), m(q, null, ue(B.value - V.value, (w) => (u(), m("button", {
               type: "button",
-              key: C,
-              "aria-label": H(Al)(C) + " " + o.value[R.value.month - 1] + " " + H(Al)(R.value.year),
-              tabindex: x.value + C - 1 === g.value ? 0 : -1,
-              disabled: !K(x.value + C - 1),
-              "aria-current": x.value + C - 1 === w.value ? "date" : void 0,
-              "aria-pressed": x.value + C - 1 === U.value,
-              onClick: (k) => ge(x.value + C - 1)
-            }, f(H(Al)(C)), 9, gc))), 128))
+              key: w,
+              "aria-label": H(Al)(w) + " " + o.value[R.value.month - 1] + " " + H(Al)(R.value.year),
+              tabindex: V.value + w - 1 === y.value ? 0 : -1,
+              disabled: !J(V.value + w - 1),
+              "aria-current": V.value + w - 1 === $.value ? "date" : void 0,
+              "aria-pressed": V.value + w - 1 === U.value,
+              onClick: (k) => ge(V.value + w - 1)
+            }, f(H(Al)(w)), 9, gc))), 128))
           ], 32),
           v("div", bc, [
             v("button", {
               type: "button",
-              disabled: !K(w.value),
-              onClick: I[8] || (I[8] = (C) => ge(w.value))
+              disabled: !J($.value),
+              onClick: I[8] || (I[8] = (w) => ge($.value))
             }, " امروز", 8, kc),
             e.required ? P("", !0) : (u(), m("button", {
               key: 0,
@@ -6095,7 +6095,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
         class: it({ "ck-error": e.error }),
         "aria-live": "polite"
       }, [
-        J(f(e.error || e.help), 1),
+        W(f(e.error || e.help), 1),
         e.counter && !e.error && a.$attrs.maxlength ? (u(), m("span", Pc, f(String(t.value ?? "").length) + " از " + f(a.$attrs.maxlength) + " نویسه", 1)) : P("", !0)
       ], 10, Ic)
     ]));
@@ -6191,7 +6191,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
         v("div", Ac, [
           M(at, { type: "submit" }, {
             default: oe(() => [...c[1] || (c[1] = [
-              J("اعمال فیلتر", -1)
+              W("اعمال فیلتر", -1)
             ])]),
             _: 1
           }),
@@ -6202,7 +6202,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             })
           }, {
             default: oe(() => [...c[2] || (c[2] = [
-              J("پاک کردن همه", -1)
+              W("پاک کردن همه", -1)
             ])]),
             _: 1
           })
@@ -6301,33 +6301,33 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
   emits: /* @__PURE__ */ ft(["open", "retry", "loaded", "load-error", "visible"], ["update:selected"]),
   setup(e, { emit: t }) {
     const l = e, a = t;
-    function n(Q, W) {
+    function n(Q, K) {
       var O;
-      !Q.target.closest("button,a,input,label,select,textarea,summary,[role=button]") && !((O = window.getSelection()) != null && O.toString()) && a("open", W);
+      !Q.target.closest("button,a,input,label,select,textarea,summary,[role=button]") && !((O = window.getSelection()) != null && O.toString()) && a("open", K);
     }
-    const i = yt(e, "selected"), s = le(() => ({
+    const i = yt(e, "selected"), s = te(() => ({
       pagination: !0,
       size: !0,
       sort: !0,
       search: !0,
       ...l.features
-    })), o = T(!1), c = fa(), r = T(1), d = T(l.sizes[0]), h = T(""), p = T({}), y = T([]), g = T(/* @__PURE__ */ new Set()), w = T(!1), V = T(!1), b = Ul({ rows: [], total: 0 }), U = T(!1), R = T(!1), x = T(0), B = le(() => l.loading || U.value), N = le(
+    })), o = T(!1), c = fa(), r = T(1), d = T(l.sizes[0]), h = T(""), p = T({}), g = T([]), y = T(/* @__PURE__ */ new Set()), $ = T(!1), C = T(!1), b = Ul({ rows: [], total: 0 }), U = T(!1), R = T(!1), V = T(0), B = te(() => l.loading || U.value), N = te(
       () => l.error || (R.value ? "دریافت اطلاعات ناموفق بود." : "")
-    ), K = (Q) => Q.toLocaleString(l.locale), D = (Q) => Q[l.rowKey], se = le(
+    ), J = (Q) => Q.toLocaleString(l.locale), D = (Q) => Q[l.rowKey], se = te(
       () => l.columns.filter((Q) => Q.filterable !== !1)
-    ), ce = le((Q) => {
-      const W = {
+    ), ce = te((Q) => {
+      const K = {
         locale: l.locale,
         search: s.value.search ? h.value : "",
-        sort: s.value.sort ? y.value : [],
+        sort: s.value.sort ? g.value : [],
         filters: s.value.filters ? { ...p.value } : {}
       };
-      return Q && Q.search === W.search && Q.locale === W.locale && JSON.stringify(Q.sort) === JSON.stringify(W.sort) && JSON.stringify(Q.filters) === JSON.stringify(W.filters) ? Q : W;
-    }), ge = le(() => s.value.pagination ? d.value : 0);
+      return Q && Q.search === K.search && Q.locale === K.locale && JSON.stringify(Q.sort) === JSON.stringify(K.sort) && JSON.stringify(Q.filters) === JSON.stringify(K.filters) ? Q : K;
+    }), ge = te(() => s.value.pagination ? d.value : 0);
     Ke(
       [ce, ge],
       () => {
-        r.value = 1, g.value.clear();
+        r.value = 1, y.value.clear();
       },
       { flush: "sync" }
     ), Ke(
@@ -6341,34 +6341,34 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
     ), Ke(
       () => s.value.multiSort,
       (Q) => {
-        Q || (y.value = y.value.slice(0, 1));
+        Q || (g.value = g.value.slice(0, 1));
       }
     );
-    const G = le(
+    const G = te(
       () => l.loadPage ? b.value.rows : zd(l.rows, l.columns, ce.value)
-    ), z = le(
+    ), z = te(
       () => l.loadPage ? b.value.total : G.value.length
-    ), L = le(
+    ), L = te(
       () => ge.value ? Math.max(1, Math.ceil(z.value / ge.value)) : 1
     );
-    Ke([r], () => g.value.clear()), Ke(L, (Q) => {
+    Ke([r], () => y.value.clear()), Ke(L, (Q) => {
       r.value > Q && (r.value = Q);
     });
-    const ie = le(
+    const ie = te(
       () => l.loadPage ? G.value : Hd(G.value, r.value, ge.value)
     );
     Ke(ie, (Q) => a("visible", Q), { immediate: !0 }), Ke(
-      [() => l.loadPage, ce, r, ge, x],
-      async ([Q, W, O, xe], ut, Re) => {
+      [() => l.loadPage, ce, r, ge, V],
+      async ([Q, K, O, xe], ut, Re) => {
         if (U.value = !1, R.value = !1, !Q) return;
         const tt = new AbortController();
         Re(() => tt.abort()), U.value = !0;
         try {
           const E = await Q(
             {
-              ...W,
-              sort: JSON.parse(JSON.stringify(W.sort)),
-              filters: JSON.parse(JSON.stringify(W.filters)),
+              ...K,
+              sort: JSON.parse(JSON.stringify(K.sort)),
+              filters: JSON.parse(JSON.stringify(K.filters)),
               page: O,
               size: xe
             },
@@ -6387,40 +6387,40 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
       { immediate: !0 }
     );
     function ke() {
-      x.value++, a("retry");
+      V.value++, a("retry");
     }
-    const X = le(() => new Set(i.value)), $ = le(
+    const X = te(() => new Set(i.value)), S = te(
       () => ie.value.filter((Q) => X.value.has(D(Q))).length
     );
     function I(Q) {
-      const W = new Set(i.value);
+      const K = new Set(i.value);
       for (const O of ie.value)
-        Q ? W.add(D(O)) : W.delete(D(O));
-      i.value = [...W];
+        Q ? K.add(D(O)) : K.delete(D(O));
+      i.value = [...K];
     }
-    function C(Q, W) {
+    function w(Q, K) {
       const O = D(Q);
-      i.value = s.value.selection === "single" ? [O] : W ? [...i.value, O] : i.value.filter((xe) => xe !== O);
+      i.value = s.value.selection === "single" ? [O] : K ? [...i.value, O] : i.value.filter((xe) => xe !== O);
     }
     function k(Q) {
-      g.value.has(Q) ? g.value.delete(Q) : g.value.add(Q);
+      y.value.has(Q) ? y.value.delete(Q) : y.value.add(Q);
     }
-    const Z = le(
+    const Z = te(
       () => l.storageKey && s.value.persist ? "ck:table:1:" + l.storageKey : null
     ), De = T(!0);
-    function ze() {
+    function He() {
       try {
         return Z.value ? JSON.parse(localStorage.getItem(Z.value)) : null;
       } catch {
         return De.value = !1, null;
       }
     }
-    const Ue = ze();
+    const Ue = He();
     l.sizes.includes(Ue == null ? void 0 : Ue.size) && (d.value = Ue.size);
     const Pe = T(ka(l.columns, Ue));
     Ke(Z, () => {
       De.value = !0;
-      const Q = ze();
+      const Q = He();
       Pe.value = ka(l.columns, Q), d.value = l.sizes.includes(Q == null ? void 0 : Q.size) ? Q.size : l.sizes[0];
     }), Ke(
       () => l.columns,
@@ -6429,64 +6429,64 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
     const We = T(!1);
     Ke(
       [Pe, d, We],
-      ([Q, W, O]) => {
+      ([Q, K, O]) => {
         if (Z.value && !O)
           try {
-            localStorage.setItem(Z.value, JSON.stringify({ ...Q, size: W })), De.value = !0;
+            localStorage.setItem(Z.value, JSON.stringify({ ...Q, size: K })), De.value = !0;
           } catch {
             De.value = !1;
           }
       },
       { deep: !0 }
     );
-    const et = le(
+    const et = te(
       () => ["density", "hide", "reorder", "pin"].some((Q) => s.value[Q])
-    ), he = le(() => new Map(l.columns.map((Q) => [Q.key, Q]))), Y = le(() => s.value.pin ? Pe.value.pin : null), te = le(() => (s.value.reorder ? Pe.value.order : [...he.value.keys()]).filter((W) => !s.value.hide || !Pe.value.hidden.includes(W)).map((W) => he.value.get(W)).sort((W, O) => +(O.key === Y.value) - +(W.key === Y.value))), S = le(
+    ), he = te(() => new Map(l.columns.map((Q) => [Q.key, Q]))), Y = te(() => s.value.pin ? Pe.value.pin : null), le = te(() => (s.value.reorder ? Pe.value.order : [...he.value.keys()]).filter((K) => !s.value.hide || !Pe.value.hidden.includes(K)).map((K) => he.value.get(K)).sort((K, O) => +(O.key === Y.value) - +(K.key === Y.value))), x = te(
       () => +!!s.value.selection + +!!s.value.details + +!!s.value.actions
     );
-    function A(Q, W) {
+    function A(Q, K) {
       const O = Pe.value.order;
-      O.splice(Q + W, 0, ...O.splice(Q, 1));
+      O.splice(Q + K, 0, ...O.splice(Q, 1));
     }
     function j(Q) {
       return s.value.resize ? Pe.value.widths[Q.key] : Q.width || 150;
     }
-    function ae(Q, W) {
-      Pe.value.widths[Q.key] = Math.max(100, Math.min(600, W));
+    function ae(Q, K) {
+      Pe.value.widths[Q.key] = Math.max(100, Math.min(600, K));
     }
     function _(Q) {
       return getComputedStyle(Q).direction === "rtl";
     }
-    function ee(Q, W) {
-      const O = Q.currentTarget, xe = _(O) ? -1 : 1, ut = j(W), Re = Q.clientX;
-      O.setPointerCapture(Q.pointerId), We.value = !0, O.onpointermove = (tt) => ae(W, ut + xe * (tt.clientX - Re)), O.onlostpointercapture = () => {
+    function ee(Q, K) {
+      const O = Q.currentTarget, xe = _(O) ? -1 : 1, ut = j(K), Re = Q.clientX;
+      O.setPointerCapture(Q.pointerId), We.value = !0, O.onpointermove = (tt) => ae(K, ut + xe * (tt.clientX - Re)), O.onlostpointercapture = () => {
         O.onpointermove = null, We.value = !1;
       };
     }
     function de(Q) {
-      return ce.value.sort.find((W) => W.key === Q.key);
+      return ce.value.sort.find((K) => K.key === Q.key);
     }
-    function fe(Q, W) {
-      y.value = Wd(
-        y.value,
+    function fe(Q, K) {
+      g.value = Wd(
+        g.value,
         Q.key,
-        s.value.multiSort && (W.shiftKey || o.value)
+        s.value.multiSort && (K.shiftKey || o.value)
       );
     }
     function re() {
       const Q = Kd(
         l.loadPage ? ie.value : G.value,
-        te.value.filter((O) => O.exportable !== !1)
-      ), W = document.createElement("a");
-      W.href = URL.createObjectURL(
+        le.value.filter((O) => O.exportable !== !1)
+      ), K = document.createElement("a");
+      K.href = URL.createObjectURL(
         new Blob([Q], { type: "text/csv;charset=utf-8" })
-      ), W.download = l.title + ".csv", W.click(), setTimeout(() => URL.revokeObjectURL(W.href), 1e3);
+      ), K.download = l.title + ".csv", K.click(), setTimeout(() => URL.revokeObjectURL(K.href), 1e3);
     }
     const ne = T(), Ve = T(!1), ye = T(""), we = T(!1), $e = {
       table: ["جدولی", "list-filter"],
       list: ["لیستی", "menu"],
       cards: ["کارتی", "layout-grid"]
-    }, Ae = le(
+    }, Ae = te(
       () => l.views.includes(ye.value) ? ye.value : Ve.value && l.views.includes("cards") ? "cards" : l.views[0] || "table"
     );
     let Fe;
@@ -6495,8 +6495,8 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
         ([Q]) => Ve.value = Q.contentRect.width < 580
       ), Fe.observe(ne.value));
     }), Gt(() => Fe == null ? void 0 : Fe.disconnect());
-    const Ee = le(() => l.imageKey && s.value.images !== !1), st = T("");
-    return (Q, W) => (u(), m("section", {
+    const Ee = te(() => l.imageKey && s.value.images !== !1), st = T("");
+    return (Q, K) => (u(), m("section", {
       ref_key: "host",
       ref: ne,
       class: it(["dt", { "dt-more": we.value }]),
@@ -6505,8 +6505,8 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
     }, [
       v("div", Rc, [
         v("h2", null, [
-          J(f(e.title) + " ", 1),
-          v("small", null, f(K(z.value)), 1)
+          W(f(e.title) + " ", 1),
+          v("small", null, f(J(z.value)), 1)
         ]),
         e.views.length > 1 ? (u(), m("div", Mc, [
           (u(!0), m(q, null, ue(e.views, (O) => (u(), m("button", {
@@ -6517,7 +6517,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             "aria-pressed": Ae.value === O,
             onClick: (xe) => ye.value = O
           }, [
-            M(He, {
+            M(ze, {
               name: $e[O][1],
               size: 17
             }, null, 8, ["name"]),
@@ -6531,11 +6531,11 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           key: 0,
           delay: e.delay,
           modelValue: h.value,
-          "onUpdate:modelValue": W[0] || (W[0] = (O) => h.value = O),
+          "onUpdate:modelValue": K[0] || (K[0] = (O) => h.value = O),
           label: "جست‌وجو در " + e.title
         }, {
           default: oe(() => [
-            M(He, {
+            M(ze, {
               name: "search",
               size: 17
             })
@@ -6547,18 +6547,18 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           class: "grid-filter",
           size: "sm",
           variant: "outline",
-          "aria-expanded": V.value,
-          onClick: W[1] || (W[1] = (O) => {
-            V.value = !V.value, w.value = !1, we.value = !1;
+          "aria-expanded": C.value,
+          onClick: K[1] || (K[1] = (O) => {
+            C.value = !C.value, $.value = !1, we.value = !1;
           })
         }, {
           default: oe(() => [
-            M(He, {
+            M(ze, {
               name: "funnel",
               size: 16
             }),
-            W[19] || (W[19] = J("فیلتر ", -1)),
-            Object.keys(p.value).length ? (u(), m("span", qc, f(K(Object.keys(p.value).length)), 1)) : P("", !0)
+            K[19] || (K[19] = W("فیلتر ", -1)),
+            Object.keys(p.value).length ? (u(), m("span", qc, f(J(Object.keys(p.value).length)), 1)) : P("", !0)
           ]),
           _: 1
         }, 8, ["aria-expanded"])) : P("", !0),
@@ -6568,11 +6568,11 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           type: "button",
           "aria-expanded": we.value,
           "aria-label": "ابزارهای بیشتر",
-          onClick: W[2] || (W[2] = (O) => {
-            we.value = !we.value, w.value = !1, V.value = !1;
+          onClick: K[2] || (K[2] = (O) => {
+            we.value = !we.value, $.value = !1, C.value = !1;
           })
         }, [
-          M(He, { name: "ellipsis" })
+          M(ze, { name: "ellipsis" })
         ], 8, Dc)) : P("", !0),
         s.value.sort && s.value.multiSort ? be((u(), ve(at, {
           key: 3,
@@ -6580,14 +6580,14 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           "aria-pressed": o.value,
           size: "sm",
           variant: o.value ? "soft" : "outline",
-          onClick: W[3] || (W[3] = (O) => o.value = !o.value)
+          onClick: K[3] || (K[3] = (O) => o.value = !o.value)
         }, {
           default: oe(() => [
-            M(He, {
+            M(ze, {
               name: "list-filter",
               size: 16
             }),
-            W[20] || (W[20] = J("چندستونی", -1))
+            K[20] || (K[20] = W("چندستونی", -1))
           ]),
           _: 1
         }, 8, ["aria-pressed", "variant"])), [
@@ -6598,17 +6598,17 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           class: "dt-extra",
           size: "sm",
           variant: "outline",
-          "aria-expanded": w.value,
-          onClick: W[4] || (W[4] = (O) => {
-            w.value = !w.value, V.value = !1;
+          "aria-expanded": $.value,
+          onClick: K[4] || (K[4] = (O) => {
+            $.value = !$.value, C.value = !1;
           })
         }, {
           default: oe(() => [
-            M(He, {
+            M(ze, {
               name: "sliders-horizontal",
               size: 16
             }),
-            W[21] || (W[21] = J("نمایش", -1))
+            K[21] || (K[21] = W("نمایش", -1))
           ]),
           _: 1
         }, 8, ["aria-expanded"])), [
@@ -6623,11 +6623,11 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           onClick: re
         }, {
           default: oe(() => [
-            M(He, {
+            M(ze, {
               name: "download",
               size: 16
             }),
-            J(f(e.loadPage ? "CSV صفحه" : "CSV"), 1)
+            W(f(e.loadPage ? "CSV صفحه" : "CSV"), 1)
           ]),
           _: 1
         }, 8, ["disabled"])), [
@@ -6636,21 +6636,21 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
       ])) : P("", !0),
       s.value.filters ? (u(), ve(Ec, {
         key: 1,
-        modelValue: V.value,
-        "onUpdate:modelValue": W[5] || (W[5] = (O) => V.value = O),
+        modelValue: C.value,
+        "onUpdate:modelValue": K[5] || (K[5] = (O) => C.value = O),
         columns: se.value,
         filters: p.value,
-        onApply: W[6] || (W[6] = (O) => p.value = O)
+        onApply: K[6] || (K[6] = (O) => p.value = O)
       }, null, 8, ["modelValue", "columns", "filters"])) : P("", !0),
-      w.value ? (u(), m("div", Lc, [
+      $.value ? (u(), m("div", Lc, [
         v("div", Fc, [
           s.value.density ? (u(), m("label", Bc, [
-            W[23] || (W[23] = J("تراکم ردیف‌ها ", -1)),
+            K[23] || (K[23] = W("تراکم ردیف‌ها ", -1)),
             M(Qe, null, {
               default: oe(() => [
                 be(v("select", {
-                  "onUpdate:modelValue": W[7] || (W[7] = (O) => Pe.value.density = O)
-                }, [...W[22] || (W[22] = [
+                  "onUpdate:modelValue": K[7] || (K[7] = (O) => Pe.value.density = O)
+                }, [...K[22] || (K[22] = [
                   v("option", { value: "compact" }, "فشرده", -1),
                   v("option", { value: "normal" }, "معمولی", -1),
                   v("option", { value: "comfortable" }, "باز", -1)
@@ -6673,10 +6673,10 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
                   key: 0,
                   type: "checkbox",
                   checked: !Pe.value.hidden.includes(O),
-                  disabled: te.value.length === 1 && te.value[0].key === O,
+                  disabled: le.value.length === 1 && le.value[0].key === O,
                   onChange: (tt) => Pe.value.hidden = tt.target.checked ? Pe.value.hidden.filter((E) => E !== O) : [...Pe.value.hidden, O]
                 }, null, 40, Hc)) : P("", !0),
-                J(f((ut = he.value.get(O)) == null ? void 0 : ut.label), 1)
+                W(f((ut = he.value.get(O)) == null ? void 0 : ut.label), 1)
               ]),
               s.value.pin ? (u(), m("button", {
                 key: 0,
@@ -6704,20 +6704,20 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           De.value ? P("", !0) : (u(), m("p", Gc, "ذخیرهٔ محلی در دسترس نیست.")),
           M(at, {
             variant: "outline",
-            onClick: W[8] || (W[8] = (O) => {
+            onClick: K[8] || (K[8] = (O) => {
               Pe.value = H(ka)(l.columns), d.value = e.sizes[0];
             })
           }, {
-            default: oe(() => [...W[24] || (W[24] = [
-              J("بازنشانی نمایش", -1)
+            default: oe(() => [...K[24] || (K[24] = [
+              W("بازنشانی نمایش", -1)
             ])]),
             _: 1
           }),
           M(at, {
-            onClick: W[9] || (W[9] = (O) => w.value = !1)
+            onClick: K[9] || (K[9] = (O) => $.value = !1)
           }, {
-            default: oe(() => [...W[25] || (W[25] = [
-              J("پایان", -1)
+            default: oe(() => [...K[25] || (K[25] = [
+              W("پایان", -1)
             ])]),
             _: 1
           })
@@ -6735,14 +6735,14 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
         }), 128))
       ])) : P("", !0),
       i.value.length && s.value.selection ? (u(), m("div", Qc, [
-        v("strong", null, f(K(i.value.length)) + " انتخاب", 1),
+        v("strong", null, f(J(i.value.length)) + " انتخاب", 1),
         s.value.bulk && !B.value && !N.value ? $t(Q.$slots, "bulk", {
           key: 0,
           ids: i.value
         }) : P("", !0),
         v("button", {
           type: "button",
-          onClick: W[10] || (W[10] = (O) => i.value = [])
+          onClick: K[10] || (K[10] = (O) => i.value = [])
         }, "لغو انتخاب")
       ])) : P("", !0),
       Ae.value !== "table" ? (u(), m("div", Zc, [
@@ -6750,26 +6750,26 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           v("input", {
             type: "checkbox",
             disabled: B.value || !!N.value || !ie.value.length,
-            checked: !!ie.value.length && $.value === ie.value.length,
-            indeterminate: $.value > 0 && $.value < ie.value.length,
-            onChange: W[11] || (W[11] = (O) => I(O.target.checked))
+            checked: !!ie.value.length && S.value === ie.value.length,
+            indeterminate: S.value > 0 && S.value < ie.value.length,
+            onChange: K[11] || (K[11] = (O) => I(O.target.checked))
           }, null, 40, ef),
-          W[26] || (W[26] = J(" انتخاب صفحه", -1))
+          K[26] || (K[26] = W(" انتخاب صفحه", -1))
         ])) : P("", !0),
         s.value.sort ? (u(), ve(Qe, { key: 1 }, {
           default: oe(() => [
             be(v("select", {
               "aria-label": "مرتب‌سازی",
-              "onUpdate:modelValue": W[12] || (W[12] = (O) => st.value = O),
-              onChange: W[13] || (W[13] = (O) => {
-                st.value ? fe(he.value.get(st.value), O) : y.value = [], st.value = "";
+              "onUpdate:modelValue": K[12] || (K[12] = (O) => st.value = O),
+              onChange: K[13] || (K[13] = (O) => {
+                st.value ? fe(he.value.get(st.value), O) : g.value = [], st.value = "";
               })
             }, [
-              W[27] || (W[27] = v("option", {
+              K[27] || (K[27] = v("option", {
                 disabled: "",
                 value: ""
               }, "مرتب‌سازی", -1)),
-              (u(!0), m(q, null, ue(te.value.filter((O) => O.sortable !== !1), (O) => (u(), m("option", {
+              (u(!0), m(q, null, ue(le.value.filter((O) => O.sortable !== !1), (O) => (u(), m("option", {
                 key: O.key,
                 value: O.key
               }, f(O.label) + " " + f(de(O) ? de(O).desc ? "↓" : "↑" : ""), 9, tf))), 128))
@@ -6788,7 +6788,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
         ce.value.sort.length ? (u(), m("button", {
           key: 2,
           type: "button",
-          onClick: W[14] || (W[14] = (O) => y.value = [])
+          onClick: K[14] || (K[14] = (O) => g.value = [])
         }, " پاک کردن ترتیب ")) : P("", !0)
       ])) : P("", !0),
       Ae.value !== "table" && !B.value && !N.value && ie.value.length ? (u(), m("div", af, [
@@ -6804,7 +6804,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
               name: H(c),
               "aria-label": "انتخاب " + D(O),
               checked: X.value.has(D(O)),
-              onChange: (xe) => C(O, xe.target.checked)
+              onChange: (xe) => w(O, xe.target.checked)
             }, null, 40, of)) : P("", !0),
             Ee.value ? (u(), ve(Zi, {
               key: 1,
@@ -6813,7 +6813,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             }, null, 8, ["src", "alt"])) : P("", !0),
             v("div", uf, [
               $t(Q.$slots, "heading", { row: O }, () => [
-                v("bdi", null, f(O[te.value[0].key]), 1)
+                v("bdi", null, f(O[le.value[0].key]), 1)
               ])
             ]),
             s.value.actions ? $t(Q.$slots, "actions", {
@@ -6822,7 +6822,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             }) : P("", !0)
           ]),
           v("dl", null, [
-            (u(!0), m(q, null, ue(te.value.slice(1), (xe) => (u(), m("div", {
+            (u(!0), m(q, null, ue(le.value.slice(1), (xe) => (u(), m("div", {
               key: xe.key
             }, [
               v("dt", null, f(xe.label), 1),
@@ -6840,16 +6840,16 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             key: 0,
             type: "button",
             class: "dt-expand",
-            "aria-expanded": g.value.has(D(O)),
+            "aria-expanded": y.value.has(D(O)),
             onClick: (xe) => k(D(O))
           }, [
-            J(f(g.value.has(D(O)) ? "بستن جزئیات" : "جزئیات"), 1),
-            M(He, {
+            W(f(y.value.has(D(O)) ? "بستن جزئیات" : "جزئیات"), 1),
+            M(ze, {
               name: "chevron-down",
               size: 15
             })
           ], 8, rf)) : P("", !0),
-          s.value.details && g.value.has(D(O)) ? (u(), m("div", df, [
+          s.value.details && y.value.has(D(O)) ? (u(), m("div", df, [
             $t(Q.$slots, "details", { row: O })
           ])) : P("", !0)
         ], 10, nf))), 128))
@@ -6866,13 +6866,13 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           "aria-label": e.title,
           class: it({ "dt-sticky": s.value.sticky }),
           style: wl({
-            width: te.value.reduce((O, xe) => O + j(xe), S.value * 48 + (s.value.actions ? e.actionWidth - 48 : 0)) + "px"
+            width: le.value.reduce((O, xe) => O + j(xe), x.value * 48 + (s.value.actions ? e.actionWidth - 48 : 0)) + "px"
           })
         }, [
           v("colgroup", null, [
             s.value.selection ? (u(), m("col", vf)) : P("", !0),
             s.value.details ? (u(), m("col", mf)) : P("", !0),
-            (u(!0), m(q, null, ue(te.value, (O) => (u(), m("col", {
+            (u(!0), m(q, null, ue(le.value, (O) => (u(), m("col", {
               key: O.key,
               style: wl({ width: j(O) + "px" })
             }, null, 4))), 128)),
@@ -6889,15 +6889,15 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
                   type: "checkbox",
                   "aria-label": "انتخاب همهٔ این صفحه",
                   disabled: B.value || !!N.value || !ie.value.length,
-                  checked: !!ie.value.length && $.value === ie.value.length,
-                  indeterminate: $.value > 0 && $.value < ie.value.length,
-                  onChange: W[15] || (W[15] = (O) => I(O.target.checked))
+                  checked: !!ie.value.length && S.value === ie.value.length,
+                  indeterminate: S.value > 0 && S.value < ie.value.length,
+                  onChange: K[15] || (K[15] = (O) => I(O.target.checked))
                 }, null, 40, pf)) : (u(), m("span", yf, "انتخاب"))
               ])) : P("", !0),
-              s.value.details ? (u(), m("th", gf, [...W[28] || (W[28] = [
+              s.value.details ? (u(), m("th", gf, [...K[28] || (K[28] = [
                 v("span", { class: "ck-hidden" }, "جزئیات", -1)
               ])])) : P("", !0),
-              (u(!0), m(q, null, ue(te.value, (O) => {
+              (u(!0), m(q, null, ue(le.value, (O) => {
                 var xe;
                 return u(), m("th", {
                   key: O.key,
@@ -6911,10 +6911,10 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
                     onClick: (ut) => fe(O, ut),
                     title: s.value.multiSort ? "با Shift چند ستون را مرتب کنید" : O.label
                   }, [
-                    J(f(O.label) + " ", 1),
-                    v("span", null, f(de(O) ? de(O).desc ? "↓" : "↑" : "") + f(de(O) && y.value.length > 1 ? K(y.value.indexOf(de(O)) + 1) : ""), 1)
+                    W(f(O.label) + " ", 1),
+                    v("span", null, f(de(O) ? de(O).desc ? "↓" : "↑" : "") + f(de(O) && g.value.length > 1 ? J(g.value.indexOf(de(O)) + 1) : ""), 1)
                   ], 8, kf)) : (u(), m(q, { key: 1 }, [
-                    J(f(O.label), 1)
+                    W(f(O.label), 1)
                   ], 64)),
                   s.value.resize && O.resizable !== !1 ? (u(), m("span", {
                     key: 2,
@@ -6934,7 +6934,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
                   }, null, 40, wf)) : P("", !0)
                 ], 10, bf);
               }), 128)),
-              s.value.actions ? (u(), m("th", Cf, [...W[29] || (W[29] = [
+              s.value.actions ? (u(), m("th", Cf, [...K[29] || (K[29] = [
                 v("span", { class: "ck-hidden" }, "عملیات", -1)
               ])])) : P("", !0)
             ])
@@ -6953,27 +6953,27 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
                     name: H(c),
                     "aria-label": "انتخاب " + D(O),
                     checked: X.value.has(D(O)),
-                    onChange: (xe) => C(O, xe.target.checked)
+                    onChange: (xe) => w(O, xe.target.checked)
                   }, null, 40, Vf)
                 ])) : P("", !0),
                 s.value.details ? (u(), m("td", If, [
                   v("button", {
                     type: "button",
                     "aria-label": "جزئیات " + D(O),
-                    "aria-expanded": g.value.has(D(O)),
+                    "aria-expanded": y.value.has(D(O)),
                     onClick: (xe) => k(D(O))
                   }, [
-                    M(He, {
-                      name: g.value.has(D(O)) ? "minus" : "plus",
+                    M(ze, {
+                      name: y.value.has(D(O)) ? "minus" : "plus",
                       size: 16
                     }, null, 8, ["name"])
                   ], 8, Pf)
                 ])) : P("", !0),
-                (u(!0), m(q, null, ue(te.value, (xe) => (u(), m("td", {
+                (u(!0), m(q, null, ue(le.value, (xe) => (u(), m("td", {
                   key: xe.key,
                   class: it({ "dt-pin": Y.value === xe.key })
                 }, [
-                  Ee.value && xe.key === te.value[0].key ? (u(), ve(Zi, {
+                  Ee.value && xe.key === le.value[0].key ? (u(), ve(Zi, {
                     key: 0,
                     src: O[e.imageKey],
                     alt: O[e.imageAltKey]
@@ -6991,9 +6991,9 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
                   ])
                 ])) : P("", !0)
               ], 10, Sf),
-              s.value.details && g.value.has(D(O)) ? (u(), m("tr", Af, [
+              s.value.details && y.value.has(D(O)) ? (u(), m("tr", Af, [
                 v("td", {
-                  colspan: te.value.length + S.value
+                  colspan: le.value.length + x.value
                 }, [
                   $t(Q.$slots, "details", { row: O })
                 ], 8, Ef)
@@ -7008,7 +7008,7 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
       ])) : N.value ? (u(), m("div", Rf, [
         M(H(xl), { tone: "danger" }, {
           default: oe(() => [
-            J(f(N.value), 1)
+            W(f(N.value), 1)
           ]),
           _: 1
         }),
@@ -7016,8 +7016,8 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
           size: "sm",
           onClick: ke
         }, {
-          default: oe(() => [...W[30] || (W[30] = [
-            J("تلاش مجدد", -1)
+          default: oe(() => [...K[30] || (K[30] = [
+            W("تلاش مجدد", -1)
           ])]),
           _: 1
         })
@@ -7027,12 +7027,12 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             h.value || Object.keys(ce.value.filters).length ? (u(), ve(at, {
               key: 0,
               variant: "soft",
-              onClick: W[16] || (W[16] = (O) => {
+              onClick: K[16] || (K[16] = (O) => {
                 p.value = {}, h.value = "";
               })
             }, {
-              default: oe(() => [...W[31] || (W[31] = [
-                J("پاک کردن فیلترها", -1)
+              default: oe(() => [...K[31] || (K[31] = [
+                W("پاک کردن فیلترها", -1)
               ])]),
               _: 1
             })) : P("", !0)
@@ -7042,17 +7042,17 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
       ])),
       s.value.pagination ? (u(), m("div", Nf, [
         s.value.size ? (u(), m("label", jf, [
-          W[32] || (W[32] = J("ردیف ", -1)),
+          K[32] || (K[32] = W("ردیف ", -1)),
           M(Qe, null, {
             default: oe(() => [
               be(v("select", {
-                "onUpdate:modelValue": W[17] || (W[17] = (O) => d.value = O),
+                "onUpdate:modelValue": K[17] || (K[17] = (O) => d.value = O),
                 "aria-label": "تعداد ردیف"
               }, [
                 (u(!0), m(q, null, ue(e.sizes, (O) => (u(), m("option", {
                   key: O,
                   value: O
-                }, f(K(O)), 9, qf))), 128))
+                }, f(J(O)), 9, qf))), 128))
               ], 512), [
                 [nt, d.value]
               ])
@@ -7060,12 +7060,12 @@ const lc = { months: _d, parts: un, start: rn, display: ec, parse: tc }, Uo = {
             _: 1
           })
         ])) : P("", !0),
-        v("span", Df, f(K(z.value ? (r.value - 1) * d.value + 1 : 0)) + " تا " + f(K(Math.min(r.value * d.value, z.value))) + " از " + f(K(z.value)), 1),
+        v("span", Df, f(J(z.value ? (r.value - 1) * d.value + 1 : 0)) + " تا " + f(J(Math.min(r.value * d.value, z.value))) + " از " + f(J(z.value)), 1),
         L.value > 1 ? (u(), ve(H(ma), {
           key: 1,
           total: L.value,
           modelValue: r.value,
-          "onUpdate:modelValue": W[18] || (W[18] = (O) => r.value = O),
+          "onUpdate:modelValue": K[18] || (K[18] = (O) => r.value = O),
           locale: e.locale,
           edges: ""
         }, null, 8, ["total", "modelValue", "locale"])) : P("", !0)
@@ -7167,7 +7167,7 @@ async function Kf(e, t, l) {
   return await ml(e, a), a;
 }
 async function Wa(e, t, l, a, n = !1) {
-  const { file: i, params: s, id: o } = t, c = (h, p = 0, y) => l("?" + new URLSearchParams({ ...s, upload: o, total: String(i.size), part: h, offset: String(p) }), "POST", y);
+  const { file: i, params: s, id: o } = t, c = (h, p = 0, g) => l("?" + new URLSearchParams({ ...s, upload: o, total: String(i.size), part: h, offset: String(p) }), "POST", g);
   if (n) {
     await c("cancel"), e && await ml(e, null);
     return;
@@ -7302,11 +7302,11 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
   emits: ["update:modelValue"],
   setup(e) {
     const t = e, l = yt(e, "modelValue"), a = ["Customer", "RealCustomer", "LegalCustomer"].includes(t.kind), n = "/v1/api/" + t.kind, i = t.kind.startsWith("referrer"), s = T([]), o = T(!1), c = T(!1), r = T(1), d = T(1), h = T("");
-    let p, y = 0;
-    function g(b) {
-      var R, x, B, N, K;
+    let p, g = 0;
+    function y(b) {
+      var R, V, B, N, J;
       if (["Address", "Phone", "Price"].includes(t.kind)) {
-        const D = t.kind === "Address" ? [b.title, (R = b.city) == null ? void 0 : R.name, b.address] : t.kind === "Phone" ? [b.title, b.number] : [(x = b.item) == null ? void 0 : x.title, (B = b.item) == null ? void 0 : B.code, (N = b.saleType) == null ? void 0 : N.title, b.fee, (K = b.currency) == null ? void 0 : K.title];
+        const D = t.kind === "Address" ? [b.title, (R = b.city) == null ? void 0 : R.name, b.address] : t.kind === "Phone" ? [b.title, b.number] : [(V = b.item) == null ? void 0 : V.title, (B = b.item) == null ? void 0 : B.code, (N = b.saleType) == null ? void 0 : N.title, b.fee, (J = b.currency) == null ? void 0 : J.title];
         return { value: b.id, label: D.filter((se) => se != null && se !== "").join(" · ") || t.t("بدون عنوان", "Untitled") };
       }
       if (["Payment", "Order", "Invoice"].includes(t.kind)) {
@@ -7316,34 +7316,34 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
       const U = i ? b.displayName || b.name : a ? [b.firstName, b.lastName, b.companyName].filter(Boolean).join(" ") : b.title || b.name;
       return { value: b.id, label: [U, b.code, a && (b.phoneNumber || b.phone)].filter(Boolean).join(" · ") || t.t("بدون عنوان", "Untitled"), keywords: b.barcode || "" };
     }
-    function w(b = "", U = 1) {
+    function $(b = "", U = 1) {
       h.value = b, b = b.trim().replace(/[۰-۹٠-٩]/g, (B) => B.charCodeAt(0) & 15), clearTimeout(p);
-      const R = ++y, x = l.value;
+      const R = ++g, V = l.value;
       p = setTimeout(async () => {
         c.value = !0;
         try {
-          const B = !b || !a && t.kind !== "Item" ? [""] : a ? /^\d/.test(b) ? ["phone", "code"] : t.kind === "RealCustomer" ? ["firstName", "lastName"] : t.kind === "LegalCustomer" ? ["companyName", "title"] : ["firstName", "lastName", "companyName"] : ["title", "code", "barcode"], N = await Promise.all(B.map((se) => Je(n + (i ? "/search" : "/Paged") + "?pageSize=100" + (t.kind === "Item" ? "&includeInactive=true" : "") + "&pageNumber=" + U + (se ? "&" + se + "=" + encodeURIComponent(b) : "")))), K = new Map(N.flatMap((se) => se.items || []).map((se) => [se.id, g(se)])), D = Math.max(1, ...N.map((se) => Math.ceil(se.totalCount / (se.pageSize || 100)) || 1));
-          if (x && !K.has(x)) {
-            const se = s.value.find((ce) => ce.value === x);
-            K.set(x, se || (i ? { value: x, label: t.t("انتخاب قبلی", "Previous selection") } : g(await Je(n + "/" + encodeURIComponent(x)))));
+          const B = !b || !a && t.kind !== "Item" ? [""] : a ? /^\d/.test(b) ? ["phone", "code"] : t.kind === "RealCustomer" ? ["firstName", "lastName"] : t.kind === "LegalCustomer" ? ["companyName", "title"] : ["firstName", "lastName", "companyName"] : ["title", "code", "barcode"], N = await Promise.all(B.map((se) => Je(n + (i ? "/search" : "/Paged") + "?pageSize=100" + (t.kind === "Item" ? "&includeInactive=true" : "") + "&pageNumber=" + U + (se ? "&" + se + "=" + encodeURIComponent(b) : "")))), J = new Map(N.flatMap((se) => se.items || []).map((se) => [se.id, y(se)])), D = Math.max(1, ...N.map((se) => Math.ceil(se.totalCount / (se.pageSize || 100)) || 1));
+          if (V && !J.has(V)) {
+            const se = s.value.find((ce) => ce.value === V);
+            J.set(V, se || (i ? { value: V, label: t.t("انتخاب قبلی", "Previous selection") } : y(await Je(n + "/" + encodeURIComponent(V)))));
           }
-          R === y && (r.value = U, d.value = D, s.value = [...K.values()], o.value = !1);
+          R === g && (r.value = U, d.value = D, s.value = [...J.values()], o.value = !1);
         } catch {
-          R === y && (o.value = !0);
+          R === g && (o.value = !0);
         } finally {
-          R === y && (c.value = !1);
+          R === g && (c.value = !1);
         }
       }, b ? 260 : 0);
     }
-    function V(b) {
-      (a || t.kind === "Item") && w(b);
+    function C(b) {
+      (a || t.kind === "Item") && $(b);
     }
     return Ke(l, () => {
-      (!s.value.length || l.value && !s.value.some((b) => b.value === l.value)) && w();
+      (!s.value.length || l.value && !s.value.some((b) => b.value === l.value)) && $();
     }, { immediate: !0 }), Gt(() => {
-      clearTimeout(p), y++;
+      clearTimeout(p), g++;
     }), (b, U) => o.value ? (u(), m("label", lv, [
-      J(f(e.label), 1),
+      W(f(e.label), 1),
       be(v("input", {
         "onUpdate:modelValue": U[2] || (U[2] = (R) => l.value = R),
         required: e.required,
@@ -7367,7 +7367,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
         searchable: "",
         clearable: "",
         placeholder: H(a) || e.kind === "Item" ? e.t("جست‌وجو با نام یا کد", "Search by name or code") : e.t("جست‌وجو در این صفحه", "Filter this page"),
-        onSearch: V
+        onSearch: C
       }, null, 8, ["modelValue", "label", "options", "loading", "required", "placeholder"]),
       d.value > 1 ? (u(), ve(H(ma), {
         key: 0,
@@ -7375,7 +7375,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
         total: d.value,
         label: e.label,
         locale: e.t("fa", "en"),
-        "onUpdate:modelValue": U[1] || (U[1] = (R) => w(h.value, R))
+        "onUpdate:modelValue": U[1] || (U[1] = (R) => $(h.value, R))
       }, null, 8, ["model-value", "total", "label", "locale"])) : P("", !0)
     ], 8, tv));
   }
@@ -7440,7 +7440,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
     var c;
     const t = yt(e, "modelValue"), l = () => ({ quantity: 1, fee: 0, discount: 0 });
     (c = t.value.items) != null && c.length || (t.value.items = [l()]);
-    const a = ["quantity", "fee", "discount", "tax", "duty", "addition"], n = ["price", "discount", "tax", "duty", "addition", "netPrice"], i = (r) => new Intl.NumberFormat(e.t("fa", "en"), { maximumFractionDigits: 6 }).format(r), s = (r) => Number(r.toFixed(6)), o = le(() => t.value.items.some((r) => r.netPrice < 0 || !Number.isSafeInteger(Math.trunc(r.price)) || !Number.isSafeInteger(Math.trunc(r.netPrice))) || !Number.isSafeInteger(Math.trunc(t.value.netPrice)));
+    const a = ["quantity", "fee", "discount", "tax", "duty", "addition"], n = ["price", "discount", "tax", "duty", "addition", "netPrice"], i = (r) => new Intl.NumberFormat(e.t("fa", "en"), { maximumFractionDigits: 6 }).format(r), s = (r) => Number(r.toFixed(6)), o = te(() => t.value.items.some((r) => r.netPrice < 0 || !Number.isSafeInteger(Math.trunc(r.price)) || !Number.isSafeInteger(Math.trunc(r.netPrice))) || !Number.isSafeInteger(Math.trunc(t.value.netPrice)));
     return Ke(() => t.value.items, (r) => {
       for (const d of r)
         d.price = s((d.quantity || 0) * (d.fee || 0)), d.netPrice = s(d.price - (d.discount || 0) + (d.tax || 0) + (d.duty || 0) + (d.addition || 0));
@@ -7455,7 +7455,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
           label: h === "customerId" ? e.t("خریدار", "Buyer") : H(At)(h, e.t),
           required: "",
           modelValue: t.value[h],
-          "onUpdate:modelValue": (y) => t.value[h] = y
+          "onUpdate:modelValue": (g) => t.value[h] = g
         }, null, 8, ["kind", "field", "t", "label", "modelValue", "onUpdate:modelValue"])), 64)),
         M(Oo, {
           customer: t.value.customerId,
@@ -7476,21 +7476,21 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
           label: e.t("کالا", "Item"),
           required: "",
           modelValue: h.itemId,
-          "onUpdate:modelValue": (y) => h.itemId = y
+          "onUpdate:modelValue": (g) => h.itemId = g
         }, null, 8, ["t", "label", "modelValue", "onUpdate:modelValue"]),
-        (u(), m(q, null, ue(a, (y) => v("label", { key: y }, [
-          J(f(H(At)(y, e.t)), 1),
+        (u(), m(q, null, ue(a, (g) => v("label", { key: g }, [
+          W(f(H(At)(g, e.t)), 1),
           be(v("input", {
             type: "number",
             step: "0.000001",
-            min: y === "quantity" ? 1e-6 : 0,
-            required: ["quantity", "fee"].includes(y),
-            name: y,
-            "onUpdate:modelValue": (g) => h[y] = g
+            min: g === "quantity" ? 1e-6 : 0,
+            required: ["quantity", "fee"].includes(g),
+            name: g,
+            "onUpdate:modelValue": (y) => h[g] = y
           }, null, 8, ov), [
             [
               Be,
-              h[y],
+              h[g],
               void 0,
               { number: !0 }
             ]
@@ -7505,23 +7505,23 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
               label: e.t("انبار", "Stock"),
               t: e.t,
               modelValue: h.stockId,
-              "onUpdate:modelValue": (y) => h.stockId = y
+              "onUpdate:modelValue": (g) => h.stockId = g
             }, null, 8, ["label", "t", "modelValue", "onUpdate:modelValue"]),
             v("label", null, [
-              J(f(H(At)("tracingId", e.t)), 1),
+              W(f(H(At)("tracingId", e.t)), 1),
               be(v("input", {
-                "onUpdate:modelValue": (y) => h.tracingId = y
+                "onUpdate:modelValue": (g) => h.tracingId = g
               }, null, 8, dv), [
                 [Be, h.tracingId]
               ])
             ]),
             v("label", null, [
-              J(f(H(At)("secondaryQuantity", e.t)), 1),
+              W(f(H(At)("secondaryQuantity", e.t)), 1),
               be(v("input", {
                 type: "number",
                 min: "0",
                 step: "any",
-                "onUpdate:modelValue": (y) => h.secondaryQuantity = y
+                "onUpdate:modelValue": (g) => h.secondaryQuantity = g
               }, null, 8, cv), [
                 [
                   Be,
@@ -7538,7 +7538,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
           key: 0,
           type: "button",
           class: "link",
-          onClick: (y) => t.value.items.splice(p, 1)
+          onClick: (g) => t.value.items.splice(p, 1)
         }, f(e.t("حذف ردیف", "Remove line")), 9, fv)) : P("", !0)
       ]))), 128)),
       v("button", {
@@ -7559,17 +7559,17 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
   __name: "CommerceDocument",
   props: ["record", "module", "t"],
   setup(e) {
-    const t = e, l = t.t("fa-IR", "en"), a = new Intl.NumberFormat(l, { maximumFractionDigits: 12 }), n = (N) => N == null ? "—" : a.format(N), i = (N) => N && !isNaN(Date.parse(N)) ? new Date(N).toLocaleDateString(l) : "—", s = new Set(document.querySelector("#app").dataset.pages.split(/\s+/)), o = T(), c = T(), r = T(!1), d = T({}), h = le(() => t.module === "payment"), p = le(() => t.module === "invoice"), y = le(() => h.value ? t.t("گزارش پرداخت", "Payment report") : p.value ? t.t("فاکتور فروش", "Invoice") : t.t("سفارش", "Order")), g = le(() => {
-      var N, K;
-      return (K = (N = o.value) == null ? void 0 : N.addresses) == null ? void 0 : K.find((D) => D.id === t.record.addressId);
-    }), w = le(() => {
-      var N, K, D;
-      return [(N = o.value) == null ? void 0 : N.companyName, (K = o.value) == null ? void 0 : K.firstName, (D = o.value) == null ? void 0 : D.lastName].filter(Boolean).join(" ");
-    }), V = [["quantity", "تعداد", "Qty"], ["fee", "فی", "Unit price"], ["price", "مبلغ", "Gross"], ["discount", "تخفیف", "Discount"], ["tax", "مالیات", "Tax"], ["duty", "عوارض", "Duty"], ["addition", "اضافات", "Extra"], ["netPrice", "خالص", "Net"]], b = le(() => V.filter(([N]) => {
-      var K;
-      return !["tax", "addition", "duty", "discount"].includes(N) || ((K = t.record.items) == null ? void 0 : K.some((D) => Number(D[N])));
-    })), U = le(() => V.slice(2).filter(([N]) => t.record[N] != null && (N === "price" || N === "netPrice" || Number(t.record[N])))), R = le(() => h.value ? ["", t.t("ایجادشده", "Created"), t.t("در انتظار", "Pending"), t.t("موفق", "Succeeded"), t.t("ناموفق", "Failed"), t.t("لغوشده", "Cancelled"), t.t("منقضی", "Expired")][t.record.status] : p.value ? t.record.isPaid ? t.t("پرداخت شده", "Paid") : t.t("پرداخت نشده", "Unpaid") : t.record.closed ? t.t("بسته", "Closed") : t.t("باز", "Open"));
-    Ke(() => t.record, async (N, K, D) => {
+    const t = e, l = t.t("fa-IR", "en"), a = new Intl.NumberFormat(l, { maximumFractionDigits: 12 }), n = (N) => N == null ? "—" : a.format(N), i = (N) => N && !isNaN(Date.parse(N)) ? new Date(N).toLocaleDateString(l) : "—", s = new Set(document.querySelector("#app").dataset.pages.split(/\s+/)), o = T(), c = T(), r = T(!1), d = T({}), h = te(() => t.module === "payment"), p = te(() => t.module === "invoice"), g = te(() => h.value ? t.t("گزارش پرداخت", "Payment report") : p.value ? t.t("فاکتور فروش", "Invoice") : t.t("سفارش", "Order")), y = te(() => {
+      var N, J;
+      return (J = (N = o.value) == null ? void 0 : N.addresses) == null ? void 0 : J.find((D) => D.id === t.record.addressId);
+    }), $ = te(() => {
+      var N, J, D;
+      return [(N = o.value) == null ? void 0 : N.companyName, (J = o.value) == null ? void 0 : J.firstName, (D = o.value) == null ? void 0 : D.lastName].filter(Boolean).join(" ");
+    }), C = [["quantity", "تعداد", "Qty"], ["fee", "فی", "Unit price"], ["price", "مبلغ", "Gross"], ["discount", "تخفیف", "Discount"], ["tax", "مالیات", "Tax"], ["duty", "عوارض", "Duty"], ["addition", "اضافات", "Extra"], ["netPrice", "خالص", "Net"]], b = te(() => C.filter(([N]) => {
+      var J;
+      return !["tax", "addition", "duty", "discount"].includes(N) || ((J = t.record.items) == null ? void 0 : J.some((D) => Number(D[N])));
+    })), U = te(() => C.slice(2).filter(([N]) => t.record[N] != null && (N === "price" || N === "netPrice" || Number(t.record[N])))), R = te(() => h.value ? ["", t.t("ایجادشده", "Created"), t.t("در انتظار", "Pending"), t.t("موفق", "Succeeded"), t.t("ناموفق", "Failed"), t.t("لغوشده", "Cancelled"), t.t("منقضی", "Expired")][t.record.status] : p.value ? t.record.isPaid ? t.t("پرداخت شده", "Paid") : t.t("پرداخت نشده", "Unpaid") : t.record.closed ? t.t("بسته", "Closed") : t.t("باز", "Open"));
+    Ke(() => t.record, async (N, J, D) => {
       let se = !1;
       D(() => se = !0), r.value = !0, o.value = c.value = null, d.value = {};
       const ce = (L, ie, ke) => ke && s.has(L) ? Je("/v1/api/" + ie + "/" + encodeURIComponent(ke)).catch(() => null) : null, [ge, G] = await Promise.all([ce("customers", "Customer", N.customerId), ce("inventory", "Currency", N.currencyId)]);
@@ -7583,20 +7583,20 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
         }));
       se || (r.value = !1);
     }, { immediate: !0 });
-    function x(N) {
+    function V(N) {
       var D;
-      const K = N.productCode || ((D = d.value[N.itemId]) == null ? void 0 : D.code);
-      return /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(K) ? "" : K;
+      const J = N.productCode || ((D = d.value[N.itemId]) == null ? void 0 : D.code);
+      return /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(J) ? "" : J;
     }
     function B() {
       window.print();
     }
-    return (N, K) => {
+    return (N, J) => {
       var D, se, ce, ge, G;
       return u(), m("div", pv, [
         v("div", yv, [
           v("strong", null, [
-            J(f(y.value) + " ", 1),
+            W(f(g.value) + " ", 1),
             e.record.number != null ? (u(), m("bdi", gv, "#" + f(n(e.record.number)), 1)) : P("", !0)
           ]),
           v("span", null, f(i(e.record.date || e.record.createdAt)), 1),
@@ -7610,7 +7610,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
         h.value ? (u(), m(q, { key: 0 }, [
           v("p", null, f(e.t("درگاه", "Provider")) + " · " + f(e.record.provider === 1 ? e.t("سپ", "SEP") : e.record.provider === 2 ? e.t("ایران تراکنش", "Iran Tarakonesh") : "—"), 1),
           v("p", null, [
-            J(f(e.t("کد پیگیری", "Tracking")) + " · ", 1),
+            W(f(e.t("کد پیگیری", "Tracking")) + " · ", 1),
             v("bdi", null, f(e.record.providerTrackingCode || "—"), 1)
           ]),
           v("strong", null, f(e.t("مبلغ (ریال)", "Amount (IRR)")) + " · " + f(n(e.record.amount)), 1),
@@ -7618,15 +7618,15 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
         ], 64)) : (u(), m(q, { key: 1 }, [
           v("div", wv, [
             v("p", null, [
-              J(f(e.t("خریدار", "Buyer")) + " · " + f(w.value || "—") + " ", 1),
+              W(f(e.t("خریدار", "Buyer")) + " · " + f($.value || "—") + " ", 1),
               v("bdi", null, f((D = o.value) == null ? void 0 : D.phone), 1)
             ]),
-            g.value ? (u(), m("p", Cv, [
-              J(f((se = g.value.city) == null ? void 0 : se.name) + " " + f(g.value.address) + " ", 1),
-              v("bdi", null, f(g.value.postalCode), 1)
+            y.value ? (u(), m("p", Cv, [
+              W(f((se = y.value.city) == null ? void 0 : se.name) + " " + f(y.value.address) + " ", 1),
+              v("bdi", null, f(y.value.postalCode), 1)
             ])) : P("", !0),
             v("p", null, [
-              J(f(e.t("واحد پول", "Currency")) + " · " + f(((ce = c.value) == null ? void 0 : ce.title) || (e.record.currencyId ? "—" : e.t("ریال", "IRR"))) + " ", 1),
+              W(f(e.t("واحد پول", "Currency")) + " · " + f(((ce = c.value) == null ? void 0 : ce.title) || (e.record.currencyId ? "—" : e.t("ریال", "IRR"))) + " ", 1),
               e.record.rate != null ? (u(), m("span", $v, " · " + f(e.t("نرخ", "Rate")) + " " + f(n(e.record.rate)), 1)) : P("", !0)
             ])
           ]),
@@ -7642,13 +7642,13 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
                 var ie;
                 return u(), m("tr", { key: L }, [
                   v("th", Sv, [
-                    J(f(n(L + 1)) + " · " + f(z.itemTitle || ((ie = d.value[z.itemId]) == null ? void 0 : ie.title) || e.t("بدون عنوان", "Untitled")) + " ", 1),
-                    x(z) ? (u(), m("small", xv, f(x(z)), 1)) : P("", !0),
+                    W(f(n(L + 1)) + " · " + f(z.itemTitle || ((ie = d.value[z.itemId]) == null ? void 0 : ie.title) || e.t("بدون عنوان", "Untitled")) + " ", 1),
+                    V(z) ? (u(), m("small", xv, f(V(z)), 1)) : P("", !0),
                     z.secondaryQuantity != null ? (u(), m("small", Vv, f(e.t("تعداد دوم", "Secondary quantity")) + " " + f(n(z.secondaryQuantity)), 1)) : P("", !0)
                   ]),
-                  (u(!0), m(q, null, ue(b.value, ([ke, X, $]) => (u(), m("td", {
+                  (u(!0), m(q, null, ue(b.value, ([ke, X, S]) => (u(), m("td", {
                     key: ke,
-                    "data-label": e.t(X, $)
+                    "data-label": e.t(X, S)
                   }, f(n(z[ke])), 9, Iv))), 128))
                 ]);
               }), 128))
@@ -7669,7 +7669,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
             ])
           ]),
           v("div", Ov, [
-            J(f(e.t("امضای فروشنده", "Seller signature")) + " ", 1),
+            W(f(e.t("امضای فروشنده", "Seller signature")) + " ", 1),
             v("span", null, f(e.t("امضای خریدار", "Buyer signature")), 1)
           ])
         ], 64))
@@ -7716,7 +7716,7 @@ const Yf = { class: "wide wallet-order" }, Qf = { class: "op-fields" }, Zf = { k
   __name: "RecordDetails",
   props: ["record", "module", "t", "types"],
   setup(e) {
-    const t = e, l = le(() => {
+    const t = e, l = te(() => {
       const a = [{ name: t.t("مشخصات", "Details"), fields: {} }, { name: t.t("اطلاعات تماس", "Contact information"), fields: {} }, { name: t.t("مبالغ و شرایط", "Amounts and terms"), fields: {} }, { name: t.t("سوابق و شناسه‌ها", "History and identifiers"), fields: {} }];
       for (const [n, i] of Object.entries(t.record)) {
         if (t.module === "customer" && ["phones", "addresses"].includes(n)) continue;
@@ -7800,17 +7800,17 @@ const zv = {
       }, [
         o.value ? (u(), m("p", zv, f(o.value), 1)) : P("", !0),
         (h = n.value) != null && h.length ? (u(), m("div", Hv, [
-          (u(!0), m(q, null, ue(n.value, (p, y) => (u(), m("button", {
+          (u(!0), m(q, null, ue(n.value, (p, g) => (u(), m("button", {
             type: "button",
             disabled: e.busy,
-            key: y,
+            key: g,
             "aria-label": e.t("حذف ", "Remove ") + p.name,
-            onClick: (g) => {
-              n.value = n.value.filter((w, V) => y !== V), o.value = "";
+            onClick: (y) => {
+              n.value = n.value.filter(($, C) => g !== C), o.value = "";
             }
           }, [
             v("bdi", null, f(p.name), 1),
-            M(He, {
+            M(ze, {
               name: "x",
               size: 15
             })
@@ -7822,7 +7822,7 @@ const zv = {
             disabled: e.busy || !a.value.trim(),
             "aria-label": e.t("ارسال", "Send")
           }, [
-            M(He, { name: "send" })
+            M(ze, { name: "send" })
           ], 8, Jv),
           be(v("textarea", {
             "onUpdate:modelValue": d[0] || (d[0] = (p) => a.value = p),
@@ -7852,7 +7852,7 @@ const zv = {
             "aria-label": e.t("افزودن پیوست", "Attach files"),
             onClick: d[2] || (d[2] = (p) => s.value.click())
           }, [
-            M(He, { name: "paperclip" })
+            M(ze, { name: "paperclip" })
           ], 8, Yv)
         ])
       ], 32);
@@ -7881,22 +7881,22 @@ const zv = {
   setup(e) {
     const t = e, l = T([]), a = T(), n = T(""), i = T(), s = T(""), o = T(!1), c = T(!1), r = T(!1), d = T(), h = T();
     let p;
-    const y = T(), g = T();
-    function w() {
-      p = y.value, n.value = y.value.text, i.value = y.value.jobs.map((I) => I.file), y.value = void 0;
+    const g = T(), y = T();
+    function $() {
+      p = g.value, n.value = g.value.text, i.value = g.value.jobs.map((I) => I.file), g.value = void 0;
     }
-    async function V() {
+    async function C() {
       o.value = !0;
       try {
-        await ls(t.base, y.value), y.value = void 0;
+        await ls(t.base, g.value), g.value = void 0;
       } catch (I) {
         B(I);
       } finally {
         o.value = !1;
       }
     }
-    const b = document.documentElement.lang === "fa", U = (I) => b && { Low: "کم", Normal: "عادی", Medium: "متوسط", High: "زیاد", Urgent: "فوری", Critical: "بحرانی" }[I] || I, R = (I) => new Date(I).toLocaleString(b ? "fa-IR" : "en", { dateStyle: "short", timeStyle: "short" }), x = (I, C) => t.base + "/tickets/" + I + (C ? "?id=" + encodeURIComponent(C) : ""), B = (I) => s.value = I.message || t.t("درخواست انجام نشد. دوباره تلاش کنید.", "Please retry.");
-    let N = 1, K, D = 0, se;
+    const b = document.documentElement.lang === "fa", U = (I) => b && { Low: "کم", Normal: "عادی", Medium: "متوسط", High: "زیاد", Urgent: "فوری", Critical: "بحرانی" }[I] || I, R = (I) => new Date(I).toLocaleString(b ? "fa-IR" : "en", { dateStyle: "short", timeStyle: "short" }), V = (I, w) => t.base + "/tickets/" + I + (w ? "?id=" + encodeURIComponent(w) : ""), B = (I) => s.value = I.message || t.t("درخواست انجام نشد. دوباره تلاش کنید.", "Please retry.");
+    let N = 1, J, D = 0, se;
     Ke(() => t.initial, (I) => {
       l.value = [...(I == null ? void 0 : I.items) || []], N = 1, r.value = l.value.length < ((I == null ? void 0 : I.totalCount) || 0);
     }, { immediate: !0 });
@@ -7904,8 +7904,8 @@ const zv = {
       if (!(!r.value || c.value)) {
         c.value = !0;
         try {
-          const I = await Je(x("search") + "?preview=1&pageNumber=" + (N + 1) + "&pageSize=20"), C = new Set(l.value.map((k) => k.id));
-          l.value.push(...I.items.filter((k) => !C.has(k.id))), r.value = ++N * 20 < I.totalCount;
+          const I = await Je(V("search") + "?preview=1&pageNumber=" + (N + 1) + "&pageSize=20"), w = new Set(l.value.map((k) => k.id));
+          l.value.push(...I.items.filter((k) => !w.has(k.id))), r.value = ++N * 20 < I.totalCount;
         } catch (I) {
           B(I);
         } finally {
@@ -7913,27 +7913,27 @@ const zv = {
         }
       }
     }
-    async function ge(I, C = !1) {
-      var Z, De, ze, Ue, Pe, We, et, he;
-      if (!C && ((Z = a.value) == null ? void 0 : Z.ticket.id) === I.id || !C && (n.value || (De = i.value) != null && De.length) && !await Jt(t.t("پیش‌نویس کنار گذاشته شود؟", "Discard draft?"))) return;
+    async function ge(I, w = !1) {
+      var Z, De, He, Ue, Pe, We, et, he;
+      if (!w && ((Z = a.value) == null ? void 0 : Z.ticket.id) === I.id || !w && (n.value || (De = i.value) != null && De.length) && !await Jt(t.t("پیش‌نویس کنار گذاشته شود؟", "Discard draft?"))) return;
       const k = ++D;
       try {
-        const Y = await Je(x("find", I.id) + "&view=chat");
+        const Y = await Je(V("find", I.id) + "&view=chat");
         if (k !== D) return;
-        const te = !C || ((Ue = (ze = a.value) == null ? void 0 : ze.messages) == null ? void 0 : Ue.length) !== ((Pe = Y.messages) == null ? void 0 : Pe.length);
-        if (a.value = Y, Object.assign(I, Y.ticket, { lastText: (et = (We = Y.messages) == null ? void 0 : We.at(-1)) == null ? void 0 : et.text }), I.unread = 0, !C && (G.value = null, n.value = "", i.value = null, s.value = "", y.value = void 0, t.write)) {
-          const S = await Gf(I.id).catch(() => null);
+        const le = !w || ((Ue = (He = a.value) == null ? void 0 : He.messages) == null ? void 0 : Ue.length) !== ((Pe = Y.messages) == null ? void 0 : Pe.length);
+        if (a.value = Y, Object.assign(I, Y.ticket, { lastText: (et = (We = Y.messages) == null ? void 0 : We.at(-1)) == null ? void 0 : et.text }), I.unread = 0, !w && (G.value = null, n.value = "", i.value = null, s.value = "", g.value = void 0, t.write)) {
+          const x = await Gf(I.id).catch(() => null);
           if (k !== D) return;
-          S && !n.value && !((he = i.value) != null && he.length) && (y.value = S);
+          x && !n.value && !((he = i.value) != null && he.length) && (g.value = x);
         }
-        await zl(), te && h.value && (h.value.scrollTop = h.value.scrollHeight);
+        await zl(), le && h.value && (h.value.scrollTop = h.value.scrollHeight);
       } catch (Y) {
         k === D && B(Y);
       }
     }
     const G = T(null), z = T([]), L = T("");
     async function ie() {
-      var C;
+      var w;
       if (G.value) {
         G.value = null;
         return;
@@ -7942,7 +7942,7 @@ const zv = {
       G.value = { category: I.category, priority: I.priority }, z.value = [], L.value = "";
       try {
         const k = await Je("/admin/api/ticket-assignees");
-        G.value && ((C = a.value) == null ? void 0 : C.ticket.id) === I.id && (z.value = k.filter((Z) => Z.id !== I.assigneeId));
+        G.value && ((w = a.value) == null ? void 0 : w.ticket.id) === I.id && (z.value = k.filter((Z) => Z.id !== I.assigneeId));
       } catch (k) {
         G.value && B(k);
       }
@@ -7955,40 +7955,40 @@ const zv = {
       close: ["تیکت بسته شود؟", "Close ticket?"],
       reopen: ["تیکت باز شود؟", "Reopen ticket?"]
     };
-    async function $(I, C = "") {
-      var Z, De, ze;
+    async function S(I, w = "") {
+      var Z, De, He;
       if (o.value) return;
       const k = a.value.ticket.id;
-      if (!(I !== "reply" && !await Jt(C ? t.t("واگذاری تیکت به ", "Assign ticket to ") + ((Z = z.value.find((Ue) => Ue.id === C)) == null ? void 0 : Z.label) + "؟" : t.t(...X[I])))) {
+      if (!(I !== "reply" && !await Jt(w ? t.t("واگذاری تیکت به ", "Assign ticket to ") + ((Z = z.value.find((Ue) => Ue.id === w)) == null ? void 0 : Z.label) + "؟" : t.t(...X[I])))) {
         o.value = !0, s.value = "";
         try {
           const Ue = I === "triage" ? { id: k, ...G.value } : { id: k };
-          C && (Ue.assigneeId = C);
+          w && (Ue.assigneeId = w);
           let Pe;
-          I === "reply" && (Ue.text = n.value.trim(), (De = i.value) != null && De.length && (Pe = await Xf(t.base, k, i.value, Ue.text, (We, et) => g.value = { n: We, total: et }), Ue.attachments = Pe.attachments)), await Je(x(I), "post", Ue), G.value = null, I === "reply" && (n.value = "", i.value = null, Pe ? await Pe.clear().catch(() => {
-          }) : ((ze = p == null ? void 0 : p.jobs[0]) == null ? void 0 : ze.params.id) === k && await ls(t.base, p).catch(() => {
+          I === "reply" && (Ue.text = n.value.trim(), (De = i.value) != null && De.length && (Pe = await Xf(t.base, k, i.value, Ue.text, (We, et) => y.value = { n: We, total: et }), Ue.attachments = Pe.attachments)), await Je(V(I), "post", Ue), G.value = null, I === "reply" && (n.value = "", i.value = null, Pe ? await Pe.clear().catch(() => {
+          }) : ((He = p == null ? void 0 : p.jobs[0]) == null ? void 0 : He.params.id) === k && await ls(t.base, p).catch(() => {
           }), p = void 0), await ge(l.value.find((We) => We.id === k), !0);
         } catch (Ue) {
           B(Ue);
         } finally {
-          o.value = !1, g.value = void 0;
+          o.value = !1, y.value = void 0;
         }
       }
     }
     return Tt(() => {
-      K = new IntersectionObserver((I) => {
+      J = new IntersectionObserver((I) => {
         I[0].isIntersecting && ce();
-      }), K.observe(d.value), se = setInterval(() => {
-        var C;
+      }), J.observe(d.value), se = setInterval(() => {
+        var w;
         const I = l.value.find((k) => {
           var Z;
           return k.id === ((Z = a.value) == null ? void 0 : Z.ticket.id);
         });
-        (C = h.value) != null && C.getClientRects().length && I && !o.value && !document.hidden && ge(I, !0);
+        (w = h.value) != null && w.getClientRects().length && I && !o.value && !document.hidden && ge(I, !0);
       }, 3e4);
     }), Gt(() => {
-      D++, K.disconnect(), clearInterval(se);
-    }), (I, C) => (u(), m(q, null, [
+      D++, J.disconnect(), clearInterval(se);
+    }), (I, w) => (u(), m(q, null, [
       s.value ? (u(), m("p", _v, f(s.value), 1)) : P("", !0),
       v("div", {
         class: it(["inbox", { reading: a.value }])
@@ -8011,7 +8011,7 @@ const zv = {
               v("span", {
                 class: it(["priority", k.priority])
               }, [
-                J(f(U(k.priority)), 1),
+                W(f(U(k.priority)), 1),
                 k.unread ? (u(), m("i", {
                   key: 0,
                   title: e.t("خوانده نشده", "Unread")
@@ -8037,15 +8037,15 @@ const zv = {
               class: "to-chats",
               "aria-label": e.t("فهرست", "List"),
               disabled: o.value,
-              onClick: C[0] || (C[0] = (k) => {
+              onClick: w[0] || (w[0] = (k) => {
                 a.value = null, ht(D) ? D.value++ : D++;
               })
             }, [
-              M(He, { name: "chevron-left" })
+              M(ze, { name: "chevron-left" })
             ], 8, om),
             v("span", um, f((a.value.ticket.ownerName || "؟").slice(0, 1)), 1),
             v("strong", null, [
-              J(f(a.value.ticket.ownerName), 1),
+              W(f(a.value.ticket.ownerName), 1),
               v("small", null, f(a.value.ticket.subject), 1)
             ]),
             v("span", {
@@ -8061,16 +8061,16 @@ const zv = {
             e.write ? (u(), m("button", {
               key: 1,
               disabled: o.value,
-              onClick: C[1] || (C[1] = (k) => $(["Closed", "Resolved"].includes(a.value.ticket.status) ? "reopen" : "close"))
+              onClick: w[1] || (w[1] = (k) => S(["Closed", "Resolved"].includes(a.value.ticket.status) ? "reopen" : "close"))
             }, f(["Closed", "Resolved"].includes(a.value.ticket.status) ? e.t("بازگشایی", "Reopen") : e.t("بستن تیکت", "Close ticket")), 9, dm)) : P("", !0),
             G.value && e.write ? (u(), m("div", cm, [
               z.value.length ? (u(), m("div", fm, [
                 v("label", null, [
-                  J(f(e.t("مسئول جدید", "New assignee")), 1),
+                  W(f(e.t("مسئول جدید", "New assignee")), 1),
                   M(Qe, null, {
                     default: oe(() => [
                       be(v("select", {
-                        "onUpdate:modelValue": C[2] || (C[2] = (k) => L.value = k),
+                        "onUpdate:modelValue": w[2] || (w[2] = (k) => L.value = k),
                         name: "assigneeId"
                       }, [
                         v("option", vm, f(e.t("انتخاب همکار", "Select staff")), 1),
@@ -8088,27 +8088,27 @@ const zv = {
                 v("button", {
                   "data-delegate": "",
                   disabled: o.value || !L.value || L.value === a.value.ticket.assigneeId,
-                  onClick: C[3] || (C[3] = (k) => $("assign", L.value))
+                  onClick: w[3] || (w[3] = (k) => S("assign", L.value))
                 }, f(e.t("واگذاری", "Assign")), 9, hm)
               ])) : P("", !0),
               a.value.ticket.status !== "Resolved" ? (u(), m("button", {
                 key: 1,
                 disabled: o.value,
                 "data-resolve": "",
-                onClick: C[4] || (C[4] = (k) => $("resolve"))
+                onClick: w[4] || (w[4] = (k) => S("resolve"))
               }, f(e.t("حل شد", "Resolve")), 9, pm)) : P("", !0),
               v("button", {
                 disabled: o.value,
                 "data-assign": "",
-                onClick: C[5] || (C[5] = (k) => $(a.value.ticket.assigneeId ? "release" : "assign"))
+                onClick: w[5] || (w[5] = (k) => S(a.value.ticket.assigneeId ? "release" : "assign"))
               }, f(a.value.ticket.assigneeId ? e.t("حذف مسئول", "Release") : e.t("واگذاری به من", "Assign to me")), 9, ym),
               v("label", null, [
-                J(f(e.t("دسته", "Category")), 1),
+                W(f(e.t("دسته", "Category")), 1),
                 M(Qe, null, {
                   default: oe(() => [
                     be(v("select", {
                       name: "category",
-                      "onUpdate:modelValue": C[6] || (C[6] = (k) => G.value.category = k)
+                      "onUpdate:modelValue": w[6] || (w[6] = (k) => G.value.category = k)
                     }, [
                       (u(), m(q, null, ue(ke, (k, Z) => v("option", { value: Z }, f(e.t(k, Z)), 9, gm)), 64))
                     ], 512), [
@@ -8119,12 +8119,12 @@ const zv = {
                 })
               ]),
               v("label", null, [
-                J(f(e.t("اولویت", "Priority")), 1),
+                W(f(e.t("اولویت", "Priority")), 1),
                 M(Qe, null, {
                   default: oe(() => [
                     be(v("select", {
                       name: "priority",
-                      "onUpdate:modelValue": C[7] || (C[7] = (k) => G.value.priority = k)
+                      "onUpdate:modelValue": w[7] || (w[7] = (k) => G.value.priority = k)
                     }, [
                       (u(), m(q, null, ue(["Low", "Normal", "High", "Urgent"], (k) => v("option", { value: k }, f(U(k)), 9, bm)), 64))
                     ], 512), [
@@ -8137,7 +8137,7 @@ const zv = {
               v("button", {
                 disabled: o.value,
                 "data-triage": "",
-                onClick: C[8] || (C[8] = (k) => $("triage"))
+                onClick: w[8] || (w[8] = (k) => S("triage"))
               }, f(e.t("ذخیره", "Save")), 9, km)
             ])) : P("", !0)
           ]),
@@ -8155,42 +8155,42 @@ const zv = {
               v("p", wm, f(k.text), 1),
               (u(!0), m(q, null, ue(H(Ao)(k), (Z, De) => (u(), m("a", {
                 key: Z,
-                href: x("download", a.value.ticket.id) + "&file=" + encodeURIComponent(Z.slice(6)),
+                href: V("download", a.value.ticket.id) + "&file=" + encodeURIComponent(Z.slice(6)),
                 download: ""
               }, f(e.t("دریافت پیوست", "Download")) + " " + f((De + 1).toLocaleString(e.t("fa", "en"))), 9, Cm))), 128)),
               v("time", {
                 datetime: k.postedAtUtc
               }, [
-                J(f(R(k.postedAtUtc)), 1),
+                W(f(R(k.postedAtUtc)), 1),
                 k.author === "Support" && !k.isInternal ? (u(), m("span", Sm, " · " + f(k.read ? e.t("خوانده شد", "Read") : e.t("ارسال شد", "Sent")), 1)) : P("", !0)
               ], 8, $m)
             ], 2))), 128))
           ], 512),
-          g.value ? (u(), m("progress", {
+          y.value ? (u(), m("progress", {
             key: 0,
-            value: g.value.n,
-            max: g.value.total,
+            value: y.value.n,
+            max: y.value.total,
             "aria-label": e.t("ارسال پیوست", "Attachment upload")
           }, null, 8, xm)) : P("", !0),
-          y.value ? (u(), m("div", Vm, [
-            v("span", null, f(e.t("پیش‌نویس ارسال‌نشده", "Unsent draft")) + " · " + f(y.value.jobs.length.toLocaleString(e.t("fa", "en"))) + " " + f(e.t("پیوست", "files")), 1),
+          g.value ? (u(), m("div", Vm, [
+            v("span", null, f(e.t("پیش‌نویس ارسال‌نشده", "Unsent draft")) + " · " + f(g.value.jobs.length.toLocaleString(e.t("fa", "en"))) + " " + f(e.t("پیوست", "files")), 1),
             v("button", {
               disabled: o.value,
-              onClick: w
+              onClick: $
             }, f(e.t("بازیابی پیش‌نویس", "Restore draft")), 9, Im),
             v("button", {
               disabled: o.value,
-              onClick: V
+              onClick: C
             }, f(e.t("حذف پیش‌نویس", "Discard draft")), 9, Pm)
           ])) : e.write && a.value.ticket.status !== "Closed" ? (u(), ve(Qv, {
             key: 2,
             modelValue: n.value,
-            "onUpdate:modelValue": C[9] || (C[9] = (k) => n.value = k),
+            "onUpdate:modelValue": w[9] || (w[9] = (k) => n.value = k),
             files: i.value,
-            "onUpdate:files": C[10] || (C[10] = (k) => i.value = k),
+            "onUpdate:files": w[10] || (w[10] = (k) => i.value = k),
             busy: o.value,
             t: e.t,
-            onSend: C[11] || (C[11] = (k) => $("reply"))
+            onSend: w[11] || (w[11] = (k) => S("reply"))
           }, null, 8, ["modelValue", "files", "busy", "t"])) : P("", !0)
         ])) : (u(), m("p", Tm, f(e.t("یک گفتگو را انتخاب کنید.", "Select a conversation.")), 1))
       ], 2)
@@ -8206,7 +8206,7 @@ const zv = {
       title: e.label,
       "aria-label": e.label
     }, [
-      M(He, {
+      M(ze, {
         name: e.icon,
         size: 17
       }, null, 8, ["name"])
@@ -8270,7 +8270,7 @@ const zv = {
       onKeydown: nl(o, ["esc"])
     }, {
       default: oe(() => [
-        J(f(e.message), 1)
+        W(f(e.message), 1)
       ]),
       _: 1
     }, 8, ["tone"])) : P("", !0);
@@ -8294,19 +8294,19 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
   props: ["customer", "t", "write"],
   emits: ["reload"],
   setup(e, { emit: t }) {
-    const l = t, a = T(""), n = T(null), i = T([]), s = T(!1), o = T(""), c = T(""), r = le(() => a.value === "Phone"), d = le(() => r.value ? e.t("تلفن‌ها", "Phones") : e.t("نشانی‌ها", "Addresses")), h = le(() => r.value ? ["number", "type", "isPrimary", "description"] : ["title", "address", "postalCode", "isMain", "description", "latitude", "longitude"]), p = le(() => h.value.map((V) => ({ key: V, label: At(V, e.t), width: V === "address" ? 280 : 155, format: (b) => typeof b == "boolean" ? b ? e.t("بله", "Yes") : e.t("خیر", "No") : b })));
-    function y(V) {
-      a.value = V, n.value = null, o.value = c.value = "";
+    const l = t, a = T(""), n = T(null), i = T([]), s = T(!1), o = T(""), c = T(""), r = te(() => a.value === "Phone"), d = te(() => r.value ? e.t("تلفن‌ها", "Phones") : e.t("نشانی‌ها", "Addresses")), h = te(() => r.value ? ["number", "type", "isPrimary", "description"] : ["title", "address", "postalCode", "isMain", "description", "latitude", "longitude"]), p = te(() => h.value.map((C) => ({ key: C, label: At(C, e.t), width: C === "address" ? 280 : 155, format: (b) => typeof b == "boolean" ? b ? e.t("بله", "Yes") : e.t("خیر", "No") : b })));
+    function g(C) {
+      a.value = C, n.value = null, o.value = c.value = "";
     }
-    async function g(V = {}) {
+    async function y(C = {}) {
       var b, U;
-      if (o.value = c.value = "", n.value = { ...V, cityId: (b = V.city) == null ? void 0 : b.id }, !r.value) {
+      if (o.value = c.value = "", n.value = { ...C, cityId: (b = C.city) == null ? void 0 : b.id }, !r.value) {
         s.value = !0;
         try {
           i.value = (await Fn("City")).map((R) => {
-            var x, B, N;
-            return { value: R.id, label: [R.name, (x = R.province) == null ? void 0 : x.name, (N = (B = R.province) == null ? void 0 : B.country) == null ? void 0 : N.name].filter(Boolean).join(" · ") };
-          }), (U = V.city) != null && U.id && !i.value.some((R) => R.value === V.city.id) && i.value.push({ value: V.city.id, label: V.city.name });
+            var V, B, N;
+            return { value: R.id, label: [R.name, (V = R.province) == null ? void 0 : V.name, (N = (B = R.province) == null ? void 0 : B.country) == null ? void 0 : N.name].filter(Boolean).join(" · ") };
+          }), (U = C.city) != null && U.id && !i.value.some((R) => R.value === C.city.id) && i.value.push({ value: C.city.id, label: C.city.name });
         } catch {
           o.value = e.t("شهرها دریافت نشدند.", "Could not load cities.");
         } finally {
@@ -8314,30 +8314,30 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
         }
       }
     }
-    async function w(V, b = !1) {
-      if (!e.write || s.value || !V || b && !await Jt(e.t("حذف شود؟ ", "Delete? ") + (V.number || V.title || V.address))) return;
+    async function $(C, b = !1) {
+      if (!e.write || s.value || !C || b && !await Jt(e.t("حذف شود؟ ", "Delete? ") + (C.number || C.title || C.address))) return;
       const U = { customerId: e.customer.id };
-      for (const R of h.value) U[R] = V[R];
-      r.value || (U.cityId = V.cityId), s.value = !0;
+      for (const R of h.value) U[R] = C[R];
+      r.value || (U.cityId = C.cityId), s.value = !0;
       try {
-        await Je("/v1/api/" + a.value + (V.id ? "/" + V.id : ""), b ? "delete" : V.id ? "put" : "post", b ? void 0 : Ba(U)), n.value = null, o.value = "", c.value = e.t("تغییر ثبت شد.", "Saved."), l("reload");
+        await Je("/v1/api/" + a.value + (C.id ? "/" + C.id : ""), b ? "delete" : C.id ? "put" : "post", b ? void 0 : Ba(U)), n.value = null, o.value = "", c.value = e.t("تغییر ثبت شد.", "Saved."), l("reload");
       } catch (R) {
         o.value = R.message || e.t("اطلاعات ثبت نشد.", "Save failed.");
       } finally {
         s.value = !1;
       }
     }
-    return (V, b) => (u(), m("div", Nm, [
+    return (C, b) => (u(), m("div", Nm, [
       v("div", jm, [
         M(at, {
           disabled: s.value,
           variant: "outline",
-          onClick: b[0] || (b[0] = (U) => y("Phone"))
+          onClick: b[0] || (b[0] = (U) => g("Phone"))
         }, {
           default: oe(() => {
             var U;
             return [
-              J(f(e.t("تلفن‌ها", "Phones")) + " (" + f(((U = e.customer.phones) == null ? void 0 : U.length) || 0) + ")", 1)
+              W(f(e.t("تلفن‌ها", "Phones")) + " (" + f(((U = e.customer.phones) == null ? void 0 : U.length) || 0) + ")", 1)
             ];
           }),
           _: 1
@@ -8345,12 +8345,12 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
         M(at, {
           disabled: s.value,
           variant: "outline",
-          onClick: b[1] || (b[1] = (U) => y("Address"))
+          onClick: b[1] || (b[1] = (U) => g("Address"))
         }, {
           default: oe(() => {
             var U;
             return [
-              J(f(e.t("نشانی‌ها", "Addresses")) + " (" + f(((U = e.customer.addresses) == null ? void 0 : U.length) || 0) + ")", 1)
+              W(f(e.t("نشانی‌ها", "Addresses")) + " (" + f(((U = e.customer.addresses) == null ? void 0 : U.length) || 0) + ")", 1)
             ];
           }),
           _: 1
@@ -8384,10 +8384,10 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
             key: 0,
             class: "add-action",
             disabled: s.value,
-            onClick: b[4] || (b[4] = (U) => g())
+            onClick: b[4] || (b[4] = (U) => y())
           }, {
             default: oe(() => [
-              J(f(e.t("افزودن", "Add")), 1)
+              W(f(e.t("افزودن", "Add")), 1)
             ]),
             _: 1
           }, 8, ["disabled"])) : P("", !0)
@@ -8398,14 +8398,14 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
               icon: "pencil",
               label: e.t("ویرایش", "Edit"),
               disabled: s.value,
-              onClick: (R) => g(U)
+              onClick: (R) => y(U)
             }, null, 8, ["label", "disabled", "onClick"]),
             M(xt, {
               icon: "trash",
               tone: "danger",
               label: e.t("حذف", "Delete"),
               disabled: s.value,
-              onClick: (R) => w(U, !0)
+              onClick: (R) => $(U, !0)
             }, null, 8, ["label", "disabled", "onClick"])
           ])
         ]),
@@ -8418,14 +8418,14 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       }), {
         default: oe(() => [
           v("form", {
-            onSubmit: b[17] || (b[17] = je((U) => w(n.value), ["prevent"]))
+            onSubmit: b[17] || (b[17] = je((U) => $(n.value), ["prevent"]))
           }, [
             o.value ? (u(), ve(H(xl), {
               key: 0,
               tone: "danger"
             }, {
               default: oe(() => [
-                J(f(o.value), 1)
+                W(f(o.value), 1)
               ]),
               _: 1
             })) : P("", !0),
@@ -8453,7 +8453,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                   "onUpdate:modelValue": b[7] || (b[7] = (U) => n.value.isPrimary = U)
                 }, {
                   default: oe(() => [
-                    J(f(e.t("شماره اصلی", "Primary number")), 1)
+                    W(f(e.t("شماره اصلی", "Primary number")), 1)
                   ]),
                   _: 1
                 }, 8, ["modelValue"])
@@ -8516,7 +8516,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                   "onUpdate:modelValue": b[14] || (b[14] = (U) => n.value.isMain = U)
                 }, {
                   default: oe(() => [
-                    J(f(e.t("نشانی اصلی", "Main address")), 1)
+                    W(f(e.t("نشانی اصلی", "Main address")), 1)
                   ]),
                   _: 1
                 }, 8, ["modelValue"])
@@ -8534,7 +8534,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
               busy: s.value
             }, {
               default: oe(() => [
-                J(f(e.t("ذخیره", "Save")), 1)
+                W(f(e.t("ذخیره", "Save")), 1)
               ]),
               _: 1
             }, 8, ["busy"]),
@@ -8546,7 +8546,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
               })
             }, {
               default: oe(() => [
-                J(f(e.t("انصراف", "Cancel")), 1)
+                W(f(e.t("انصراف", "Cancel")), 1)
               ]),
               _: 1
             }, 8, ["disabled"])
@@ -8618,11 +8618,11 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
             key: p,
             type: "button",
             disabled: e.disabled,
-            onClick: (y) => l.value = l.value.filter((g, w) => w !== p),
+            onClick: (g) => l.value = l.value.filter((y, $) => $ !== p),
             "aria-label": (s ? "حذف " : "Remove ") + h.name
           }, [
             v("bdi", null, f(h.name), 1),
-            M(He, { name: "trash" })
+            M(ze, { name: "trash" })
           ], 8, Hm))), 128))
         ])) : P("", !0),
         e.max === 1 && l.value ? (u(), m("button", {
@@ -8633,7 +8633,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           disabled: e.disabled,
           onClick: r[2] || (r[2] = (h) => l.value = null)
         }, [
-          M(He, { name: "trash" })
+          M(ze, { name: "trash" })
         ], 8, Wm)) : P("", !0),
         i.value ? (u(), m("small", Km, f(i.value), 1)) : P("", !0)
       ], 34);
@@ -8716,12 +8716,12 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
   emits: ["update:modelValue"],
   setup(e) {
     var r, d;
-    const t = e, l = new Set((d = (r = document.querySelector("#app")) == null ? void 0 : r.dataset.pages) == null ? void 0 : d.split(/\s+/)), a = le(() => {
-      var w;
+    const t = e, l = new Set((d = (r = document.querySelector("#app")) == null ? void 0 : r.dataset.pages) == null ? void 0 : d.split(/\s+/)), a = te(() => {
+      var $;
       if (i.value.type !== "string") return;
-      const h = (w = t.path.match(/^\/v1\/api\/(Address|Phone|Price|RealCustomer|LegalCustomer|Order|Payment|Invoice|Item|Customer|Stock|SaleType|Unit|Currency|Country|City|Province|CustomerCategory)\/\{id\}/)) == null ? void 0 : w[1], p = t.path.startsWith("/referrer") || t.path.startsWith("/attributions"), y = t.field === "categoryId" && /\/(RealCustomer|LegalCustomer)/.test(t.path) ? "CustomerCategory" : p && (t.field === "typeId" || t.field === "id" && t.path.startsWith("/referrer-types/")) ? "referrer-types" : p && (t.field === "referrerId" || t.field === "id" && t.path.startsWith("/referrers/")) ? "referrers" : t.field === "id" ? h : { addressId: "Address", phoneId: "Phone", priceId: "Price", purchaseId: "Invoice", quotationId: "Order", orderId: "Order", invoiceId: "Invoice", paymentId: "Payment", customerId: "Customer", itemId: "Item", unitId: "Unit", primaryUnitId: "Unit", secondaryUnitId: "Unit", stockId: "Stock", currencyId: "Currency", saleTypeId: "SaleType", customerCategoryId: "CustomerCategory", provinceId: "Province", cityId: "City", countryId: "Country" }[t.field], g = { Address: "customers", Phone: "customers", RealCustomer: "customers", LegalCustomer: "customers", referrers: "referrals", "referrer-types": "referrals", Order: "orders", Invoice: "invoices", Payment: "payments", Customer: "customers", CustomerCategory: "customers", Province: "provinces", City: "cities", Country: "locations" }[y] || "inventory";
-      return l.has(g) ? y : void 0;
-    }), n = yt(e, "modelValue"), i = le(() => Nn(t.doc, t.schema) || {}), s = le(
+      const h = ($ = t.path.match(/^\/v1\/api\/(Address|Phone|Price|RealCustomer|LegalCustomer|Order|Payment|Invoice|Item|Customer|Stock|SaleType|Unit|Currency|Country|City|Province|CustomerCategory)\/\{id\}/)) == null ? void 0 : $[1], p = t.path.startsWith("/referrer") || t.path.startsWith("/attributions"), g = t.field === "categoryId" && /\/(RealCustomer|LegalCustomer)/.test(t.path) ? "CustomerCategory" : p && (t.field === "typeId" || t.field === "id" && t.path.startsWith("/referrer-types/")) ? "referrer-types" : p && (t.field === "referrerId" || t.field === "id" && t.path.startsWith("/referrers/")) ? "referrers" : t.field === "id" ? h : { addressId: "Address", phoneId: "Phone", priceId: "Price", purchaseId: "Invoice", quotationId: "Order", orderId: "Order", invoiceId: "Invoice", paymentId: "Payment", customerId: "Customer", itemId: "Item", unitId: "Unit", primaryUnitId: "Unit", secondaryUnitId: "Unit", stockId: "Stock", currencyId: "Currency", saleTypeId: "SaleType", customerCategoryId: "CustomerCategory", provinceId: "Province", cityId: "City", countryId: "Country" }[t.field], y = { Address: "customers", Phone: "customers", RealCustomer: "customers", LegalCustomer: "customers", referrers: "referrals", "referrer-types": "referrals", Order: "orders", Invoice: "invoices", Payment: "payments", Customer: "customers", CustomerCategory: "customers", Province: "provinces", City: "cities", Country: "locations" }[g] || "inventory";
+      return l.has(y) ? g : void 0;
+    }), n = yt(e, "modelValue"), i = te(() => Nn(t.doc, t.schema) || {}), s = te(
       () => i.value.enum || {
         market: t.path.startsWith("/v1/api/SaleType") ? [1, 2] : null,
         kind: ["percent", "fixed"],
@@ -8762,34 +8762,34 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       ];
     }
     return (h, p) => {
-      var g, w;
-      const y = Qs("OpField", !0);
+      var y, $;
+      const g = Qs("OpField", !0);
       return i.value.type === "array" ? (u(), m("fieldset", {
         key: 0,
         "data-array": e.field,
         class: "wide"
       }, [
         v("legend", null, f(H(At)(e.field, e.t)), 1),
-        (g = i.value.items) != null && g.enum ? (u(!0), m(q, { key: 0 }, ue(i.value.items.enum, (V) => {
+        (y = i.value.items) != null && y.enum ? (u(!0), m(q, { key: 0 }, ue(i.value.items.enum, (C) => {
           var b;
           return u(), m("label", {
-            key: V,
+            key: C,
             class: "check"
           }, [
             v("input", {
               type: "checkbox",
-              checked: (b = n.value) == null ? void 0 : b.includes(V),
-              onChange: (U) => n.value = U.target.checked ? [...n.value || [], V] : n.value.filter((R) => R !== V)
+              checked: (b = n.value) == null ? void 0 : b.includes(C),
+              onChange: (U) => n.value = U.target.checked ? [...n.value || [], C] : n.value.filter((R) => R !== C)
             }, null, 40, Zm),
-            J(f(V), 1)
+            W(f(C), 1)
           ]);
         }), 128)) : (u(), m(q, { key: 1 }, [
-          (u(!0), m(q, null, ue(n.value, (V, b) => (u(), m("fieldset", {
+          (u(!0), m(q, null, ue(n.value, (C, b) => (u(), m("fieldset", {
             class: "nested-row",
             key: b
           }, [
             v("legend", null, f(e.t("ردیف", "Row")) + " " + f((b + 1).toLocaleString(e.t("fa", "en"))), 1),
-            M(y, {
+            M(g, {
               schema: i.value.items,
               doc: e.doc,
               field: e.field,
@@ -8808,20 +8808,20 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           v("button", {
             type: "button",
             class: "link",
-            disabled: ((w = n.value) == null ? void 0 : w.length) >= i.value.maxItems,
+            disabled: (($ = n.value) == null ? void 0 : $.length) >= i.value.maxItems,
             onClick: c
           }, f(e.t("افزودن ردیف", "Add row")), 9, eh)
         ], 64))
       ], 8, Qm)) : i.value.properties ? (u(), m("fieldset", th, [
         v("legend", null, f(H(At)(e.field, e.t)), 1),
         n.value ? (u(), m("div", lh, [
-          (u(!0), m(q, null, ue(i.value.properties, (V, b) => {
+          (u(!0), m(q, null, ue(i.value.properties, (C, b) => {
             var U;
-            return u(), ve(y, {
+            return u(), ve(g, {
               key: b,
               field: b,
               customer: i.value.properties.customerId ? n.value.customerId || "" : void 0,
-              schema: V,
+              schema: C,
               doc: e.doc,
               t: e.t,
               path: e.path,
@@ -8833,12 +8833,12 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
         ])) : (u(), m("button", {
           key: 0,
           type: "button",
-          onClick: p[0] || (p[0] = (V) => n.value = {})
+          onClick: p[0] || (p[0] = (C) => n.value = {})
         }, f(e.t("افزودن", "Add")), 1))
       ])) : e.field === "addressId" && H(l).has("customers") && e.customer !== void 0 ? (u(), ve(Oo, {
         key: 2,
         modelValue: n.value,
-        "onUpdate:modelValue": p[1] || (p[1] = (V) => n.value = V),
+        "onUpdate:modelValue": p[1] || (p[1] = (C) => n.value = C),
         customer: e.customer,
         t: e.t,
         required: e.required
@@ -8850,11 +8850,11 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
         required: e.required,
         t: e.t,
         modelValue: n.value,
-        "onUpdate:modelValue": p[2] || (p[2] = (V) => n.value = V)
+        "onUpdate:modelValue": p[2] || (p[2] = (C) => n.value = C)
       }, null, 8, ["field", "kind", "label", "required", "t", "modelValue"])) : (["date", "date-time"].includes(i.value.format) || e.field === "date" && e.path.startsWith("/v1/api/Receipt")) && !s.value ? (u(), ve(Ym, {
         key: 4,
         modelValue: n.value,
-        "onUpdate:modelValue": p[3] || (p[3] = (V) => n.value = V),
+        "onUpdate:modelValue": p[3] || (p[3] = (C) => n.value = C),
         field: e.field,
         label: H(At)(e.field, e.t) + (e.required ? " *" : ""),
         required: e.required,
@@ -8862,18 +8862,18 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
         calendar: e.t("persian", "gregory")
       }, null, 8, ["modelValue", "field", "label", "required", "with-time", "calendar"])) : (u(), m("label", ah, [
         v("span", null, [
-          J(f(H(At)(e.field, e.t)), 1),
+          W(f(H(At)(e.field, e.t)), 1),
           e.required ? (u(), m("b", nh, " *")) : P("", !0)
         ]),
         s.value ? (u(), ve(Qe, { key: 0 }, {
           default: oe(() => [
             be(v("select", {
               name: e.field,
-              "onUpdate:modelValue": p[4] || (p[4] = (V) => n.value = V),
+              "onUpdate:modelValue": p[4] || (p[4] = (C) => n.value = C),
               required: e.required
             }, [
               p[8] || (p[8] = v("option", { value: "" }, "—", -1)),
-              (u(!0), m(q, null, ue(s.value, (V) => (u(), m("option", { value: V }, f(e.t(o[V] || V, V)), 9, sh))), 256))
+              (u(!0), m(q, null, ue(s.value, (C) => (u(), m("option", { value: C }, f(e.t(o[C] || C, C)), 9, sh))), 256))
             ], 8, ih), [
               [nt, n.value]
             ])
@@ -8883,7 +8883,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           default: oe(() => [
             be(v("select", {
               name: e.field,
-              "onUpdate:modelValue": p[5] || (p[5] = (V) => n.value = V),
+              "onUpdate:modelValue": p[5] || (p[5] = (C) => n.value = C),
               required: e.required
             }, [
               p[9] || (p[9] = v("option", { value: "" }, "—", -1)),
@@ -8901,7 +8901,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           maxlength: i.value.maxLength,
           rows: "4",
           dir: "auto",
-          "onUpdate:modelValue": p[6] || (p[6] = (V) => n.value = V),
+          "onUpdate:modelValue": p[6] || (p[6] = (C) => n.value = C),
           required: e.required
         }, null, 8, dh)), [
           [Be, n.value]
@@ -8918,7 +8918,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           inputmode: i.value.type === "integer" ? "numeric" : i.value.type === "number" ? "decimal" : void 0,
           autocomplete: i.value.format === "password" ? "new-password" : void 0,
           dir: /(email|phone|mobile|barcode|url|sku|Id$)/i.test(e.field) ? "ltr" : "auto",
-          "onUpdate:modelValue": p[7] || (p[7] = (V) => n.value = V)
+          "onUpdate:modelValue": p[7] || (p[7] = (C) => n.value = C)
         }, null, 8, ch)), [
           [Io, n.value]
         ])
@@ -8977,7 +8977,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       wishlist: "علاقه‌مندی"
     };
     return Tt(() => o()), (h, p) => {
-      var y;
+      var g;
       return u(), m(q, null, [
         i.value ? (u(), m("p", fh, f(i.value), 1)) : P("", !0),
         t.value ? (u(), m("div", vh, [
@@ -8987,36 +8987,36 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           )), 1),
           v("div", mh, [
             v("button", {
-              onClick: p[0] || (p[0] = (g) => {
+              onClick: p[0] || (p[0] = (y) => {
                 l.value = { name: "", scopes: [] }, a.value = null, n.value = "";
               })
             }, [
-              M(He, {
+              M(ze, {
                 name: "plus",
                 size: 16
               }),
-              J(f(e.t("نقش جدید", "New role")), 1)
+              W(f(e.t("نقش جدید", "New role")), 1)
             ]),
             v("button", {
               disabled: !t.value.roles.length,
-              onClick: p[1] || (p[1] = (g) => c({ email: "", roleId: "", active: !0 }))
+              onClick: p[1] || (p[1] = (y) => c({ email: "", roleId: "", active: !0 }))
             }, [
-              M(He, {
+              M(ze, {
                 name: "plus",
                 size: 16
               }),
-              J(f(e.t("همکار جدید", "Add staff")), 1)
+              W(f(e.t("همکار جدید", "Add staff")), 1)
             ], 8, hh)
           ]),
           l.value ? (u(), m("form", {
             key: 0,
-            onSubmit: p[5] || (p[5] = je((g) => o({ role: l.value }), ["prevent"]))
+            onSubmit: p[5] || (p[5] = je((y) => o({ role: l.value }), ["prevent"]))
           }, [
             v("label", null, [
-              J(f(e.t("نام نقش", "Role name")), 1),
+              W(f(e.t("نام نقش", "Role name")), 1),
               be(v("input", {
                 required: "",
-                "onUpdate:modelValue": p[2] || (p[2] = (g) => l.value.name = g),
+                "onUpdate:modelValue": p[2] || (p[2] = (y) => l.value.name = y),
                 name: "roleName",
                 maxlength: "60"
               }, null, 512), [
@@ -9029,50 +9029,50 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
               ])
             ]),
             v("div", ph, [
-              (u(!0), m(q, null, ue(t.value.available, (g) => (u(), ve(cl, {
+              (u(!0), m(q, null, ue(t.value.available, (y) => (u(), ve(cl, {
                 class: "check",
-                key: g,
+                key: y,
                 modelValue: l.value.scopes,
-                "onUpdate:modelValue": p[3] || (p[3] = (w) => l.value.scopes = w),
-                value: g
+                "onUpdate:modelValue": p[3] || (p[3] = ($) => l.value.scopes = $),
+                value: y
               }, {
                 default: oe(() => [
-                  J(f(e.t(
-                    (g.endsWith(".read") ? "خواندن " : "نوشتن ") + (d[g.split(".")[0]] || g),
-                    g
+                  W(f(e.t(
+                    (y.endsWith(".read") ? "خواندن " : "نوشتن ") + (d[y.split(".")[0]] || y),
+                    y
                   )), 1)
                 ]),
                 _: 2
               }, 1032, ["modelValue", "value"]))), 128))
             ]),
-            (u(!0), m(q, null, ue(l.value.scopes.filter((g) => !t.value.available.includes(g)), (g) => (u(), m("small", null, f(g) + " · " + f(e.t("ماژول غیرفعال", "Inactive module")), 1))), 256)),
+            (u(!0), m(q, null, ue(l.value.scopes.filter((y) => !t.value.available.includes(y)), (y) => (u(), m("small", null, f(y) + " · " + f(e.t("ماژول غیرفعال", "Inactive module")), 1))), 256)),
             v("button", {
               disabled: s.value || !l.value.scopes.length
             }, [
-              M(He, {
+              M(ze, {
                 name: "badge-check",
                 size: 16
               }),
-              J(f(e.t("ذخیره نقش", "Save role")), 1)
+              W(f(e.t("ذخیره نقش", "Save role")), 1)
             ], 8, yh),
             v("button", {
               type: "button",
               class: "link",
-              onClick: p[4] || (p[4] = (g) => l.value = null)
+              onClick: p[4] || (p[4] = (y) => l.value = null)
             }, f(e.t("لغو", "Cancel")), 1)
           ], 32)) : P("", !0),
           a.value ? (u(), m("form", {
             key: 1,
-            onSubmit: p[11] || (p[11] = je((g) => o({ member: a.value, password: n.value }), ["prevent"]))
+            onSubmit: p[11] || (p[11] = je((y) => o({ member: a.value, password: n.value }), ["prevent"]))
           }, [
             v("label", null, [
-              J(f(e.t("ایمیل همکار", "Staff email")), 1),
+              W(f(e.t("ایمیل همکار", "Staff email")), 1),
               be(v("input", {
                 type: "email",
                 name: "staffEmail",
                 autocomplete: "off",
                 required: "",
-                "onUpdate:modelValue": p[6] || (p[6] = (g) => a.value.email = g)
+                "onUpdate:modelValue": p[6] || (p[6] = (y) => a.value.email = y)
               }, null, 512), [
                 [
                   Be,
@@ -9083,7 +9083,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
               ])
             ]),
             v("label", null, [
-              J(f(e.t("گذرواژه جدید (حداقل ۱۲ نویسه)", "New password (12+ characters)")), 1),
+              W(f(e.t("گذرواژه جدید (حداقل ۱۲ نویسه)", "New password (12+ characters)")), 1),
               be(v("input", {
                 type: "password",
                 name: "staffPassword",
@@ -9091,24 +9091,24 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                 maxlength: "256",
                 autocomplete: "new-password",
                 required: !a.value.id,
-                "onUpdate:modelValue": p[7] || (p[7] = (g) => n.value = g)
+                "onUpdate:modelValue": p[7] || (p[7] = (y) => n.value = y)
               }, null, 8, gh), [
                 [Be, n.value]
               ])
             ]),
             v("label", null, [
-              J(f(e.t("نقش", "Role")), 1),
+              W(f(e.t("نقش", "Role")), 1),
               M(Qe, null, {
                 default: oe(() => [
                   be(v("select", {
                     name: "roleId",
-                    "onUpdate:modelValue": p[8] || (p[8] = (g) => a.value.roleId = g),
+                    "onUpdate:modelValue": p[8] || (p[8] = (y) => a.value.roleId = y),
                     required: ""
                   }, [
                     p[12] || (p[12] = v("option", { value: "" }, "—", -1)),
-                    (u(!0), m(q, null, ue(t.value.roles, (g) => (u(), m("option", {
-                      value: g.id
-                    }, f(g.name), 9, bh))), 256))
+                    (u(!0), m(q, null, ue(t.value.roles, (y) => (u(), m("option", {
+                      value: y.id
+                    }, f(y.name), 9, bh))), 256))
                   ], 512), [
                     [nt, a.value.roleId]
                   ])
@@ -9119,89 +9119,89 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
             M(cl, {
               kind: "switch",
               modelValue: a.value.active,
-              "onUpdate:modelValue": p[9] || (p[9] = (g) => a.value.active = g)
+              "onUpdate:modelValue": p[9] || (p[9] = (y) => a.value.active = y)
             }, {
               default: oe(() => [
-                J(f(e.t("دسترسی فعال", "Enabled")), 1)
+                W(f(e.t("دسترسی فعال", "Enabled")), 1)
               ]),
               _: 1
             }, 8, ["modelValue"]),
             v("button", { disabled: s.value }, [
-              M(He, {
+              M(ze, {
                 name: "badge-check",
                 size: 16
               }),
-              J(f(e.t("ذخیره همکار", "Save staff")), 1)
+              W(f(e.t("ذخیره همکار", "Save staff")), 1)
             ], 8, kh),
             v("button", {
               type: "button",
               class: "link",
-              onClick: p[10] || (p[10] = (g) => {
+              onClick: p[10] || (p[10] = (y) => {
                 a.value = null, n.value = "";
               })
             }, f(e.t("لغو", "Cancel")), 1)
           ], 32)) : P("", !0),
           !t.value.roles.length && !l.value ? (u(), m("p", wh, f(e.t("برای افزودن همکار، ابتدا یک نقش بسازید و دسترسی‌های آن را مشخص کنید.", "Create a role before adding staff.")), 1)) : P("", !0),
           t.value.roles.length ? (u(), m("h3", Ch, f(e.t("نقش‌ها", "Roles")), 1)) : P("", !0),
-          (u(!0), m(q, null, ue(t.value.roles, (g) => (u(), m("div", {
-            key: g.id,
+          (u(!0), m(q, null, ue(t.value.roles, (y) => (u(), m("div", {
+            key: y.id,
             class: "op-actions"
           }, [
-            v("strong", null, f(g.name), 1),
+            v("strong", null, f(y.name), 1),
             v("button", {
               class: "link",
-              onClick: (w) => {
-                l.value = { ...g, scopes: [...g.scopes] }, a.value = null, n.value = "";
+              onClick: ($) => {
+                l.value = { ...y, scopes: [...y.scopes] }, a.value = null, n.value = "";
               }
             }, [
-              M(He, {
+              M(ze, {
                 name: "pencil",
                 size: 16
               }),
-              J(f(e.t("ویرایش نقش", "Edit role")), 1)
+              W(f(e.t("ویرایش نقش", "Edit role")), 1)
             ], 8, $h),
             v("button", {
               class: "link",
-              disabled: s.value || t.value.members.some((w) => w.roleId === g.id),
-              onClick: (w) => r(g)
+              disabled: s.value || t.value.members.some(($) => $.roleId === y.id),
+              onClick: ($) => r(y)
             }, [
-              M(He, {
+              M(ze, {
                 name: "trash",
                 size: 16
               }),
-              J(f(e.t("حذف نقش", "Remove role")), 1)
+              W(f(e.t("حذف نقش", "Remove role")), 1)
             ], 8, Sh)
           ]))), 128)),
           t.value.members.length ? (u(), m("h3", xh, f(e.t("همکاران", "Staff")), 1)) : P("", !0),
-          (u(!0), m(q, null, ue(t.value.members, (g) => {
-            var w;
+          (u(!0), m(q, null, ue(t.value.members, (y) => {
+            var $;
             return u(), m("div", Vh, [
-              v("bdi", null, f(g.email), 1),
-              J(f((w = t.value.roles.find((V) => V.id === g.roleId)) == null ? void 0 : w.name) + " · " + f(g.active ? e.t("فعال", "Active") : e.t("غیرفعال", "Disabled")), 1),
+              v("bdi", null, f(y.email), 1),
+              W(f(($ = t.value.roles.find((C) => C.id === y.roleId)) == null ? void 0 : $.name) + " · " + f(y.active ? e.t("فعال", "Active") : e.t("غیرفعال", "Disabled")), 1),
               v("button", {
                 class: "link",
-                onClick: (V) => c(g)
+                onClick: (C) => c(y)
               }, [
-                M(He, {
+                M(ze, {
                   name: "pencil",
                   size: 16
                 }),
-                J(f(e.t("ویرایش همکار", "Edit staff")), 1)
+                W(f(e.t("ویرایش همکار", "Edit staff")), 1)
               ], 8, Ih)
             ]);
           }), 256)),
-          (y = t.value.events) != null && y.length ? (u(), m("details", Ph, [
+          (g = t.value.events) != null && g.length ? (u(), m("details", Ph, [
             v("summary", null, f(e.t(
               "آخرین تغییرات دسترسی و عملیات همکاران",
               "Recent access changes and staff activity"
             )), 1),
-            (u(!0), m(q, null, ue(t.value.events, (g) => {
-              var w;
+            (u(!0), m(q, null, ue(t.value.events, (y) => {
+              var $;
               return u(), m("div", Th, [
-                v("time", null, f(new Date(g.at * 1e3).toLocaleString(e.t("fa-IR", "en"))), 1),
-                v("bdi", null, f(g.actor === "owner" ? e.t("مالک", "Owner") : ((w = t.value.members.find((V) => V.id === g.actor)) == null ? void 0 : w.email) || g.actor), 1),
-                v("bdi", null, f(g.operation), 1),
-                v("strong", null, f(g.status), 1)
+                v("time", null, f(new Date(y.at * 1e3).toLocaleString(e.t("fa-IR", "en"))), 1),
+                v("bdi", null, f(y.actor === "owner" ? e.t("مالک", "Owner") : (($ = t.value.members.find((C) => C.id === y.actor)) == null ? void 0 : $.email) || y.actor), 1),
+                v("bdi", null, f(y.operation), 1),
+                v("strong", null, f(y.status), 1)
               ]);
             }), 256))
           ])) : P("", !0)
@@ -9248,22 +9248,22 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
   props: ["module", "anchor", "title", "home", "t"],
   setup(e) {
     var tt;
-    const t = e, l = t.t, a = Ul(), n = Ul([]), i = T(""), s = T({}), o = T({}), c = Ul(), r = Ul(), d = T(!1), h = T(""), p = T(""), y = T(!1), g = T(), w = T(), V = T(), b = document.querySelector("#app").dataset.grants.split(" "), U = b.includes("owner"), R = U || b.includes(t.module + ".write"), x = le(() => n.value.find((E) => E.key === i.value)), B = new Set((tt = document.querySelector("#app").dataset.pages) == null ? void 0 : tt.split(/\s+/)), N = le(() => {
+    const t = e, l = t.t, a = Ul(), n = Ul([]), i = T(""), s = T({}), o = T({}), c = Ul(), r = Ul(), d = T(!1), h = T(""), p = T(""), g = T(!1), y = T(), $ = T(), C = T(), b = document.querySelector("#app").dataset.grants.split(" "), U = b.includes("owner"), R = U || b.includes(t.module + ".write"), V = te(() => n.value.find((E) => E.key === i.value)), B = new Set((tt = document.querySelector("#app").dataset.pages) == null ? void 0 : tt.split(/\s+/)), N = te(() => {
       var E;
-      return ((E = x.value) == null ? void 0 : E.path) === "/v1/api/Order/WalletTopUps";
-    }), K = le(() => {
+      return ((E = V.value) == null ? void 0 : E.path) === "/v1/api/Order/WalletTopUps";
+    }), J = te(() => {
       var E;
-      return ((E = x.value) == null ? void 0 : E.key) === "post /v1/api/Invoice" && B.has("customers") && B.has("inventory");
-    }), D = T(!1), se = T(!1), ce = le(() => n.value.find((E) => E.path === t.home && E.method === "get") || n.value.find((E) => E.method === "get")), ge = le(() => n.value.filter((E) => E.method === "post" && /\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|WalletTopUps|Invoice|Receipt|issue|Send)$/.test(E.path))), G = le(() => n.value.filter((E) => E.method === "get" && (t.module === "referral" ? E.path.endsWith("/search") : E.path.endsWith("/Paged") && (t.module === "catalog" ? ["Item", "Unit", "Price", "Currency", "SaleType", "Stock"] : t.module === "customer" ? ["Customer", "CustomerCategory", "RealCustomer", "LegalCustomer", "Phone", "Address"] : []).includes(E.resource)))), z = le(() => G.value.includes(x.value)), L = T(), ie = le(() => {
+      return ((E = V.value) == null ? void 0 : E.key) === "post /v1/api/Invoice" && B.has("customers") && B.has("inventory");
+    }), D = T(!1), se = T(!1), ce = te(() => n.value.find((E) => E.path === t.home && E.method === "get") || n.value.find((E) => E.method === "get")), ge = te(() => n.value.filter((E) => E.method === "post" && /\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|WalletTopUps|Invoice|Receipt|issue|Send)$/.test(E.path))), G = te(() => n.value.filter((E) => E.method === "get" && (t.module === "referral" ? E.path.endsWith("/search") : E.path.endsWith("/Paged") && (t.module === "catalog" ? ["Item", "Unit", "Price", "Currency", "SaleType", "Stock"] : t.module === "customer" ? ["Customer", "CustomerCategory", "RealCustomer", "LegalCustomer", "Phone", "Address"] : []).includes(E.resource)))), z = te(() => G.value.includes(V.value)), L = T(), ie = te(() => {
       var E;
-      return ((E = x.value) == null ? void 0 : E.path) === "/v1/api/Receipt" && x.value.method === "post";
-    }), ke = le(() => {
+      return ((E = V.value) == null ? void 0 : E.path) === "/v1/api/Receipt" && V.value.method === "post";
+    }), ke = te(() => {
       var E, F;
-      return ((E = x.value) == null ? void 0 : E.path) === Cn && ((F = L.value) == null ? void 0 : F.id);
-    }), X = le(() => {
+      return ((E = V.value) == null ? void 0 : E.path) === Cn && ((F = L.value) == null ? void 0 : F.id);
+    }), X = te(() => {
       var E, F;
       return Number(((E = o.value) == null ? void 0 : E.discount) || 0) + (((F = o.value) == null ? void 0 : F.drafts) || []).reduce((me, Oe) => me + Number(Oe.amount || 0), 0);
-    }), $ = le(() => {
+    }), S = te(() => {
       var E;
       return (ke.value || ie.value) && (!((E = o.value.drafts) != null && E.length) || o.value.drafts.some((F) => {
         var me, Oe;
@@ -9273,19 +9273,19 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       "/v1/api/Coupons": { put: "/v1/api/Coupons/{code}" },
       "/referrer-types/search": { put: "/referrer-types/update", post: "/referrer-types/create" }
     };
-    function C(E) {
+    function w(E) {
       var Oe, Se;
-      const F = (Oe = x.value) == null ? void 0 : Oe.path;
-      if (!F || x.value.method !== "get") return;
+      const F = (Oe = V.value) == null ? void 0 : Oe.path;
+      if (!F || V.value.method !== "get") return;
       const me = ((Se = I[F]) == null ? void 0 : Se[E]) || (z.value && F.endsWith("/Paged") ? F.replace("/Paged", E === "put" ? "/{id}" : "") : null);
       return n.value.find((dt) => dt.method === E && dt.path === me);
     }
-    const k = le(() => C("put")), Z = le(() => C("post"));
+    const k = te(() => w("put")), Z = te(() => w("post"));
     function De(E) {
       const F = G.value.find((me) => me.key === E);
-      !F || d.value || (D.value = !1, Ue.value = void 0, Ee(F), W());
+      !F || d.value || (D.value = !1, Ue.value = void 0, Ee(F), K());
     }
-    function ze(E, F) {
+    function He(E, F) {
       Pe();
       const me = Object.values(E.schema.properties || {});
       se.value = E.method !== "get" && !E.binary && E.schema.type !== "array" && me.length + E.params.length <= 5 && !me.some((Oe) => Oe.$ref || ["object", "array"].includes(Oe.type)), Ee(E, F);
@@ -9293,7 +9293,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
     const Ue = T();
     function Pe() {
       var E;
-      j.value && ((E = x.value) == null ? void 0 : E.method) === "get" && (Ue.value = { key: i.value, params: { ...s.value } });
+      j.value && ((E = V.value) == null ? void 0 : E.method) === "get" && (Ue.value = { key: i.value, params: { ...s.value } });
     }
     async function We() {
       const E = Re.value;
@@ -9309,9 +9309,9 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       if (d.value) return;
       se.value = D.value = !1;
       const E = Ue.value;
-      Ue.value = void 0, E ? (Ee(n.value.find((F) => F.key === E.key)), s.value = E.params, W()) : ce.value && (Ee(ce.value), W());
+      Ue.value = void 0, E ? (Ee(n.value.find((F) => F.key === E.key)), s.value = E.params, K()) : ce.value && (Ee(ce.value), K());
     }
-    const he = le(() => {
+    const he = te(() => {
       var Se, dt;
       const E = Re.value;
       if (!E) return [];
@@ -9349,35 +9349,35 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           "orders",
           "/v1/api/Order/Paged",
           "customerId",
-          t.module === "customer" && ((dt = (Se = x.value) == null ? void 0 : Se.resource) != null && dt.endsWith("Customer")) ? E.id : null,
+          t.module === "customer" && ((dt = (Se = V.value) == null ? void 0 : Se.resource) != null && dt.endsWith("Customer")) ? E.id : null,
           l("سفارش‌های مشتری", "Customer orders")
         ]
       ].filter(([ct, , , Le]) => Le && ct !== t.anchor && document.getElementById(ct));
     });
     let Y;
-    function te([E, F, me, Oe]) {
+    function le([E, F, me, Oe]) {
       const Se = document.getElementById(E);
       Se && (location.hash && (location.hash = E), Se.dispatchEvent(
         new CustomEvent("record", { detail: { path: F, key: me, value: Oe } })
       ), Se.scrollIntoView({ block: "start" }));
     }
-    function S() {
+    function x() {
       if (!Y || d.value) return;
       const { path: E, key: F, value: me } = Y;
       Y = null;
       const Oe = n.value.find((Se) => Se.method === "get" && Se.path === E);
-      Oe && (Ee(Oe), s.value[F] = me, W());
+      Oe && (Ee(Oe), s.value[F] = me, K());
     }
     function A(E) {
-      d.value || (Y = E.detail, V.value.open ? S() : V.value.open = !0);
+      d.value || (Y = E.detail, C.value.open ? x() : C.value.open = !0);
     }
-    Tt(() => V.value.addEventListener("record", A)), Gt(() => {
+    Tt(() => C.value.addEventListener("record", A)), Gt(() => {
       Y = null;
     });
-    const j = le(() => {
+    const j = te(() => {
       const E = c.value;
       return Array.isArray(E) ? E : Array.isArray(E == null ? void 0 : E.items) && !E.id && !E.ticket ? E.items : Array.isArray(E == null ? void 0 : E.keys) ? E.keys : null;
-    }), ae = T({}), _ = le(
+    }), ae = T({}), _ = te(
       () => {
         var E;
         return ((E = j.value) == null ? void 0 : E.map((F, me) => ({
@@ -9390,7 +9390,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           _idx: me
         }))) || [];
       }
-    ), ee = le(() => {
+    ), ee = te(() => {
       const E = Array.from(new Set(_.value.flatMap((me) => Object.keys(me)))).filter(
         (me) => me !== "_idx" && !(["referral", "customer", "discount", "invoice", "order", "payment", "catalog", "licensing"].includes(t.module) && (/Id$/.test(me) || me === "id")) && !(t.module === "payment" && ["callbackUrl", "returnUrl"].includes(me)) && _.value.some((Oe) => Oe[me] != null && typeof Oe[me] != "object")
       ), F = [
@@ -9432,31 +9432,31 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           format: (Se) => Se == null || Se === "" ? "—" : t.module === "licensing" && me === "status" ? l({ Active: "فعال", Suspended: "معلق", Revoked: "باطل‌شده", Expired: "منقضی" }[Se] || Se, Se) : t.module === "payment" && me === "provider" ? { 1: l("سپ", "SEP"), 2: l("ایران تراکنش", "Iran Tarakonesh") }[Se] || Se : t.module === "payment" && me === "status" ? [null, l("ایجادشده", "Created"), l("در انتظار", "Pending"), l("موفق", "Succeeded"), l("ناموفق", "Failed"), l("لغوشده", "Cancelled"), l("منقضی", "Expired")][Se] || Se : me === "customerType" && [1, 2].includes(Number(Se)) ? Number(Se) === 1 ? l("حقیقی", "Individual") : l("حقوقی", "Company") : typeof Se == "boolean" ? Se ? l("بله", "Yes") : l("خیر", "No") : /At(Utc)?$/.test(me) && typeof Se == "string" && Number.isFinite(Date.parse(Se)) ? new Date(Se).toLocaleString(l("fa-IR", "en"), { dateStyle: "short", timeStyle: "short" }) : t.module === "referral" && me === "status" && ["settled", "accrued", "cancelled"].includes(Se) ? l({ settled: "تسویه‌شده", accrued: "در انتظار تسویه", cancelled: "لغوشده" }[Se], Se) : t.module === "referral" && me === "status" && [1, 2].includes(Se) ? Se === 1 ? l("فعال", "Active") : l("معلق", "Suspended") : Se
         };
       });
-    }), de = le(() => {
+    }), de = te(() => {
       var E, F, me;
       return ((me = (F = (E = a.value) == null ? void 0 : E.servers) == null ? void 0 : F[0]) == null ? void 0 : me.url) || "";
-    }), fe = le(
+    }), fe = te(
       () => n.value.filter(
         (E) => {
           var F, me, Oe, Se, dt, ct, Le, qe, rt, jt;
-          return E.path === Cn && ((F = x.value) == null ? void 0 : F.resource) === "Invoice" && x.value.method === "get" && ((me = Re.value) == null ? void 0 : me.id) && !Re.value.isPaid && Re.value.netPrice > 0 || E.resource === ((Oe = x.value) == null ? void 0 : Oe.resource) && E !== x.value && (E.path.includes("{") || E.params.some((Ce) => Ce.name === "id") || ((Se = E.schema.properties) == null ? void 0 : Se.id) || ((dt = E.schema.properties) == null ? void 0 : dt.paymentId)) && !(t.module === "order" && E.path.endsWith((ct = Re.value) != null && ct.closed ? "/Close" : "/Unclose")) && !(t.module === "licensing" && ((Le = Re.value) == null ? void 0 : Le.status) === "Revoked" && E.method !== "get") && !(t.module === "licensing" && (E.path.endsWith("/resume") && ((qe = Re.value) == null ? void 0 : qe.status) !== "Suspended" || E.path.endsWith("/suspend") && ((rt = Re.value) == null ? void 0 : rt.status) !== "Active")) && !(E.path.startsWith("/attributions/") && ((jt = Re.value) == null ? void 0 : jt.status) !== "accrued") && !E.path.endsWith("/upload") && !E.path.endsWith("/download");
+          return E.path === Cn && ((F = V.value) == null ? void 0 : F.resource) === "Invoice" && V.value.method === "get" && ((me = Re.value) == null ? void 0 : me.id) && !Re.value.isPaid && Re.value.netPrice > 0 || E.resource === ((Oe = V.value) == null ? void 0 : Oe.resource) && E !== V.value && (E.path.includes("{") || E.params.some((Ce) => Ce.name === "id") || ((Se = E.schema.properties) == null ? void 0 : Se.id) || ((dt = E.schema.properties) == null ? void 0 : dt.paymentId)) && !(t.module === "order" && E.path.endsWith((ct = Re.value) != null && ct.closed ? "/Close" : "/Unclose")) && !(t.module === "licensing" && ((Le = Re.value) == null ? void 0 : Le.status) === "Revoked" && E.method !== "get") && !(t.module === "licensing" && (E.path.endsWith("/resume") && ((qe = Re.value) == null ? void 0 : qe.status) !== "Suspended" || E.path.endsWith("/suspend") && ((rt = Re.value) == null ? void 0 : rt.status) !== "Active")) && !(E.path.startsWith("/attributions/") && ((jt = Re.value) == null ? void 0 : jt.status) !== "accrued") && !E.path.endsWith("/upload") && !E.path.endsWith("/download");
         }
       )
-    ), re = T(!1), ne = T({}), Ve = le(() => {
+    ), re = T(!1), ne = T({}), Ve = te(() => {
       var E;
-      return ((E = x.value) == null ? void 0 : E.method) === "get" ? x.value.params.filter((F) => F.in === "query" && !["pageSize", "pageNumber", "purpose"].includes(F.name)) : [];
-    }), ye = le(() => Ve.value.filter((E) => s.value[E.name] != null && s.value[E.name] !== ""));
+      return ((E = V.value) == null ? void 0 : E.method) === "get" ? V.value.params.filter((F) => F.in === "query" && !["pageSize", "pageNumber", "purpose"].includes(F.name)) : [];
+    }), ye = te(() => Ve.value.filter((E) => s.value[E.name] != null && s.value[E.name] !== ""));
     function we(E = !1) {
       const F = { ...s.value };
       for (const { name: me } of Ve.value) F[me] = E ? void 0 : ne.value[me];
-      Ae.value && (F.pageNumber = 1), s.value = F, re.value = !1, W();
+      Ae.value && (F.pageNumber = 1), s.value = F, re.value = !1, K();
     }
-    const $e = le(() => Number(s.value.pageNumber) || 1), Ae = le(
+    const $e = te(() => Number(s.value.pageNumber) || 1), Ae = te(
       () => {
         var E;
-        return (E = x.value) == null ? void 0 : E.params.some((F) => F.name === "pageNumber");
+        return (E = V.value) == null ? void 0 : E.params.some((F) => F.name === "pageNumber");
       }
-    ), Fe = le(
+    ), Fe = te(
       () => {
         var E, F, me;
         return ((E = c.value) == null ? void 0 : E.hasNext) ?? (((F = c.value) == null ? void 0 : F.totalCount) != null ? $e.value * (c.value.pageSize || s.value.pageSize || 20) < c.value.totalCount : ((me = j.value) == null ? void 0 : me.length) >= (s.value.pageSize || 20));
@@ -9465,7 +9465,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
     function Ee(E, F) {
       var me, Oe, Se, dt, ct;
       if (E) {
-        L.value = F, i.value = E.key, s.value = t.module === "payment" && E === ce.value ? { purpose: "" } : {}, o.value = E.schema.type === "array" ? [] : {}, c.value = r.value = w.value = g.value = void 0, h.value = p.value = "";
+        L.value = F, i.value = E.key, s.value = t.module === "payment" && E === ce.value ? { purpose: "" } : {}, o.value = E.schema.type === "array" ? [] : {}, c.value = r.value = $.value = y.value = void 0, h.value = p.value = "";
         for (const Le of E.params) {
           const qe = (F == null ? void 0 : F[Le.name]) ?? { pageNumber: 1, pageSize: 20, tenantId: "local", includeInactive: t.module === "catalog" ? !0 : void 0 }[Le.name];
           qe != null && (s.value[Le.name] = qe);
@@ -9484,13 +9484,13 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
             const Le = /* @__PURE__ */ new Date(), qe = new Date(Le.getTime() - Le.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             o.value = { invoiceId: F.id, date: qe, discount: 0, drafts: [{ date: qe, amount: F.netPrice }] };
           }
-          (ct = E.schema.properties) != null && ct.paymentId && (o.value.paymentId = F.id), E.path === "/tickets/reply" && (w.value = F.id), E.method === "get" && E.params.every((Le) => !Le.required || s.value[Le.name]) && W(), V.value.scrollIntoView({ block: "start" });
+          (ct = E.schema.properties) != null && ct.paymentId && (o.value.paymentId = F.id), E.path === "/tickets/reply" && ($.value = F.id), E.method === "get" && E.params.every((Le) => !Le.required || s.value[Le.name]) && K(), C.value.scrollIntoView({ block: "start" });
         }
       }
     }
     async function st(E) {
-      if (y.value = E.target.open, !y.value) {
-        Ue.value = void 0, se.value = D.value = !1, r.value = c.value = void 0, g.value = null, s.value = {}, o.value = {};
+      if (g.value = E.target.open, !g.value) {
+        Ue.value = void 0, se.value = D.value = !1, r.value = c.value = void 0, y.value = null, s.value = {}, o.value = {};
         return;
       }
       if (d.value) return;
@@ -9505,11 +9505,11 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           return;
         }
       if (Y) {
-        S();
+        x();
         return;
       }
       const F = n.value.find((me) => me.path === t.home && me.method === "get") || n.value.find((me) => me.method === "get");
-      Ee(F), F && await W();
+      Ee(F), F && await K();
     }
     function Q(E) {
       let F = E.path;
@@ -9524,12 +9524,12 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       }
       return E.path === "/tickets/search" && me.set("preview", "1"), de.value + F + (me.size ? "?" + me : "");
     }
-    async function W() {
+    async function K() {
       var F, me, Oe, Se, dt;
       if (d.value) return;
-      const E = x.value;
-      if (!$.value) {
-        if (E.binary && !g.value) {
+      const E = V.value;
+      if (!S.value) {
+        if (E.binary && !y.value) {
           h.value = l("فایل را انتخاب کنید.", "Choose a file.");
           return;
         }
@@ -9549,20 +9549,20 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
           d.value = !0, h.value = p.value = "", c.value = r.value = void 0;
           try {
             let ct = Ba(o.value);
-            E.binary && (ct = g.value), E.path === "/tickets/reply" && ((Se = g.value) != null && Se.length) && (ct.attachments = await Jf(de.value, ct.id, g.value));
+            E.binary && (ct = y.value), E.path === "/tickets/reply" && ((Se = y.value) != null && Se.length) && (ct.attachments = await Jf(de.value, ct.id, y.value));
             const Le = await Je(
               Q(E),
               E.method,
               E.method === "get" ? void 0 : ct
             );
-            if (!y.value) return;
+            if (!g.value) return;
             if (c.value = Le, t.module === "referral" && E.path === "/referrers/search" && Je(de.value + "/referrer-types/search?pageNumber=1&pageSize=100").then((qe) => {
               ae.value = Object.fromEntries(((qe == null ? void 0 : qe.items) || []).map((rt) => [rt.id, rt.name]));
             }).catch(() => {
             }), E.method !== "get")
               if (se.value = !1, p.value = l("عملیات انجام شد.", "Saved."), Ue.value && n.value.some((qe) => qe.key === Ue.value.key && (G.value.includes(qe) || I[qe.path]) && qe.resource === E.resource) && ["put", "post"].includes(E.method)) {
                 const qe = Ue.value;
-                Ue.value = void 0, D.value = !1, Ee(n.value.find((rt) => rt.key === qe.key)), s.value = qe.params, c.value = await Je(Q(x.value)), p.value = l("تغییر ثبت شد.", "Saved.");
+                Ue.value = void 0, D.value = !1, Ee(n.value.find((rt) => rt.key === qe.key)), s.value = qe.params, c.value = await Je(Q(V.value)), p.value = l("تغییر ثبت شد.", "Saved.");
               } else if (ie.value) {
                 Ee(ce.value);
                 try {
@@ -9600,9 +9600,9 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                     h.value = l("سند ثبت شد. نمایش سند ممکن نشد. فهرست را باز کنید.", "Document saved. Open the list to retry viewing it.");
                   }
                 }
-              } else E.path === "/tickets/reply" ? (Ee(n.value.find((qe) => qe.path === "/tickets/find")), s.value.id = ct.id, c.value = await Je(Q(x.value))) : Le || (Ee(
+              } else E.path === "/tickets/reply" ? (Ee(n.value.find((qe) => qe.path === "/tickets/find")), s.value.id = ct.id, c.value = await Je(Q(V.value))) : Le || (Ee(
                 n.value.find((qe) => qe.path === t.home && qe.method === "get") || n.value.find((qe) => qe.method === "get")
-              ), c.value = await Je(Q(x.value)), p.value = l("تغییر ثبت شد.", "Saved."));
+              ), c.value = await Je(Q(V.value)), p.value = l("تغییر ثبت شد.", "Saved."));
           } catch (ct) {
             h.value = {
               401: l("دوباره وارد شوید.", "Please sign in again."),
@@ -9617,7 +9617,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       }
     }
     function O(E) {
-      s.value.pageNumber = $e.value + E, W();
+      s.value.pageNumber = $e.value + E, K();
     }
     function xe(E) {
       Pe(), r.value = j.value[E._idx];
@@ -9626,7 +9626,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       );
       F && r.value.id && Ee(F, r.value);
     }
-    const ut = le(() => x.value && (x.value !== ce.value && !z.value || !!r.value)), Re = le(
+    const ut = te(() => V.value && (V.value !== ce.value && !z.value || !!r.value)), Re = te(
       () => {
         var E, F, me;
         return r.value || ((E = c.value) == null ? void 0 : E.ticket) || ((F = c.value) != null && F.id || (me = c.value) != null && me.code ? c.value : null);
@@ -9636,13 +9636,13 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
       var me, Oe, Se, dt, ct, Le, qe, rt, jt;
       return u(), m("details", {
         ref_key: "root",
-        ref: V,
+        ref: C,
         class: "op",
         id: e.anchor,
         onToggle: je(st, ["self"])
       }, [
         v("summary", null, [
-          J(f(e.title) + " ", 1),
+          W(f(e.title) + " ", 1),
           H(R) ? P("", !0) : (u(), m("small", Eh, f(H(l)("فقط خواندن", "Read only")), 1)),
           ut.value ? (u(), ve(at, {
             key: 1,
@@ -9652,12 +9652,12 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
             onClick: je(et, ["stop", "prevent"])
           }, {
             default: oe(() => [
-              M(He, { name: "chevron-left" })
+              M(ze, { name: "chevron-left" })
             ]),
             _: 1
           }, 8, ["icon-label", "disabled"])) : P("", !0)
         ]),
-        y.value ? (u(), m(q, { key: 0 }, [
+        g.value ? (u(), m(q, { key: 0 }, [
           e.module === "identity" ? (u(), ve(Uh, {
             key: 0,
             t: H(l)
@@ -9673,19 +9673,19 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
             duration: 5e3,
             onDismiss: F[1] || (F[1] = (Ce) => p.value = "")
           }, null, 8, ["message"]),
-          e.module === "identity" && x.value === ce.value && !D.value ? (u(), m("div", Oh, [
+          e.module === "identity" && V.value === ce.value && !D.value ? (u(), m("div", Oh, [
             v("span", null, f(H(l)("نشست‌های فعال مالک", "Active owner sessions")) + " · " + f(((me = c.value) == null ? void 0 : me.activeSessions) ?? "–"), 1),
             H(R) && ((Oe = c.value) == null ? void 0 : Oe.activeSessions) > 1 ? (u(), m("button", {
               key: 0,
-              onClick: F[2] || (F[2] = (Ce) => ze(n.value.find((Ne) => Ne.path === "/admin/api/sessions/others")))
+              onClick: F[2] || (F[2] = (Ce) => He(n.value.find((Ne) => Ne.path === "/admin/api/sessions/others")))
             }, [
-              M(He, { name: "log-out" }),
-              J(f(H(l)("خروج سایر نشست‌ها", "End other sessions")), 1)
+              M(ze, { name: "log-out" }),
+              W(f(H(l)("خروج سایر نشست‌ها", "End other sessions")), 1)
             ])) : P("", !0)
           ])) : P("", !0),
-          x.value ? (u(), m(q, { key: 2 }, [
+          V.value ? (u(), m(q, { key: 2 }, [
             v("div", Rh, [
-              e.module === "payment" && x.value === ce.value && !r.value ? (u(), m("div", Mh, [
+              e.module === "payment" && V.value === ce.value && !r.value ? (u(), m("div", Mh, [
                 M(Qe, null, {
                   default: oe(() => [
                     be(v("select", {
@@ -9726,29 +9726,29 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                   key: 0,
                   class: "add-action",
                   disabled: d.value,
-                  onClick: F[6] || (F[6] = (Ce) => ze(Z.value))
+                  onClick: F[6] || (F[6] = (Ce) => He(Z.value))
                 }, {
                   default: oe(() => [
-                    M(He, { name: "plus" }),
-                    J(f(Z.value.title), 1)
+                    M(ze, { name: "plus" }),
+                    W(f(Z.value.title), 1)
                   ]),
                   _: 1
                 }, 8, ["disabled"])) : P("", !0)
               ])) : P("", !0),
               v("div", zh, [
                 ut.value ? P("", !0) : (u(), m(q, { key: 0 }, [
-                  (u(!0), m(q, null, ue(z.value && x.value !== ce.value ? ge.value.filter((Ce) => Ce === Z.value) : ge.value, (Ce) => (u(), ve(at, {
+                  (u(!0), m(q, null, ue(z.value && V.value !== ce.value ? ge.value.filter((Ce) => Ce === Z.value) : ge.value, (Ce) => (u(), ve(at, {
                     class: "add-action",
                     key: Ce.key,
                     disabled: d.value,
-                    onClick: (Ne) => ze(Ce)
+                    onClick: (Ne) => He(Ce)
                   }, {
                     default: oe(() => [
-                      M(He, {
+                      M(ze, {
                         name: "plus",
                         size: 16
                       }),
-                      J(f(Ce.title), 1)
+                      W(f(Ce.title), 1)
                     ]),
                     _: 2
                   }, 1032, ["disabled", "onClick"]))), 128)),
@@ -9768,8 +9768,8 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                   ne.value = { ...s.value }, re.value = !0;
                 })
               }, [
-                M(He, { name: "funnel" }),
-                J(f(H(l)("فیلتر", "Filter")) + " " + f(ye.value.length || ""), 1)
+                M(ze, { name: "funnel" }),
+                W(f(H(l)("فیلتر", "Filter")) + " " + f(ye.value.length || ""), 1)
               ], 8, Wh)) : P("", !0)
             ]),
             re.value ? (u(), ve(Kt, {
@@ -9791,13 +9791,13 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                     field: Ce.name,
                     modelValue: ne.value[Ce.name],
                     "onUpdate:modelValue": (Ne) => ne.value[Ce.name] = Ne,
-                    path: x.value.path,
+                    path: V.value.path,
                     t: H(l)
                   }, null, 8, ["schema", "doc", "field", "modelValue", "onUpdate:modelValue", "path", "t"]))), 128)),
                   v("div", Kh, [
                     M(at, { type: "submit" }, {
                       default: oe(() => [
-                        J(f(H(l)("اعمال فیلتر", "Apply")), 1)
+                        W(f(H(l)("اعمال فیلتر", "Apply")), 1)
                       ]),
                       _: 1
                     }),
@@ -9811,7 +9811,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
               ]),
               _: 1
             }, 8, ["modelValue", "title"])) : P("", !0),
-            (u(), ve(_s(se.value ? Kt : "div"), rl(se.value ? { modelValue: !0, title: x.value.title } : {}, {
+            (u(), ve(_s(se.value ? Kt : "div"), rl(se.value ? { modelValue: !0, title: V.value.title } : {}, {
               "onUpdate:modelValue": F[17] || (F[17] = (Ce) => {
                 Ce || et();
               })
@@ -9824,24 +9824,24 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                     tone: "danger"
                   }, {
                     default: oe(() => [
-                      J(f(h.value), 1)
+                      W(f(h.value), 1)
                     ]),
                     _: 1
                   })) : P("", !0),
                   be(v("form", {
                     class: "action-form",
-                    "data-method": x.value.method,
-                    onSubmit: je(W, ["prevent"])
+                    "data-method": V.value.method,
+                    onSubmit: je(K, ["prevent"])
                   }, [
                     v("div", Gh, [
                       v("strong", null, [
-                        J(f(x.value.title) + " ", 1),
+                        W(f(V.value.title) + " ", 1),
                         L.value ? (u(), m("bdi", Xh, f(L.value.serialNumber || L.value.number || L.value.code || L.value.title || L.value.name), 1)) : P("", !0)
                       ]),
-                      v("span", null, f(x.value.method === "get" ? H(l)("مشاهده", "Read") : x.value.method === "delete" ? H(l)("حذف", "Delete") : x.value.method === "post" ? H(l)("ثبت یا اجرا", "Submit") : H(l)("ویرایش", "Edit")), 1)
+                      v("span", null, f(V.value.method === "get" ? H(l)("مشاهده", "Read") : V.value.method === "delete" ? H(l)("حذف", "Delete") : V.value.method === "post" ? H(l)("ثبت یا اجرا", "Submit") : H(l)("ویرایش", "Edit")), 1)
                     ]),
                     be(v("label", null, [
-                      J(f(H(l)("عملیات", "Action")), 1),
+                      W(f(H(l)("عملیات", "Action")), 1),
                       M(Qe, null, {
                         default: oe(() => [
                           v("select", {
@@ -9858,14 +9858,14 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                         _: 1
                       })
                     ], 512), [
-                      [$l, D.value || !se.value && !j.value && x.value === ce.value]
+                      [$l, D.value || !se.value && !j.value && V.value === ce.value]
                     ]),
                     (u(), m("fieldset", {
                       key: i.value,
                       disabled: d.value,
                       class: "op-fields"
                     }, [
-                      (u(!0), m(q, null, ue(x.value.params.filter((Ne) => !(L.value && Ne.in === "path") && (!Ae.value || !["pageNumber", "pageSize"].includes(Ne.name))), (Ne) => (u(), ve(Ca, {
+                      (u(!0), m(q, null, ue(V.value.params.filter((Ne) => !(L.value && Ne.in === "path") && (!Ae.value || !["pageNumber", "pageSize"].includes(Ne.name))), (Ne) => (u(), ve(Ca, {
                         key: Ne.name,
                         schema: Ne.schema,
                         doc: a.value,
@@ -9873,13 +9873,13 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                         modelValue: s.value[Ne.name],
                         "onUpdate:modelValue": (gt) => s.value[Ne.name] = gt,
                         required: Ne.required,
-                        path: x.value.path,
+                        path: V.value.path,
                         t: H(l)
                       }, null, 8, ["schema", "doc", "field", "modelValue", "onUpdate:modelValue", "required", "path", "t"]))), 128)),
                       ie.value ? (u(), m("p", _h, f(H(l)("مشتری یا شمارهٔ همراه او را وارد کنید. جمع واریزها و تخفیف", "Enter a customer or mobile. Payments plus discount")) + " · " + f(X.value.toLocaleString(H(l)("fa", "en"))), 1)) : P("", !0),
                       ke.value ? (u(), m("p", ep, [
-                        J(f(H(l)("مبلغ فاکتور", "Invoice total")) + " " + f(Number(L.value.netPrice).toLocaleString(H(l)("fa", "en"))) + " · " + f(H(l)("جمع واریزها و تخفیف", "Payments plus discount")) + " " + f(X.value.toLocaleString(H(l)("fa", "en"))) + " ", 1),
-                        $.value ? (u(), m("span", tp, f(H(l)("مشخصات واریز را کامل کنید. جمع باید برابر مبلغ فاکتور باشد.", "Complete the deposits and match the invoice total.")), 1)) : P("", !0)
+                        W(f(H(l)("مبلغ فاکتور", "Invoice total")) + " " + f(Number(L.value.netPrice).toLocaleString(H(l)("fa", "en"))) + " · " + f(H(l)("جمع واریزها و تخفیف", "Payments plus discount")) + " " + f(X.value.toLocaleString(H(l)("fa", "en"))) + " ", 1),
+                        S.value ? (u(), m("span", tp, f(H(l)("مشخصات واریز را کامل کنید. جمع باید برابر مبلغ فاکتور باشد.", "Complete the deposits and match the invoice total.")), 1)) : P("", !0)
                       ])) : P("", !0),
                       N.value ? (u(), ve(ev, {
                         key: 2,
@@ -9887,73 +9887,73 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                         "onUpdate:modelValue": F[13] || (F[13] = (Ne) => o.value = Ne),
                         t: H(l)
                       }, null, 8, ["modelValue", "t"])) : P("", !0),
-                      K.value ? (u(), ve(hv, {
+                      J.value ? (u(), ve(hv, {
                         key: 3,
                         modelValue: o.value,
                         "onUpdate:modelValue": F[14] || (F[14] = (Ne) => o.value = Ne),
                         t: H(l)
                       }, null, 8, ["modelValue", "t"])) : P("", !0),
-                      (u(!0), m(q, null, ue(K.value || N.value ? {} : ke.value ? Object.fromEntries(Object.entries(x.value.schema.properties).filter(([Ne]) => ["drafts", "date", "description", "discount"].includes(Ne))) : x.value.schema.properties, (Ne, gt) => {
+                      (u(!0), m(q, null, ue(J.value || N.value ? {} : ke.value ? Object.fromEntries(Object.entries(V.value.schema.properties).filter(([Ne]) => ["drafts", "date", "description", "discount"].includes(Ne))) : V.value.schema.properties, (Ne, gt) => {
                         var yi;
                         return be((u(), ve(Ca, {
                           key: "b" + gt,
                           schema: Ne,
                           doc: a.value,
                           field: gt,
-                          customer: x.value.schema.properties.customerId ? o.value.customerId || "" : void 0,
+                          customer: V.value.schema.properties.customerId ? o.value.customerId || "" : void 0,
                           modelValue: o.value[gt],
                           "onUpdate:modelValue": (qo) => o.value[gt] = qo,
-                          required: (yi = x.value.schema.required) == null ? void 0 : yi.includes(gt),
-                          path: x.value.path,
+                          required: (yi = V.value.schema.required) == null ? void 0 : yi.includes(gt),
+                          path: V.value.path,
                           t: H(l)
                         }, null, 8, ["schema", "doc", "field", "customer", "modelValue", "onUpdate:modelValue", "required", "path", "t"])), [
-                          [$l, !(ie.value && ["idempotencyKey", "invoiceId"].includes(gt)) && !(L.value && gt === "id" && ["licensing", "referral"].includes(e.module)) && !(Ue.value && x.value.method === "put" && (e.module === "referral" && gt === "id" || e.module === "discount" && gt === "code")) && (x.value.path !== "/tickets/reply" || !["attachment", "attachments"].includes(gt))]
+                          [$l, !(ie.value && ["idempotencyKey", "invoiceId"].includes(gt)) && !(L.value && gt === "id" && ["licensing", "referral"].includes(e.module)) && !(Ue.value && V.value.method === "put" && (e.module === "referral" && gt === "id" || e.module === "discount" && gt === "code")) && (V.value.path !== "/tickets/reply" || !["attachment", "attachments"].includes(gt))]
                         ]);
                       }), 128)),
-                      x.value.schema.type === "array" ? (u(), ve(Ca, {
+                      V.value.schema.type === "array" ? (u(), ve(Ca, {
                         key: 4,
-                        schema: x.value.schema,
+                        schema: V.value.schema,
                         doc: a.value,
                         field: "items",
                         modelValue: o.value,
                         "onUpdate:modelValue": F[15] || (F[15] = (Ne) => o.value = Ne),
-                        path: x.value.path,
+                        path: V.value.path,
                         t: H(l)
                       }, null, 8, ["schema", "doc", "modelValue", "path", "t"])) : P("", !0),
-                      x.value.binary || x.value.path === "/tickets/reply" ? (u(), ve(vi, {
+                      V.value.binary || V.value.path === "/tickets/reply" ? (u(), ve(vi, {
                         key: 5,
-                        modelValue: g.value,
-                        "onUpdate:modelValue": F[16] || (F[16] = (Ne) => g.value = Ne),
-                        max: x.value.path === "/tickets/reply" ? 5 : 1,
-                        limit: x.value.path === "/tickets/reply" ? 8388608 : void 0,
+                        modelValue: y.value,
+                        "onUpdate:modelValue": F[16] || (F[16] = (Ne) => y.value = Ne),
+                        max: V.value.path === "/tickets/reply" ? 5 : 1,
+                        limit: V.value.path === "/tickets/reply" ? 8388608 : void 0,
                         label: H(l)("پیوست خصوصی", "Private attachment"),
                         disabled: d.value
                       }, null, 8, ["modelValue", "max", "limit", "label", "disabled"])) : P("", !0)
                     ], 8, Zh)),
-                    x.value.method !== "get" ? (u(), m("small", lp, f(H(l)(
+                    V.value.method !== "get" ? (u(), m("small", lp, f(H(l)(
                       "مبالغ به ریال وارد می‌شوند. پیش از ثبت، مقادیر را بررسی کنید.",
                       "Amounts in IRR. Review before submitting."
                     )), 1)) : P("", !0),
                     M(at, {
-                      disabled: $.value || (N.value ? !o.value.userId : K.value && (!((Ce = o.value.items) != null && Ce.length) || o.value.items.some((Ne) => Ne.netPrice < 0 || !Ne.itemId) || !Number.isSafeInteger(Math.trunc(o.value.netPrice)))),
+                      disabled: S.value || (N.value ? !o.value.userId : J.value && (!((Ce = o.value.items) != null && Ce.length) || o.value.items.some((Ne) => Ne.netPrice < 0 || !Ne.itemId) || !Number.isSafeInteger(Math.trunc(o.value.netPrice)))),
                       class: "execute",
                       type: "submit",
-                      tone: x.value.method === "delete" ? "danger" : "primary",
+                      tone: V.value.method === "delete" ? "danger" : "primary",
                       busy: d.value
                     }, {
                       default: oe(() => [
-                        J(f(d.value ? H(l)("در حال اجرا…", "Working…") : x.value.title), 1)
+                        W(f(d.value ? H(l)("در حال اجرا…", "Working…") : V.value.title), 1)
                       ]),
                       _: 1
                     }, 8, ["disabled", "tone", "busy"])
                   ], 40, Jh), [
-                    [$l, D.value || e.module !== "identity" && (x.value.method !== "get" || !Re.value) && (x.value !== ce.value && !z.value || !j.value && !d.value)]
+                    [$l, D.value || e.module !== "identity" && (V.value.method !== "get" || !Re.value) && (V.value !== ce.value && !z.value || !j.value && !d.value)]
                   ])
                 ];
               }),
               _: 1
             }, 16)),
-            e.module === "ticketing" && x.value === ce.value && j.value && !D.value ? (u(), ve(Am, {
+            e.module === "ticketing" && V.value === ce.value && j.value && !D.value ? (u(), ve(Am, {
               key: 1,
               initial: c.value,
               base: de.value,
@@ -9979,7 +9979,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                     icon: "pencil",
                     label: H(l)("ویرایش", "Edit"),
                     disabled: d.value,
-                    onClick: (Ne) => ze(k.value, j.value[Ce._idx])
+                    onClick: (Ne) => He(k.value, j.value[Ce._idx])
                   }, null, 8, ["label", "disabled", "onClick"])) : P("", !0),
                   M(xt, {
                     icon: "eye",
@@ -9999,8 +9999,8 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
               }, null, 8, ["title"])),
               Ae.value ? (u(), m("div", np, [
                 v("div", ip, [
-                  x.value.params.some((Ce) => Ce.name === "pageSize") ? (u(), m("label", sp, [
-                    J(f(H(l)("ردیف", "Rows")) + " ", 1),
+                  V.value.params.some((Ce) => Ce.name === "pageSize") ? (u(), m("label", sp, [
+                    W(f(H(l)("ردیف", "Rows")) + " ", 1),
                     M(Qe, null, {
                       default: oe(() => [
                         be(v("select", {
@@ -10038,21 +10038,21 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
             he.value.length ? (u(), m("div", dp, [
               (u(!0), m(q, null, ue(he.value, (Ce) => (u(), m("button", {
                 class: "link",
-                onClick: (Ne) => te(Ce)
+                onClick: (Ne) => le(Ce)
               }, f(Ce[4]), 9, cp))), 256))
             ])) : P("", !0),
             (dt = c.value) != null && dt.token || (ct = c.value) != null && ct.activationKey ? (u(), m("p", fp, f(H(l)(
               "این کلید یک بار نمایش داده می‌شود. آن را در جای امن ذخیره کنید.",
               "Save the one-time key securely."
             )), 1)) : P("", !0),
-            e.module === "customer" && ((Le = Re.value) != null && Le.id) && ((qe = x.value.resource) != null && qe.endsWith("Customer")) && x.value.method === "get" ? (u(), ve(Lm, {
+            e.module === "customer" && ((Le = Re.value) != null && Le.id) && ((qe = V.value.resource) != null && qe.endsWith("Customer")) && V.value.method === "get" ? (u(), ve(Lm, {
               key: Re.value.id,
               customer: Re.value,
               write: H(R),
               t: H(l),
               onReload: We
             }, null, 8, ["customer", "write", "t"])) : P("", !0),
-            Re.value && x.value.method === "get" && (["order", "invoice"].includes(e.module) && Array.isArray(Re.value.items) || e.module === "payment" && Re.value.amount != null) ? (u(), ve(Rv, {
+            Re.value && V.value.method === "get" && (["order", "invoice"].includes(e.module) && Array.isArray(Re.value.items) || e.module === "payment" && Re.value.amount != null) ? (u(), ve(Rv, {
               key: 6,
               record: Re.value,
               module: e.module,
@@ -10081,7 +10081,7 @@ const Nm = { class: "contacts" }, jm = { class: "op-actions" }, qm = { class: "p
                 "data-action": Ce.key,
                 key: Ce.key,
                 disabled: d.value,
-                onClick: (Ne) => ze(Ce, Re.value)
+                onClick: (Ne) => He(Ce, Re.value)
               }, f(Ce.title), 9, pp))), 128))
             ])) : P("", !0)
           ], 64)) : P("", !0)
@@ -10104,30 +10104,30 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       { api: "Country", title: e.t("کشورها", "Countries"), code: "isoCode", caption: e.t("کد ISO", "ISO code") },
       { api: "Province", title: e.t("استان‌ها", "Provinces"), code: "code", caption: e.t("کد استان", "Province code") },
       { api: "City", title: e.t("شهرها", "Cities") }
-    ], l = T([]), a = T([]), n = T(!1), i = T(""), s = T(""), o = T({}), c = T(!1), r = T(!1), d = le(() => l.value.map(as)), h = le(() => t[e.depth]), p = le(() => [{ key: "name", label: e.t("نام", "Name"), width: 260 }, ...e.depth ? [{ key: "parent", label: e.depth === 1 ? e.t("کشور", "Country") : e.t("استان و کشور", "Province and country"), width: 210 }] : [], ...h.value.code ? [{ key: h.value.code, label: h.value.caption, width: 140 }] : []]);
-    async function y(U, R = "GET", x) {
-      const B = await fetch("/v1/api/" + U, { method: R, headers: { "X-Carvanak": "1", "Content-Type": "application/json" }, body: x && JSON.stringify(x) });
+    ], l = T([]), a = T([]), n = T(!1), i = T(""), s = T(""), o = T({}), c = T(!1), r = T(!1), d = te(() => l.value.map(as)), h = te(() => t[e.depth]), p = te(() => [{ key: "name", label: e.t("نام", "Name"), width: 260 }, ...e.depth ? [{ key: "parent", label: e.depth === 1 ? e.t("کشور", "Country") : e.t("استان و کشور", "Province and country"), width: 210 }] : [], ...h.value.code ? [{ key: h.value.code, label: h.value.caption, width: 140 }] : []]);
+    async function g(U, R = "GET", V) {
+      const B = await fetch("/v1/api/" + U, { method: R, headers: { "X-Carvanak": "1", "Content-Type": "application/json" }, body: V && JSON.stringify(V) });
       if (!B.ok) throw Error(B.status === 409 ? e.t("نام تکراری است یا رکورد وابسته دارد.", "Duplicate or linked record.") : e.t("درخواست انجام نشد. اطلاعات و مجوز را بررسی کنید.", "Check input and permissions."));
       return R === "GET" ? B.json() : null;
     }
-    let g;
-    async function w() {
-      g == null || g.abort();
-      const U = g = new AbortController(), R = e.depth;
+    let y;
+    async function $() {
+      y == null || y.abort();
+      const U = y = new AbortController(), R = e.depth;
       n.value = !0, i.value = "";
       try {
-        const [x, B] = await Promise.all([Fn(t[R].api, U.signal), R ? Fn(t[R - 1].api, U.signal) : []]);
+        const [V, B] = await Promise.all([Fn(t[R].api, U.signal), R ? Fn(t[R - 1].api, U.signal) : []]);
         if (U.signal.aborted) return;
-        a.value = x.map((N) => ({ ...N, parent: as(N.province || N.country || {}).label })), l.value = B;
+        a.value = V.map((N) => ({ ...N, parent: as(N.province || N.country || {}).label })), l.value = B;
       } catch {
         U.signal.aborted || (i.value = e.t("بارگیری موقعیت‌ها ناموفق بود.", "Could not load locations."));
       } finally {
-        U === g && (n.value = !1);
+        U === y && (n.value = !1);
       }
     }
-    function V(U = {}, R = !1) {
-      var x, B;
-      i.value = s.value = "", o.value = { ...U, parentId: ((x = U.province) == null ? void 0 : x.id) || ((B = U.country) == null ? void 0 : B.id) }, r.value = R, c.value = !0;
+    function C(U = {}, R = !1) {
+      var V, B;
+      i.value = s.value = "", o.value = { ...U, parentId: ((V = U.province) == null ? void 0 : V.id) || ((B = U.country) == null ? void 0 : B.id) }, r.value = R, c.value = !0;
     }
     async function b() {
       var D, se;
@@ -10137,40 +10137,40 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         i.value = e.t("نام را وارد کنید.", "Enter a name.");
         return;
       }
-      const { api: x, code: B } = h.value, N = l.value.find((ce) => ce.id === o.value.parentId);
+      const { api: V, code: B } = h.value, N = l.value.find((ce) => ce.id === o.value.parentId);
       if (e.depth && !N && !r.value) {
         i.value = e.t("والد را انتخاب کنید.", "Select a parent.");
         return;
       }
-      const K = { name: R.trim(), countryId: e.depth === 1 ? N == null ? void 0 : N.id : (D = N == null ? void 0 : N.country) == null ? void 0 : D.id, provinceId: e.depth === 2 ? N == null ? void 0 : N.id : void 0 };
-      B && (K[B] = ((se = o.value[B]) == null ? void 0 : se.trim()) || null), n.value = !0;
+      const J = { name: R.trim(), countryId: e.depth === 1 ? N == null ? void 0 : N.id : (D = N == null ? void 0 : N.country) == null ? void 0 : D.id, provinceId: e.depth === 2 ? N == null ? void 0 : N.id : void 0 };
+      B && (J[B] = ((se = o.value[B]) == null ? void 0 : se.trim()) || null), n.value = !0;
       try {
-        await y(x + (U ? "/" + U : ""), r.value ? "DELETE" : U ? "PUT" : "POST", r.value ? void 0 : K), c.value = !1, s.value = r.value ? e.t("حذف شد.", "Deleted.") : e.t("ذخیره شد.", "Saved.");
+        await g(V + (U ? "/" + U : ""), r.value ? "DELETE" : U ? "PUT" : "POST", r.value ? void 0 : J), c.value = !1, s.value = r.value ? e.t("حذف شد.", "Deleted.") : e.t("ذخیره شد.", "Saved.");
       } catch (ce) {
         i.value = ce.message;
         return;
       } finally {
         n.value = !1;
       }
-      await w();
+      await $();
     }
     return (U, R) => (u(), m("details", {
       id: e.anchor,
       class: "places",
-      onToggle: R[8] || (R[8] = je((x) => x.target.open && w(), ["self"]))
+      onToggle: R[8] || (R[8] = je((V) => V.target.open && $(), ["self"]))
     }, [
       v("summary", null, f(h.value.title), 1),
       c.value ? P("", !0) : (u(), ve(Fl, {
         key: 0,
         tone: "danger",
         message: i.value,
-        onDismiss: R[0] || (R[0] = (x) => i.value = "")
+        onDismiss: R[0] || (R[0] = (V) => i.value = "")
       }, null, 8, ["message"])),
       M(Fl, {
         tone: "success",
         message: s.value,
         duration: 5e3,
-        onDismiss: R[1] || (R[1] = (x) => s.value = "")
+        onDismiss: R[1] || (R[1] = (V) => s.value = "")
       }, null, 8, ["message"]),
       (u(), ve(Vl, {
         "action-width": 170,
@@ -10189,28 +10189,28 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           M(at, {
             class: "add-action",
             disabled: n.value,
-            onClick: R[2] || (R[2] = (x) => V())
+            onClick: R[2] || (R[2] = (V) => C())
           }, {
             default: oe(() => [
-              J(f(e.t("افزودن", "Add")), 1)
+              W(f(e.t("افزودن", "Add")), 1)
             ]),
             _: 1
           }, 8, ["disabled"])
         ]),
-        actions: oe(({ row: x }) => [
+        actions: oe(({ row: V }) => [
           v("div", wp, [
             M(xt, {
               icon: "pencil",
               label: e.t("ویرایش", "Edit"),
               disabled: n.value,
-              onClick: (B) => V(x)
+              onClick: (B) => C(V)
             }, null, 8, ["label", "disabled", "onClick"]),
             M(xt, {
               icon: "trash",
               tone: "danger",
               label: e.t("حذف", "Delete"),
               disabled: n.value,
-              onClick: (B) => V(x, !0)
+              onClick: (B) => C(V, !0)
             }, null, 8, ["label", "disabled", "onClick"])
           ])
         ]),
@@ -10219,8 +10219,8 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       M(Kt, {
         modelValue: c.value,
         "onUpdate:modelValue": [
-          R[6] || (R[6] = (x) => c.value = x),
-          R[7] || (R[7] = (x) => i.value = "")
+          R[6] || (R[6] = (V) => c.value = V),
+          R[7] || (R[7] = (V) => i.value = "")
         ],
         title: h.value.title
       }, {
@@ -10233,14 +10233,14 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               tone: "danger"
             }, {
               default: oe(() => [
-                J(f(i.value), 1)
+                W(f(i.value), 1)
               ]),
               _: 1
             })) : P("", !0),
             r.value ? (u(), m("p", Cp, f(o.value.name) + " · " + f(e.t("این رکورد حذف شود؟", "Delete this record?")), 1)) : (u(), m(q, { key: 2 }, [
               M(Ze, {
                 modelValue: o.value.name,
-                "onUpdate:modelValue": R[3] || (R[3] = (x) => o.value.name = x),
+                "onUpdate:modelValue": R[3] || (R[3] = (V) => o.value.name = V),
                 name: "name",
                 label: e.t("نام", "Name"),
                 required: "",
@@ -10249,7 +10249,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               e.depth ? (u(), ve(Ht, {
                 key: 0,
                 modelValue: o.value.parentId,
-                "onUpdate:modelValue": R[4] || (R[4] = (x) => o.value.parentId = x),
+                "onUpdate:modelValue": R[4] || (R[4] = (V) => o.value.parentId = V),
                 label: e.depth === 1 ? e.t("کشور", "Country") : e.t("استان و کشور", "Province and country"),
                 searchable: "",
                 required: "",
@@ -10260,7 +10260,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               h.value.code ? (u(), ve(Ze, {
                 key: 2,
                 modelValue: o.value[h.value.code],
-                "onUpdate:modelValue": R[5] || (R[5] = (x) => o.value[h.value.code] = x),
+                "onUpdate:modelValue": R[5] || (R[5] = (V) => o.value[h.value.code] = V),
                 name: h.value.code,
                 label: h.value.caption,
                 dir: "ltr"
@@ -10272,7 +10272,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               busy: n.value
             }, {
               default: oe(() => [
-                J(f(r.value ? e.t("تأیید حذف", "Confirm deletion") : e.t("ثبت موقعیت", "Save location")), 1)
+                W(f(r.value ? e.t("تأیید حذف", "Confirm deletion") : e.t("ثبت موقعیت", "Save location")), 1)
               ]),
               _: 1
             }, 8, ["tone", "busy"])
@@ -10314,7 +10314,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
   },
   emits: ["pick"],
   setup(e, { emit: t }) {
-    const l = t, a = T([]), n = T([]), i = T(0), s = T(0), o = T(0), c = T(0), r = T(""), d = T(""), h = T(!1), p = T(!1), y = T(""), g = T(""), w = T(!1), V = T(), b = T(), U = T(""), R = T(!!e.picker), x = (he) => "/media/library/" + he;
+    const l = t, a = T([]), n = T([]), i = T(0), s = T(0), o = T(0), c = T(0), r = T(""), d = T(""), h = T(!1), p = T(!1), g = T(""), y = T(""), $ = T(!1), C = T(), b = T(), U = T(""), R = T(!!e.picker), V = (he) => "/media/library/" + he;
     function B(he) {
       return he < 1024 ? he.toLocaleString(e.t("fa", "en")) + " B" : Intl.NumberFormat(document.documentElement.lang, {
         maximumFractionDigits: 1
@@ -10322,26 +10322,26 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         he >= 1073741824 ? he / 1073741824 : he >= 1048576 ? he / 1048576 : he / 1024
       ) + (he >= 1073741824 ? " GiB" : he >= 1048576 ? " MiB" : " KiB");
     }
-    async function N(he, Y = "GET", te) {
-      const S = await fetch("/api/v1/media" + he, {
+    async function N(he, Y = "GET", le) {
+      const x = await fetch("/api/v1/media" + he, {
         method: Y,
         headers: {
           "X-Carvanak": "1",
-          "Content-Type": te instanceof Blob ? "application/octet-stream" : "application/json"
+          "Content-Type": le instanceof Blob ? "application/octet-stream" : "application/json"
         },
-        body: te,
+        body: le,
         cache: "no-store"
       });
-      if (!S.ok) throw S.status;
-      if (S.status !== 204) return S.json();
+      if (!x.ok) throw x.status;
+      if (x.status !== 204) return x.json();
     }
-    async function K(he) {
+    async function J(he) {
       if (!p.value) {
-        p.value = !0, y.value = "", g.value = "";
+        p.value = !0, g.value = "", y.value = "";
         try {
           await he();
         } catch (Y) {
-          const te = {
+          const le = {
             409: e.t(
               "پوشه تکراری یا پر است، فایل در استفاده است یا نسخه تغییر کرده است.",
               "In use, different access for duplicate or stale version."
@@ -10357,36 +10357,36 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               "Invalid name, folder or file."
             )
           };
-          y.value = te[Number(Y)] || e.t("درخواست انجام نشد.", "Request failed.");
+          g.value = le[Number(Y)] || e.t("درخواست انجام نشد.", "Request failed.");
         } finally {
           p.value = !1;
         }
       }
     }
-    const D = T([]), se = T(!1), ce = T(""), ge = T(""), G = T(!1), z = le(() => Array.from(new Set(n.value.flatMap((he) => he.split("/").map((Y, te, S) => S.slice(0, te + 1).join("/")))))), L = le(() => z.value.filter((he) => he.split("/").slice(0, -1).join("/") === d.value)), ie = le(() => d.value ? d.value.split("/").map((he, Y, te) => te.slice(0, Y + 1).join("/")) : []);
+    const D = T([]), se = T(!1), ce = T(""), ge = T(""), G = T(!1), z = te(() => Array.from(new Set(n.value.flatMap((he) => he.split("/").map((Y, le, x) => x.slice(0, le + 1).join("/")))))), L = te(() => z.value.filter((he) => he.split("/").slice(0, -1).join("/") === d.value)), ie = te(() => d.value ? d.value.split("/").map((he, Y, le) => le.slice(0, Y + 1).join("/")) : []);
     function ke(he) {
-      d.value = U.value = he, r.value = "", h.value = !1, K(() => C());
+      d.value = U.value = he, r.value = "", h.value = !1, J(() => w());
     }
     function X(he) {
       if (e.picker) return l("pick", he.id);
       if (!se.value) return We(he);
       D.value = D.value.includes(he) ? D.value.filter((Y) => Y !== he) : [...D.value, he];
     }
-    function $(he) {
-      y.value = "", ce.value = he, ge.value = he === "rename" ? d.value : he === "create" && d.value ? d.value + "/" : "", G.value = !0;
+    function S(he) {
+      g.value = "", ce.value = he, ge.value = he === "rename" ? d.value : he === "create" && d.value ? d.value + "/" : "", G.value = !0;
     }
     function I() {
-      K(async () => {
+      J(async () => {
         const he = ce.value === "move";
         await N("?organize=1", "POST", JSON.stringify({
           action: ce.value,
           source: he || ce.value === "create" ? "" : d.value,
           destination: ge.value.trim(),
-          files: he ? D.value.map(({ id: Y, revision: te }) => ({ id: Y, revision: te })) : []
-        })), d.value = U.value = ce.value === "remove" ? ie.value.at(-2) || "" : ge.value.trim(), G.value = se.value = !1, r.value = "", h.value = !1, await C(), g.value = e.t("تغییرات ذخیره شد.", "Changes saved.");
+          files: he ? D.value.map(({ id: Y, revision: le }) => ({ id: Y, revision: le })) : []
+        })), d.value = U.value = ce.value === "remove" ? ie.value.at(-2) || "" : ge.value.trim(), G.value = se.value = !1, r.value = "", h.value = !1, await w(), y.value = e.t("تغییرات ذخیره شد.", "Changes saved.");
       });
     }
-    async function C(he = 0) {
+    async function w(he = 0) {
       const Y = await N(
         "?" + new URLSearchParams({
           q: r.value,
@@ -10400,11 +10400,11 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
     }
     const k = T(), Z = T(0);
     let De = "";
-    function ze() {
-      location.hash === "#library" && !e.picker && K(() => C());
+    function He() {
+      location.hash === "#library" && !e.picker && J(() => w());
     }
-    Tt(() => window.addEventListener("hashchange", ze)), Gt(() => window.removeEventListener("hashchange", ze)), Tt(() => K(async () => {
-      await C();
+    Tt(() => window.addEventListener("hashchange", He)), Gt(() => window.removeEventListener("hashchange", He)), Tt(() => J(async () => {
+      await w();
       try {
         const he = await fi(e.picker);
         De = he.key, k.value = he.pending;
@@ -10413,7 +10413,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       }
     }));
     function Ue() {
-      K(async () => {
+      J(async () => {
         await Wa(De, k.value, N, () => {
         }, !0), k.value = void 0, b.value = void 0;
       });
@@ -10421,25 +10421,25 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
     function Pe() {
       var Y;
       const he = ((Y = k.value) == null ? void 0 : Y.file) || b.value;
-      he && K(async () => {
+      he && J(async () => {
         var A;
-        const te = ((A = k.value) == null ? void 0 : A.params) || { name: he.name, imageOnly: String(!!e.picker), public: String(R.value), folder: U.value };
+        const le = ((A = k.value) == null ? void 0 : A.params) || { name: he.name, imageOnly: String(!!e.picker), public: String(R.value), folder: U.value };
         if (!k.value && De && he.size > 0 && he.size <= 67108864 && crypto.randomUUID)
           try {
-            k.value = await Kf(De, he, te);
+            k.value = await Kf(De, he, le);
           } catch {
             De = "";
           }
-        const S = k.value ? await Wa(De, k.value, N, (j) => Z.value = j) : await Ha(() => N("?" + new URLSearchParams(te), "POST", he));
-        k.value = void 0, U.value = te.folder, r.value = "", d.value = U.value, h.value = !1, b.value = void 0, await C(), g.value = e.t("در کتابخانه موجود است · ", "Available in library · ") + S.name, e.picker && S.thumbnail && l("pick", S.id);
+        const x = k.value ? await Wa(De, k.value, N, (j) => Z.value = j) : await Ha(() => N("?" + new URLSearchParams(le), "POST", he));
+        k.value = void 0, U.value = le.folder, r.value = "", d.value = U.value, h.value = !1, b.value = void 0, await w(), y.value = e.t("در کتابخانه موجود است · ", "Available in library · ") + x.name, e.picker && x.thumbnail && l("pick", x.id);
       });
     }
     function We(he) {
-      y.value = "", V.value = { ...he }, w.value = !0;
+      g.value = "", C.value = { ...he }, $.value = !0;
     }
     async function et(he = !1) {
-      const Y = V.value;
-      he && !await Jt(e.t("فایل حذف شود؟ ", "Delete file? ") + Y.name) || K(async () => {
+      const Y = C.value;
+      he && !await Jt(e.t("فایل حذف شود؟ ", "Delete file? ") + Y.name) || J(async () => {
         await N(
           "/" + Y.id,
           he ? "DELETE" : "PUT",
@@ -10450,7 +10450,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             alt: Y.alt,
             revision: Y.revision
           })
-        ), w.value = !1, await C(), g.value = e.t("انجام شد.", "Done.");
+        ), $.value = !1, await w(), y.value = e.t("انجام شد.", "Done.");
       });
     }
     return (he, Y) => (u(), m("div", Pp, [
@@ -10492,7 +10492,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       }, [
         M(vi, {
           modelValue: b.value,
-          "onUpdate:modelValue": Y[0] || (Y[0] = (te) => b.value = te),
+          "onUpdate:modelValue": Y[0] || (Y[0] = (le) => b.value = le),
           disabled: p.value,
           accept: e.picker ? "image/png,image/jpeg,image/webp" : void 0,
           label: e.t("انتخاب فایل", "Choose file")
@@ -10500,7 +10500,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         M(Ze, {
           label: e.t("پوشهٔ مقصد", "Destination folder"),
           modelValue: U.value,
-          "onUpdate:modelValue": Y[1] || (Y[1] = (te) => U.value = te),
+          "onUpdate:modelValue": Y[1] || (Y[1] = (le) => U.value = le),
           dir: "ltr",
           class: "folder-path",
           placeholder: "products/summer"
@@ -10509,10 +10509,10 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           key: 0,
           kind: "switch",
           modelValue: R.value,
-          "onUpdate:modelValue": Y[2] || (Y[2] = (te) => R.value = te)
+          "onUpdate:modelValue": Y[2] || (Y[2] = (le) => R.value = le)
         }, {
           default: oe(() => [
-            J(f(e.t("دسترسی عمومی", "Public")), 1)
+            W(f(e.t("دسترسی عمومی", "Public")), 1)
           ]),
           _: 1
         }, 8, ["modelValue"])),
@@ -10529,34 +10529,34 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         v("button", {
           class: "add-action",
           disabled: p.value,
-          onClick: Y[3] || (Y[3] = (te) => $("create"))
+          onClick: Y[3] || (Y[3] = (le) => S("create"))
         }, f(e.t("پوشهٔ جدید", "New folder")), 9, qp),
         d.value ? (u(), m("button", {
           key: 0,
           disabled: p.value,
-          onClick: Y[4] || (Y[4] = (te) => $("rename"))
+          onClick: Y[4] || (Y[4] = (le) => S("rename"))
         }, f(e.t("تغییر مسیر پوشه", "Rename folder")), 9, Dp)) : P("", !0),
         d.value && !L.value.length && !o.value ? (u(), m("button", {
           key: 1,
           disabled: p.value,
-          onClick: Y[5] || (Y[5] = (te) => $("remove"))
+          onClick: Y[5] || (Y[5] = (le) => S("remove"))
         }, f(e.t("حذف پوشهٔ خالی", "Remove empty folder")), 9, Lp)) : P("", !0),
         v("button", {
           disabled: p.value,
           "aria-pressed": se.value,
-          onClick: Y[6] || (Y[6] = (te) => {
+          onClick: Y[6] || (Y[6] = (le) => {
             se.value = !se.value, D.value = [];
           })
         }, f(se.value ? e.t("لغو انتخاب", "Cancel") : e.t("انتخاب چند فایل", "Select files")), 9, Fp),
         D.value.length ? (u(), m("button", {
           key: 2,
           disabled: p.value,
-          onClick: Y[7] || (Y[7] = (te) => $("move"))
+          onClick: Y[7] || (Y[7] = (le) => S("move"))
         }, f(e.t("انتقال", "Move")) + " · " + f(D.value.length.toLocaleString(e.t("fa", "en"))), 9, Bp)) : P("", !0)
       ])),
       M(Kt, {
         modelValue: G.value,
-        "onUpdate:modelValue": Y[10] || (Y[10] = (te) => G.value = te),
+        "onUpdate:modelValue": Y[10] || (Y[10] = (le) => G.value = le),
         title: e.t("مدیریت پوشه‌ها", "Manage folders")
       }, {
         default: oe(() => [
@@ -10565,19 +10565,19 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             onSubmit: je(I, ["prevent"])
           }, [
             ce.value === "remove" ? (u(), m("p", zp, [
-              J(f(e.t("پوشهٔ خالی حذف شود؟", "Delete empty folder?")) + " ", 1),
+              W(f(e.t("پوشهٔ خالی حذف شود؟", "Delete empty folder?")) + " ", 1),
               v("bdi", null, f(d.value), 1)
             ])) : ce.value === "move" ? (u(), m("label", Hp, [
-              J(f(e.t("مقصد", "Destination")), 1),
+              W(f(e.t("مقصد", "Destination")), 1),
               M(Qe, null, {
                 default: oe(() => [
                   be(v("select", {
-                    "onUpdate:modelValue": Y[8] || (Y[8] = (te) => ge.value = te),
+                    "onUpdate:modelValue": Y[8] || (Y[8] = (le) => ge.value = le),
                     dir: "ltr",
                     class: "folder-path"
                   }, [
                     v("option", Wp, f(e.t("ریشه", "Root")), 1),
-                    (u(!0), m(q, null, ue(z.value, (te) => (u(), m("option", { key: te }, f(te), 1))), 128))
+                    (u(!0), m(q, null, ue(z.value, (le) => (u(), m("option", { key: le }, f(le), 1))), 128))
                   ], 512), [
                     [nt, ge.value]
                   ])
@@ -10587,14 +10587,14 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             ])) : (u(), ve(Ze, {
               key: 2,
               modelValue: ge.value,
-              "onUpdate:modelValue": Y[9] || (Y[9] = (te) => ge.value = te),
+              "onUpdate:modelValue": Y[9] || (Y[9] = (le) => ge.value = le),
               dir: "ltr",
               class: "folder-path",
               label: e.t("مسیر جدید پوشه", "New folder path"),
               required: "",
               maxlength: "180"
             }, null, 8, ["modelValue", "label"])),
-            y.value ? (u(), m("p", Kp, f(y.value), 1)) : P("", !0),
+            g.value ? (u(), m("p", Kp, f(g.value), 1)) : P("", !0),
             v("button", { disabled: p.value }, f(ce.value === "remove" ? e.t("حذف", "Delete") : e.t("ذخیره", "Save")), 9, Jp)
           ], 32)
         ]),
@@ -10605,39 +10605,39 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         class: "folder-strip",
         "aria-label": e.t("پوشه‌ها", "Folders")
       }, [
-        (u(!0), m(q, null, ue(["", ...ie.value, ...L.value], (te) => (u(), m("button", {
+        (u(!0), m(q, null, ue(["", ...ie.value, ...L.value], (le) => (u(), m("button", {
           type: "button",
-          "aria-pressed": d.value === te,
+          "aria-pressed": d.value === le,
           disabled: p.value,
-          onClick: (S) => ke(te)
+          onClick: (x) => ke(le)
         }, [
-          M(He, {
+          M(ze, {
             name: "folder-open",
             size: 17
           }),
-          J(f(te.split("/").pop() || e.t("همهٔ فایل‌ها", "All files")), 1)
+          W(f(le.split("/").pop() || e.t("همهٔ فایل‌ها", "All files")), 1)
         ], 8, Xp))), 256))
       ], 8, Gp)) : P("", !0),
       v("form", {
         class: "media-tools media-search",
-        onSubmit: Y[15] || (Y[15] = je((te) => K(() => C()), ["prevent"]))
+        onSubmit: Y[15] || (Y[15] = je((le) => J(() => w()), ["prevent"]))
       }, [
         M(Ze, {
           modelValue: r.value,
-          "onUpdate:modelValue": Y[11] || (Y[11] = (te) => r.value = te),
+          "onUpdate:modelValue": Y[11] || (Y[11] = (le) => r.value = le),
           type: "search",
           label: e.t("نام یا متن جایگزین", "Name or alt text")
         }, null, 8, ["modelValue", "label"]),
         v("label", null, [
-          J(f(e.t("پوشه", "Folder")), 1),
+          W(f(e.t("پوشه", "Folder")), 1),
           M(Qe, null, {
             default: oe(() => [
               be(v("select", {
-                "onUpdate:modelValue": Y[12] || (Y[12] = (te) => d.value = te),
-                onChange: Y[13] || (Y[13] = (te) => ke(d.value))
+                "onUpdate:modelValue": Y[12] || (Y[12] = (le) => d.value = le),
+                onChange: Y[13] || (Y[13] = (le) => ke(d.value))
               }, [
                 v("option", Yp, f(e.t("همه", "All")), 1),
-                (u(!0), m(q, null, ue(z.value, (te) => (u(), m("option", { key: te }, f(te), 1))), 128))
+                (u(!0), m(q, null, ue(z.value, (le) => (u(), m("option", { key: le }, f(le), 1))), 128))
               ], 544), [
                 [nt, d.value]
               ])
@@ -10647,35 +10647,35 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         ]),
         M(cl, {
           modelValue: h.value,
-          "onUpdate:modelValue": Y[14] || (Y[14] = (te) => h.value = te)
+          "onUpdate:modelValue": Y[14] || (Y[14] = (le) => h.value = le)
         }, {
           default: oe(() => [
-            J(f(e.t("بدون ارجاع", "Unlinked")), 1)
+            W(f(e.t("بدون ارجاع", "Unlinked")), 1)
           ]),
           _: 1
         }, 8, ["modelValue"]),
         v("button", { disabled: p.value }, f(e.t("جست‌وجو در رسانه", "Find media")), 9, Qp)
       ], 32),
-      y.value && !w.value && !G.value ? (u(), m("p", Zp, f(y.value), 1)) : P("", !0),
-      v("p", _p, f(p.value ? e.t("در حال پردازش…", "Working…") : g.value), 1),
+      g.value && !$.value && !G.value ? (u(), m("p", Zp, f(g.value), 1)) : P("", !0),
+      v("p", _p, f(p.value ? e.t("در حال پردازش…", "Working…") : y.value), 1),
       v("div", ey, [
-        (u(!0), m(q, null, ue(a.value, (te) => (u(), m("button", {
-          key: te.id,
+        (u(!0), m(q, null, ue(a.value, (le) => (u(), m("button", {
+          key: le.id,
           type: "button",
           class: "asset",
-          "aria-pressed": se.value ? D.value.includes(te) : void 0,
-          onClick: (S) => X(te)
+          "aria-pressed": se.value ? D.value.includes(le) : void 0,
+          onClick: (x) => X(le)
         }, [
-          se.value ? (u(), m("span", ly, f(D.value.includes(te) ? e.t("✓ انتخاب شد", "✓ Selected") : e.t("انتخاب", "Select")), 1)) : P("", !0),
-          te.thumbnail ? (u(), m("img", {
+          se.value ? (u(), m("span", ly, f(D.value.includes(le) ? e.t("✓ انتخاب شد", "✓ Selected") : e.t("انتخاب", "Select")), 1)) : P("", !0),
+          le.thumbnail ? (u(), m("img", {
             key: 1,
-            src: x(te.id) + "?thumb=1",
-            alt: te.alt,
+            src: V(le.id) + "?thumb=1",
+            alt: le.alt,
             loading: "lazy"
-          }, null, 8, ay)) : (u(), m("bdi", ny, f(te.mime), 1)),
-          Y[25] || (Y[25] = J()),
-          v("bdi", null, f(te.name), 1),
-          v("small", null, f(te.public ? e.t("عمومی", "Public") : e.t("خصوصی", "Private")) + " · " + f(B(te.size + te.thumbnail)) + " · " + f(te.references) + " " + f(e.t("ارجاع", "links")), 1)
+          }, null, 8, ay)) : (u(), m("bdi", ny, f(le.mime), 1)),
+          Y[25] || (Y[25] = W()),
+          v("bdi", null, f(le.name), 1),
+          v("small", null, f(le.public ? e.t("عمومی", "Public") : e.t("خصوصی", "Private")) + " · " + f(B(le.size + le.thumbnail)) + " · " + f(le.references) + " " + f(e.t("ارجاع", "links")), 1)
         ], 8, ty))), 128))
       ]),
       !o.value && !p.value ? (u(), m("p", iy, f(e.t("فایلی پیدا نشد.", "No files found.")), 1)) : P("", !0),
@@ -10683,68 +10683,68 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         v("button", {
           type: "button",
           disabled: !c.value,
-          onClick: Y[16] || (Y[16] = (te) => K(() => C(c.value - 30)))
+          onClick: Y[16] || (Y[16] = (le) => J(() => w(c.value - 30)))
         }, f(e.t("قبلی", "Previous")), 9, oy),
         v("button", {
           type: "button",
           disabled: c.value + 30 >= o.value,
-          onClick: Y[17] || (Y[17] = (te) => K(() => C(c.value + 30)))
+          onClick: Y[17] || (Y[17] = (le) => J(() => w(c.value + 30)))
         }, f(e.t("بعدی", "Next")), 9, uy)
       ])) : P("", !0),
       M(Kt, {
-        modelValue: w.value,
-        "onUpdate:modelValue": Y[24] || (Y[24] = (te) => w.value = te),
+        modelValue: $.value,
+        "onUpdate:modelValue": Y[24] || (Y[24] = (le) => $.value = le),
         title: e.t("مشخصات فایل", "File details")
       }, {
         default: oe(() => [
-          V.value ? (u(), m("form", {
+          C.value ? (u(), m("form", {
             key: 0,
-            onSubmit: Y[23] || (Y[23] = je((te) => et(), ["prevent"]))
+            onSubmit: Y[23] || (Y[23] = je((le) => et(), ["prevent"]))
           }, [
-            v("bdi", null, f(V.value.id), 1),
-            V.value.thumbnail ? (u(), m("img", {
+            v("bdi", null, f(C.value.id), 1),
+            C.value.thumbnail ? (u(), m("img", {
               key: 0,
-              src: x(V.value.id) + "?thumb=1",
-              alt: V.value.alt
+              src: V(C.value.id) + "?thumb=1",
+              alt: C.value.alt
             }, null, 8, ry)) : P("", !0),
             M(Ze, {
               required: "",
-              modelValue: V.value.name,
-              "onUpdate:modelValue": Y[18] || (Y[18] = (te) => V.value.name = te),
+              modelValue: C.value.name,
+              "onUpdate:modelValue": Y[18] || (Y[18] = (le) => C.value.name = le),
               label: e.t("نام فایل", "File name")
             }, null, 8, ["modelValue", "label"]),
             M(Ze, {
-              modelValue: V.value.folder,
-              "onUpdate:modelValue": Y[19] || (Y[19] = (te) => V.value.folder = te),
+              modelValue: C.value.folder,
+              "onUpdate:modelValue": Y[19] || (Y[19] = (le) => C.value.folder = le),
               dir: "ltr",
               class: "folder-path",
               label: e.t("پوشه", "Folder")
             }, null, 8, ["modelValue", "label"]),
             M(Ze, {
-              modelValue: V.value.alt,
-              "onUpdate:modelValue": Y[20] || (Y[20] = (te) => V.value.alt = te),
+              modelValue: C.value.alt,
+              "onUpdate:modelValue": Y[20] || (Y[20] = (le) => C.value.alt = le),
               label: e.t("متن جایگزین", "Alt text")
             }, null, 8, ["modelValue", "label"]),
             M(cl, {
-              modelValue: V.value.public,
-              "onUpdate:modelValue": Y[21] || (Y[21] = (te) => V.value.public = te),
-              disabled: !!V.value.references
+              modelValue: C.value.public,
+              "onUpdate:modelValue": Y[21] || (Y[21] = (le) => C.value.public = le),
+              disabled: !!C.value.references
             }, {
               default: oe(() => [
-                J(f(e.t("دسترسی عمومی", "Public")), 1)
+                W(f(e.t("دسترسی عمومی", "Public")), 1)
               ]),
               _: 1
             }, 8, ["modelValue", "disabled"]),
             v("a", {
-              href: x(V.value.id) + "?download=1"
+              href: V(C.value.id) + "?download=1"
             }, f(e.t("دریافت فایل", "Download")), 9, dy),
-            y.value ? (u(), m("p", cy, f(y.value), 1)) : P("", !0),
+            g.value ? (u(), m("p", cy, f(g.value), 1)) : P("", !0),
             v("button", { disabled: p.value }, f(e.t("ذخیرهٔ فایل", "Save file")), 9, fy),
             v("button", {
               class: "link",
               type: "button",
-              disabled: p.value || !!V.value.references,
-              onClick: Y[22] || (Y[22] = (te) => et(!0))
+              disabled: p.value || !!C.value.references,
+              onClick: Y[22] || (Y[22] = (le) => et(!0))
             }, f(e.t("حذف فایل", "Delete file")), 9, vy)
           ], 32)) : P("", !0)
         ]),
@@ -10821,12 +10821,12 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       mobile: e.t("موبایل", "Mobile"),
       account: e.t("حساب", "Account"),
       footer: e.t("پایین سایت", "Footer")
-    }, i = T([]), s = T([]), o = T([]), c = T([]), r = T({}), d = T("page"), h = T("header"), p = T(!1), y = T(""), g = T(""), w = T(""), V = T(""), b = T({}), U = T({}), R = {
+    }, i = T([]), s = T([]), o = T([]), c = T([]), r = T({}), d = T("page"), h = T("header"), p = T(!1), g = T(""), y = T(""), $ = T(""), C = T(""), b = T({}), U = T({}), R = {
       start: e.t("شروع انتشار", "Publish from"),
       end: e.t("پایان نمایش", "Hide from")
     };
-    function x($) {
-      const I = $ ? { ...i.value.find((C) => C.id === $.id) || $ } : t ? {
+    function V(S) {
+      const I = S ? { ...i.value.find((w) => w.id === S.id) || S } : t ? {
         location: h.value,
         kind: "link",
         target: "",
@@ -10847,18 +10847,18 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         image: "",
         published: !1,
         ...I
-      }, V.value = (I.tags || []).join("، ");
-      for (const C of Object.keys(R)) {
-        const k = I[C] ? new Date(I[C]) : null, Z = k ? new Date(k.getTime() - k.getTimezoneOffset() * 6e4).toISOString() : "";
-        b.value[C] = Z.slice(0, 10), U.value[C] = Z.slice(11, 16) || "00:00";
+      }, C.value = (I.tags || []).join("، ");
+      for (const w of Object.keys(R)) {
+        const k = I[w] ? new Date(I[w]) : null, Z = k ? new Date(k.getTime() - k.getTimezoneOffset() * 6e4).toISOString() : "";
+        b.value[w] = Z.slice(0, 10), U.value[w] = Z.slice(11, 16) || "00:00";
       }
     }
-    x();
-    async function B($, I = "GET", C) {
-      const k = await fetch($, {
+    V();
+    async function B(S, I = "GET", w) {
+      const k = await fetch(S, {
         method: I,
         headers: { "X-Carvanak": "1", "Content-Type": "application/json" },
-        body: C ? JSON.stringify(C) : void 0
+        body: w ? JSON.stringify(w) : void 0
       });
       if (!k.ok)
         throw new Error(
@@ -10872,181 +10872,181 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         );
       return k.status === 204 ? null : k.json();
     }
-    async function N($) {
+    async function N(S) {
       if (!p.value) {
-        p.value = !0, y.value = "";
+        p.value = !0, g.value = "";
         try {
-          await $();
+          await S();
         } catch (I) {
-          y.value = I.message;
+          g.value = I.message;
         } finally {
           p.value = !1;
         }
       }
     }
-    async function K() {
-      const [$, I, C] = await Promise.all([
+    async function J() {
+      const [S, I, w] = await Promise.all([
         B(l),
         B("/api/v1/catalog/taxonomy"),
         t ? B("/api/v1/content") : null
       ]);
-      i.value = $, o.value = I.terms, s.value = C || $, await D();
+      i.value = S, o.value = I.terms, s.value = w || S, await D();
     }
     async function D() {
-      const $ = await B(
-        "/api/v1/catalog/groups?q=" + encodeURIComponent(w.value)
+      const S = await B(
+        "/api/v1/catalog/groups?q=" + encodeURIComponent($.value)
       ), I = c.value.filter(
-        (C) => {
+        (w) => {
           var k;
-          return r.value.target === C.id || ((k = r.value.products) == null ? void 0 : k.includes(C.id));
+          return r.value.target === w.id || ((k = r.value.products) == null ? void 0 : k.includes(w.id));
         }
       );
       c.value = [
-        ...new Map([...I, ...$].map((C) => [C.id, C])).values()
+        ...new Map([...I, ...S].map((w) => [w.id, w])).values()
       ];
     }
-    function se($) {
-      t ? h.value = $ : d.value = $, g.value = "", y.value = "", x();
+    function se(S) {
+      t ? h.value = S : d.value = S, y.value = "", g.value = "", V();
     }
-    const ce = le(
+    const ce = te(
       () => i.value.filter(
-        ($) => t ? $.location === h.value : $.kind === d.value
+        (S) => t ? S.location === h.value : S.kind === d.value
       )
     );
-    function ge($, I) {
-      const C = [$.title || $.name];
-      let k = $.parent;
-      for (; k && C.length < 10; ) {
+    function ge(S, I) {
+      const w = [S.title || S.name];
+      let k = S.parent;
+      for (; k && w.length < 10; ) {
         const Z = I.find((De) => De.id === k);
         if (!Z) break;
-        C.unshift(Z.title || Z.name), k = Z.parent;
+        w.unshift(Z.title || Z.name), k = Z.parent;
       }
-      return C.join(" / ");
+      return w.join(" / ");
     }
-    const G = le(() => {
-      const $ = t ? ce.value : i.value.filter((ze) => ze.kind === "category"), I = /* @__PURE__ */ new Map(), C = new Set($.map((ze) => ze.id));
-      for (const ze of $) {
-        const Ue = C.has(ze.parent) ? ze.parent : "";
-        I.has(Ue) || I.set(Ue, []), I.get(Ue).push(ze);
+    const G = te(() => {
+      const S = t ? ce.value : i.value.filter((He) => He.kind === "category"), I = /* @__PURE__ */ new Map(), w = new Set(S.map((He) => He.id));
+      for (const He of S) {
+        const Ue = w.has(He.parent) ? He.parent : "";
+        I.has(Ue) || I.set(Ue, []), I.get(Ue).push(He);
       }
       const k = [], Z = /* @__PURE__ */ new Set();
-      function De(ze, Ue, Pe) {
-        for (const We of (I.get(ze) || []).sort((et, he) => et.position - he.position || et.title.localeCompare(he.title, "fa"))) {
+      function De(He, Ue, Pe) {
+        for (const We of (I.get(He) || []).sort((et, he) => et.position - he.position || et.title.localeCompare(he.title, "fa"))) {
           if (Z.has(We.id)) continue;
           Z.add(We.id);
           const et = Pe || We.id === r.value.id;
-          k.push({ ...We, depth: Ue, omit: et, label: ge(We, $), branch: I.has(We.id) }), De(We.id, Ue + 1, et);
+          k.push({ ...We, depth: Ue, omit: et, label: ge(We, S), branch: I.has(We.id) }), De(We.id, Ue + 1, et);
         }
       }
       return De("", 0, !1), k;
-    }), z = le(() => G.value.filter(($) => !$.omit)), L = le(() => (t || d.value === "category" ? G.value : ce.value.map((I) => ({ ...I, label: ge(I, i.value), depth: 0 }))).filter((I) => Rt(I.label).includes(Rt(g.value))));
-    function ie($) {
-      const I = $ === "product" ? c.value : $ === "brand" || $ === "category" ? o.value.filter((k) => k.kind === $) : s.value.filter(
-        (k) => k.kind === ($ === "topic" ? "category" : $)
-      ), C = I.map((k) => ({ value: k.id, label: ge(k, I) }));
-      if ($ === "product")
+    }), z = te(() => G.value.filter((S) => !S.omit)), L = te(() => (t || d.value === "category" ? G.value : ce.value.map((I) => ({ ...I, label: ge(I, i.value), depth: 0 }))).filter((I) => Rt(I.label).includes(Rt(y.value))));
+    function ie(S) {
+      const I = S === "product" ? c.value : S === "brand" || S === "category" ? o.value.filter((k) => k.kind === S) : s.value.filter(
+        (k) => k.kind === (S === "topic" ? "category" : S)
+      ), w = I.map((k) => ({ value: k.id, label: ge(k, I) }));
+      if (S === "product")
         for (const k of t ? [r.value.target] : r.value.products || [])
-          k && !C.some((Z) => Z.value === k) && C.push({
+          k && !w.some((Z) => Z.value === k) && w.push({
             value: k,
             label: e.t("کالای انتخاب‌شده", "Selected product") + " · " + k.slice(0, 8)
           });
-      return C;
+      return w;
     }
-    async function ke($ = !1) {
-      if (!$ && document.querySelector("#" + e.module + " [aria-invalid=true]")) {
-        y.value = e.t("تاریخ را بررسی کنید.", "Check the date.");
+    async function ke(S = !1) {
+      if (!S && document.querySelector("#" + e.module + " [aria-invalid=true]")) {
+        g.value = e.t("تاریخ را بررسی کنید.", "Check the date.");
         return;
       }
       const I = { ...r.value };
-      delete I.label, !($ && !await Jt(e.t("این مورد حذف شود؟", "Delete this entry?"))) && N(async () => {
+      delete I.label, !(S && !await Jt(e.t("این مورد حذف شود؟", "Delete this entry?"))) && N(async () => {
         if (!t) {
-          I.tags = V.value.split(/[,،]/).map((C) => C.trim()).filter(Boolean);
-          for (const C of Object.keys(R))
-            I[C] = b.value[C] ? (/* @__PURE__ */ new Date(
-              b.value[C] + "T" + (U.value[C] || "00:00")
+          I.tags = C.value.split(/[,،]/).map((w) => w.trim()).filter(Boolean);
+          for (const w of Object.keys(R))
+            I[w] = b.value[w] ? (/* @__PURE__ */ new Date(
+              b.value[w] + "T" + (U.value[w] || "00:00")
             )).toISOString() : null;
         }
         await B(
           l + (I.id ? "/" + I.id : ""),
-          $ ? "DELETE" : I.id ? "PUT" : "POST",
-          $ ? { revision: I.revision } : I
-        ), x(), await K(), y.value = $ ? e.t("حذف شد", "Deleted") : e.t("ذخیره شد", "Saved");
+          S ? "DELETE" : I.id ? "PUT" : "POST",
+          S ? { revision: I.revision } : I
+        ), V(), await J(), g.value = S ? e.t("حذف شد", "Deleted") : e.t("ذخیره شد", "Saved");
       });
     }
-    function X($) {
+    function X(S) {
       return "/" + {
         article: "blog",
         category: "topics",
         page: "pages",
         collection: "collections"
-      }[$.kind] + "/" + encodeURIComponent($.slug);
+      }[S.kind] + "/" + encodeURIComponent(S.slug);
     }
-    return ($, I) => (u(), m("details", {
+    return (S, I) => (u(), m("details", {
       id: e.module,
       class: "tax publisher",
-      onToggle: I[25] || (I[25] = je((C) => C.target.open && N(K), ["self"]))
+      onToggle: I[25] || (I[25] = je((w) => w.target.open && N(J), ["self"]))
     }, [
       v("summary", null, f(t ? e.t("فهرست‌های فروشگاه", "Store menus") : e.t("محتوا و مجله", "Content and journal")), 1),
       v("nav", null, [
-        (u(!0), m(q, null, ue(t ? n : a, (C, k) => (u(), m("button", {
+        (u(!0), m(q, null, ue(t ? n : a, (w, k) => (u(), m("button", {
           "aria-pressed": k === (t ? h.value : d.value),
           onClick: (Z) => se(String(k))
-        }, f(C), 9, hy))), 256))
+        }, f(w), 9, hy))), 256))
       ]),
       v("div", py, [
         v("div", null, [
           be(v("input", {
             type: "search",
-            "onUpdate:modelValue": I[0] || (I[0] = (C) => g.value = C),
+            "onUpdate:modelValue": I[0] || (I[0] = (w) => y.value = w),
             placeholder: e.t("جست‌وجو در عنوان", "Find a title"),
             "aria-label": e.t("جست‌وجو در عنوان", "Find a title")
           }, null, 8, yy), [
-            [Be, g.value]
+            [Be, y.value]
           ]),
           v("div", gy, [
             v("button", {
               class: "link",
-              onClick: I[1] || (I[1] = (C) => x())
+              onClick: I[1] || (I[1] = (w) => V())
             }, f(e.t("＋ مورد جدید", "New entry")), 1),
             v("button", {
               class: "link",
-              onClick: I[2] || (I[2] = (C) => N(K))
+              onClick: I[2] || (I[2] = (w) => N(J))
             }, f(e.t("تازه‌سازی", "Refresh")), 1)
           ]),
           !L.value.length && !p.value ? (u(), m("p", by, f(e.t("هنوز موردی برای نمایش نیست.", "No entries to display.")), 1)) : P("", !0),
           v("ul", null, [
-            (u(!0), m(q, null, ue(L.value, (C) => (u(), m("li", {
-              key: C.id,
-              class: it({ child: C.depth }),
-              style: wl({ paddingInlineStart: Math.min(C.depth, 5) * 14 + "px" })
+            (u(!0), m(q, null, ue(L.value, (w) => (u(), m("li", {
+              key: w.id,
+              class: it({ child: w.depth }),
+              style: wl({ paddingInlineStart: Math.min(w.depth, 5) * 14 + "px" })
             }, [
               v("button", {
                 type: "button",
                 class: "link",
-                onClick: (k) => x(C),
-                "aria-pressed": r.value.id === C.id
+                onClick: (k) => V(w),
+                "aria-pressed": r.value.id === w.id
               }, [
                 v("bdi", {
-                  title: C.label
+                  title: w.label
                 }, [
-                  C.depth ? (u(), m("span", Cy, "↳ ")) : P("", !0),
-                  J(f(C.depth && !g.value ? C.title : C.label), 1)
+                  w.depth ? (u(), m("span", Cy, "↳ ")) : P("", !0),
+                  W(f(w.depth && !y.value ? w.title : w.label), 1)
                 ], 8, wy),
-                v("small", null, f(C.published ? C.start && Date.parse(C.start) > Date.now() ? e.t("زمان‌دار", "Scheduled") : C.end && Date.parse(C.end) <= Date.now() ? e.t("پایان‌یافته", "Expired") : e.t("فعال", "Enabled") : e.t("پیش‌نویس", "Draft")), 1)
+                v("small", null, f(w.published ? w.start && Date.parse(w.start) > Date.now() ? e.t("زمان‌دار", "Scheduled") : w.end && Date.parse(w.end) <= Date.now() ? e.t("پایان‌یافته", "Expired") : e.t("فعال", "Enabled") : e.t("پیش‌نویس", "Draft")), 1)
               ], 8, ky)
             ], 6))), 128))
           ])
         ]),
         (u(), m("form", {
-          onSubmit: I[24] || (I[24] = je((C) => ke(), ["prevent"])),
+          onSubmit: I[24] || (I[24] = je((w) => ke(), ["prevent"])),
           key: r.value.id || d.value + h.value
         }, [
           v("label", null, [
-            J(f(e.t("عنوان", "Title")), 1),
+            W(f(e.t("عنوان", "Title")), 1),
             be(v("input", {
               name: "editor-title",
               required: "",
-              "onUpdate:modelValue": I[3] || (I[3] = (C) => r.value.title = C),
+              "onUpdate:modelValue": I[3] || (I[3] = (w) => r.value.title = w),
               dir: "auto"
             }, null, 512), [
               [Be, r.value.title]
@@ -11054,17 +11054,17 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           ]),
           t ? (u(), m(q, { key: 0 }, [
             v("label", null, [
-              J(f(e.t("نوع مقصد", "Destination type")), 1),
+              W(f(e.t("نوع مقصد", "Destination type")), 1),
               M(Qe, null, {
                 default: oe(() => [
                   be(v("select", {
                     name: "destination",
-                    "onUpdate:modelValue": I[4] || (I[4] = (C) => r.value.kind = C),
-                    onChange: I[5] || (I[5] = (C) => {
+                    "onUpdate:modelValue": I[4] || (I[4] = (w) => r.value.kind = w),
+                    onChange: I[5] || (I[5] = (w) => {
                       r.value.target = "", r.value.auto = !1;
                     })
                   }, [
-                    (u(), m(q, null, ue(a, (C, k) => v("option", { value: k }, f(C), 9, $y)), 64))
+                    (u(), m(q, null, ue(a, (w, k) => v("option", { value: k }, f(w), 9, $y)), 64))
                   ], 544), [
                     [nt, r.value.kind]
                   ])
@@ -11073,11 +11073,11 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               })
             ]),
             r.value.kind === "link" ? (u(), m("label", Sy, [
-              J(f(e.t("پیوند داخلی یا HTTPS", "Path or HTTPS URL")), 1),
+              W(f(e.t("پیوند داخلی یا HTTPS", "Path or HTTPS URL")), 1),
               be(v("input", {
                 name: "target",
                 dir: "ltr",
-                "onUpdate:modelValue": I[6] || (I[6] = (C) => r.value.target = C),
+                "onUpdate:modelValue": I[6] || (I[6] = (w) => r.value.target = w),
                 required: "",
                 placeholder: "/blog"
               }, null, 512), [
@@ -11086,42 +11086,42 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             ])) : P("", !0)
           ], 64)) : (u(), m(q, { key: 1 }, [
             v("label", null, [
-              J(f(e.t(
+              W(f(e.t(
                 "نامک • خالی بماند از عنوان ساخته می‌شود",
                 "Slug • defaults to title"
               )), 1),
               be(v("input", {
                 name: "slug",
-                "onUpdate:modelValue": I[7] || (I[7] = (C) => r.value.slug = C),
+                "onUpdate:modelValue": I[7] || (I[7] = (w) => r.value.slug = w),
                 dir: "auto"
               }, null, 512), [
                 [Be, r.value.slug]
               ])
             ]),
             d.value === "banner" ? (u(), m("label", xy, [
-              J(f(e.t("پیوند بنر", "Banner URL")), 1),
+              W(f(e.t("پیوند بنر", "Banner URL")), 1),
               be(v("input", {
                 dir: "ltr",
-                "onUpdate:modelValue": I[8] || (I[8] = (C) => r.value.link = C)
+                "onUpdate:modelValue": I[8] || (I[8] = (w) => r.value.link = w)
               }, null, 512), [
                 [Be, r.value.link]
               ])
             ])) : (u(), m(q, { key: 1 }, [
               v("label", null, [
-                J(f(e.t("خلاصه و توضیح جست‌وجو", "Summary and search description")), 1),
+                W(f(e.t("خلاصه و توضیح جست‌وجو", "Summary and search description")), 1),
                 be(v("textarea", {
-                  "onUpdate:modelValue": I[9] || (I[9] = (C) => r.value.summary = C),
+                  "onUpdate:modelValue": I[9] || (I[9] = (w) => r.value.summary = w),
                   rows: "2"
                 }, null, 512), [
                   [Be, r.value.summary]
                 ])
               ]),
               v("label", null, [
-                J(f(e.t("متن", "Body")), 1),
+                W(f(e.t("متن", "Body")), 1),
                 be(v("textarea", {
                   name: "body",
                   dir: "auto",
-                  "onUpdate:modelValue": I[10] || (I[10] = (C) => r.value.body = C),
+                  "onUpdate:modelValue": I[10] || (I[10] = (w) => r.value.body = w),
                   rows: "6"
                 }, null, 512), [
                   [Be, r.value.body]
@@ -11130,19 +11130,19 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             ], 64)),
             d.value === "article" ? (u(), m(q, { key: 2 }, [
               v("label", null, [
-                J(f(e.t("نویسنده", "Author")), 1),
+                W(f(e.t("نویسنده", "Author")), 1),
                 be(v("input", {
-                  "onUpdate:modelValue": I[11] || (I[11] = (C) => r.value.author = C)
+                  "onUpdate:modelValue": I[11] || (I[11] = (w) => r.value.author = w)
                 }, null, 512), [
                   [Be, r.value.author]
                 ])
               ]),
               v("label", null, [
-                J(f(e.t("برچسب‌ها با ویرگول", "Comma-separated tags")), 1),
+                W(f(e.t("برچسب‌ها با ویرگول", "Comma-separated tags")), 1),
                 be(v("input", {
-                  "onUpdate:modelValue": I[12] || (I[12] = (C) => V.value = C)
+                  "onUpdate:modelValue": I[12] || (I[12] = (w) => C.value = w)
                 }, null, 512), [
-                  [Be, V.value]
+                  [Be, C.value]
                 ])
               ])
             ], 64)) : P("", !0)
@@ -11151,30 +11151,30 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             key: 2,
             searchable: "",
             modelValue: r.value.parent,
-            "onUpdate:modelValue": I[13] || (I[13] = (C) => r.value.parent = C),
+            "onUpdate:modelValue": I[13] || (I[13] = (w) => r.value.parent = w),
             label: t ? e.t("والد", "Parent") : e.t("دستهٔ بالادست", "Parent topic"),
-            options: [{ value: "", label: e.t("ریشه", "Root") }, ...z.value.map((C) => ({ label: C.label, value: C.id }))]
+            options: [{ value: "", label: e.t("ریشه", "Root") }, ...z.value.map((w) => ({ label: w.label, value: w.id }))]
           }, null, 8, ["modelValue", "label", "options"])) : P("", !0),
           (t ? r.value.kind === "product" : ["collection", "article", "page"].includes(d.value)) ? (u(), m(q, { key: 3 }, [
             v("div", Vy, [
               be(v("input", {
-                "onUpdate:modelValue": I[14] || (I[14] = (C) => w.value = C),
+                "onUpdate:modelValue": I[14] || (I[14] = (w) => $.value = w),
                 type: "search",
                 "aria-label": e.t("نام کالا", "Product name"),
-                onKeydown: I[15] || (I[15] = nl(je((C) => N(D), ["prevent"]), ["enter"]))
+                onKeydown: I[15] || (I[15] = nl(je((w) => N(D), ["prevent"]), ["enter"]))
               }, null, 40, Iy), [
-                [Be, w.value]
+                [Be, $.value]
               ]),
               v("button", {
                 type: "button",
                 class: "link",
-                onClick: I[16] || (I[16] = (C) => N(D))
+                onClick: I[16] || (I[16] = (w) => N(D))
               }, f(e.t("جست‌وجوی کالا", "Find products")), 1)
             ]),
             t ? P("", !0) : (u(), ve(Ht, {
               key: 0,
               modelValue: r.value.products,
-              "onUpdate:modelValue": I[17] || (I[17] = (C) => r.value.products = C),
+              "onUpdate:modelValue": I[17] || (I[17] = (w) => r.value.products = w),
               label: e.t("کالاهای مرتبط", "Linked products"),
               multiple: "",
               searchable: "",
@@ -11188,48 +11188,48 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               searchable: "",
               label: e.t("مقصد", "Destination"),
               modelValue: r.value.target,
-              "onUpdate:modelValue": I[18] || (I[18] = (C) => r.value.target = C),
+              "onUpdate:modelValue": I[18] || (I[18] = (w) => r.value.target = w),
               options: ie(r.value.kind),
               required: ""
             }, null, 8, ["label", "modelValue", "options"]),
             ["topic", "category"].includes(r.value.kind) ? (u(), m("label", Py, [
               be(v("input", {
                 type: "checkbox",
-                "onUpdate:modelValue": I[19] || (I[19] = (C) => r.value.auto = C)
+                "onUpdate:modelValue": I[19] || (I[19] = (w) => r.value.auto = w)
               }, null, 512), [
                 [Fa, r.value.auto]
               ]),
-              J(f(e.t("افزودن خودکار زیردسته‌ها", "Include descendants")), 1)
+              W(f(e.t("افزودن خودکار زیردسته‌ها", "Include descendants")), 1)
             ])) : P("", !0)
           ], 64)) : P("", !0),
           !t && d.value === "collection" ? (u(), m(q, { key: 5 }, [
-            (u(), m(q, null, ue(["category", "brand"], (C) => v("label", null, [
-              J(f(C === "category" ? e.t("دستهٔ کالا", "Product category") : e.t("برند", "Brand")), 1),
+            (u(), m(q, null, ue(["category", "brand"], (w) => v("label", null, [
+              W(f(w === "category" ? e.t("دستهٔ کالا", "Product category") : e.t("برند", "Brand")), 1),
               M(Qe, null, {
                 default: oe(() => [
                   be(v("select", {
-                    "onUpdate:modelValue": (k) => r.value[C] = k
+                    "onUpdate:modelValue": (k) => r.value[w] = k
                   }, [
                     I[26] || (I[26] = v("option", { value: "" }, "—", -1)),
-                    (u(!0), m(q, null, ue(ie(C), (k) => (u(), m("option", {
+                    (u(!0), m(q, null, ue(ie(w), (k) => (u(), m("option", {
                       value: k.value
                     }, f(k.label), 9, Uy))), 256))
                   ], 8, Ty), [
-                    [nt, r.value[C]]
+                    [nt, r.value[w]]
                   ])
                 ]),
                 _: 2
               }, 1024)
             ])), 64)),
             v("label", null, [
-              J(f(e.t(
+              W(f(e.t(
                 "سقف قیمت به ریال • صفر یعنی بدون سقف",
                 "Price ceiling in IRR • zero for none"
               )), 1),
               be(v("input", {
                 type: "number",
                 min: "0",
-                "onUpdate:modelValue": I[20] || (I[20] = (C) => r.value.maxPrice = C)
+                "onUpdate:modelValue": I[20] || (I[20] = (w) => r.value.maxPrice = w)
               }, null, 512), [
                 [
                   Be,
@@ -11240,32 +11240,32 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               ])
             ])
           ], 64)) : P("", !0),
-          (u(!0), m(q, null, ue(t ? ["image", "icon"] : d.value === "banner" ? ["image", "mobile"] : ["image"], (C) => (u(), m("div", Ay, [
-            r.value[C] ? (u(), m("img", {
+          (u(!0), m(q, null, ue(t ? ["image", "icon"] : d.value === "banner" ? ["image", "mobile"] : ["image"], (w) => (u(), m("div", Ay, [
+            r.value[w] ? (u(), m("img", {
               key: 0,
               width: "50",
               height: "50",
-              src: "/media/library/" + r.value[C] + "?thumb=1",
+              src: "/media/library/" + r.value[w] + "?thumb=1",
               alt: ""
             }, null, 8, Ey)) : P("", !0),
             M(Ka, {
               t: e.t,
-              label: C === "icon" ? e.t("انتخاب آیکون", "Pick icon") : C === "mobile" ? e.t("تصویر موبایل", "Mobile image") : e.t("انتخاب تصویر", "Pick image"),
-              onPick: (k) => r.value[C] = k
+              label: w === "icon" ? e.t("انتخاب آیکون", "Pick icon") : w === "mobile" ? e.t("تصویر موبایل", "Mobile image") : e.t("انتخاب تصویر", "Pick image"),
+              onPick: (k) => r.value[w] = k
             }, null, 8, ["t", "label", "onPick"]),
-            r.value[C] ? (u(), m("button", {
+            r.value[w] ? (u(), m("button", {
               key: 1,
               class: "link",
               type: "button",
-              onClick: (k) => r.value[C] = ""
+              onClick: (k) => r.value[w] = ""
             }, f(e.t("برداشتن", "Remove")), 9, Oy)) : P("", !0)
           ]))), 256)),
           v("label", null, [
-            J(f(e.t("ترتیب", "Position")), 1),
+            W(f(e.t("ترتیب", "Position")), 1),
             be(v("input", {
               type: "number",
               min: "0",
-              "onUpdate:modelValue": I[21] || (I[21] = (C) => r.value.position = C),
+              "onUpdate:modelValue": I[21] || (I[21] = (w) => r.value.position = w),
               required: ""
             }, null, 512), [
               [
@@ -11278,17 +11278,17 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           ]),
           t ? P("", !0) : (u(), m("details", Ry, [
             v("summary", null, f(e.t("زمان‌بندی به وقت دستگاه", "Schedule in device time")), 1),
-            (u(), m(q, null, ue(R, (C, k) => v("div", My, [
+            (u(), m(q, null, ue(R, (w, k) => v("div", My, [
               M(za, {
                 modelValue: b.value[k],
                 "onUpdate:modelValue": (Z) => b.value[k] = Z,
-                label: C,
+                label: w,
                 calendar: e.t("persian", "gregory")
               }, null, 8, ["modelValue", "onUpdate:modelValue", "label", "calendar"]),
               be(v("input", {
                 type: "time",
                 "onUpdate:modelValue": (Z) => U.value[k] = Z,
-                "aria-label": C
+                "aria-label": w
               }, null, 8, Ny), [
                 [Be, U.value[k]]
               ])
@@ -11298,11 +11298,11 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             be(v("input", {
               name: "published",
               type: "checkbox",
-              "onUpdate:modelValue": I[22] || (I[22] = (C) => r.value.published = C)
+              "onUpdate:modelValue": I[22] || (I[22] = (w) => r.value.published = w)
             }, null, 512), [
               [Fa, r.value.published]
             ]),
-            J(f(e.t("انتشار در فروشگاه", "Publish on storefront")), 1)
+            W(f(e.t("انتشار در فروشگاه", "Publish on storefront")), 1)
           ]),
           v("button", { disabled: p.value }, f(e.t("ذخیره تغییرها", "Save entry")), 9, qy),
           !t && r.value.id && r.value.published && d.value !== "banner" ? (u(), m("a", {
@@ -11316,9 +11316,9 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             type: "button",
             class: "link",
             disabled: p.value,
-            onClick: I[23] || (I[23] = (C) => ke(!0))
+            onClick: I[23] || (I[23] = (w) => ke(!0))
           }, f(e.t("حذف مورد", "Delete entry")), 9, Ly)) : P("", !0),
-          v("p", Fy, f(p.value ? e.t("در حال دریافت…", "Loading…") : y.value), 1)
+          v("p", Fy, f(p.value ? e.t("در حال دریافت…", "Loading…") : g.value), 1)
         ], 32))
       ])
     ], 40, my));
@@ -11377,7 +11377,7 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
   props: ["rows", "t"],
   emits: ["edit", "remove"],
   setup(e) {
-    var y, g;
+    var g, y;
     const t = e;
     function l() {
       window.location.hash = "products-new";
@@ -11389,47 +11389,47 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       { key: "stock", label: t.t("موجودی", "Stock"), width: 105 },
       { key: "state", label: t.t("وضعیت", "Status"), width: 115 },
       { key: "barcode", label: t.t("بارکد", "Barcode"), width: 130 }
-    ], o = new Set((g = (y = document.querySelector("#app")) == null ? void 0 : y.dataset.pages) == null ? void 0 : g.split(/\s+/)), c = T({}), r = T({});
+    ], o = new Set((y = (g = document.querySelector("#app")) == null ? void 0 : g.dataset.pages) == null ? void 0 : y.split(/\s+/)), c = T({}), r = T({});
     o.has("popular") && s.splice(4, 0, { key: "likes", label: t.t("علاقه‌مندی", "Saved"), width: 105 });
-    function d(w, V) {
-      location.hash = V + "?item=" + encodeURIComponent(w.id);
+    function d($, C) {
+      location.hash = C + "?item=" + encodeURIComponent($.id);
     }
-    async function h(w) {
+    async function h($) {
       var U, R;
-      const V = w.filter((x) => !(x.id in c.value)).map((x) => x.id);
-      if (o.has("popular") && V.length) {
-        for (const x of V) c.value[x] = "—";
-        fetch("/admin/api/popular-wishes?" + new URLSearchParams(V.map((x) => ["item", x]))).then((x) => x.ok ? x.json() : null).then((x) => {
-          if (x != null && x.counts) for (const B of V) c.value[B] = x.counts[B] ?? 0;
+      const C = $.filter((V) => !(V.id in c.value)).map((V) => V.id);
+      if (o.has("popular") && C.length) {
+        for (const V of C) c.value[V] = "—";
+        fetch("/admin/api/popular-wishes?" + new URLSearchParams(C.map((V) => ["item", V]))).then((V) => V.ok ? V.json() : null).then((V) => {
+          if (V != null && V.counts) for (const B of C) c.value[B] = V.counts[B] ?? 0;
         }).catch(() => {
         });
       }
       const b = new URLSearchParams();
-      for (const x of w) !x.photo && !(x.id in r.value) && (r.value[x.id] = null, b.append("preview", x.id));
+      for (const V of $) !V.photo && !(V.id in r.value) && (r.value[V.id] = null, b.append("preview", V.id));
       if (b.size)
         try {
-          const x = await fetch("/api/v1/catalog/variants?" + b);
-          if (!x.ok) throw Error();
-          for (const B of (await x.json()).rows) r.value[B.item.id] = ((R = (U = B.images) == null ? void 0 : U[0]) == null ? void 0 : R.url) || null;
+          const V = await fetch("/api/v1/catalog/variants?" + b);
+          if (!V.ok) throw Error();
+          for (const B of (await V.json()).rows) r.value[B.item.id] = ((R = (U = B.images) == null ? void 0 : U[0]) == null ? void 0 : R.url) || null;
         } catch {
         }
     }
-    const p = le(() => t.rows.map((w) => {
-      var V, b;
+    const p = te(() => t.rows.map(($) => {
+      var C, b;
       return {
-        likes: c.value[w.item.id] ?? "—",
-        id: w.item.id,
-        title: w.item.title,
-        code: w.item.code,
-        price: w.price / (i ? 10 : 1),
-        stock: w.item.totalInventory,
-        barcode: w.item.barcode,
-        photo: ((b = (V = w.images) == null ? void 0 : V[0]) == null ? void 0 : b.url) || r.value[w.item.id],
-        state: w.item.isActive ? w.item.isSellable ? w.item.totalInventory <= 0 ? t.t("ناموجود", "Sold out") : t.t("قابل فروش", "On sale") : t.t("توقف فروش", "Paused") : t.t("غیرفعال", "Inactive"),
-        source: w
+        likes: c.value[$.item.id] ?? "—",
+        id: $.item.id,
+        title: $.item.title,
+        code: $.item.code,
+        price: $.price / (i ? 10 : 1),
+        stock: $.item.totalInventory,
+        barcode: $.item.barcode,
+        photo: ((b = (C = $.images) == null ? void 0 : C[0]) == null ? void 0 : b.url) || r.value[$.item.id],
+        state: $.item.isActive ? $.item.isSellable ? $.item.totalInventory <= 0 ? t.t("ناموجود", "Sold out") : t.t("قابل فروش", "On sale") : t.t("توقف فروش", "Paused") : t.t("غیرفعال", "Inactive"),
+        source: $
       };
     }));
-    return (w, V) => (u(), ve(Vl, {
+    return ($, C) => (u(), ve(Vl, {
       "action-width": 198,
       onVisible: h,
       rows: p.value,
@@ -11446,10 +11446,10 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       toolbar: oe(() => [
         M(at, {
           class: "add-action",
-          onClick: V[0] || (V[0] = (b) => l())
+          onClick: C[0] || (C[0] = (b) => l())
         }, {
           default: oe(() => [
-            J(f(e.t("افزودن کالا", "Add product")), 1)
+            W(f(e.t("افزودن کالا", "Add product")), 1)
           ]),
           _: 1
         })
@@ -11460,10 +11460,10 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         }, f(b.state), 3)
       ]),
       "cell-price": oe(({ value: b }) => [
-        J(f(H(n).format(b)), 1)
+        W(f(H(n).format(b)), 1)
       ]),
       "cell-stock": oe(({ value: b }) => [
-        J(f(H(n).format(b)), 1)
+        W(f(H(n).format(b)), 1)
       ]),
       actions: oe(({ row: b }) => [
         v("div", mg, [
@@ -11483,13 +11483,13 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             class: "edit-product",
             icon: "pencil",
             label: e.t("ویرایش ", "Edit ") + b.title,
-            onClick: (U) => w.$emit("edit", b.source)
+            onClick: (U) => $.$emit("edit", b.source)
           }, null, 8, ["label", "onClick"]),
           M(xt, {
             icon: "trash",
             tone: "danger",
             label: e.t("حذف ", "Delete ") + b.title,
-            onClick: (U) => w.$emit("remove", b.source)
+            onClick: (U) => $.$emit("remove", b.source)
           }, null, 8, ["label", "onClick"])
         ])
       ]),
@@ -11499,13 +11499,13 @@ const gp = Vt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
 };
 function pg(e) {
   const t = T(""), l = T(), a = T([]), n = T([]), i = T(), s = T(""), o = T(!1);
-  async function c(y) {
-    if (!(o.value || !await Jt(e("این قلم حذف شود؟ ", "Delete this item? ") + y.item.title + " · " + y.item.code))) {
+  async function c(g) {
+    if (!(o.value || !await Jt(e("این قلم حذف شود؟ ", "Delete this item? ") + g.item.title + " · " + g.item.code))) {
       o.value = !0;
       try {
-        const g = await fetch("/v1/api/Item/" + encodeURIComponent(y.item.id), { method: "DELETE", headers: { "X-Carvanak": "1", "Content-Type": "application/json" } });
-        if (!g.ok) {
-          s.value = g.status === 409 ? e("کالا موجودی یا دادهٔ وابسته دارد.", "Item still in use.") : e("حذف انجام نشد. مجوز و وابستگی‌ها را بررسی کنید.", "Could not delete item.");
+        const y = await fetch("/v1/api/Item/" + encodeURIComponent(g.item.id), { method: "DELETE", headers: { "X-Carvanak": "1", "Content-Type": "application/json" } });
+        if (!y.ok) {
+          s.value = y.status === 409 ? e("کالا موجودی یا دادهٔ وابسته دارد.", "Item still in use.") : e("حذف انجام نشد. مجوز و وابستگی‌ها را بررسی کنید.", "Could not delete item.");
           return;
         }
         await r(), s.value = e("قلم حذف شد.", "Item deleted.");
@@ -11517,20 +11517,20 @@ function pg(e) {
     }
   }
   async function r() {
-    const y = await fetch("/api/v1/catalog/variants");
-    if (!y.ok) throw Error();
-    const g = await y.json();
-    a.value = g.rows, n.value = g.units;
+    const g = await fetch("/api/v1/catalog/variants");
+    if (!g.ok) throw Error();
+    const y = await g.json();
+    a.value = y.rows, n.value = y.units;
   }
   function d() {
-    var g;
-    const y = location.hash.slice(1);
-    if (y === "products" && (i.value = void 0), y.startsWith("products-edit-")) {
-      i.value = a.value.find((V) => V.item.id === y.slice(14)), l.value = void 0, t.value = "";
-      const w = i.value;
-      w && !((g = w.images) != null && g.length) && fetch("/api/v1/catalog/variants?preview=" + encodeURIComponent(w.item.id)).then((V) => V.json()).then((V) => {
+    var y;
+    const g = location.hash.slice(1);
+    if (g === "products" && (i.value = void 0), g.startsWith("products-edit-")) {
+      i.value = a.value.find((C) => C.item.id === g.slice(14)), l.value = void 0, t.value = "";
+      const $ = i.value;
+      $ && !((y = $.images) != null && y.length) && fetch("/api/v1/catalog/variants?preview=" + encodeURIComponent($.item.id)).then((C) => C.json()).then((C) => {
         var b, U, R;
-        i.value === w && (t.value = ((R = (U = (b = V.rows[0]) == null ? void 0 : b.images) == null ? void 0 : U[0]) == null ? void 0 : R.url) || "");
+        i.value === $ && (t.value = ((R = (U = (b = C.rows[0]) == null ? void 0 : b.images) == null ? void 0 : U[0]) == null ? void 0 : R.url) || "");
       }).catch(() => {
       });
     }
@@ -11542,31 +11542,31 @@ function pg(e) {
       s.value = e("فهرست را تازه کنید.", "Refresh the list.");
     }
   }), r().then(d).catch(() => s.value = e("بارگذاری فهرست ناموفق بود", "Loading failed"));
-  async function h(y) {
-    y.preventDefault();
-    const g = i.value;
-    if (!g || o.value) return;
-    const w = new FormData(y.target), V = (U) => w.get(U) === "" ? null : Number(w.get(U)), b = {
+  async function h(g) {
+    g.preventDefault();
+    const y = i.value;
+    if (!y || o.value) return;
+    const $ = new FormData(g.target), C = (U) => $.get(U) === "" ? null : Number($.get(U)), b = {
       Media: l.value,
-      Revision: g.revision,
-      Code: w.get("code"),
-      Barcode: w.get("barcode") || null,
-      IsActive: w.has("active"),
-      IsSellable: w.has("sellable"),
-      Price: V("price"),
-      Stock: V("stock"),
-      TaxRate: V("tax"),
-      DutyRate: V("duty"),
-      PrimaryUnitId: w.get("primary") || null,
-      SecondaryUnitId: w.get("secondary") || null,
-      UnitsRatio: V("ratio"),
-      ConsumerFee: V("consumerFee"),
-      Weight: V("weight"),
-      Volume: V("volume")
+      Revision: y.revision,
+      Code: $.get("code"),
+      Barcode: $.get("barcode") || null,
+      IsActive: $.has("active"),
+      IsSellable: $.has("sellable"),
+      Price: C("price"),
+      Stock: C("stock"),
+      TaxRate: C("tax"),
+      DutyRate: C("duty"),
+      PrimaryUnitId: $.get("primary") || null,
+      SecondaryUnitId: $.get("secondary") || null,
+      UnitsRatio: C("ratio"),
+      ConsumerFee: C("consumerFee"),
+      Weight: C("weight"),
+      Volume: C("volume")
     };
     o.value = !0;
     try {
-      const U = await fetch("/api/v1/catalog/variants/" + g.item.id, { method: "PUT", headers: { "Content-Type": "application/json", "X-Carvanak": "1" }, body: JSON.stringify(b) });
+      const U = await fetch("/api/v1/catalog/variants/" + y.item.id, { method: "PUT", headers: { "Content-Type": "application/json", "X-Carvanak": "1" }, body: JSON.stringify(b) });
       if (U.status === 409) {
         s.value = e("کد تکراری یا نسخه قدیمی است. صفحه را تازه کنید.", "Duplicate code or stale edit. Refresh the page.");
         return;
@@ -11579,30 +11579,30 @@ function pg(e) {
       o.value = !1;
     }
   }
-  function p(y) {
+  function p(g) {
     var U, R;
-    const g = y.item, w = (x, B, N, K = "number", D = {}) => pe("label", [x, pe("input", { type: K, name: B, value: N, dir: "ltr", min: 0, step: "any", ...D })]), V = (x, B, N) => pe("label", [x, pe(Qe, {}, () => pe("select", { name: B, value: (N == null ? void 0 : N.id) || "" }, [pe("option", { value: "" }, "—"), ...n.value.map((K) => pe("option", { value: K.id }, K.title))]))]), b = (x, B, N) => pe("label", { class: "check" }, [pe("input", { type: "checkbox", name: x, checked: N }), B]);
-    return pe("form", { key: g.id, onSubmit: h }, [
-      pe("h2", g.title),
-      t.value && !((U = l.value) != null && U.length) ? pe("img", { src: t.value, alt: g.title, width: 96, height: 96 }) : null,
-      document.body.dataset.media === "false" ? null : pe("div", { class: "gallery" }, (l.value ?? ((R = y.images) == null ? void 0 : R.map((x) => x.url)) ?? []).map((x, B, N) => pe("div", { key: x }, [
-        pe("img", { src: x, alt: g.title, width: 72, height: 72 }),
-        pe("button", { type: "button", class: "link", disabled: B === 0, onClick: () => l.value = [x, ...N.filter((K) => K !== x)] }, e("تصویر اصلی", "Cover")),
-        pe("button", { type: "button", class: "link", onClick: () => l.value = N.filter((K) => K !== x) }, e("برداشتن", "Remove"))
+    const y = g.item, $ = (V, B, N, J = "number", D = {}) => pe("label", [V, pe("input", { type: J, name: B, value: N, dir: "ltr", min: 0, step: "any", ...D })]), C = (V, B, N) => pe("label", [V, pe(Qe, {}, () => pe("select", { name: B, value: (N == null ? void 0 : N.id) || "" }, [pe("option", { value: "" }, "—"), ...n.value.map((J) => pe("option", { value: J.id }, J.title))]))]), b = (V, B, N) => pe("label", { class: "check" }, [pe("input", { type: "checkbox", name: V, checked: N }), B]);
+    return pe("form", { key: y.id, onSubmit: h }, [
+      pe("h2", y.title),
+      t.value && !((U = l.value) != null && U.length) ? pe("img", { src: t.value, alt: y.title, width: 96, height: 96 }) : null,
+      document.body.dataset.media === "false" ? null : pe("div", { class: "gallery" }, (l.value ?? ((R = g.images) == null ? void 0 : R.map((V) => V.url)) ?? []).map((V, B, N) => pe("div", { key: V }, [
+        pe("img", { src: V, alt: y.title, width: 72, height: 72 }),
+        pe("button", { type: "button", class: "link", disabled: B === 0, onClick: () => l.value = [V, ...N.filter((J) => J !== V)] }, e("تصویر اصلی", "Cover")),
+        pe("button", { type: "button", class: "link", onClick: () => l.value = N.filter((J) => J !== V) }, e("برداشتن", "Remove"))
       ]))),
-      pe(Ka, { t: e, label: e("افزودن تصویر کالا", "Add product image"), onPick: (x) => {
+      pe(Ka, { t: e, label: e("افزودن تصویر کالا", "Add product image"), onPick: (V) => {
         var N;
-        const B = l.value ?? ((N = y.images) == null ? void 0 : N.map((K) => K.url)) ?? [];
-        l.value = Array.from(/* @__PURE__ */ new Set([...B, "/media/library/" + x]));
+        const B = l.value ?? ((N = g.images) == null ? void 0 : N.map((J) => J.url)) ?? [];
+        l.value = Array.from(/* @__PURE__ */ new Set([...B, "/media/library/" + V]));
       } }),
-      pe("div", { class: "pair" }, [w(e("کد کالا", "SKU"), "code", g.code, "text", { required: !0 }), w(e("بارکد", "Barcode"), "barcode", g.barcode, "text")]),
-      pe("div", { class: "pair" }, [w(e("قیمت به ریال", "Price in IRR"), "price", y.price, "number", { required: !0, min: 1, step: 1 }), w(e("موجودی", "Stock"), "stock", g.totalInventory, "number", { required: !0, step: 1 })]),
-      pe("div", { class: "pair" }, [V(e("واحد اصلی", "Primary unit"), "primary", g.primaryUnit), V(e("واحد دوم", "Secondary unit"), "secondary", g.secondaryUnit)]),
-      pe("div", { class: "pair" }, [w(e("وزن", "Weight"), "weight", g.weight), w(e("حجم", "Volume"), "volume", g.volume)]),
-      w(e("قیمت مصرف‌کننده به ریال", "Consumer price (IRR)"), "consumerFee", g.consumerFee),
-      w(e("ضریب تبدیل واحد دوم", "Secondary unit ratio"), "ratio", g.unitsRatio),
-      pe("div", { class: "pair" }, [w(e("نرخ مالیات (۰٫۱ برای ۱۰٪)", "Tax rate (0.1 for 10%)"), "tax", g.taxRate), w(e("نرخ عوارض", "Duty rate"), "duty", g.dutyRate)]),
-      pe("div", { class: "pair" }, [b("active", e("فعال", "Active"), g.isActive), b("sellable", e("قابل فروش", "Sellable"), g.isSellable)]),
+      pe("div", { class: "pair" }, [$(e("کد کالا", "SKU"), "code", y.code, "text", { required: !0 }), $(e("بارکد", "Barcode"), "barcode", y.barcode, "text")]),
+      pe("div", { class: "pair" }, [$(e("قیمت به ریال", "Price in IRR"), "price", g.price, "number", { required: !0, min: 1, step: 1 }), $(e("موجودی", "Stock"), "stock", y.totalInventory, "number", { required: !0, step: 1 })]),
+      pe("div", { class: "pair" }, [C(e("واحد اصلی", "Primary unit"), "primary", y.primaryUnit), C(e("واحد دوم", "Secondary unit"), "secondary", y.secondaryUnit)]),
+      pe("div", { class: "pair" }, [$(e("وزن", "Weight"), "weight", y.weight), $(e("حجم", "Volume"), "volume", y.volume)]),
+      $(e("قیمت مصرف‌کننده به ریال", "Consumer price (IRR)"), "consumerFee", y.consumerFee),
+      $(e("ضریب تبدیل واحد دوم", "Secondary unit ratio"), "ratio", y.unitsRatio),
+      pe("div", { class: "pair" }, [$(e("نرخ مالیات (۰٫۱ برای ۱۰٪)", "Tax rate (0.1 for 10%)"), "tax", y.taxRate), $(e("نرخ عوارض", "Duty rate"), "duty", y.dutyRate)]),
+      pe("div", { class: "pair" }, [b("active", e("فعال", "Active"), y.isActive), b("sellable", e("قابل فروش", "Sellable"), y.isSellable)]),
       pe("button", { disabled: o.value }, e("ذخیره تغییرات", "Save changes")),
       pe("button", { type: "button", class: "link", onClick: () => {
         location.hash = "products", s.value = "";
@@ -11611,8 +11611,8 @@ function pg(e) {
   }
   return () => pe("section", { id: "products" }, [
     s.value ? pe("p", { role: "status" }, s.value) : null,
-    i.value ? p(i.value) : pe(hg, { rows: a.value, t: e, onRemove: c, onEdit: (y) => {
-      s.value = "", location.hash = "products-edit-" + y.item.id;
+    i.value ? p(i.value) : pe(hg, { rows: a.value, t: e, onRemove: c, onEdit: (g) => {
+      s.value = "", location.hash = "products-edit-" + g.item.id;
     } })
   ]);
 }
@@ -11644,39 +11644,39 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
       { key: "code", label: e.t("کد", "Code"), width: 110 },
       ...t ? [{ key: "author", label: e.t("مشتری", "Customer"), width: 150 }, { key: "text", label: e.t("دیدگاه", "Review"), width: 260 }, { key: "reply", label: e.t("پاسخ", "Reply"), width: 190 }] : [{ key: "score", label: e.t("امتیاز", "Rating"), width: 140 }]
     ];
-    let y = 0;
-    async function g() {
-      var x, B;
-      const [V, b] = location.hash.slice(1).split("?"), U = ++y;
-      if (V !== e.kind) return;
+    let g = 0;
+    async function y() {
+      var V, B;
+      const [C, b] = location.hash.slice(1).split("?"), U = ++g;
+      if (C !== e.kind) return;
       const R = o.value = new URLSearchParams(b).get("item") || "";
       i.value = !0, s.value = "", n.value = [], c.value = null;
       try {
-        const N = await Je(l + "?authors=1&item=" + encodeURIComponent(R)), K = t ? N.reviews : N, D = new Set(K.map((ge) => t ? ge.item : ge.kind === "product" ? ge.key : null).filter(Boolean));
+        const N = await Je(l + "?authors=1&item=" + encodeURIComponent(R)), J = t ? N.reviews : N, D = new Set(J.map((ge) => t ? ge.item : ge.kind === "product" ? ge.key : null).filter(Boolean));
         R && D.add(R);
         const se = new URLSearchParams();
         for (const ge of D) se.append("preview", ge);
         const ce = /* @__PURE__ */ new Map();
         if (se.size) {
           const ge = await Je("/api/v1/catalog/variants?" + se).catch(() => null);
-          for (const G of (ge == null ? void 0 : ge.rows) || []) ce.set(G.item.id, { title: G.item.title, code: G.item.code, photo: (B = (x = G.images) == null ? void 0 : x[0]) == null ? void 0 : B.url });
+          for (const G of (ge == null ? void 0 : ge.rows) || []) ce.set(G.item.id, { title: G.item.title, code: G.item.code, photo: (B = (V = G.images) == null ? void 0 : V[0]) == null ? void 0 : B.url });
         }
-        if (U !== y) return;
-        c.value = ce.get(R), n.value = K.map((ge, G) => {
+        if (U !== g) return;
+        c.value = ce.get(R), n.value = J.map((ge, G) => {
           var z, L, ie, ke;
           return { ...ge, ...ce.get(ge.item || ge.key) || { title: ((L = (z = N.items) == null ? void 0 : z[G]) == null ? void 0 : L.name) || (ge.kind === "seller" ? e.t("فروشگاه", "Store") : e.t("کالای خارج از دسترس", "Unavailable product")), code: ((ke = (ie = N.items) == null ? void 0 : ie[G]) == null ? void 0 : ke.code) || "–" }, author: ge.author || e.t("مشتری", "Customer"), score: "★".repeat(ge.stars || 0) };
-        }), R || window.dispatchEvent(new CustomEvent(e.kind + "-count", { detail: K.length }));
+        }), R || window.dispatchEvent(new CustomEvent(e.kind + "-count", { detail: J.length }));
       } catch {
-        U === y && (s.value = e.t("صف بررسی در دسترس نیست.", "Queue unavailable."));
+        U === g && (s.value = e.t("صف بررسی در دسترس نیست.", "Queue unavailable."));
       } finally {
-        U === y && (i.value = !1);
+        U === g && (i.value = !1);
       }
     }
-    async function w(V, b) {
+    async function $(C, b) {
       if (!(i.value || b === !1 && !await Jt(e.t("این مورد رد شود؟", "Reject this entry?")))) {
         i.value = !0, s.value = "";
         try {
-          await Je(l + "/" + V.id, "put", b === void 0 ? { reply: r.value.trim() } : { approve: b }), d.value = !1, await g();
+          await Je(l + "/" + C.id, "put", b === void 0 ? { reply: r.value.trim() } : { approve: b }), d.value = !1, await y();
         } catch {
           s.value = e.t("تغییر ثبت نشد. دوباره تلاش کنید.", "Could not save.");
         } finally {
@@ -11685,11 +11685,11 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
       }
     }
     return Tt(() => {
-      window.addEventListener("hashchange", g), g();
+      window.addEventListener("hashchange", y), y();
     }), Gt(() => {
-      y++, window.removeEventListener("hashchange", g);
-    }), (V, b) => {
-      var U, R, x;
+      g++, window.removeEventListener("hashchange", y);
+    }), (C, b) => {
+      var U, R, V;
       return u(), m("section", { id: e.kind }, [
         v("h2", null, f(H(a)), 1),
         o.value ? (u(), m("div", Cg, [
@@ -11700,7 +11700,7 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
             width: "50",
             height: "50"
           }, null, 8, $g)) : P("", !0),
-          v("strong", null, f((R = c.value) == null ? void 0 : R.title) + " · " + f((x = c.value) == null ? void 0 : x.code), 1),
+          v("strong", null, f((R = c.value) == null ? void 0 : R.title) + " · " + f((V = c.value) == null ? void 0 : V.code), 1),
           v("a", {
             href: "#" + e.kind
           }, f(e.t("همه", "All")), 9, Sg),
@@ -11733,13 +11733,13 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 icon: "check",
                 tone: "success",
                 label: e.t("انتشار", "Publish"),
-                onClick: (N) => w(B, !0)
+                onClick: (N) => $(B, !0)
               }, null, 8, ["label", "onClick"]),
               M(xt, {
                 icon: "x",
                 tone: "danger",
                 label: e.t("رد", "Reject"),
-                onClick: (N) => w(B, !1)
+                onClick: (N) => $(B, !1)
               }, null, 8, ["label", "onClick"])
             ])
           ]),
@@ -11756,11 +11756,11 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
             return [
               v("form", {
                 class: "reply-editor",
-                onSubmit: b[1] || (b[1] = je((N) => w(h.value), ["prevent"]))
+                onSubmit: b[1] || (b[1] = je((N) => $(h.value), ["prevent"]))
               }, [
                 v("blockquote", null, f((B = h.value) == null ? void 0 : B.text), 1),
                 v("label", null, [
-                  J(f(e.t("پاسخ تا زمان انتشار فقط برای نویسنده دیده می‌شود.", "Only the author sees this until publication.")), 1),
+                  W(f(e.t("پاسخ تا زمان انتشار فقط برای نویسنده دیده می‌شود.", "Only the author sees this until publication.")), 1),
                   be(v("textarea", {
                     required: "",
                     maxlength: "1000",
@@ -11852,66 +11852,66 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
       ["number", e.t("عدد", "Number")],
       ["choice", e.t("گزینه‌ای", "Choice")],
       ["boolean", e.t("بله یا خیر", "Boolean")]
-    ], a = T("category"), n = T([]), i = T([]), s = T(), o = T(""), c = T(!1), r = T(""), d = T(""), h = T(!1), p = T([]), y = T(), g = T(), w = T(""), V = T(""), b = le(() => {
+    ], a = T("category"), n = T([]), i = T([]), s = T(), o = T(""), c = T(!1), r = T(""), d = T(""), h = T(!1), p = T([]), g = T(), y = T(), $ = T(""), C = T(""), b = te(() => {
       const X = [];
-      function $(I, C) {
+      function S(I, w) {
         for (const k of I) {
-          const Z = C + k.name;
-          X.push({ id: k.id, name: Z }), $(k.children || [], Z + " / ");
+          const Z = w + k.name;
+          X.push({ id: k.id, name: Z }), S(k.children || [], Z + " / ");
         }
       }
-      return $(i.value, ""), X;
-    }), U = le(() => n.value.filter((X) => X.kind === "brand")), R = le(() => n.value.filter((X) => X.kind === "attribute")), x = le(() => {
-      const X = new Map(b.value.map(($) => [$.id, $.name]));
-      return n.value.filter(($) => $.kind === a.value).map(($) => {
+      return S(i.value, ""), X;
+    }), U = te(() => n.value.filter((X) => X.kind === "brand")), R = te(() => n.value.filter((X) => X.kind === "attribute")), V = te(() => {
+      const X = new Map(b.value.map((S) => [S.id, S.name]));
+      return n.value.filter((S) => S.kind === a.value).map((S) => {
         var I;
         return {
-          id: $.id,
-          name: $.name,
-          slug: $.slug,
-          position: $.position,
-          parent: X.get($.parent || "") || e.t("ریشه", "Root"),
-          type: ((I = l.find(([C]) => C === $.type)) == null ? void 0 : I[1]) || "—"
+          id: S.id,
+          name: S.name,
+          slug: S.slug,
+          position: S.position,
+          parent: X.get(S.parent || "") || e.t("ریشه", "Root"),
+          type: ((I = l.find(([w]) => w === S.type)) == null ? void 0 : I[1]) || "—"
         };
       });
-    }), B = le(() => [
+    }), B = te(() => [
       { key: "name", label: e.t("نام", "Name") },
       ...a.value === "category" ? [{ key: "parent", label: e.t("مسیر والد", "Parent path") }] : [],
       ...a.value === "attribute" ? [{ key: "type", label: e.t("نوع مقدار", "Value type") }] : [{ key: "slug", label: e.t("نامک", "Slug") }],
       { key: "position", label: e.t("ترتیب", "Position"), type: "number" }
     ]);
     function N(X) {
-      var C;
-      const $ = new Map(n.value.map((k) => [k.id, k.parent])), I = /* @__PURE__ */ new Set();
+      var w;
+      const S = new Map(n.value.map((k) => [k.id, k.parent])), I = /* @__PURE__ */ new Set();
       for (; X && !I.has(X); ) {
-        if (X === ((C = s.value) == null ? void 0 : C.id)) return !0;
-        I.add(X), X = $.get(X) || "";
+        if (X === ((w = s.value) == null ? void 0 : w.id)) return !0;
+        I.add(X), X = S.get(X) || "";
       }
       return !1;
     }
-    async function K(X, $ = "GET", I) {
-      const C = await fetch("/api/v1/catalog/" + X, {
-        method: $,
+    async function J(X, S = "GET", I) {
+      const w = await fetch("/api/v1/catalog/" + X, {
+        method: S,
         headers: { "X-Carvanak": "1", "Content-Type": "application/json" },
         body: JSON.stringify(I),
         cache: "no-store"
       });
-      if (!C.ok) throw C.status;
-      if (C.status !== 204) return C.json();
+      if (!w.ok) throw w.status;
+      if (w.status !== 204) return w.json();
     }
     async function D(X) {
       if (!c.value) {
         c.value = !0, r.value = "", d.value = "";
         try {
           await X();
-        } catch ($) {
-          d.value = $ === 409 ? e.t(
+        } catch (S) {
+          d.value = S === 409 ? e.t(
             "نام یا نشانی تکراری، نسخهٔ قدیمی یا رکورد در حال استفاده است.",
             "Duplicate, stale or in use."
-          ) : $ === 400 ? e.t(
+          ) : S === 400 ? e.t(
             "مقادیر، دستهٔ اصلی و نوع ویژگی را بررسی کنید.",
             "Check fields, primary category and attribute type."
-          ) : $ === 401 ? e.t("دوباره وارد شوید.", "Sign in again.") : e.t(
+          ) : S === 401 ? e.t("دوباره وارد شوید.", "Sign in again.") : e.t(
             "درخواست انجام نشد. دوباره تلاش کنید.",
             "Request failed. Retry."
           );
@@ -11921,13 +11921,13 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
       }
     }
     async function se() {
-      const X = await K("taxonomy");
+      const X = await J("taxonomy");
       n.value = X.terms, i.value = X.tree, h.value = !0;
     }
     function ce(X = "") {
       var I;
-      const $ = n.value.find((C) => C.id === X);
-      s.value = $ ? { ...$, parent: $.parent || "" } : {
+      const S = n.value.find((w) => w.id === X);
+      s.value = S ? { ...S, parent: S.parent || "" } : {
         id: "",
         revision: 0,
         slug: "",
@@ -11935,46 +11935,46 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
         position: 0,
         kind: a.value,
         ...a.value === "attribute" ? { type: "text" } : { parent: "" }
-      }, o.value = ((I = $ == null ? void 0 : $.options) == null ? void 0 : I.join(`
+      }, o.value = ((I = S == null ? void 0 : S.options) == null ? void 0 : I.join(`
 `)) || "";
     }
     function ge(X) {
       D(async () => {
-        a.value = X, s.value = void 0, y.value = void 0, g.value = void 0, await se(), X === "group" && await L("");
+        a.value = X, s.value = void 0, g.value = void 0, y.value = void 0, await se(), X === "group" && await L("");
       });
     }
     function G() {
       D(async () => {
         const X = { ...s.value };
-        X.kind === "attribute" && (X.options = X.type === "choice" ? o.value.split(/\r?\n/).map(($) => $.trim()).filter(Boolean) : []), await K(X.id ? "terms/" + X.id : "terms", X.id ? "PUT" : "POST", X), s.value = void 0, await se(), r.value = e.t("ذخیره شد.", "Saved.");
+        X.kind === "attribute" && (X.options = X.type === "choice" ? o.value.split(/\r?\n/).map((S) => S.trim()).filter(Boolean) : []), await J(X.id ? "terms/" + X.id : "terms", X.id ? "PUT" : "POST", X), s.value = void 0, await se(), r.value = e.t("ذخیره شد.", "Saved.");
       });
     }
     async function z(X) {
-      const $ = n.value.find((I) => I.id === X);
-      await Jt(e.t("حذف شود؟ ", "Delete? ") + $.name) && D(async () => {
-        await K("terms/" + $.id, "DELETE", { revision: $.revision }), s.value = void 0, await se(), r.value = e.t("حذف شد.", "Deleted.");
+      const S = n.value.find((I) => I.id === X);
+      await Jt(e.t("حذف شود؟ ", "Delete? ") + S.name) && D(async () => {
+        await J("terms/" + S.id, "DELETE", { revision: S.revision }), s.value = void 0, await se(), r.value = e.t("حذف شد.", "Deleted.");
       });
     }
     async function L(X) {
-      const $ = await K(
-        "groups?" + (X ? "after=" + X + "&" : "") + "q=" + encodeURIComponent(w.value)
+      const S = await J(
+        "groups?" + (X ? "after=" + X + "&" : "") + "q=" + encodeURIComponent($.value)
       );
-      p.value = $, V.value = X, y.value = void 0, g.value = void 0;
+      p.value = S, C.value = X, g.value = void 0, y.value = void 0;
     }
     function ie(X) {
       D(async () => {
-        const $ = await K("groups/" + X.id);
-        y.value = X, g.value = $;
+        const S = await J("groups/" + X.id);
+        g.value = X, y.value = S;
       });
     }
     function ke() {
       D(async () => {
-        const X = g.value, $ = Object.fromEntries(
+        const X = y.value, S = Object.fromEntries(
           Object.entries(X.values).filter(([, I]) => I == null ? void 0 : I.trim())
         );
-        await K("groups/" + y.value.id, "PUT", {
+        await J("groups/" + g.value.id, "PUT", {
           ...X,
-          values: $,
+          values: S,
           primary: X.categories.length === 1 ? X.categories[0] : X.categories.length ? X.primary : ""
         }), X.revision++, r.value = e.t(
           "طبقه‌بندی همهٔ تنوع‌ها ذخیره شد.",
@@ -11982,12 +11982,12 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
         );
       });
     }
-    return (X, $) => {
-      var I, C;
+    return (X, S) => {
+      var I, w;
       return u(), m("details", {
         id: "taxonomy",
         class: "tax",
-        onToggle: $[21] || ($[21] = (k) => {
+        onToggle: S[21] || (S[21] = (k) => {
           k.target.open && !h.value && ge("category");
         })
       }, [
@@ -12000,9 +12000,9 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
           v("button", {
             class: "return-list",
             "aria-label": e.t("بازگشت به فهرست", "Back to list"),
-            onClick: $[2] || ($[2] = (k) => s.value = void 0)
+            onClick: S[2] || (S[2] = (k) => s.value = void 0)
           }, [
-            M(He, { name: "chevron-left" })
+            M(ze, { name: "chevron-left" })
           ], 8, Jg)
         ])) : (u(), m("div", Bg, [
           M(Qe, null, {
@@ -12012,7 +12012,7 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 value: a.value,
                 disabled: c.value,
                 "aria-label": e.t("نوع فهرست", "List type"),
-                onChange: $[0] || ($[0] = (k) => ge(k.target.value))
+                onChange: S[0] || (S[0] = (k) => ge(k.target.value))
               }, [
                 (u(), m(q, null, ue(t, ([k, Z]) => v("option", {
                   key: k,
@@ -12027,10 +12027,10 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
             type: "button",
             class: "add-action",
             disabled: c.value,
-            onClick: $[1] || ($[1] = (k) => ce())
+            onClick: S[1] || (S[1] = (k) => ce())
           }, [
-            M(He, { name: "plus" }),
-            J(f(e.t("افزودن", "Add")), 1)
+            M(ze, { name: "plus" }),
+            W(f(e.t("افزودن", "Add")), 1)
           ], 8, Wg)) : P("", !0)
         ])),
         d.value ? (u(), m("p", Gg, f(d.value), 1)) : P("", !0),
@@ -12048,14 +12048,14 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
             }, [
               M(Ze, {
                 modelValue: s.value.name,
-                "onUpdate:modelValue": $[4] || ($[4] = (k) => s.value.name = k),
+                "onUpdate:modelValue": S[4] || (S[4] = (k) => s.value.name = k),
                 label: e.t("نام", "Name"),
                 required: "",
                 maxlength: "100"
               }, null, 8, ["modelValue", "label"]),
               M(Ze, {
                 modelValue: s.value.slug,
-                "onUpdate:modelValue": $[5] || ($[5] = (k) => s.value.slug = k),
+                "onUpdate:modelValue": S[5] || (S[5] = (k) => s.value.slug = k),
                 label: e.t("نامک", "Slug"),
                 help: e.t(
                   "در صورت خالی بودن از نام ساخته می‌شود.",
@@ -12065,7 +12065,7 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               }, null, 8, ["modelValue", "label", "help"]),
               M(Ze, {
                 modelValue: s.value.position,
-                "onUpdate:modelValue": $[6] || ($[6] = (k) => s.value.position = k),
+                "onUpdate:modelValue": S[6] || (S[6] = (k) => s.value.position = k),
                 type: "number",
                 min: "0",
                 max: "1000000",
@@ -12073,11 +12073,11 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 label: e.t("ترتیب", "Position")
               }, null, 8, ["modelValue", "label"]),
               a.value === "category" ? (u(), m("label", Qg, [
-                J(f(e.t("والد", "Parent")), 1),
+                W(f(e.t("والد", "Parent")), 1),
                 M(Qe, null, {
                   default: oe(() => [
                     be(v("select", {
-                      "onUpdate:modelValue": $[7] || ($[7] = (k) => s.value.parent = k)
+                      "onUpdate:modelValue": S[7] || (S[7] = (k) => s.value.parent = k)
                     }, [
                       v("option", Zg, f(e.t("ریشه", "Root")), 1),
                       (u(!0), m(q, null, ue(b.value, (k) => (u(), m("option", {
@@ -12095,14 +12095,14 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               a.value !== "attribute" ? (u(), m("div", eb, [
                 M(Ze, {
                   modelValue: s.value.image,
-                  "onUpdate:modelValue": $[8] || ($[8] = (k) => s.value.image = k),
+                  "onUpdate:modelValue": S[8] || (S[8] = (k) => s.value.image = k),
                   pattern: "[a-zA-Z0-9][a-zA-Z0-9_\\-]{0,127}",
                   dir: "ltr",
                   label: e.t("شناسهٔ تصویر", "Image ID")
                 }, null, 8, ["modelValue", "label"]),
                 M(Ze, {
                   modelValue: s.value.icon,
-                  "onUpdate:modelValue": $[9] || ($[9] = (k) => s.value.icon = k),
+                  "onUpdate:modelValue": S[9] || (S[9] = (k) => s.value.icon = k),
                   pattern: "[a-zA-Z0-9][a-zA-Z0-9_\\-]{0,127}",
                   dir: "ltr",
                   label: e.t("کلید آیکون", "Icon key")
@@ -12110,14 +12110,14 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 M(Ka, {
                   t: e.t,
                   label: e.t("انتخاب تصویر", "Pick image"),
-                  onPick: $[10] || ($[10] = (k) => {
+                  onPick: S[10] || (S[10] = (k) => {
                     s.value && (s.value.image = k);
                   })
                 }, null, 8, ["t", "label"]),
                 M(Ka, {
                   t: e.t,
                   label: e.t("انتخاب آیکون", "Pick icon"),
-                  onPick: $[11] || ($[11] = (k) => {
+                  onPick: S[11] || (S[11] = (k) => {
                     s.value && (s.value.icon = k);
                   })
                 }, null, 8, ["t", "label"]),
@@ -12125,11 +12125,11 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 s.value.icon ? (u(), m("small", lb, "media/icons/" + f(s.value.icon) + ".webp", 1)) : P("", !0)
               ])) : (u(), m(q, { key: 2 }, [
                 v("label", null, [
-                  J(f(e.t("نوع مقدار", "Value type")), 1),
+                  W(f(e.t("نوع مقدار", "Value type")), 1),
                   M(Qe, null, {
                     default: oe(() => [
                       be(v("select", {
-                        "onUpdate:modelValue": $[12] || ($[12] = (k) => s.value.type = k)
+                        "onUpdate:modelValue": S[12] || (S[12] = (k) => s.value.type = k)
                       }, [
                         (u(), m(q, null, ue(l, ([k, Z]) => v("option", {
                           key: k,
@@ -12143,11 +12143,11 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                   })
                 ]),
                 s.value.type === "choice" ? (u(), m("label", nb, [
-                  J(f(e.t("هر گزینه در یک سطر", "One option per line")), 1),
+                  W(f(e.t("هر گزینه در یک سطر", "One option per line")), 1),
                   be(v("textarea", {
                     required: "",
                     rows: "4",
-                    "onUpdate:modelValue": $[13] || ($[13] = (k) => o.value = k)
+                    "onUpdate:modelValue": S[13] || (S[13] = (k) => o.value = k)
                   }, null, 512), [
                     [Be, o.value]
                   ])
@@ -12155,20 +12155,20 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               ], 64)),
               v("div", ib, [
                 v("button", sb, [
-                  M(He, { name: "check" }),
-                  J(f(e.t("ذخیره", "Save")), 1)
+                  M(ze, { name: "check" }),
+                  W(f(e.t("ذخیره", "Save")), 1)
                 ])
               ])
             ], 32)) : (u(), ve(Vl, {
               key: a.value,
               columns: B.value,
-              rows: x.value,
-              title: (C = t.find((k) => k[0] === a.value)) == null ? void 0 : C[1],
+              rows: V.value,
+              title: (w = t.find((k) => k[0] === a.value)) == null ? void 0 : w[1],
               "row-key": "id",
               views: ["table", "cards"],
               features: { actions: !0, filters: !0 },
               locale: e.t("fa", "en"),
-              onOpen: $[3] || ($[3] = (k) => ce(k.id))
+              onOpen: S[3] || (S[3] = (k) => ce(k.id))
             }, {
               actions: oe(({ row: k }) => [
                 M(xt, {
@@ -12189,11 +12189,11 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
             v("div", null, [
               v("form", {
                 class: "tax-search",
-                onSubmit: $[15] || ($[15] = je((k) => D(() => L("")), ["prevent"]))
+                onSubmit: S[15] || (S[15] = je((k) => D(() => L("")), ["prevent"]))
               }, [
                 M(Ze, {
-                  modelValue: w.value,
-                  "onUpdate:modelValue": $[14] || ($[14] = (k) => w.value = k),
+                  modelValue: $.value,
+                  "onUpdate:modelValue": S[14] || (S[14] = (k) => $.value = k),
                   type: "search",
                   label: e.t("نام محصول", "Product name")
                 }, null, 8, ["modelValue", "label"]),
@@ -12208,42 +12208,42 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                     v("button", {
                       type: "button",
                       class: "tax-entry",
-                      "aria-pressed": k.id === ((Z = y.value) == null ? void 0 : Z.id),
+                      "aria-pressed": k.id === ((Z = g.value) == null ? void 0 : Z.id),
                       onClick: (De) => ie(k)
                     }, f(k.name) + " · " + f(k.id), 9, ob)
                   ]);
                 }), 128))
               ]),
               p.value.length ? P("", !0) : (u(), m("p", ub, f(e.t("کالایی پیدا نشد.", "No product found.")), 1)),
-              V.value ? (u(), m("button", {
+              C.value ? (u(), m("button", {
                 key: 1,
                 class: "link",
-                onClick: $[16] || ($[16] = (k) => D(() => L("")))
+                onClick: S[16] || (S[16] = (k) => D(() => L("")))
               }, f(e.t("از ابتدا", "First page")), 1)) : P("", !0),
               p.value.length === 50 ? (u(), m("button", {
                 key: 2,
-                onClick: $[17] || ($[17] = (k) => D(() => L(p.value.at(-1).id)))
+                onClick: S[17] || (S[17] = (k) => D(() => L(p.value.at(-1).id)))
               }, f(e.t("ادامه", "More")), 1)) : P("", !0)
             ]),
-            g.value && y.value ? (u(), m("form", {
+            y.value && g.value ? (u(), m("form", {
               key: 0,
               onSubmit: je(ke, ["prevent"])
             }, [
-              v("h2", null, f(y.value.name), 1),
+              v("h2", null, f(g.value.name), 1),
               v("label", null, [
-                J(f(e.t("برند", "Brand")), 1),
+                W(f(e.t("برند", "Brand")), 1),
                 M(Qe, null, {
                   default: oe(() => [
                     be(v("select", {
-                      "onUpdate:modelValue": $[18] || ($[18] = (k) => g.value.brand = k)
+                      "onUpdate:modelValue": S[18] || (S[18] = (k) => y.value.brand = k)
                     }, [
-                      $[22] || ($[22] = v("option", { value: "" }, "—", -1)),
+                      S[22] || (S[22] = v("option", { value: "" }, "—", -1)),
                       (u(!0), m(q, null, ue(U.value, (k) => (u(), m("option", {
                         key: k.id,
                         value: k.id
                       }, f(k.name), 9, rb))), 128))
                     ], 512), [
-                      [nt, g.value.brand]
+                      [nt, y.value.brand]
                     ])
                   ]),
                   _: 1
@@ -12254,31 +12254,31 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 (u(!0), m(q, null, ue(b.value, (k) => (u(), ve(cl, {
                   key: k.id,
                   value: k.id,
-                  modelValue: g.value.categories,
-                  "onUpdate:modelValue": $[19] || ($[19] = (Z) => g.value.categories = Z)
+                  modelValue: y.value.categories,
+                  "onUpdate:modelValue": S[19] || (S[19] = (Z) => y.value.categories = Z)
                 }, {
                   default: oe(() => [
-                    J(f(k.name), 1)
+                    W(f(k.name), 1)
                   ]),
                   _: 2
                 }, 1032, ["value", "modelValue"]))), 128))
               ])) : P("", !0),
-              g.value.categories.length > 1 ? (u(), m("label", cb, [
-                J(f(e.t("دستهٔ اصلی", "Primary category")), 1),
+              y.value.categories.length > 1 ? (u(), m("label", cb, [
+                W(f(e.t("دستهٔ اصلی", "Primary category")), 1),
                 M(Qe, null, {
                   default: oe(() => [
                     be(v("select", {
                       required: "",
-                      "onUpdate:modelValue": $[20] || ($[20] = (k) => g.value.primary = k)
+                      "onUpdate:modelValue": S[20] || (S[20] = (k) => y.value.primary = k)
                     }, [
                       (u(!0), m(q, null, ue(b.value.filter(
-                        (k) => g.value.categories.includes(k.id)
+                        (k) => y.value.categories.includes(k.id)
                       ), (k) => (u(), m("option", {
                         key: k.id,
                         value: k.id
                       }, f(k.name), 9, fb))), 128))
                     ], 512), [
-                      [nt, g.value.primary]
+                      [nt, y.value.primary]
                     ])
                   ]),
                   _: 1
@@ -12287,29 +12287,29 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               (u(!0), m(q, null, ue(R.value, (k) => (u(), m("label", {
                 key: k.id
               }, [
-                J(f(k.name) + " ", 1),
+                W(f(k.name) + " ", 1),
                 k.type === "choice" || k.type === "boolean" ? (u(), ve(Qe, { key: 0 }, {
                   default: oe(() => [
                     be(v("select", {
-                      "onUpdate:modelValue": (Z) => g.value.values[k.id] = Z
+                      "onUpdate:modelValue": (Z) => y.value.values[k.id] = Z
                     }, [
-                      $[23] || ($[23] = v("option", { value: "" }, "—", -1)),
+                      S[23] || (S[23] = v("option", { value: "" }, "—", -1)),
                       (u(!0), m(q, null, ue(k.type === "choice" ? k.options : ["true", "false"], (Z) => (u(), m("option", {
                         key: Z,
                         value: Z
                       }, f(k.type === "boolean" ? Z === "true" ? e.t("بله", "Yes") : e.t("خیر", "No") : Z), 9, mb))), 128))
                     ], 8, vb), [
-                      [nt, g.value.values[k.id]]
+                      [nt, y.value.values[k.id]]
                     ])
                   ]),
                   _: 2
                 }, 1024)) : be((u(), m("input", {
                   key: 1,
-                  "onUpdate:modelValue": (Z) => g.value.values[k.id] = Z,
+                  "onUpdate:modelValue": (Z) => y.value.values[k.id] = Z,
                   inputmode: k.type === "number" ? "decimal" : "text",
                   maxlength: "300"
                 }, null, 8, hb)), [
-                  [Be, g.value.values[k.id]]
+                  [Be, y.value.values[k.id]]
                 ])
               ]))), 128)),
               v("button", null, f(e.t("ذخیره برای همهٔ تنوع‌ها", "Save for all variants")), 1)
@@ -12393,25 +12393,25 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
         onSubmit: je(c, ["prevent"])
       }, [
         v("fieldset", { disabled: s.value }, [
-          (u(!0), m(q, null, ue(l.value.sections, (p, y) => (u(), m("div", {
-            key: y,
+          (u(!0), m(q, null, ue(l.value.sections, (p, g) => (u(), m("div", {
+            key: g,
             class: "section-row"
           }, [
-            v("strong", null, f(y + 1) + " · " + f(t[p.kind]), 1),
+            v("strong", null, f(g + 1) + " · " + f(t[p.kind]), 1),
             v("label", null, [
-              J(f(e.t("عنوان دلخواه", "Heading")), 1),
+              W(f(e.t("عنوان دلخواه", "Heading")), 1),
               be(v("input", {
-                "onUpdate:modelValue": (g) => p.heading = g,
+                "onUpdate:modelValue": (y) => p.heading = y,
                 maxlength: "90"
               }, null, 8, $b), [
                 [Be, p.heading]
               ])
             ]),
             v("label", null, [
-              J(f(p.kind === "products" ? e.t("تعداد در صفحه", "Page size") : e.t("حداکثر تعداد", "Limit")), 1),
+              W(f(p.kind === "products" ? e.t("تعداد در صفحه", "Page size") : e.t("حداکثر تعداد", "Limit")), 1),
               be(v("input", {
                 type: "number",
-                "onUpdate:modelValue": (g) => p.limit = g,
+                "onUpdate:modelValue": (y) => p.limit = y,
                 min: "1",
                 max: "40",
                 required: ""
@@ -12425,21 +12425,21 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               ])
             ]),
             ["article", "collection", "banner", "showcase"].includes(p.kind) ? (u(), m("label", xb, [
-              J(f(e.t("منبع", "Source")) + " ", 1),
+              W(f(e.t("منبع", "Source")) + " ", 1),
               M(Qe, null, {
                 default: oe(() => [
                   be(v("select", {
-                    "onUpdate:modelValue": (g) => p.target = g,
+                    "onUpdate:modelValue": (y) => p.target = y,
                     required: p.kind === "showcase"
                   }, [
                     v("option", Ib, f(p.kind === "showcase" ? e.t("انتخاب مجموعه", "Choose a collection") : e.t("خودکار", "Automatic")), 1),
                     (u(!0), m(q, null, ue(a.value.filter(
-                      (g) => g.kind === (p.kind === "showcase" ? "collection" : p.kind)
-                    ), (g) => (u(), m("option", {
-                      key: g.id,
-                      value: g.id
-                    }, f(g.title), 9, Pb))), 128)),
-                    p.target && !a.value.some((g) => g.id === p.target) ? (u(), m("option", {
+                      (y) => y.kind === (p.kind === "showcase" ? "collection" : p.kind)
+                    ), (y) => (u(), m("option", {
+                      key: y.id,
+                      value: y.id
+                    }, f(y.title), 9, Pb))), 128)),
+                    p.target && !a.value.some((y) => y.id === p.target) ? (u(), m("option", {
                       key: 0,
                       value: p.target,
                       disabled: ""
@@ -12455,37 +12455,37 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               v("button", {
                 class: "link",
                 type: "button",
-                disabled: !y,
-                onClick: (g) => r(y, -1)
+                disabled: !g,
+                onClick: (y) => r(g, -1)
               }, f(e.t("بالاتر", "Up")), 9, Ub),
               v("button", {
                 class: "link",
                 type: "button",
-                disabled: y === l.value.sections.length - 1,
-                onClick: (g) => r(y, 1)
+                disabled: g === l.value.sections.length - 1,
+                onClick: (y) => r(g, 1)
               }, f(e.t("پایین‌تر", "Down")), 9, Ab),
               p.kind !== "products" ? (u(), m(q, { key: 0 }, [
                 v("button", {
                   class: "link",
                   type: "button",
-                  onClick: (g) => p.hidden = !p.hidden
+                  onClick: (y) => p.hidden = !p.hidden
                 }, f(p.hidden ? e.t("نمایش", "Show") : e.t("پنهان", "Hide")), 9, Eb),
                 v("button", {
                   class: "link",
                   type: "button",
                   disabled: l.value.sections.length >= 16,
-                  onClick: (g) => l.value.sections.splice(y + 1, 0, { ...p })
+                  onClick: (y) => l.value.sections.splice(g + 1, 0, { ...p })
                 }, f(e.t("تکثیر", "Duplicate")), 9, Ob),
                 v("button", {
                   class: "link",
                   type: "button",
-                  onClick: (g) => l.value.sections.splice(y, 1)
+                  onClick: (y) => l.value.sections.splice(g, 1)
                 }, f(e.t("حذف", "Delete")), 9, Rb)
               ], 64)) : P("", !0)
             ])
           ]))), 128)),
           v("label", null, [
-            J(f(e.t("بخش جدید", "New section")), 1),
+            W(f(e.t("بخش جدید", "New section")), 1),
             M(Qe, null, {
               default: oe(() => [
                 be(v("select", {
@@ -12534,7 +12534,7 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
     t: { type: Function }
   },
   setup(e) {
-    const t = T(), l = T(!1), a = T(""), n = T(), i = le(() => {
+    const t = T(), l = T(!1), a = T(""), n = T(), i = te(() => {
       var r;
       return [
         { id: "builtin", name: e.t("قالب همراه", "Built-in"), version: "" },
@@ -12617,7 +12617,7 @@ const yg = "after", gg = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
       }, [
         v("strong", null, [
           v("bdi", null, f(h.name), 1),
-          d[3] || (d[3] = J()),
+          d[3] || (d[3] = W()),
           v("bdi", null, f(h.version), 1)
         ]),
         t.value.active === h.id ? (u(), m("small", zb, f(e.t("فعال", "Active")), 1)) : P("", !0),
@@ -12680,8 +12680,11 @@ function Qb(e, t) {
 }
 const Zb = { class: "dash-title" }, _b = {
   key: 0,
+  role: "status"
+}, e1 = {
+  key: 0,
   href: "#orders"
-}, e1 = { key: 0 }, t1 = { class: "metrics" }, l1 = ["href"], a1 = { class: "plots" }, n1 = {
+}, t1 = { class: "metrics" }, l1 = ["href"], a1 = { class: "plots" }, n1 = {
   viewBox: "0 0 600 155",
   class: "trend",
   "aria-hidden": "true"
@@ -12694,10 +12697,10 @@ const Zb = { class: "dash-title" }, _b = {
     }), i = document.body.dataset.unit === "IRT", s = (y) => n.format(y / (i ? 10 : 1)) + " " + (i ? e.t("تومان", "Toman") : e.t("ریال", "Rial")), o = new Intl.DateTimeFormat(document.documentElement.lang, {
       month: "short",
       day: "numeric"
-    }), c = le(() => {
+    }), c = te(() => {
       var y;
       return ((y = l.value) == null ? void 0 : y.items) || [];
-    }), r = le(() => c.value.filter((y) => y.closed).length), d = le(() => [
+    }), r = te(() => c.value.filter((y) => y.closed).length), d = te(() => l.value.totalCount > c.value.length), h = te(() => [
       [
         "shopping-bag",
         e.t("کل سفارش‌ها", "All orders"),
@@ -12705,27 +12708,27 @@ const Zb = { class: "dash-title" }, _b = {
       ],
       [
         "wallet",
-        e.t("مبلغ این صفحه", "Page total"),
-        s(c.value.reduce((y, g) => y + (g.netPrice ?? g.price), 0))
+        d.value ? e.t("مبلغ سفارش‌های اخیر", "Recent order total") : e.t("مبلغ سفارش‌ها", "Order total"),
+        s(c.value.reduce((y, $) => y + ($.netPrice ?? $.price), 0))
       ],
       [
         "package",
-        e.t("باز در این صفحه", "Open on page"),
+        d.value ? e.t("باز از سفارش‌های اخیر", "Recent open orders") : e.t("سفارش باز", "Open orders"),
         n.format(c.value.length - r.value)
       ],
       [
         "badge-check",
-        e.t("بسته در این صفحه", "Closed on page"),
+        d.value ? e.t("بسته از سفارش‌های اخیر", "Recent closed orders") : e.t("سفارش بسته", "Closed orders"),
         n.format(r.value)
       ]
-    ]), h = le(() => {
-      const y = c.value.slice().reverse().map((w) => w.netPrice ?? w.price), g = Math.max(1, ...y);
-      return y.map((w, V) => [
-        y.length === 1 ? 300 : 10 + 580 * V / (y.length - 1),
-        140 - 125 * w / g
+    ]), p = te(() => {
+      const y = c.value.slice().reverse().map((C) => C.netPrice ?? C.price), $ = Math.max(1, ...y);
+      return y.map((C, b) => [
+        y.length === 1 ? 300 : 10 + 580 * b / (y.length - 1),
+        140 - 125 * C / $
       ]);
     });
-    async function p() {
+    async function g() {
       a.value = !1;
       try {
         l.value = await Je("/v1/api/Order/Paged?pageNumber=1&pageSize=20");
@@ -12734,28 +12737,53 @@ const Zb = { class: "dash-title" }, _b = {
       }
     }
     return Tt(() => {
-      e.pages.has("orders") && p();
-    }), (y, g) => (u(), m(q, null, [
+      e.pages.has("orders") && g();
+    }), (y, $) => (u(), m(q, null, [
       v("div", Zb, [
         v("div", null, [
-          v("h1", null, f(e.t("پیشخوان فروشگاه", "Store overview")), 1),
-          v("small", null, f(e.t("نمای کلی فروشگاه", "Store overview")) + " · " + f(H(t)), 1)
+          v("h1", null, [
+            W(f(e.t("پیشخوان", "Overview")), 1),
+            H(t) ? (u(), m(q, { key: 0 }, [
+              $[0] || ($[0] = W(" · ", -1)),
+              v("bdi", null, f(H(t)), 1)
+            ], 64)) : P("", !0)
+          ]),
+          e.pages.has("orders") ? (u(), m("small", _b, [
+            a.value ? (u(), m(q, { key: 0 }, [
+              W(f(e.t("دریافت سفارش‌ها ناموفق بود.", "Could not load orders.")), 1)
+            ], 64)) : l.value ? c.value.length && d.value ? (u(), m(q, { key: 2 }, [
+              W(f(e.t("مبنای مبلغ و وضعیت", "Amount and status cover")) + " " + f(H(n).format(c.value.length)) + " " + f(e.t("سفارش اخیر از", "latest orders of")) + " " + f(H(n).format(l.value.totalCount)), 1)
+            ], 64)) : c.value.length ? (u(), m(q, { key: 3 }, [
+              W(f(e.t("گزارش همهٔ سفارش‌ها", "Report covers all orders")), 1)
+            ], 64)) : P("", !0) : (u(), m(q, { key: 1 }, [
+              W(f(e.t("در حال دریافت سفارش‌ها…", "Loading orders…")), 1)
+            ], 64))
+          ])) : P("", !0)
         ]),
-        e.pages.has("orders") ? (u(), m("a", _b, f(e.t("مدیریت سفارش‌ها", "Manage orders")), 1)) : P("", !0)
+        e.pages.has("orders") ? (u(), m("a", e1, [
+          W(f(e.t("مدیریت سفارش‌ها", "Manage orders")), 1),
+          M(ze, {
+            name: "chevron-left",
+            size: 16
+          })
+        ])) : P("", !0)
       ]),
-      a.value ? (u(), m("p", e1, [
-        J(f(e.t("بارگذاری سفارش‌ها انجام نشد", "Orders unavailable")) + " ", 1),
-        v("button", { onClick: p }, f(e.t("تلاش دوباره", "Retry")), 1)
-      ])) : l.value ? (u(), m(q, { key: 1 }, [
+      a.value ? (u(), m("button", {
+        key: 0,
+        class: "dash-retry",
+        onClick: g
+      }, f(e.t("تلاش دوباره", "Retry")), 1)) : l.value ? (u(), m(q, { key: 1 }, [
         v("div", t1, [
-          (u(!0), m(q, null, ue(d.value, ([w, V, b]) => (u(), m("article", { key: w }, [
+          (u(!0), m(q, null, ue(h.value, ([C, b, U]) => (u(), m("article", { key: C }, [
             (u(), m("svg", null, [
               v("use", {
-                href: "/assets/navigation.svg#" + w
+                href: "/assets/navigation.svg#" + C
               }, null, 8, l1)
             ])),
-            J(f(V), 1),
-            v("strong", null, f(b), 1)
+            v("span", null, f(b), 1),
+            v("strong", null, [
+              v("bdi", null, f(U), 1)
+            ])
           ]))), 128))
         ]),
         c.value.length ? (u(), m(q, { key: 0 }, [
@@ -12767,21 +12795,21 @@ const Zb = { class: "dash-title" }, _b = {
                 "Up to 20 recent orders, oldest first"
               )), 1),
               (u(), m("svg", n1, [
-                g[0] || (g[0] = v("path", {
+                $[1] || ($[1] = v("path", {
                   d: "M0 15H600M0 77H600M0 140H600",
                   stroke: "var(--line)",
                   "stroke-dasharray": "4 4"
                 }, null, -1)),
                 v("polyline", {
-                  points: h.value.join(" "),
+                  points: p.value.join(" "),
                   fill: "none",
                   stroke: "var(--secondary,#cb6484)",
                   "stroke-width": "3"
                 }, null, 8, i1),
-                (u(!0), m(q, null, ue(h.value, ([w, V]) => (u(), m("circle", {
-                  key: w,
-                  cx: w,
-                  cy: V,
+                (u(!0), m(q, null, ue(p.value, ([C, b]) => (u(), m("circle", {
+                  key: C,
+                  cx: C,
+                  cy: b,
                   r: "5",
                   stroke: "var(--secondary,#cb6484)",
                   "stroke-width": "2",
@@ -12793,7 +12821,7 @@ const Zb = { class: "dash-title" }, _b = {
               v("h2", null, f(e.t("وضعیت همین سفارش‌ها", "Order breakdown")), 1),
               v("div", o1, [
                 (u(), m("svg", u1, [
-                  g[1] || (g[1] = v("circle", {
+                  $[2] || ($[2] = v("circle", {
                     cx: "50",
                     cy: "50",
                     r: "42",
@@ -12823,24 +12851,24 @@ const Zb = { class: "dash-title" }, _b = {
                     e.t("تاریخ", "Date"),
                     e.t("مبلغ", "Amount"),
                     e.t("وضعیت", "State")
-                  ], (w) => (u(), m("th", { key: w }, f(w), 1))), 128))
+                  ], (C) => (u(), m("th", { key: C }, f(C), 1))), 128))
                 ])
               ]),
               v("tbody", null, [
-                (u(!0), m(q, null, ue(c.value.slice(0, 6), (w) => (u(), m("tr", {
-                  key: w.id
+                (u(!0), m(q, null, ue(c.value.slice(0, 6), (C) => (u(), m("tr", {
+                  key: C.id
                 }, [
                   v("td", null, [
                     v("a", f1, [
-                      v("bdi", null, f(w.number || w.id.slice(0, 8)), 1)
+                      v("bdi", null, f(C.number || C.id.slice(0, 8)), 1)
                     ])
                   ]),
-                  v("td", null, f(H(o).format(new Date(w.date))), 1),
-                  v("td", null, f(s(w.netPrice ?? w.price)), 1),
+                  v("td", null, f(H(o).format(new Date(C.date))), 1),
+                  v("td", null, f(s(C.netPrice ?? C.price)), 1),
                   v("td", null, [
                     v("span", {
-                      class: it({ closed: w.closed })
-                    }, f(w.closed ? e.t("بسته", "Closed") : e.t("باز", "Open")), 3)
+                      class: it({ closed: C.closed })
+                    }, f(C.closed ? e.t("بسته", "Closed") : e.t("باز", "Open")), 3)
                   ])
                 ]))), 128))
               ])
@@ -12947,7 +12975,7 @@ Ut && (zn(), window.addEventListener("hashchange", zn));
 var cs, fs;
 if (Ut) {
   let e = function() {
-    y.close(), w.matches ? (s.prepend(g), y.append(i), p.prepend(V)) : (V.remove(), b.after(i), p.prepend(g)), g.setAttribute("aria-expanded", String(!w.matches && !document.body.classList.contains("nav-small")));
+    g.close(), $.matches ? (s.prepend(y), g.append(i), p.prepend(C)) : (C.remove(), b.after(i), p.prepend(y)), y.setAttribute("aria-expanded", String(!$.matches && !document.body.classList.contains("nav-small")));
   }, t = function(z, L, ie) {
     z.title = ie, z.setAttribute("aria-label", ie), z.classList.add("head-icon"), z.innerHTML = '<svg aria-hidden="true"><use href="/assets/navigation.svg#' + L + '"/></svg>';
   }, l = function(z) {
@@ -12959,14 +12987,14 @@ if (Ut) {
     const ie = document.createElement("a");
     ie.href = L, ie.textContent = z, ce.append(ie);
   }, n = function() {
-    const z = location.hash.slice(1), L = ge && /^reference-[a-z]+$/.test(z) ? z.slice(10) : "", ie = L ? "reference" : ["ratings", "reviews"].includes(z.split("?")[0]) ? z.split("?")[0] : z.startsWith("products-edit-") ? "products" : z, ke = [...K.children].find((C) => C.id === ie && ie);
-    for (const C of K.children) C.classList.toggle("current-page", C === ke);
+    const z = location.hash.slice(1), L = ge && /^reference-[a-z]+$/.test(z) ? z.slice(10) : "", ie = L ? "reference" : ["ratings", "reviews"].includes(z.split("?")[0]) ? z.split("?")[0] : z.startsWith("products-edit-") ? "products" : z, ke = [...J.children].find((w) => w.id === ie && ie);
+    for (const w of J.children) w.classList.toggle("current-page", w === ke);
     document.body.classList.toggle("focused", !!ke), ce.replaceChildren(), se.replaceChildren();
-    const X = ie === "products-new" ? "products" : ie, $ = [...i.querySelectorAll("a")].find((C) => C.hash === "#" + X), I = $ == null ? void 0 : $.dataset.module;
-    if (ke && (a(Ie("پیشخوان", "Overview"), "#overview"), $ && a($.textContent || "", $.hash), ge && I && (a("Scalar", "#reference-" + I), a("OpenAPI", "/admin/docs/" + I + "/openapi.json")), ie === "registry" && G(), L)) {
+    const X = ie === "products-new" ? "products" : ie, S = [...i.querySelectorAll("a")].find((w) => w.hash === "#" + X), I = S == null ? void 0 : S.dataset.module;
+    if (ke && (a(Ie("پیشخوان", "Overview"), "#overview"), S && a(S.textContent || "", S.hash), ge && I && (a("Scalar", "#reference-" + I), a("OpenAPI", "/admin/docs/" + I + "/openapi.json")), ie === "registry" && G(), L)) {
       a(Ie("ماژول‌ها", "Modules"), "#registry"), a("OpenAPI", "/admin/docs/" + L + "/openapi.json");
-      const C = document.createElement("iframe");
-      C.title = "Scalar · " + L, C.src = "/admin/docs/" + L + "?panel=1&mode=" + (document.body.classList.contains("dark") ? "dark" : "light"), se.append(C);
+      const w = document.createElement("iframe");
+      w.title = "Scalar · " + L, w.src = "/admin/docs/" + L + "?panel=1&mode=" + (document.body.classList.contains("dark") ? "dark" : "light"), se.append(w);
     }
     window.scrollTo(0, 0), h(ke ? "#" + X : "#overview");
   };
@@ -12978,27 +13006,27 @@ if (Ut) {
   d && kl.has("products") && d.remove(), Do();
   const h = $d(i, Pl, Ie, "carvanak.nav.v1"), p = document.createElement("div");
   p.className = "staff-card", i.prepend(p), ra(wd, { t: Ie, owner: Xa.includes("owner") }).mount(p);
-  const y = document.createElement("dialog");
-  y.className = "nav-drawer", y.setAttribute("aria-label", Ie("منوی مدیریت", "Management menu"));
-  const g = document.createElement("button");
-  g.type = "button", g.className = "nav-toggle", g.setAttribute("aria-label", Ie("منوی مدیریت", "Management menu")), g.innerHTML = '<svg aria-hidden="true"><use href="/assets/navigation.svg#menu"/></svg>';
-  const w = matchMedia("(max-width:1050px)"), V = document.createElement("button");
-  V.innerHTML = g.innerHTML, V.setAttribute("aria-label", Ie("بستن منو", "Close menu")), V.onclick = () => y.close(), y.append(V);
+  const g = document.createElement("dialog");
+  g.className = "nav-drawer", g.setAttribute("aria-label", Ie("منوی مدیریت", "Management menu"));
+  const y = document.createElement("button");
+  y.type = "button", y.className = "nav-toggle", y.setAttribute("aria-label", Ie("منوی مدیریت", "Management menu")), y.innerHTML = '<svg aria-hidden="true"><use href="/assets/navigation.svg#menu"/></svg>';
+  const $ = matchMedia("(max-width:1050px)"), C = document.createElement("button");
+  C.innerHTML = y.innerHTML, C.setAttribute("aria-label", Ie("بستن منو", "Close menu")), C.onclick = () => g.close(), g.append(C);
   const b = document.createComment("workspace");
-  i.before(b), document.body.append(y), s.querySelector(".brand").replaceWith(g), e(), w.addEventListener("change", e), g.onclick = () => {
-    w.matches ? (y.showModal(), g.setAttribute("aria-expanded", "true")) : g.setAttribute("aria-expanded", String(!document.body.classList.toggle("nav-small")));
-  }, y.onclose = () => {
-    w.matches && g.setAttribute("aria-expanded", "false");
-  }, y.onclick = (z) => {
-    z.target === y && y.close();
+  i.before(b), document.body.append(g), s.querySelector(".brand").replaceWith(y), e(), $.addEventListener("change", e), y.onclick = () => {
+    $.matches ? (g.showModal(), y.setAttribute("aria-expanded", "true")) : y.setAttribute("aria-expanded", String(!document.body.classList.toggle("nav-small")));
+  }, g.onclose = () => {
+    $.matches && y.setAttribute("aria-expanded", "false");
+  }, g.onclick = (z) => {
+    z.target === g && g.close();
   }, Pl.addEventListener("input", () => {
-    w.matches && Pl.value && !y.open && (y.showModal(), g.setAttribute("aria-expanded", "true"), y.prepend(Pl.closest(".admin-search")), Pl.focus());
-  }), y.addEventListener("close", () => {
-    y.querySelector(".admin-search") && s.prepend(Pl.closest(".admin-search"));
+    $.matches && Pl.value && !g.open && (g.showModal(), y.setAttribute("aria-expanded", "true"), g.prepend(Pl.closest(".admin-search")), Pl.focus());
+  }), g.addEventListener("close", () => {
+    g.querySelector(".admin-search") && s.prepend(Pl.closest(".admin-search"));
   });
   for (const z of i.querySelectorAll("a"))
     z.setAttribute("aria-label", ((fs = z.textContent) == null ? void 0 : fs.trim()) || ""), z.addEventListener("click", () => {
-      y.close(), location.hash === z.hash && zn();
+      g.close(), location.hash === z.hash && zn();
     });
   const U = document.createElement("button");
   U.className = "sign-out", U.textContent = Ie("خروج", "Sign out"), U.onclick = async () => {
@@ -13016,37 +13044,37 @@ if (Ut) {
     ke.append(z), z.textContent = Ie("مدیریت اعلان‌ها", "Manage notifications"), z.className = "", L.append(ie, ke), s.append(L);
     const X = document.createElement("small");
     ie.append(X);
-    const $ = "/admin/api/me/notices", I = /* @__PURE__ */ new Set(), C = /* @__PURE__ */ new Map(), k = () => {
+    const S = "/admin/api/me/notices", I = /* @__PURE__ */ new Set(), w = /* @__PURE__ */ new Map(), k = () => {
       let Z = 0;
-      for (const { link: De, title: ze, keys: Ue } of C.values()) {
+      for (const { link: De, title: He, keys: Ue } of w.values()) {
         const Pe = Ue.filter((We) => !I.has(We)).length;
-        Z += Pe, De.classList.toggle("pending", Pe > 0), De.textContent = ze + " · " + Ue.length.toLocaleString(ql.value) + (Pe ? " · " + Pe.toLocaleString(ql.value) + Ie(" جدید", " new") : Ue.length ? Ie(" · خوانده شده", " · Read") : "");
+        Z += Pe, De.classList.toggle("pending", Pe > 0), De.textContent = He + " · " + Ue.length.toLocaleString(ql.value) + (Pe ? " · " + Pe.toLocaleString(ql.value) + Ie(" جدید", " new") : Ue.length ? Ie(" · خوانده شده", " · Read") : "");
       }
       X.hidden = !Z, X.textContent = Z.toLocaleString(ql.value), ie.setAttribute("aria-label", Ie("اعلان‌های خوانده‌نشده ", "Unread notifications ") + X.textContent);
     };
-    k(), fetch($, { cache: "no-store" }).then((Z) => Z.ok ? Z.json() : []).then((Z) => {
+    k(), fetch(S, { cache: "no-store" }).then((Z) => Z.ok ? Z.json() : []).then((Z) => {
       for (const De of Z) I.add(De);
       k();
     }).catch(() => {
     });
-    for (const [Z, De, ze] of [["reviews", "/checkout/api/moderation", Ie("دیدگاه‌ها", "Reviews")], ["ratings", "/checkout/api/ratings/pending", Ie("امتیازها", "Ratings")]]) {
+    for (const [Z, De, He] of [["reviews", "/checkout/api/moderation", Ie("دیدگاه‌ها", "Reviews")], ["ratings", "/checkout/api/ratings/pending", Ie("امتیازها", "Ratings")]]) {
       if (!kl.has(Z)) continue;
       const Ue = document.createElement("a");
       Ue.href = "#" + Z, ke.append(Ue);
-      const Pe = { link: Ue, title: ze, keys: [] };
-      C.set(Z, Pe);
+      const Pe = { link: Ue, title: He, keys: [] };
+      w.set(Z, Pe);
       let We = 0;
       async function et() {
-        const Y = ++We, te = await fetch(De, { cache: "no-store" });
-        if (!te.ok) return;
-        const S = await te.json();
-        Y === We && (Pe.keys = (S.reviews || S).map((A) => Z + "/" + A.id), k());
+        const Y = ++We, le = await fetch(De, { cache: "no-store" });
+        if (!le.ok) return;
+        const x = await le.json();
+        Y === We && (Pe.keys = (x.reviews || x).map((A) => Z + "/" + A.id), k());
       }
       Ue.onclick = async () => {
-        const Y = Pe.keys.filter((te) => !I.has(te));
+        const Y = Pe.keys.filter((le) => !I.has(le));
         if (Y.length)
           try {
-            (await fetch($, { method: "PUT", headers: { "X-Carvanak": "1", "Content-Type": "application/json" }, body: JSON.stringify({ keys: Y }) })).ok && (Y.forEach((S) => I.add(S)), k());
+            (await fetch(S, { method: "PUT", headers: { "X-Carvanak": "1", "Content-Type": "application/json" }, body: JSON.stringify({ keys: Y }) })).ok && (Y.forEach((x) => I.add(x)), k());
           } catch {
           }
       };
@@ -13063,13 +13091,13 @@ if (Ut) {
     };
   }
   U.append(document.createTextNode(Ie("خروج", "Sign out"))), i.append(U);
-  const x = { overview: "layout-dashboard", orders: "shopping-bag", inventory: "boxes", products: "package", customers: "users", team: "users", payments: "credit-card", invoices: "clipboard-list", messages: "bell", coupons: "ticket-percent", baskets: "shopping-cart", library: "folder-open", taxonomy: "tags", support: "messages-square", ratings: "star", popular: "heart", locations: "map-pin", provinces: "layers", cities: "store", reviews: "messages-square", themes: "store" };
+  const V = { overview: "layout-dashboard", orders: "shopping-bag", inventory: "boxes", products: "package", customers: "users", team: "users", payments: "credit-card", invoices: "clipboard-list", messages: "bell", coupons: "ticket-percent", baskets: "shopping-cart", library: "folder-open", taxonomy: "tags", support: "messages-square", ratings: "star", popular: "heart", locations: "map-pin", provinces: "layers", cities: "store", reviews: "messages-square", themes: "store" };
   for (const z of i.querySelectorAll("a")) {
     const L = z.hash.slice(1);
-    z.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true"><use href="/assets/navigation.svg#' + (x[L] || "layers") + '"/></svg>');
+    z.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true"><use href="/assets/navigation.svg#' + (V[L] || "layers") + '"/></svg>');
   }
   const B = document.querySelector(".admin-search");
-  B.querySelector("label").insertAdjacentHTML("afterbegin", '<svg aria-hidden="true"><use href="/assets/navigation.svg#search"/></svg>'), w.matches ? g.after(B) : s.prepend(B);
+  B.querySelector("label").insertAdjacentHTML("afterbegin", '<svg aria-hidden="true"><use href="/assets/navigation.svg#search"/></svg>'), $.matches ? y.after(B) : s.prepend(B);
   const N = document.createElement("button");
   N.type = "button", N.setAttribute("aria-label", Ie("تغییر روشنایی", "Toggle theme")), N.onclick = () => {
     l(!document.body.classList.contains("dark")), localStorage.setItem("admin-theme", document.body.classList.contains("dark") ? "dark" : "light");
@@ -13084,14 +13112,14 @@ if (Ut) {
       }
     }
   });
-  const K = document.getElementById("app"), D = document.createElement("section");
+  const J = document.getElementById("app"), D = document.createElement("section");
   D.className = "module-index", D.id = "registry";
   const se = document.createElement("section");
   se.id = "reference";
   const ce = document.createElement("nav");
   ce.className = "page-tools";
   const ge = Xa.includes("owner");
-  ge && K.append(D, se), K.before(ce), D.addEventListener("click", (z) => {
+  ge && J.append(D, se), J.before(ce), D.addEventListener("click", (z) => {
     const L = z.target.closest("a");
     L && /^[/]admin[/]docs[/][a-z]+$/.test(L.pathname) && !z.ctrlKey && !z.metaKey && (z.preventDefault(), location.hash = "reference-" + L.pathname.split("/").pop());
   });

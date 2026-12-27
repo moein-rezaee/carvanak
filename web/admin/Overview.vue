@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, onMounted } from "vue";
+import Glyph from "./ui/Glyph.vue";
 import { send } from "./operations";
 const { t, pages } = defineProps(["t", "pages"]);
 const nameOfStore = document.body.dataset.name;
@@ -19,6 +20,7 @@ const date = new Intl.DateTimeFormat(document.documentElement.lang, {
 });
 const rows = computed(() => data.value?.items || []);
 const closed = computed(() => rows.value.filter((x) => x.closed).length);
+const partial = computed(() => data.value.totalCount > rows.value.length);
 const cards = computed(() => [
   [
     "shopping-bag",
@@ -27,17 +29,17 @@ const cards = computed(() => [
   ],
   [
     "wallet",
-    t("مبلغ این صفحه", "Page total"),
+    partial.value ? t("مبلغ سفارش‌های اخیر", "Recent order total") : t("مبلغ سفارش‌ها", "Order total"),
     money(rows.value.reduce((sum, x) => sum + (x.netPrice ?? x.price), 0)),
   ],
   [
     "package",
-    t("باز در این صفحه", "Open on page"),
+    partial.value ? t("باز از سفارش‌های اخیر", "Recent open orders") : t("سفارش باز", "Open orders"),
     fmt.format(rows.value.length - closed.value),
   ],
   [
     "badge-check",
-    t("بسته در این صفحه", "Closed on page"),
+    partial.value ? t("بسته از سفارش‌های اخیر", "Recent closed orders") : t("سفارش بسته", "Closed orders"),
     fmt.format(closed.value),
   ],
 ]);
@@ -67,25 +69,27 @@ onMounted(() => {
 <template>
   <div class="dash-title">
     <div>
-      <h1>{{ t("پیشخوان فروشگاه", "Store overview") }}</h1>
-      <small
-        >{{ t("نمای کلی فروشگاه", "Store overview") }} ·
-        {{ nameOfStore }}</small
-      >
+      <h1>{{ t("پیشخوان", "Overview") }}<template v-if="nameOfStore"> · <bdi>{{ nameOfStore }}</bdi></template></h1>
+      <small role="status" v-if="pages.has('orders')">
+        <template v-if="failed">{{ t("دریافت سفارش‌ها ناموفق بود.", "Could not load orders.") }}</template>
+        <template v-else-if="!data">{{ t("در حال دریافت سفارش‌ها…", "Loading orders…") }}</template>
+        <template v-else-if="rows.length && partial">
+          {{ t("مبنای مبلغ و وضعیت", "Amount and status cover") }} {{ fmt.format(rows.length) }} {{ t("سفارش اخیر از", "latest orders of") }} {{ fmt.format(data.totalCount) }}
+        </template>
+        <template v-else-if="rows.length">{{ t("گزارش همهٔ سفارش‌ها", "Report covers all orders") }}</template>
+      </small>
     </div>
-    <a v-if="pages.has('orders')" href="#orders">{{
-      t("مدیریت سفارش‌ها", "Manage orders")
-    }}</a>
+    <a v-if="pages.has('orders')" href="#orders">
+      {{ t("مدیریت سفارش‌ها", "Manage orders") }}<Glyph name="chevron-left" :size="16"/>
+    </a>
   </div>
-  <p v-if="failed">
-    {{ t("بارگذاری سفارش‌ها انجام نشد", "Orders unavailable") }}
-    <button @click="refresh">{{ t("تلاش دوباره", "Retry") }}</button>
-  </p>
+  <button class="dash-retry" v-if="failed" @click="refresh">{{ t("تلاش دوباره", "Retry") }}</button>
   <template v-else-if="data">
     <div class="metrics">
       <article v-for="[icon, title, value] in cards" :key="icon">
-        <svg><use :href="'/assets/navigation.svg#' + icon" /></svg>{{ title
-        }}<strong>{{ value }}</strong>
+        <svg><use :href="'/assets/navigation.svg#' + icon" /></svg>
+        <span>{{ title }}</span>
+        <strong><bdi>{{ value }}</bdi></strong>
       </article>
     </div>
     <template v-if="rows.length">

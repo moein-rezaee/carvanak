@@ -1,0 +1,58 @@
+const {chromium}=require("playwright-core")
+const assert=require("node:assert/strict")
+const fs=require("node:fs")
+async function run(){
+ const baseURL=process.argv[2]
+ assert.equal(new URL(baseURL).hostname,"127.0.0.1")
+ const out=fs.mkdtempSync("bin/overview-")
+ console.log(out)
+ const browser=await chromium.launch({executablePath:process.env.CARVANAK_TEST_CHROME})
+ try{
+ const p=await browser.newPage({baseURL,storageState:process.argv[3]})
+ p.setDefaultTimeout(6000)
+ const title=p.locator(".dash-title")
+ const toggle=p.locator("body>header button[aria-pressed]").first()
+ for(const width of [1440,390]){
+  await p.setViewportSize({width,height:900})
+  await p.goto("/admin#overview")
+  await p.locator(".metrics").waitFor()
+  for(const mode of ["light","dark"]){
+   if(await toggle.getAttribute("aria-pressed")!==String(mode==="dark"))await toggle.click()
+   await p.evaluate(()=>document.fonts.ready)
+   await p.waitForTimeout(300)
+   assert.equal(await toggle.getAttribute("aria-pressed"),String(mode==="dark"))
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   await p.screenshot({path:out+"/"+mode+width+".png"})
+   assert.ok(await title.locator("a svg").isVisible())
+   assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth))
+   const metrics=p.locator(".metrics")
+   await metrics.screenshot({path:out+"/metrics-"+mode+width+".png"})
+   assert.ok(await metrics.locator("article").evaluateAll(cards=>cards.length===4 && cards.every(c=>c.scrollWidth<=c.clientWidth)))
+   await title.locator("a").click()
+   await p.locator("#orders").waitFor()
+   await p.goto("/admin#overview")
+   await p.locator(".metrics").waitFor()
+   console.log("PASS",width,mode)
+  }
+ }
+ const orders="**/Order/Paged?*"
+ const items=Array.from({length:20},(_,i)=>({id:String(i),price:1000,netPrice:500,closed:i<7,date:"2026-01-01"}))
+ await p.route(orders,r=>r.fulfill({json:{totalCount:53,items}}),{times:1})
+ await p.reload()
+ await p.locator(".metrics").waitFor()
+ const values=await p.locator(".metrics strong").allTextContents()
+ const number=s=>Number(s.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[^0-9]/g,""))
+ assert.deepEqual(values.map(number),[53,await p.evaluate(()=>document.body.dataset.unit==="IRT"?1000:10000),13,7])
+ assert.match(await title.innerText(),/۲۰/)
+ console.log("PASS partial totals")
+ await p.route(orders,r=>r.fulfill({status:503,json:{}}),{times:1})
+ await p.reload()
+ await p.locator(".dash-retry").click()
+ await p.locator(".metrics").waitFor()
+ await p.route(orders,r=>r.fulfill({json:{totalCount:0,items:[]}}),{times:1})
+ await p.reload()
+ await p.getByText("هنوز سفارشی ثبت نشده است.").waitFor()
+ console.log("PASS retry and empty")
+ }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
