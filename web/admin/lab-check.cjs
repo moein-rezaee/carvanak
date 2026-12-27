@@ -204,6 +204,24 @@ async function run() {
               await find(".dt-extra").filter({ hasText: "نمایش" }).click();
               await find(".lab-layout").waitFor();
               await shot("display");
+              assert.equal(await find(".multi-toggle").count(),0);
+              const positions=find(".lab-position");
+              const rows=find("tbody tr");
+              const buyers=await rows.locator("td:nth-child(4)").allTextContents();
+              await click('[aria-label="بالا بردن خریدار"]');
+              await page.waitForTimeout(240);
+              assert.match(await positions.first().innerText(),/خریدار/);
+              assert.match(await find("thead th > button").first().innerText(),/خریدار/);
+              assert.deepEqual(await rows.locator("td:nth-child(3)").allTextContents(),buyers);
+              await shot("reordered");
+              await click('[aria-label="پایین بردن خریدار"]');
+              await page.waitForTimeout(240);
+              assert.deepEqual(await rows.locator("td:nth-child(4)").allTextContents(),buyers);
+              await positions.nth(1).locator("[aria-pressed]").click();
+              assert.match(await positions.first().innerText(),/خریدار/);
+              assert.ok(await find('[aria-label="پایین بردن خریدار"]').isDisabled());
+              await positions.first().locator("[aria-pressed]").click();
+              await page.waitForTimeout(240);
               const checks = find(".lab-position [role=checkbox]");
               assert.equal(await checks.count(),5);
               const buyer = find("thead th").filter({hasText:"خریدار"});
@@ -247,14 +265,12 @@ async function run() {
               await find("thead th[aria-sort=descending]").waitFor();
               await headings.first().click();
               assert.equal(await find("thead th[aria-sort]").count(), 0);
-              await click(".multi-toggle");
               await headings.first().click();
-              await headings.nth(1).click();
+              await headings.nth(1).click({modifiers:["Shift"]});
               assert.equal(await find(".lab-rank").count(), 2);
               await shot("multi");
               await click(".lab-sort button:last-child");
               assert.equal(await find(".lab-rank").count(), 0);
-              await click(".multi-toggle");
               await click(".grid-filter");
               await find(".lab-filter").waitFor();
               assert.equal((await find(".lab-drawer").boundingBox()).x, 0);
@@ -430,7 +446,20 @@ async function run() {
               await aligned(".lab-tabs button", true);
               await find("[role=tab]").last().click();
               await click(".stack button[aria-expanded]");
+              await page.mouse.move(0,0);
+              await page.waitForTimeout(300);
+              const answer = find(".lab-answer");
+              await answer.waitFor();
+              assert.ok(await answer.evaluate(el => {
+                const panel = el.closest(".lab-disclosure");
+                const fill = getComputedStyle(panel).backgroundColor;
+                return fill !== "rgba(0, 0, 0, 0)" &&
+                  fill !== getComputedStyle(panel.querySelector(".lab-fold")).backgroundColor &&
+                  [panel,el].every(node => getComputedStyle(node).borderWidth === "0px");
+              }));
               await shot("expanded");
+              await find(".lab-fold").press("Space");
+              await answer.waitFor({state:"hidden"});
               break;
             case "notice":
               await click(".stage .ck-button");

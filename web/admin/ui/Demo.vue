@@ -287,7 +287,7 @@ const settings = computed(() => ({
       >{{
         ["وزن ۳۰۰ گرم", "ارسال رایگان", "تا ۱۲ ماه"][index]
       }}</Tabs><AccordionRoot type="single" collapsible>
-      <AccordionItem value="return"><AccordionHeader><AccordionTrigger class="lab-fold">شرایط بازگشت <Glyph name="chevron-down"/></AccordionTrigger></AccordionHeader>
+      <AccordionItem value="return" class="lab-disclosure"><AccordionHeader><AccordionTrigger class="lab-fold">شرایط بازگشت <Glyph name="chevron-down"/></AccordionTrigger></AccordionHeader>
        <AccordionContent class="lab-answer">تا ۷ روز پس از تحویل</AccordionContent>
       </AccordionItem>
     </AccordionRoot>

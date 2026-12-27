@@ -208,7 +208,7 @@ const sizes = [5, 10, 25, 50];
       :error="mode === 'error' ? 'ارتباط آزمایشی قطع شد.' : ''"
       @retry="mode = 'ready'"
     >
-      <template #displaySettings="{shown,choose,prefs,features:f,move,reset,saved,close}">
+      <template #displaySettings="{ordered,pinned,shown,choose,prefs,features:f,move,reset,saved,close}">
         <Overlay drawer title="تنظیمات نمایش" :model-value="true" @update:model-value="close">
           <div class="lab-layout">
             <label v-if="f.density">تراکم ردیف‌ها
@@ -217,8 +217,8 @@ const sizes = [5, 10, 25, 50];
               </select></SelectBox>
             </label>
             <strong v-if="f.hide || f.reorder || f.pin">چیدمان ستون‌ها</strong>
-            <template v-for="(key,i) in prefs.order" :key="key">
-              <div v-if="f.hide || f.reorder || f.pin" class="lab-position">
+            <TransitionGroup v-if="f.hide || f.reorder || f.pin" tag="div" name="position" class="lab-positions">
+              <div v-for="(key,i) in ordered" :key="key" class="lab-position">
                 <Choice v-if="f.hide"
                   :model-value="shown.includes(key)"
                   :disabled="shown.length === 1 && shown.includes(key)"
@@ -227,11 +227,11 @@ const sizes = [5, 10, 25, 50];
                 <span v-else>{{ columns.find(c=>c.key===key).label }}</span>
                 <button v-if="f.pin" :disabled="f.hide && prefs.hidden.includes(key)" :aria-pressed="prefs.pin===key" @click="prefs.pin=prefs.pin===key?null:key">{{prefs.pin===key?'آزاد کردن':'ثابت'}}</button>
                 <template v-if="f.reorder">
-                  <button :disabled="!i" :aria-label="'بالا بردن '+columns.find(c=>c.key===key).label" @click="move(i,-1)">↑</button>
-                  <button :disabled="i===prefs.order.length-1" :aria-label="'پایین بردن '+columns.find(c=>c.key===key).label" @click="move(i,1)">↓</button>
+                  <button :disabled="!i || ordered[i-1]===pinned" :aria-label="'بالا بردن '+columns.find(c=>c.key===key).label" @click="move(i,-1)">↑</button>
+                  <button :disabled="key===pinned || i===ordered.length-1" :aria-label="'پایین بردن '+columns.find(c=>c.key===key).label" @click="move(i,1)">↓</button>
                 </template>
               </div>
-            </template>
+            </TransitionGroup>
             <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
             <div class="row"><Button variant="ghost" @click="reset">بازنشانی نمایش</Button><Button @click="close">پایان</Button></div>
           </div>
@@ -243,12 +243,9 @@ const sizes = [5, 10, 25, 50];
           <Button size="sm" variant="soft" @click="retry">تلاش مجدد</Button>
         </Empty>
       </template>
-      <template #sortTools="{ active, toggle, clear, orders }">
-        <div class="lab-sort">
-          <button type="button" class="multi-toggle" :aria-pressed="active" @click="toggle">
-            <Glyph name="list-filter" :size="16"/>چندستونی
-          </button>
-          <button v-if="orders.length" type="button" @click="clear">پاک کردن ترتیب</button>
+      <template #sortTools="{ clear, orders }">
+        <div v-if="orders.length" class="lab-sort">
+          <button type="button" @click="clear">پاک کردن ترتیب</button>
         </div>
       </template>
       <template #sortLabel="{ column, order, rank, multi }">

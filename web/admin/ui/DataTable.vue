@@ -261,6 +261,16 @@ const extra = computed(
     Number(!!f.value.details) +
     Number(!!f.value.actions),
 );
+const displayOrder = computed(() => {
+  const keys = f.value.reorder ? prefs.value.order : [...byKey.value.keys()];
+  return pin.value ? [pin.value, ...keys.filter(k => k !== pin.value)] : keys;
+});
+function moveDisplayed(i, d) {
+  const keys = [...displayOrder.value];
+  if (!keys[i+d] || keys[i] === pin.value || keys[i+d] === pin.value) return;
+  keys.splice(i+d, 0, ...keys.splice(i, 1));
+  prefs.value.order = keys;
+}
 function chooseColumns(keys) {
   if (!keys.some(key => byKey.value.has(key))) return;
   prefs.value.hidden = prefs.value.order.filter(key => !keys.includes(key));
@@ -298,10 +308,6 @@ function drag(e, c) {
 }
 function order(c) {
   return params.value.sort.find((o) => o.key === c.key);
-}
-function toggleMulti() {
-  additive.value = !additive.value;
-  if (!additive.value) sort.value = sort.value.slice(0, 1);
 }
 function clearSort() {
   sort.value = [];
@@ -389,7 +395,7 @@ const sortKey = ref("");
         </button>
       </div>
       <slot v-if="f.sort && f.multiSort && view === 'table'" name="sortTools"
-        :active="additive" :toggle="toggleMulti" :clear="clearSort" :orders="params.sort" />
+        :clear="clearSort" :orders="params.sort" />
       <slot name="toolbar" />
     </div>
     <div
@@ -433,7 +439,7 @@ const sortKey = ref("");
       </button>
       <Button
         v-show="more" class="dt-extra"
-        v-if="f.sort && f.multiSort && (!$slots.sortTools || view !== 'table')"
+        v-if="f.sort && f.multiSort && !$slots.sortTools"
         :aria-pressed="additive"
         size="sm"
         :variant="additive ? 'soft' : 'outline'"
@@ -467,7 +473,7 @@ const sortKey = ref("");
       :filters="filters"
       @apply="filters = $event"
     />
-    <slot v-if="settings" name="displaySettings" :shown="columns.map(c=>c.key)" :choose="chooseColumns" :prefs="prefs" :features="f" :move="move" :reset="resetLayout" :saved="saved" :close="()=>settings=false">
+    <slot v-if="settings" name="displaySettings" :pinned="pin" :ordered="displayOrder" :shown="columns.map(c=>c.key)" :choose="chooseColumns" :prefs="prefs" :features="f" :move="moveDisplayed" :reset="resetLayout" :saved="saved" :close="()=>settings=false">
     <div class="inline-config" role="group" aria-label="تنظیمات نمایش"
       ><div class="dt-form">
         <label v-if="f.density"
