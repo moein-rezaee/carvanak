@@ -1,4 +1,8 @@
 <script setup>
+import {operations} from "./lab/semantics"
+import hljs from "highlight.js/lib/core"
+import xml from "highlight.js/lib/languages/xml"
+import SelectBox from "./SelectBox.vue"
 import { ref, computed, watch } from "vue";
 import {normalize} from "./normalize";
 import { stories } from "./stories.js";
@@ -55,9 +59,12 @@ const code = computed(
       '"' +
       (state.value === "normal" ? "" : " " + state.value) +
       '>\n  <template #icon><Glyph name="shopping-bag" /></template>\n  ' +
-      (state.value === "busy" ? "در حال افزودن" : "افزودن به سبد") +
-      "\n</Button>",
+      (state.value === "busy" ? "در حال پردازش" : "ادامه") +
+      "\n</Button>\n" +
+      Object.entries(operations).map(([key,action]) => '<Button tone="' + action.tone + '" variant="' + (key==="save"?"solid":"soft") + '">' + action.label + '</Button>').join("\n"),
 );
+hljs.registerLanguage("xml", xml)
+const highlighted = computed(() => hljs.highlight(code.value, {language:"xml"}).value)
 function select(id) {
   location.hash = id;
 }
@@ -107,7 +114,7 @@ async function copy() {
               stroke-linejoin="round"
             /></svg
           >کاروانک</a
-        ><span class="divider"></span><strong>آزمایشگاه کنترل‌ها</strong>
+        ><span class="divider"></span><strong>آزمایشگاه کنترل‌ها</strong><small class="lab-version" dir="ltr">Reka UI</small>
       </div>
       <div class="row">
         <a class="guide" href="system.html"
@@ -150,16 +157,9 @@ async function copy() {
       </nav>
     </aside>
     <main>
-      <select
-        class="mobile"
-        aria-label="انتخاب کنترل"
-        :value="current.id"
-        @change="(e) => select(e.target.value)"
-      >
-        <option v-for="s in stories" :key="s.id" :value="s.id">
-          {{ s.title }}
-        </option>
-      </select>
+      <div class="mobile"><SelectBox><select aria-label="انتخاب کنترل" :value="current.id" @change="e=>select(e.target.value)">
+        <option v-for="s in stories" :key="s.id" :value="s.id">{{s.title}}</option>
+      </select></SelectBox></div>
       <div class="crumb">
         کنترل‌ها <Glyph name="chevron-left" :size="14" /> {{ current.group }}
       </div>
@@ -196,30 +196,30 @@ async function copy() {
         </div>
         <div class="knobs" v-if="current.id === 'button'">
           <label
-            >رنگ معنایی<select v-model="tone">
+            >رنگ معنایی<SelectBox><select v-model="tone">
               <option v-for="(label, key) in tones" :value="key" :key="key">
                 {{ label }}
               </option>
-            </select></label
+            </select></SelectBox></label
           ><label
-            >سبک<select v-model="variant">
+            >سبک<SelectBox><select v-model="variant">
               <option value="solid">توپر</option>
               <option value="soft">ملایم</option>
               <option value="outline">خطی</option>
               <option value="ghost">بدون قاب</option>
-            </select></label
+            </select></SelectBox></label
           ><label
-            >اندازه<select v-model="size">
+            >اندازه<SelectBox><select v-model="size">
               <option value="sm">کوچک</option>
               <option value="md">متوسط</option>
               <option value="lg">بزرگ</option>
-            </select></label
+            </select></SelectBox></label
           ><label
-            >وضعیت<select v-model="state">
+            >وضعیت<SelectBox><select v-model="state">
               <option value="normal">عادی</option>
               <option value="disabled">غیرفعال</option>
               <option value="busy">بارگذاری</option>
-            </select></label
+            </select></SelectBox></label
           >
         </div>
       </section>
@@ -230,7 +230,7 @@ async function copy() {
             <Glyph name="clipboard-list" :size="16" />{{ copied || "کپی کد" }}
           </button>
         </div>
-        <pre dir="ltr"><code ref="codeEl">{{code}}</code></pre>
+        <pre dir="ltr"><code ref="codeEl" v-html="highlighted"></code></pre>
       </section>
       <section class="box contract">
         <div>

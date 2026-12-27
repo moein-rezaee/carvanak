@@ -190,9 +190,9 @@ pre {
   margin: 0;
   padding: 20px 24px;
   overflow: auto;
-  background: #1b202b;
-  color: #f1dfca;
-  border-radius: 0 0 19px 19px;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 0 0 12px 12px;
 }
 code {
   font:
@@ -376,3 +376,151 @@ fieldset {
 .workspace-story a[aria-current]{background:var(--primary);color:white}
 .workspace-story a[hidden]{display:none}
 .workspace-story .workbar,.workspace-story p{margin-block:14px}
+
+/* Desktop control catalogue */
+#lab header > .between {min-height:60px}
+#lab .layout {grid-template-columns:224px minmax(0,1fr);gap:28px;padding-block-start:20px}
+#lab aside {padding:10px;border-radius:12px;position:sticky;top:16px;scrollbar-width:thin}
+#lab aside h3 {margin:16px 8px 6px;font-size:12px}
+#lab aside a {font-size:13px;font-weight:400;padding:5px 8px;border-radius:7px;margin-block:4px}
+#lab aside a:hover:not([aria-current]) {background:var(--hover)}
+#lab .find {padding:5px 10px;border-radius:8px;min-height:36px}
+#lab .find input {outline:none;box-shadow:none;border:0;background:transparent;font-size:13px}
+#lab .find:focus-within,.lab-anchor:focus-within {background:color-mix(in srgb,var(--ink) 12%,var(--bg))}
+#lab .heading h1 {font-size:22px}
+#lab .box {border-radius:12px;margin-block:16px;box-shadow:none}
+#lab .toolbar {min-height:48px;padding:8px 16px}
+#lab .toolbar button,#lab .guide {font-size:13px;font-weight:400}
+#lab .canvas {background:var(--bg);min-height:212px;padding:24px 16px 36px}
+#lab .knobs {gap:12px;padding:16px}
+#lab .knobs label {min-width:0}
+#lab .lab-version {color:var(--primary-text);font-size:12px}
+#lab .btn,.lab-dialog .btn {font-size:13px;font-weight:400;border-radius:8px}
+#lab .btn[data-size=md]{min-height:36px;padding:6px 12px}
+#lab .btn.ck-square {padding:0;aspect-ratio:1}
+#lab .stack {gap:12px;max-width:100%}
+#lab .stack fieldset {border:0;padding:0}
+#lab .stack legend {margin-bottom:8px}
+#lab .stack .ck-fold {background:var(--soft);border:0;border-radius:8px;padding:10px}
+#lab .stack .ck-fold .lab-choice {display:flex;margin-block:8px}
+.lab-combo {display:grid;min-width:0;max-width:100%;gap:5px;font-size:13px}
+.lab-anchor {display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:36px;background:var(--soft);border-radius:8px;padding-inline:10px 4px}
+body .lab-anchor input {min-width:42px;width:0;flex:1;height:32px;padding:0;margin:0;background:transparent;border:0;outline:none;box-shadow:none;font-size:13px}
+.lab-anchor input[readonly] {cursor:pointer}
+body .lab-anchor button,.lab-dialog .between button,.lab-toast button {display:grid;place-items:center;min-height:28px;min-width:28px;padding:0;color:var(--muted);background:transparent;border:0}
+body .lab-anchor .lab-token {background:var(--primary-soft);color:var(--primary-text);padding-inline:6px}
+.lab-popup,.lab-dialog,.lab-toast {background:var(--bg);color:var(--ink);border-radius:10px;padding:6px;font-size:13px;box-shadow:0 6px 32px #0002,inset 0 0 0 1px var(--line);z-index:101}
+.lab-popup {min-width:144px}
+.lab-options {width:var(--reka-combobox-trigger-width);max-height:min(300px,var(--reka-combobox-content-available-height));overflow:auto}
+.lab-popup :is([role=option],[role=menuitem]) {display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:5px 9px;border-radius:6px;min-height:32px;outline:none;margin-block:2px}
+.lab-popup [data-highlighted] {background:var(--hover)}
+.lab-popup [aria-selected=true] {background:var(--primary-soft);color:var(--primary-text)}
+.lab-popup [data-disabled],.lab-choice:has(:disabled) {opacity:.55;cursor:default}
+.lab-popup [data-reka-combobox-label],.lab-popup p {color:var(--muted);padding:4px 8px}
+.lab-choice {display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+body .lab-choice button {display:grid;place-items:center;padding:0;min-height:0;width:18px;height:18px;background:var(--line);color:var(--accent-on);border-radius:5px;border:0;line-height:1}
+body .lab-choice button:is([data-state=checked],[data-state=indeterminate]) {background:var(--accent)}
+body .lab-choice button[role=radio] {border-radius:50%}
+.lab-choice [role=radio] span {width:8px;height:8px;background:currentColor;border-radius:50%}
+.lab-tabs {display:flex;padding:4px;background:var(--soft);gap:4px;border-radius:9px;margin-bottom:12px}
+.lab-tabs button {padding:5px 12px;border-radius:6px}
+.lab-tabs [data-state=active] {background:var(--primary-soft);color:var(--primary-text)}
+.lab-mask {position:fixed;inset:0;background:#11111b66;z-index:100}
+.lab-dialog {position:fixed;inset:0;margin:auto;width:min(420px,90vw);height:fit-content;max-height:92dvh;overflow:auto;padding:20px;display:grid;gap:16px}
+.lab-dialog h2 {font-size:16px}
+.lab-drawer {margin:0 auto 0 0;height:100dvh;max-height:100dvh;border-radius:0;align-content:start}
+.lab-toasts {position:fixed;bottom:20px;inset-inline-end:20px;list-style:none;padding:0;z-index:102}
+.lab-toast {display:flex;gap:24px;padding:10px 14px;align-items:center;background:var(--tone-bg);color:var(--tone-fg)}
+#lab :is(button,a):focus-visible,.lab-dialog button:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
+#lab aside nav {max-height:calc(100dvh - 164px);overflow:auto;scrollbar-width:thin}
+#lab .toolbar i {background:var(--accent);box-shadow:none}
+#lab .lab-pages {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#lab .lab-pages button {min-width:32px;height:32px;padding:0;display:grid;place-items:center;background:var(--soft);color:var(--ink);border:0;border-radius:8px}
+#lab .lab-pages button[data-selected] {background:var(--primary-soft);color:var(--primary-text)}
+.lab-pages [aria-label="قبلی"] svg {transform:rotate(180deg)}
+#lab .lab-pages button:enabled:hover {background:var(--hover)}
+#lab .lab-pages button:disabled {opacity:.5}
+#lab input:is([type=checkbox],[type=radio]) {accent-color:var(--accent)}
+#lab .dt-views button[aria-pressed=true] {background:var(--primary-soft);color:var(--primary-text);box-shadow:none}
+#lab .dt-primary .ck-search:focus-within,#lab .lab-anchor input:focus {border:0;box-shadow:none;outline:none}
+#lab .lab-caption {color:var(--muted);font-size:13px}
+#lab .stage .stack:has(.lab-caption) {grid-template-columns:repeat(2,minmax(0,1fr));width:min(600px,100%)}
+#lab .stack .lab-caption:first-child {grid-area:1/1}
+#lab .stack .lab-caption:nth-child(3) {grid-area:1/2}
+#lab .stack:has(.lab-caption) :is(p,details) {grid-column:1/-1}
+#lab .stack .ck-fold[open] {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:4px}
+#lab .ck-fold summary {grid-column:1/-1}
+#lab .stage.narrow .stack:has(.lab-caption) {display:flex;flex-direction:column}
+.lab-actions {display:flex;justify-content:center;flex-wrap:wrap;gap:8px;flex-basis:100%;margin-block-start:12px}
+.lab-popup [role=menuitem][data-tone] {justify-content:start;gap:8px;color:var(--tone-fg)}
+.lab-popup [role=menuitem][data-highlighted] {background:var(--tone-bg)}
+#lab .lab-actions .btn {padding:5px 9px;min-height:32px}
+#lab .dt-views button[aria-pressed=true] {border-block-end:0}
+#lab .dt-primary .ck-search input:focus {outline:0;box-shadow:none}
+
+/* UI-03: one dimension for text, icon and loading buttons. */
+body[data-mode=admin] .ck-button {
+  --height:36px;
+  --glyph:18px;
+  height:var(--height);
+  min-height:var(--height);
+  gap:6px;
+  padding-block:0;
+  border-radius:8px;
+  transition:background-color 140ms ease;
+}
+body[data-mode=admin] .ck-button[data-size=sm] {--height:32px;--glyph:16px}
+body[data-mode=admin] .ck-button[data-size=lg] {--height:40px;--glyph:20px}
+#lab .ck-button.ck-square {width:var(--height);min-width:var(--height)}
+body[data-mode=admin] .ck-button svg {width:var(--glyph);height:var(--glyph)}
+body[data-mode=admin] .btn[data-tone]:enabled:is(:hover,:active) {
+  box-shadow:none;
+  transform:none;
+  filter:none;
+  background:color-mix(in srgb,var(--tone-solid) 91%,black);
+}
+body[data-mode=admin] .btn[data-tone]:enabled:is(:hover,:active):is([data-variant=soft],[data-variant=ghost],[data-variant=outline]) {
+  background:color-mix(in srgb,var(--tone-fg) 8%,var(--tone-bg));
+  color:var(--tone-fg);
+}
+body[data-mode=admin] .btn[data-tone]:enabled:active {filter:brightness(.95)}
+#lab .toolbar button:is(:hover,[aria-pressed=true]) {background:var(--hover);font-weight:400;border-radius:6px}
+#lab .toolbar button {padding:4px 8px}
+#lab .lab-anchor button:hover,.lab-tabs button:hover {background:var(--hover);color:var(--ink)}
+#lab .snippet pre {text-align:left;background:var(--soft);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#lab .hljs-name {color:var(--primary-text)}
+#lab .hljs-attr {color:var(--info-text)}
+#lab .hljs-string {color:var(--success-text)}
+#lab .hljs-comment {color:var(--muted)}
+@media(prefers-reduced-motion:reduce){body[data-mode=admin] .ck-button {transition:none}}
+.lab-choice {min-height:32px}
+body .lab-choice button[role=switch] {
+  --travel:-16px;
+  width:36px;
+  height:20px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex:none;
+  padding:3px;
+  border-radius:20px;
+  background:var(--muted);
+  transition:background-color 180ms ease;
+}
+body .lab-choice button[role=switch]:dir(ltr) {--travel:16px}
+body .lab-choice button[role=switch][data-state=checked] {background:var(--accent)}
+.lab-choice [role=switch] span {
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:white;
+  transition:transform 180ms cubic-bezier(.2,.8,.2,1), background-color 140ms ease;
+}
+.lab-choice [role=switch][data-state=checked] span {
+  transform:translateX(var(--travel));
+  background:var(--accent-on);
+}
+.lab-choice:hover [role=switch]:enabled {filter:brightness(.95)}
+@media(prefers-reduced-motion:reduce){
+  body .lab-choice button[role=switch],.lab-choice [role=switch] span {transition:none}
+}

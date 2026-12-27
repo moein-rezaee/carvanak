@@ -1,4 +1,6 @@
 <script setup>
+import { operations, messages } from "./lab/semantics"
+import SelectBox from "./SelectBox.vue"
 import Toast from "./Toast.vue"
 const toastTone=ref("success"),timed=ref(false)
 import ComboBox from "./ComboBox.vue";
@@ -8,7 +10,9 @@ import { ref, watch, computed } from "vue";
 import Button from "./Button.vue";
 import Field from "./Field.vue";
 import Choice from "./Choice.vue";
-import Dropdown from "./Dropdown.vue";
+import {DropdownMenuRoot,DropdownMenuTrigger,DropdownMenuPortal,DropdownMenuContent,DropdownMenuItem,
+  RadioGroupRoot,RadioGroupItem,RadioGroupIndicator,TooltipRoot,TooltipTrigger,TooltipPortal,TooltipContent,
+  AccordionRoot,AccordionItem,AccordionTrigger,AccordionContent} from "reka-ui"
 import Overlay from "./Overlay.vue";
 import Tabs from "./Tabs.vue";
 import Glyph from "./Glyph.vue";
@@ -17,10 +21,10 @@ import {
   Notice,
   Empty,
   Loading,
-  Accordion,
+
   Pagination,
   Breadcrumb,
-  Tooltip,
+
 } from "./parts.js";
 const start = ref(iso(today())),
   end = ref("");
@@ -44,7 +48,7 @@ const value = ref(""),
   clearable = ref(true),
   extra = ref(false),
   city = ref("تهران"),
-  colors = ref(["اناری"]),
+  colors = ref(["نیلی"]),
   tag = ref(true),
   toast = ref(false),
   busy = ref(true),
@@ -92,9 +96,9 @@ const settings = computed(() => ({
   <div class="demo-row" v-if="id === 'button'">
     <Button
       v-bind="settings"
-      @click="emit('result', 'افزودن به سبد · ' + ++count + ' بار')"
+      @click="emit('result', 'ادامه · ' + ++count + ' بار')"
       ><template #icon><Glyph name="shopping-bag" /></template
-      >{{ settings.busy ? "در حال افزودن" : "افزودن به سبد" }}</Button
+      >{{ settings.busy ? "در حال پردازش" : "ادامه" }}</Button
     ><Button
       v-bind="settings"
       icon-label="افزودن به علاقه‌مندی‌ها"
@@ -111,6 +115,14 @@ const settings = computed(() => ({
           name="heart"
           :fill="accepted ? 'currentColor' : 'none'" /></template
     ></Button>
+    <div class="lab-actions" role="group" aria-label="کاربرد رنگ در عملیات">
+      <Button v-for="(action,key) in operations" :key="key" :tone="action.tone"
+        :data-operation="key" :variant="key==='save'?'solid':'soft'"
+        @click="emit('result', action.label + ' · ' + action.tone)">
+        <template #icon><Glyph :name="action.icon" :size="16"/></template>
+        {{action.label}}
+      </Button>
+    </div>
   </div>
   <div class="stack" v-else-if="id === 'date'">
     <Choice kind="switch" v-model="miladi">تقویم میلادی</Choice
@@ -143,7 +155,7 @@ const settings = computed(() => ({
     />
   </div>
   <div class="stack" v-else-if="id === 'select'">
-    <ComboBox
+    <ComboBox show-label
       label="شهر"
       v-model="city"
       :options="cities"
@@ -151,14 +163,14 @@ const settings = computed(() => ({
       :searchable="searchable"
       :clearable="clearable"
     />
-    <ComboBox
+    <ComboBox show-label
       label="رنگ‌ها"
       multiple
       v-model="colors"
       :options="[
-        { label: 'اناری', value: 'اناری', group: 'گرم' },
+        { label: 'نیلی', value: 'نیلی', group: 'گرم' },
         { label: 'زعفرانی', value: 'زعفرانی', group: 'گرم' },
-        { label: 'سرمه‌ای', value: 'سرمه‌ای', group: 'سرد' },
+        { label: 'بنفش', value: 'بنفش', group: 'سرد' },
       ]"
       :max="limited ? 2 : undefined"
       :grouped="grouped"
@@ -178,17 +190,15 @@ const settings = computed(() => ({
   <div class="stack" v-else-if="id === 'choice'">
     <Choice v-model="active" kind="switch">نمایش در فروشگاه</Choice
     ><Choice v-model="accepted">بسته‌بندی هدیه</Choice>
+    <Choice mixed disabled aria-label="انتخاب بخشی از ردیف‌ها">انتخاب جزئی</Choice>
+    <Choice kind="switch" disabled :model-value="true">ارسال فوری</Choice>
     <fieldset>
       <legend>روش ارسال</legend>
-      <Choice
-        v-for="d in ['پست', 'پیک']"
-        :key="d"
-        name="delivery"
-        v-model="delivery"
-        kind="radio"
-        :option="d"
-        >{{ d }}</Choice
-      >
+      <RadioGroupRoot v-model="delivery" aria-label="روش ارسال" class="row">
+        <label v-for="d in ['پست','پیک']" :key="d" class="lab-choice">
+         <RadioGroupItem :value="d"><RadioGroupIndicator/></RadioGroupItem>{{d}}
+        </label>
+      </RadioGroupRoot>
     </fieldset>
   </div>
   <form
@@ -207,10 +217,10 @@ const settings = computed(() => ({
   </form>
   <div v-else-if="id === 'badge'" class="demo-row">
     <Badge tone="success">پرداخت شده</Badge
-    ><Badge tone="warning">در انتظار ارسال</Badge
+    ><Badge tone="info">ارسال شده</Badge><Badge tone="danger">لغو شده</Badge><Badge tone="warning">در انتظار ارسال</Badge
     ><Badge
       v-if="tag"
-      tone="primary"
+      tone="secondary"
       remove-label="حذف برچسب سفر"
       @remove="tag = false"
       >سفر</Badge
@@ -220,10 +230,10 @@ const settings = computed(() => ({
   </div>
   <div v-else-if="id === 'notice'" class="stack">
     <Notice tone="warning">تنها ۲ عدد از این کالا باقی مانده است.</Notice
-    ><Button @click="toast = true">نمایش پیام</Button
-    ><label>رنگ پیام<select v-model="toastTone"><option v-for="tone in ['default','primary','success','info','warning','danger']" :key="tone">{{tone}}</option></select></label>
-    <label><input v-model="timed" type="checkbox"> بستن خودکار پس از ۵ ثانیه</label>
-    <Toast v-if="toast" message="تغییرات ذخیره شد." :tone="toastTone" :duration="timed?5000:0" @dismiss="toast=false"/>
+    ><Button tone="info" @click="toast = true">نمایش پیام</Button
+    ><label>رنگ پیام<SelectBox><select v-model="toastTone"><option v-for="(text,tone) in {success:'موفقیت',info:'اطلاع',warning:'هشدار',danger:'خطا'}" :key="tone" :value="tone">{{text}}</option></select></SelectBox></label>
+    <Choice v-model="timed">بستن خودکار پس از ۵ ثانیه</Choice>
+    <Toast v-if="toast" :message="messages[toastTone]" :tone="toastTone" :duration="timed?5000:0" @dismiss="toast=false"/>
   </div>
   <div v-else-if="id === 'loading'" class="stack">
     <template v-if="busy"><Loading skeleton /><Loading /></template>
@@ -248,7 +258,7 @@ const settings = computed(() => ({
       :drawer="drawer"
       :title="drawer ? 'جزئیات سفارش' : 'تأیید سفارش'"
       ><p>یک کوله‌پشتی سفر · ارسال با پست</p>
-      <Button
+      <Button :tone="operations.approve.tone"
         @click="
           open = false;
           emit('result', 'تأیید شد');
@@ -258,28 +268,16 @@ const settings = computed(() => ({
     >
   </div>
   <div v-else-if="id === 'dropdown'" class="demo-row">
-    <Dropdown
-      ><template #label>عملیات</template
-      ><template #default="{ close }"
-        ><button
-          v-for="action in ['ویرایش', 'بایگانی']"
-          :key="action"
-          @click="
-            close();
-            emit('result', action);
-          "
-        >
-          {{ action }}
-        </button></template
-      ></Dropdown
-    ><Tooltip text="راهنمای عملیات" v-slot="{ id: tip }"
-      ><button
-        aria-label="راهنما"
-        :aria-describedby="tip"
-        @click="emit('result', 'یک گزینه از منوی عملیات انتخاب کنید')"
-      >
-        <Glyph name="circle-help" /></button
-    ></Tooltip>
+    <DropdownMenuRoot>
+     <DropdownMenuTrigger class="btn outline">عملیات <Glyph name="chevron-down"/></DropdownMenuTrigger>
+     <DropdownMenuPortal><DropdownMenuContent class="lab-popup" :side-offset="6">
+      <DropdownMenuItem v-for="key in ['view','edit','delete']" :key="key" :data-tone="operations[key].tone" @select="emit('result', operations[key].label)"><Glyph :name="operations[key].icon" :size="16"/>{{operations[key].label}}</DropdownMenuItem>
+     </DropdownMenuContent></DropdownMenuPortal>
+    </DropdownMenuRoot>
+    <TooltipRoot>
+     <TooltipTrigger aria-label="راهنما" @click="emit('result','یک گزینه از منوی عملیات انتخاب کنید')"><Glyph name="circle-help"/></TooltipTrigger>
+     <TooltipPortal><TooltipContent class="lab-popup" :side-offset="6">راهنمای عملیات</TooltipContent></TooltipPortal>
+    </TooltipRoot>
   </div>
   <div v-else-if="id === 'tabs'" class="stack">
     <Tabs
@@ -289,10 +287,14 @@ const settings = computed(() => ({
       v-slot="{ index }"
       >{{
         ["وزن ۳۰۰ گرم", "ارسال رایگان", "تا ۱۲ ماه"][index]
-      }}</Tabs><Accordion title="شرایط بازگشت">تا ۷ روز پس از تحویل</Accordion>
+      }}</Tabs><AccordionRoot type="single" collapsible>
+      <AccordionItem value="return"><AccordionTrigger class="btn">شرایط بازگشت <Glyph name="chevron-down"/></AccordionTrigger>
+       <AccordionContent>تا ۷ روز پس از تحویل</AccordionContent>
+      </AccordionItem>
+    </AccordionRoot>
   </div>
   <div class="stack" v-else-if="id === 'pages'">
-    <Pagination v-model="page" :total="12" />
+    <Pagination edges v-model="page" :total="12" />
     <p>صفحهٔ {{ page }} از ۱۲</p>
   </div>
   <Breadcrumb

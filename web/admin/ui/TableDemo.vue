@@ -1,4 +1,5 @@
 <script setup>
+import SelectBox from "./SelectBox.vue"
 import { ref, computed, shallowRef } from "vue";
 import { display, fromISO } from "./calendar.js";
 import { processRows, slicePage } from "./table.js";
@@ -148,7 +149,7 @@ const load = computed(() => {
     };
   };
 });
-const views = ["table", "list", "cards"];
+const views = ["table", "cards"];
 const sizes = [5, 10, 25, 50];
 </script>
 <template>
@@ -158,21 +159,21 @@ const sizes = [5, 10, 25, 50];
       <div class="dt-presets">
         <button type="button" @click="preset(true)">نمونهٔ کامل</button
         ><button type="button" @click="preset(false)">انتخاب ساده</button>
-        <select aria-label="حالت داده" v-model="mode">
+        <SelectBox><select aria-label="حالت داده" v-model="mode">
           <option value="ready">دادهٔ نمونه</option>
           <option value="loading">بارگذاری</option>
           <option value="empty">بدون نتیجه</option>
           <option value="error">خطا</option>
-        </select>
+        </select></SelectBox>
       </div>
       <div>
         <label
           >انتخاب ردیف
-          <select v-model="features.selection">
+          <SelectBox><select v-model="features.selection">
             <option value="">خاموش</option>
             <option value="single">تکی</option>
             <option value="multiple">چندتایی</option>
-          </select></label
+          </select></SelectBox></label
         >
         <Choice kind="switch" v-model="remote">شبیه‌سازی سرور</Choice
         ><Choice kind="switch" v-model="ltr">چپ‌چین</Choice>
@@ -242,10 +243,10 @@ const sizes = [5, 10, 25, 50];
         <p>{{ editing.length }} سفارش انتخاب شده است.</p>
         <label
           >وضعیت
-          <select v-model="status">
+          <SelectBox><select v-model="status">
             <option v-for="s in states" :key="s">{{ s }}</option>
-          </select></label
-        ><Button @click="save">ثبت تغییر</Button>
+          </select></SelectBox></label
+        ><Button tone="success" @click="save">ثبت تغییر</Button>
       </div></Overlay
     >
   </div>

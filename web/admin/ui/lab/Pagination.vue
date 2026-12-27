@@ -1,0 +1,50 @@
+<script setup>
+import {
+  PaginationRoot,
+  PaginationList,
+  PaginationListItem,
+  PaginationFirst,
+  PaginationLast,
+  PaginationNext,
+  PaginationPrev,
+  PaginationEllipsis,
+} from "reka-ui";
+import Glyph from "../Glyph.vue";
+defineProps({
+  total: Number,
+  edges: Boolean,
+  label: { default: "صفحه‌بندی" },
+  locale: { default: "fa" },
+});
+const page = defineModel();
+</script>
+<template>
+  <PaginationRoot
+    v-model:page="page"
+    :total="total"
+    :items-per-page="1"
+    :aria-label="label"
+    :show-edges="false"
+    :sibling-count="1"
+  >
+    <PaginationList v-slot="{ items }" class="ck-pages lab-pages">
+      <PaginationFirst v-if="edges" aria-label="اول">»</PaginationFirst>
+      <PaginationPrev aria-label="قبلی"
+        ><Glyph name="chevron-left"
+      /></PaginationPrev>
+      <template v-for="(item, i) in items" :key="i">
+        <PaginationListItem
+          v-if="item.type === 'page'"
+          :value="item.value"
+          :aria-label="'صفحهٔ ' + item.value.toLocaleString(locale)"
+          >{{ item.value.toLocaleString(locale) }}</PaginationListItem
+        >
+        <PaginationEllipsis v-else :index="i">…</PaginationEllipsis>
+      </template>
+      <PaginationNext aria-label="بعدی"
+        ><Glyph name="chevron-left"
+      /></PaginationNext>
+      <PaginationLast v-if="edges" aria-label="آخر">«</PaginationLast>
+    </PaginationList>
+  </PaginationRoot>
+</template>
