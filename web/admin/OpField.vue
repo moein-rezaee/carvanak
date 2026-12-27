@@ -125,7 +125,7 @@ function add() {
   <CustomerAddressPicker v-else-if="field==='addressId'&&access.has('customers')&&customer!==undefined" v-model="val" :customer="customer" :t="t" :required="required"/>
   <RelationPicker v-else-if="relation" :field="field" :key="relation" :kind="relation" :label="label(field,t)" :required="required" :t="t" v-model="val"/>
   <OperationDate
-    v-else-if="['date', 'date-time'].includes(spec.format) && !pick"
+    v-else-if="(['date', 'date-time'].includes(spec.format)||field==='date'&&path.startsWith('/v1/api/Receipt')) && !pick"
     v-model="val"
     :field="field"
     :label="label(field, t) + (required ? ' *' : '')"

@@ -59,7 +59,7 @@ async function run() {
     await click("انتشار کالا");
     await p.waitForURL("**/admin#products");
     await l(".edit-product").first().waitFor();
-    await p.goto("/");
+    if(process.env.ADMIN_ONLY!=="1")await p.goto("/");
     await p.goto("/admin");
     await p.goto("/admin#ratings");await l("#ratings").waitFor();
     await l("#ratings").getByText("موردی در انتظار بررسی نیست.").waitFor();
@@ -150,6 +150,17 @@ async function run() {
       }
       await click("ذخیره");
       await l("#taxonomy [role=status]").waitFor();
+      const entry=l("#taxonomy .tax-entry").filter({hasText:name}).first()
+      await entry.click()
+      const pos=l("#taxonomy form input[type=number]").first()
+      await pos.fill("3")
+      const changed=p.waitForResponse(r=>r.request().method()==="PUT"&&r.url().includes("/terms/"))
+      await click("ذخیره")
+      assert.ok((await changed).ok())
+      await l("#taxonomy form").waitFor({state:"detached"})
+      await entry.click()
+      assert.equal(await pos.inputValue(),"3")
+      console.log("PASS edit term",name)
     };
     await add("سفر");
     await add("کوله", "سفر");
@@ -190,7 +201,8 @@ async function run() {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await p.goto("/");
+    if(process.env.ADMIN_ONLY==="1"){console.log("PASS taxonomy admin");return}
+    if(process.env.ADMIN_ONLY!=="1")await p.goto("/");
     await l('img[src*="/media/library/"]').first().waitFor({ timeout: 3000 });
     if (!(await l(".facets").evaluate(x=>x.open))) await l(".facets summary").click();
     await pickChoice(l("[name=categoryId]"),{ label: "سفر" });

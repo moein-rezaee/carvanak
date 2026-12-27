@@ -52,7 +52,8 @@ customerType:"نوع مشتری",createdAt:"تاریخ ایجاد",updatedAt:"ت
   addressId: "شناسه نشانی",
   rate: "نرخ",
   invoices: "فاکتورها",
-  drafts: "پیش‌نویس‌ها",
+  drafts: "واریزها",
+  bankAccountId:"شناسهٔ حساب بانکی",
   idempotencyKey: "شناسه یکتای درخواست",
   maxDeviceGroups: "سقف گروه دستگاه",
   machineHash: "اثر انگشت دستگاه",
@@ -316,6 +317,8 @@ const verbs = {
 export const label = (k, t) =>
   t(words[k] || names[k] || k, k.replace(/([a-z])([A-Z])/g, "$1 $2"));
 const actionNames = {
+  "/v1/api/Receipt":"ثبت رسید مستقل",
+  "/v1/api/Receipt/BasedOnInvoice":"ثبت رسید فاکتور",
   "/v1/api/Order/WalletTopUps":"ثبت سفارش شارژ کیف پول",
   "/v1/api/products/{sku}/verify": "بررسی اعتبار کد محصول",
   "/v1/api/Product/WithoutImageExcel/Download/{trackId}": "دریافت فایل محصولات بدون تصویر",

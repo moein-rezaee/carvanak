@@ -46,12 +46,28 @@ const wallet=computed(()=>op.value?.path==="/v1/api/Order/WalletTopUps")
 const issuing=computed(()=>op.value?.key==="post /v1/api/Invoice"&&pages.has("customers")&&pages.has("inventory"))
 const advanced=ref(false),quick=ref(false)
 const homeOp=computed(()=>ops.value.find(a=>a.path===p.home&&a.method==="get")||ops.value.find(a=>a.method==="get"))
-const additions=computed(()=>ops.value.filter(a=>a.method==="post"&&/\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|WalletTopUps|Invoice|issue|Send)$/.test(a.path)))
-const groups=computed(()=>ops.value.filter(a=>a.method==="get"&&a.path.endsWith("/Paged")&&
- (p.module==="catalog"?["Item","Unit","Price","Currency","SaleType","Stock"]:p.module==="customer"?["Customer","CustomerCategory","RealCustomer","LegalCustomer","Phone","Address"]:[]).includes(a.resource)))
+const additions=computed(()=>ops.value.filter(a=>a.method==="post"&&/\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|WalletTopUps|Invoice|Receipt|issue|Send)$/.test(a.path)))
+const groups=computed(()=>ops.value.filter(a=>a.method==="get"&&(p.module==="referral"?a.path.endsWith("/search"):a.path.endsWith("/Paged")&&
+ (p.module==="catalog"?["Item","Unit","Price","Currency","SaleType","Stock"]:p.module==="customer"?["Customer","CustomerCategory","RealCustomer","LegalCustomer","Phone","Address"]:[]).includes(a.resource))))
 const grouped=computed(()=>groups.value.includes(op.value))
-const editAction=computed(()=>grouped.value&&ops.value.find(a=>a.method==="put"&&a.path===op.value.path.replace("/Paged","/{id}")))
-const insertAction=computed(()=>grouped.value&&ops.value.find(a=>a.method==="post"&&a.path===op.value.path.replace("/Paged","")))
+const contextRow=ref()
+const receiptPath="/v1/api/Receipt/BasedOnInvoice"
+const standalone=computed(()=>op.value?.path==="/v1/api/Receipt"&&op.value.method==="post")
+const receiving=computed(()=>op.value?.path===receiptPath&&contextRow.value?.id)
+const receiptTotal=computed(()=>Number(body.value?.discount||0)+(body.value?.drafts||[]).reduce((sum,d)=>sum+Number(d.amount||0),0))
+const invalidReceipt=computed(()=>(receiving.value||standalone.value)&&(!body.value.drafts?.length||body.value.drafts.some(d=>!d.number?.trim()||!d.bankAccountId?.trim()||!d.date||!(d.amount>0))||!body.value.date||receiving.value&&receiptTotal.value!==Number(contextRow.value.netPrice)||standalone.value&&!body.value.customerId&&!body.value.phoneNumber))
+const rowRoutes={
+ "/v1/api/Coupons":{put:"/v1/api/Coupons/{code}"},
+ "/referrer-types/search":{put:"/referrer-types/update",post:"/referrer-types/create"},
+}
+function listAction(method){
+ const path=op.value?.path
+ if(!path||op.value.method!=="get")return
+ const target=rowRoutes[path]?.[method]||(grouped.value&&path.endsWith("/Paged")?path.replace("/Paged",method==="put"?"/{id}":""):null)
+ return ops.value.find(a=>a.method===method&&a.path===target)
+}
+const editAction=computed(()=>listAction("put"))
+const insertAction=computed(()=>listAction("post"))
 function switchList(key){
  const target=groups.value.find(a=>a.key===key)
  if(!target||busy.value)return
@@ -186,11 +202,11 @@ const cols = computed(() => {
   const keys = Array.from(new Set(display.value.flatMap(row=>Object.keys(row)))).filter(
     (k) =>
       k !== "_idx" &&
-      !(["referral","customer","discount","invoice","order","payment","catalog"].includes(p.module)&&(/Id$/.test(k)||k==="id")) &&
+      !(["referral","customer","discount","invoice","order","payment","catalog","licensing"].includes(p.module)&&(/Id$/.test(k)||k==="id")) &&
       display.value.some((r) => r[k] != null && typeof r[k] !== "object"),
   );
   const first = [
-    "displayName","referralType","item","unit","saleType","currency",
+    "serialNumber","customerName","displayName","referralType","item","unit","saleType","currency",
     "number",
     "subject",
     "title",
@@ -221,6 +237,7 @@ const cols = computed(() => {
       type: typeof display.value.find(r=>r[key]!=null)?.[key] === "number" ? "number" : "text",
       format: (v) =>
         v==null||v===""?"—":
+        p.module==="licensing"&&key==="status"?t(({Active:"فعال",Suspended:"معلق",Revoked:"باطل‌شده",Expired:"منقضی"})[v]||v,v):
         p.module==="payment"&&key==="provider"?({1:t("سپ","SEP"),2:t("ایران تراکنش","Iran Tarakonesh")}[v]||v):
         p.module==="payment"&&key==="status"?([null,t("ایجادشده","Created"),t("در انتظار","Pending"),t("موفق","Succeeded"),t("ناموفق","Failed"),t("لغوشده","Cancelled"),t("منقضی","Expired")][v]||v):
         key==="customerType"&&[1,2].includes(Number(v))?(Number(v)===1?t("حقیقی","Individual"):t("حقوقی","Company")):typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) :
@@ -232,12 +249,16 @@ const base = computed(() => doc.value?.servers?.[0]?.url || "");
 const links = computed(() =>
   ops.value.filter(
     (a) =>
+      (a.path===receiptPath && op.value?.resource==="Invoice" && op.value.method==="get" && selectedRow.value?.id && !selectedRow.value.isPaid && selectedRow.value.netPrice>0) ||
       a.resource === op.value?.resource &&
       a !== op.value &&
       (a.path.includes("{") ||
         a.params.some((k) => k.name === "id") ||
         a.schema.properties?.id ||
         a.schema.properties?.paymentId) &&
+      !(p.module==="order" && a.path.endsWith(selectedRow.value?.closed?"/Close":"/Unclose")) &&
+      !(p.module==="licensing" && selectedRow.value?.status==="Revoked" && a.method!=="get") &&
+      !(p.module==="licensing" && (a.path.endsWith("/resume")&&selectedRow.value?.status!=="Suspended" || a.path.endsWith("/suspend")&&selectedRow.value?.status!=="Active")) &&
       !a.path.endsWith("/upload") &&
       !a.path.endsWith("/download"),
   ),
@@ -256,6 +277,7 @@ const next = computed(
 );
 function choose(a, row) {
   if (!a) return;
+  contextRow.value=row
   selected.value = a.key;
   params.value = p.module==="payment"&&a===homeOp.value?{purpose:""}:{};
   body.value = a.schema.type === "array" ? [] : {};
@@ -267,15 +289,25 @@ function choose(a, row) {
       { pageNumber: 1, pageSize: 20, tenantId: "local", includeInactive: p.module==="catalog"?true:undefined }[k.name];
     if (v != null) params.value[k.name] = v;
   }
+  if(standalone.value){
+    const now=new Date()
+    const date=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+    body.value={date,idempotencyKey:crypto.randomUUID(),drafts:[{date}]}
+  }
   if (a.schema.properties?.tenantId) body.value.tenantId = "local";
   if (row) {
-    if (a.method === "put" && !a.path.endsWith("/Status"))
+    if ((a.method === "put" && !a.path.endsWith("/Status")) || a.path==="/licenses/amend")
       for (const k in a.schema.properties)
         if (row[k] != null) body.value[k] = JSON.parse(JSON.stringify(row[k]));
     if(a.method==="put")for(const key of ["city","category","country","province","primaryUnit","secondaryUnit","currency","saleType","item","unit","customer"]){
       if(a.schema.properties?.[key+"Id"]&&row[key]?.id)body.value[key+"Id"]=row[key].id
     }
     if (a.schema.properties?.id) body.value.id = row.id;
+    if(a.path===receiptPath){
+      const now=new Date()
+      const date=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+      body.value={invoiceId:row.id,date,discount:0,drafts:[{date,amount:row.netPrice}]}
+    }
     if (a.schema.properties?.paymentId) body.value.paymentId = row.id;
     if (a.path === "/tickets/reply") thread.value = row.id;
     if (
@@ -337,16 +369,20 @@ function url(a) {
 async function run() {
   if (busy.value) return;
   const a = op.value;
+  if(invalidReceipt.value)return
   if(a.binary && !file.value){error.value=t("فایل را انتخاب کنید.","Choose a file.");return}
   if (
     a.method !== "get" &&
     !await ask(
       [
         a.title,
-        wallet.value?body.value.phoneNumber:params.value.id ||
+        wallet.value?body.value.phoneNumber:contextRow.value?.serialNumber || contextRow.value?.number || contextRow.value?.code || params.value.id ||
           body.value.id ||
           body.value.paymentId ||
           body.value.code,
+        a.path==="/licenses/renew"&&!body.value.expiresAtUtc?t("با تاریخ خالی مجوز بدون انقضا خواهد بود.","An empty date removes expiry."):"",
+        standalone.value?receiptTotal.value.toLocaleString(t("fa","en")):"",
+        receiving.value?t("با ثبت رسید، فاکتور تسویه می‌شود.","This receipt settles the invoice."):"",
         body.value.broadcast ? t("ارسال به همه", "Broadcast to everyone") : "",
         t("تغییر ثبت شود؟", "Apply this change?"),
       ]
@@ -377,14 +413,36 @@ async function run() {
     if (a.method !== "get") {
       quick.value=false
       notice.value = t("عملیات انجام شد.", "Saved.");
-      if (listState.value&&groups.value.some(g=>g.key===listState.value.key&&g.resource===a.resource)&&["put","post"].includes(a.method)){
+      if (listState.value&&ops.value.some(g=>g.key===listState.value.key&&(groups.value.includes(g)||rowRoutes[g.path])&&g.resource===a.resource)&&["put","post"].includes(a.method)){
         const old=listState.value
         listState.value=undefined
         advanced.value=false
-        choose(groups.value.find(g=>g.key===old.key))
+        choose(ops.value.find(g=>g.key===old.key))
         params.value=old.params
         result.value=await send(url(op.value))
         notice.value=t("تغییر ثبت شد.","Saved.")
+      }else if(standalone.value){
+        choose(homeOp.value)
+        try{result.value=await send(url(homeOp.value));notice.value=t("رسید مستقل ثبت شد.","Standalone receipt saved.")}
+        catch{error.value=t("رسید ثبت شد. فهرست را دوباره باز کنید.","Receipt saved. Reopen the list.")}
+      }else if(receiving.value){
+        const id=contextRow.value.id
+        const view=ops.value.find(x=>x.method==="get"&&x.path==="/v1/api/Invoice/{id}")
+        if(view){
+          choose(view)
+          params.value.id=id
+          try{result.value=await send(url(view));notice.value=t("رسید ثبت شد.","Receipt recorded.")}
+          catch{error.value=t("رسید ثبت شد. فاکتور را دوباره باز کنید.","Receipt saved. Reopen the invoice.")}
+        }
+      }else if(contextRow.value?.id && (p.module==="order"&&a.path.startsWith("/v1/api/Order/{id}")&&a.method!=="delete" || p.module==="licensing"&&a.path.startsWith("/licenses/"))){
+        const id=contextRow.value.id
+        const view=ops.value.find(x=>x.method==="get"&&x.path===(p.module==="order"?"/v1/api/Order/{id}":"/licenses/find"))
+        if(view){
+          choose(view)
+          params.value.id=id
+          try{result.value=await send(url(view));notice.value=t("تغییر ثبت شد.","Saved.")}
+          catch{error.value=t("تغییر ثبت شد. فهرست را دوباره باز کنید.","Saved. Reopen the list.")}
+        }
       }else if ((a.path==="/v1/api/Invoice"||wallet.value) && out?.id){
         const view=ops.value.find(x=>x.method==="get"&&x.path===(wallet.value?"/v1/api/Order/{id}":"/v1/api/Invoice/{id}"))
         if(view){
@@ -475,9 +533,9 @@ const selectedRow = computed(
         </div>
         <component :is="quick?Overlay:'div'" v-bind="quick?{modelValue:true,title:op.title}:{}" @update:model-value="v=>{if(!v)back()}">
         <Notice v-if="quick && error" tone="danger">{{error}}</Notice>
-        <form v-show="advanced || module!=='identity' && (op.method!=='get' || !selectedRow) && (op!==homeOp || (!rows && !busy))" class="action-form" :data-method="op.method" @submit.prevent="run">
+        <form v-show="advanced || module!=='identity' && (op.method!=='get' || !selectedRow) && ((op!==homeOp&&!grouped) || (!rows && !busy))" class="action-form" :data-method="op.method" @submit.prevent="run">
           <div class="action-heading">
-          <strong>{{op.title}}</strong>
+          <strong>{{op.title}} <bdi v-if="contextRow">{{contextRow.serialNumber||contextRow.number||contextRow.code||contextRow.title||contextRow.name}}</bdi></strong>
           <span>{{op.method==="get"?t("مشاهده","Read"):op.method==="delete"?t("حذف","Delete"):op.method==="post"?t("ثبت یا اجرا","Submit"):t("ویرایش","Edit")}}</span>
           </div>
           <label v-show="advanced || (!quick && !rows && op===homeOp)"
@@ -494,7 +552,7 @@ const selectedRow = computed(
           >
           <fieldset :key="selected" :disabled="busy" class="op-fields">
             <OpField
-              v-for="k in op.params.filter(k=>!paged || !['pageNumber','pageSize'].includes(k.name))"
+              v-for="k in op.params.filter(k=>!(contextRow&&k.in==='path')&&(!paged || !['pageNumber','pageSize'].includes(k.name)))"
               :key="k.name"
               :schema="k.schema"
               :doc="doc"
@@ -504,10 +562,16 @@ const selectedRow = computed(
               :path="op.path"
               :t="t"
             />
+            <p v-if="standalone" class="wide">{{t("مشتری یا شمارهٔ همراه او را وارد کنید. جمع واریزها و تخفیف","Enter a customer or mobile. Payments plus discount")}} · {{receiptTotal.toLocaleString(t("fa","en"))}}</p>
+            <p v-if="receiving" class="wide" role="status">
+              {{t("مبلغ فاکتور","Invoice total")}} {{Number(contextRow.netPrice).toLocaleString(t("fa","en"))}} ·
+              {{t("جمع واریزها و تخفیف","Payments plus discount")}} {{receiptTotal.toLocaleString(t("fa","en"))}}
+              <span v-if="invalidReceipt">{{t("مشخصات واریز را کامل کنید. جمع باید برابر مبلغ فاکتور باشد.","Complete the deposits and match the invoice total.")}}</span>
+            </p>
             <WalletOrder v-if="wallet" v-model="body" :t="t"/>
             <InvoiceEditor v-if="issuing" v-model="body" :t="t"/>
             <OpField
-              v-for="(s, k) in (issuing||wallet)?{}:op.schema.properties" v-show="op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k)"
+              v-for="(s, k) in (issuing||wallet)?{}:receiving?Object.fromEntries(Object.entries(op.schema.properties).filter(([k])=>['drafts','date','description','discount'].includes(k))):op.schema.properties" v-show="!(standalone&&['idempotencyKey','invoiceId'].includes(k)) && !(contextRow&&k==='id'&&module==='licensing') && !(listState&&op.method==='put'&&((module==='referral'&&k==='id')||(module==='discount'&&k==='code'))) && (op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k))"
               :key="'b' + k"
               :schema="s"
               :doc="doc"
@@ -535,7 +599,7 @@ const selectedRow = computed(
               "Amounts in IRR. Review before submitting.",
             )
           }}</small>
-          <Button :disabled="wallet?!body.userId:issuing && (!body.items?.length||body.items.some(l=>l.netPrice<0||!l.itemId)||!Number.isSafeInteger(Math.trunc(body.netPrice)))" class="execute" type="submit" :tone="op.method==='delete'?'danger':'primary'" :busy="busy">
+          <Button :disabled="invalidReceipt|| (wallet?!body.userId:issuing && (!body.items?.length||body.items.some(l=>l.netPrice<0||!l.itemId)||!Number.isSafeInteger(Math.trunc(body.netPrice))))" class="execute" type="submit" :tone="op.method==='delete'?'danger':'primary'" :busy="busy">
             {{ busy ? t("در حال اجرا…", "Working…") : op.title }}
           </Button>
         </form>
@@ -617,7 +681,7 @@ const selectedRow = computed(
         >
         <div class="op-actions" v-if="selectedRow">
           <button
-            v-for="a in links"
+            v-for="a in links" :data-action="a.key"
             :key="a.key"
             :disabled="busy"
             @click="launch(a, selectedRow)"

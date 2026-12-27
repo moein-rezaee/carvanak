@@ -51,7 +51,7 @@ async function run() {
     await click("انتشار کالا");
     await p.waitForURL("**/admin#products");
     await l(".edit-product").first().waitFor();
-    await p.goto("/");
+    if(process.env.ADMIN_ONLY!=="1")await p.goto("/");
     await p.goto("/admin");
 
     const zip = require("node:child_process").execFileSync(
@@ -76,6 +76,18 @@ async function run() {
     });
     await click("نصب قالب");
     await l("#themes .theme-version").filter({ hasText: "انار" }).waitFor();
+    if(process.env.ADMIN_ONLY==="1"){
+      const theme=l("#themes .theme-version").filter({hasText:"انار"})
+      const current=l("#themes .theme-version").filter({has:l("small")}).locator("strong")
+      const previous=await current.innerText()
+      await click("فعال‌سازی")
+      await theme.getByText("فعال",{exact:true}).waitFor()
+      await click("بازگشت به این نسخه")
+      await theme.getByText("فعال",{exact:true}).waitFor({state:"detached"})
+      assert.equal(await current.innerText(),previous)
+      console.log("PASS theme install, home layout, activate and rollback")
+      return
+    }
     const preview = p.waitForEvent("popup");
     await l("#themes a").last().click();
     const tab = await preview;

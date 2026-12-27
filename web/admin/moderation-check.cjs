@@ -30,6 +30,7 @@ async function run(){
     await grid.getByText(item.title,{exact:true}).first().waitFor()
     await grid.locator("[aria-label=رد]").waitFor()
     if(reviews){
+     assert.equal(await grid.locator(".grid-filter").evaluate(el=>getComputedStyle(el).color),"rgb(255, 255, 255)")
      await grid.locator("[aria-label=پاسخ]").click()
      await page.locator("dialog[open] textarea").fill("بسته‌بندی هدیه داریم.")
      await page.locator("dialog[open] .add-action").click()

@@ -34,7 +34,7 @@ body[data-mode="admin"] {
 .workbar a:hover,
 .workbar a:focus-visible {
   color: var(--brand);
-  border-color: var(--brand);
+  background: var(--info-soft);
 }
 .op {
   background: var(--bg);
@@ -271,11 +271,10 @@ body[data-mode="admin"] {
   color: var(--muted);
 }
 [data-mode="admin"] #app .variant:hover {
-  background: #e8ecf1;
+  background: var(--info-soft);
 }
 [data-mode="admin"] :is(button, input, select, textarea):focus-visible {
-  outline: 2px solid #aa6714;
-  outline-offset: 2px;
+  outline: none;
 }
 /* One workspace per deep link. Keep mounted editors and drafts intact. */
 body.focused #overview,
@@ -504,7 +503,7 @@ body.focused #app > #products.op {
   border-radius: var(--control);
 }
 #app :is(.variant, .asset, .tax-entry):hover {
-  border-color: var(--brand);
+  background: var(--info-soft);
 }
 #app :is(.op, .tax) summary::marker {
   color: var(--muted);
@@ -685,7 +684,7 @@ body[data-mode=admin]>header :is(.head-icon,button):hover{background:var(--soft)
 body[data-mode=admin]>header .sign-out{color:var(--danger-text)}
 body[data-mode=admin]>header svg,.admin-search svg{display:block;width:19px;height:19px;flex:none;margin:0}
 body[data-mode=admin] .admin-search label{display:flex;align-items:center;gap:8px;padding-inline:12px;background:var(--soft);border-radius:8px;color:var(--muted)}
-body[data-mode=admin] .admin-search label:focus-within{box-shadow:0 0 0 2px var(--focus)}
+
 body[data-mode=admin] .admin-search #workspace-search{flex:1;min-width:0;height:40px;margin:0;padding:0;outline:0;background:transparent;border:0}
 .head-queue{position:relative}
 .head-queue summary::-webkit-details-marker{display:none}
@@ -902,7 +901,9 @@ body.dark[data-mode=admin] {
 body[data-mode=admin]{--positive:#127655;--control:7px}
 body.dark[data-mode=admin]{--positive:#137658}
 body[data-mode=admin] :is(button,input,textarea,a,summary):is(:hover,:focus){outline:none!important}
-body[data-mode=admin] :is(button,input,textarea,a,summary):focus-visible{box-shadow:inset 0 -2px var(--accent)!important}
+body[data-mode=admin] :is(input,textarea,button,summary,a):focus{box-shadow:none!important}
+body[data-mode=admin] :is(input,textarea):focus-visible{caret-color:var(--ink);background-color:color-mix(in srgb,var(--info-text) 7%,var(--bg))}
+body[data-mode=admin] :is(button,a,summary):focus-visible{filter:brightness(.91);text-decoration:underline;text-underline-offset:4px}
 body[data-mode=admin] #app :is(.ck-entry,.ck-combo,.admin-search):focus-within{outline:none!important;box-shadow:none}
 body[data-mode=admin] #app :is(.add-action,.team>.op-actions:first-of-type button,.team form button:not(.link,.ck-combo *),.execute:not([data-tone=danger]),.staff-card-form button[type=submit],.media-tools button.add-action,.send-message):not(:disabled),
 body[data-mode=admin] .staff-card-form>button:last-child:not(:disabled){background:var(--positive)!important;color:white!important}
@@ -1007,7 +1008,17 @@ body[data-mode=admin] #app .resource-bar{display:flex;align-items:center;gap:10p
 /* Shared admin controls, including RTL submenus and pinned action cells. */
 body[data-mode=admin]:not(.nav-small) .workbar details details>summary{display:flex;align-items:center;justify-content:flex-start;gap:6px;direction:inherit}
 body[data-mode=admin] .workbar summary .branch-title{flex:1;text-align:start;margin:0}
-body[data-mode=admin] .workbar :is(a,summary){margin-block:3px}
+body[data-mode=admin] .workbar :is(a,summary){margin-block:5px;border:0!important;outline:0}
+body[data-mode=admin] .workbar :is(a,summary):hover:not([aria-current]){background:var(--info-soft);color:var(--info-text);box-shadow:none}
+body[data-mode=admin] #app :is(.ck-entry,.ck-button,.row-action):hover{box-shadow:none;outline:none}
+body[data-mode=admin] #app :is(.ck-entry,.ck-button,.row-action):not(:disabled){transition:background-color .15s,color .15s}
+body[data-mode=admin] #app .dt .grid-filter{background:var(--primary);color:white;border:0}
+body[data-mode=admin] #app .dt .grid-filter[aria-expanded=true]{background:var(--positive);color:white}
+body[data-mode=admin]>header{padding-inline:10px;box-sizing:border-box}
+body[data-mode=admin]>header .admin-search label{margin:0;gap:8px;box-shadow:none}
+body[data-mode=admin]>header .admin-search #workspace-search{block-size:100%;border:0;box-shadow:none}
+@media(min-width:1051px){body[data-mode=admin]>header .admin-search{margin-inline:0 auto;width:min(480px,50%)}}
+@media(max-width:700px){body[data-mode=admin]>header .admin-search{margin-inline:0;max-width:100%}}
 body[data-mode=admin] .workbar a[aria-current]{box-shadow:inset -3px 0 var(--accent)}
 body[data-mode=admin]>header .admin-search{align-self:center;margin-block:0;padding:0}
 body[data-mode=admin]>header .admin-search label{box-sizing:border-box;align-items:center;padding-block:0;padding-inline:10px}

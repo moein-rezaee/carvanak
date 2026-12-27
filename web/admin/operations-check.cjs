@@ -187,6 +187,12 @@ async function run() {
     await contacts.locator("dialog [name=number]").fill("02112345678")
     await contacts.locator("dialog button[type=submit]").click()
     await contacts.locator(".dt").getByText("02112345678",{exact:true}).first().waitFor()
+    await contacts.locator(".dt tbody tr").filter({hasText:"02112345678"}).getByRole("button",{name:"ویرایش",exact:true}).click()
+    assert.equal(await contacts.locator("dialog [name=number]").inputValue(),"02112345678")
+    await contacts.locator("dialog [name=number]").fill("02112345679")
+    await contacts.locator("dialog button[type=submit]").click()
+    await contacts.locator(".dt").getByText("02112345679",{exact:true}).waitFor()
+    console.log("PASS create/edit phone")
     await contacts.getByRole("button",{name:/نشانی/}).click()
     await contacts.getByRole("button",{name:"افزودن",exact:true}).click()
     await contacts.locator("textarea[name=address]").waitFor()
@@ -232,6 +238,34 @@ async function run() {
     assert.ok((await p.pdf({format:"A4",path:dir+"/invoice.pdf"})).length>5000)
     await p.emulateMedia({media:"screen"})
     console.log("PASS invoice creation, buyer, row, RTL, print",dir)
+    const receiptButton=l('#invoices [data-action="post /v1/api/Receipt/BasedOnInvoice"]')
+    await receiptButton.click()
+    const paymentForm=l("#invoices .action-form:visible")
+    assert.equal(await paymentForm.locator("[name=amount]").inputValue(),"230000")
+    await paymentForm.locator("[name=number]").fill("R-614")
+    await paymentForm.locator("[name=bankAccountId]").fill("QA-01")
+    await paymentForm.locator("[name=amount]").fill("225000")
+    assert.ok(await paymentForm.locator(".execute").isDisabled())
+    await paymentForm.locator("[name=discount]").fill("5000")
+    const settled=p.waitForResponse(r=>r.url().endsWith("/Receipt/BasedOnInvoice"))
+    await paymentForm.locator(".execute").click()
+    await l(".confirm-submit").click()
+    assert.equal((await settled).status(),201)
+    await paper.getByText("پرداخت شده",{exact:true}).waitFor()
+    assert.equal(await receiptButton.count(),0)
+    console.log("PASS receipt balances and settles invoice")
+    await l("#invoices .return-list").click()
+    await l("#invoices").getByRole("button",{name:"ثبت رسید مستقل",exact:true}).click()
+    await paymentForm.locator("[name=phoneNumber]").fill("09120000000")
+    await paymentForm.locator("[name=number]").fill("R-615")
+    await paymentForm.locator("[name=bankAccountId]").fill("QA-01")
+    await paymentForm.locator("[name=amount]").fill("15000")
+    const standalone=p.waitForResponse(r=>r.url().endsWith("/api/Receipt")&&r.request().method()==="POST")
+    await paymentForm.locator(".execute").click()
+    await l(".confirm-submit").click()
+    assert.equal((await standalone).status(),201)
+    await l("#invoices .dt tbody tr").first().waitFor()
+    console.log("PASS standalone receipt")
     await create("referrals","post /referrer-types/create",{key:"Partner",name:"همکار",commissionPercent:"10"})
     await create("inventory","post /v1/api/Unit",{title:"بسته"})
     await p.goto("/admin#overview")
@@ -240,10 +274,11 @@ async function run() {
       ["Unit","جفت",{}],["Currency","دینار",{precisionCount:"2"}],
       ["SaleType","خرده‌فروشی",{market:"1"}],["Stock","انبار مرکزی",{code:"119"}],
       ["Item","گوشواره",{code:"EL-123"}],["CustomerCategory","مشتری ویژه",{code:"129"}],
+      ["RealCustomer","نیلوفر",{lastName:"مهر",phoneNumber:"09121231234"}],
       ["LegalCustomer","شرکت آزمایشی",{economicCode:"123456789012"}]
     ]){
-      const section=["CustomerCategory","LegalCustomer"].includes(kind)?"customers":"inventory"
-      const field=kind==="LegalCustomer"?"companyName":"title"
+      const section=["CustomerCategory","LegalCustomer","RealCustomer"].includes(kind)?"customers":"inventory"
+      const field=kind==="RealCustomer"?"firstName":kind==="LegalCustomer"?"companyName":"title"
       await p.goto("/admin#"+section)
       const area=l("#"+section)
       const list=area.locator(".resource-list")
@@ -324,6 +359,21 @@ async function run() {
     const charged=await top
     assert.ok(charged.ok(),await charged.text())
     await wallet.locator(".commerce-doc").waitFor()
+    const submitAction=async (area,key,fill)=>{
+      await area.locator('[data-action="'+key+'"]').click()
+      const current=l(".action-form:visible").first()
+      if(fill)await fill(current)
+      await current.locator(".execute").click()
+      await l(".confirm-submit").click()
+      await area.locator(".ck-toast[data-tone=success]").first().waitFor()
+    }
+    await submitAction(wallet,"put /v1/api/Order/{id}",f=>f.locator("[name=deliveryMethod]").fill("1"))
+    await submitAction(wallet,"put /v1/api/Order/{id}/Status",f=>pickChoice(f.locator("[name=status]"),"2"))
+    for(const action of ["Close","Unclose"]){
+      await submitAction(wallet,"post /v1/api/Order/{id}/"+action)
+      await wallet.locator('[data-action="post /v1/api/Order/{id}/'+(action==="Close"?"Unclose":"Close")+'"]').waitFor()
+    }
+    console.log("PASS order edit, status, close and reopen")
     console.log("PASS wallet order")
     await p.goto("/admin#payments")
     const filtered=p.waitForResponse(r=>r.url().includes("purpose=wallet"))
@@ -371,7 +421,16 @@ async function run() {
     await form.locator("button").last().click();
     await l(".confirm-submit").click()
     await l("#coupons .ck-toast[data-tone=success]").waitFor();
-    await l("#coupons .return-list").first().click();
+    if(await l("#coupons .return-list:visible").count())await l("#coupons .return-list").click()
+    const couponRow=l("#coupons .dt :is(tbody tr,.dt-records article)").filter({hasText:"SAVE10"}).first()
+    await couponRow.getByRole("button",{name:"ویرایش",exact:true}).click()
+    assert.equal(await form.locator("[name=value]").inputValue(),"10")
+    await form.locator("[name=value]").fill("15")
+    await form.locator(".execute").click()
+    await l(".confirm-submit").click()
+    await couponRow.waitFor()
+    assert.equal((await (await p.request.get("/v1/api/Coupons/SAVE10")).json()).value,15)
+    console.log("PASS create/edit coupon")
     await l("#coupons .dt").waitFor();
     const switches=l("#coupons .dt-views button")
     assert.equal(await switches.count(),2)
@@ -385,22 +444,89 @@ async function run() {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await p.goto("/admin#referrals")
+    await pickChoice(l("#referrals .resource-list"),"get /referrer-types/search")
+    await l("#referrals .add-action").first().click()
+    const typeForm=l("#referrals .action-form:visible")
+    await typeForm.locator("[name=key]").fill("agent614")
+    const partner=l("#referrals .dt :is(tbody tr,.dt-records article)").filter({hasText:"همکار فروش"}).first()
+    for(const edit of [false,true]){
+      if(edit)await partner.getByRole("button",{name:"ویرایش",exact:true}).click()
+      if(edit)assert.equal(await typeForm.locator("[name=name]").inputValue(),"همکار فروش")
+      const title=edit?"همکار فروش ویژه":"همکار فروش"
+      await typeForm.locator("[name=name]").fill(title)
+      await typeForm.locator("[name=commissionPercent]").fill(edit?"6":"5")
+      await typeForm.locator(".execute").click()
+      await l(".confirm-submit").click()
+      await partner.getByText(title,{exact:true}).first().waitFor()
+    }
+    console.log("PASS create/edit referral type")
+    await p.goto("/admin#licenses")
+    const licenses=l("#licenses")
+    await licenses.locator(".add-action").first().click()
+    const issueKey=licenses.locator(".action-form:visible")
+    await issueKey.locator("[name=productId]").fill("demo")
+    await relation(issueKey,"customerId",/بهار/)
+    await issueKey.locator("[name=customerName]").fill("بهار مهر")
+    await issueKey.locator("[name=features]").fill("basic")
+    await issueKey.locator(".execute").click()
+    await l(".confirm-submit").click()
+    await licenses.getByText(/این کلید یک بار/).waitFor()
+    await licenses.locator(".return-list").click()
+    await licenses.locator(".dt").getByText("بهار مهر",{exact:true}).first().click()
+    await submitAction(licenses,"post /licenses/amend",async f=>{
+      assert.equal(await f.locator("[name=features]").inputValue(),"basic")
+      await f.locator("[name=features]").fill("basic,reports")
+    })
+    await submitAction(licenses,"post /licenses/suspend",f=>f.locator("[name=reason]").fill("بررسی"))
+    await submitAction(licenses,"post /licenses/resume")
+    await submitAction(licenses,"post /licenses/renew")
+    await submitAction(licenses,"post /licenses/revoke",f=>f.locator("[name=reason]").fill("پایان آزمایش"))
+    assert.equal(await licenses.locator('[data-action="post /licenses/renew"]').count(),0)
+    console.log("PASS license issue, amendment, suspend, resume, renew and revoke")
+    await p.goto("/admin#messages")
+    const messages=l("#messages")
+    await messages.locator(".advanced").click()
+    const prefs=messages.locator("form").first()
+    await pickChoice(prefs.locator("select").first(),"put /v1/api/Push/Preferences/{userId}")
+    const subject="b33898d2-8e74-49af-a6ba-b2d92de22106"
+    await prefs.locator("[name=userId]").fill(subject)
+    for(const enabled of [true,false]){
+      await pickChoice(prefs.locator("[name=news]"),String(enabled))
+      const change=p.waitForResponse(r=>r.request().method()==="PUT"&&r.url().endsWith(subject))
+      await prefs.locator(".execute").click()
+      await l(".confirm-submit").click()
+      assert.equal((await change).status(),200)
+      const saved=await p.request.get("/v1/api/Push/Preferences/"+subject)
+      assert.equal((await saved.json()).news,enabled)
+    }
+    console.log("PASS persist notification preferences, no delivery")
     await p.goto("/admin#team");
     await click("نقش جدید");
     await l("[name=roleName]").fill("مشاهده تخفیف");
     await l('[value="discount.read"]').check();
     await l('[value="catalog.read"]').check()
     await click("ذخیره نقش");
+    await click("ویرایش نقش")
+    assert.equal(await l("[name=roleName]").inputValue(),"مشاهده تخفیف")
+    await l("[name=roleName]").fill("کارشناس تخفیف")
+    await click("ذخیره نقش")
+    await l("#team").getByText("کارشناس تخفیف",{exact:true}).first().waitFor()
     await click("همکار جدید");
     await l("[name=staffEmail]").fill("staff@example.org");
     await l("[name=staffPassword]").fill("staff-demo-1234567");
     await pickChoice(l("#team [name=roleId]"),{ index: 1 });
     await click("ذخیره همکار");
     await click("ویرایش همکار");
+    await l("[name=staffEmail]").fill("agent@example.org")
+    await click("ذخیره همکار")
+    await click("ویرایش همکار")
+    assert.equal(await l("[name=staffEmail]").inputValue(),"agent@example.org")
+    console.log("PASS create/edit role and staff")
     const staff = await browser.newPage({ baseURL: "http://" + address });
     staff.setDefaultTimeout(4000);
     await staff.goto("/admin");
-    await staff.locator("[name=Email]").fill("staff@example.org");
+    await staff.locator("[name=Email]").fill("agent@example.org");
     await staff.locator("[name=Password]").fill("staff-demo-1234567");
     await staff.getByRole("button", { name: "ورود", exact: true }).click();
     await staff.locator("#coupons").waitFor({state:"attached"});

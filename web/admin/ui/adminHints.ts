@@ -16,6 +16,7 @@ export function adminHints(){
  function show(e:Event){
   const el=(e.target as Element)?.closest<HTMLElement>("button[aria-label],a[aria-label],summary[aria-label],.workbar a[title]")
   if(!el||active===el||!el.querySelector("svg")||el.closest("dialog"))return
+  if(e.type==="focusin"&&!el.matches(":focus-visible"))return
   const label=el.getAttribute("aria-label")||el.title
   const rail=el.closest(".nav-small .workbar")
   if(!label||(!rail&&(el.closest(".workbar")||el.innerText.trim())))return

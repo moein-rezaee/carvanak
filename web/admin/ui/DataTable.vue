@@ -391,6 +391,7 @@ const sortKey = ref("");
       /></SearchBox>
       <Button
         v-if="f.filters"
+        class="grid-filter"
         size="sm"
         variant="outline"
         :aria-expanded="filterOpen" @click="filterOpen = !filterOpen; settings=false; more=false"
