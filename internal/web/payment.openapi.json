@@ -185,6 +185,17 @@
               "type": "integer"
             },
             "in": "query"
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "wallet",
+                "checkout"
+              ]
+            }
           }
         ],
         "operationId": "payment_get_v1_api_Payment_Paged",

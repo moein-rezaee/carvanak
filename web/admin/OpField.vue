@@ -35,6 +35,7 @@ const pick = computed(
     }[p.field],
 );
 const values = {
+  wallet:"شارژ کیف پول",checkout:"خرید",
   Low: "کم",
   Normal: "معمولی",
   High: "زیاد",

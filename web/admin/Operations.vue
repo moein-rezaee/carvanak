@@ -1,5 +1,6 @@
 <script setup>
 import {attached,uploadAttachments} from "./ticketFiles"
+import WalletOrder from "./WalletOrder.vue"
 import InvoiceEditor from "./InvoiceEditor.vue"
 import CommerceDocument from "./CommerceDocument.vue"
 import RecordDetails from "./RecordDetails.vue"
@@ -41,10 +42,11 @@ const grants = document.querySelector("#app").dataset.grants.split(" "),
   write = owner || grants.includes(p.module + ".write");
 const op = computed(() => ops.value.find((x) => x.key === selected.value));
 const pages=new Set(document.querySelector("#app").dataset.pages?.split(/\s+/))
+const wallet=computed(()=>op.value?.path==="/v1/api/Order/WalletTopUps")
 const issuing=computed(()=>op.value?.key==="post /v1/api/Invoice"&&pages.has("customers")&&pages.has("inventory"))
 const advanced=ref(false),quick=ref(false)
 const homeOp=computed(()=>ops.value.find(a=>a.path===p.home&&a.method==="get")||ops.value.find(a=>a.method==="get"))
-const additions=computed(()=>ops.value.filter(a=>a.method==="post"&&/\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|Invoice|issue|Send)$/.test(a.path)))
+const additions=computed(()=>ops.value.filter(a=>a.method==="post"&&/\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|WalletTopUps|Invoice|issue|Send)$/.test(a.path)))
 const groups=computed(()=>ops.value.filter(a=>a.method==="get"&&a.path.endsWith("/Paged")&&
  (p.module==="catalog"?["Item","Unit","Price","Currency","SaleType","Stock"]:p.module==="customer"?["Customer","CustomerCategory","RealCustomer","LegalCustomer","Phone","Address"]:[]).includes(a.resource)))
 const grouped=computed(()=>groups.value.includes(op.value))
@@ -218,7 +220,10 @@ const cols = computed(() => {
       width: 150,
       type: typeof display.value.find(r=>r[key]!=null)?.[key] === "number" ? "number" : "text",
       format: (v) =>
-        v==null||v===""?"—":key==="customerType"&&[1,2].includes(Number(v))?(Number(v)===1?t("حقیقی","Individual"):t("حقوقی","Company")):typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) :
+        v==null||v===""?"—":
+        p.module==="payment"&&key==="provider"?({1:t("سپ","SEP"),2:t("ایران تراکنش","Iran Tarakonesh")}[v]||v):
+        p.module==="payment"&&key==="status"?([null,t("ایجادشده","Created"),t("در انتظار","Pending"),t("موفق","Succeeded"),t("ناموفق","Failed"),t("لغوشده","Cancelled"),t("منقضی","Expired")][v]||v):
+        key==="customerType"&&[1,2].includes(Number(v))?(Number(v)===1?t("حقیقی","Individual"):t("حقوقی","Company")):typeof v === "boolean" ? (v ? t("بله", "Yes") : t("خیر", "No")) :
         /At(Utc)?$/.test(key)&&typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString(t("fa-IR","en"),{dateStyle:"short",timeStyle:"short"}):
         p.module==="referral"&&key==="status"&&[1,2].includes(v)?(v===1?t("فعال","Active"):t("معلق","Suspended")):v,
     }));
@@ -252,7 +257,7 @@ const next = computed(
 function choose(a, row) {
   if (!a) return;
   selected.value = a.key;
-  params.value = {};
+  params.value = p.module==="payment"&&a===homeOp.value?{purpose:""}:{};
   body.value = a.schema.type === "array" ? [] : {};
   result.value = detail.value = thread.value = file.value = undefined;
   error.value = notice.value = "";
@@ -338,7 +343,7 @@ async function run() {
     !await ask(
       [
         a.title,
-        params.value.id ||
+        wallet.value?body.value.phoneNumber:params.value.id ||
           body.value.id ||
           body.value.paymentId ||
           body.value.code,
@@ -380,13 +385,13 @@ async function run() {
         params.value=old.params
         result.value=await send(url(op.value))
         notice.value=t("تغییر ثبت شد.","Saved.")
-      }else if (a.path==="/v1/api/Invoice" && out?.id){
-        const view=ops.value.find(x=>x.method==="get"&&x.path==="/v1/api/Invoice/{id}")
+      }else if ((a.path==="/v1/api/Invoice"||wallet.value) && out?.id){
+        const view=ops.value.find(x=>x.method==="get"&&x.path===(wallet.value?"/v1/api/Order/{id}":"/v1/api/Invoice/{id}"))
         if(view){
           choose(view)
           params.value.id=out.id
           try{result.value=await send(url(view))}
-          catch{error.value=t("فاکتور ثبت شد. نمایش سند ممکن نشد. فهرست را باز کنید.","Invoice saved. Open the list to retry viewing it.")}
+          catch{error.value=t("سند ثبت شد. نمایش سند ممکن نشد. فهرست را باز کنید.","Document saved. Open the list to retry viewing it.")}
         }
       } else if (a.path === "/tickets/reply") {
         choose(ops.value.find((x) => x.path === "/tickets/find"));
@@ -429,6 +434,7 @@ function openRow(row) {
   );
   if (a && detail.value.id) choose(a, detail.value);
 }
+const returning=computed(()=>op.value && ((op.value!==homeOp.value&&!grouped.value)||!!detail.value))
 const selectedRow = computed(
   () =>
     detail.value ||
@@ -438,7 +444,9 @@ const selectedRow = computed(
 </script>
 <template>
   <details ref="root" class="op" :id="anchor" @toggle.self="toggle">
-    <summary>{{ title }} <small v-if="!write">{{t("فقط خواندن","Read only")}}</small></summary>
+    <summary>{{ title }} <small v-if="!write">{{t("فقط خواندن","Read only")}}</small>
+      <Button v-if="returning" class="return-list" :icon-label="t('بازگشت به فهرست','Back to list')" :disabled="busy" @click.stop.prevent="back"><Glyph name="chevron-left"/></Button>
+    </summary>
     <template v-if="opened">
       <Team v-if="module === 'identity'" :t="t" />
       <Toast :message="error" tone="danger" @dismiss="error=''"/>
@@ -448,6 +456,11 @@ const selectedRow = computed(
           <button v-if="write&&result?.activeSessions>1" @click="launch(ops.find(a=>a.path==='/admin/api/sessions/others'))"><Glyph name="log-out"/>{{t("خروج سایر نشست‌ها","End other sessions")}}</button>
         </div>
         <template v-if="op">
+        <div v-if="module==='payment'&&op===homeOp&&!detail" class="resource-bar">
+          <SelectBox><select v-model="params.purpose" :disabled="busy" :aria-label="t('نوع پرداخت','Payment purpose')" @change="move(1-page)">
+           <option value="">{{t('همهٔ پرداخت‌ها','All payments')}}</option><option value="wallet">{{t('شارژ کیف پول','Wallet top-ups')}}</option><option value="checkout">{{t('خرید','Checkout')}}</option>
+          </select></SelectBox>
+        </div>
         <div v-if="grouped&&!detail" class="resource-bar">
           <SelectBox><select class="resource-list" :value="selected" :disabled="busy" :aria-label="t('نوع فهرست','List type')" @change="switchList($event.target.value)">
            <option v-for="group in groups" :key="group.key" :value="group.key">{{group.title}}</option>
@@ -455,8 +468,7 @@ const selectedRow = computed(
           <Button v-if="insertAction&&!additions.includes(insertAction)" class="add-action" :disabled="busy" @click="launch(insertAction)"><Glyph name="plus"/>{{insertAction.title}}</Button>
         </div>
         <div class="op-actions">
-          <Button class="return-list" v-if="(op!==homeOp&&!grouped) || detail" :disabled="busy" variant="outline" @click="back">{{t("بازگشت به فهرست","Back to list")}}<Glyph name="rotate-ccw" :size="16"/></Button>
-          <template v-else>
+          <template v-if="!returning">
             <Button class="add-action" v-for="a in (grouped&&op!==homeOp?additions.filter(x=>x===insertAction):additions)" :key="a.key" :disabled="busy" @click="launch(a)"><Glyph name="plus" :size="16"/>{{a.title}}</Button>
             <button type="button" class="link advanced" :aria-expanded="advanced" @click="advanced=!advanced">{{t("فیلترها و عملیات دیگر","Filters and more actions")}}</button>
           </template>
@@ -492,9 +504,10 @@ const selectedRow = computed(
               :path="op.path"
               :t="t"
             />
+            <WalletOrder v-if="wallet" v-model="body" :t="t"/>
             <InvoiceEditor v-if="issuing" v-model="body" :t="t"/>
             <OpField
-              v-for="(s, k) in issuing?{}:op.schema.properties" v-show="op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k)"
+              v-for="(s, k) in (issuing||wallet)?{}:op.schema.properties" v-show="op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k)"
               :key="'b' + k"
               :schema="s"
               :doc="doc"
@@ -522,7 +535,7 @@ const selectedRow = computed(
               "Amounts in IRR. Review before submitting.",
             )
           }}</small>
-          <Button :disabled="issuing && (!body.items?.length||body.items.some(l=>l.netPrice<0||!l.itemId)||!Number.isSafeInteger(Math.trunc(body.netPrice)))" class="execute" type="submit" :tone="op.method==='delete'?'danger':'primary'" :busy="busy">
+          <Button :disabled="wallet?!body.userId:issuing && (!body.items?.length||body.items.some(l=>l.netPrice<0||!l.itemId)||!Number.isSafeInteger(Math.trunc(body.netPrice)))" class="execute" type="submit" :tone="op.method==='delete'?'danger':'primary'" :busy="busy">
             {{ busy ? t("در حال اجرا…", "Working…") : op.title }}
           </Button>
         </form>

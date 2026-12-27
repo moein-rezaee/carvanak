@@ -44,7 +44,8 @@ export function workspace(bar:HTMLElement,search:HTMLInputElement,t:Translate,ke
      if(!nested.has(mod)){
        const branch=document.createElement("details"),heading=document.createElement("summary")
        branch.dataset.group=en+"-"+mod
-       heading.textContent=names[mod]
+       const name=document.createElement("span")
+       name.textContent=names[mod];name.className="branch-title";heading.append(name)
        branch.append(heading);d.append(branch);nested.set(mod,branch)
        sections.push(branch)
        branch.open=saved[branch.dataset.group]??true

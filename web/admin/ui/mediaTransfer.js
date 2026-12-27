@@ -1,7 +1,7 @@
 import {uploadRetry} from "./uploadRetry"
 
 // One recoverable transfer per manager and destination. Save before sending.
-async function cache(key,value){
+export async function cache(key,value){
  const db=await new Promise((resolve,reject)=>{
   const req=indexedDB.open("carvanak-admin-transfers",1)
   req.onupgradeneeded=()=>req.result.createObjectStore("pending")
@@ -18,11 +18,11 @@ async function cache(key,value){
   })
  }finally{db.close()}
 }
-export async function pendingTransfer(picker){
+export async function pendingTransfer(picker,ticket){
  const me=await fetch("/admin/api/me",{cache:"no-store"})
  const scope=me.headers.get("X-Admin-Scope")
  if(!me.ok||!scope)throw Error()
- const key=scope+(picker?"/image":"/library")
+ const key=scope+(ticket?"/ticket/"+ticket:picker?"/image":"/library")
  const pending=await cache(key)
  if(pending&&Date.now()-pending.at>86400000){await cache(key,null);return {key}}
  return {key,pending}
@@ -35,7 +35,7 @@ export async function saveTransfer(key,file,params){
 export async function transfer(key,job,request,progress,cancel=false){
  const {file,params,id}=job
  const part=(part,offset=0,body)=>request("?"+new URLSearchParams({...params,upload:id,total:String(file.size),part,offset:String(offset)}),"POST",body)
- if(cancel){await part("cancel");await cache(key,null);return}
+ if(cancel){await part("cancel");if(key)await cache(key,null);return}
  let {offset}=await uploadRetry(()=>part("status"))
  progress(offset)
  while(offset<file.size){
@@ -46,6 +46,6 @@ export async function transfer(key,job,request,progress,cancel=false){
   progress(offset)
  }
  const asset=await part("finish")
- await cache(key,null)
+ if(key)await cache(key,null)
  return asset
 }

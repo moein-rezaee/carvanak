@@ -42,7 +42,7 @@ func (m *mediaParts) expire(key string, p *mediaPart) {
 }
 func (m *mediaParts) receive(w http.ResponseWriter, r *http.Request, finish http.HandlerFunc) {
 	q := r.URL.Query()
-	key := workerID(r) + "/" + q.Get("upload")
+	key := workerID(r) + "/" + q.Get("id") + "/" + q.Get("upload")
 	total, e := strconv.ParseInt(q.Get("total"), 10, 64)
 	if _, err := uuid.Parse(q.Get("upload")); err != nil || e != nil || total <= 0 || total > media.MaxUpload {
 		w.WriteHeader(400)

@@ -5,7 +5,7 @@ import Glyph from "./ui/Glyph.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import DropFile from "./ui/DropFile.vue"
 import {ask} from "./ui/confirm"
-import { computed, ref, onMounted } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 import Field from "./ui/Field.vue";
 import Choice from "./ui/Choice.vue";
 import Overlay from "./ui/Overlay.vue";
@@ -47,6 +47,7 @@ const search = ref(""),
   publish = ref(!!picker);
 const url = (id: string) => "/media/library/" + id;
 function bytes(n: number) {
+  if(n<1024)return n.toLocaleString(t("fa","en"))+" B"
   return (
     Intl.NumberFormat(document.documentElement.lang, {
       maximumFractionDigits: 1,
@@ -153,6 +154,11 @@ async function list(start = 0) {
 }
 const pending=ref(),sent=ref(0)
 let scope=""
+function refreshLibrary(){
+ if(location.hash==="#library"&&!picker)run(()=>list())
+}
+onMounted(()=>window.addEventListener("hashchange",refreshLibrary))
+onUnmounted(()=>window.removeEventListener("hashchange",refreshLibrary))
 onMounted(()=>run(async()=>{
  await list()
  try{
@@ -217,10 +223,11 @@ async function save(remove = false) {
 </script>
 <template>
   <div class="library">
-    <div class="media-space">
+    <div class="media-space" :data-bytes="used">
       <strong>{{t("فضای مصرف‌شده","Storage used")}}</strong>
       <span>{{(quota?used/quota:0).toLocaleString(t("fa","en"),{style:"percent",maximumFractionDigits:3})}}</span
-      ><bdi>{{ bytes(used) }} / {{ bytes(quota) }}</bdi
+      ><bdi dir="ltr">{{bytes(used)}} / {{bytes(quota)}}</bdi>
+      <small>{{used.toLocaleString(t("fa","en"))}} {{t("بایت با احتساب پیش‌نمایش‌ها و پیوست‌ها","bytes including previews and attachments")}}</small
       ><progress :class="{occupied:used>0}"
         :max="quota || 1"
         :value="used"
@@ -238,7 +245,7 @@ async function save(remove = false) {
       <DropFile v-model="input" :disabled="busy" :accept="picker?'image/png,image/jpeg,image/webp':undefined" :label="t('انتخاب فایل','Choose file')"/>
       <Field
         :label="t('پوشهٔ مقصد', 'Destination folder')"
-        v-model="target"
+        v-model="target" dir="ltr" class="folder-path"
         placeholder="products/summer"
       />
       <Choice v-if="!picker" kind="switch" v-model="publish">{{
@@ -268,8 +275,8 @@ async function save(remove = false) {
     <Overlay v-model="organizing" :title="t('مدیریت پوشه‌ها','Manage folders')">
      <form class="staff-card-form" @submit.prevent="commitOperation">
       <p v-if="action==='remove'">{{t("پوشهٔ خالی حذف شود؟","Delete empty folder?")}} <bdi>{{folder}}</bdi></p>
-      <label v-else-if="action==='move'">{{t("مقصد","Destination")}}<SelectBox><select v-model="destination"><option value="">{{t("ریشه","Root")}}</option><option v-for="name in tree" :key="name">{{name}}</option></select></SelectBox></label>
-      <Field v-else v-model="destination" :label="t('مسیر جدید پوشه','New folder path')" required maxlength="180"/>
+      <label v-else-if="action==='move'">{{t("مقصد","Destination")}}<SelectBox><select v-model="destination" dir="ltr" class="folder-path"><option value="">{{t("ریشه","Root")}}</option><option v-for="name in tree" :key="name">{{name}}</option></select></SelectBox></label>
+      <Field v-else v-model="destination" dir="ltr" class="folder-path" :label="t('مسیر جدید پوشه','New folder path')" required maxlength="180"/>
       <p v-if="error" role="alert">{{error}}</p>
       <button :disabled="busy">{{action==="remove"?t("حذف","Delete"):t("ذخیره","Save")}}</button>
      </form>
@@ -347,7 +354,7 @@ async function save(remove = false) {
           v-model="edit.name"
           :label="t('نام فایل', 'File name')"
         />
-        <Field v-model="edit.folder" :label="t('پوشه', 'Folder')" />
+        <Field v-model="edit.folder" dir="ltr" class="folder-path" :label="t('پوشه', 'Folder')" />
         <Field v-model="edit.alt" :label="t('متن جایگزین', 'Alt text')" />
         <Choice v-model="edit.public" :disabled="!!edit.references">{{
           t("دسترسی عمومی", "Public")

@@ -52,9 +52,10 @@ function print(){window.print()}
   <p v-if="record.lastOrchestrationError" role="alert">{{record.lastOrchestrationError}}</p>
  </template>
  <template v-else>
-  <p>{{t("خریدار","Buyer")}} · {{buyer||"—"}} <bdi>{{customer?.phone}}</bdi></p>
+  <div class="paper-meta"><p>{{t("خریدار","Buyer")}} · {{buyer||"—"}} <bdi>{{customer?.phone}}</bdi></p>
   <p v-if="address">{{address.city?.name}} {{address.address}} <bdi>{{address.postalCode}}</bdi></p>
   <p>{{t("واحد پول","Currency")}} · {{currency?.title||(record.currencyId?"—":t("ریال","IRR"))}} <span v-if="record.rate!=null"> · {{t("نرخ","Rate")}} {{num(record.rate)}}</span></p>
+  </div>
   <table><thead><tr><th>{{t("شرح کالا","Item")}}</th><th v-for="[k,fa,en] in columns" :key="k">{{t(fa,en)}}</th></tr></thead>
   <tbody><tr v-for="(line,index) in record.items" :key="index">
    <th scope="row">{{num(index+1)}} · {{line.itemTitle||items[line.itemId]?.title||t("بدون عنوان","Untitled")}}

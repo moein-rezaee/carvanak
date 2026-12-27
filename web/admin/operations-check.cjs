@@ -311,6 +311,26 @@ async function run() {
     await paper.getByText(/دستبند/).first().waitFor()
     assert.ok((await paper.innerText()).includes("۴۲٬۰۰۰"))
     console.log("PASS issue invoice from the editor, calculate and reopen")
+    await p.goto("/admin#orders")
+    const wallet=l("#orders")
+    await wallet.getByRole("button",{name:"ثبت سفارش شارژ کیف پول",exact:true}).click()
+    const wf=l(".wallet-order:visible")
+    await wf.locator("[name=phoneNumber]").fill("09120000000")
+    await wf.locator("[name=amount]").fill("74000")
+    await wf.locator("strong").filter({hasText:"بهار"}).waitFor()
+    const top=p.waitForResponse(r=>r.url().endsWith("/v1/api/Order/WalletTopUps"))
+    await l(".action-form:visible .execute").click()
+    await l(".confirm-submit").click()
+    const charged=await top
+    assert.ok(charged.ok(),await charged.text())
+    await wallet.locator(".commerce-doc").waitFor()
+    console.log("PASS wallet order")
+    await p.goto("/admin#payments")
+    const filtered=p.waitForResponse(r=>r.url().includes("purpose=wallet"))
+    await pickChoice(l("#payments .resource-bar select"),"wallet")
+    assert.ok((await filtered).ok())
+    console.log("PASS wallet payment filter")
+
     // Seed only the queue response. Read receipts go through real authenticated SQLite.
     let notices=[{id:"notice-one",item:"product",text:"نظر اول"}]
     await p.route("**/checkout/api/moderation",route=>route.fulfill({json:{reviews:notices}}))
@@ -351,7 +371,7 @@ async function run() {
     await form.locator("button").last().click();
     await l(".confirm-submit").click()
     await l("#coupons .ck-toast[data-tone=success]").waitFor();
-    await l("#coupons .op-actions button").first().click();
+    await l("#coupons .return-list").first().click();
     await l("#coupons .dt").waitFor();
     const switches=l("#coupons .dt-views button")
     assert.equal(await switches.count(),2)

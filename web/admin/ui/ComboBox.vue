@@ -208,7 +208,7 @@ onUnmounted(() => document.removeEventListener("pointerdown", outside));
         :disabled="disabled"
         :readonly="!searchable"
         :value="
-          open ? query : multiple ? '' : (labels.get(model) ?? model ?? '')
+          open && searchable ? query : multiple ? '' : (labels.get(model) ?? model ?? '')
         "
         :placeholder="open && searchable ? 'جست‌وجو…' : placeholder"
         @keydown="key"

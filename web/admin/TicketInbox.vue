@@ -1,5 +1,5 @@
 <script setup>
-import {attached,uploadAttachments} from "./ticketFiles"
+import {attached,sendTicketFiles,recoverTicket,discardTicket} from "./ticketFiles"
 import {ref,watch,onMounted,onUnmounted,nextTick} from "vue"
 import {send} from "./operations"
 import {ask} from "./ui/confirm"
@@ -7,6 +7,18 @@ import MessageComposer from "./ui/MessageComposer.vue"
 import Glyph from "./ui/Glyph.vue"
 const p=defineProps(["base","write","t","initial"])
 const tickets=ref([]),room=ref(),text=ref(""),file=ref(),error=ref(""),busy=ref(false),loading=ref(false),more=ref(false),sentinel=ref(),history=ref()
+let restored
+const draft=ref(),progress=ref()
+function restore(){
+ restored=draft.value
+ text.value=draft.value.text
+ file.value=draft.value.jobs.map(j=>j.file)
+ draft.value=undefined
+}
+async function discard(){
+ busy.value=true
+ try{await discardTicket(p.base,draft.value);draft.value=undefined}catch(e){failure(e)}finally{busy.value=false}
+}
 const fa=document.documentElement.lang==="fa"
 const priority=k=>fa?({Low:"کم",Normal:"عادی",Medium:"متوسط",High:"زیاد",Urgent:"فوری",Critical:"بحرانی"}[k]||k):k
 const time=s=>new Date(s).toLocaleString(fa?"fa-IR":"en",{dateStyle:"short",timeStyle:"short"})
@@ -39,7 +51,14 @@ async function open(row,refresh=false){
   room.value=data
   Object.assign(row,data.ticket,{lastText:data.messages?.at(-1)?.text})
   row.unread=0
-  if(!refresh){text.value="";file.value=null;error.value=""}
+  if(!refresh){
+   text.value="";file.value=null;error.value="";draft.value=undefined
+   if(p.write){
+    const saved=await recoverTicket(row.id).catch(()=>null)
+    if(token!==seq)return
+    if(saved&&!text.value&&!file.value?.length)draft.value=saved
+   }
+  }
   await nextTick()
   if(changed&&history.value)history.value.scrollTop=history.value.scrollHeight
  }catch(e){if(token===seq)failure(e)}
@@ -51,14 +70,23 @@ async function apply(action){
  busy.value=true;error.value=""
  try{
   const data={id}
+  let transfer
   if(action==="reply"){
    data.text=text.value.trim()
-   if(file.value?.length)data.attachments=await uploadAttachments(p.base,id,file.value)
+   if(file.value?.length){
+    transfer=await sendTicketFiles(p.base,id,file.value,data.text,(n,total)=>progress.value={n,total})
+    data.attachments=transfer.attachments
+   }
   }
   await send(path(action),"post",data)
-  if(action==="reply"){text.value="";file.value=null}
+  if(action==="reply"){
+   text.value="";file.value=null
+   if(transfer)await transfer.clear().catch(()=>{})
+   else if(restored?.jobs[0]?.params.id===id)await discardTicket(p.base,restored).catch(()=>{})
+   restored=undefined
+  }
   await open(tickets.value.find(x=>x.id===id),true)
- }catch(e){failure(e)}finally{busy.value=false}
+ }catch(e){failure(e)}finally{busy.value=false;progress.value=undefined}
 }
 onMounted(()=>{
  observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)load()})
@@ -95,7 +123,13 @@ onUnmounted(()=>{seq++;observer.disconnect();clearInterval(timer)})
     <time :datetime="m.postedAtUtc">{{time(m.postedAtUtc)}}<span v-if="m.author==='Support'&&!m.isInternal"> · {{m.read?t("خوانده شد","Read"):t("ارسال شد","Sent")}}</span></time>
    </article>
   </div>
-  <MessageComposer v-if="write&&room.ticket.status!=='Closed'" v-model="text" v-model:files="file" :busy="busy" :t="t" @send="apply('reply')"/>
+  <progress v-if="progress" :value="progress.n" :max="progress.total" :aria-label="t('ارسال پیوست','Attachment upload')"/>
+  <div class="resume-media" v-if="draft">
+   <span>{{t("پیش‌نویس ارسال‌نشده","Unsent draft")}} · {{draft.jobs.length.toLocaleString(t("fa","en"))}} {{t("پیوست","files")}}</span>
+   <button :disabled="busy" @click="restore">{{t("بازیابی پیش‌نویس","Restore draft")}}</button>
+   <button :disabled="busy" @click="discard">{{t("حذف پیش‌نویس","Discard draft")}}</button>
+  </div>
+  <MessageComposer v-else-if="write&&room.ticket.status!=='Closed'" v-model="text" v-model:files="file" :busy="busy" :t="t" @send="apply('reply')"/>
  </section>
  <p v-else>{{t("یک گفتگو را انتخاب کنید.","Select a conversation.")}}</p>
 </div>

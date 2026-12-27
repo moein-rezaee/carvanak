@@ -58,7 +58,7 @@ onUnmounted(()=>{seq++;window.removeEventListener("hashchange",route)})
  <DataTable v-else-if="rows.length" :columns="columns" :rows="rows" :title="title" row-key="id" :action-width="145" :features="{actions:true,filters:true}" :locale="t('fa','en')" :views="['table','cards']" image-key="photo" image-alt-key="title">
   <template #actions="{row}"><div class="place-actions">
    <RowAction v-if="reviews" icon="reply" :label="t('پاسخ','Reply')" @click="target=row;draft=row.reply||'';dialog=true"/>
-   <RowAction icon="badge-check" tone="success" :label="t('انتشار','Publish')" @click="update(row,true)"/>
+   <RowAction icon="check" tone="success" :label="t('انتشار','Publish')" @click="update(row,true)"/>
    <RowAction icon="x" tone="danger" :label="t('رد','Reject')" @click="update(row,false)"/>
   </div></template>
  </DataTable>

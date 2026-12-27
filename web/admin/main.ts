@@ -1,3 +1,4 @@
+import {adminHints} from "./ui/adminHints"
 import StaffCard from "./StaffCard.vue"
 import './operations.css'
 import {workspace} from './ui/workspace'
@@ -116,6 +117,7 @@ if(admin){
  top.querySelector(".brand svg")?.remove()
  const popular=bar.querySelector<HTMLAnchorElement>('a[href="#popular"]')
  if(popular&&pages.has("products"))popular.remove()
+ adminHints()
  const markLink=workspace(bar,search!,t,"carvanak.nav.v1")
  const card=document.createElement("div");card.className="staff-card";bar.prepend(card);createApp(StaffCard,{t,owner:grants.includes("owner")}).mount(card)
  const drawer=document.createElement("dialog")
@@ -151,7 +153,7 @@ if(admin){
  }})
  drawer.addEventListener("close",()=>{if(drawer.querySelector(".admin-search"))top.prepend(search!.closest(".admin-search")!)})
  for(const a of bar.querySelectorAll("a")){
-    a.title=a.textContent||""
+    a.setAttribute("aria-label",a.textContent?.trim()||"")
     a.addEventListener("click",()=>{drawer.close();if(location.hash===a.hash)revealPage()})
  }
  const logout=document.createElement("button")

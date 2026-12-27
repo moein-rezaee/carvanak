@@ -1745,9 +1745,15 @@
           },
           "400": {
             "description": "Invalid request or validation failure"
+          },
+          "200": {
+            "description": "Current offset in bytes"
+          },
+          "204": {
+            "description": "Transfer discarded"
           }
         },
-        "description": "Private attachment up to 8 MiB. Use media:<id> in a reply.",
+        "description": "For signed-in staff, status/append/finish/cancel resume a private attachment on this ticket. Chunks up to 1 MiB. Keep ticket and UUID unchanged.",
         "parameters": [
           {
             "name": "id",
@@ -1778,10 +1784,48 @@
               "default": "1"
             },
             "description": "Required with local session."
+          },
+          {
+            "name": "part",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "status",
+                "append",
+                "finish",
+                "cancel"
+              ]
+            }
+          },
+          {
+            "name": "upload",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "total",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8388608
+            }
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/octet-stream": {
               "schema": {

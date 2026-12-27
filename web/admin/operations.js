@@ -1,4 +1,8 @@
 const words = {
+  callbackUrl:"نشانی بازخوانی",receiptId:"رسید",returnUrl:"نشانی بازگشت",providerPaymentId:"مرجع درگاه",country:"کشور",totalInventory:"کل موجودی",detail:"شرح",occurredAtUtc:"زمان رخداد",productSlug:"نشانی کالا",resolvedAtUtc:"زمان حل",closedAtUtc:"زمان بسته شدن",outcome:"نتیجه",unread:"خوانده‌نشده",settledAtUtc:"تاریخ تسویه",commission:"کمیسیون",
+  limits:"محدودیت‌ها",formatVersion:"نسخهٔ قالب",signingKeyId:"کلید امضا",allowedMachineHash:"اثر انگشت مجاز",boundAtUtc:"زمان اتصال",serialNumber:"شماره سریال",keyPrefix:"پیشوند کلید",expireDate:"انقضا",revokedAtUtc:"زمان ابطال",statusReason:"علت وضعیت",retiredAtUtc:"تاریخ بازنشستگی",issuedAt:"زمان صدور",publicKeyPem:"کلید عمومی",signature:"امضا",issuedAtUtc:"تاریخ صدور",
+
+  purpose:"نوع پرداخت",providerTrackingCode:"کد پیگیری",successNotificationStatus:"وضعیت اطلاع‌رسانی",lastOrchestrationAttemptedAt:"آخرین پیگیری",successNotificationAttemptedAt:"زمان اطلاع‌رسانی",lastOrchestrationError:"خطای پیگیری",successNotificationError:"خطای اطلاع‌رسانی",
   secondaryQuantity:"تعداد دوم",
   item:"کالا",currency:"ارز",saleType:"نوع فروش",unit:"واحد",primaryUnit:"واحد اصلی",secondaryUnit:"واحد دوم",
  accountingRemainder:"مانده حساب", remainderWithoutCheque:"مانده بدون چک", quantityCreditRemainder:"مانده اعتبار تعدادی", creditRemainder:"مانده اعتبار", discountRate:"نرخ تخفیف",version:"نسخه",
@@ -312,6 +316,7 @@ const verbs = {
 export const label = (k, t) =>
   t(words[k] || names[k] || k, k.replace(/([a-z])([A-Z])/g, "$1 $2"));
 const actionNames = {
+  "/v1/api/Order/WalletTopUps":"ثبت سفارش شارژ کیف پول",
   "/v1/api/products/{sku}/verify": "بررسی اعتبار کد محصول",
   "/v1/api/Product/WithoutImageExcel/Download/{trackId}": "دریافت فایل محصولات بدون تصویر",
   "/v1/api/Defaults": "نمایش پیش‌فرض‌های کاتالوگ",
@@ -326,7 +331,7 @@ export function operations(doc, mod, t, write, owner, anchor) {
     if (
       path.includes("/Me/") ||
       path.startsWith("/my-") ||
-      path.includes("WalletTopUps") ||
+      (path.includes("WalletTopUps") && mod!=="order") ||
       path.includes("/Debug/") ||
       path.includes("/Callback/") ||
       path.startsWith("/callback/")

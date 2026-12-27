@@ -272,6 +272,17 @@ func paymentFilter(w http.ResponseWriter, r *http.Request) (payment.Filter, bool
 			key = canonical
 		}
 		switch k {
+		case "purpose":
+			switch v {
+			case "wallet":
+				f.Purpose = payment.Wallet
+			case "checkout":
+				f.Purpose = payment.Checkout
+			case "":
+			default:
+				bad(w, "InvalidPurpose")
+				return f, false
+			}
 		case "userid":
 			f.User = v
 		case "invoiceid":

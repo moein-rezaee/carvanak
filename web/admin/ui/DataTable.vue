@@ -763,7 +763,7 @@ const sortKey = ref("");
                   }}</bdi></slot
                 >
               </td>
-              <td class="dt-actions" v-if="f.actions"><slot name="actions" :row="r" /></td>
+              <td class="dt-actions" v-if="f.actions"><div class="record-actions"><slot name="actions" :row="r" /></div></td>
             </tr>
             <tr v-if="f.details && expanded.has(key(r))">
               <td :colspan="columns.length + extra">

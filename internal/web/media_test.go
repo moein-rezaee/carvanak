@@ -132,7 +132,14 @@ func TestMediaLibrary(t *testing.T) {
 	if call("buyer", "GET", download, "", 200).Body.String() != "private" {
 		t.Fatal("ticket")
 	}
-	a1 := id(call("owner", "POST", "/api/tickets/upload?id="+ticket+"&name=x.txt", "first", 201), "id")
+	chunk := "/api/tickets/upload?id=" + ticket + "&name=x.txt&upload=336dff12-fc25-41ee-9381-09776870816b&total=5&part="
+	call("owner", "POST", chunk+"append&offset=0", "fi", 200)
+	call("owner", "POST", chunk+"finish", "", 409)
+	if !strings.Contains(call("owner", "POST", chunk+"status", "", 200).Body.String(), `"offset":2`) {
+		t.Fatal("missing offset")
+	}
+	call("owner", "POST", chunk+"append&offset=2", "rst", 200)
+	a1 := id(call("owner", "POST", chunk+"finish", "", 201), "id")
 	a2 := id(call("owner", "POST", "/api/tickets/upload?id="+ticket+"&name=y.txt", "second", 201), "id")
 	post := func(b string, status int) {
 		call("owner", "POST", "/api/tickets/reply", `{"id":"`+ticket+`","text":"files","attachments":["media:`+a1+`","media:`+b+`"]}`, status)

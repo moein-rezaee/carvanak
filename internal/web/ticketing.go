@@ -36,6 +36,7 @@ func ticketError(w http.ResponseWriter, r *http.Request, e error) {
 	serviceProblem(w, r, status, string(f), "Ticket request failed.", f.Error())
 }
 func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profiles ReferralProfiles, verify CustomerVerifier, auth *BasketJWT, libraries ...*media.Service) http.Handler {
+	parts := mediaParts{parts: make(map[string]*mediaPart)}
 	owner := ownerSession(sessions)
 	return catalogRecovery(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.ToLower(strings.TrimSuffix(r.URL.Path, "/"))
@@ -151,7 +152,23 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 					w.WriteHeader(403)
 					return
 				}
-				uploadMedia(w, r, libraries[0], ticket.ID, strconv.FormatBool(a.Staff)+":"+a.ID)
+				finish := func(w http.ResponseWriter, r *http.Request) {
+					uploadMedia(w, r, libraries[0], ticket.ID, strconv.FormatBool(a.Staff)+":"+a.ID)
+				}
+				if r.URL.Query().Has("part") {
+					if !a.Staff || auth != nil {
+						w.WriteHeader(403)
+						return
+					}
+					size, e := strconv.ParseInt(q["total"], 10, 64)
+					if e != nil || size > 8<<20 {
+						w.WriteHeader(413)
+						return
+					}
+					parts.receive(w, r, finish)
+				} else {
+					finish(w, r)
+				}
 				return
 			}
 			for _, m := range ticket.Messages {
