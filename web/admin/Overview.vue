@@ -20,6 +20,7 @@ const date = new Intl.DateTimeFormat(document.documentElement.lang, {
 });
 const rows = computed(() => data.value?.items || []);
 const closed = computed(() => rows.value.filter((x) => x.closed).length);
+const percent = new Intl.NumberFormat(document.documentElement.lang, {style:"percent",maximumFractionDigits:1});
 const partial = computed(() => data.value.totalCount > rows.value.length);
 const cards = computed(() => [
   [
@@ -43,17 +44,31 @@ const cards = computed(() => [
     fmt.format(closed.value),
   ],
 ]);
-const points = computed(() => {
-  const values = rows.value
-    .slice()
-    .reverse()
-    .map((x) => x.netPrice ?? x.price);
-  const max = Math.max(1, ...values);
-  return values.map((n, i) => [
-    values.length === 1 ? 300 : 10 + (580 * i) / (values.length - 1),
-    140 - (125 * n) / max,
-  ]);
-});
+const selected = ref(0);
+const amount = row => row.netPrice ?? row.price;
+const peak = computed(() => Math.max(0, ...rows.value.map(amount)));
+function orderLabel(row, index) {
+  return [
+    row.number || t("سفارش", "Order") + " " + fmt.format(index + 1),
+    date.format(new Date(row.date)), money(amount(row))
+  ].join(" · ");
+}
+function move(event, index) {
+  const keys = { Home: 0, End: rows.value.length - 1 };
+  const rtl = event.currentTarget.matches(":dir(rtl)");
+  keys.ArrowRight = index + (rtl ? -1 : 1);
+  keys.ArrowLeft = index + (rtl ? 1 : -1);
+  if (!Object.hasOwn(keys, event.key)) return;
+  event.preventDefault();
+  selected.value = Math.max(0, Math.min(rows.value.length - 1, keys[event.key]));
+  event.currentTarget.parentElement.children[selected.value].focus();
+}
+function openOrder(id) {
+  location.hash = "orders";
+  document.getElementById("orders")?.dispatchEvent(new CustomEvent("record", {
+    detail: {path: "/v1/api/Order/{id}", key: "id", value: id}
+  }));
+}
 async function refresh() {
   failed.value = false;
   try {
@@ -94,42 +109,36 @@ onMounted(() => {
     </div>
     <template v-if="rows.length">
       <div class="plots">
-        <article>
-          <h2>{{ t("مبلغ سفارش‌ها", "Order amounts") }}</h2>
-          <small>{{
-            t(
-              "تا ۲۰ سفارش اخیر، از قدیمی به جدید",
-              "Up to 20 recent orders, oldest first",
-            )
-          }}</small>
-          <svg viewBox="0 0 600 155" class="trend" aria-hidden="true">
-            <path
-              d="M0 15H600M0 77H600M0 140H600"
-              stroke="var(--line)"
-              stroke-dasharray="4 4"
-            />
-            <polyline
-              :points="points.join(' ')"
-              fill="none"
-              stroke="var(--secondary,#cb6484)"
-              stroke-width="3"
-            />
-            <circle
-              v-for="[x, y] in points"
-              :key="x"
-              :cx="x"
-              :cy="y"
-              r="5"
-              stroke="var(--secondary,#cb6484)"
-              stroke-width="2"
-              fill="var(--bg)"
-            />
-          </svg>
+        <article class="order-amounts">
+          <div class="amount-heading">
+            <h2 id="amount-title">{{ t("مبلغ سفارش‌ها", "Order amounts") }}</h2>
+            <strong>{{ money(amount(rows[selected])) }}</strong>
+          </div>
+          <div class="amount-caption" aria-live="polite">
+            <bdi>{{ rows[selected].number || t("سفارش", "Order") + " " + fmt.format(selected + 1) }}</bdi>
+            · {{ date.format(new Date(rows[selected].date)) }}
+            · {{ t("از جدید به قدیم", "Newest first") }}
+          </div>
+          <div class="amount-plot">
+            <div class="amount-scale" aria-hidden="true">
+              <span>{{ fmt.format(peak / (toman ? 10 : 1)) }}</span>
+              <span v-if="peak">{{ fmt.format(peak / (toman ? 20 : 2)) }}</span>
+              <span v-if="peak">{{ fmt.format(0) }}</span>
+            </div>
+            <div class="amount-bars" role="group" aria-labelledby="amount-title">
+              <button v-for="(row,i) in rows" :key="row.id" type="button"
+                :aria-label="orderLabel(row,i)" :aria-pressed="i===selected"
+                :tabindex="i===selected ? 0 : -1" @click="selected=i" @keydown="move($event,i)">
+                <span :style="{height: (peak ? amount(row)*100/peak : 0)+'%'}"></span>
+                <small>{{ fmt.format(i+1) }}</small>
+              </button>
+            </div>
+          </div>
         </article>
         <article>
-          <h2>{{ t("وضعیت همین سفارش‌ها", "Order breakdown") }}</h2>
+          <h2>{{ t("وضعیت سفارش‌ها", "Order breakdown") }}</h2>
           <div class="ring">
-            <svg viewBox="0 0 100 100">
+            <svg aria-hidden="true" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="42" stroke="var(--secondary,#cb6484)" />
               <circle
                 cx="50"
@@ -139,12 +148,14 @@ onMounted(() => {
                 :stroke-dasharray="(closed * 100) / rows.length + ' 100'"
                 stroke="var(--accent)"
               /></svg
-            ><b>{{ fmt.format(rows.length) }}</b>
+            ><b>{{ fmt.format(rows.length) }} <small>{{ t("سفارش","orders") }}</small></b>
           </div>
-          <div class="key">
-            {{ t("باز", "Open") }} {{ fmt.format(rows.length - closed) }} ·
-            {{ t("بسته", "Closed") }} {{ fmt.format(closed) }}
-          </div>
+          <dl class="order-key">
+            <div v-for="(count,i) in [rows.length - closed, closed]" :key="i">
+              <dt>{{ i ? t("بسته","Closed") : t("باز","Open") }}</dt>
+              <dd>{{ fmt.format(count) }} <bdi>({{ percent.format(count / rows.length) }})</bdi></dd>
+            </div>
+          </dl>
         </article>
       </div>
       <article class="latest">
@@ -166,11 +177,13 @@ onMounted(() => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in rows.slice(0, 6)" :key="row.id">
+            <tr v-for="(row,i) in rows.slice(0, 6)" :key="row.id">
               <td>
-                <a href="#orders"
-                  ><bdi>{{ row.number || row.id.slice(0, 8) }}</bdi></a
-                >
+                <button type="button" class="order-link" @click="openOrder(row.id)"
+                  :aria-label="orderLabel(row,i)">
+                  <bdi>{{ row.number || t("سفارش", "Order") + " " + fmt.format(i+1) }}</bdi>
+                  <Glyph name="chevron-left" :size="14"/>
+                </button>
               </td>
               <td>{{ date.format(new Date(row.date)) }}</td>
               <td>{{ money(row.netPrice ?? row.price) }}</td>

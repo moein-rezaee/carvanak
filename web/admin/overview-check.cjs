@@ -8,7 +8,7 @@ async function run(){
  console.log(out)
  const browser=await chromium.launch({executablePath:process.env.CARVANAK_TEST_CHROME})
  try{
- const p=await browser.newPage({baseURL,storageState:process.argv[3]})
+ const p=await browser.newPage({baseURL,hasTouch:true,storageState:process.argv[3]})
  p.setDefaultTimeout(6000)
  const title=p.locator(".dash-title")
  const toggle=p.locator("body>header button[aria-pressed]").first()
@@ -25,6 +25,9 @@ async function run(){
    await p.screenshot({path:out+"/"+mode+width+".png"})
    assert.ok(await title.locator("a svg").isVisible())
    assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth))
+   await p.locator(".plots article").first().screenshot({path:out+"/amount-"+mode+width+".png"})
+   await p.locator(".plots article").last().screenshot({path:out+"/status-"+mode+width+".png"})
+   await p.locator(".latest").screenshot({path:out+"/latest-"+mode+width+".png"})
    const metrics=p.locator(".metrics")
    await metrics.screenshot({path:out+"/metrics-"+mode+width+".png"})
    assert.ok(await metrics.locator("article").evaluateAll(cards=>cards.length===4 && cards.every(c=>c.scrollWidth<=c.clientWidth)))
@@ -36,6 +39,20 @@ async function run(){
   }
  }
  const orders="**/Order/Paged?*"
+ const response=p.waitForResponse(r=>r.url().includes("/Order/Paged?"))
+ await p.reload()
+ const actual=(await (await response).json()).items
+ assert.ok(actual.length>=2,"Use a seeded disposable shop with two orders")
+ for(const i of [0,1]){
+  const loaded=p.waitForResponse(r=>new URL(r.url()).pathname==="/v1/api/Order/"+actual[i].id)
+  await p.locator(".order-link").nth(i).tap()
+  assert.ok((await loaded).ok())
+  await p.locator("#orders .commerce-doc").waitFor()
+  await p.locator("#orders .return-list").click()
+  await p.locator("#orders section.dt").waitFor()
+  await p.goto("/admin#overview")
+ }
+ console.log("PASS direct order and return")
  const items=Array.from({length:20},(_,i)=>({id:String(i),price:1000,netPrice:500,closed:i<7,date:"2026-01-01"}))
  await p.route(orders,r=>r.fulfill({json:{totalCount:53,items}}),{times:1})
  await p.reload()
@@ -44,7 +61,25 @@ async function run(){
  const number=s=>Number(s.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[^0-9]/g,""))
  assert.deepEqual(values.map(number),[53,await p.evaluate(()=>document.body.dataset.unit==="IRT"?1000:10000),13,7])
  assert.match(await title.innerText(),/۲۰/)
- console.log("PASS partial totals")
+ const counts=()=>p.locator(".order-key dd").evaluateAll(nodes=>nodes.map(el=>el.firstChild.textContent.trim()))
+ assert.deepEqual((await counts()).map(number),[13,7])
+ const bars=p.locator(".amount-bars button")
+ await bars.first().press("ArrowLeft")
+ assert.equal(await bars.nth(1).getAttribute("aria-pressed"),"true")
+ await bars.nth(1).press("End")
+ assert.equal(await bars.last().getAttribute("aria-pressed"),"true")
+ await bars.nth(15).tap()
+ assert.equal(await bars.nth(15).getAttribute("aria-pressed"),"true")
+ console.log("PASS partial totals and navigation")
+ for(const prices of [[0],[900000000,900000010]]){
+  const sample=prices.map((netPrice,i)=>({...items[i],netPrice,closed:prices.length===1}))
+  await p.route(orders,r=>r.fulfill({json:{totalCount:sample.length,items:sample}}),{times:1})
+  await p.reload()
+  await bars.last().tap()
+  assert.deepEqual((await counts()).map(number),prices.length===1?[0,1]:[2,0])
+  assert.equal(await bars.count(),prices.length)
+  assert.equal(number(await p.locator(".amount-heading strong").innerText()),prices.at(-1)/(await p.evaluate(()=>document.body.dataset.unit==="IRT"?10:1)))
+ }
  await p.route(orders,r=>r.fulfill({status:503,json:{}}),{times:1})
  await p.reload()
  await p.locator(".dash-retry").click()
