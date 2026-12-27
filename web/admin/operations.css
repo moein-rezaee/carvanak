@@ -1194,7 +1194,7 @@ body[data-mode=admin]>header .workspace-results {
   --nav-hover:var(--info-soft);
   --nav-text:var(--info-text);
   --nav-current:var(--primary);
-  --nav-focus:color-mix(in srgb,var(--info-text) 16%,var(--bg));
+  --nav-focus:#c7dcff;
   gap:0;
   border:0;
  }
@@ -1203,7 +1203,7 @@ body[data-mode=admin]>header .workspace-results {
   --nav-hover:#233e59;
   --nav-text:#addefe;
   --nav-current:#af3465;
-  --nav-focus:#254c66;
+  --nav-focus:#285979;
   --ink:#f2f6ff;
   --muted:#bdcde6;
   --soft:#253752;
@@ -1224,15 +1224,6 @@ body[data-mode=admin]>header .workspace-results {
  body[data-mode=admin] nav.workbar :is(a,summary):focus-visible:not([aria-current]) {
   background:var(--nav-focus);
  }
- body[data-mode=admin] nav.workbar :is(a,summary):focus-visible::before {
-  content:"";
-  position:absolute;
-  inset-inline-end:5px;
-  inset-block-start:calc(50% - 3px);
-  width:6px;height:6px;
-  background:currentColor;
-  transform:rotate(45deg);
- }
  body[data-mode=admin] nav.workbar a[aria-current] {
   background:var(--nav-current);
   color:white;
@@ -1242,5 +1233,11 @@ body[data-mode=admin]>header .workspace-results {
  body[data-mode=admin] nav.workbar a[aria-current] svg {color:inherit}
  body[data-mode=admin] nav.workbar a[aria-current]:hover {
   background:color-mix(in srgb,var(--nav-current) 92%,black);
+ }
+ body[data-mode=admin] nav.workbar a[aria-current]:focus-visible {
+  background:#641333;
+ }
+ body.dark[data-mode=admin] nav.workbar a[aria-current]:focus-visible {
+  background:#c33769;
  }
 }
