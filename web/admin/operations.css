@@ -1186,3 +1186,61 @@ body[data-mode=admin]>header .workspace-results {
  body[data-mode=admin] .workbar details details > summary .branch-title {grid-area:1/2}
  body[data-mode=admin] .workbar details details > summary:focus-visible {background:var(--info-soft);color:var(--info-text)}
 }
+
+/* Desktop navigation: page selection, pointer and keyboard are independent. */
+@media (min-width:1051px) {
+ body[data-mode=admin] nav.workbar {
+  --nav-space:6px;
+  --nav-hover:var(--info-soft);
+  --nav-text:var(--info-text);
+  --nav-current:var(--primary);
+  --nav-focus:color-mix(in srgb,var(--info-text) 16%,var(--bg));
+  gap:0;
+  border:0;
+ }
+ body.dark[data-mode=admin] nav.workbar {
+  background:#18253b;
+  --nav-hover:#233e59;
+  --nav-text:#addefe;
+  --nav-current:#af3465;
+  --nav-focus:#254c66;
+  --ink:#f2f6ff;
+  --muted:#bdcde6;
+  --soft:#253752;
+ }
+ body[data-mode=admin] nav.workbar :is(a,summary) {
+  position:relative;
+  margin-block:var(--nav-space);
+  border-radius:var(--control);
+ }
+ body[data-mode=admin] nav.workbar :is(a,summary):is(:hover,:focus-visible):not([aria-current]) {
+  color:var(--nav-text);
+  background:var(--nav-hover);
+ }
+ body[data-mode=admin] nav.workbar :is(a,summary):focus-visible {
+  filter:none;
+  text-decoration:none;
+ }
+ body[data-mode=admin] nav.workbar :is(a,summary):focus-visible:not([aria-current]) {
+  background:var(--nav-focus);
+ }
+ body[data-mode=admin] nav.workbar :is(a,summary):focus-visible::before {
+  content:"";
+  position:absolute;
+  inset-inline-end:5px;
+  inset-block-start:calc(50% - 3px);
+  width:6px;height:6px;
+  background:currentColor;
+  transform:rotate(45deg);
+ }
+ body[data-mode=admin] nav.workbar a[aria-current] {
+  background:var(--nav-current);
+  color:white;
+  box-shadow:none;
+  font-weight:600;
+ }
+ body[data-mode=admin] nav.workbar a[aria-current] svg {color:inherit}
+ body[data-mode=admin] nav.workbar a[aria-current]:hover {
+  background:color-mix(in srgb,var(--nav-current) 92%,black);
+ }
+}
