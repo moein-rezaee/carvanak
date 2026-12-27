@@ -78,6 +78,10 @@ func TestTeamLifecycle(t *testing.T) {
 	}
 	call(staff, "GET", team, "", 401)
 	call("", "GET", "/admin/api/me", "", 401)
+	call(staff, "PUT", "/admin/api/me", `{"role":"owner","email":"fake@example.org"}`, 400)
+	if body := call(staff, "GET", "/admin/api/me", "", 200); !strings.Contains(body, "staff@example.org") || !strings.Contains(body, "accounts") {
+		t.Fatal("missing account details")
+	}
 	const notices = "/admin/api/me/notices"
 	call("", "GET", notices, "", 401)
 	call(staff, "PUT", notices, `{"keys":["reviews/example"]}`, 204)

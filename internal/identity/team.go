@@ -35,6 +35,8 @@ type Directory struct {
 	Members []Member `json:"members"`
 }
 type StaffCard struct {
+	Email    string  `json:"email,omitempty"`
+	Role     string  `json:"role,omitempty"`
 	Portrait *[]byte `json:"portrait,omitempty"`
 	Name     string  `json:"name"`
 	Phone    string  `json:"phone"`

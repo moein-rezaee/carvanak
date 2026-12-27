@@ -42,7 +42,7 @@ async function save(){
 <button class="profile-button" aria-haspopup="dialog" :aria-label="t('نمایهٔ من','My profile')+' '+(card?.name||'')" :disabled="!card&&!error" @click="card ? (draft={...card},error='',open=true) : load()">
  <img v-if="card?.portrait" class="staff-photo" :src="'data:image/jpeg;base64,'+card.portrait" alt="">
  <Glyph v-else class="staff-placeholder" name="user-round" :size="24"/>
- <span><b>{{t("کاروانک","Carvanak")}}</b><small>{{card?.name || (!card && error ? t("تلاش دوباره","Retry") : t("نمایهٔ من","My profile"))}}</small><bdi dir="ltr" v-if="card?.phone">{{card.phone}}</bdi></span>
+ <span>{{!card && error ? t("تلاش دوباره","Retry") : t("نمایهٔ من","My profile")}}</span>
 </button>
 <Overlay v-model="open" :title="t('نمایهٔ من','My profile')">
  <form class="staff-card-form" @submit.prevent="save">
@@ -53,6 +53,8 @@ async function save(){
    <button type="button" :disabled="busy" @click="$refs.photoInput.click()">{{t("انتخاب عکس","Choose photo")}}</button>
    <button type="button" v-if="draft.portrait" :disabled="busy" @click="draft.portrait=''">{{t("حذف عکس","Remove photo")}}</button>
   </div>
+  <label>{{t("ایمیل ورود","Sign-in email")}}<input type="email" dir="ltr" readonly :value="draft.email"></label>
+  <label>{{t("نقش","Role")}}<input readonly :value="owner?t('مالک','Owner'):draft.role"></label>
   <label>{{t("نام و نام خانوادگی","Full name")}}<input v-model="draft.name" maxlength="90" autocomplete="name"></label>
   <label>{{t("شماره تماس","Phone")}}<input v-model="draft.phone" type="tel" dir="ltr" maxlength="20" autocomplete="tel"></label>
   <p v-if="error" role="alert">{{error}}</p>

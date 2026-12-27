@@ -122,7 +122,8 @@ if(admin){
  if(popular&&pages.has("products"))popular.remove()
  adminHints()
  const markLink=workspace(bar,search!,t,"carvanak.nav.v1")
- const card=document.createElement("div");card.className="staff-card";bar.prepend(card);createApp(StaffCard,{t,owner:grants.includes("owner")}).mount(card)
+ const card=document.createElement("div");card.className="staff-card menu-brand";bar.prepend(card)
+ const account=document.createElement("div");account.className="staff-card account-nav";createApp(StaffCard,{t,owner:grants.includes("owner")}).mount(account)
  const drawer=document.createElement("dialog")
  drawer.className="nav-drawer"
  drawer.id="management-drawer"
@@ -198,7 +199,7 @@ if(admin){
    top.append(host)
    createApp(NoticeMenu,{pages,t,locale:lang.value}).mount(host)
  }
- logout.append(document.createTextNode(t("خروج","Sign out")));bar.append(logout,logoutError)
+ logout.append(document.createTextNode(t("خروج","Sign out")));bar.append(account,logout,logoutError)
  const icons:Record<string,string>={overview:'layout-dashboard',orders:'shopping-bag',inventory:'boxes',products:'package',customers:'users',team:'users',payments:'credit-card',invoices:'clipboard-list',messages:'bell',coupons:'ticket-percent',baskets:'shopping-cart',library:'folder-open',taxonomy:'tags',support:'messages-square',ratings:'star',popular:'heart',locations:'map-pin',provinces:'layers',cities:'store',reviews:'messages-square',themes:'store'}
  for(const a of bar.querySelectorAll('a')){
  const id=a.hash.slice(1)
@@ -210,7 +211,7 @@ if(admin){
  const wordmark=document.createElement("strong")
  wordmark.className="admin-wordmark"
  wordmark.textContent=t("کاروانک","Carvanak")
- box.before(wordmark)
+ card.append(wordmark)
  const dark=document.createElement('button')
  dark.type='button'
  dark.setAttribute('aria-label',t('تغییر روشنایی','Toggle theme'))

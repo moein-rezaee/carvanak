@@ -923,7 +923,7 @@ body[data-mode=admin] .workbar .staff-card{display:flex;align-items:center;gap:6
 body[data-mode=admin] .workbar .staff-card>.profile-button{background:transparent;min-width:0;padding:4px;flex:1}
 .staff-card .profile-button span>*{display:block}
 .staff-card .profile-button b{font-size:17px}
-body[data-mode=admin] .workbar .staff-card>button:first-child{width:36px;height:36px;flex:none;padding:0;display:grid;place-items:center;background:var(--soft);color:var(--ink);border:0;border-radius:7px}
+body[data-mode=admin] .workbar .staff-card:not(.account-nav)>button:first-child{width:36px;height:36px;flex:none;padding:0;display:grid;place-items:center;background:var(--soft);color:var(--ink);border:0;border-radius:7px}
 .nav-small .staff-card .profile-button span{display:none}
 body[data-mode=admin].nav-small .staff-card{flex-direction:column}
 body[data-mode=admin] #app .session-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;background:var(--soft);border-radius:8px}
@@ -1254,7 +1254,7 @@ body[data-mode=admin]>header .workspace-results {
  body[data-mode=admin] .workbar .staff-card dialog :is(input,button) {
   border:0;outline:none;box-shadow:none;min-height:36px;font-size:13px;font-weight:450;
  }
- body[data-mode=admin] .workbar .staff-card dialog input:focus {background:var(--nav-focus)}
+ body[data-mode=admin] .workbar .staff-card dialog input:focus {background:var(--field-focus)}
  body[data-mode=admin] .workbar .staff-card dialog button:hover {filter:brightness(.93)}
  body[data-mode=admin] .workbar .staff-card dialog button:focus-visible {background:var(--nav-current)!important;color:white!important}
  body[data-mode=admin] .workbar .staff-card .portrait-editor button {width:auto;padding:6px 12px}
@@ -1265,7 +1265,7 @@ body[data-mode=admin]>header .workspace-results {
 }
 .admin-wordmark {display:none}
 @media (min-width:1051px) {
- body[data-mode=admin]>header .admin-wordmark {display:block;flex:none;font-size:18px;color:var(--ink);margin-inline-end:6px}
+ body[data-mode=admin]:not(.nav-small) .menu-brand .admin-wordmark {display:block;flex:none;font-size:18px;color:var(--ink);margin-inline-end:6px}
  .staff-card .profile-button span>b {display:none}
  .staff-card .profile-button span>small {font-size:13px;font-weight:550}
  body[data-mode=admin] .workbar .sign-out {
@@ -1347,6 +1347,8 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
 @media(min-width:1051px){
  body[data-mode=admin] {
   --control-rest:color-mix(in srgb,var(--ink) 5%,var(--bg));
+  --field-hover:color-mix(in srgb,var(--ink) 8%,var(--bg));
+  --field-focus:color-mix(in srgb,var(--ink) 12%,var(--bg));
   --control-hover:color-mix(in srgb,var(--primary) 10%,var(--bg));
   --control-focus:color-mix(in srgb,var(--primary) 23%,var(--bg));
   --control-selected:var(--primary);
@@ -1357,6 +1359,8 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
   --brand:#dedcde;--tint:#39383b;--info-soft:#37383b;--info-text:#d4deeb;
   --primary:#af3465;--focus:#f2b7ce;background:#171719;
   --control-rest:color-mix(in srgb,var(--ink) 9%,var(--bg));
+  --field-hover:color-mix(in srgb,var(--ink) 12%,var(--bg));
+  --field-focus:color-mix(in srgb,var(--ink) 16%,var(--bg));
   --control-hover:color-mix(in srgb,var(--primary) 30%,var(--bg));
   --control-focus:color-mix(in srgb,var(--primary) 56%,var(--bg));
  }
@@ -1366,8 +1370,8 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
  body[data-mode=admin] #app .module-index :is(.module-picker,.page-size .ck-combo) .ck-entry {
   border:0;background:var(--control-rest);min-height:32px;border-radius:8px;
  }
- body[data-mode=admin] #app .module-index :is(.module-picker,.page-size .ck-combo) .ck-entry:hover {background:var(--control-hover)}
- body[data-mode=admin] #app .module-index :is(.module-picker,.page-size .ck-combo) .ck-entry:focus-within {background:var(--control-focus)}
+ body[data-mode=admin] #app .module-index :is(.module-picker,.page-size .ck-combo) .ck-entry:hover {background:var(--field-hover)}
+ body[data-mode=admin] #app .module-index :is(.module-picker,.page-size .ck-combo) .ck-entry:focus-within {background:var(--field-focus)}
  body[data-mode=admin] #app .module-index :is(.module-picker,.page-size .ck-combo) input[role=combobox] {
   height:32px;padding-inline:10px 0;font:inherit;font-size:13px;font-weight:400;text-align:start;
  }
@@ -1423,4 +1427,43 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
  body[data-mode=admin] #app .module-index .dt-foot .ck-pages button[aria-current=page]:focus-visible {
   background:color-mix(in srgb,var(--control-selected) 78%,black);color:white;
  }
+}
+@media(min-width:1051px){
+ body[data-mode=admin] #app .module-index .dt .ck-search {
+  background:var(--control-rest);color:var(--muted);height:36px;border-radius:8px;
+  padding-inline:10px 4px;gap:8px;cursor:text;
+ }
+ body[data-mode=admin] #app .module-index .dt .ck-search:hover {background:var(--field-hover)}
+ body[data-mode=admin] #app .module-index .dt .ck-search:focus-within {background:var(--field-focus);color:var(--ink)}
+ body[data-mode=admin] #app .module-index .dt .ck-search,
+ body[data-mode=admin] #app .module-index .dt .ck-search :is(input,button) {
+  border:0!important;outline:none!important;box-shadow:none!important;
+ }
+ body[data-mode=admin] #app .module-index .dt .ck-search input {
+  flex:1;min-width:0;height:100%;margin:0;padding:0;color:var(--ink);font-size:13px;font-weight:400;
+ }
+ .module-index .ck-search input::-webkit-search-cancel-button {display:none}
+ body[data-mode=admin] #app .module-index .dt .ck-search .clear-query {
+  display:grid;place-items:center;flex:none;width:28px;height:28px;min-height:0;
+  background:transparent;color:var(--ink);padding:0;margin:0;
+ }
+ body[data-mode=admin] #app .module-index .dt .ck-search .clear-query:is(:hover,:focus-visible) {background:var(--bg)}
+}
+
+@media(min-width:1051px){
+ body[data-mode=admin]>header:has(.admin-search){padding-inline-start:10px;padding-block:10px;box-sizing:border-box;min-height:60px;border:0}
+ body[data-mode=admin]>header .admin-search label:hover {background:var(--field-hover)}
+ body[data-mode=admin]>header .admin-search label:focus-within {background:var(--field-focus);color:var(--ink)}
+ body[data-mode=admin] .workbar .staff-card.account-nav {position:static;padding:0;margin-block-start:auto}
+ body[data-mode=admin] .workbar .account-nav+.sign-out {margin-block-start:0}
+ body[data-mode=admin] .workbar .account-nav>.profile-button {padding:8px;gap:10px;min-height:40px}
+ .account-nav .profile-button :is(img,svg) {width:24px;height:24px;padding:0;background:transparent}
+ .account-nav .staff-card-form input[readonly] {color:var(--muted);background:var(--control-rest)}
+}
+@media(min-width:1051px){
+ body[data-mode=admin]>header :is(.admin-search,.admin-search label,.admin-search #workspace-search) {
+  border:0!important;outline:none!important;box-shadow:none!important;
+ }
+ body[data-mode=admin] .workbar .account-nav dialog input:not([readonly]) {background:var(--soft)}
+ body[data-mode=admin] .workbar .account-nav dialog input:not([readonly]):focus {background:var(--field-focus)}
 }

@@ -30,9 +30,22 @@ async function run(){
      return s+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4)
     },0)
     const x=lum(getComputedStyle(el,"::placeholder").color),y=lum(getComputedStyle(box).backgroundColor)
-    return {contrast:(Math.max(x,y)+.05)/(Math.min(x,y)+.05),top:a.top-b.top,bottom:b.bottom-a.bottom-parseFloat(getComputedStyle(head).borderBottomWidth),left:a.left-b.left,right:b.right-(head.querySelector(".admin-wordmark")?.getBoundingClientRect().right||a.right)}
+    return {contrast:(Math.max(x,y)+.05)/(Math.min(x,y)+.05),top:a.top-b.top,bottom:b.bottom-a.bottom-parseFloat(getComputedStyle(head).borderBottomWidth),left:a.left-b.left,right:b.right-a.right}
    })
+   if(width>1050)for(const edge of ["top","right","bottom"])assert.equal(measurements[edge],10)
    console.log(width,mode,measurements)
+   if(width>1050){
+    await input.evaluate(el=>el.blur())
+    await p.mouse.move(0,0)
+    for(const state of ["rest","hover","focus"]){
+     if(state==="hover")await input.hover()
+     if(state==="focus")await input.focus()
+     assert.ok(await input.evaluate(el=>[el,el.closest("label"),el.closest(".admin-search")].every(node=>{
+      const s=getComputedStyle(node)
+      return s.borderWidth==="0px"&&s.outlineStyle==="none"&&s.boxShadow==="none"
+     })),state)
+    }
+   }
    const rect=await input.boundingBox()
    await input.fill("هیچ‌بخشی‌نیست")
    await p.locator(".search-empty").waitFor()

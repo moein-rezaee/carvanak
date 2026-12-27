@@ -148,6 +148,13 @@ func (d DB) StaffCard(ctx context.Context, id string) (v identity.StaffCard, e e
 	if errors.Is(e, sql.ErrNoRows) {
 		e = nil
 	}
+	if e == nil {
+		if id == "owner" {
+			e = d.QueryRowContext(ctx, "SELECT email FROM identity_owner LIMIT 1").Scan(&v.Email)
+		} else {
+			e = d.QueryRowContext(ctx, "SELECT m.email,r.name FROM identity_members m JOIN identity_roles r ON r.id=m.role WHERE m.id=? AND m.active=1", id).Scan(&v.Email, &v.Role)
+		}
+	}
 	return
 }
 func (d DB) SaveStaffCard(ctx context.Context, id string, v identity.StaffCard) error {

@@ -364,7 +364,7 @@ func staffCardRoutes(m *http.ServeMux, store identity.Store, team identity.Team)
 		}
 		v.Name = strings.TrimSpace(v.Name)
 		v.Phone = strings.TrimSpace(v.Phone)
-		if len([]rune(v.Name)) > 90 || len(v.Phone) > 20 || strings.ContainsAny(v.Name, "\r\n\x00") || strings.Trim(v.Phone, "+0123456789 -") != "" {
+		if v.Email != "" || v.Role != "" || len([]rune(v.Name)) > 90 || len(v.Phone) > 20 || strings.ContainsAny(v.Name, "\r\n\x00") || strings.Trim(v.Phone, "+0123456789 -") != "" {
 			w.WriteHeader(400)
 			return
 		}

@@ -386,6 +386,7 @@ const sortKey = ref("");
     >
       <SearchBox
         v-if="f.search"
+        :clear-label="storageKey==='modules' ? (locale==='fa'?'پاک کردن جست‌وجو':'Clear search') : undefined"
         :delay="delay"
         v-model="search"
         :label="'جست‌وجو در ' + title"
@@ -791,7 +792,7 @@ const sortKey = ref("");
             filters = {};
             search = '';
           "
-          >پاک کردن فیلترها</Button
+          >{{search && !Object.keys(params.filters).length ? (locale==="fa"?"پاک کردن جست‌وجو":"Clear search") : "پاک کردن فیلترها"}}</Button
         ></Empty
       >
     </div>

@@ -12,7 +12,7 @@ async function run(){
  try{
  const p=await browser.newPage({baseURL,storageState:process.argv[3]})
  p.setDefaultTimeout(5000)
- const card=p.locator(".staff-card"),profile=card.locator(".profile-button"),form=card.locator("form")
+ const card=p.locator(".account-nav"),profile=card.locator(".profile-button"),form=card.locator("form")
  const toggle=p.locator(".nav-toggle"),theme=p.locator("body>header button[aria-pressed]").first()
  const name="آوا رضایی",phone="۰۹۱۲۰۰۰۰۰۰۰"
  await p.goto("/admin#overview")
@@ -44,8 +44,8 @@ async function run(){
    await save()
   }
   await p.reload()
-  await profile.getByText(name,{exact:true}).waitFor()
-  assert.equal(await profile.locator("bdi").last().innerText(),"09120000000")
+  await p.getByRole("button",{name:new RegExp(name)}).waitFor()
+  assert.equal(await p.locator(".account-nav + .sign-out").count(),1)
   if(hasPhoto)await profile.locator("img").evaluate(img=>img.decode())
   for(const width of [1440,1100]){
    await p.setViewportSize({width,height:900})
@@ -55,8 +55,10 @@ async function run(){
     const suffix=(hasPhoto?"photo":"empty")+"-"+mode+width+".png"
     await card.screenshot({path:out+"/card-"+suffix})
     await p.locator("body>header").screenshot({path:out+"/header-"+suffix})
-    assert.ok(await p.locator(".admin-wordmark").evaluate(el=>el.getBoundingClientRect().left>=document.querySelector(".admin-search").getBoundingClientRect().right))
+    assert.ok(await p.locator(".admin-wordmark").evaluate(el=>el.previousElementSibling.matches(".nav-toggle") && el.offsetWidth>0))
     await profile.click()
+    assert.equal(await form.locator("input[type=tel]").inputValue(),"09120000000")
+    assert.match(await form.locator("input[type=email][readonly]").inputValue(),/@/)
     await card.locator("dialog").screenshot({path:out+"/edit-"+suffix})
     await p.keyboard.press("Escape")
     await toggle.click()
@@ -72,7 +74,7 @@ async function run(){
  await form.locator(".portrait-editor button").last().click()
  await save()
  await p.reload()
- await profile.getByText(name,{exact:true}).waitFor()
+ await p.getByRole("button",{name:new RegExp(name)}).waitFor()
  assert.equal(await profile.locator("img").count(),0)
  console.log("PASS save, reload, delete")
  }finally{await browser.close()}
