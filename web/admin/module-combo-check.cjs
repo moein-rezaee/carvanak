@@ -68,6 +68,7 @@ async function run(){
  assert.equal(await p.locator("#registry .page-size select").inputValue(),"50")
  await size.locator("button").click()
  await field.press("Home")
+ await field.press("ArrowDown")
  await field.press("Enter")
  assert.equal(await p.locator("#registry .page-size select").inputValue(),"25")
  assert.deepEqual(errors,[])

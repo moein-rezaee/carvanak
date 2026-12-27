@@ -85,6 +85,8 @@ const params = computed((previous) => {
     ? previous
     : next;
 });
+// Keep the first configured size as the default, independent of display order.
+const sizeOptions = computed(() => [...props.sizes].sort((a,b) => a-b));
 const count = computed(() => (f.value.pagination ? size.value : 0));
 watch(
   [params, count],
@@ -797,7 +799,7 @@ const sortKey = ref("");
       <label class="page-size" v-if="f.size"
         >ردیف
         <SelectBox><select v-model="size" aria-label="تعداد ردیف">
-          <option v-for="n in sizes" :key="n" :value="n">
+          <option v-for="n in sizeOptions" :key="n" :value="n">
             {{ format(n) }}
           </option>
         </select></SelectBox></label
