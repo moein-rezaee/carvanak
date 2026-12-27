@@ -244,7 +244,6 @@ const settings = computed(() => ({
   </div>
   <template v-else-if="id === 'empty'"
     ><Empty v-if="empty" title="محصولی با این فیلتر پیدا نشد"
-      ><template #icon><Glyph name="folder-open" :size="42" /></template
       ><Button variant="soft" @click="empty = false"
         >پاک کردن فیلتر</Button
       ></Empty

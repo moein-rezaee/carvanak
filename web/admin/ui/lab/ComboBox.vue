@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref, onMounted } from "vue";
 import {
+  CheckboxRoot,
+  CheckboxIndicator,
   ComboboxRoot,
   ComboboxAnchor,
   ComboboxInput,
@@ -16,6 +18,7 @@ import {
 import Glyph from "../Glyph.vue";
 import { normalize } from "../normalize";
 const props = defineProps({
+  summary: Boolean,
   showLabel: Boolean,
   label: String,
   options: Array,
@@ -71,7 +74,8 @@ function search(value) {
   emit("search", value);
 }
 function backspace() {
-  if (props.multiple && !query.value) update(selected.value.slice(0, -1));
+  if (props.multiple && !props.summary && !query.value)
+    update(selected.value.slice(0, -1));
 }
 </script>
 <template>
@@ -87,7 +91,7 @@ function backspace() {
     @update:open="!$event && search('')"
   >
     <ComboboxAnchor ref="anchor" class="lab-anchor">
-      <template v-if="multiple">
+      <template v-if="multiple && !summary">
         <button
           v-for="value in selected"
           :key="value"
@@ -103,7 +107,7 @@ function backspace() {
         :aria-label="label"
         :aria-required="required"
         :readonly="!searchable"
-        :display-value="multiple ? () => '' : itemLabel"
+        :display-value="summary ? () => label : multiple ? () => '' : itemLabel"
         :placeholder="multiple && selected.length ? '' : placeholder"
         @input="search($event.target.value)"
         @keydown.backspace="backspace"
@@ -148,8 +152,24 @@ function backspace() {
                 )
               "
             >
+              <span
+                v-if="multiple"
+                class="lab-choice option-check"
+                aria-hidden="true"
+                inert
+              >
+                <CheckboxRoot
+                  as="span"
+                  tabindex="-1"
+                  :model-value="selected.includes(item.value)"
+                >
+                  <CheckboxIndicator
+                    ><Glyph name="check" :size="14"
+                  /></CheckboxIndicator>
+                </CheckboxRoot>
+              </span>
               {{ item.label
-              }}<ComboboxItemIndicator v-if="!compact"
+              }}<ComboboxItemIndicator v-if="!compact && !multiple"
                 ><Glyph name="check" :size="14"
               /></ComboboxItemIndicator>
             </ComboboxItem>

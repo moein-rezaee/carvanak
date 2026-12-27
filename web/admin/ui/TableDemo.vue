@@ -1,4 +1,6 @@
 <script setup>
+import ComboBox from "./ComboBox.vue";
+import Empty from "./lab/Empty.vue";
 import SelectBox from "./SelectBox.vue"
 import { ref, computed, shallowRef } from "vue";
 import { display, fromISO } from "./calendar.js";
@@ -207,6 +209,42 @@ const sizes = [5, 10, 25, 50];
       :error="mode === 'error' ? 'ارتباط آزمایشی قطع شد.' : ''"
       @retry="mode = 'ready'"
     >
+      <template #columns="{items,shown,choose}">
+        <div class="lab-columns">
+          <ComboBox multiple summary label="ستون‌ها" :model-value="shown" @update:model-value="choose"
+            :options="items.map(c=>({value:c.key,label:c.label,disabled:shown.length===1 && shown.includes(c.key)}))"/>
+        </div>
+      </template>
+      <template #displaySettings="{prefs,features:f,move,reset,saved,close}">
+        <Overlay drawer title="تنظیمات نمایش" :model-value="true" @update:model-value="close">
+          <div class="lab-layout">
+            <label v-if="f.density">تراکم ردیف‌ها
+              <SelectBox><select aria-label="تراکم ردیف‌ها" v-model="prefs.density">
+                <option value="compact">فشرده</option><option value="normal">معمولی</option><option value="comfortable">باز</option>
+              </select></SelectBox>
+            </label>
+            <strong v-if="f.reorder || f.pin">چیدمان ستون‌ها</strong>
+            <template v-for="(key,i) in prefs.order" :key="key">
+              <div v-if="f.reorder || f.pin" class="lab-position">
+                <span>{{ columns.find(c=>c.key===key).label }}</span>
+                <button v-if="f.pin" :disabled="f.hide && prefs.hidden.includes(key)" :aria-pressed="prefs.pin===key" @click="prefs.pin=prefs.pin===key?null:key">{{prefs.pin===key?'آزاد کردن':'ثابت'}}</button>
+                <template v-if="f.reorder">
+                  <button :disabled="!i" :aria-label="'بالا بردن '+columns.find(c=>c.key===key).label" @click="move(i,-1)">↑</button>
+                  <button :disabled="i===prefs.order.length-1" :aria-label="'پایین بردن '+columns.find(c=>c.key===key).label" @click="move(i,1)">↓</button>
+                </template>
+              </div>
+            </template>
+            <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
+            <div class="row"><Button variant="ghost" @click="reset">بازنشانی نمایش</Button><Button @click="close">پایان</Button></div>
+          </div>
+        </Overlay>
+      </template>
+      <template #failure="{error,retry}">
+        <Empty error title="سفارش‌ها دریافت نشدند">
+          <p>{{error}} دوباره تلاش کنید.</p>
+          <Button size="sm" variant="soft" @click="retry">تلاش مجدد</Button>
+        </Empty>
+      </template>
       <template #sortTools="{ active, toggle, clear, orders }">
         <div class="lab-sort">
           <button type="button" class="multi-toggle" :aria-pressed="active" @click="toggle">
@@ -235,10 +273,23 @@ const sizes = [5, 10, 25, 50];
           </tr>
         </tbody>
       </template>
-      <template #loading="{view}">
+      <template #loading="{view,columns:shown,features:f,photo,size}">
         <span class="ck-hidden" role="status">دریافت سفارش‌ها</span>
         <div v-if="view!=='table'" class="dt-records lab-skeleton" aria-hidden="true">
-          <article v-for="n in 3" :key="n"><i class="photo"/><i/><i/></article>
+          <article v-for="n in Math.min(size,10)" :key="n">
+            <div class="dt-record-top">
+              <i v-if="f.selection" class="square"/>
+              <i v-if="photo" class="dt-photo"/>
+              <div class="dt-record-title"><i/></div>
+              <i v-if="f.actions" class="square"/>
+            </div>
+            <dl>
+              <div v-for="col in shown.slice(1)" :key="col.key">
+                <dt><i/></dt><dd><i/></dd>
+              </div>
+            </dl>
+            <div v-if="f.details" class="dt-expand"><i/></div>
+          </article>
         </div>
       </template>
       <template #heading="{ row }">{{ row.product }}</template>

@@ -261,6 +261,15 @@ const extra = computed(
     Number(!!f.value.details) +
     Number(!!f.value.actions),
 );
+function chooseColumns(keys) {
+  if (!keys.some(key => byKey.value.has(key))) return;
+  prefs.value.hidden = prefs.value.order.filter(key => !keys.includes(key));
+  if (prefs.value.hidden.includes(pin.value)) prefs.value.pin = null;
+}
+function resetLayout() {
+  prefs.value = layoutFor(props.columns);
+  size.value = props.sizes[0];
+}
 function move(i, d) {
   const a = prefs.value.order;
   a.splice(i + d, 0, ...a.splice(i, 1));
@@ -412,6 +421,7 @@ const sortKey = ref("");
           format(Object.keys(filters).length)
         }}</span></Button
       >
+      <slot v-if="f.hide && view === 'table'" name="columns" :items="props.columns" :shown="columns.map(c=>c.key)" :choose="chooseColumns" />
       <button
         v-if="configurable || f.csv || (f.sort && f.multiSort)"
         class="dt-more-button"
@@ -458,7 +468,8 @@ const sortKey = ref("");
       :filters="filters"
       @apply="filters = $event"
     />
-    <div v-if="settings" class="inline-config" role="group" aria-label="تنظیمات نمایش"
+    <slot v-if="settings" name="displaySettings" :prefs="prefs" :features="f" :move="move" :reset="resetLayout" :saved="saved" :close="()=>settings=false">
+    <div class="inline-config" role="group" aria-label="تنظیمات نمایش"
       ><div class="dt-form">
         <label v-if="f.density"
           >تراکم ردیف‌ها
@@ -521,6 +532,7 @@ const sortKey = ref("");
         ><Button @click="settings = false">پایان</Button>
       </div></div
     >
+    </slot>
     <div class="dt-tools" v-if="Object.keys(params.filters).length">
       <button
         type="button"
@@ -789,12 +801,13 @@ const sortKey = ref("");
       </table>
     </div>
     <template v-if="busy">
-      <slot name="loading" :view="view"><div class="dt-message"><Loading skeleton /><Loading /></div></slot>
+      <slot name="loading" :view="view" :columns="columns" :features="f" :photo="photo" :size="size"><div class="dt-message"><Loading skeleton /><Loading /></div></slot>
     </template>
     <div v-else-if="error" class="dt-message">
-      <Notice tone="danger">{{ error }}</Notice><Button size="sm" @click="retry"
+      <slot name="failure" :error="error" :retry="retry"><Notice tone="danger">{{ error }}</Notice><Button size="sm" @click="retry"
         >تلاش مجدد</Button
       >
+      </slot>
     </div>
     <div v-else-if="!visible.length" class="dt-message">
       <Empty title="نتیجه‌ای پیدا نشد"

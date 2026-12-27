@@ -156,8 +156,75 @@ async function run() {
               );
               assert.equal(await find(".dt .ck-spin").count(), 0);
               await shot("skeleton");
+              await find(".dt-views button").last().click();
+              await find(".dt-records.lab-skeleton article").first().waitFor();
+              await shot("card-wait");
+              const card = find(".dt-records article").first();
+              const skeletonBox = await card.boundingBox();
+              const fields = await card.locator("dl > div").count();
               await click(".dt-options summary");
               await dataMode("دادهٔ نمونه");
+              await click(".dt-options summary");
+              await find(".dt-records:not(.lab-skeleton) article")
+                .first()
+                .waitFor();
+              await shot("card-ready");
+              assert.equal(await card.locator("dl > div").count(), fields);
+              const readyBox = await card.boundingBox();
+              assert.ok(
+                Math.abs(skeletonBox.height - readyBox.height) <= 1,
+                JSON.stringify([skeletonBox, readyBox]),
+              );
+              assert.ok(Math.abs(skeletonBox.width - readyBox.width) < 1);
+              await find(".dt-views button").first().click();
+              await click(".dt-options summary");
+              await dataMode("بدون نتیجه");
+              await click(".dt-options summary");
+              await find(".lab-result svg").waitFor();
+              await shot("no-results");
+              await click(".dt-options summary");
+              await dataMode("خطا");
+              await click(".dt-options summary");
+              await find(".lab-result[role=alert]").waitFor();
+              assert.equal(await find(".dt-foot:visible").count(), 0);
+              const retryBox = await find(".lab-result button").boundingBox();
+              const resultBox = await find(".lab-result").boundingBox();
+              assert.ok(retryBox.width < resultBox.width / 2);
+              assert.ok(
+                Math.abs(
+                  retryBox.x +
+                    retryBox.width / 2 -
+                    (resultBox.x + resultBox.width / 2),
+                ) < 1,
+              );
+              await shot("failure");
+              await click(".lab-result button");
+              await find("tbody tr").first().waitFor();
+              await click(".lab-columns button");
+              await find(".option-check").first().waitFor();
+              await shot("columns");
+              const columnItem = find("[role=option]").filter({
+                hasText: "خریدار",
+              });
+              await columnItem.click();
+              assert.equal(
+                await find("thead th").filter({ hasText: "خریدار" }).count(),
+                0,
+              );
+              await columnItem.click();
+              await page.keyboard.press("Escape");
+              await click(".dt-more-button");
+              await find(".dt-extra").filter({ hasText: "نمایش" }).click();
+              await find(".lab-layout").waitFor();
+              await shot("display");
+              await click(".lab-position button");
+              await find(".lab-layout button")
+                .filter({ hasText: "بازنشانی" })
+                .click();
+              await page.keyboard.press("Escape");
+              await find(".lab-layout").waitFor({ state: "hidden" });
+              await click(".dt-more-button");
+              await click(".dt-options summary");
               await click(".dt-options summary");
               await aligned(
                 ".dt-primary > :is(.ck-search,.grid-filter,.dt-more-button)",
@@ -167,6 +234,12 @@ async function run() {
               const headings = find("thead th > button");
               await headings.first().click();
               await find("thead th[aria-sort=ascending]").waitFor();
+              assert.equal(
+                await headings
+                  .first()
+                  .evaluate((el) => getComputedStyle(el).outlineStyle),
+                "none",
+              );
               await headings.nth(1).click({ modifiers: ["Shift"] });
               assert.match(await headings.nth(1).innerText(), /↑/);
               await shot("sorted");
