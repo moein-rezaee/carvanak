@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/json"
+	"fmt"
 	"github.com/google/uuid"
 	"image/jpeg"
 	"io"
@@ -225,7 +226,7 @@ func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http
 			return
 		}
 		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
-		if p == "/admin/api/me" || r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
+		if p == "/admin/api/me" || p == "/admin/api/me/notices" || r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
 			m.ServeHTTP(w, restricted)
 			return
 		}
@@ -256,12 +257,50 @@ func staffCardRoutes(m *http.ServeMux, store identity.Store, team identity.Team)
 			}
 		}
 		id := workerID(r)
+		if r.URL.Path == "/admin/api/me/notices" {
+			if r.Method == "GET" {
+				ids, e := team.NoticeReads(r.Context(), id)
+				if e != nil {
+					w.WriteHeader(503)
+					return
+				}
+				reply(w, 200, ids)
+				return
+			}
+			if r.Header.Get("X-Carvanak") != "1" {
+				w.WriteHeader(403)
+				return
+			}
+			var v struct {
+				Keys []string `json:"keys"`
+			}
+			if !taxonomyBody(w, r, &v) {
+				return
+			}
+			if len(v.Keys) > 500 {
+				w.WriteHeader(400)
+				return
+			}
+			for _, key := range v.Keys {
+				if len(key) > 128 || (!strings.HasPrefix(key, "reviews/") && !strings.HasPrefix(key, "ratings/")) {
+					w.WriteHeader(400)
+					return
+				}
+			}
+			if team.ReadNotices(r.Context(), id, v.Keys) != nil {
+				w.WriteHeader(503)
+				return
+			}
+			w.WriteHeader(204)
+			return
+		}
 		if r.Method == "GET" {
 			v, e := team.StaffCard(r.Context(), id)
 			if e != nil {
 				w.WriteHeader(503)
 				return
 			}
+			w.Header().Set("X-Admin-Scope", fmt.Sprintf("%x", sha256.Sum256([]byte(id))))
 			reply(w, 200, v)
 			return
 		}
@@ -300,6 +339,8 @@ func staffCardRoutes(m *http.ServeMux, store identity.Store, team identity.Team)
 		}
 		w.WriteHeader(204)
 	}))
+	m.Handle("GET /admin/api/me/notices", handle)
+	m.Handle("PUT /admin/api/me/notices", handle)
 	m.Handle("GET /admin/api/me", handle)
 	m.Handle("PUT /admin/api/me", handle)
 }

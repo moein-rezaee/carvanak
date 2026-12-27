@@ -26,10 +26,11 @@ async function run() {
     browser = await chromium.launch({
       executablePath: process.env.CARVANAK_TEST_CHROME,
     });
-    const p = await browser.newPage({
+    const context = await browser.newContext({
       baseURL: "http://" + address,
       viewport: { width: 1280, height: 910 },
     });
+    const p=await context.newPage()
     p.setDefaultTimeout(4500);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
@@ -95,7 +96,7 @@ async function run() {
     await l(".library-shell [role=switch]").first().click();
     let attempts=0
     await p.route("**/api/v1/media?**",route=>{
-      if(route.request().method()==="POST"&&++attempts===1)return route.abort("connectionreset")
+      if(route.request().method()==="POST"&&route.request().url().includes("part=append")&&++attempts===1)return route.abort("connectionreset")
       return route.continue()
     })
     await click("بارگذاری");
@@ -103,6 +104,23 @@ async function run() {
     assert.equal(attempts,2)
     assert.equal(await l(".library-shell .asset").count(),1)
     await p.unroute("**/api/v1/media?**")
+    const tab=await p.context().newPage()
+    await tab.goto("/admin#library")
+    await tab.locator(".library-shell input[type=file]").setInputFiles({name:"resume.txt",mimeType:"text/plain",buffer:Buffer.alloc(1100000,65)})
+    await tab.route("**/api/v1/media?**",r=>r.request().url().includes("offset=1048576")?r.abort():r.continue())
+    const interrupted=tab.waitForRequest(r=>r.url().includes("offset=1048576"),{timeout:8000})
+    await tab.getByRole("button",{name:"بارگذاری",exact:true}).click()
+    await interrupted
+    await tab.close()
+    const nextTab=await p.context().newPage()
+    nextTab.setDefaultTimeout(6000)
+    await nextTab.goto("/admin#library")
+    const firstChunk=nextTab.waitForRequest(r=>r.url().includes("part=append"))
+    await nextTab.locator(".resume-media button").first().click()
+    assert.equal(new URL((await firstChunk).url()).searchParams.get("offset"),"1048576")
+    await nextTab.locator(".asset").filter({hasText:"resume.txt"}).waitFor()
+    await nextTab.close()
+    console.log("PASS resumed after tab closure at byte 1048576")
     await l(".library-shell").screenshot({ path: "bin/media-admin.png" });
     await p.goto("/admin#products");
     await l(".edit-product").first().click();

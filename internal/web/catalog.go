@@ -379,7 +379,15 @@ func catalogHTTP(s catalog.Service, authenticate catalogAuthenticator) http.Hand
 			dir := option(q.Get("sortDirection"), "asc", "desc")
 			if kind == "item" {
 				sort := option(q.Get("sortBy"), "title", "code", "barcode")
-				pick(w, p, snap.FilterItems(q.Get("title"), q.Get("code"), q.Get("barcode"), sort, dir == "desc"), id, func(v catalog.ItemDTO) string { return v.Id })
+				all := op == "paged" && q.Get("includeInactive") == "true"
+				if all {
+					user, ok := authenticate(r)
+					if !ok || user.Role != "SuperAdmin" {
+						w.WriteHeader(403)
+						return
+					}
+				}
+				pick(w, p, snap.ListItems(q.Get("title"), q.Get("code"), q.Get("barcode"), sort, dir == "desc", all), id, func(v catalog.ItemDTO) string { return v.Id })
 				return
 			}
 			pick(w, p, snap.FilterPrices(q.Get("itemId"), q.Get("saleTypeId"), dir == "desc"), id, func(v catalog.PriceDTO) string { return v.Id })

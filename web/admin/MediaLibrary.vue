@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {uploadRetry} from "./ui/uploadRetry"
+import {pendingTransfer,saveTransfer,transfer} from "./ui/mediaTransfer"
 import Glyph from "./ui/Glyph.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import DropFile from "./ui/DropFile.vue"
@@ -60,7 +61,7 @@ async function request(path: string, method = "GET", body?: BodyInit) {
     headers: {
       "X-Carvanak": "1",
       "Content-Type":
-        body instanceof File ? "application/octet-stream" : "application/json",
+        body instanceof Blob ? "application/octet-stream" : "application/json",
     },
     body,
     cache: "no-store",
@@ -150,22 +151,34 @@ async function list(start = 0) {
   total.value = data.total;
   offset.value = start;
 }
-onMounted(() => run(() => list()));
+const pending=ref(),sent=ref(0)
+let scope=""
+onMounted(()=>run(async()=>{
+ await list()
+ try{
+  const saved=await pendingTransfer(picker)
+  scope=saved.key
+  pending.value=saved.pending
+ }catch{scope=""}
+}))
+function discard(){
+ run(async()=>{
+  await transfer(scope,pending.value,request,()=>{},true)
+  pending.value=undefined
+  input.value=undefined
+ })
+}
 function upload() {
-  const file = input.value;
-  if (!file) return;
+  const file = pending.value?.file||input.value
+  if (!file) return
   run(async () => {
-    const f = await uploadRetry(()=>request(
-      "?" +
-        new URLSearchParams({
-          name: file.name,
-          imageOnly: String(!!picker),
-          public: String(publish.value),
-          folder: target.value,
-        }),
-      "POST",
-      file,
-    ));
+    const params=pending.value?.params||{name:file.name,imageOnly:String(!!picker),public:String(publish.value),folder:target.value}
+    if(!pending.value&&scope&&file.size>0&&file.size<=67108864&&crypto.randomUUID){
+      try{pending.value=await saveTransfer(scope,file,params)}catch{scope=""}
+    }
+    const f=pending.value?await transfer(scope,pending.value,request,(n:number)=>sent.value=n):await uploadRetry(()=>request("?"+new URLSearchParams(params),"POST",file))
+    pending.value=undefined
+    target.value=params.folder
     search.value = "";
     folder.value = target.value;
     unused.value = false;
@@ -214,7 +227,14 @@ async function save(remove = false) {
         :aria-label="t('فضای رسانه', 'Storage')"
       />
     </div>
-    <form class="media-tools" @submit.prevent="upload">
+    <div v-if="pending" class="resume-media">
+      <bdi>{{pending.file.name}}</bdi>
+      <span>{{pending.params.folder||t("ریشه","Root")}} · {{pending.params.public==="true"?t("عمومی","Public"):t("خصوصی","Private")}}</span>
+      <progress :max="pending.file.size" :value="sent" :aria-label="t('بارگذاری','Upload')"/>
+      <button :disabled="busy" @click="upload">{{t("ادامهٔ بارگذاری","Resume upload")}}</button>
+      <button :disabled="busy" @click="discard">{{t("لغو","Cancel")}}</button>
+    </div>
+    <form v-else class="media-tools" @submit.prevent="upload">
       <DropFile v-model="input" :disabled="busy" :accept="picker?'image/png,image/jpeg,image/webp':undefined" :label="t('انتخاب فایل','Choose file')"/>
       <Field
         :label="t('پوشهٔ مقصد', 'Destination folder')"

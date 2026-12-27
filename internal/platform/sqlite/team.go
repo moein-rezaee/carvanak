@@ -172,3 +172,36 @@ func (d DB) SaveStaffCard(ctx context.Context, id string, v identity.StaffCard) 
 	}
 	return tx.Commit()
 }
+
+func (d DB) NoticeReads(ctx context.Context, id string) ([]string, error) {
+	rows, e := d.QueryContext(ctx, "SELECT notice FROM identity_notice_reads WHERE actor=?", id)
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	keys := []string{}
+	for rows.Next() {
+		var key string
+		if e = rows.Scan(&key); e != nil {
+			return nil, e
+		}
+		keys = append(keys, key)
+	}
+	return keys, rows.Err()
+}
+func (d DB) ReadNotices(ctx context.Context, id string, keys []string) error {
+	tx, e := d.BeginTx(ctx, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	for _, key := range keys {
+		if _, e = tx.ExecContext(ctx, "INSERT OR IGNORE INTO identity_notice_reads VALUES(?,?,unixepoch())", id, key); e != nil {
+			return e
+		}
+	}
+	if _, e = tx.ExecContext(ctx, "DELETE FROM identity_notice_reads WHERE actor=?1 AND rowid NOT IN (SELECT rowid FROM identity_notice_reads WHERE actor=?1 ORDER BY seen DESC,rowid DESC LIMIT 2000)", id); e != nil {
+		return e
+	}
+	return tx.Commit()
+}

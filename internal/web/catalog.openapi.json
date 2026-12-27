@@ -1343,11 +1343,22 @@
     "/api/v1/catalog/variants": {
       "get": {
         "summary": "List variants",
-        "parameters": [{
-          "name": "preview", "in": "query", "style": "form", "explode": true,
-          "description": "Restrict results to these variant IDs and resolve missing cover images.",
-          "schema": {"type":"array","maxItems":100,"items":{"type":"string"}}
-        }],
+        "parameters": [
+          {
+            "name": "preview",
+            "in": "query",
+            "style": "form",
+            "explode": true,
+            "description": "Restrict results to these variant IDs and resolve missing cover images.",
+            "schema": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -2445,6 +2456,15 @@
               "type": "string"
             },
             "in": "query"
+          },
+          {
+            "in": "query",
+            "name": "includeInactive",
+            "description": "Admin session only. Include inactive and non-sellable records.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "operationId": "catalog_get_v1_api_Item_Paged"

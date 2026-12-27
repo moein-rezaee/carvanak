@@ -212,6 +212,44 @@
               ]
             },
             "description": "Use JSON for folder operations and atomic file moves."
+          },
+          {
+            "name": "part",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "status",
+                "append",
+                "finish",
+                "cancel"
+              ]
+            }
+          },
+          {
+            "name": "upload",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "total",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 67108864
+            }
           }
         ],
         "responses": {
@@ -273,11 +311,26 @@
             "description": "Invalid request or validation failure"
           },
           "204": {
-            "description": "Organization saved."
+            "description": "Transfer cancelled"
+          },
+          "200": {
+            "description": "Confirmed transfer offset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/octet-stream": {
               "schema": {
@@ -331,7 +384,8 @@
             }
           }
         },
-        "operationId": "media_post_api_v1_media"
+        "operationId": "media_post_api_v1_media",
+        "description": "Use a single binary POST or send status, append, finish or cancel with an upload UUID, total bytes and the same destination. Append at the acknowledged offset, up to 1 MiB per chunk. Parts expire after one hour of inactivity. Finish validates and stores the assembled file."
       }
     },
     "/api/v1/media/{id}": {

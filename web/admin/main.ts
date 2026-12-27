@@ -135,7 +135,7 @@ if(admin){
  function position(){
    drawer.close()
    if(mobile.matches){top.prepend(toggle);drawer.append(bar);card.prepend(close)}
-   else {placeholder.after(bar);card.prepend(toggle)}
+   else {close.remove();placeholder.after(bar);card.prepend(toggle)}
    toggle.setAttribute("aria-expanded",String(!mobile.matches&&!document.body.classList.contains("nav-small")))
  }
  position();mobile.addEventListener("change",position)
@@ -179,21 +179,50 @@ if(admin){
    queue.append(summary,list);top.append(queue)
    const badge=document.createElement("small")
    summary.append(badge)
-   const counts=new Map<string,number>()
-   const update=(key:string,count:number)=>{
-     counts.set(key,count)
-     const total=[...counts.values()].reduce((a,b)=>a+b,0)
+   const receipts="/admin/api/me/notices"
+   const seen=new Set<string>()
+   const groups=new Map<string,{link:HTMLAnchorElement,title:string,keys:string[]}>()
+   const render=()=>{
+     let total=0
+     for(const {link,title,keys} of groups.values()){
+       const n=keys.filter(k=>!seen.has(k)).length
+       total+=n
+       link.classList.toggle("pending",n>0)
+       link.textContent=title+" · "+keys.length.toLocaleString(lang.value)+(n?" · "+n.toLocaleString(lang.value)+t(" جدید"," new"):keys.length?t(" · خوانده شده"," · Read"):"")
+     }
      badge.hidden=!total
      badge.textContent=total.toLocaleString(lang.value)
-     summary.setAttribute("aria-label",t("اعلان‌ها، در انتظار بررسی ","Notifications, pending ")+badge.textContent)
+     summary.setAttribute("aria-label",t("اعلان‌های خوانده‌نشده ","Unread notifications ")+badge.textContent)
    }
-   badge.hidden=true
-   for(const [key,path,text] of [["reviews","/checkout/api/moderation",t("دیدگاه‌ها","Reviews")],["ratings","/checkout/api/ratings/pending",t("امتیازها","Ratings")]]){
+   render()
+   fetch(receipts,{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(keys=>{for(const k of keys)seen.add(k);render()}).catch(()=>{})
+   for(const [key,path,title] of [["reviews","/checkout/api/moderation",t("دیدگاه‌ها","Reviews")],["ratings","/checkout/api/ratings/pending",t("امتیازها","Ratings")]]){
      if(!pages.has(key))continue
-     const a=document.createElement("a");a.href="#"+key;a.textContent=text;list.append(a)
-     const render=(n:number)=>{a.classList.toggle("pending",n>0);update(key,n);a.textContent=text+" · "+n.toLocaleString(lang.value)}
-     fetch(path).then(r=>r.ok?r.json():null).then(v=>{if(v)render((v.reviews||v).length)}).catch(()=>{})
-     window.addEventListener(key+"-count",e=>render((e as CustomEvent).detail))
+     const link=document.createElement("a");link.href="#"+key;list.append(link)
+     const group={link,title,keys:[] as string[]}
+     groups.set(key,group)
+     let seq=0
+     async function refresh(){
+       const n=++seq
+       const r=await fetch(path,{cache:"no-store"})
+       if(!r.ok)return
+       const data=await r.json()
+       if(n!==seq)return
+       group.keys=(data.reviews||data).map((v:{id:string})=>key+"/"+v.id)
+       render()
+     }
+     link.onclick=async()=>{
+       const keys=group.keys.filter(k=>!seen.has(k))
+       if(!keys.length)return
+       try{
+         const r=await fetch(receipts,{method:"PUT",headers:{"X-Carvanak":"1","Content-Type":"application/json"},body:JSON.stringify({keys})})
+         if(r.ok){keys.forEach(k=>seen.add(k));render()}
+       }catch{}
+     }
+     const sync=()=>refresh().catch(()=>{})
+     sync()
+     queue.addEventListener("toggle",()=>{if(queue.open)sync()})
+     window.addEventListener(key+"-count",sync)
    }
    list.onclick=()=>queue.open=false
    document.addEventListener("pointerdown",e=>{if(!queue.contains(e.target as Node))queue.open=false})

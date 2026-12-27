@@ -202,9 +202,12 @@ func (s Snapshot) Defaults() (d DefaultsDTO) {
 	return
 }
 func (s Snapshot) FilterItems(title, code, barcode, sort string, desc bool) []ItemDTO {
+	return s.ListItems(title, code, barcode, sort, desc, false)
+}
+func (s Snapshot) ListItems(title, code, barcode, sort string, desc, includeInactive bool) []ItemDTO {
 	a := []ItemDTO{}
 	for _, v := range s.Items {
-		if !v.IsActive || !v.IsSellable || !blank(title) && !strings.Contains(strings.ToLower(v.Title), strings.ToLower(title)) || !blank(code) && !same(v.Code, code) || !blank(barcode) && !same(text(v.Barcode), barcode) {
+		if !includeInactive && (!v.IsActive || !v.IsSellable) || !blank(title) && !strings.Contains(strings.ToLower(v.Title), strings.ToLower(title)) || !blank(code) && !same(v.Code, code) || !blank(barcode) && !same(text(v.Barcode), barcode) {
 			continue
 		}
 		a = append(a, v)

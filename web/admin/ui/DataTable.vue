@@ -35,7 +35,10 @@ const props = defineProps({
   locale: { default: "fa" },
   delay: { default: 250 },
 });
-const emit = defineEmits(["retry", "loaded", "load-error", "visible"]);
+const emit = defineEmits(["open","retry", "loaded", "load-error", "visible"]);
+function openRecord(e,r){
+ if(!e.target.closest("button,a,input,label,select,textarea,summary,[role=button]")&&!window.getSelection()?.toString())emit("open",r)
+}
 const selected = defineModel("selected", { default: () => [] });
 const f = computed(() => ({
   pagination: true,
@@ -573,7 +576,7 @@ const sortKey = ref("");
       v-if="view !== 'table' && !busy && !error && visible.length"
       class="dt-records"
     >
-      <article
+      <article @click="openRecord($event,r)"
         v-for="r in visible"
         :key="key(r)"
         :class="{ 'dt-chosen': chosen.has(key(r)) }"
@@ -722,7 +725,7 @@ const sortKey = ref("");
         </thead>
         <tbody v-if="!busy && !error">
           <template v-for="r in visible" :key="key(r)"
-            ><tr :class="{ 'dt-chosen': chosen.has(key(r)) }">
+            ><tr @click="openRecord($event,r)" :class="{ 'dt-chosen': chosen.has(key(r)) }">
               <td v-if="f.selection">
                 <input
                   :type="f.selection === 'single' ? 'radio' : 'checkbox'"

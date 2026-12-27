@@ -206,8 +206,132 @@ async function run() {
     await contacts.getByRole("button",{name:"ویرایش",exact:true}).first().click()
     await contacts.locator("button[type=submit]").click()
     await contacts.locator(".dt").getByText("خیابان سرو",{exact:true}).first().waitFor()
+    const getPage=async kind=>(await (await p.request.get("/v1/api/"+kind+"/Paged?pageNumber=1&pageSize=20")).json()).items
+    const buyer=(await getPage("Customer"))[0]
+    const seeded=await p.request.post("/api/v1/products",{headers:{"X-Carvanak":"1"},data:{Name:"دستبند نقره",Items:[{Color:"آبی",Size:"M",Price:120000,Stock:4}]}})
+    assert.ok(seeded.ok())
+    const product=(await getPage("Item"))[0]
+    const currency=(await getPage("Currency"))[0]||await (await p.request.post("/v1/api/Currency",{headers:{"X-Carvanak":"1"},data:{title:"ریال",isMain:true,precisionCount:0}})).json()
+    assert.ok(currency.id,JSON.stringify(currency))
+    const documentData={customerId:buyer.id,currencyId:currency.id,saleTypeId:"sale",price:240000,discount:10000,netPrice:230000,items:[{itemId:product.id,quantity:2,fee:120000,price:240000,discount:10000,netPrice:230000}]}
+    await place("Invoice",documentData)
+    await p.goto("/admin#invoices")
+    await l("#invoices .dt tbody tr").first().click()
+    const paper=l("#invoices .commerce-doc")
+    await paper.getByText(/بهار/).first().waitFor()
+    await paper.getByText(/دستبند/).first().waitFor()
+    assert.ok((await paper.innerText()).includes("۲۳۰٬۰۰۰"))
+    for(const width of [390,1440]){
+      await p.setViewportSize({width,height:900})
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await p.screenshot({path:dir+"/invoice"+width+".png"})
+    }
+    await p.emulateMedia({media:"print"})
+    assert.ok(await paper.locator("tbody tr").first().isVisible())
+    assert.equal(await paper.locator("button").isVisible(),false)
+    assert.ok((await p.pdf({format:"A4",path:dir+"/invoice.pdf"})).length>5000)
+    await p.emulateMedia({media:"screen"})
+    console.log("PASS invoice creation, buyer, row, RTL, print",dir)
     await create("referrals","post /referrer-types/create",{key:"Partner",name:"همکار",commissionPercent:"10"})
     await create("inventory","post /v1/api/Unit",{title:"بسته"})
+    await p.goto("/admin#overview")
+    await l("#overview").waitFor()
+    for(const [kind,title,fields] of [
+      ["Unit","جفت",{}],["Currency","دینار",{precisionCount:"2"}],
+      ["SaleType","خرده‌فروشی",{market:"1"}],["Stock","انبار مرکزی",{code:"119"}],
+      ["Item","گوشواره",{code:"EL-123"}],["CustomerCategory","مشتری ویژه",{code:"129"}],
+      ["LegalCustomer","شرکت آزمایشی",{economicCode:"123456789012"}]
+    ]){
+      const section=["CustomerCategory","LegalCustomer"].includes(kind)?"customers":"inventory"
+      const field=kind==="LegalCustomer"?"companyName":"title"
+      await p.goto("/admin#"+section)
+      const area=l("#"+section)
+      const list=area.locator(".resource-list")
+      if(await area.locator(".return-list:visible").count())await area.locator(".return-list").click()
+      const key="get /v1/api/"+kind+"/Paged"
+      if(await list.inputValue()!==key)await pickChoice(list,key)
+      await area.locator(".add-action").first().click()
+      for(const edit of [false,true]){
+        const value=title+(edit?" جدید":"")
+        if(edit)await area.locator(".dt tbody tr").filter({hasText:title}).first().getByRole("button",{name:"ویرایش",exact:true}).click()
+        const form=l(".action-form:visible").first()
+        const name=form.locator("[name="+field+"]")
+        if(edit)assert.equal(await name.inputValue(),title)
+        await name.fill(value)
+        if(!edit)for(const [k,v] of Object.entries(fields))if(k==="market")await pickChoice(form.locator("select[name=market]"),v);else await form.locator("[name="+k+"]").fill(v)
+        const saved=p.waitForResponse(r=>r.request().method()===(edit?"PUT":"POST")&&r.url().includes("/v1/api/"+kind))
+        await form.locator(".execute").click()
+        await l(".confirm-submit").click()
+        const response=await saved
+        assert.ok(response.ok(),kind+" "+response.status()+" "+(await response.text()).slice(0,200))
+        await area.locator(".dt").getByText(value,{exact:true}).first().waitFor()
+      }
+      console.log("PASS create/edit",kind)
+    }
+    const relation=async(form,name,match)=>{
+      const picker=form.locator('[data-relation="'+name+'"]').first()
+      await picker.getByRole("combobox").click()
+      await picker.getByRole("option").filter({hasText:match}).first().click()
+    }
+    await p.goto("/admin#inventory")
+    await pickChoice(l("#inventory .resource-list"),"get /v1/api/Price/Paged")
+    await l("#inventory .add-action").first().click()
+    const priceForm=l("#inventory .action-form:visible")
+    for(const edit of [false,true]){
+      if(!edit){
+        for(const [field,match] of [["itemId",/گوشواره/],["unitId",/جفت/],["saleTypeId",/خرده/],["currencyId",/دینار/]])await relation(priceForm,field,match)
+      }else{
+        await l("#inventory .dt tbody tr").filter({hasText:"گوشواره"}).first().getByRole("button",{name:"ویرایش",exact:true}).click()
+        assert.equal(await priceForm.locator("[name=fee]").inputValue(),"81000")
+      }
+      const amount=edit?86000:81000
+      await priceForm.locator("[name=fee]").fill(String(amount))
+      const saved=p.waitForResponse(r=>r.request().method()===(edit?"PUT":"POST")&&r.url().includes("/v1/api/Price"))
+      await priceForm.locator(".execute").click()
+      await l(".confirm-submit").click()
+      const response=await saved
+      assert.ok(response.ok(),await response.text())
+      await l("#inventory .dt tbody tr").filter({hasText:"گوشواره"}).first().waitFor()
+    }
+    console.log("PASS price create/edit and 4 linked entities")
+    await p.goto("/admin#invoices")
+    if(await l("#invoices .return-list:visible").count())await l("#invoices .return-list").click()
+    await l("#invoices .add-action").first().click()
+    const issue=l("#invoices .action-form:visible")
+    for(const [field,match] of [["customerId",/بهار/],["itemId",/دستبند/],["saleTypeId",/خرده/],["currencyId",/دینار/]])await relation(issue,field,match)
+    await issue.locator("[name=quantity]").fill("2")
+    await issue.locator("[name=fee]").fill("23000")
+    await issue.locator("[name=discount]").fill("4000")
+    await issue.locator("output").filter({hasText:"۴۲٬۰۰۰"}).waitFor()
+    const issued=p.waitForResponse(r=>r.request().method()==="POST"&&r.url().endsWith("/v1/api/Invoice"))
+    await issue.locator(".execute").click()
+    await l(".confirm-submit").click()
+    const created=await issued
+    assert.ok(created.ok(),await created.text())
+    await paper.getByText(/دستبند/).first().waitFor()
+    assert.ok((await paper.innerText()).includes("۴۲٬۰۰۰"))
+    console.log("PASS issue invoice from the editor, calculate and reopen")
+    // Seed only the queue response. Read receipts go through real authenticated SQLite.
+    let notices=[{id:"notice-one",item:"product",text:"نظر اول"}]
+    await p.route("**/checkout/api/moderation",route=>route.fulfill({json:{reviews:notices}}))
+    await p.goto("/admin?notices=1#overview")
+    const queue=l(".head-queue")
+    const reviewLink=queue.locator('a[href="#reviews"]')
+    await queue.locator("summary").click()
+    await reviewLink.filter({hasText:"جدید"}).waitFor()
+    const receipt=p.waitForResponse(r=>r.url().endsWith("/admin/api/me/notices")&&r.request().method()==="PUT")
+    await reviewLink.click()
+    assert.equal((await receipt).status(),204)
+    await p.goto("/admin?notices=2#overview")
+    await queue.locator("summary").click()
+    await reviewLink.filter({hasText:"خوانده شده"}).waitFor()
+    notices=[{...notices[0],id:"notice-two"}]
+    await queue.locator("summary").click()
+    await queue.locator("summary").click()
+    await reviewLink.filter({hasText:"جدید"}).waitFor()
+    await queue.locator("summary").click()
+    await p.unroute("**/checkout/api/moderation")
+    console.log("PASS persisted notice and replacement with same count")
     const link=l("#connections")
     await p.goto("/admin#connections")
     await link.locator(".advanced").click();await pickChoice(link.locator("form select").first(),"post /integration/keys")

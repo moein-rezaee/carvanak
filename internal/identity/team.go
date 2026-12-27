@@ -40,6 +40,8 @@ type StaffCard struct {
 	Phone    string  `json:"phone"`
 }
 type Team interface {
+	NoticeReads(context.Context, string) ([]string, error)
+	ReadNotices(context.Context, string, []string) error
 	StaffCard(context.Context, string) (StaffCard, error)
 	SaveStaffCard(context.Context, string, StaffCard) error
 	TeamDirectory(context.Context) (Directory, error)

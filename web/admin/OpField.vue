@@ -9,10 +9,10 @@ const p = defineProps(["doc", "schema", "field", "t", "required", "path","custom
 const access=new Set(document.querySelector("#app")?.dataset.pages?.split(/\s+/))
 const relation=computed(()=>{
  if(spec.value.type!=="string")return
- const current=p.path.match(/^\/v1\/api\/(Order|Payment|Invoice|Item|Customer|Stock|SaleType|Unit|Currency|Country|City|Province|CustomerCategory)\/\{id\}/)?.[1]
+ const current=p.path.match(/^\/v1\/api\/(Address|Phone|Price|RealCustomer|LegalCustomer|Order|Payment|Invoice|Item|Customer|Stock|SaleType|Unit|Currency|Country|City|Province|CustomerCategory)\/\{id\}/)?.[1]
  const referral=p.path.startsWith("/referrer")||p.path.startsWith("/attributions")
- const target=referral&&(p.field==="typeId"||p.field==="id"&&p.path.startsWith("/referrer-types/"))?"referrer-types":referral&&(p.field==="referrerId"||p.field==="id"&&p.path.startsWith("/referrers/"))?"referrers":p.field==="id"?current:({orderId:"Order",invoiceId:"Invoice",paymentId:"Payment",customerId:"Customer",itemId:"Item",unitId:"Unit",primaryUnitId:"Unit",secondaryUnitId:"Unit",stockId:"Stock",currencyId:"Currency",saleTypeId:"SaleType",customerCategoryId:"CustomerCategory",provinceId:"Province",cityId:"City",countryId:"Country"})[p.field]
- const page=({referrers:"referrals","referrer-types":"referrals",Order:"orders",Invoice:"invoices",Payment:"payments",Customer:"customers",CustomerCategory:"customers",Province:"provinces",City:"cities",Country:"locations"})[target]||"inventory"
+ const target=p.field==="categoryId"&&/\/(RealCustomer|LegalCustomer)/.test(p.path)?"CustomerCategory":referral&&(p.field==="typeId"||p.field==="id"&&p.path.startsWith("/referrer-types/"))?"referrer-types":referral&&(p.field==="referrerId"||p.field==="id"&&p.path.startsWith("/referrers/"))?"referrers":p.field==="id"?current:({addressId:"Address",phoneId:"Phone",priceId:"Price",orderId:"Order",invoiceId:"Invoice",paymentId:"Payment",customerId:"Customer",itemId:"Item",unitId:"Unit",primaryUnitId:"Unit",secondaryUnitId:"Unit",stockId:"Stock",currencyId:"Currency",saleTypeId:"SaleType",customerCategoryId:"CustomerCategory",provinceId:"Province",cityId:"City",countryId:"Country"})[p.field]
+ const page=({Address:"customers",Phone:"customers",RealCustomer:"customers",LegalCustomer:"customers",referrers:"referrals","referrer-types":"referrals",Order:"orders",Invoice:"invoices",Payment:"payments",Customer:"customers",CustomerCategory:"customers",Province:"provinces",City:"cities",Country:"locations"})[target]||"inventory"
  return access.has(page)?target:undefined
 })
 const val = defineModel();
@@ -21,6 +21,7 @@ const pick = computed(
   () =>
     spec.value.enum ||
     {
+      market: p.path.startsWith("/v1/api/SaleType") ? [1,2] : null,
       kind: ["percent", "fixed"],
       priority: ["Low", "Normal", "High", "Urgent"],
       category: p.path.startsWith("/tickets/")
@@ -110,6 +111,7 @@ function add() {
         v-for="(s, k) in spec.properties"
         :key="k"
         :field="k"
+        :customer="spec.properties.customerId?(val.customerId||''):undefined"
         :schema="s"
         :doc="doc"
         :t="t"
@@ -120,7 +122,7 @@ function add() {
     </div>
   </fieldset>
   <CustomerAddressPicker v-else-if="field==='addressId'&&access.has('customers')&&customer!==undefined" v-model="val" :customer="customer" :t="t" :required="required"/>
-  <RelationPicker v-else-if="relation" :key="relation" :kind="relation" :label="label(field,t)" :required="required" :t="t" v-model="val"/>
+  <RelationPicker v-else-if="relation" :field="field" :key="relation" :kind="relation" :label="label(field,t)" :required="required" :t="t" v-model="val"/>
   <OperationDate
     v-else-if="['date', 'date-time'].includes(spec.format) && !pick"
     v-model="val"

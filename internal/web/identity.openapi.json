@@ -2649,6 +2649,85 @@
           }
         }
       }
+    },
+    "/admin/api/me/notices": {
+      "get": {
+        "operationId": "adminNoticeReads",
+        "summary": "List my read moderation notices",
+        "responses": {
+          "200": {
+            "description": "Read keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in required"
+          }
+        }
+      },
+      "put": {
+        "operationId": "readAdminNotices",
+        "summary": "Mark my moderation notices as read",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "keys": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "maxItems": 500
+                  }
+                },
+                "required": [
+                  "keys"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Read without changing moderation status"
+          },
+          "400": {
+            "description": "Invalid keys"
+          },
+          "401": {
+            "description": "Sign in required"
+          },
+          "403": {
+            "description": "Missing request header"
+          }
+        }
+      }
     }
   },
   "components": {

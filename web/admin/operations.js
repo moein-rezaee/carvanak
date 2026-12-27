@@ -1,4 +1,6 @@
 const words = {
+  secondaryQuantity:"تعداد دوم",
+  item:"کالا",currency:"ارز",saleType:"نوع فروش",unit:"واحد",primaryUnit:"واحد اصلی",secondaryUnit:"واحد دوم",
  accountingRemainder:"مانده حساب", remainderWithoutCheque:"مانده بدون چک", quantityCreditRemainder:"مانده اعتبار تعدادی", creditRemainder:"مانده اعتبار", discountRate:"نرخ تخفیف",version:"نسخه",
 customerType:"نوع مشتری",createdAt:"تاریخ ایجاد",updatedAt:"تاریخ ویرایش",typeId:"نوع معرف",referralType:"نوع معرف",phones:"تلفن‌ها",addresses:"نشانی‌ها",normalized:"شماره استاندارد",lastText:"آخرین پیام",ownerName:"نام مشتری",lastMessageAtUtc:"آخرین پیام",referralCode:"کد معرفی",validFrom:"شروع اعتبار",validTo:"پایان اعتبار",usageLimit:"سقف استفاده",usedCount:"دفعات استفاده",revision:"نسخه",isDeleted:"حذف شده",activationKey:"کلید فعال‌سازی",isEnabled:"فعال",
   sort: "مرتب‌سازی",

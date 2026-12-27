@@ -969,3 +969,37 @@ body[data-mode=admin] #app .inbox .chat-head strong{flex:1 1 80px;overflow-wrap:
 body[data-mode=admin] #app .inbox .chat-head button{font-size:12px;padding-inline:9px;background:var(--soft);color:var(--ink);margin:0}
 body[data-mode=admin] #app .inbox .queued-files button{background:var(--info-soft);color:var(--info-text);display:flex;align-items:center;gap:6px;margin:0}
 body[data-mode=admin] #app #support .inbox{max-width:none}body[data-mode=admin] #app form button[type=submit]:not(:disabled,[data-tone=danger],.link){background:var(--positive);color:white}
+
+#app .resume-media,#app .paper-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#app .resume-media progress{flex:1 1 160px;accent-color:var(--positive)}
+#app .commerce-doc{grid-column:1/-1;min-width:0;padding:16px;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);border-radius:8px}
+#app .paper-title strong{font-size:18px;margin-inline-end:auto}
+#app .paper-title button{margin:0;width:auto;background:var(--positive);color:white}
+#app .commerce-doc table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#app .commerce-doc :is(th,td){padding:10px 5px;text-align:end;white-space:normal;border-block-end:1px solid var(--soft)}
+#app .commerce-doc th:first-child{text-align:start;width:24%}
+#app .commerce-doc small{display:block}
+#app .commerce-doc dl{display:block;width:100%;max-width:320px;margin-inline-start:auto}
+#app .commerce-doc dl div{display:flex;justify-content:space-between;padding:4px}
+#app .commerce-doc dl div:last-child{font-weight:700;background:var(--soft)}
+@media screen and (max-width:960px){
+ #app .commerce-doc thead{display:none}
+ #app .commerce-doc :is(table,tbody){display:block}
+ #app .commerce-doc tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-block:12px}
+ #app .commerce-doc th:first-child{width:auto;grid-column:1/-1;background:var(--soft)}
+ #app .commerce-doc td::before{display:block;content:attr(data-label);font-size:12px;opacity:.8}
+}
+@media print{
+ body:has(.commerce-doc) :not(:has(.commerce-doc),.commerce-doc,.commerce-doc *){display:none!important}
+ body:has(.commerce-doc) :has(.commerce-doc),body:has(.commerce-doc){display:block!important;position:static!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;height:auto!important;overflow:visible!important;background:white!important}
+ body #app .commerce-doc,body #app .commerce-doc *{background:white!important;color:black!important;font-size:10pt;box-shadow:none!important}
+ body #app .commerce-doc button{display:none!important}
+ #app .commerce-doc tr,#app .commerce-doc dl{break-inside:avoid}
+ #app .commerce-doc table{table-layout:fixed}
+}
+body[data-mode=admin] #app .resource-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:12px}body[data-mode=admin] #app .resource-bar .choice{width:min(100%,240px)}
+#app .invoice-editor{display:grid;grid-column:1/-1;gap:14px;min-width:0}
+#app .invoice-editor .nested-row{border:0;background:var(--bg);padding:12px;min-width:0}
+#app .invoice-editor .link{justify-self:start}
+#app .invoice-totals{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+#app .invoice-totals span:last-child{font-weight:700;margin-inline-start:auto}

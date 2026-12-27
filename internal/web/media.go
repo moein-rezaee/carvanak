@@ -107,6 +107,7 @@ func deliverMedia(w http.ResponseWriter, r *http.Request, s *media.Service, id s
 	http.ServeContent(w, r, name, time.Unix(f.Created, 0), file)
 }
 func MediaRoutes(mux *http.ServeMux, s *media.Service, sessions identity.Store, legacy http.Handler) {
+	parts := mediaParts{parts: make(map[string]*mediaPart)}
 	owner := ownerSession(sessions)
 	mux.HandleFunc("GET /media/", func(w http.ResponseWriter, r *http.Request) {
 		key := strings.TrimPrefix(r.URL.Path, "/media/")
@@ -172,6 +173,10 @@ func MediaRoutes(mux *http.ServeMux, s *media.Service, sessions identity.Store, 
 					return
 				}
 				w.WriteHeader(204)
+				return
+			}
+			if q.Has("part") {
+				parts.receive(w, r, func(w http.ResponseWriter, r *http.Request) { uploadMedia(w, r, s, "", "") })
 				return
 			}
 			uploadMedia(w, r, s, "", "")

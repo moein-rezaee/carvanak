@@ -264,6 +264,9 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 			return e
 		}
 	}
+	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_notice_reads(actor TEXT NOT NULL,notice TEXT NOT NULL,seen INTEGER NOT NULL,PRIMARY KEY(actor,notice))"); e != nil {
+		return e
+	}
 	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_portraits(actor TEXT PRIMARY KEY,jpeg BLOB NOT NULL)"); e != nil {
 		return e
 	}

@@ -1,5 +1,7 @@
 <script setup>
 import {attached,uploadAttachments} from "./ticketFiles"
+import InvoiceEditor from "./InvoiceEditor.vue"
+import CommerceDocument from "./CommerceDocument.vue"
 import RecordDetails from "./RecordDetails.vue"
 import Glyph from "./ui/Glyph.vue"
 import TicketInbox from "./TicketInbox.vue"
@@ -38,9 +40,24 @@ const grants = document.querySelector("#app").dataset.grants.split(" "),
   owner = grants.includes("owner"),
   write = owner || grants.includes(p.module + ".write");
 const op = computed(() => ops.value.find((x) => x.key === selected.value));
+const pages=new Set(document.querySelector("#app").dataset.pages?.split(/\s+/))
+const issuing=computed(()=>op.value?.key==="post /v1/api/Invoice"&&pages.has("customers")&&pages.has("inventory"))
 const advanced=ref(false),quick=ref(false)
 const homeOp=computed(()=>ops.value.find(a=>a.path===p.home&&a.method==="get")||ops.value.find(a=>a.method==="get"))
 const additions=computed(()=>ops.value.filter(a=>a.method==="post"&&/\/(RealCustomer|LegalCustomer|Item|Unit|Coupons|keys|referrer-types\/create|Order|Invoice|issue|Send)$/.test(a.path)))
+const groups=computed(()=>ops.value.filter(a=>a.method==="get"&&a.path.endsWith("/Paged")&&
+ (p.module==="catalog"?["Item","Unit","Price","Currency","SaleType","Stock"]:p.module==="customer"?["Customer","CustomerCategory","RealCustomer","LegalCustomer","Phone","Address"]:[]).includes(a.resource)))
+const grouped=computed(()=>groups.value.includes(op.value))
+const editAction=computed(()=>grouped.value&&ops.value.find(a=>a.method==="put"&&a.path===op.value.path.replace("/Paged","/{id}")))
+const insertAction=computed(()=>grouped.value&&ops.value.find(a=>a.method==="post"&&a.path===op.value.path.replace("/Paged","")))
+function switchList(key){
+ const target=groups.value.find(a=>a.key===key)
+ if(!target||busy.value)return
+ advanced.value=false
+ listState.value=undefined
+ choose(target)
+ run()
+}
 function launch(a,row){
  remember()
  const props=Object.values(a.schema.properties||{})
@@ -159,17 +176,19 @@ const rows = computed(() => {
 });
 const types=ref({})
 const display = computed(
-  () => rows.value?.map((row, i) => ({ ...row, ...(p.module==="referral"&&row.typeId?{referralType:types.value[row.typeId]||"—"}:{}), _idx: i })) || [],
+  () => rows.value?.map((row, i) => ({ ...row,
+    ...Object.fromEntries(["item","currency","saleType","unit","category","city","province","country","primaryUnit","secondaryUnit"].filter(k=>row[k]?.title||row[k]?.name).map(k=>[k,row[k].title||row[k].name])),
+    ...(p.module==="referral"&&row.typeId?{referralType:types.value[row.typeId]||"—"}:{}), _idx: i })) || [],
 );
 const cols = computed(() => {
   const keys = Array.from(new Set(display.value.flatMap(row=>Object.keys(row)))).filter(
     (k) =>
       k !== "_idx" &&
-      !(["referral","customer","discount"].includes(p.module)&&(/Id$/.test(k)||k==="id")) &&
+      !(["referral","customer","discount","invoice","order","payment","catalog"].includes(p.module)&&(/Id$/.test(k)||k==="id")) &&
       display.value.some((r) => r[k] != null && typeof r[k] !== "object"),
   );
   const first = [
-    "displayName","referralType",
+    "displayName","referralType","item","unit","saleType","currency",
     "number",
     "subject",
     "title",
@@ -240,7 +259,7 @@ function choose(a, row) {
   for (const k of a.params) {
     const v =
       row?.[k.name] ??
-      { pageNumber: 1, pageSize: 20, tenantId: "local" }[k.name];
+      { pageNumber: 1, pageSize: 20, tenantId: "local", includeInactive: p.module==="catalog"?true:undefined }[k.name];
     if (v != null) params.value[k.name] = v;
   }
   if (a.schema.properties?.tenantId) body.value.tenantId = "local";
@@ -248,7 +267,7 @@ function choose(a, row) {
     if (a.method === "put" && !a.path.endsWith("/Status"))
       for (const k in a.schema.properties)
         if (row[k] != null) body.value[k] = JSON.parse(JSON.stringify(row[k]));
-    if(a.method==="put")for(const key of ["city","category","country","province","primaryUnit","secondaryUnit"]){
+    if(a.method==="put")for(const key of ["city","category","country","province","primaryUnit","secondaryUnit","currency","saleType","item","unit","customer"]){
       if(a.schema.properties?.[key+"Id"]&&row[key]?.id)body.value[key+"Id"]=row[key].id
     }
     if (a.schema.properties?.id) body.value.id = row.id;
@@ -353,7 +372,23 @@ async function run() {
     if (a.method !== "get") {
       quick.value=false
       notice.value = t("عملیات انجام شد.", "Saved.");
-      if (a.path === "/tickets/reply") {
+      if (listState.value&&groups.value.some(g=>g.key===listState.value.key&&g.resource===a.resource)&&["put","post"].includes(a.method)){
+        const old=listState.value
+        listState.value=undefined
+        advanced.value=false
+        choose(groups.value.find(g=>g.key===old.key))
+        params.value=old.params
+        result.value=await send(url(op.value))
+        notice.value=t("تغییر ثبت شد.","Saved.")
+      }else if (a.path==="/v1/api/Invoice" && out?.id){
+        const view=ops.value.find(x=>x.method==="get"&&x.path==="/v1/api/Invoice/{id}")
+        if(view){
+          choose(view)
+          params.value.id=out.id
+          try{result.value=await send(url(view))}
+          catch{error.value=t("فاکتور ثبت شد. نمایش سند ممکن نشد. فهرست را باز کنید.","Invoice saved. Open the list to retry viewing it.")}
+        }
+      } else if (a.path === "/tickets/reply") {
         choose(ops.value.find((x) => x.path === "/tickets/find"));
         params.value.id = data.id;
         result.value = await send(url(op.value));
@@ -413,10 +448,16 @@ const selectedRow = computed(
           <button v-if="write&&result?.activeSessions>1" @click="launch(ops.find(a=>a.path==='/admin/api/sessions/others'))"><Glyph name="log-out"/>{{t("خروج سایر نشست‌ها","End other sessions")}}</button>
         </div>
         <template v-if="op">
+        <div v-if="grouped&&!detail" class="resource-bar">
+          <SelectBox><select class="resource-list" :value="selected" :disabled="busy" :aria-label="t('نوع فهرست','List type')" @change="switchList($event.target.value)">
+           <option v-for="group in groups" :key="group.key" :value="group.key">{{group.title}}</option>
+          </select></SelectBox>
+          <Button v-if="insertAction&&!additions.includes(insertAction)" class="add-action" :disabled="busy" @click="launch(insertAction)"><Glyph name="plus"/>{{insertAction.title}}</Button>
+        </div>
         <div class="op-actions">
-          <Button class="return-list" v-if="op!==homeOp || detail" :disabled="busy" variant="outline" @click="back">{{t("بازگشت به فهرست","Back to list")}}<Glyph name="rotate-ccw" :size="16"/></Button>
+          <Button class="return-list" v-if="(op!==homeOp&&!grouped) || detail" :disabled="busy" variant="outline" @click="back">{{t("بازگشت به فهرست","Back to list")}}<Glyph name="rotate-ccw" :size="16"/></Button>
           <template v-else>
-            <Button class="add-action" v-for="a in additions" :key="a.key" :disabled="busy" @click="launch(a)"><Glyph name="plus" :size="16"/>{{a.title}}</Button>
+            <Button class="add-action" v-for="a in (grouped&&op!==homeOp?additions.filter(x=>x===insertAction):additions)" :key="a.key" :disabled="busy" @click="launch(a)"><Glyph name="plus" :size="16"/>{{a.title}}</Button>
             <button type="button" class="link advanced" :aria-expanded="advanced" @click="advanced=!advanced">{{t("فیلترها و عملیات دیگر","Filters and more actions")}}</button>
           </template>
         </div>
@@ -451,8 +492,9 @@ const selectedRow = computed(
               :path="op.path"
               :t="t"
             />
+            <InvoiceEditor v-if="issuing" v-model="body" :t="t"/>
             <OpField
-              v-for="(s, k) in op.schema.properties" v-show="op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k)"
+              v-for="(s, k) in issuing?{}:op.schema.properties" v-show="op.path!=='/tickets/reply'||!['attachment','attachments'].includes(k)"
               :key="'b' + k"
               :schema="s"
               :doc="doc"
@@ -480,7 +522,7 @@ const selectedRow = computed(
               "Amounts in IRR. Review before submitting.",
             )
           }}</small>
-          <Button class="execute" type="submit" :tone="op.method==='delete'?'danger':'primary'" :busy="busy">
+          <Button :disabled="issuing && (!body.items?.length||body.items.some(l=>l.netPrice<0||!l.itemId)||!Number.isSafeInteger(Math.trunc(body.netPrice)))" class="execute" type="submit" :tone="op.method==='delete'?'danger':'primary'" :busy="busy">
             {{ busy ? t("در حال اجرا…", "Working…") : op.title }}
           </Button>
         </form>
@@ -495,13 +537,15 @@ const selectedRow = computed(
             :columns="cols"
             :rows="display"
             row-key="_idx"
+            @open="openRow"
             :views="['table', 'cards']"
             :features="{ actions:true, filters:true, hide:true, density:true, reorder:true, pin:true, persist:true, pagination:!paged, size:!paged }"
             :storage-key="anchor+'-'+selected"
             :locale="t('fa', 'en')"
           >
-            <template #actions="{ row }"
-              ><RowAction icon="eye" :label="t('جزئیات','Details')" :disabled="busy" @click="openRow(row)"/></template
+            <template #actions="{ row }">
+              <RowAction v-if="editAction" icon="pencil" :label="t('ویرایش','Edit')" :disabled="busy" @click="launch(editAction,rows[row._idx])"/>
+              <RowAction icon="eye" :label="t('جزئیات','Details')" :disabled="busy" @click="openRow(row)"/></template
             >
           </DataTable>
           <OpValue v-else-if="rows.length" :value="rows" :t="t" />
@@ -534,7 +578,8 @@ const selectedRow = computed(
           }}
         </p>
         <CustomerContacts v-if="module==='customer' && selectedRow?.id && op.resource?.endsWith('Customer') && op.method==='get'" :key="selectedRow.id" :customer="selectedRow" :write="write" :t="t" @reload="reloadCustomer"/>
-        <RecordDetails v-if="selectedRow&&['customer','referral','discount'].includes(module)" :record="selectedRow" :types="types" :module="module" :t="t"/>
+        <CommerceDocument v-if="selectedRow&&op.method==='get'&&(['order','invoice'].includes(module)&&Array.isArray(selectedRow.items)||module==='payment'&&selectedRow.amount!=null)" :record="selectedRow" :module="module" :t="t"/>
+        <RecordDetails v-else-if="selectedRow&&['customer','referral','discount'].includes(module)" :record="selectedRow" :types="types" :module="module" :t="t"/>
         <OpValue
           v-else-if="(module!=='identity'||advanced)&& (detail != null || (!rows && result != null))"
           :value="detail ?? result"

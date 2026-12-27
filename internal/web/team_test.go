@@ -78,6 +78,12 @@ func TestTeamLifecycle(t *testing.T) {
 	}
 	call(staff, "GET", team, "", 401)
 	call("", "GET", "/admin/api/me", "", 401)
+	const notices = "/admin/api/me/notices"
+	call("", "GET", notices, "", 401)
+	call(staff, "PUT", notices, `{"keys":["reviews/example"]}`, 204)
+	if !strings.Contains(call(staff, "GET", notices, "", 200), "reviews/example") || strings.Contains(call(token, "GET", notices, "", 200), "reviews/example") {
+		t.Fatal("notice scope")
+	}
 	var picture bytes.Buffer
 	if err := jpeg.Encode(&picture, image.NewRGBA(image.Rect(0, 0, 16, 16)), nil); err != nil {
 		t.Fatal(err)
