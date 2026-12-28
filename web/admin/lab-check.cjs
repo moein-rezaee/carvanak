@@ -338,20 +338,51 @@ async function run() {
             case "manager":
               {
                 const rects = await find(
-                  ".library-body .media-tools:first-child > input:visible,.library-body .lab-anchor,.library-body .media-tools:first-child .ck-button",
+                  ".library-body .media-tools:first-child > .ck-search,.library-body .lab-anchor,.library-body .media-tools:first-child .ck-button",
                 ).evaluateAll((els) =>
                   els.map((e) => {
                     let { top, bottom } = e.getBoundingClientRect();
                     return [top, bottom];
                   }),
                 );
-                assert.equal(rects.length, 2);
+                assert.equal(rects.length, 3);
+                assert.ok(
+                  await find(".library-body .media-tools:first-child").evaluate(
+                    (bar) => {
+                      const combo = bar
+                        .querySelector(".lab-anchor")
+                        .getBoundingClientRect();
+                      const action = bar
+                        .querySelector(".ck-square")
+                        .getBoundingClientRect();
+                      return (
+                        Math.abs(
+                          action.left - bar.getBoundingClientRect().left,
+                        ) < 1 &&
+                        Math.abs(combo.left - action.right - 10) < 1 &&
+                        action.height === action.width
+                      );
+                    },
+                  ),
+                );
                 for (const r of rects)
                   assert.ok(
                     r.every((v, i) => Math.abs(v - rects[0][i]) <= 1),
                     JSON.stringify(rects),
                   );
               }
+              const searchMedia = find(".library-body .ck-search input");
+              await find(".library-body .ck-search > svg").click();
+              assert.ok(
+                await searchMedia.evaluate(
+                  (el) => document.activeElement === el,
+                ),
+              );
+              await searchMedia.fill("چادر");
+              await searchMedia.press("Enter");
+              assert.equal(await find(".library-body .asset-tile").count(), 1);
+              await click(".library-body .ck-search button");
+              assert.equal(await find(".library-body .asset-tile").count(), 6);
               await click(".library-body .asset-tile");
               await shot("file-details");
               await page.getByRole("button", { name: "حذف فایل" }).click();
@@ -371,10 +402,11 @@ async function run() {
               });
               const openAdd = () => click(".library-body .add-asset");
               const files = find(".media-import [type=file]");
-              const saveFiles = () =>
-                find(".lab-dialog")
-                  .getByText("تأیید افزودن", { exact: true })
-                  .click();
+              const closeAdd = () => click(".lab-dialog .dialog-head button");
+              const completed = () =>
+                find(".media-import article[data-state=done]")
+                  .first()
+                  .waitFor({ timeout: 7000 });
               await openAdd();
               await files.setInputFiles({
                 name: "empty.txt",
@@ -389,19 +421,26 @@ async function run() {
               await files.setInputFiles(imageFile);
               await page.waitForTimeout(210);
               await shot("add-dialog");
-              await find(".lab-dialog")
-                .getByText("انصراف", { exact: true })
-                .click();
+              assert.equal(
+                await find(
+                  ".lab-dialog .dialog-actions,.media-import article button,.media-import [role=switch]",
+                ).count(),
+                0,
+              );
+              await closeAdd();
               assert.equal(await find(".library-body .asset-tile").count(), 5);
               await openAdd();
-              assert.equal(await find(".import-list").count(), 0);
+              assert.equal(await find(".media-import article").count(), 0);
               await files.setInputFiles([
                 imageFile,
                 path.resolve(__dirname, "../preview/assets/2.webp"),
               ]);
-              await find(".import-list button").last().click();
-              await saveFiles();
-              assert.equal(await find(".library-body .asset-tile").count(), 6);
+              await completed();
+              await find(".media-import article[data-state=done]")
+                .nth(1)
+                .waitFor();
+              await closeAdd();
+              assert.equal(await find(".library-body .asset-tile").count(), 7);
               await find(".library-body .asset-tile img")
                 .first()
                 .evaluate((img) => img.decode());
@@ -414,15 +453,27 @@ async function run() {
                 ),
                 "yes",
               );
-              await suite.getByLabel("نام پوشه").fill("تازه");
-              await hit("ساخت پوشه");
+              await click('.library-body [aria-label="ساخت پوشه"]');
+              const folderDialog = find(".lab-dialog");
+              const folderInput = folderDialog.getByLabel("نام پوشه");
+              await folderInput.fill("اسناد");
+              assert.ok(
+                await folderDialog
+                  .getByRole("button", { name: "ساخت پوشه" })
+                  .isDisabled(),
+              );
+              await folderInput.fill("تازه");
+              await shot("new-folder");
+              await folderInput.press("Enter");
+              await folderDialog.waitFor({ state: "hidden" });
               await openAdd();
               await files.setInputFiles({
                 name: "notes.txt",
                 mimeType: "text/plain",
                 buffer: Buffer.from("notes"),
               });
-              await saveFiles();
+              await completed();
+              await closeAdd();
               await suite.getByText("notes.txt").waitFor();
               await click(".library [role=switch]");
               await hit("فهرست");
@@ -684,7 +735,7 @@ async function run() {
               assert.ok(
                 await find(".lab-dialog .linear").evaluate((el) => {
                   const tools = el.parentElement
-                      .querySelector(".media-tools input")
+                      .querySelector(".media-tools .ck-search")
                       .getBoundingClientRect(),
                     folder = el.parentElement
                       .querySelector(".lab-anchor")

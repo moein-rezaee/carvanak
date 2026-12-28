@@ -1,5 +1,6 @@
 // Lucide icons, see assets/LICENSE-lucide.txt
 const icons = {
+  "folder-plus":'<path d="M12 10v6" /><path d="M9 13h6" /><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />',
   pencil:'<path d="M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>',
   trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
   upload:'<path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/>',

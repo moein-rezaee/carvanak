@@ -1,5 +1,7 @@
 <script setup>
 import { ref, computed, onUnmounted, watch } from "vue";
+import SearchBox from "../SearchBox.vue";
+import UploadDemo from "./UploadDemo.vue";
 import FileTile from "./FileTile.vue";
 import {
   AlertDialogRoot,
@@ -54,8 +56,6 @@ const mode = ref(0),
   folderName = ref(""),
   draft = ref({}),
   detail = ref(false),
-  input = ref(),
-  error = ref(""),
   urls = [];
 const matches = computed(() =>
   list.value.filter(
@@ -108,60 +108,40 @@ function pick(x) {
       : [x];
 }
 const adding = ref(false),
-  queue = ref([]),
   destination = ref("");
 const extensions =
   ".png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.wav,.pdf,.zip,.txt,.docx,.xlsx";
 watch(adding, (open) => {
-  queue.value = [];
-  error.value = "";
   if (open) destination.value = folder.value || "اسناد";
 });
-function stage(files) {
-  const rejected = [];
-  for (const file of files) {
-    const dot = file.name.lastIndexOf(".");
-    if (
-      dot < 1 ||
-      !extensions.split(",").includes(file.name.slice(dot).toLowerCase()) ||
-      !file.size ||
-      file.size > 64 * 1024 * 1024
-    ) {
-      rejected.push(file.name);
-      continue;
-    }
-    queue.value.push(file);
-  }
-  error.value = rejected.length
-    ? "فایل خالی، نامعتبر یا بیش از ۶۴ مگابایت · " + rejected.join("، ")
-    : "";
-  input.value.value = "";
-}
-function add() {
-  if (!queue.value.length) return;
-  for (const file of queue.value) {
-    const ext = file.name.split(".").pop().toLowerCase();
-    const url = URL.createObjectURL(file);
-    urls.push(url);
-    list.value.unshift({
-      url,
-      local: true,
-      name: file.name.slice(0, -ext.length - 1),
-      ext,
-      alt: "",
-      type: file.type.split("/")[0],
-      size: file.size,
-      folder: destination.value,
-    });
-  }
+function add(file, targetFolder) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  const url = URL.createObjectURL(file);
+  urls.push(url);
+  list.value.unshift({
+    url,
+    local: true,
+    name: file.name.slice(0, -ext.length - 1),
+    ext,
+    alt: "",
+    type: file.type.split("/")[0],
+    size: file.size,
+    folder: targetFolder,
+  });
   query.value = "";
-  if (folder.value) folder.value = destination.value;
-  adding.value = false;
+  if (folder.value) folder.value = targetFolder;
 }
+const creating = ref(false);
+const duplicate = computed(() =>
+  folders.value.some(
+    (f) => normalize(f) === normalize(folderName.value.trim()),
+  ),
+);
 function create() {
   const name = folderName.value.trim();
-  if (!name) return;
-  if (!folders.value.includes(name)) folders.value.push(name);
+  if (!name || duplicate.value) return;
+  folders.value.push(name);
+  creating.value = false;
   folder.value = name;
   folderName.value = "";
   query.value = "";
@@ -232,30 +212,30 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
           />
         </div>
         <div class="media-tools">
-          <input
+          <SearchBox
             v-model="query"
-            type="search"
-            aria-label="جست‌وجوی رسانه"
-            placeholder="نام، پسوند یا متن جایگزین"
-          />
+            label="جست‌وجوی رسانه با نام، پسوند یا متن جایگزین"
+            clear-label="پاک کردن جست‌وجو"
+            ><Glyph name="search" :size="17"
+          /></SearchBox>
           <SelectBox
             ><select aria-label="پوشه" v-model="folder">
               <option value="">همهٔ پوشه‌ها</option>
               <option v-for="f in folders" :key="f">{{ f }}</option>
             </select></SelectBox
           >
+          <Button
+            v-if="management"
+            variant="outline"
+            icon-label="ساخت پوشه"
+            title="ساخت پوشه"
+            @click="
+              folderName = '';
+              creating = true;
+            "
+            ><template #icon><Glyph name="folder-plus" /></template
+          ></Button>
         </div>
-        <form v-if="management" class="media-tools" @submit.prevent="create">
-          <input
-            placeholder="پوشهٔ تازه برای دسته‌بندی فایل‌ها"
-            aria-label="نام پوشه"
-            v-model="folderName"
-            maxlength="64"
-          /><Button type="submit" variant="soft" :disabled="!folderName.trim()"
-            >ساخت پوشه</Button
-          >
-        </form>
-
         <div
           class="file-set"
           :class="{ linear: mode }"
@@ -297,6 +277,26 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
       <span>{{ summary.length.toLocaleString("fa") }} فایل</span
       ><bdi dir="ltr">{{ total }}</bdi>
     </div>
+    <Overlay v-model="creating" title="ساخت پوشه">
+      <form id="media-create-folder" @submit.prevent="create">
+        <Field
+          label="نام پوشه"
+          v-model="folderName"
+          required
+          maxlength="64"
+          :error="duplicate ? 'پوشه‌ای با این نام وجود دارد.' : ''"
+        />
+      </form>
+      <template #footer
+        ><Button
+          type="submit"
+          form="media-create-folder"
+          tone="success"
+          :disabled="!folderName.trim() || duplicate"
+          >ساخت پوشه</Button
+        ></template
+      >
+    </Overlay>
     <Overlay v-model="adding" title="افزودن فایل">
       <div class="media-import">
         <div class="import-destination">
@@ -307,44 +307,14 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
             </select></SelectBox
           >
         </div>
-        <input
-          hidden
-          type="file"
-          multiple
-          ref="input"
-          :accept="extensions"
-          @change="stage($event.target.files)"
+        <UploadDemo
+          automatic
+          :extensions="extensions"
+          :max-m-b="64"
+          :destination="destination"
+          @complete="add"
         />
-        <button
-          type="button"
-          class="upload-zone"
-          @click="input.click()"
-          @dragover.prevent
-          @drop.prevent="stage($event.dataTransfer.files)"
-        >
-          <Glyph name="plus" :size="24" />انتخاب فایل یا رها کردن اینجا
-          <small>هر فایل تا ۶۴ مگابایت</small>
-        </button>
-        <small v-if="error" role="alert">{{ error }}</small>
-        <div v-if="queue.length" class="import-list">
-          <div v-for="(file, i) in queue" :key="i">
-            <bdi>{{ file.name }}</bdi><bdi dir="ltr">{{ size(file) }}</bdi
-            ><button
-              type="button"
-              :aria-label="'حذف از فهرست ' + file.name"
-              @click="queue.splice(i, 1)"
-            >
-              ×
-            </button>
-          </div>
-        </div>
       </div>
-      <template #footer
-        ><Button variant="ghost" @click="adding = false">انصراف</Button
-        ><Button tone="success" :disabled="!queue.length" @click="add"
-          >تأیید افزودن</Button
-        ></template
-      >
     </Overlay>
     <AlertDialogRoot v-model:open="confirm"
       ><AlertDialogPortal

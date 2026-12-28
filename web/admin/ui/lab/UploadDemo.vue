@@ -5,6 +5,13 @@ import Button from "../Button.vue";
 import Choice from "./Choice.vue";
 import Empty from "./Empty.vue";
 import Glyph from "../Glyph.vue";
+const props = defineProps({
+  automatic: Boolean,
+  extensions: String,
+  destination: String,
+  maxMB: { type: Number, default: 8 },
+});
+const emit = defineEmits(["complete"]);
 const queue = ref([]),
   input = ref(),
   over = ref(false),
@@ -24,12 +31,17 @@ function add(files) {
   over.value = false;
   errors.value = [];
   for (const file of files) {
-    const reason = !types.includes(file.type)
+    const dot = file.name.lastIndexOf(".");
+    const allowed = props.extensions
+      ? dot > 0 &&
+        props.extensions.split(",").includes(file.name.slice(dot).toLowerCase())
+      : types.includes(file.type);
+    const reason = !allowed
       ? "نوع فایل مجاز نیست"
       : !file.size
         ? "فایل خالی است"
-        : file.size > 8388608
-          ? "بیش از ۸ مگابایت"
+        : file.size > props.maxMB * 1048576
+          ? "بیش از " + props.maxMB.toLocaleString("fa") + " مگابایت"
           : queue.value.some(
                 (r) =>
                   r.file.name === file.name &&
@@ -37,7 +49,7 @@ function add(files) {
                   r.file.lastModified === file.lastModified,
               )
             ? "فایل تکراری است"
-            : queue.value.length >= 5
+            : !props.automatic && queue.value.length >= 5
               ? "حداکثر ۵ فایل"
               : "";
     if (reason) {
@@ -48,7 +60,8 @@ function add(files) {
       id: ++serial,
       file,
       url: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
-      state: "ready",
+      destination: props.destination,
+      state: props.automatic ? "sending" : "ready",
       percent: 0,
     });
   }
@@ -75,7 +88,10 @@ const clock = setInterval(() => {
       continue;
     }
     row.percent = Math.min(row.percent + 5, 100);
-    if (row.percent === 100) row.state = "done";
+    if (row.percent === 100) {
+      row.state = "done";
+      emit("complete", row.file, row.destination);
+    }
   }
 }, 180);
 onUnmounted(() => {
@@ -92,7 +108,7 @@ onUnmounted(() => {
       multiple
       hidden
       ref="input"
-      :accept="types.join(',')"
+      :accept="extensions || types.join(',')"
       @change="add($event.target.files)"
     />
     <button
@@ -105,7 +121,11 @@ onUnmounted(() => {
       @drop.prevent="add($event.dataTransfer.files)"
     >
       <Empty title="انتخاب فایل یا رها کردن اینجا" />
-      <small>تا ۵ فایل JPG، PNG، WebP یا PDF · هر فایل تا ۸ مگابایت</small>
+      <small v-if="extensions"
+        >هر فایل تا {{ maxMB.toLocaleString("fa") }} مگابایت</small
+      ><small v-else
+        >تا ۵ فایل JPG، PNG، WebP یا PDF · هر فایل تا ۸ مگابایت</small
+      >
     </button>
     <div v-if="errors.length" role="alert">
       <p v-for="(e, i) in errors" :key="i">
@@ -135,7 +155,7 @@ onUnmounted(() => {
           }}</small>
         </div>
       </div>
-      <div class="row">
+      <div v-if="!automatic" class="row">
         <Button
           v-if="r.state === 'sending'"
           tone="warning"
@@ -171,7 +191,15 @@ onUnmounted(() => {
         ></Button>
       </div>
     </article>
-    <Choice kind="switch" v-model="failure">شبیه‌سازی یک بار قطع ارتباط</Choice>
-    <small>این نمونه محلی است. فایلی ارسال یا ذخیره نمی‌شود.</small>
+    <Choice v-if="!automatic" kind="switch" v-model="failure"
+      >شبیه‌سازی یک بار قطع ارتباط</Choice
+    >
+    <small
+      v-if="automatic && queue.some((r) => r.state === 'sending')"
+      role="status"
+      >با بستن پنجره، بارگذاری‌های ناتمام لغو می‌شوند.</small
+    ><small v-if="!automatic"
+      >این نمونه محلی است. فایلی ارسال یا ذخیره نمی‌شود.</small
+    >
   </div>
 </template>
