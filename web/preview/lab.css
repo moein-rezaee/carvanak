@@ -403,7 +403,7 @@ fieldset {
 body .lab-choice :is(button,[role=checkbox]) {display:grid;place-items:center;padding:0;min-height:0;width:18px;height:18px;background:var(--line);color:var(--accent-on);border-radius:5px;border:0;line-height:1}
 body .lab-choice :is(button,[role=checkbox]):is([data-state=checked],[data-state=indeterminate]) {background:var(--accent)}
 body .lab-choice button[role=radio] {border-radius:50%}
-.lab-choice [role=radio] span {width:8px;height:8px;background:currentColor;border-radius:50%}
+.lab-choice [role=radio] span {width:8px;height:8px;background:white;border-radius:50%}
 .lab-tabs {display:flex;padding:4px;background:var(--soft);gap:4px;border-radius:9px;margin-bottom:12px}
 .lab-tabs button {padding:5px 12px;border-radius:6px}
 .lab-tabs [data-state=active] {background:var(--primary-soft);color:var(--primary-text)}
@@ -508,7 +508,7 @@ body .lab-choice button[role=switch][data-state=checked] {background:var(--accen
 
 /* Desktop lab. Reka portals sit outside #lab. */
 .lab-page-options [role=option] {justify-content:center}
-.lab-choice [role=checkbox] > span {display:grid;place-items:center;line-height:1}
+.lab-choice [role=checkbox] > span {color:white;display:grid;place-items:center;line-height:1}
 .lab-choice [role=checkbox] svg {display:block;stroke-width:2.5}
 #lab .lab-pages button svg {width:17px;height:17px;transform:none}
 #lab .lab-pages :dir(rtl):is([aria-label="اول"],[aria-label="قبلی"]) svg,

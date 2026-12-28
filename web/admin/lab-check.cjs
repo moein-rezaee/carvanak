@@ -22,6 +22,22 @@ async function run() {
     );
     const find = (selector) => page.locator(selector);
     const click = (selector) => find(selector).first().click();
+    const checkRadioDot = async () => {
+      const dot = find(
+        ".lab-choice [role=radio][aria-checked=true] > span",
+      ).first();
+      await dot.waitFor();
+      assert.equal(
+        await dot.evaluate((el) => getComputedStyle(el).backgroundColor),
+        "rgb(255, 255, 255)",
+      );
+      assert.equal(
+        await find(
+          ".lab-choice [role=radio][aria-checked=false] > span:visible",
+        ).count(),
+        0,
+      );
+    };
     await click(".catalog-top button");
     await find(".mini-nav button").first().hover();
     await find(".nav-hint").first().waitFor();
@@ -578,6 +594,7 @@ async function run() {
               await find("[role=treeitem][aria-selected=true]")
                 .filter({ hasText: "شیراز" })
                 .waitFor();
+              await checkRadioDot();
               await shot("branch");
               const choose = async (i, name) => {
                 await find(".tree-tools .lab-anchor button").nth(i).click();
@@ -1182,6 +1199,18 @@ async function run() {
 
               await click("[role=checkbox]");
               await find("[role=radio]").last().click();
+              await checkRadioDot();
+              const check = find(".stack [role=checkbox]").first();
+              if ((await check.getAttribute("aria-checked")) !== "true")
+                await check.click();
+              assert.deepEqual(
+                await find(".stack [role=checkbox] > span").evaluateAll(
+                  (items) => items.map((el) => getComputedStyle(el).color),
+                ),
+                ["rgb(255, 255, 255)", "rgb(255, 255, 255)"],
+              );
+              await page.waitForTimeout(210);
+              await shot("radio-selected");
               assert.equal(
                 await find("[role=radio]").last().getAttribute("aria-checked"),
                 "true",
