@@ -428,6 +428,10 @@ async function run() {
                 assert.notEqual(hover, rest);
                 assert.notEqual(hover, (await panelColor())[0]);
                 assert.notEqual(hover, await color(active));
+                assert.equal(
+                  await active.evaluate((el) => getComputedStyle(el).boxShadow),
+                  "none",
+                );
                 await shot(name);
               };
               const usersColor = await panelColor();

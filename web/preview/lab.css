@@ -1017,7 +1017,7 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
   --row-selected:color-mix(in srgb,var(--primary) 29%,var(--bg));
 }
 #lab .inbox>button:hover {background:var(--row-hover);color:var(--ink)}
-#lab .inbox>button[aria-pressed=true] {background:var(--row-selected);box-shadow:inset -3px 0 var(--primary)}
+#lab .inbox>button[aria-pressed=true] {background:var(--row-selected)}
 #lab .inbox>button[aria-pressed=true]:hover {background:color-mix(in srgb,var(--primary) 12%,var(--row-selected))}
 #lab .inbox>button:focus-visible {outline:2px solid var(--primary);outline-offset:1px}
 #lab .inbox>button:is(:hover,[aria-pressed=true])>span {color:var(--ink)}
