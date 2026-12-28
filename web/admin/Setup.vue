@@ -170,7 +170,7 @@ function install(e) {
               :aria-pressed="reveal"
               @click="reveal = !reveal"
             >
-              <Glyph name="eye" :size="17" />
+              <Glyph :name="reveal ? 'eye' : 'eye-off'" :size="17" />
             </Button>
           </template>
         </Field>
@@ -195,7 +195,9 @@ function install(e) {
               ? t('کد نصب را وارد کنید.', 'Enter the setup code.')
               : ''
           "
-        />
+        >
+          <template #hintIcon><Glyph name="info" :size="14" /></template>
+        </Field>
       </div>
     </section>
     <footer>

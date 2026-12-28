@@ -67,10 +67,22 @@ async function run() {
         for (const type of ['text', 'password']) {
           await eye.click();
           assert.equal(await pass.getAttribute('type'), type);
+          assert.equal(await eye.locator('use').getAttribute('href'),
+            '/assets/navigation.svg#' + (type === 'text' ? 'eye' : 'eye-off'));
           assert.equal(await pass.inputValue(), 'test-only');
           assert.equal(await p.locator('[name=Code]').getAttribute('type'), 'password');
         }
         await pass.fill('');
+        assert.ok(await p.locator('.ck-field:has([name=Code]) small').evaluate(el => {
+          const svg = el.querySelector('svg');
+          const color = getComputedStyle(el).color;
+          const ref = document.createElement('span');
+          ref.style.color = 'var(--info-text)';
+          el.append(ref);
+          const expected = getComputedStyle(ref).color;
+          ref.remove();
+          return color === expected && getComputedStyle(svg).stroke === expected && svg.getBBox().width > 0;
+        }));
         const code = await p.locator('[name=Code]').boundingBox();
         const hint = await p.locator('.ck-field:has([name=Code]) small').boundingBox();
         assert.ok(Math.abs(hint.y - code.y - code.height - 4) <= 1);

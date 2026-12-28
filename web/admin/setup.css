@@ -282,3 +282,12 @@ body[data-mode="setup"] {
 .setup-grid .ck-field input[name="Code"] {
   text-align: center;
 }
+.setup-grid .ck-field small:has(svg) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--info-text);
+}
+.setup-grid .ck-field small svg {
+  flex: none;
+}

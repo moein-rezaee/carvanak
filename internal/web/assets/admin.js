@@ -1296,7 +1296,7 @@ function Wa(e) {
   const t = Et;
   return Et = e, Uu = e && e.type.__scopeId || null, t;
 }
-function G(e, t = Et, n) {
+function K(e, t = Et, n) {
   if (!t || e._n)
     return e;
   const l = (...a) => {
@@ -1771,7 +1771,7 @@ function qe(e, t, n = {}, l, a) {
   if (Et.ce || Et.parent && kl(Et.parent) && Et.parent.ce) {
     const d = Object.keys(n).length > 0;
     return t !== "default" && (n.name = t), f(), ee(
-      K,
+      G,
       null,
       [F("slot", n, l && l())],
       d ? -2 : 64
@@ -1782,7 +1782,7 @@ function qe(e, t, n = {}, l, a) {
   const o = i && Xu(i(n)), s = n.key || // slot content array of a dynamic conditional slot may have a branch
   // key attached in the `createSlots` helper, respect that
   o && o.key, u = ee(
-    K,
+    G,
     {
       key: (s && !on(s) ? s : `_${t}`) + // #7256 force differentiate fallback content from actual content
       (!o && l ? "_fb" : "")
@@ -1793,7 +1793,7 @@ function qe(e, t, n = {}, l, a) {
   return u.scopeId && (u.slotScopeIds = [u.scopeId + "-s"]), i && i._c && (i._d = !0), u;
 }
 function Xu(e) {
-  return e.some((t) => oa(t) ? !(t.type === hn || t.type === K && !Xu(t.children)) : !0) ? e : null;
+  return e.some((t) => oa(t) ? !(t.type === hn || t.type === G && !Xu(t.children)) : !0) ? e : null;
 }
 function If(e, t) {
   const n = {};
@@ -2418,7 +2418,7 @@ function _s(e) {
 const es = (e) => e === "_" || e === "_ctx" || e === "$stable", ts = (e) => Me(e) ? e.map(fn) : [fn(e)], Bf = (e, t, n) => {
   if (t._n)
     return t;
-  const l = G((...a) => ts(t(...a)), n);
+  const l = K((...a) => ts(t(...a)), n);
   return l._c = !1, l;
 }, od = (e, t, n) => {
   const l = e._ctx;
@@ -2489,7 +2489,7 @@ function Wf(e, t) {
       case Ra:
         q == null && S(j, Y, de, ke);
         break;
-      case K:
+      case G:
         ue(
           q,
           j,
@@ -2697,7 +2697,7 @@ function Wf(e, t) {
         // which will not have a mounted element
         ge.el && // - In the case of a Fragment, we need to provide the actual parent
         // of the Fragment itself so it can move its children.
-        (ge.type === K || // - In the case of different nodes, there is going to be a replacement
+        (ge.type === G || // - In the case of different nodes, there is going to be a replacement
         // which also requires the correct parent container
         !Fl(ge, se) || // - In the case of a component, it could contain anything.
         ge.shapeFlag & 198) ? c(ge.el) : (
@@ -3114,7 +3114,7 @@ function Wf(e, t) {
       ke.move(q, j, Y, le);
       return;
     }
-    if (ke === K) {
+    if (ke === G) {
       l(oe, j, Y);
       for (let be = 0; be < ge.length; be++)
         O(ge[be], j, Y, de);
@@ -3180,20 +3180,20 @@ function Wf(e, t) {
       // so that it doesn't take the fast path during unmount - otherwise
       // components nested in v-once are never unmounted.
       !se.hasOnce && // #1153: fast path should not be taken for non-stable (v-for) fragments
-      (oe !== K || be > 0 && be & 64) ? ze(
+      (oe !== G || be > 0 && be & 64) ? ze(
         se,
         j,
         Y,
         !1,
         !0
-      ) : (oe === K && be & 384 || !ae && Te & 16) && ze(ge, j, Y), de && Ne(q);
+      ) : (oe === G && be & 384 || !ae && Te & 16) && ze(ge, j, Y), de && Ne(q);
     }
     (me && (re = ke && ke.onVnodeUnmounted) || te) && Mt(() => {
       re && dn(re, j, q), te && Wn(q, null, j, "unmounted");
     }, Y);
   }, Ne = (q) => {
     const { type: j, el: Y, anchor: de, transition: ae } = q;
-    if (j === K) {
+    if (j === G) {
       Re(Y, de);
       return;
     }
@@ -3562,7 +3562,7 @@ const pd = (e) => e.__isSuspense;
 function lv(e, t) {
   t && t.pendingBranch ? Me(e) ? t.effects.push(...e) : t.effects.push(e) : yf(e);
 }
-const K = Symbol.for("v-fgt"), Ei = Symbol.for("v-txt"), hn = Symbol.for("v-cmt"), Ra = Symbol.for("v-stc"), Ql = [];
+const G = Symbol.for("v-fgt"), Ei = Symbol.for("v-txt"), hn = Symbol.for("v-cmt"), Ra = Symbol.for("v-stc"), Ql = [];
 let Dt = null;
 function f(e = !1) {
   Ql.push(Dt = e ? null : []);
@@ -3613,7 +3613,7 @@ const gd = ({ key: e }) => e ?? null, qa = ({
   ref_key: t,
   ref_for: n
 }) => (typeof e == "number" && (e = "" + e), e != null ? mt(e) || bt(e) || je(e) ? { i: Et, r: e, k: t, f: !!n } : e : null);
-function g(e, t = null, n = null, l = 0, a = null, i = e === K ? 0 : 1, o = !1, s = !1) {
+function g(e, t = null, n = null, l = 0, a = null, i = e === G ? 0 : 1, o = !1, s = !1) {
   const u = {
     __v_isVNode: !0,
     __v_skip: !0,
@@ -3709,7 +3709,7 @@ function ll(e, t, n = !1, l = !1) {
     // existing patch flag to be reliable and need to add the FULL_PROPS flag.
     // note: preserve flag for fragments since they use the flag for children
     // fast paths only.
-    patchFlag: t && e.type !== K ? o === -1 ? 16 : o | 16 : o,
+    patchFlag: t && e.type !== G ? o === -1 ? 16 : o | 16 : o,
     dynamicProps: e.dynamicProps,
     dynamicChildren: e.dynamicChildren,
     appContext: e.appContext,
@@ -3746,7 +3746,7 @@ function N(e = "", t = !1) {
 }
 function fn(e) {
   return e == null || typeof e == "boolean" ? F(hn) : Me(e) ? F(
-    K,
+    G,
     null,
     // #3666, avoid reference pollution when reusing vnode
     e.slice()
@@ -4873,7 +4873,7 @@ function El(e, t, n, l = {}) {
   });
 }
 function ds(e) {
-  return e ? e.flatMap((t) => t.type === K ? ds(t.children) : [t]) : [];
+  return e ? e.flatMap((t) => t.type === G ? ds(t.children) : [t]) : [];
 }
 const dm = /* @__PURE__ */ Object.freeze({
   calendarLabel: "Event Date",
@@ -6134,7 +6134,7 @@ var dp = /* @__PURE__ */ Ge({
       style: ln({ pointerEvents: d.value.length ? r.value ? "auto" : "none" : void 0 }),
       onPointerdownCapture: E(c).onPointerDownCapture
     }, {
-      default: G(() => [qe(m.$slots, "default")]),
+      default: K(() => [qe(m.$slots, "default")]),
       _: 3
     }, 8, [
       "as-child",
@@ -6323,7 +6323,7 @@ var mp = /* @__PURE__ */ Ge({
       as: e.as,
       onKeydown: m
     }, {
-      default: G(() => [qe(h.$slots, "default")]),
+      default: K(() => [qe(h.$slots, "default")]),
       _: 3
     }, 8, ["as-child", "as"]));
   }
@@ -6749,7 +6749,7 @@ var Ep = /* @__PURE__ */ Ge({
         left: "-1px"
       }
     }, {
-      default: G(() => [qe(l.$slots, "default")]),
+      default: K(() => [qe(l.$slots, "default")]),
       _: 3
     }, 8, [
       "as",
@@ -6859,7 +6859,7 @@ var Ep = /* @__PURE__ */ Ge({
     }, {
       name: e.name,
       value: e.value
-    }), null, 16, ["name", "value"])) : (f(!0), y(K, { key: 1 }, ve(l.value, (o) => (f(), ee(Tr, et({ key: o.name }, { ref_for: !0 }, {
+    }), null, 16, ["name", "value"])) : (f(!0), y(G, { key: 1 }, ve(l.value, (o) => (f(), ee(Tr, et({ key: o.name }, { ref_for: !0 }, {
       ...t,
       ...a.$attrs
     }, {
@@ -7354,7 +7354,7 @@ var Lp = /* @__PURE__ */ Ge({
       onPointerleave: de,
       onFocusout: ae
     }, {
-      default: G(() => [qe(te.$slots, "default", fa(ql(E(ie)()))), E(D) && e.name ? (f(), ee(E(Jd), {
+      default: K(() => [qe(te.$slots, "default", fa(ql(E(ie)()))), E(D) && e.name ? (f(), ee(E(Jd), {
         key: 0,
         name: e.name,
         value: E(U),
@@ -7393,7 +7393,7 @@ var Lp = /* @__PURE__ */ Ge({
   setup(e) {
     const { CollectionSlot: t } = ms(), n = Pi(), l = Od(!1, 10), a = z(() => n.focusable.value && !n.highlightedElement.value ? "0" : "-1");
     return (i, o) => (f(), ee(E(t), null, {
-      default: G(() => [F(E(ht), {
+      default: K(() => [F(E(ht), {
         role: "listbox",
         as: e.as,
         "as-child": e.asChild,
@@ -7420,7 +7420,7 @@ var Lp = /* @__PURE__ */ Ge({
           E(n).onKeydownTypeAhead
         ]
       }, {
-        default: G(() => [qe(i.$slots, "default")]),
+        default: K(() => [qe(i.$slots, "default")]),
         _: 3
       }, 8, [
         "as",
@@ -7517,7 +7517,7 @@ var Lp = /* @__PURE__ */ Ge({
       onCompositionupdate: E(m),
       onCompositionend: E(h)
     }, {
-      default: G(() => [qe(x.$slots, "default", { modelValue: E(a) })]),
+      default: K(() => [qe(x.$slots, "default", { modelValue: E(a) })]),
       _: 3
     }, 8, [
       "as",
@@ -7552,7 +7552,7 @@ var Hp = /* @__PURE__ */ Ge({
   setup(e) {
     const t = e, n = zp({ id: rl(void 0, "reka-listbox-group") });
     return (l, a) => (f(), ee(E(ht), et({ role: "group" }, t, { "aria-labelledby": E(n).id }), {
-      default: G(() => [qe(l.$slots, "default")]),
+      default: K(() => [qe(l.$slots, "default")]),
       _: 3
     }, 16, ["aria-labelledby"]));
   }
@@ -7606,7 +7606,7 @@ var Jp = /* @__PURE__ */ Ge({
       ss(Kp, h, w);
     }
     return _p({ isSelected: v }), (k, w) => (f(), ee(E(i), { value: e.value }, {
-      default: G(() => [as([
+      default: K(() => [as([
         d.value,
         v.value,
         m.value,
@@ -7630,7 +7630,7 @@ var Jp = /* @__PURE__ */ Ge({
           E(u).highlightedElement.value !== E(s) && E(u).highlightOnHover.value && E(u).changeHighlight(E(s), !1, !1);
         })
       }), {
-        default: G(() => [qe(k.$slots, "default", { selected: v.value })]),
+        default: K(() => [qe(k.$slots, "default", { selected: v.value })]),
         _: 3
       }, 16, [
         "id",
@@ -7672,14 +7672,14 @@ var Jp = /* @__PURE__ */ Ge({
   setup(e) {
     const { forwardRef: t } = Bt(), n = Gp();
     return (l, a) => (f(), ee(E(fs), { present: e.forceMount || E(n).isSelected.value }, {
-      default: G(() => [F(E(ht), {
+      default: K(() => [F(E(ht), {
         ref: E(t),
         "aria-hidden": "true",
         "data-state": E(n).isSelected.value ? "checked" : "unchecked",
         as: e.as,
         "as-child": e.asChild
       }, {
-        default: G(() => [qe(l.$slots, "default")]),
+        default: K(() => [qe(l.$slots, "default")]),
         _: 3
       }, 8, [
         "data-state",
@@ -7734,7 +7734,7 @@ var eh = /* @__PURE__ */ Ge({
       as: e.as,
       "as-child": e.asChild
     }, {
-      default: G(() => [qe(i.$slots, "default")]),
+      default: K(() => [qe(i.$slots, "default")]),
       _: 3
     }, 8, ["as", "as-child"]));
   }
@@ -9175,7 +9175,7 @@ var ag = /* @__PURE__ */ Ge({
       dir: E(s),
       style: { animation: E(R) ? void 0 : "none" }
     }), {
-      default: G(() => [qe($.$slots, "default")]),
+      default: K(() => [qe($.$slots, "default")]),
       _: 3
     }, 16, [
       "as-child",
@@ -9195,7 +9195,7 @@ var ag = /* @__PURE__ */ Ge({
       dir: E(s),
       style: { animation: E(R) ? void 0 : "none" }
     }), {
-      default: G(() => [qe($.$slots, "default")]),
+      default: K(() => [qe($.$slots, "default")]),
       _: 3
     }, 16, [
       "as-child",
@@ -9460,7 +9460,7 @@ var dg = /* @__PURE__ */ Ge({
       unmountOnHide: w
     }, ["contentId"]));
     return Oi("combobox", Ne, l, o), (ce, He) => (f(), ee(E(sg), { scope: "combobox" }, {
-      default: G(() => [F(E(Dp), et({
+      default: K(() => [F(E(Dp), et({
         ref_key: "primitiveElement",
         ref: i
       }, ce.$attrs, {
@@ -9481,7 +9481,7 @@ var dg = /* @__PURE__ */ Ge({
         onInvalid: He[1] || (He[1] = (he) => a("invalid", he)),
         onHighlight: He[2] || (He[2] = (he) => a("highlight", he))
       }), {
-        default: G(() => [qe(ce.$slots, "default", fa(ql(E(D)())))]),
+        default: K(() => [qe(ce.$slots, "default", fa(ql(E(D)())))]),
         _: 3
       }, 16, [
         "modelValue",
@@ -9528,12 +9528,12 @@ var dg = /* @__PURE__ */ Ge({
       "as-child": "",
       reference: e.reference
     }, {
-      default: G(() => [F(E(ht), et({
+      default: K(() => [F(E(ht), et({
         ref: E(t),
         "as-child": e.asChild,
         as: e.as
       }, n.$attrs), {
-        default: G(() => [qe(n.$slots, "default")]),
+        default: K(() => [qe(n.$slots, "default")]),
         _: 3
       }, 16, ["as-child", "as"])]),
       _: 3
@@ -9721,7 +9721,7 @@ var pg = /* @__PURE__ */ Ge({
     }
     const k = [], w = { placed: () => i.onContentPlaced(o) };
     return (S, x) => (f(), ee(E(Fp), { "as-child": "" }, {
-      default: G(() => [F(E(pp), {
+      default: K(() => [F(E(pp), {
         "as-child": "",
         present: n.present,
         onMountAutoFocus: x[5] || (x[5] = Ue(() => {
@@ -9729,7 +9729,7 @@ var pg = /* @__PURE__ */ Ge({
         onUnmountAutoFocus: x[6] || (x[6] = Ue(() => {
         }, ["prevent"]))
       }, {
-        default: G(() => [F(E(cp), {
+        default: K(() => [F(E(cp), {
           "as-child": "",
           present: n.layerPresent ?? n.present,
           "disable-outside-pointer-events": e.disableOutsidePointerEvents,
@@ -9743,7 +9743,7 @@ var pg = /* @__PURE__ */ Ge({
             b(C.target) && C.preventDefault(), l("pointerDownOutside", C);
           })
         }, {
-          default: G(() => [(f(), ee(Si(E(a) === "popper" ? E(ig) : E(ht)), et({
+          default: K(() => [(f(), ee(Si(E(a) === "popper" ? E(ig) : E(ht)), et({
             ...S.$attrs,
             ...E(v)
           }, {
@@ -9760,7 +9760,7 @@ var pg = /* @__PURE__ */ Ge({
               ...E(a) === "popper" ? m : {}
             }
           }, If(E(a) === "popper" ? w : {})), {
-            default: G(() => [qe(S.$slots, "default")]),
+            default: K(() => [qe(S.$slots, "default")]),
             _: 3
           }, 16, [
             "id",
@@ -9911,7 +9911,7 @@ var pg = /* @__PURE__ */ Ge({
       present: e.forceMount || E(o).open.value,
       "force-mount": e.forceMount || !E(o).unmountOnHide.value
     }, {
-      default: G(({ present: r }) => [Se(F(hg, et({
+      default: K(({ present: r }) => [Se(F(hg, et({
         ...E(a),
         ...u.$attrs
       }, {
@@ -9919,7 +9919,7 @@ var pg = /* @__PURE__ */ Ge({
         present: E(o).unmountOnHide.value || r,
         "layer-present": (E(o).unmountOnHide.value || r) && s.value
       }), {
-        default: G(() => [qe(u.$slots, "default")]),
+        default: K(() => [qe(u.$slots, "default")]),
         _: 3
       }, 16, ["present", "layer-present"]), [[xn, E(o).unmountOnHide.value || r]])]),
       _: 3
@@ -9956,7 +9956,7 @@ var kg = /* @__PURE__ */ Ge({
       id: E(n),
       "aria-labelledby": E(i).labelId
     }, t, { hidden: a.value ? void 0 : !0 }), {
-      default: G(() => [qe(o.$slots, "default")]),
+      default: K(() => [qe(o.$slots, "default")]),
       _: 3
     }, 16, [
       "id",
@@ -10092,7 +10092,7 @@ var kg = /* @__PURE__ */ Ge({
         onCompositionupdate: E(h),
         onCompositionend: E(b)
       }, {
-        default: G(() => [qe(U.$slots, "default")]),
+        default: K(() => [qe(U.$slots, "default")]),
         _: 3
       }, 8, [
         "modelValue",
@@ -10174,7 +10174,7 @@ var kg = /* @__PURE__ */ Ge({
         l("select", v), !v.defaultPrevented && (!E(i).multiple.value && !e.disabled && !E(i).disabled.value ? (v.preventDefault(), E(i).onOpenChange(!1), E(i).modelValue.value = n.value) : E(i).multiple.value && ((m = E(i).inputElement.value) == null || m.focus()));
       })
     }), {
-      default: G((v) => [qe(r.$slots, "default", fa(ql(v)), () => [J(p(e.value), 1)])]),
+      default: K((v) => [qe(r.$slots, "default", fa(ql(v)), () => [J(p(e.value), 1)])]),
       _: 3
     }, 16, ["id", "disabled"])), c, 1) : N("v-if", !0);
   }
@@ -10202,7 +10202,7 @@ var kg = /* @__PURE__ */ Ge({
   setup(e) {
     const t = e;
     return (n, l) => (f(), ee(E(Zp), fa(ql(t)), {
-      default: G(() => [qe(n.$slots, "default")]),
+      default: K(() => [qe(n.$slots, "default")]),
       _: 3
     }, 16));
   }
@@ -10235,7 +10235,7 @@ var kg = /* @__PURE__ */ Ge({
       labelId: ""
     });
     return n.labelId || (n.labelId = rl(void 0, "reka-combobox-group-label")), Fm(n, "labelId"), (l, a) => (f(), ee(E(ht), et(t, { id: E(n).labelId }), {
-      default: G(() => [qe(l.$slots, "default")]),
+      default: K(() => [qe(l.$slots, "default")]),
       _: 3
     }, 16, ["id"]));
   }
@@ -10262,7 +10262,7 @@ var kg = /* @__PURE__ */ Ge({
   setup(e) {
     const t = e;
     return (n, l) => (f(), ee(E(gp), fa(ql(t)), {
-      default: G(() => [qe(n.$slots, "default")]),
+      default: K(() => [qe(n.$slots, "default")]),
       _: 3
     }, 16));
   }
@@ -10310,7 +10310,7 @@ var kg = /* @__PURE__ */ Ge({
       onClick: r[0] || (r[0] = (c) => E(i).onOpenChange(!E(i).open.value)),
       onKeydown: St(u, ["down", "up"])
     }), {
-      default: G(() => [qe(d.$slots, "default")]),
+      default: K(() => [qe(d.$slots, "default")]),
       _: 3
     }, 16, [
       "type",
@@ -10353,7 +10353,7 @@ var Mg = /* @__PURE__ */ Ge({
   },
   setup(e) {
     const t = e, { forwardRef: n } = Bt(), { nonce: l } = ma(t), a = qg(l), i = ul();
-    return (o, s) => (f(), y(K, null, [F(E(ht), et({
+    return (o, s) => (f(), y(G, null, [F(E(ht), et({
       ...o.$attrs,
       ...t
     }, {
@@ -10366,13 +10366,13 @@ var Mg = /* @__PURE__ */ Ge({
         overflow: "auto"
       }
     }), {
-      default: G(() => [qe(o.$slots, "default")]),
+      default: K(() => [qe(o.$slots, "default")]),
       _: 3
     }, 16, ["style"]), F(E(ht), {
       as: "style",
       nonce: E(a)
     }, {
-      default: G(() => [...s[0] || (s[0] = [J(" /* Hide scrollbars cross-browser and enable momentum scroll for touch devices */ [data-reka-combobox-viewport] { scrollbar-width:none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; } [data-reka-combobox-viewport]::-webkit-scrollbar { display: none; } ", -1)])]),
+      default: K(() => [...s[0] || (s[0] = [J(" /* Hide scrollbars cross-browser and enable momentum scroll for touch devices */ [data-reka-combobox-viewport] { scrollbar-width:none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; } [data-reka-combobox-viewport]::-webkit-scrollbar { display: none; } ", -1)])]),
       _: 1
     }, 8, ["nonce"])], 64));
   }
@@ -10404,7 +10404,7 @@ var Ug = /* @__PURE__ */ Ge({
     return Bt(), (n, l) => (f(), ee(E(ht), et(t, { onMousedown: l[0] || (l[0] = (a) => {
       !a.defaultPrevented && a.detail > 1 && a.preventDefault();
     }) }), {
-      default: G(() => [qe(n.$slots, "default")]),
+      default: K(() => [qe(n.$slots, "default")]),
       _: 3
     }, 16));
   }
@@ -10599,7 +10599,7 @@ var Kg = /* @__PURE__ */ Ge({
     });
     return Oi("checkbox", Q, n, i, D), (B, A) => {
       var V, $, O;
-      return f(), y(K, null, [(f(), ee(Si((V = E(o)) != null && V.rovingFocus.value ? E(o).RovingFocusItem : E(ht)), et({
+      return f(), y(G, null, [(f(), ee(Si((V = E(o)) != null && V.rovingFocus.value ? E(o).RovingFocusItem : E(ht)), et({
         ...($ = E(r)) == null ? void 0 : $.dataAttributes.value,
         "aria-controls": W.value,
         ...B.$attrs,
@@ -10626,7 +10626,7 @@ var Kg = /* @__PURE__ */ Ge({
         onFocus: ie,
         onBlur: ue
       }), {
-        default: G(() => [qe(B.$slots, "default", {
+        default: K(() => [qe(B.$slots, "default", {
           modelValue: E(c),
           state: C.value
         })]),
@@ -10686,7 +10686,7 @@ var Kg = /* @__PURE__ */ Ge({
   setup(e) {
     const { forwardRef: t } = Bt(), n = zg();
     return (l, a) => (f(), ee(E(fs), { present: e.forceMount || E(Ss)(E(n).state.value) || E(n).state.value === !0 }, {
-      default: G(() => [F(E(ht), et({
+      default: K(() => [F(E(ht), et({
         ref: E(t),
         "data-state": E(dc)(E(n).state.value),
         "data-disabled": E(n).disabled.value ? "" : void 0,
@@ -10694,7 +10694,7 @@ var Kg = /* @__PURE__ */ Ge({
         "as-child": e.asChild,
         as: e.as
       }, l.$attrs), {
-        default: G(() => [qe(l.$slots, "default")]),
+        default: K(() => [qe(l.$slots, "default")]),
         _: 3
       }, 16, [
         "data-state",
@@ -10926,13 +10926,13 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
         onMousedown: Q[3] || (Q[3] = Ue(() => {
         }, ["prevent"]))
       }, [
-        (f(!0), y(K, null, ve(b.value, (B) => (f(), y("div", {
+        (f(!0), y(G, null, ve(b.value, (B) => (f(), y("div", {
           key: B.name,
           role: B.name ? "group" : void 0,
           "aria-label": B.name || void 0
         }, [
           B.name ? (f(), y("strong", ly, p(B.name), 1)) : N("", !0),
-          (f(!0), y(K, null, ve(B.rows, (A) => (f(), y("div", {
+          (f(!0), y(G, null, ve(B.rows, (A) => (f(), y("div", {
             key: A.value,
             "data-value": A.value,
             role: "option",
@@ -10951,7 +10951,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
         [xn, u.value]
       ]),
       e.multiple && c.value.length ? (f(), y("div", sy, [
-        (f(!0), y(K, null, ve(c.value, (B) => (f(), y("span", {
+        (f(!0), y(G, null, ve(c.value, (B) => (f(), y("span", {
           class: "pill",
           key: B
         }, [
@@ -11011,7 +11011,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
       }, null, 8, ["label", "options", "disabled", "required", "searchable", "model-value"])
     ], 512));
   }
-}, dy = { class: "ck-field" }, cy = ["aria-required", "id", "aria-describedby", "aria-invalid"], fy = ["value"], vy = ["aria-required", "id", "aria-describedby", "aria-invalid"], my = ["aria-required", "id", "aria-describedby", "aria-invalid"], py = ["id"], hy = { key: 0 }, Oa = /* @__PURE__ */ Object.assign({ inheritAttrs: !1 }, {
+}, dy = { class: "ck-field" }, cy = ["aria-required", "id", "aria-describedby", "aria-invalid"], fy = ["value"], vy = ["aria-required", "id", "aria-describedby", "aria-invalid"], my = ["aria-required", "id", "aria-describedby", "aria-invalid"], py = ["id"], hy = { key: 1 }, Oa = /* @__PURE__ */ Object.assign({ inheritAttrs: !1 }, {
   __name: "Field",
   props: /* @__PURE__ */ pt({
     label: String,
@@ -11029,13 +11029,13 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
     const t = Ct(e, "modelValue"), n = sl();
     return (l, a) => (f(), y("div", dy, [
       F(E(Fg), { for: E(n) }, {
-        default: G(() => [
+        default: K(() => [
           J(p(e.label), 1)
         ]),
         _: 1
       }, 8, ["for"]),
       e.options ? (f(), ee(ot, { key: 0 }, {
-        default: G(() => [
+        default: K(() => [
           Se(g("select", et(l.$attrs, {
             "aria-required": !!l.$attrs.required || l.$attrs.required === "",
             id: E(n),
@@ -11043,7 +11043,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
             "aria-describedby": E(n) + "-hint",
             "aria-invalid": !!e.error
           }), [
-            (f(!0), y(K, null, ve(e.options, (i) => (f(), y("option", {
+            (f(!0), y(G, null, ve(e.options, (i) => (f(), y("option", {
               key: i,
               value: i
             }, p(i), 9, fy))), 128))
@@ -11075,6 +11075,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
         class: rt({ "ck-error": e.error }),
         "aria-live": "polite"
       }, [
+        !e.error && e.help ? qe(l.$slots, "hintIcon", { key: 0 }) : N("", !0),
         J(p(e.error || e.help), 1),
         e.counter && !e.error && l.$attrs.maxlength ? (f(), y("span", hy, p(String(t.value ?? "").length) + " از " + p(l.$attrs.maxlength) + " نویسه", 1)) : N("", !0)
       ], 10, py), [
@@ -11170,7 +11171,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
     function b() {
       n.multiple && !u.value && m(r.value.slice(0, -1));
     }
-    return (k, w) => (f(), y(K, null, [
+    return (k, w) => (f(), y(G, null, [
       e.showLabel ? (f(), y("span", ky, p(e.label), 1)) : N("", !0),
       F(E(cg), {
         class: "lab-combo",
@@ -11182,14 +11183,14 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
         "onUpdate:modelValue": m,
         "onUpdate:open": w[2] || (w[2] = (S) => !S && h(""))
       }, {
-        default: G(() => [
+        default: K(() => [
           F(E(vg), {
             ref_key: "anchor",
             ref: l,
             class: "lab-anchor"
           }, {
-            default: G(() => [
-              e.multiple ? (f(!0), y(K, { key: 0 }, ve(r.value, (S) => (f(), y("button", {
+            default: K(() => [
+              e.multiple ? (f(!0), y(G, { key: 0 }, ve(r.value, (S) => (f(), y("button", {
                 key: S,
                 class: "lab-token",
                 type: "button",
@@ -11213,7 +11214,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
                 onClick: w[1] || (w[1] = Ue((S) => m(e.multiple ? [] : null), ["stop"]))
               }, " × ", 8, Cy)) : N("", !0),
               F(E(Rg), { "aria-label": "گزینه‌ها" }, {
-                default: G(() => [
+                default: K(() => [
                   F(De, {
                     name: "chevron-down",
                     size: 16
@@ -11225,39 +11226,39 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
             _: 1
           }, 512),
           F(E(Tg), { disabled: i.value }, {
-            default: G(() => [
+            default: K(() => [
               F(E(yg), {
                 class: rt(["lab-popup lab-options", { "lab-page-options": a.value }]),
                 position: "popper",
                 "side-offset": 5,
                 "collision-padding": 10
               }, {
-                default: G(() => [
+                default: K(() => [
                   F(E(Ng), null, {
-                    default: G(() => [
-                      e.loading ? (f(), y("p", Sy, "در حال بارگذاری…")) : c.value.length ? (f(!0), y(K, { key: 2 }, ve(c.value, ([S, x]) => (f(), ee(E(wg), { key: S }, {
-                        default: G(() => [
+                    default: K(() => [
+                      e.loading ? (f(), y("p", Sy, "در حال بارگذاری…")) : c.value.length ? (f(!0), y(G, { key: 2 }, ve(c.value, ([S, x]) => (f(), ee(E(wg), { key: S }, {
+                        default: K(() => [
                           S ? (f(), ee(E(Ag), { key: 0 }, {
-                            default: G(() => [
+                            default: K(() => [
                               J(p(S), 1)
                             ]),
                             _: 2
                           }, 1024)) : N("", !0),
-                          (f(!0), y(K, null, ve(x, (C) => (f(), ee(E($g), {
+                          (f(!0), y(G, null, ve(x, (C) => (f(), ee(E($g), {
                             key: C.value,
                             value: C.value,
                             disabled: C.disabled || !!(e.multiple && e.max && r.value.length >= e.max && !r.value.includes(C.value))
                           }, {
-                            default: G(() => [
+                            default: K(() => [
                               e.multiple ? (f(), y("span", $y, [
                                 F(E(Gg), {
                                   as: "span",
                                   tabindex: "-1",
                                   "model-value": r.value.includes(C.value)
                                 }, {
-                                  default: G(() => [
+                                  default: K(() => [
                                     F(E(Jg), null, {
-                                      default: G(() => [
+                                      default: K(() => [
                                         F(De, {
                                           name: "check",
                                           size: 14
@@ -11271,7 +11272,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
                               ])) : N("", !0),
                               J(" " + p(C.label), 1),
                               !a.value && !e.multiple ? (f(), ee(E(Ig), { key: 1 }, {
-                                default: G(() => [
+                                default: K(() => [
                                   F(De, {
                                     name: "check",
                                     size: 14
@@ -11365,7 +11366,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
         Code: u.value.trim()
       });
     }
-    return (x, C) => (f(), y(K, null, [
+    return (x, C) => (f(), y(G, null, [
       (f(), ee(ki, { to: "body > header" }, [
         g("div", Oy, [
           g("strong", null, p(v("کاروانک", "Carvanak")), 1),
@@ -11377,7 +11378,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
             "aria-pressed": c.value,
             onClick: w
           }, {
-            default: G(() => [
+            default: K(() => [
               F(De, {
                 name: c.value ? "sun" : "moon"
               }, null, 8, ["name"])
@@ -11483,7 +11484,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
                 "Use 12 characters or more, up to 256 bytes."
               ) : ""
             }, {
-              action: G(({ id: D }) => [
+              action: K(({ id: D }) => [
                 F(it, {
                   class: "setup-eye",
                   size: "sm",
@@ -11493,11 +11494,11 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
                   "aria-pressed": a.value,
                   onClick: C[4] || (C[4] = (R) => a.value = !a.value)
                 }, {
-                  default: G(() => [
+                  default: K(() => [
                     F(De, {
-                      name: "eye",
+                      name: a.value ? "eye" : "eye-off",
                       size: 17
-                    })
+                    }, null, 8, ["name"])
                   ]),
                   _: 1
                 }, 8, ["icon-label", "aria-controls", "aria-pressed"])
@@ -11523,7 +11524,15 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
               type: "password",
               label: v("کد نصب", "Setup code"),
               error: m.value && !u.value.trim() ? v("کد نصب را وارد کنید.", "Enter the setup code.") : ""
-            }, null, 8, ["modelValue", "help", "label", "error"])
+            }, {
+              hintIcon: K(() => [
+                F(De, {
+                  name: "info",
+                  size: 14
+                })
+              ]),
+              _: 1
+            }, 8, ["modelValue", "help", "label", "error"])
           ])
         ]),
         g("footer", null, [
@@ -11533,7 +11542,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
             size: "sm",
             busy: e.busy
           }, {
-            default: G(() => [
+            default: K(() => [
               J(p(v("ساخت فروشگاه", "Create store")), 1),
               F(De, {
                 name: "chevron-left",
@@ -11685,7 +11694,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
       for (const L of t) window.removeEventListener(L.key + "-count", x);
     }), (L, M) => {
       var U;
-      return f(), y(K, null, [
+      return f(), y(G, null, [
         g("details", {
           ref_key: "menu",
           ref: n,
@@ -11712,7 +11721,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
               J(p(e.t("دریافت اعلان‌ها ناموفق بود.", "Could not load notifications.")) + " ", 1),
               g("button", { onClick: x }, p(e.t("تلاش دوباره", "Retry")), 1)
             ])) : r.value ? s.value.length ? (f(), y("div", Wy, [
-              (f(!0), y(K, null, ve(s.value, (H) => (f(), y("button", {
+              (f(!0), y(G, null, ve(s.value, (H) => (f(), y("button", {
                 key: H.key,
                 class: rt(["notice-row", { pending: !u.value.has(H.key) }]),
                 disabled: v.value,
@@ -11737,7 +11746,7 @@ const Yg = ["for"], Xg = { class: "ck-entry" }, Zg = ["aria-required", "required
             class: "notice-detail",
             title: ((U = i.value) == null ? void 0 : U.source.title) || e.t("اعلان", "Notification")
           }, {
-            default: G(() => [
+            default: K(() => [
               i.value ? (f(), y("div", {
                 key: 0,
                 class: "notice-content",
@@ -12318,7 +12327,7 @@ const ib = ["aria-label", "disabled"], ob = ["src"], sb = { class: "portrait-edi
     }
     return (d, r) => {
       var c, v;
-      return f(), y(K, null, [
+      return f(), y(G, null, [
         g("button", {
           class: "profile-button",
           "aria-haspopup": "dialog",
@@ -12344,7 +12353,7 @@ const ib = ["aria-label", "disabled"], ob = ["src"], sb = { class: "portrait-edi
           "onUpdate:modelValue": r[5] || (r[5] = (m) => l.value = m),
           title: e.t("نمایهٔ من", "My profile")
         }, {
-          default: G(() => [
+          default: K(() => [
             g("form", {
               class: "staff-card-form",
               onSubmit: Ue(u, ["prevent"])
@@ -13056,13 +13065,13 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
               onClick: V[4] || (V[4] = ($) => Q(-1))
             }, " ‹ ", 8, jb),
             F(ot, null, {
-              default: G(() => [
+              default: K(() => [
                 g("select", {
                   "aria-label": "ماه",
                   value: x.value.month,
                   onChange: V[5] || (V[5] = ($) => W(x.value.year, +$.target.value))
                 }, [
-                  (f(!0), y(K, null, ve(s.value, ($, O) => (f(), y("option", {
+                  (f(!0), y(G, null, ve(s.value, ($, O) => (f(), y("option", {
                     key: $,
                     value: O + 1,
                     disabled: O + 1 < (x.value.year === l(k.value).year ? l(k.value).month : 1) || O + 1 > (x.value.year === l(w.value).year ? l(w.value).month : 12)
@@ -13072,13 +13081,13 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
               _: 1
             }),
             F(ot, null, {
-              default: G(() => [
+              default: K(() => [
                 g("select", {
                   "aria-label": "سال",
                   value: x.value.year,
                   onChange: V[6] || (V[6] = ($) => W(+$.target.value, x.value.month))
                 }, [
-                  (f(!0), y(K, null, ve(R.value, ($) => (f(), y("option", {
+                  (f(!0), y(G, null, ve(R.value, ($) => (f(), y("option", {
                     key: $,
                     value: $
                   }, p(E(hl)($)), 9, Kb))), 128))
@@ -13097,11 +13106,11 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             class: "ck-grid",
             onKeydown: B
           }, [
-            (f(), y(K, null, ve(["ش", "ی", "د", "س", "چ", "پ", "ج"], ($) => g("small", { key: $ }, p($), 1)), 64)),
-            (f(!0), y(K, null, ve(E(lo)(C.value), ($) => (f(), y("span", {
+            (f(), y(G, null, ve(["ش", "ی", "د", "س", "چ", "پ", "ج"], ($) => g("small", { key: $ }, p($), 1)), 64)),
+            (f(!0), y(G, null, ve(E(lo)(C.value), ($) => (f(), y("span", {
               key: "pad" + $
             }))), 128)),
-            (f(!0), y(K, null, ve(D.value - C.value, ($) => (f(), y("button", {
+            (f(!0), y(G, null, ve(D.value - C.value, ($) => (f(), y("button", {
               type: "button",
               key: $,
               "aria-label": E(hl)($) + " " + s.value[x.value.month - 1] + " " + E(hl)(x.value.year),
@@ -13147,7 +13156,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
     return (l, a) => (f(), y("div", Xb, [
       g("label", { for: E(n) }, p(e.label), 9, Zb),
       e.options ? (f(), ee(ot, { key: 0 }, {
-        default: G(() => [
+        default: K(() => [
           Se(g("select", et(l.$attrs, {
             "aria-required": !!l.$attrs.required || l.$attrs.required === "",
             id: E(n),
@@ -13155,7 +13164,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             "aria-describedby": E(n) + "-hint",
             "aria-invalid": !!e.error
           }), [
-            (f(!0), y(K, null, ve(e.options, (i) => (f(), y("option", {
+            (f(!0), y(G, null, ve(e.options, (i) => (f(), y("option", {
               key: i,
               value: i
             }, p(i), 9, e1))), 128))
@@ -13229,7 +13238,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
         class: "dt-form",
         onSubmit: Ue(o, ["prevent"])
       }, [
-        (f(!0), y(K, null, ve(e.columns, (d) => (f(), y(K, {
+        (f(!0), y(G, null, ve(e.columns, (d) => (f(), y(G, {
           key: d.key
         }, [
           d.options ? (f(), ee(mn, {
@@ -13243,7 +13252,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             clearable: ""
           }, null, 8, ["modelValue", "onUpdate:modelValue", "label", "options"])) : d.type === "date" || d.type === "number" ? (f(), y("fieldset", o1, [
             g("legend", null, p(d.label), 1),
-            d.type === "date" ? (f(), y(K, { key: 0 }, [
+            d.type === "date" ? (f(), y(G, { key: 0 }, [
               F(oi, {
                 label: "از تاریخ",
                 modelValue: i.value[d.key].min,
@@ -13255,7 +13264,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
                 modelValue: i.value[d.key].max,
                 "onUpdate:modelValue": (r) => i.value[d.key].max = r
               }, null, 8, ["min", "modelValue", "onUpdate:modelValue"])
-            ], 64)) : (f(), y(K, { key: 1 }, [
+            ], 64)) : (f(), y(G, { key: 1 }, [
               F(dt, {
                 label: "حداقل",
                 type: "number",
@@ -13281,7 +13290,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
         ], 64))), 128)),
         g("div", s1, [
           F(it, { type: "submit" }, {
-            default: G(() => [...u[1] || (u[1] = [
+            default: K(() => [...u[1] || (u[1] = [
               J("اعمال فیلتر", -1)
             ])]),
             _: 1
@@ -13292,7 +13301,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
               a("apply", {}), l.value = !1;
             })
           }, {
-            default: G(() => [...u[2] || (u[2] = [
+            default: K(() => [...u[2] || (u[2] = [
               J("پاک کردن همه", -1)
             ])]),
             _: 1
@@ -13612,7 +13621,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           g("small", null, p(L(_.value)), 1)
         ]),
         e.views.length > 1 ? (f(), y("div", c1, [
-          (f(!0), y(K, null, ve(e.views, (I) => (f(), y("button", {
+          (f(!0), y(G, null, ve(e.views, (I) => (f(), y("button", {
             type: "button",
             key: I,
             title: Fe[I][0],
@@ -13643,7 +13652,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           "onUpdate:modelValue": P[0] || (P[0] = (I) => c.value = I),
           label: "جست‌وجو در " + e.title
         }, {
-          default: G(() => [
+          default: K(() => [
             F(De, {
               name: "search",
               size: 17
@@ -13661,7 +13670,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             k.value = !k.value, b.value = !1, Ie.value = !1;
           })
         }, {
-          default: G(() => [
+          default: K(() => [
             F(De, {
               name: "funnel",
               size: 16
@@ -13691,7 +13700,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           variant: s.value ? "soft" : "outline",
           onClick: P[3] || (P[3] = (I) => s.value = !s.value)
         }, {
-          default: G(() => [
+          default: K(() => [
             F(De, {
               name: "list-filter",
               size: 16
@@ -13712,7 +13721,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             b.value = !b.value, k.value = !1;
           })
         }, {
-          default: G(() => [
+          default: K(() => [
             F(De, {
               name: "sliders-horizontal",
               size: 16
@@ -13731,7 +13740,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           disabled: D.value || !!R.value || !Q.value.length,
           onClick: te
         }, {
-          default: G(() => [
+          default: K(() => [
             F(De, {
               name: "download",
               size: 16
@@ -13769,7 +13778,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             o.value.density ? (f(), y("label", y1, [
               P[23] || (P[23] = J("تراکم ردیف‌ها ", -1)),
               F(ot, null, {
-                default: G(() => [
+                default: K(() => [
                   Se(g("select", {
                     "onUpdate:modelValue": P[7] || (P[7] = (I) => ce.value.density = I)
                   }, [...P[22] || (P[22] = [
@@ -13784,7 +13793,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
               })
             ])) : N("", !0),
             o.value.pin ? (f(), y("p", b1, "ستون ثابت در ابتدای جدول قرار می‌گیرد.")) : N("", !0),
-            (f(!0), y(K, null, ve(ce.value.order, (I, X) => {
+            (f(!0), y(G, null, ve(ce.value.order, (I, X) => {
               var Ee, xe;
               return f(), y("div", {
                 class: "dt-config",
@@ -13807,7 +13816,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
                   "aria-label": "ثابت کردن " + ((xe = le.value.get(I)) == null ? void 0 : xe.label),
                   onClick: (Ze) => ce.value.pin = ce.value.pin === I ? null : I
                 }, p(ce.value.pin === I ? "آزاد" : "ثابت"), 9, w1)) : N("", !0),
-                o.value.reorder ? (f(), y(K, { key: 1 }, [
+                o.value.reorder ? (f(), y(G, { key: 1 }, [
                   g("button", {
                     type: "button",
                     disabled: X === 0,
@@ -13830,7 +13839,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
                 ce.value = E(zl)(n.columns), r.value = e.sizes[0];
               })
             }, {
-              default: G(() => [...P[24] || (P[24] = [
+              default: K(() => [...P[24] || (P[24] = [
                 J("بازنشانی نمایش", -1)
               ])]),
               _: 1
@@ -13838,7 +13847,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             F(it, {
               onClick: P[9] || (P[9] = (I) => b.value = !1)
             }, {
-              default: G(() => [...P[25] || (P[25] = [
+              default: K(() => [...P[25] || (P[25] = [
                 J("پایان", -1)
               ])]),
               _: 1
@@ -13847,7 +13856,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
         ])
       ]) : N("", !0),
       Object.keys(H.value.filters).length ? (f(), y("div", $1, [
-        (f(!0), y(K, null, ve(Object.keys(H.value.filters), (I) => {
+        (f(!0), y(G, null, ve(Object.keys(H.value.filters), (I) => {
           var X;
           return f(), y("button", {
             type: "button",
@@ -13880,7 +13889,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           P[26] || (P[26] = J(" انتخاب صفحه", -1))
         ])) : N("", !0),
         o.value.sort ? (f(), ee(ot, { key: 1 }, {
-          default: G(() => [
+          default: K(() => [
             Se(g("select", {
               "aria-label": "مرتب‌سازی",
               "onUpdate:modelValue": P[12] || (P[12] = (I) => Le.value = I),
@@ -13892,7 +13901,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
                 disabled: "",
                 value: ""
               }, "مرتب‌سازی", -1)),
-              (f(!0), y(K, null, ve(q.value.filter((I) => I.sortable !== !1), (I) => (f(), y("option", {
+              (f(!0), y(G, null, ve(q.value.filter((I) => I.sortable !== !1), (I) => (f(), y("option", {
                 key: I.key,
                 value: I.key
               }, p(I.label) + " " + p(be(I) ? be(I).desc ? "↓" : "↑" : ""), 9, T1))), 128))
@@ -13902,7 +13911,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           ]),
           _: 1
         })) : N("", !0),
-        (f(!0), y(K, null, ve(H.value.sort, (I) => (f(), y("button", {
+        (f(!0), y(G, null, ve(H.value.sort, (I) => (f(), y("button", {
           key: I.key,
           type: "button",
           class: "pill",
@@ -13915,7 +13924,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
         }, " پاک کردن ترتیب ")) : N("", !0)
       ])) : N("", !0),
       Je.value !== "table" && !D.value && !R.value && Q.value.length ? (f(), y("div", R1, [
-        (f(!0), y(K, null, ve(Q.value, (I) => (f(), y("article", {
+        (f(!0), y(G, null, ve(Q.value, (I) => (f(), y("article", {
           onClick: (X) => a(X, I),
           key: M(I),
           class: rt({ "dt-chosen": A.value.has(M(I)) })
@@ -13945,7 +13954,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             }) : N("", !0)
           ]),
           g("dl", null, [
-            (f(!0), y(K, null, ve(q.value.slice(1), (X) => (f(), y("div", {
+            (f(!0), y(G, null, ve(q.value.slice(1), (X) => (f(), y("div", {
               key: X.key
             }, [
               g("dt", null, p(X.label), 1),
@@ -13995,7 +14004,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           g("colgroup", null, [
             o.value.selection ? (f(), y("col", j1)) : N("", !0),
             o.value.details ? (f(), y("col", z1)) : N("", !0),
-            (f(!0), y(K, null, ve(q.value, (I) => (f(), y("col", {
+            (f(!0), y(G, null, ve(q.value, (I) => (f(), y("col", {
               key: I.key,
               style: ln({ width: ye(I) + "px" })
             }, null, 4))), 128)),
@@ -14020,7 +14029,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
               o.value.details ? (f(), y("th", G1, [...P[28] || (P[28] = [
                 g("span", { class: "ck-hidden" }, "جزئیات", -1)
               ])])) : N("", !0),
-              (f(!0), y(K, null, ve(q.value, (I) => {
+              (f(!0), y(G, null, ve(q.value, (I) => {
                 var X;
                 return f(), y("th", {
                   key: I.key,
@@ -14043,7 +14052,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
                       J(p(I.label) + " ", 1),
                       g("span", null, p(be(I) ? be(I).desc ? "↓" : "↑" : "") + p(be(I) && m.value.length > 1 ? L(m.value.indexOf(be(I)) + 1) : ""), 1)
                     ])
-                  ], 8, J1)) : (f(), y(K, { key: 1 }, [
+                  ], 8, J1)) : (f(), y(G, { key: 1 }, [
                     J(p(I.label), 1)
                   ], 64)),
                   o.value.resize && I.resizable !== !1 ? (f(), y("span", {
@@ -14070,7 +14079,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             ])
           ]),
           !D.value && !R.value ? (f(), y("tbody", Z1, [
-            (f(!0), y(K, null, ve(Q.value, (I) => (f(), y(K, {
+            (f(!0), y(G, null, ve(Q.value, (I) => (f(), y(G, {
               key: M(I)
             }, [
               g("tr", {
@@ -14099,7 +14108,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
                     }, null, 8, ["name"])
                   ], 8, l0)
                 ])) : N("", !0),
-                (f(!0), y(K, null, ve(q.value, (X) => (f(), y("td", {
+                (f(!0), y(G, null, ve(q.value, (X) => (f(), y("td", {
                   key: X.key,
                   class: rt({ "dt-pin": fe.value === X.key })
                 }, [
@@ -14156,7 +14165,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           retry: B
         }, () => [
           F(E(dl), { tone: "danger" }, {
-            default: G(() => [
+            default: K(() => [
               J(p(R.value), 1)
             ]),
             _: 1
@@ -14165,7 +14174,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
             size: "sm",
             onClick: B
           }, {
-            default: G(() => [...P[30] || (P[30] = [
+            default: K(() => [...P[30] || (P[30] = [
               J("تلاش مجدد", -1)
             ])]),
             _: 1
@@ -14173,7 +14182,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
         ])
       ])) : Q.value.length ? N("", !0) : (f(), y("div", d0, [
         F(E($s), { title: "نتیجه‌ای پیدا نشد" }, {
-          default: G(() => [
+          default: K(() => [
             c.value || Object.keys(H.value.filters).length ? (f(), ee(it, {
               key: 0,
               variant: "soft",
@@ -14181,7 +14190,7 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
                 v.value = {}, c.value = "";
               })
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(c.value && !Object.keys(H.value.filters).length ? e.locale === "fa" ? "پاک کردن جست‌وجو" : "Clear search" : "پاک کردن فیلترها"), 1)
               ]),
               _: 1
@@ -14194,12 +14203,12 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
         o.value.size ? (f(), y("label", f0, [
           P[31] || (P[31] = J("ردیف ", -1)),
           F(ot, null, {
-            default: G(() => [
+            default: K(() => [
               Se(g("select", {
                 "onUpdate:modelValue": P[17] || (P[17] = (I) => r.value = I),
                 "aria-label": "تعداد ردیف"
               }, [
-                (f(!0), y(K, null, ve(ie.value, (I) => (f(), y("option", {
+                (f(!0), y(G, null, ve(ie.value, (I) => (f(), y("option", {
                   key: I,
                   value: I
                 }, p(L(I)), 9, v0))), 128))
@@ -14247,19 +14256,19 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
       features: { filters: !0, hide: !0, reorder: !0, density: !0, persist: !0 },
       "storage-key": "modules"
     }, {
-      heading: G(({ row: o }) => [
+      heading: K(({ row: o }) => [
         g("strong", {
           id: n ? void 0 : o.id,
           "data-module-id": o.id
         }, p(o.name), 9, p0)
       ]),
-      "cell-name": G(({ row: o }) => [
+      "cell-name": K(({ row: o }) => [
         g("strong", {
           "data-module-id": o.id,
           id: n ? void 0 : o.id
         }, p(o.name), 9, h0)
       ]),
-      "cell-pages": G(({ row: o }) => [
+      "cell-pages": K(({ row: o }) => [
         o.controls.length > 1 ? (f(), ee(mn, {
           key: 0,
           class: "module-picker",
@@ -14269,14 +14278,14 @@ const Vb = { months: Ab, parts: Mi, start: Ni, display: Pb, parse: Tb }, mc = {
           placeholder: e.t("انتخاب بخش", "Choose section"),
           options: o.controls.map((s) => ({ value: s.href, label: s.text })),
           onNavigate: t
-        }, null, 8, ["label", "placeholder", "options"])) : (f(!0), y(K, { key: 1 }, ve(o.controls, (s) => (f(), y("a", {
+        }, null, 8, ["label", "placeholder", "options"])) : (f(!0), y(G, { key: 1 }, ve(o.controls, (s) => (f(), y("a", {
           key: s.href,
           href: s.href
         }, p(s.text), 9, g0))), 128)),
         o.controls.length ? N("", !0) : (f(), y("span", y0, "—"))
       ]),
-      "cell-docs": G(({ row: o }) => [
-        (f(!0), y(K, null, ve(o.references, (s) => (f(), y("a", {
+      "cell-docs": K(({ row: o }) => [
+        (f(!0), y(G, null, ve(o.references, (s) => (f(), y("a", {
           key: s.href,
           href: s.href
         }, p(s.text), 9, b0))), 128))
@@ -14600,7 +14609,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
       for (const r of a) t.value[r] = o(d.reduce((c, v) => c + (v[r] || 0), 0));
     }, { deep: !0, immediate: !0 }), (d, r) => (f(), y("div", q0, [
       g("div", M0, [
-        (f(), y(K, null, ve([["customerId", "Customer"], ["currencyId", "Currency"], ["saleTypeId", "SaleType"]], ([c, v]) => F(Ua, {
+        (f(), y(G, null, ve([["customerId", "Customer"], ["currencyId", "Currency"], ["saleTypeId", "SaleType"]], ([c, v]) => F(Ua, {
           key: c,
           kind: v,
           field: c,
@@ -14617,7 +14626,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
           t: e.t
         }, null, 8, ["customer", "modelValue", "t"])
       ]),
-      (f(!0), y(K, null, ve(t.value.items, (c, v) => (f(), y("fieldset", {
+      (f(!0), y(G, null, ve(t.value.items, (c, v) => (f(), y("fieldset", {
         key: v,
         class: "op-fields nested-row"
       }, [
@@ -14631,7 +14640,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
           modelValue: c.itemId,
           "onUpdate:modelValue": (m) => c.itemId = m
         }, null, 8, ["t", "label", "modelValue", "onUpdate:modelValue"]),
-        (f(), y(K, null, ve(l, (m) => g("label", { key: m }, [
+        (f(), y(G, null, ve(l, (m) => g("label", { key: m }, [
           J(p(E(_t)(m, e.t)), 1),
           Se(g("input", {
             type: "number",
@@ -14700,7 +14709,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
         onClick: r[1] || (r[1] = (c) => t.value.items.push(n()))
       }, p(e.t("افزودن ردیف", "Add line")), 1),
       g("div", j0, [
-        (f(), y(K, null, ve(a, (c) => g("span", { key: c }, p(E(_t)(c, e.t)) + " · " + p(i(t.value[c])), 1)), 64))
+        (f(), y(G, null, ve(a, (c) => g("span", { key: c }, p(E(_t)(c, e.t)) + " · " + p(i(t.value[c])), 1)), 64))
       ]),
       s.value ? (f(), y("p", z0, p(e.t("مبالغ یا تخفیف ردیف را بررسی کنید.", "Check amounts and discounts.")), 1)) : N("", !0)
     ]));
@@ -14760,7 +14769,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
             onClick: D
           }, p(e.t("چاپ / ذخیره PDF", "Print / Save PDF")), 9, _0)
         ]),
-        c.value ? (f(), y(K, { key: 0 }, [
+        c.value ? (f(), y(G, { key: 0 }, [
           g("p", null, p(e.t("درگاه", "Provider")) + " · " + p(e.record.provider === 1 ? e.t("سپ", "SEP") : e.record.provider === 2 ? e.t("ایران تراکنش", "Iran Tarakonesh") : "—"), 1),
           g("p", null, [
             J(p(e.t("کد پیگیری", "Tracking")) + " · ", 1),
@@ -14768,7 +14777,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
           ]),
           g("strong", null, p(e.t("مبلغ (ریال)", "Amount (IRR)")) + " · " + p(a(e.record.amount)), 1),
           e.record.lastOrchestrationError ? (f(), y("p", J0, p(e.record.lastOrchestrationError), 1)) : N("", !0)
-        ], 64)) : (f(), y(K, { key: 1 }, [
+        ], 64)) : (f(), y(G, { key: 1 }, [
           g("div", Y0, [
             g("p", null, [
               J(p(e.t("خریدار", "Buyer")) + " · " + p(b.value || "—") + " ", 1),
@@ -14787,11 +14796,11 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
             g("thead", null, [
               g("tr", null, [
                 g("th", null, p(e.t("شرح کالا", "Item")), 1),
-                (f(!0), y(K, null, ve(w.value, ([pe, _, W]) => (f(), y("th", { key: pe }, p(e.t(_, W)), 1))), 128))
+                (f(!0), y(G, null, ve(w.value, ([pe, _, W]) => (f(), y("th", { key: pe }, p(e.t(_, W)), 1))), 128))
               ])
             ]),
             g("tbody", null, [
-              (f(!0), y(K, null, ve(e.record.items, (pe, _) => {
+              (f(!0), y(G, null, ve(e.record.items, (pe, _) => {
                 var W;
                 return f(), y("tr", { key: _ }, [
                   g("th", Q0, [
@@ -14799,7 +14808,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
                     C(pe) ? (f(), y("small", ek, p(C(pe)), 1)) : N("", !0),
                     pe.secondaryQuantity != null ? (f(), y("small", tk, p(e.t("تعداد دوم", "Secondary quantity")) + " " + p(a(pe.secondaryQuantity)), 1)) : N("", !0)
                   ]),
-                  (f(!0), y(K, null, ve(w.value, ([Q, B, A]) => (f(), y("td", {
+                  (f(!0), y(G, null, ve(w.value, ([Q, B, A]) => (f(), y("td", {
                     key: Q,
                     "data-label": e.t(B, A)
                   }, p(a(pe[Q])), 9, nk))), 128))
@@ -14815,7 +14824,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
               e.record.notes && e.record.notes !== e.record.description ? (f(), y("p", sk, p(e.record.notes), 1)) : N("", !0)
             ]),
             g("dl", null, [
-              (f(!0), y(K, null, ve(S.value, ([pe, _, W]) => (f(), y("div", { key: pe }, [
+              (f(!0), y(G, null, ve(S.value, ([pe, _, W]) => (f(), y("div", { key: pe }, [
                 g("dt", null, p(e.t(_, W)), 1),
                 g("dd", null, p(a(e.record[pe])), 1)
               ]))), 128))
@@ -14839,7 +14848,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
     return (t, n) => {
       const l = _u("OpValue", !0);
       return e.value == null || e.value === "" || typeof e.value == "object" && !Object.keys(e.value).length ? (f(), y("span", dk, p("—"))) : Array.isArray(e.value) ? (f(), y("ol", ck, [
-        (f(!0), y(K, null, ve(e.value, (a, i) => (f(), y("li", { key: i }, [
+        (f(!0), y(G, null, ve(e.value, (a, i) => (f(), y("li", { key: i }, [
           a && typeof a == "object" ? (f(), y("details", fk, [
             g("summary", null, p(a.title || a.name || a.subject || a.number || e.t("ردیف", "Row") + " " + (i + 1)), 1),
             F(l, {
@@ -14853,7 +14862,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
           }, null, 8, ["value", "t"]))
         ]))), 128))
       ])) : e.value && typeof e.value == "object" ? (f(), y("dl", vk, [
-        (f(!0), y(K, null, ve(e.value, (a, i) => (f(), y(K, { key: i }, [
+        (f(!0), y(G, null, ve(e.value, (a, i) => (f(), y(G, { key: i }, [
           g("dt", null, p(E(_t)(i, e.t)), 1),
           g("dd", null, [
             F(l, {
@@ -14887,7 +14896,7 @@ const $0 = { class: "wide wallet-order" }, E0 = { class: "op-fields" }, I0 = { k
       return l.filter((a) => Object.keys(a.fields).length);
     });
     return (l, a) => (f(), y("div", pk, [
-      (f(!0), y(K, null, ve(n.value, (i) => (f(), y("details", {
+      (f(!0), y(G, null, ve(n.value, (i) => (f(), y("details", {
         class: "record-group",
         key: i.name,
         open: i === n.value[0]
@@ -14953,7 +14962,7 @@ const yk = {
       }, [
         s.value ? (f(), y("p", yk, p(s.value), 1)) : N("", !0),
         (c = a.value) != null && c.length ? (f(), y("div", bk, [
-          (f(!0), y(K, null, ve(a.value, (v, m) => (f(), y("button", {
+          (f(!0), y(G, null, ve(a.value, (v, m) => (f(), y("button", {
             type: "button",
             disabled: e.busy,
             key: m,
@@ -15141,13 +15150,13 @@ const yk = {
       }, 3e4);
     }), Ot(() => {
       M++, L.disconnect(), clearInterval(U);
-    }), (V, $) => (f(), y(K, null, [
+    }), (V, $) => (f(), y(G, null, [
       o.value ? (f(), y("p", Ok, p(o.value), 1)) : N("", !0),
       g("div", {
         class: rt(["inbox", { reading: l.value }])
       }, [
         g("aside", null, [
-          (f(!0), y(K, null, ve(n.value, (O) => {
+          (f(!0), y(G, null, ve(n.value, (O) => {
             var Z;
             return f(), y("button", {
               type: "button",
@@ -15221,13 +15230,13 @@ const yk = {
                 g("label", null, [
                   J(p(e.t("مسئول جدید", "New assignee")), 1),
                   F(ot, null, {
-                    default: G(() => [
+                    default: K(() => [
                       Se(g("select", {
                         "onUpdate:modelValue": $[2] || ($[2] = (O) => _.value = O),
                         name: "assigneeId"
                       }, [
                         g("option", jk, p(e.t("انتخاب همکار", "Select staff")), 1),
-                        (f(!0), y(K, null, ve(pe.value, (O) => (f(), y("option", {
+                        (f(!0), y(G, null, ve(pe.value, (O) => (f(), y("option", {
                           key: O.id,
                           value: O.id
                         }, p(O.label), 9, zk))), 128))
@@ -15258,12 +15267,12 @@ const yk = {
               g("label", null, [
                 J(p(e.t("دسته", "Category")), 1),
                 F(ot, null, {
-                  default: G(() => [
+                  default: K(() => [
                     Se(g("select", {
                       name: "category",
                       "onUpdate:modelValue": $[6] || ($[6] = (O) => ue.value.category = O)
                     }, [
-                      (f(), y(K, null, ve(Q, (O, Z) => g("option", { value: Z }, p(e.t(O, Z)), 9, Gk)), 64))
+                      (f(), y(G, null, ve(Q, (O, Z) => g("option", { value: Z }, p(e.t(O, Z)), 9, Gk)), 64))
                     ], 512), [
                       [vt, ue.value.category]
                     ])
@@ -15274,12 +15283,12 @@ const yk = {
               g("label", null, [
                 J(p(e.t("اولویت", "Priority")), 1),
                 F(ot, null, {
-                  default: G(() => [
+                  default: K(() => [
                     Se(g("select", {
                       name: "priority",
                       "onUpdate:modelValue": $[7] || ($[7] = (O) => ue.value.priority = O)
                     }, [
-                      (f(), y(K, null, ve(["Low", "Normal", "High", "Urgent"], (O) => g("option", { value: O }, p(S(O)), 9, _k)), 64))
+                      (f(), y(G, null, ve(["Low", "Normal", "High", "Urgent"], (O) => g("option", { value: O }, p(S(O)), 9, _k)), 64))
                     ], 512), [
                       [vt, ue.value.priority]
                     ])
@@ -15300,13 +15309,13 @@ const yk = {
             class: "history",
             role: "log"
           }, [
-            (f(!0), y(K, null, ve(l.value.messages, (O) => (f(), y("article", {
+            (f(!0), y(G, null, ve(l.value.messages, (O) => (f(), y("article", {
               key: O.id,
               class: rt({ out: O.author === "Support", note: O.isInternal })
             }, [
               g("b", null, p(O.authorName) + " " + p(O.isInternal ? e.t("· داخلی", "· Internal") : ""), 1),
               g("p", Yk, p(O.text), 1),
-              (f(!0), y(K, null, ve(E(pc)(O), (Z, Ne) => (f(), y("a", {
+              (f(!0), y(G, null, ve(E(pc)(O), (Z, Ne) => (f(), y("a", {
                 key: Z,
                 href: C("download", l.value.ticket.id) + "&file=" + encodeURIComponent(Z.slice(6)),
                 download: ""
@@ -15422,7 +15431,7 @@ const yk = {
       onFocusout: d[3] || (d[3] = (r) => i.value = !1),
       onKeydown: St(s, ["esc"])
     }, {
-      default: G(() => [
+      default: K(() => [
         J(p(e.message), 1)
       ]),
       _: 1
@@ -15487,7 +15496,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
           variant: "outline",
           onClick: w[0] || (w[0] = (S) => m("Phone"))
         }, {
-          default: G(() => {
+          default: K(() => {
             var S;
             return [
               J(p(e.t("تلفن‌ها", "Phones")) + " (" + p(((S = e.customer.phones) == null ? void 0 : S.length) || 0) + ")", 1)
@@ -15500,7 +15509,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
           variant: "outline",
           onClick: w[1] || (w[1] = (S) => m("Address"))
         }, {
-          default: G(() => {
+          default: K(() => {
             var S;
             return [
               J(p(e.t("نشانی‌ها", "Addresses")) + " (" + p(((S = e.customer.addresses) == null ? void 0 : S.length) || 0) + ")", 1)
@@ -15532,20 +15541,20 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
         views: ["table", "cards"],
         locale: e.t("fa", "en")
       }, {
-        toolbar: G(() => [
+        toolbar: K(() => [
           e.write ? (f(), ee(it, {
             key: 0,
             class: "add-action",
             disabled: o.value,
             onClick: w[4] || (w[4] = (S) => h())
           }, {
-            default: G(() => [
+            default: K(() => [
               J(p(e.t("افزودن", "Add")), 1)
             ]),
             _: 1
           }, 8, ["disabled"])) : N("", !0)
         ]),
-        actions: G(({ row: S }) => [
+        actions: K(({ row: S }) => [
           g("div", vw, [
             F(Ut, {
               icon: "pencil",
@@ -15569,7 +15578,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
           a.value = null, s.value = "";
         })
       }), {
-        default: G(() => [
+        default: K(() => [
           g("form", {
             onSubmit: w[17] || (w[17] = Ue((S) => b(a.value), ["prevent"]))
           }, [
@@ -15577,13 +15586,13 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               key: 0,
               tone: "danger"
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(s.value), 1)
               ]),
               _: 1
             })) : N("", !0),
             g("div", mw, [
-              d.value ? (f(), y(K, { key: 0 }, [
+              d.value ? (f(), y(G, { key: 0 }, [
                 F(dt, {
                   modelValue: a.value.number,
                   "onUpdate:modelValue": w[5] || (w[5] = (S) => a.value.number = S),
@@ -15605,12 +15614,12 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                   modelValue: a.value.isPrimary,
                   "onUpdate:modelValue": w[7] || (w[7] = (S) => a.value.isPrimary = S)
                 }, {
-                  default: G(() => [
+                  default: K(() => [
                     J(p(e.t("شماره اصلی", "Primary number")), 1)
                   ]),
                   _: 1
                 }, 8, ["modelValue"])
-              ], 64)) : (f(), y(K, { key: 1 }, [
+              ], 64)) : (f(), y(G, { key: 1 }, [
                 F(dt, {
                   modelValue: a.value.title,
                   "onUpdate:modelValue": w[8] || (w[8] = (S) => a.value.title = S),
@@ -15668,7 +15677,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                   modelValue: a.value.isMain,
                   "onUpdate:modelValue": w[14] || (w[14] = (S) => a.value.isMain = S)
                 }, {
-                  default: G(() => [
+                  default: K(() => [
                     J(p(e.t("نشانی اصلی", "Main address")), 1)
                   ]),
                   _: 1
@@ -15686,7 +15695,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               type: "submit",
               busy: o.value
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(e.t("ذخیره", "Save")), 1)
               ]),
               _: 1
@@ -15698,7 +15707,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                 a.value = null, s.value = "";
               })
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(e.t("انصراف", "Cancel")), 1)
               ]),
               _: 1
@@ -15767,7 +15776,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
           ])
         ], 8, gw),
         e.max > 1 && ((r = n.value) != null && r.length) ? (f(), y("div", yw, [
-          (f(!0), y(K, null, ve(n.value, (c, v) => (f(), y("button", {
+          (f(!0), y(G, null, ve(n.value, (c, v) => (f(), y("button", {
             key: v,
             type: "button",
             disabled: e.disabled,
@@ -15923,7 +15932,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
         class: "wide"
       }, [
         g("legend", null, p(E(_t)(e.field, e.t)), 1),
-        (h = i.value.items) != null && h.enum ? (f(!0), y(K, { key: 0 }, ve(i.value.items.enum, (k) => {
+        (h = i.value.items) != null && h.enum ? (f(!0), y(G, { key: 0 }, ve(i.value.items.enum, (k) => {
           var w;
           return f(), y("label", {
             key: k,
@@ -15936,8 +15945,8 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
             }, null, 40, Iw),
             J(p(k), 1)
           ]);
-        }), 128)) : (f(), y(K, { key: 1 }, [
-          (f(!0), y(K, null, ve(a.value, (k, w) => (f(), y("fieldset", {
+        }), 128)) : (f(), y(G, { key: 1 }, [
+          (f(!0), y(G, null, ve(a.value, (k, w) => (f(), y("fieldset", {
             class: "nested-row",
             key: w
           }, [
@@ -15968,7 +15977,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
       ], 8, Ew)) : i.value.properties ? (f(), y("fieldset", Pw, [
         g("legend", null, p(E(_t)(e.field, e.t)), 1),
         a.value ? (f(), y("div", Tw, [
-          (f(!0), y(K, null, ve(i.value.properties, (k, w) => {
+          (f(!0), y(G, null, ve(i.value.properties, (k, w) => {
             var S;
             return f(), ee(m, {
               key: w,
@@ -16019,21 +16028,21 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
           e.required ? (f(), y("b", Rw, " *")) : N("", !0)
         ]),
         o.value ? (f(), ee(ot, { key: 0 }, {
-          default: G(() => [
+          default: K(() => [
             Se(g("select", {
               name: e.field,
               "onUpdate:modelValue": v[4] || (v[4] = (k) => a.value = k),
               required: e.required
             }, [
               v[8] || (v[8] = g("option", { value: "" }, "—", -1)),
-              (f(!0), y(K, null, ve(o.value, (k) => (f(), y("option", { value: k }, p(e.t(s[k] || k, k)), 9, Mw))), 256))
+              (f(!0), y(G, null, ve(o.value, (k) => (f(), y("option", { value: k }, p(e.t(s[k] || k, k)), 9, Mw))), 256))
             ], 8, qw), [
               [vt, a.value]
             ])
           ]),
           _: 1
         })) : i.value.type === "boolean" ? (f(), ee(ot, { key: 1 }, {
-          default: G(() => [
+          default: K(() => [
             Se(g("select", {
               name: e.field,
               "onUpdate:modelValue": v[5] || (v[5] = (k) => a.value = k),
@@ -16131,7 +16140,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
     };
     return tt(() => s()), (c, v) => {
       var m;
-      return f(), y(K, null, [
+      return f(), y(G, null, [
         i.value ? (f(), y("p", Bw, p(i.value), 1)) : N("", !0),
         t.value ? (f(), y("div", jw, [
           g("p", null, p(e.t(
@@ -16182,14 +16191,14 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               ])
             ]),
             g("div", Ww, [
-              (f(!0), y(K, null, ve(t.value.available, (h) => (f(), ee(Un, {
+              (f(!0), y(G, null, ve(t.value.available, (h) => (f(), ee(Un, {
                 class: "check",
                 key: h,
                 modelValue: n.value.scopes,
                 "onUpdate:modelValue": v[3] || (v[3] = (b) => n.value.scopes = b),
                 value: h
               }, {
-                default: G(() => [
+                default: K(() => [
                   J(p(e.t(
                     (h.endsWith(".read") ? "خواندن " : "نوشتن ") + (r[h.split(".")[0]] || h),
                     h
@@ -16198,7 +16207,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                 _: 2
               }, 1032, ["modelValue", "value"]))), 128))
             ]),
-            (f(!0), y(K, null, ve(n.value.scopes.filter((h) => !t.value.available.includes(h)), (h) => (f(), y("small", null, p(h) + " · " + p(e.t("ماژول غیرفعال", "Inactive module")), 1))), 256)),
+            (f(!0), y(G, null, ve(n.value.scopes.filter((h) => !t.value.available.includes(h)), (h) => (f(), y("small", null, p(h) + " · " + p(e.t("ماژول غیرفعال", "Inactive module")), 1))), 256)),
             g("button", {
               disabled: o.value || !n.value.scopes.length
             }, [
@@ -16252,14 +16261,14 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
             g("label", null, [
               J(p(e.t("نقش", "Role")), 1),
               F(ot, null, {
-                default: G(() => [
+                default: K(() => [
                   Se(g("select", {
                     name: "roleId",
                     "onUpdate:modelValue": v[8] || (v[8] = (h) => l.value.roleId = h),
                     required: ""
                   }, [
                     v[12] || (v[12] = g("option", { value: "" }, "—", -1)),
-                    (f(!0), y(K, null, ve(t.value.roles, (h) => (f(), y("option", {
+                    (f(!0), y(G, null, ve(t.value.roles, (h) => (f(), y("option", {
                       value: h.id
                     }, p(h.name), 9, _w))), 256))
                   ], 512), [
@@ -16274,7 +16283,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               modelValue: l.value.active,
               "onUpdate:modelValue": v[9] || (v[9] = (h) => l.value.active = h)
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(e.t("دسترسی فعال", "Enabled")), 1)
               ]),
               _: 1
@@ -16296,7 +16305,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
           ], 32)) : N("", !0),
           !t.value.roles.length && !n.value ? (f(), y("p", Yw, p(e.t("برای افزودن همکار، ابتدا یک نقش بسازید و دسترسی‌های آن را مشخص کنید.", "Create a role before adding staff.")), 1)) : N("", !0),
           t.value.roles.length ? (f(), y("h3", Xw, p(e.t("نقش‌ها", "Roles")), 1)) : N("", !0),
-          (f(!0), y(K, null, ve(t.value.roles, (h) => (f(), y("div", {
+          (f(!0), y(G, null, ve(t.value.roles, (h) => (f(), y("div", {
             key: h.id,
             class: "op-actions"
           }, [
@@ -16326,7 +16335,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
             ], 8, Qw)
           ]))), 128)),
           t.value.members.length ? (f(), y("h3", eC, p(e.t("همکاران", "Staff")), 1)) : N("", !0),
-          (f(!0), y(K, null, ve(t.value.members, (h) => {
+          (f(!0), y(G, null, ve(t.value.members, (h) => {
             var b;
             return f(), y("div", tC, [
               g("bdi", null, p(h.email), 1),
@@ -16348,7 +16357,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               "آخرین تغییرات دسترسی و عملیات همکاران",
               "Recent access changes and staff activity"
             )), 1),
-            (f(!0), y(K, null, ve(t.value.events, (h) => {
+            (f(!0), y(G, null, ve(t.value.events, (h) => {
               var b;
               return f(), y("div", aC, [
                 g("time", null, p(new Date(h.at * 1e3).toLocaleString(e.t("fa-IR", "en"))), 1),
@@ -16804,13 +16813,13 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
             disabled: r.value,
             onClick: Ue(He, ["stop", "prevent"])
           }, {
-            default: G(() => [
+            default: K(() => [
               F(De, { name: "chevron-left" })
             ]),
             _: 1
           }, 8, ["icon-label", "disabled"])) : N("", !0)
         ]),
-        m.value ? (f(), y(K, { key: 0 }, [
+        m.value ? (f(), y(G, { key: 0 }, [
           e.module === "identity" ? (f(), ee(iC, {
             key: 0,
             t: E(n)
@@ -16836,11 +16845,11 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               J(p(E(n)("خروج سایر نشست‌ها", "End other sessions")), 1)
             ])) : N("", !0)
           ])) : N("", !0),
-          C.value ? (f(), y(K, { key: 2 }, [
+          C.value ? (f(), y(G, { key: 2 }, [
             g("div", uC, [
               e.module === "payment" && C.value === H.value && !d.value ? (f(), y("div", dC, [
                 F(ot, null, {
-                  default: G(() => [
+                  default: K(() => [
                     Se(g("select", {
                       "onUpdate:modelValue": I[3] || (I[3] = (Pe) => o.value.purpose = Pe),
                       disabled: r.value,
@@ -16859,7 +16868,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               ])) : N("", !0),
               pe.value && !d.value ? (f(), y("div", pC, [
                 F(ot, null, {
-                  default: G(() => [
+                  default: K(() => [
                     g("select", {
                       class: "resource-list",
                       value: i.value,
@@ -16867,7 +16876,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                       "aria-label": E(n)("نوع فهرست", "List type"),
                       onChange: I[5] || (I[5] = (Pe) => Ne(Pe.target.value))
                     }, [
-                      (f(!0), y(K, null, ve(ue.value, (Pe) => (f(), y("option", {
+                      (f(!0), y(G, null, ve(ue.value, (Pe) => (f(), y("option", {
                         key: Pe.key,
                         value: Pe.key
                       }, p(Pe.title), 9, gC))), 128))
@@ -16881,7 +16890,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                   disabled: r.value,
                   onClick: I[6] || (I[6] = (Pe) => Re(Z.value))
                 }, {
-                  default: G(() => [
+                  default: K(() => [
                     F(De, { name: "plus" }),
                     J(p(Z.value.title), 1)
                   ]),
@@ -16889,14 +16898,14 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                 }, 8, ["disabled"])) : N("", !0)
               ])) : N("", !0),
               g("div", yC, [
-                kt.value ? N("", !0) : (f(), y(K, { key: 0 }, [
-                  (f(!0), y(K, null, ve(pe.value && C.value !== H.value ? ie.value.filter((Pe) => Pe === Z.value) : ie.value, (Pe) => (f(), ee(it, {
+                kt.value ? N("", !0) : (f(), y(G, { key: 0 }, [
+                  (f(!0), y(G, null, ve(pe.value && C.value !== H.value ? ie.value.filter((Pe) => Pe === Z.value) : ie.value, (Pe) => (f(), ee(it, {
                     class: "add-action",
                     key: Pe.key,
                     disabled: r.value,
                     onClick: (We) => Re(Pe)
                   }, {
-                    default: G(() => [
+                    default: K(() => [
                       F(De, {
                         name: "plus",
                         size: 16
@@ -16932,12 +16941,12 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               drawer: "",
               title: E(n)("فیلتر همهٔ صفحات", "Filter all pages")
             }, {
-              default: G(() => [
+              default: K(() => [
                 g("form", {
                   class: "server-query",
                   onSubmit: I[10] || (I[10] = Ue((Pe) => Ve(), ["prevent"]))
                 }, [
-                  (f(!0), y(K, null, ve(Te.value, (Pe) => (f(), ee(Pa, {
+                  (f(!0), y(G, null, ve(Te.value, (Pe) => (f(), ee(Pa, {
                     key: Pe.name,
                     schema: Pe.schema,
                     doc: l.value,
@@ -16949,7 +16958,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                   }, null, 8, ["schema", "doc", "field", "modelValue", "onUpdate:modelValue", "path", "t"]))), 128)),
                   g("div", wC, [
                     F(it, { type: "submit" }, {
-                      default: G(() => [
+                      default: K(() => [
                         J(p(E(n)("اعمال فیلتر", "Apply")), 1)
                       ]),
                       _: 1
@@ -16969,14 +16978,14 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                 Pe || He();
               })
             }), {
-              default: G(() => {
+              default: K(() => {
                 var Pe;
                 return [
                   U.value && c.value ? (f(), ee(E(dl), {
                     key: 0,
                     tone: "danger"
                   }, {
-                    default: G(() => [
+                    default: K(() => [
                       J(p(c.value), 1)
                     ]),
                     _: 1
@@ -16996,13 +17005,13 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                     Se(g("label", null, [
                       J(p(E(n)("عملیات", "Action")), 1),
                       F(ot, null, {
-                        default: G(() => [
+                        default: K(() => [
                           g("select", {
                             value: i.value,
                             disabled: r.value,
                             onChange: I[12] || (I[12] = (We) => re(a.value.find((At) => At.key === We.target.value)))
                           }, [
-                            (f(!0), y(K, null, ve(a.value, (We) => (f(), y("option", {
+                            (f(!0), y(G, null, ve(a.value, (We) => (f(), y("option", {
                               key: We.key,
                               value: We.key
                             }, p(We.title), 9, EC))), 128))
@@ -17018,7 +17027,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                       disabled: r.value,
                       class: "op-fields"
                     }, [
-                      (f(!0), y(K, null, ve(C.value.params.filter((We) => !(_.value && We.in === "path") && (!te.value || !["pageNumber", "pageSize"].includes(We.name))), (We) => (f(), ee(Pa, {
+                      (f(!0), y(G, null, ve(C.value.params.filter((We) => !(_.value && We.in === "path") && (!te.value || !["pageNumber", "pageSize"].includes(We.name))), (We) => (f(), ee(Pa, {
                         key: We.name,
                         schema: We.schema,
                         doc: l.value,
@@ -17046,7 +17055,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                         "onUpdate:modelValue": I[14] || (I[14] = (We) => s.value = We),
                         t: E(n)
                       }, null, 8, ["modelValue", "t"])) : N("", !0),
-                      (f(!0), y(K, null, ve(L.value || R.value ? {} : Q.value ? Object.fromEntries(Object.entries(C.value.schema.properties).filter(([We]) => ["drafts", "date", "description", "discount"].includes(We))) : C.value.schema.properties, (We, At) => {
+                      (f(!0), y(G, null, ve(L.value || R.value ? {} : Q.value ? Object.fromEntries(Object.entries(C.value.schema.properties).filter(([We]) => ["drafts", "date", "description", "discount"].includes(We))) : C.value.schema.properties, (We, At) => {
                         var Vs;
                         return Se((f(), ee(Pa, {
                           key: "b" + At,
@@ -17094,7 +17103,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                       tone: C.value.method === "delete" ? "danger" : "primary",
                       busy: r.value
                     }, {
-                      default: G(() => [
+                      default: K(() => [
                         J(p(r.value ? E(n)("در حال اجرا…", "Working…") : C.value.title), 1)
                       ]),
                       _: 1
@@ -17112,7 +17121,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               base: ke.value,
               t: E(n),
               write: E(x)
-            }, null, 8, ["initial", "base", "t", "write"])) : Y.value && !d.value ? (f(), y(K, { key: 2 }, [
+            }, null, 8, ["initial", "base", "t", "write"])) : Y.value && !d.value ? (f(), y(G, { key: 2 }, [
               te.value && Y.value.length ? (f(), y("small", VC, p(E(n)("جست‌وجو و مرتب‌سازی در صفحهٔ فعلی", "Search and sort this page.")), 1)) : N("", !0),
               oe.value.length ? (f(), ee(cl, {
                 key: i.value + Oe.value,
@@ -17126,7 +17135,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                 "storage-key": e.anchor + "-" + i.value,
                 locale: E(n)("fa", "en")
               }, {
-                actions: G(({ row: Pe }) => [
+                actions: K(({ row: Pe }) => [
                   O.value ? (f(), ee(Ut, {
                     key: 0,
                     icon: "pencil",
@@ -17155,13 +17164,13 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
                   C.value.params.some((Pe) => Pe.name === "pageSize") ? (f(), y("label", MC, [
                     J(p(E(n)("ردیف", "Rows")) + " ", 1),
                     F(ot, null, {
-                      default: G(() => [
+                      default: K(() => [
                         Se(g("select", {
                           "onUpdate:modelValue": I[18] || (I[18] = (Pe) => o.value.pageSize = Pe),
                           disabled: r.value,
                           onChange: I[19] || (I[19] = (Pe) => Je(1 - Oe.value))
                         }, [
-                          (f(), y(K, null, ve([10, 20, 50, 100], (Pe) => g("option", {
+                          (f(), y(G, null, ve([10, 20, 50, 100], (Pe) => g("option", {
                             key: Pe,
                             value: Pe
                           }, p(Pe.toLocaleString(E(n)("fa", "en"))), 9, LC)), 64))
@@ -17189,7 +17198,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               ])) : N("", !0)
             ], 64)) : N("", !0),
             he.value.length ? (f(), y("div", UC, [
-              (f(!0), y(K, null, ve(he.value, (Pe) => (f(), y("button", {
+              (f(!0), y(G, null, ve(he.value, (Pe) => (f(), y("button", {
                 class: "link",
                 onClick: (We) => fe(Pe)
               }, p(Pe[4]), 9, FC))), 256))
@@ -17221,8 +17230,8 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
               value: d.value ?? u.value,
               t: E(n)
             }, null, 8, ["value", "t"])) : N("", !0),
-            (gt = u.value) != null && gt.ticket ? (f(!0), y(K, { key: 9 }, ve(u.value.messages, (Pe) => (f(), y(K, null, [
-              (f(!0), y(K, null, ve(E(pc)(Pe), (We, At) => (f(), y("a", {
+            (gt = u.value) != null && gt.ticket ? (f(!0), y(G, { key: 9 }, ve(u.value.messages, (Pe) => (f(), y(G, null, [
+              (f(!0), y(G, null, ve(E(pc)(Pe), (We, At) => (f(), y("a", {
                 key: We,
                 href: ke.value + "/tickets/download?id=" + encodeURIComponent(u.value.ticket.id) + "&file=" + encodeURIComponent(We.slice(6)),
                 download: ""
@@ -17230,7 +17239,7 @@ const cw = { class: "contacts" }, fw = { class: "op-actions" }, vw = { class: "p
             ], 64))), 256)) : N("", !0),
             e.module === "payment" && ((Qt = Le.value) == null ? void 0 : Qt.status) === 3 && E(x) ? (f(), y("p", zC, p(E(n)("برای استرداد، مرجع پرداخت و مبلغ را با پنل درگاه سپ تطبیق دهید و بازپرداخت را همان‌جا انجام دهید. استرداد خودکار در دسترس نیست.", "Verify the reference and amount in the SEP dashboard and issue the refund there. Automatic refunds are unavailable.")), 1)) : N("", !0),
             Le.value ? (f(), y("div", HC, [
-              (f(!0), y(K, null, ve(ye.value, (Pe) => (f(), y("button", {
+              (f(!0), y(G, null, ve(ye.value, (Pe) => (f(), y("button", {
                 "data-action": Pe.key,
                 key: Pe.key,
                 disabled: r.value,
@@ -17338,19 +17347,19 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         "storage-key": "places-" + e.depth,
         "aria-busy": a.value
       }, {
-        toolbar: G(() => [
+        toolbar: K(() => [
           F(it, {
             class: "add-action",
             disabled: a.value,
             onClick: x[2] || (x[2] = (C) => k())
           }, {
-            default: G(() => [
+            default: K(() => [
               J(p(e.t("افزودن", "Add")), 1)
             ]),
             _: 1
           }, 8, ["disabled"])
         ]),
-        actions: G(({ row: C }) => [
+        actions: K(({ row: C }) => [
           g("div", YC, [
             F(Ut, {
               icon: "pencil",
@@ -17377,7 +17386,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         ],
         title: c.value.title
       }, {
-        default: G(() => [
+        default: K(() => [
           g("form", {
             onSubmit: Ue(w, ["prevent"])
           }, [
@@ -17385,12 +17394,12 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               key: 0,
               tone: "danger"
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(i.value), 1)
               ]),
               _: 1
             })) : N("", !0),
-            d.value ? (f(), y("p", XC, p(s.value.name) + " · " + p(e.t("این رکورد حذف شود؟", "Delete this record?")), 1)) : (f(), y(K, { key: 2 }, [
+            d.value ? (f(), y("p", XC, p(s.value.name) + " · " + p(e.t("این رکورد حذف شود؟", "Delete this record?")), 1)) : (f(), y(G, { key: 2 }, [
               F(dt, {
                 modelValue: s.value.name,
                 "onUpdate:modelValue": x[3] || (x[3] = (C) => s.value.name = C),
@@ -17424,7 +17433,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               tone: d.value ? "danger" : "primary",
               busy: a.value
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(d.value ? e.t("تأیید حذف", "Confirm deletion") : e.t("ثبت موقعیت", "Save location")), 1)
               ]),
               _: 1
@@ -17664,7 +17673,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           modelValue: x.value,
           "onUpdate:modelValue": le[2] || (le[2] = (fe) => x.value = fe)
         }, {
-          default: G(() => [
+          default: K(() => [
             J(p(e.t("دسترسی عمومی", "Public")), 1)
           ]),
           _: 1
@@ -17712,7 +17721,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         "onUpdate:modelValue": le[10] || (le[10] = (fe) => ue.value = fe),
         title: e.t("مدیریت پوشه‌ها", "Manage folders")
       }, {
-        default: G(() => [
+        default: K(() => [
           g("form", {
             class: "staff-card-form",
             onSubmit: Ue(V, ["prevent"])
@@ -17723,14 +17732,14 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             ])) : H.value === "move" ? (f(), y("label", bS, [
               J(p(e.t("مقصد", "Destination")), 1),
               F(ot, null, {
-                default: G(() => [
+                default: K(() => [
                   Se(g("select", {
                     "onUpdate:modelValue": le[8] || (le[8] = (fe) => ie.value = fe),
                     dir: "ltr",
                     class: "folder-path"
                   }, [
                     g("option", kS, p(e.t("ریشه", "Root")), 1),
-                    (f(!0), y(K, null, ve(pe.value, (fe) => (f(), y("option", { key: fe }, p(fe), 1))), 128))
+                    (f(!0), y(G, null, ve(pe.value, (fe) => (f(), y("option", { key: fe }, p(fe), 1))), 128))
                   ], 512), [
                     [vt, ie.value]
                   ])
@@ -17758,7 +17767,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         class: "folder-strip",
         "aria-label": e.t("پوشه‌ها", "Folders")
       }, [
-        (f(!0), y(K, null, ve(["", ...W.value, ..._.value], (fe) => (f(), y("button", {
+        (f(!0), y(G, null, ve(["", ...W.value, ..._.value], (fe) => (f(), y("button", {
           type: "button",
           "aria-pressed": r.value === fe,
           disabled: v.value,
@@ -17784,13 +17793,13 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         g("label", null, [
           J(p(e.t("پوشه", "Folder")), 1),
           F(ot, null, {
-            default: G(() => [
+            default: K(() => [
               Se(g("select", {
                 "onUpdate:modelValue": le[12] || (le[12] = (fe) => r.value = fe),
                 onChange: le[13] || (le[13] = (fe) => Q(r.value))
               }, [
                 g("option", $S, p(e.t("همه", "All")), 1),
-                (f(!0), y(K, null, ve(pe.value, (fe) => (f(), y("option", { key: fe }, p(fe), 1))), 128))
+                (f(!0), y(G, null, ve(pe.value, (fe) => (f(), y("option", { key: fe }, p(fe), 1))), 128))
               ], 544), [
                 [vt, r.value]
               ])
@@ -17802,7 +17811,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           modelValue: c.value,
           "onUpdate:modelValue": le[14] || (le[14] = (fe) => c.value = fe)
         }, {
-          default: G(() => [
+          default: K(() => [
             J(p(e.t("بدون ارجاع", "Unlinked")), 1)
           ]),
           _: 1
@@ -17812,7 +17821,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       m.value && !b.value && !ue.value ? (f(), y("p", IS, p(m.value), 1)) : N("", !0),
       g("p", OS, p(v.value ? e.t("در حال پردازش…", "Working…") : h.value), 1),
       g("div", AS, [
-        (f(!0), y(K, null, ve(l.value, (fe) => (f(), y("button", {
+        (f(!0), y(G, null, ve(l.value, (fe) => (f(), y("button", {
           key: fe.id,
           type: "button",
           class: "asset",
@@ -17849,7 +17858,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
         "onUpdate:modelValue": le[24] || (le[24] = (fe) => b.value = fe),
         title: e.t("مشخصات فایل", "File details")
       }, {
-        default: G(() => [
+        default: K(() => [
           k.value ? (f(), y("form", {
             key: 0,
             onSubmit: le[23] || (le[23] = Ue((fe) => He(), ["prevent"]))
@@ -17883,7 +17892,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               "onUpdate:modelValue": le[21] || (le[21] = (fe) => k.value.public = fe),
               disabled: !!k.value.references
             }, {
-              default: G(() => [
+              default: K(() => [
                 J(p(e.t("دسترسی عمومی", "Public")), 1)
               ]),
               _: 1
@@ -17914,7 +17923,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
   emits: ["pick"],
   setup(e, { emit: t }) {
     const n = T(!1), l = t, a = document.body.dataset.media !== "false";
-    return (i, o) => a ? (f(), y(K, { key: 0 }, [
+    return (i, o) => a ? (f(), y(G, { key: 0 }, [
       g("button", {
         type: "button",
         class: "link",
@@ -17926,7 +17935,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           "onUpdate:modelValue": o[2] || (o[2] = (s) => n.value = s),
           title: e.label
         }, {
-          default: G(() => [
+          default: K(() => [
             n.value ? (f(), ee(yc, {
               key: 0,
               t: e.t,
@@ -18141,7 +18150,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
     }, [
       g("summary", null, p(t ? e.t("فهرست‌های فروشگاه", "Store menus") : e.t("محتوا و مجله", "Content and journal")), 1),
       g("nav", null, [
-        (f(!0), y(K, null, ve(t ? a : l, ($, O) => (f(), y("button", {
+        (f(!0), y(G, null, ve(t ? a : l, ($, O) => (f(), y("button", {
           "aria-pressed": O === (t ? c.value : r.value),
           onClick: (Z) => U(String(O))
         }, p($), 9, HS))), 256))
@@ -18168,7 +18177,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           ]),
           !_.value.length && !v.value ? (f(), y("p", _S, p(e.t("هنوز موردی برای نمایش نیست.", "No entries to display.")), 1)) : N("", !0),
           g("ul", null, [
-            (f(!0), y(K, null, ve(_.value, ($) => (f(), y("li", {
+            (f(!0), y(G, null, ve(_.value, ($) => (f(), y("li", {
               key: $.id,
               class: rt({ child: $.depth }),
               style: ln({ paddingInlineStart: Math.min($.depth, 5) * 14 + "px" })
@@ -18205,11 +18214,11 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               [Xe, d.value.title]
             ])
           ]),
-          t ? (f(), y(K, { key: 0 }, [
+          t ? (f(), y(G, { key: 0 }, [
             g("label", null, [
               J(p(e.t("نوع مقصد", "Destination type")), 1),
               F(ot, null, {
-                default: G(() => [
+                default: K(() => [
                   Se(g("select", {
                     name: "destination",
                     "onUpdate:modelValue": V[4] || (V[4] = ($) => d.value.kind = $),
@@ -18217,7 +18226,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
                       d.value.target = "", d.value.auto = !1;
                     })
                   }, [
-                    (f(), y(K, null, ve(l, ($, O) => g("option", { value: O }, p($), 9, ZS)), 64))
+                    (f(), y(G, null, ve(l, ($, O) => g("option", { value: O }, p($), 9, ZS)), 64))
                   ], 544), [
                     [vt, d.value.kind]
                   ])
@@ -18237,7 +18246,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
                 [Xe, d.value.target]
               ])
             ])) : N("", !0)
-          ], 64)) : (f(), y(K, { key: 1 }, [
+          ], 64)) : (f(), y(G, { key: 1 }, [
             g("label", null, [
               J(p(e.t(
                 "نامک • خالی بماند از عنوان ساخته می‌شود",
@@ -18259,7 +18268,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               }, null, 512), [
                 [Xe, d.value.link]
               ])
-            ])) : (f(), y(K, { key: 1 }, [
+            ])) : (f(), y(G, { key: 1 }, [
               g("label", null, [
                 J(p(e.t("خلاصه و توضیح جست‌وجو", "Summary and search description")), 1),
                 Se(g("textarea", {
@@ -18281,7 +18290,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
                 ])
               ])
             ], 64)),
-            r.value === "article" ? (f(), y(K, { key: 2 }, [
+            r.value === "article" ? (f(), y(G, { key: 2 }, [
               g("label", null, [
                 J(p(e.t("نویسنده", "Author")), 1),
                 Se(g("input", {
@@ -18308,7 +18317,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
             label: t ? e.t("والد", "Parent") : e.t("دستهٔ بالادست", "Parent topic"),
             options: [{ value: "", label: e.t("ریشه", "Root") }, ...pe.value.map(($) => ({ label: $.label, value: $.id }))]
           }, null, 8, ["modelValue", "label", "options"])) : N("", !0),
-          (t ? d.value.kind === "product" : ["collection", "article", "page"].includes(r.value)) ? (f(), y(K, { key: 3 }, [
+          (t ? d.value.kind === "product" : ["collection", "article", "page"].includes(r.value)) ? (f(), y(G, { key: 3 }, [
             g("div", tx, [
               Se(g("input", {
                 "onUpdate:modelValue": V[14] || (V[14] = ($) => b.value = $),
@@ -18336,7 +18345,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               options: W("product")
             }, null, 8, ["modelValue", "label", "options"]))
           ], 64)) : N("", !0),
-          t && !["group", "link"].includes(d.value.kind) ? (f(), y(K, { key: 4 }, [
+          t && !["group", "link"].includes(d.value.kind) ? (f(), y(G, { key: 4 }, [
             F(mn, {
               searchable: "",
               label: e.t("مقصد", "Destination"),
@@ -18355,16 +18364,16 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               J(p(e.t("افزودن خودکار زیردسته‌ها", "Include descendants")), 1)
             ])) : N("", !0)
           ], 64)) : N("", !0),
-          !t && r.value === "collection" ? (f(), y(K, { key: 5 }, [
-            (f(), y(K, null, ve(["category", "brand"], ($) => g("label", null, [
+          !t && r.value === "collection" ? (f(), y(G, { key: 5 }, [
+            (f(), y(G, null, ve(["category", "brand"], ($) => g("label", null, [
               J(p($ === "category" ? e.t("دستهٔ کالا", "Product category") : e.t("برند", "Brand")), 1),
               F(ot, null, {
-                default: G(() => [
+                default: K(() => [
                   Se(g("select", {
                     "onUpdate:modelValue": (O) => d.value[$] = O
                   }, [
                     V[26] || (V[26] = g("option", { value: "" }, "—", -1)),
-                    (f(!0), y(K, null, ve(W($), (O) => (f(), y("option", {
+                    (f(!0), y(G, null, ve(W($), (O) => (f(), y("option", {
                       value: O.value
                     }, p(O.label), 9, ix))), 256))
                   ], 8, ax), [
@@ -18393,7 +18402,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
               ])
             ])
           ], 64)) : N("", !0),
-          (f(!0), y(K, null, ve(t ? ["image", "icon"] : r.value === "banner" ? ["image", "mobile"] : ["image"], ($) => (f(), y("div", ox, [
+          (f(!0), y(G, null, ve(t ? ["image", "icon"] : r.value === "banner" ? ["image", "mobile"] : ["image"], ($) => (f(), y("div", ox, [
             d.value[$] ? (f(), y("img", {
               key: 0,
               width: "50",
@@ -18431,7 +18440,7 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
           ]),
           t ? N("", !0) : (f(), y("details", ux, [
             g("summary", null, p(e.t("زمان‌بندی به وقت دستگاه", "Schedule in device time")), 1),
-            (f(), y(K, null, ve(x, ($, O) => g("div", dx, [
+            (f(), y(G, null, ve(x, ($, O) => g("div", dx, [
               F(oi, {
                 modelValue: w.value[O],
                 "onUpdate:modelValue": (Z) => w.value[O] = Z,
@@ -18596,29 +18605,29 @@ const GC = jt("basket", "baskets", "سبدهای خرید", "Baskets", "/v1/api/
       "storage-key": "catalog-products",
       features: { actions: !0, filters: !0, hide: !0, persist: !0, density: !0, reorder: !0, pin: !0 }
     }, {
-      toolbar: G(() => [
+      toolbar: K(() => [
         F(it, {
           class: "add-action",
           onClick: k[0] || (k[0] = (w) => n())
         }, {
-          default: G(() => [
+          default: K(() => [
             J(p(e.t("افزودن کالا", "Add product")), 1)
           ]),
           _: 1
         })
       ]),
-      "cell-state": G(({ row: w }) => [
+      "cell-state": K(({ row: w }) => [
         g("span", {
           class: rt(["state-chip", w.source.item.isActive && w.source.item.isSellable && w.stock > 0 ? "success" : "warning"])
         }, p(w.state), 3)
       ]),
-      "cell-price": G(({ value: w }) => [
+      "cell-price": K(({ value: w }) => [
         J(p(E(a).format(w)), 1)
       ]),
-      "cell-stock": G(({ value: w }) => [
+      "cell-stock": K(({ value: w }) => [
         J(p(E(a).format(w)), 1)
       ]),
-      actions: G(({ row: w }) => [
+      actions: K(({ row: w }) => [
         g("div", zx, [
           E(s).has("ratings") ? (f(), ee(Ut, {
             key: 0,
@@ -18872,7 +18881,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
           "image-key": "photo",
           "image-alt-key": "title"
         }, {
-          actions: G(({ row: D }) => [
+          actions: K(({ row: D }) => [
             g("div", l$, [
               t ? (f(), ee(Ut, {
                 key: 0,
@@ -18904,7 +18913,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
           "onUpdate:modelValue": w[2] || (w[2] = (D) => r.value = D),
           title: e.t("پاسخ به دیدگاه", "Reply to review")
         }, {
-          default: G(() => {
+          default: K(() => {
             var D;
             return [
               g("form", {
@@ -19159,7 +19168,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
           ], 8, C$)
         ])) : (f(), y("div", g$, [
           F(ot, null, {
-            default: G(() => [
+            default: K(() => [
               g("select", {
                 class: "resource-list",
                 value: l.value,
@@ -19167,7 +19176,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 "aria-label": e.t("نوع فهرست", "List type"),
                 onChange: A[0] || (A[0] = (O) => ie(O.target.value))
               }, [
-                (f(), y(K, null, ve(t, ([O, Z]) => g("option", {
+                (f(), y(G, null, ve(t, ([O, Z]) => g("option", {
                   key: O,
                   value: O
                 }, p(Z), 9, b$)), 64))
@@ -19193,7 +19202,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
           class: "tax-grid",
           inert: u.value
         }, [
-          l.value !== "group" ? (f(), y(K, { key: 0 }, [
+          l.value !== "group" ? (f(), y(G, { key: 0 }, [
             o.value ? (f(), y("form", {
               key: o.value.id,
               class: "term-editor",
@@ -19228,12 +19237,12 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               l.value === "category" ? (f(), y("label", E$, [
                 J(p(e.t("والد", "Parent")), 1),
                 F(ot, null, {
-                  default: G(() => [
+                  default: K(() => [
                     Se(g("select", {
                       "onUpdate:modelValue": A[7] || (A[7] = (O) => o.value.parent = O)
                     }, [
                       g("option", I$, p(e.t("ریشه", "Root")), 1),
-                      (f(!0), y(K, null, ve(w.value, (O) => (f(), y("option", {
+                      (f(!0), y(G, null, ve(w.value, (O) => (f(), y("option", {
                         key: O.id,
                         disabled: R(O.id),
                         value: O.id
@@ -19276,15 +19285,15 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 }, null, 8, ["t", "label"]),
                 o.value.image ? (f(), y("small", P$, "media/taxonomy/" + p(o.value.image) + ".webp", 1)) : N("", !0),
                 o.value.icon ? (f(), y("small", T$, "media/icons/" + p(o.value.icon) + ".webp", 1)) : N("", !0)
-              ])) : (f(), y(K, { key: 2 }, [
+              ])) : (f(), y(G, { key: 2 }, [
                 g("label", null, [
                   J(p(e.t("نوع مقدار", "Value type")), 1),
                   F(ot, null, {
-                    default: G(() => [
+                    default: K(() => [
                       Se(g("select", {
                         "onUpdate:modelValue": A[12] || (A[12] = (O) => o.value.type = O)
                       }, [
-                        (f(), y(K, null, ve(n, ([O, Z]) => g("option", {
+                        (f(), y(G, null, ve(n, ([O, Z]) => g("option", {
                           key: O,
                           value: O
                         }, p(Z), 9, V$)), 64))
@@ -19323,7 +19332,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               locale: e.t("fa", "en"),
               onOpen: A[3] || (A[3] = (O) => H(O.id))
             }, {
-              actions: G(({ row: O }) => [
+              actions: K(({ row: O }) => [
                 F(Ut, {
                   icon: "pencil",
                   label: e.t("ویرایش", "Edit"),
@@ -19338,7 +19347,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               ]),
               _: 1
             }, 8, ["columns", "rows", "title", "locale"]))
-          ], 64)) : (f(), y(K, { key: 1 }, [
+          ], 64)) : (f(), y(G, { key: 1 }, [
             g("div", null, [
               g("form", {
                 class: "tax-search",
@@ -19353,7 +19362,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 g("button", null, p(e.t("جست‌وجو", "Find")), 1)
               ], 32),
               g("ul", null, [
-                (f(!0), y(K, null, ve(v.value, (O) => {
+                (f(!0), y(G, null, ve(v.value, (O) => {
                   var Z;
                   return f(), y("li", {
                     key: O.id
@@ -19386,12 +19395,12 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               g("label", null, [
                 J(p(e.t("برند", "Brand")), 1),
                 F(ot, null, {
-                  default: G(() => [
+                  default: K(() => [
                     Se(g("select", {
                       "onUpdate:modelValue": A[18] || (A[18] = (O) => h.value.brand = O)
                     }, [
                       A[22] || (A[22] = g("option", { value: "" }, "—", -1)),
-                      (f(!0), y(K, null, ve(S.value, (O) => (f(), y("option", {
+                      (f(!0), y(G, null, ve(S.value, (O) => (f(), y("option", {
                         key: O.id,
                         value: O.id
                       }, p(O.name), 9, D$))), 128))
@@ -19404,13 +19413,13 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               ]),
               w.value.length ? (f(), y("fieldset", U$, [
                 g("legend", null, p(e.t("دسته‌ها", "Categories")), 1),
-                (f(!0), y(K, null, ve(w.value, (O) => (f(), ee(Un, {
+                (f(!0), y(G, null, ve(w.value, (O) => (f(), ee(Un, {
                   key: O.id,
                   value: O.id,
                   modelValue: h.value.categories,
                   "onUpdate:modelValue": A[19] || (A[19] = (Z) => h.value.categories = Z)
                 }, {
-                  default: G(() => [
+                  default: K(() => [
                     J(p(O.name), 1)
                   ]),
                   _: 2
@@ -19419,12 +19428,12 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
               h.value.categories.length > 1 ? (f(), y("label", F$, [
                 J(p(e.t("دستهٔ اصلی", "Primary category")), 1),
                 F(ot, null, {
-                  default: G(() => [
+                  default: K(() => [
                     Se(g("select", {
                       required: "",
                       "onUpdate:modelValue": A[20] || (A[20] = (O) => h.value.primary = O)
                     }, [
-                      (f(!0), y(K, null, ve(w.value.filter(
+                      (f(!0), y(G, null, ve(w.value.filter(
                         (O) => h.value.categories.includes(O.id)
                       ), (O) => (f(), y("option", {
                         key: O.id,
@@ -19437,17 +19446,17 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                   _: 1
                 })
               ])) : N("", !0),
-              (f(!0), y(K, null, ve(x.value, (O) => (f(), y("label", {
+              (f(!0), y(G, null, ve(x.value, (O) => (f(), y("label", {
                 key: O.id
               }, [
                 J(p(O.name) + " ", 1),
                 O.type === "choice" || O.type === "boolean" ? (f(), ee(ot, { key: 0 }, {
-                  default: G(() => [
+                  default: K(() => [
                     Se(g("select", {
                       "onUpdate:modelValue": (Z) => h.value.values[O.id] = Z
                     }, [
                       A[23] || (A[23] = g("option", { value: "" }, "—", -1)),
-                      (f(!0), y(K, null, ve(O.type === "choice" ? O.options : ["true", "false"], (Z) => (f(), y("option", {
+                      (f(!0), y(G, null, ve(O.type === "choice" ? O.options : ["true", "false"], (Z) => (f(), y("option", {
                         key: Z,
                         value: Z
                       }, p(O.type === "boolean" ? Z === "true" ? e.t("بله", "Yes") : e.t("خیر", "No") : Z), 9, z$))), 128))
@@ -19546,7 +19555,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
         onSubmit: Ue(u, ["prevent"])
       }, [
         g("fieldset", { disabled: o.value }, [
-          (f(!0), y(K, null, ve(n.value.sections, (v, m) => (f(), y("div", {
+          (f(!0), y(G, null, ve(n.value.sections, (v, m) => (f(), y("div", {
             key: m,
             class: "section-row"
           }, [
@@ -19580,13 +19589,13 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
             ["article", "collection", "banner", "showcase"].includes(v.kind) ? (f(), y("label", eE, [
               J(p(e.t("منبع", "Source")) + " ", 1),
               F(ot, null, {
-                default: G(() => [
+                default: K(() => [
                   Se(g("select", {
                     "onUpdate:modelValue": (h) => v.target = h,
                     required: v.kind === "showcase"
                   }, [
                     g("option", nE, p(v.kind === "showcase" ? e.t("انتخاب مجموعه", "Choose a collection") : e.t("خودکار", "Automatic")), 1),
-                    (f(!0), y(K, null, ve(l.value.filter(
+                    (f(!0), y(G, null, ve(l.value.filter(
                       (h) => h.kind === (v.kind === "showcase" ? "collection" : v.kind)
                     ), (h) => (f(), y("option", {
                       key: h.id,
@@ -19617,7 +19626,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
                 disabled: m === n.value.sections.length - 1,
                 onClick: (h) => d(m, 1)
               }, p(e.t("پایین‌تر", "Down")), 9, oE),
-              v.kind !== "products" ? (f(), y(K, { key: 0 }, [
+              v.kind !== "products" ? (f(), y(G, { key: 0 }, [
                 g("button", {
                   class: "link",
                   type: "button",
@@ -19640,11 +19649,11 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
           g("label", null, [
             J(p(e.t("بخش جدید", "New section")), 1),
             F(ot, null, {
-              default: G(() => [
+              default: K(() => [
                 Se(g("select", {
                   "onUpdate:modelValue": c[0] || (c[0] = (v) => a.value = v)
                 }, [
-                  (f(!0), y(K, null, ve(Object.keys(t).filter((v) => v !== "products"), (v) => (f(), y("option", {
+                  (f(!0), y(G, null, ve(Object.keys(t).filter((v) => v !== "products"), (v) => (f(), y("option", {
                     key: v,
                     value: v
                   }, p(t[v]), 9, dE))), 128))
@@ -19764,7 +19773,7 @@ const Kx = "after", Gx = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.de
         }, p(e.t("نصب قالب", "Install theme")), 9, hE)
       ], 32),
       g("p", gE, p(l.value), 1),
-      t.value ? (f(!0), y(K, { key: 0 }, ve(i.value, (c) => (f(), y("div", {
+      t.value ? (f(!0), y(G, { key: 0 }, ve(i.value, (c) => (f(), y("div", {
         class: "theme-version",
         key: c.id
       }, [
@@ -20010,7 +20019,7 @@ const IE = ["role"], OE = {
     }
     return tt(() => {
       e.pages.has("orders") && D();
-    }), (R, L) => (f(), y(K, null, [
+    }), (R, L) => (f(), y(G, null, [
       g("div", DE, [
         g("div", null, [
           g("div", UE, [
@@ -20024,11 +20033,11 @@ const IE = ["role"], OE = {
             ])) : N("", !0)
           ]),
           e.pages.has("orders") && !l.value ? (f(), y("small", BE, [
-            n.value ? r.value.length && m.value ? (f(), y(K, { key: 1 }, [
+            n.value ? r.value.length && m.value ? (f(), y(G, { key: 1 }, [
               J(p(e.t("مبنای مبلغ و وضعیت", "Amount and status cover")) + " " + p(E(a).format(r.value.length)) + " " + p(e.t("سفارش اخیر از", "latest orders of")) + " " + p(E(a).format(n.value.totalCount)), 1)
-            ], 64)) : r.value.length ? (f(), y(K, { key: 2 }, [
+            ], 64)) : r.value.length ? (f(), y(G, { key: 2 }, [
               J(p(e.t("گزارش همهٔ سفارش‌ها", "Report covers all orders")), 1)
-            ], 64)) : N("", !0) : (f(), y(K, { key: 0 }, [
+            ], 64)) : N("", !0) : (f(), y(G, { key: 0 }, [
               J(p(e.t("در حال دریافت سفارش‌ها…", "Loading orders…")), 1)
             ], 64))
           ])) : N("", !0)
@@ -20046,21 +20055,21 @@ const IE = ["role"], OE = {
         error: "",
         title: e.t("دریافت سفارش‌ها ناموفق بود.", "Could not load orders.")
       }, {
-        default: G(() => [
+        default: K(() => [
           F(it, {
             class: "dash-retry",
             onClick: D
           }, {
-            default: G(() => [
+            default: K(() => [
               J(p(e.t("تلاش دوباره", "Retry")), 1)
             ]),
             _: 1
           })
         ]),
         _: 1
-      }, 8, ["title"])) : n.value ? (f(), y(K, { key: 2 }, [
+      }, 8, ["title"])) : n.value ? (f(), y(G, { key: 2 }, [
         g("div", zE, [
-          (f(!0), y(K, null, ve(h.value, ([M, U, H, ie, ue]) => (f(), ee(LE, {
+          (f(!0), y(G, null, ve(h.value, ([M, U, H, ie, ue]) => (f(), ee(LE, {
             key: M,
             stacked: "",
             icon: M,
@@ -20070,7 +20079,7 @@ const IE = ["role"], OE = {
             unit: ue
           }, null, 8, ["icon", "title", "tone", "value", "unit"]))), 128))
         ]),
-        r.value.length ? (f(), y(K, { key: 0 }, [
+        r.value.length ? (f(), y(G, { key: 0 }, [
           g("div", HE, [
             g("article", WE, [
               g("div", KE, [
@@ -20088,7 +20097,7 @@ const IE = ["role"], OE = {
                   w.value ? (f(), y("span", ZE, p(E(a).format(0)), 1)) : N("", !0)
                 ]),
                 g("div", QE, [
-                  (f(!0), y(K, null, ve(r.value, (M, U) => (f(), ee(RE, {
+                  (f(!0), y(G, null, ve(r.value, (M, U) => (f(), ee(RE, {
                     key: M.id,
                     bar: "",
                     label: S(M, U),
@@ -20098,7 +20107,7 @@ const IE = ["role"], OE = {
                     onClick: (H) => b.value = U,
                     onKeydown: (H) => x(H, U)
                   }, {
-                    default: G(() => [
+                    default: K(() => [
                       J(p(E(a).format(U + 1)), 1)
                     ]),
                     _: 2
@@ -20131,7 +20140,7 @@ const IE = ["role"], OE = {
                 ])
               ]),
               g("dl", lI, [
-                (f(!0), y(K, null, ve([r.value.length - c.value, c.value], (M, U) => (f(), y("div", { key: U }, [
+                (f(!0), y(G, null, ve([r.value.length - c.value, c.value], (M, U) => (f(), y("div", { key: U }, [
                   g("dt", null, p(U ? e.t("بسته", "Closed") : e.t("باز", "Open")), 1),
                   g("dd", null, [
                     J(p(E(a).format(M)) + " ", 1),
@@ -20148,7 +20157,7 @@ const IE = ["role"], OE = {
             }, [
               g("thead", null, [
                 g("tr", null, [
-                  (f(!0), y(K, null, ve([
+                  (f(!0), y(G, null, ve([
                     e.t("سفارش", "Order"),
                     e.t("تاریخ", "Date"),
                     e.t("مبلغ", "Amount"),
@@ -20157,7 +20166,7 @@ const IE = ["role"], OE = {
                 ])
               ]),
               g("tbody", null, [
-                (f(!0), y(K, null, ve(r.value.slice(0, 6), (M, U) => (f(), y("tr", {
+                (f(!0), y(G, null, ve(r.value.slice(0, 6), (M, U) => (f(), y("tr", {
                   key: M.id
                 }, [
                   g("td", null, [
@@ -20167,7 +20176,7 @@ const IE = ["role"], OE = {
                       onClick: (H) => C(M.id),
                       "aria-label": S(M, U)
                     }, {
-                      default: G(() => [
+                      default: K(() => [
                         g("bdi", null, p(M.number || e.t("سفارش", "Order") + " " + E(a).format(U + 1)), 1),
                         F(De, {
                           name: "chevron-left",
@@ -20183,7 +20192,7 @@ const IE = ["role"], OE = {
                     F(E(xs), {
                       tone: M.closed ? "success" : "warning"
                     }, {
-                      default: G(() => [
+                      default: K(() => [
                         J(p(M.closed ? e.t("بسته", "Closed") : e.t("باز", "Open")), 1)
                       ]),
                       _: 2
@@ -20202,13 +20211,13 @@ const IE = ["role"], OE = {
         class: "dashboard-empty",
         title: e.t("هنوز گزارشی برای نمایش وجود ندارد.", "No reports to display yet.")
       }, {
-        icon: G(() => [
+        icon: K(() => [
           F(De, {
             name: "layout-dashboard",
             size: 42
           })
         ]),
-        default: G(() => [
+        default: K(() => [
           g("p", null, p(e.t("گزارش‌های بخش‌های فعال و در دسترس شما اینجا نمایش داده می‌شوند.", "Reports from available modules will appear here.")), 1)
         ]),
         _: 1
