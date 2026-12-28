@@ -35,6 +35,12 @@ async function run(){
    if(width>1050){
     const store=title.locator("bdi")
     if(await store.count()){
+     assert.ok(await title.locator(".dash-store svg").evaluate(el=>el.getBBox().width>0))
+     assert.ok(await title.evaluate(el=>{
+      const rect=s=>el.querySelector(s).getBoundingClientRect()
+      const a=rect("h1"), b=rect(".dash-store"), link=rect("a")
+      return Math.abs(a.y+a.height/2-b.y-b.height/2)<=1 && link.height===36
+     }))
      const original=await store.textContent()
      await store.evaluate(el=>el.textContent="فروشگاه آزمایشی "+"LongName".repeat(24))
      assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth))

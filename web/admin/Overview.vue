@@ -84,7 +84,12 @@ onMounted(() => {
 <template>
   <div class="dash-title">
     <div>
-      <h1>{{ t("پیشخوان", "Overview") }}<template v-if="nameOfStore"> · <bdi>{{ nameOfStore }}</bdi></template></h1>
+      <div class="dash-identity">
+        <h1>{{ t("پیشخوان", "Overview") }}</h1>
+        <span v-if="nameOfStore" class="dash-store">
+          <Glyph name="store" :size="16" /><bdi>{{ nameOfStore }}</bdi>
+        </span>
+      </div>
       <small role="status" v-if="pages.has('orders')">
         <template v-if="failed">{{ t("دریافت سفارش‌ها ناموفق بود.", "Could not load orders.") }}</template>
         <template v-else-if="!data">{{ t("در حال دریافت سفارش‌ها…", "Loading orders…") }}</template>
