@@ -26,7 +26,7 @@ async function run() {
       links.map((a) => a.hash.slice(1)),
     );
     console.log(ids);
-    assert.ok(ids.length === 25);
+    assert.ok(ids.length === 39);
     for (const width of [1440, 1100]) {
       await page.setViewportSize({ width, height: 900 });
       for (const dark of [false, true]) {
@@ -103,7 +103,105 @@ async function run() {
               id,
             );
           }
+          const suite = find(".suite");
+          const hit = (name) =>
+            suite.getByText(name, { exact: true }).first().click();
           switch (id) {
+            case "chart":
+              await hit("ستونی");
+              await hit("تعداد سفارش");
+              await click(".plot button");
+              assert.equal(await find(".plot .bar").count(), 7);
+              await shot("bars");
+              break;
+            case "stats":
+              await hit("بدون داده");
+              assert.equal(await find(".metrics small").count(), 4);
+              break;
+            case "progress":
+              for (let i = 0; i < 3; i++) await hit("افزایش");
+              await find(".suite [aria-valuenow='100']").waitFor();
+              break;
+            case "location":
+              await find(".pair input").first().fill("91");
+              assert.ok(await suite.getByText("ثبت موقعیت").isDisabled());
+              await find(".pair input").first().fill("35");
+              await hit("ثبت موقعیت");
+              await find(".suite output").waitFor();
+              break;
+            case "notifications":
+              await click(".suite .line-item");
+              await find(".lab-dialog").waitFor();
+              await page.keyboard.press("Escape");
+              assert.equal(await suite.getByText("خوانده شد").count(), 1);
+              break;
+            case "comments":
+              await hit("پاسخ");
+              await suite.getByLabel("پاسخ").fill("دو روز");
+              await hit("ثبت پاسخ");
+              await find(".answer").waitFor();
+              break;
+            case "favorites":
+              await hit("افزودن");
+              assert.equal(
+                await suite.locator("[aria-pressed=true]").count(),
+                3,
+              );
+              break;
+            case "ratings":
+              await find(".stars button").last().click();
+              await hit("ثبت امتیاز");
+              await suite.locator("output").waitFor();
+              break;
+            case "explorer":
+              await hit("فهرست");
+              await click(".assets button");
+              await find(".lab-dialog a").waitFor();
+              await page.keyboard.press("Escape");
+              break;
+            case "manager":
+              await click(".assets button");
+              await find(".lab-dialog")
+                .getByText("حذف", { exact: true })
+                .click();
+              assert.equal(await find(".assets button").count(), 5);
+              await suite.getByText(/بازگردانی/).click();
+              break;
+            case "ticket":
+              await hit("پاسخ");
+              await click(".chat [role=switch]");
+              await find(".chat textarea").fill("پیگیری");
+              await find(".composer input").setInputFiles(
+                path.resolve(__dirname, "../preview/assets/1.webp"),
+              );
+              await find(".chat textarea").press("Control+Enter");
+              await suite.getByText("تلاش مجدد").waitFor();
+              await shot("unsent");
+              await click(".chat [role=switch]");
+              await hit("تلاش مجدد");
+              await suite.getByText("ارسال شد", { exact: true }).waitFor();
+              await hit("بستن تیکت");
+              await hit("بازگشایی");
+              break;
+            case "login":
+            case "signup":
+              if (id === "signup") {
+                await suite.locator("input").first().fill("کاربر نمونه");
+                await suite.locator("[role=checkbox]").last().click();
+              }
+              await suite
+                .locator("input[type=email]")
+                .fill("demo@example.test");
+              await suite.locator("input[type=password]").fill("test-only");
+              await click(".auth-preview button[type=submit]");
+              await suite.locator("output").waitFor();
+              break;
+            case "otp":
+              await click(".pin-row input");
+              await page.keyboard.type("123456");
+              await hit("تأیید کد");
+              await suite.getByText(/موفقیت/).waitFor();
+              break;
             case "tree": {
               await find("[role=treeitem]")
                 .filter({ hasText: "استان فارس" })

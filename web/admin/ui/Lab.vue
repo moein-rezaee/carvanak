@@ -21,11 +21,17 @@ const hash = ref(location.hash.slice(1)),
 const current = computed(
   () => stories.find((s) => s.id === hash.value) || stories[1],
 );
+import Insights from "./lab/Insights.vue"
+import LocationDemo from "./lab/LocationDemo.vue"
+import Community from "./lab/Community.vue"
+import MediaDesk from "./lab/MediaDesk.vue"
+import TicketChat from "./lab/TicketChat.vue"
+import AuthPages from "./lab/AuthPages.vue"
 const groups = [
   "جدول‌ها",
   "ورودی و عملیات",
   "نمایش و بازخورد",
-  "تعامل و پیمایش",
+  "تعامل و پیمایش", "داده و وضعیت", "موقعیت مکانی", "تعامل کاربران", "رسانه و پشتیبانی", "صفحه‌های آماده",
 ];
 const filtered = computed(() =>
   stories.filter((s) =>
@@ -161,7 +167,7 @@ async function copy() {
         <option v-for="s in stories" :key="s.id" :value="s.id">{{s.title}}</option>
       </select></SelectBox></div>
       <div class="crumb">
-        کنترل‌ها <Glyph name="chevron-left" :size="14" /> {{ current.group }}
+        {{current.group==="صفحه‌های آماده"?"الگوها":"کنترل‌ها"}} <Glyph name="chevron-left" :size="14" /> {{ current.group }}
       </div>
       <div class="heading">
         <h1>{{ current.title }}</h1>
@@ -181,7 +187,13 @@ async function copy() {
         </div>
         <div class="canvas">
           <div :class="['stage', { narrow: mobile }]">
-            <WorkspaceDemo v-if="current.id==='sidebar'" :key="rev"/><TableDemo v-else-if="current.id === 'table'" :key="rev" /><Demo
+            <Insights v-if='["chart", "stats", "progress"].includes(current.id)' :key="current.id+rev" :id="current.id"/>
+<LocationDemo v-else-if='["location"].includes(current.id)' :key="current.id+rev" />
+<Community v-else-if='["comments", "notifications", "favorites", "ratings"].includes(current.id)' :key="current.id+rev" :id="current.id"/>
+<MediaDesk v-else-if='["explorer", "manager"].includes(current.id)' :key="current.id+rev" :id="current.id"/>
+<TicketChat v-else-if='["ticket"].includes(current.id)' :key="current.id+rev" />
+<AuthPages v-else-if='["login", "signup", "otp"].includes(current.id)' :key="current.id+rev" :id="current.id"/>
+<WorkspaceDemo v-else-if="current.id==='sidebar'" :key="rev"/><TableDemo v-else-if="current.id === 'table'" :key="rev" /><Demo
               v-else
               :key="current.id + rev"
               :id="current.id"
