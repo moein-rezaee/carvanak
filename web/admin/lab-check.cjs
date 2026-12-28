@@ -387,9 +387,38 @@ async function run() {
               await page.keyboard.press("Escape");
               break;
             case "ticket":
+              const checkCounts = async (selector) => {
+                const results = await find(selector).evaluateAll((items) =>
+                  items.map((el) => {
+                    const style = getComputedStyle(el),
+                      rect = el.getBoundingClientRect();
+                    const probe = document.createElement("span");
+                    probe.style.backgroundColor = "var(--danger)";
+                    el.append(probe);
+                    const danger = getComputedStyle(probe).backgroundColor;
+                    probe.remove();
+                    return (
+                      style.backgroundColor === danger &&
+                      style.borderRadius === "50%" &&
+                      rect.width === 20 &&
+                      rect.height === 20 &&
+                      style.placeItems === "center"
+                    );
+                  }),
+                );
+                assert.ok(results.length && results.every(Boolean));
+              };
+              const panelColor = () =>
+                find(".inbox").evaluate(
+                  (el) => getComputedStyle(el).backgroundColor,
+                );
+              const usersColor = await panelColor();
+              await checkCounts(".user-item em");
               await click(".inbox [role=switch]");
               assert.equal(await find(".user-item").count(), 2);
               await click(".user-item");
+              assert.notEqual(await panelColor(), usersColor);
+              await checkCounts(".thread-row em.fresh");
               assert.ok(
                 await find(".thread-profile").evaluate((el) => {
                   const box = el

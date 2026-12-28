@@ -815,7 +815,12 @@ body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 .inbox button small,.inbox button>span {grid-column:1/-1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .inbox button>span {font-size:12px;color:var(--muted)}
 .inbox button span.urgent {color:var(--danger-text)}
-.inbox button em {font-style:normal;background:var(--primary);color:var(--primary-on);border-radius:99px;min-width:20px;text-align:center}
+.inbox button em {
+  display:grid;place-items:center;place-self:center;
+  width:20px;height:20px;padding:0;border-radius:50%;
+  font-size:11px;font-style:normal;line-height:1;font-variant-numeric:tabular-nums;
+  background:var(--danger);color:var(--danger-on);
+}
 .inbox>button:hover {background:var(--hover)}
 .inbox button[aria-pressed=true] {background:var(--primary-soft)}
 .chat {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-height:0}
@@ -897,7 +902,6 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 .lab-confirm.delete-layer {z-index:141}
 .inbox .lab-choice {margin:0 6px 10px}
 #lab .inbox .user-item {grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:8px}
-.inbox .user-item em {background:var(--danger);color:var(--danger-on)}
 .ticket-number,.ticket-tags bdi {color:var(--primary-text);font-weight:600}
 .inbox button .ticket-tags {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .inbox .ticket-tags small {font-size:11px;padding:0 6px;background:var(--bg);border-radius:5px}
@@ -961,7 +965,7 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 .thread-sort button {margin-inline-start:auto}
 .inbox button.thread-row {position:relative}
 .thread-row .ticket-number {grid-column:2;font-size:12px}
-.inbox .thread-row em.fresh {position:absolute;bottom:8px;left:9px;min-width:18px;width:18px;height:18px;display:grid;place-items:center;font-size:11px;line-height:1;background:var(--danger);color:var(--danger-on)}
+.inbox .thread-row em.fresh {position:absolute;bottom:8px;left:9px}
 .chat .sender {gap:6px;color:var(--muted)}
 .sender i {display:grid;place-items:center;height:23px;width:23px;background:var(--bg);color:var(--primary-text);font-size:10px;font-style:normal;border-radius:50%}
 .chat article.mine {min-width:70px}
@@ -1000,13 +1004,19 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
   --thread-neutral:color-mix(in srgb,var(--ink) 6%,var(--bg));
   --muted:color-mix(in srgb,var(--ink) 74%,var(--bg));
 }
-.ticket-desk .inbox {padding-top:0}
+.ticket-desk .inbox {padding-top:0;background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+.ticket-desk .inbox:has(.thread-head) {background:color-mix(in srgb,var(--primary) 8%,var(--soft))}
+.ticket-desk .inbox>strong {background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
+.ticket-desk .inbox>.thread-head {background:color-mix(in srgb,var(--primary) 16%,var(--soft))}
 .ticket-desk .inbox>:is(.thread-head,strong) {display:flex;align-items:center;margin-inline:-10px;min-height:62px}
-.dark .ticket-desk :is(.thread-head,.inbox>strong,.chat-heading:first-child,.write-bar) {background:var(--thread-neutral)}
+.dark .ticket-desk :is(.chat-heading:first-child,.write-bar) {background:var(--thread-neutral)}
 .dark .ticket-desk .write-bar textarea::placeholder {color:var(--muted);opacity:1}
 .dark .ticket-desk .chat article {background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
 .dark .ticket-desk .chat article.mine {background:color-mix(in srgb,var(--primary) 23%,var(--bg))}
-.dark .ticket-desk .inbox button[aria-pressed=true] {background:var(--primary-soft)}
+.dark .ticket-desk .inbox:has(.thread-head) {background:color-mix(in srgb,var(--primary) 9%,var(--bg))}
+.dark .ticket-desk .inbox>.thread-head {background:color-mix(in srgb,var(--primary) 16%,var(--bg))}
+.ticket-desk .inbox button[aria-pressed=true] {background:color-mix(in srgb,var(--primary) 21%,var(--bg));color:var(--primary-text)}
+.dark .ticket-desk .inbox button[aria-pressed=true] {background:color-mix(in srgb,var(--primary) 29%,var(--bg));color:var(--ink)}
 .dark .ticket-desk .thread-profile .lab-avatar {background:var(--primary-soft)}
 .lab-avatar {display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;font-style:normal;color:var(--primary-text);background:var(--bg)}
 .comment-entry .lab-avatar {background:var(--primary-soft)}
