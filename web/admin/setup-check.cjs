@@ -131,12 +131,52 @@ async function run() {
     await fill("Code", fs.readFileSync(dir + "/setup.key", "utf8").trim());
     await submit();
     await p.waitForURL("**/admin");
-    await p.locator("#overview .dashboard-empty").waitFor();
+    await p.locator("#lab main h1").waitFor();
+    assert.equal(await p.locator("main > *").count(), 1);
+    assert.equal(await p.locator("aside a").count(), 1);
+    assert.equal(await p.locator('[src*="admin.js"],[href*="operations.css"],#app,.workbar').count(), 0);
+    const lab = await browser.newPage();
+    await lab.goto(require("node:url").pathToFileURL(require("node:path").resolve("web/preview/controls.html")).href);
+    await lab.locator("#lab main h1").waitFor();
+    const geometry = page => page.evaluate(() => ["header > .between", ".layout", "aside", "main", ".heading h1", ".icon"].map(selector => {
+      const el = document.querySelector(selector);
+      const {x, width} = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return [...(selector === ".heading h1" ? [x + width] : [x, width]), style.fontSize, style.backgroundColor, style.color];
+    }));
+    for (const width of [1440, 1100]) {
+      await lab.setViewportSize({width, height:900});
+      await p.setViewportSize({ width, height: 900 });
+      const theme = p.locator("header [aria-pressed]");
+      for (const mode of ["light", "dark"]) {
+        if ((await theme.getAttribute("aria-pressed")) !== String(mode === "dark")) await theme.click();
+        const labTheme = lab.locator("header [aria-pressed]");
+        if ((await labTheme.getAttribute("aria-pressed")) !== String(mode === "dark")) await labTheme.click();
+        for (const page of [lab,p]) {
+          await page.mouse.move(400, 600);
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await Promise.allSettled(document.getAnimations().map(a => a.finished));
+          });
+        }
+        await shot("frame-" + mode + width);
+        assert.deepEqual(await geometry(p), await geometry(lab));
+        assert.equal((await p.locator("aside").boundingBox()).width, 224);
+        await p.locator("aside button").click();
+        await p.locator(".layout.rail").waitFor();
+        await p.waitForFunction(w => document.querySelector("aside").getBoundingClientRect().width === w, 58);
+        assert.equal((await p.locator("aside").boundingBox()).width, 58);
+        await p.locator("aside button").click();
+        await p.waitForFunction(w => document.querySelector("aside").getBoundingClientRect().width === w, 224);
+      }
+    }
     assert.equal(await p.locator("body").getAttribute("data-unit"), "IRR");
     assert.equal(fs.existsSync(dir + "/setup.key"), false);
     await p.goto("/setup");
     assert.equal(new URL(p.url()).pathname, "/admin");
-    console.log("PASS setup");
+    await p.locator("header .guide").click();
+    await p.locator("body[data-mode=login]").waitFor();
+    console.log("PASS setup and frame");
   } finally {
     await dispose(app, browser);
   }

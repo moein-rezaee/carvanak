@@ -1,4 +1,5 @@
 <script setup>
+import Frame from "./Frame.vue";
 import NavGroups from "./lab/NavGroups.vue";
 import Choice from "./lab/Choice.vue";
 import {
@@ -143,56 +144,11 @@ async function copy() {
 }
 </script>
 <template>
-  <header>
-    <div class="between">
-      <div class="row">
-        <a class="brand" href="index.html"
-          ><svg viewBox="0 0 48 48" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M3 39V24Q3 10 24 2Q45 10 45 24V39Q45 44 40 44H8Q3 44 3 39Z"
-            />
-            <circle cx="31" cy="16" r="4" fill="var(--accent)" />
-            <path
-              d="M9 35L20 18L31 35M24 35L32 24L39 35"
-              fill="none"
-              stroke="white"
-              stroke-width="3.3"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            /></svg
-          >کاروانک</a
-        ><span class="divider"></span><strong>آزمایشگاه کنترل‌ها</strong
-        ><small class="lab-version" dir="ltr">Reka UI</small>
-      </div>
-      <div class="row">
-        <a class="guide" href="system.html"
-          ><Glyph name="layers" />راهنمای طراحی</a
-        ><button
-          class="icon outline"
-          :aria-label="dark ? 'حالت روشن' : 'حالت تاریک'"
-          @click="dark = !dark"
-        >
-          <Glyph :name="dark ? 'sun' : 'moon'" />
-        </button>
-      </div>
-    </div>
-  </header>
-  <div class="layout" :class="{ rail }">
-    <aside>
-      <div class="between catalog-top">
-        <b v-if="!rail">فهرست آزمایشگاه</b
-        ><button
-          :aria-label="rail ? 'باز کردن فهرست' : 'جمع کردن فهرست'"
-          :aria-expanded="!rail"
-          @click="
-            rail = !rail;
-            query = '';
-          "
-        >
-          <Glyph name="panel-right" :size="18" />
-        </button>
-      </div>
+  <Frame v-model:dark="dark" v-model:rail="rail" home="index.html"
+    title="آزمایشگاه کنترل‌ها" menu="فهرست آزمایشگاه" @toggle="query = ''">
+    <template #version><small class="lab-version" dir="ltr">Reka UI</small></template>
+    <template #actions><a class="guide" href="system.html"><Glyph name="layers" />راهنمای طراحی</a></template>
+    <template #navigation>
       <div class="mini-nav" v-if="rail">
         <TooltipRoot v-for="group in visibleGroups" :key="group.name"
           ><TooltipTrigger
@@ -251,8 +207,7 @@ async function copy() {
           </NavGroups>
         </nav></template
       >
-    </aside>
-    <main>
+    </template>
       <div class="mobile">
         <SelectBox
           ><select
@@ -395,6 +350,5 @@ async function copy() {
         برای توسعه‌دهنده و دستیار آینده · از کنترل موجود و نقش‌های معنایی
         استفاده کنید. اجرای عملیات و بررسی مجوز با ماژول میزبان است.
       </p>
-    </main>
-  </div>
+  </Frame>
 </template>

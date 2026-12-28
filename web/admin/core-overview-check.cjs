@@ -20,7 +20,7 @@ async function run() {
       if (/\/Order\//i.test(r.url())) orders.push(r.url());
     });
     await page.goto("/admin#overview");
-    await page.locator("#overview .dashboard-empty").waitFor();
+    await page.locator("#lab main h1").waitFor();
     assert.equal(
       await page
         .locator(
@@ -30,9 +30,9 @@ async function run() {
       0,
     );
     const links = await page
-      .locator(".workbar a")
-      .evaluateAll((nodes) => nodes.map((a) => a.hash));
-    assert.deepEqual(links.sort(), ["#overview", "#registry", "#team"]);
+      .locator("aside a")
+      .evaluateAll((nodes) => nodes.map((a) => a.pathname));
+    assert.deepEqual(links.sort(), ["/admin"]);
     const modules = fs
       .readdirSync("internal/web/modules")
       .filter((n) => n.endsWith(".json"));
@@ -47,7 +47,7 @@ async function run() {
     }
     for (const width of [1440, 1100]) {
       await page.setViewportSize({ width, height: 900 });
-      const toggle = page.locator("body>header button[aria-pressed]").first();
+      const toggle = page.locator("header button[aria-pressed]").first();
       for (const mode of ["light", "dark"]) {
         if (
           (await toggle.getAttribute("aria-pressed")) !==

@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-//go:embed assets page.html reading.html storefront.html checkout.html
+//go:embed assets frame.html page.html reading.html storefront.html checkout.html
 var files embed.FS
 
 func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, carts ...basket.Service) http.Handler {
@@ -40,7 +40,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			return priceText(n.Shift(-1).String())
 		}
 		return priceText(n.String())
-	}}).ParseFS(files, "page.html", "reading.html", "storefront.html"))
+	}}).ParseFS(files, "page.html", "frame.html", "reading.html", "storefront.html"))
 	mux := http.NewServeMux()
 	if publishing != nil {
 		if publishing.Themes != nil {
@@ -389,6 +389,11 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			front.metadata(r, s, list)
 		} else if mode != "reading" {
 			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		}
+		// An identity-only installation has no module pages or navigation to hydrate.
+		if mode == "admin" && len(registered.modules) == 1 && Enabled("identity") {
+			page.ExecuteTemplate(w, "frame.html", s)
+			return
 		}
 		data := map[string]any{"Filters": r.URL.Query(), "ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": visibleModules(r), "Grants": staffGrants(r), "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
 		if publishing != nil && publishing.Themes != nil && (mode == "store" || mode == "reading") {

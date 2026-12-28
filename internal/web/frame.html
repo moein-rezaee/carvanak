@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{.Lang}}" dir="{{if eq .Lang "fa"}}rtl{{else}}ltr{{end}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{if eq .Lang "fa"}}پیشخوان{{else}}Dashboard{{end}} · {{.Name}}</title>
+  <link rel="stylesheet" href="/assets/foundation.css">
+  <link rel="stylesheet" href="/assets/frame.css">
+</head>
+<body data-mode="admin" class="ds-v1" data-unit="{{.Unit}}">
+  <div id="lab"></div>
+  <script type="module" src="/assets/frame.js"></script>
+</body>
+</html>
