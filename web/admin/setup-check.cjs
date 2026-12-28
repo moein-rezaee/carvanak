@@ -59,7 +59,7 @@ async function run() {
         const box = await pass.boundingBox();
         const icon = await eye.locator('svg').boundingBox();
         assert.ok(Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) <= 1);
-        assert.ok(Math.abs(box.x + box.width - icon.x - icon.width / 2 - 18) <= 1);
+        assert.ok(Math.abs(icon.x + icon.width / 2 - box.x - 18) <= 1);
         await pass.fill('test-only');
         await p.locator('[name=Code]').fill('123456');
         await shot('filled-' + mode + width);

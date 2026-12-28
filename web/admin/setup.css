@@ -259,7 +259,7 @@ body[data-mode="setup"] {
   text-align: center;
 }
 [data-mode="setup"] .setup-grid button.setup-eye {
-  justify-self: right;
+  justify-self: left;
   width: 28px;
   min-height: 28px;
   height: 28px;
