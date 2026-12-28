@@ -52,6 +52,28 @@ async function run() {
           await toggle.click();
         await p.mouse.move(0, 0);
         await shot(mode + width);
+        const pass = p.locator('[name=Password]');
+        const eye = p.locator('.setup-eye');
+        for (const field of [pass, p.locator('[name=Code]')])
+          assert.equal(await field.evaluate(el => getComputedStyle(el).textAlign), 'center');
+        const box = await pass.boundingBox();
+        const icon = await eye.locator('svg').boundingBox();
+        assert.ok(Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) <= 1);
+        assert.ok(Math.abs(box.x + box.width - icon.x - icon.width / 2 - 18) <= 1);
+        await pass.fill('test-only');
+        await p.locator('[name=Code]').fill('123456');
+        await shot('filled-' + mode + width);
+        await p.locator('[name=Code]').fill('');
+        for (const type of ['text', 'password']) {
+          await eye.click();
+          assert.equal(await pass.getAttribute('type'), type);
+          assert.equal(await pass.inputValue(), 'test-only');
+          assert.equal(await p.locator('[name=Code]').getAttribute('type'), 'password');
+        }
+        await pass.fill('');
+        const code = await p.locator('[name=Code]').boundingBox();
+        const hint = await p.locator('.ck-field:has([name=Code]) small').boundingBox();
+        assert.ok(Math.abs(hint.y - code.y - code.height - 4) <= 1);
 
         const bounds = await p
           .locator(

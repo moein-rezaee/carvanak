@@ -47,6 +47,7 @@ const id = useId();
       :aria-describedby="id + '-hint'"
       :aria-invalid="!!error"
     />
+    <slot name="action" :id="id" />
     <small
       v-show="error || help || counter"
       :id="id + '-hint'"

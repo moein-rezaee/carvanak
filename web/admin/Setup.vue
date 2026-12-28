@@ -6,6 +6,7 @@ import Button from "./ui/Button.vue";
 import Glyph from "./ui/Glyph.vue";
 const props = defineProps(["busy", "error"]);
 const emit = defineEmits(["install"]);
+const reveal = ref(false);
 const lang = ref("fa"),
   unit = ref("IRT"),
   name = ref(""),
@@ -145,7 +146,7 @@ function install(e) {
           v-model="password"
           name="Password"
           dir="ltr"
-          type="password"
+          :type="reveal ? 'text' : 'password'"
           required
           autocomplete="new-password"
           :label="t('رمز عبور', 'Password')"
@@ -158,7 +159,21 @@ function install(e) {
                 )
               : ''
           "
-        />
+        >
+          <template #action="{ id }">
+            <Button
+              class="setup-eye"
+              size="sm"
+              variant="ghost"
+              :icon-label="t('نمایش رمز عبور', 'Show password')"
+              :aria-controls="id"
+              :aria-pressed="reveal"
+              @click="reveal = !reveal"
+            >
+              <Glyph name="eye" :size="17" />
+            </Button>
+          </template>
+        </Field>
       </div>
     </section>
     <section>
@@ -169,6 +184,7 @@ function install(e) {
         <Field
           v-model="code"
           name="Code"
+          :help="t('کد یک‌بارمصرف را از فایل ⁦setup.key⁩ در پوشهٔ داده‌های سرور بردارید.', 'Copy the single-use code from setup.key in the server data directory.')"
           required
           dir="ltr"
           autocomplete="off"
@@ -180,13 +196,6 @@ function install(e) {
               : ''
           "
         />
-        <p>
-          {{ t("کد یک‌بارمصرف را از فایل", "Copy the single-use code from") }}
-          <bdi>setup.key</bdi>
-          {{
-            t("در پوشهٔ داده‌های سرور بردارید.", "in the server data directory.")
-          }}
-        </p>
       </div>
     </section>
     <footer>
