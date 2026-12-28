@@ -306,6 +306,16 @@ async function run() {
               assert.equal(await suite.getByLabel("پاسخ").count(), 0);
               await hit("پاسخ");
               await suite.getByLabel("پاسخ").fill("دو روز");
+              assert.ok(
+                await find(".comment-entry form").evaluate(
+                  (form) =>
+                    form.getBoundingClientRect().top -
+                      form.previousElementSibling.getBoundingClientRect()
+                        .bottom >=
+                    12,
+                ),
+              );
+              await shot("comment-form");
               await hit("ثبت پاسخ");
               await find(".answer").waitFor();
               break;
@@ -405,6 +415,20 @@ async function run() {
                 await find(".thread-row").first().innerText(),
                 /عادی/,
               );
+              assert.ok(
+                await find(".conversation").evaluate((el) => {
+                  const rect = (selector) =>
+                    el.querySelector(selector).getBoundingClientRect();
+                  const aligned = (a, b) =>
+                    ["top", "bottom"].every(
+                      (edge) => Math.abs(rect(a)[edge] - rect(b)[edge]) < 1,
+                    );
+                  return (
+                    aligned(".inbox", ".chat") &&
+                    aligned(".thread-head", ".chat-heading")
+                  );
+                }),
+              );
               await shot("threads");
               await find(".chat article").first().hover();
               await click(".reply-icon");
@@ -424,6 +448,28 @@ async function run() {
               await find(".chat article.mine").last().hover();
               await page.waitForTimeout(200);
               await shot("read");
+              const quoteGaps = await find(".chat article.mine blockquote")
+                .last()
+                .evaluate((quote) => {
+                  const bubble = quote.parentElement;
+                  const box = bubble.getBoundingClientRect();
+                  const q = quote.getBoundingClientRect();
+                  const sender = bubble
+                    .querySelector(".sender")
+                    .getBoundingClientRect();
+                  const message =
+                    quote.nextElementSibling.getBoundingClientRect();
+                  return [
+                    q.left - box.left,
+                    box.right - q.right,
+                    q.top - sender.bottom,
+                    message.top - q.bottom,
+                  ];
+                });
+              assert.ok(
+                quoteGaps.every((gap) => Math.abs(gap - 8) < 1),
+                quoteGaps.join(", "),
+              );
               assert.ok(
                 await find(".chat article.mine")
                   .last()

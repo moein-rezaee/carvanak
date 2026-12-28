@@ -757,7 +757,7 @@ body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 .stars .lit svg {fill:var(--accent);color:var(--warning-text)}
 .suite article {overflow-wrap:anywhere}
 .suite article p {white-space:pre-wrap;margin:6px 0}
-.suite .answer,.chat blockquote {margin-inline-start:14px;padding:6px;background:var(--bg);border-radius:8px}
+.suite .answer {margin-inline-start:14px;padding:6px;background:var(--bg);border-radius:8px}
 .assets {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
 .assets button {display:grid;gap:8px;align-items:center;padding:8px;background:var(--soft);overflow-wrap:anywhere}
 .assets:not(.linear) img {width:100%;height:114px}
@@ -897,7 +897,7 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 .lab-confirm.delete-layer {z-index:141}
 .inbox .lab-choice {margin:0 6px 10px}
 #lab .inbox .user-item {grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:8px}
-.inbox .user-item em {background:var(--info-soft);color:var(--info-text)}
+.inbox .user-item em {background:var(--danger);color:var(--danger-on)}
 .ticket-number,.ticket-tags bdi {color:var(--primary-text);font-weight:600}
 .inbox button .ticket-tags {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .inbox .ticket-tags small {font-size:11px;padding:0 6px;background:var(--bg);border-radius:5px}
@@ -906,7 +906,8 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 .chat [role=log] {padding:8px 0 36px;gap:40px}
 .chat article {position:relative;padding:7px 11px}
 .chat article p {margin:3px 0}
-.chat article blockquote {margin:4px -11px;padding:5px 11px;border-radius:0;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--bg) 62%,transparent)}
+.chat article:has(blockquote) {padding:8px}
+.chat article blockquote {margin:8px 0;padding:6px 8px;border-radius:6px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--bg) 62%,transparent)}
 .chat .receipt {position:absolute;left:0;bottom:-26px;color:var(--muted);line-height:1}
 .receipt[data-state="خوانده شد"] {color:var(--info-text)}
 .receipt[data-state="ارسال نشد"] {color:var(--danger-text)}
@@ -960,7 +961,7 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 .thread-sort button {margin-inline-start:auto}
 .inbox button.thread-row {position:relative}
 .thread-row .ticket-number {grid-column:2;font-size:12px}
-.inbox .thread-row em.fresh {position:absolute;bottom:8px;left:9px;min-width:18px;width:18px;height:18px;display:grid;place-items:center;font-size:11px;line-height:1;background:var(--info);color:var(--info-on)}
+.inbox .thread-row em.fresh {position:absolute;bottom:8px;left:9px;min-width:18px;width:18px;height:18px;display:grid;place-items:center;font-size:11px;line-height:1;background:var(--danger);color:var(--danger-on)}
 .chat .sender {gap:6px;color:var(--muted)}
 .sender i {display:grid;place-items:center;height:23px;width:23px;background:var(--bg);color:var(--primary-text);font-size:10px;font-style:normal;border-radius:50%}
 .chat article.mine {min-width:70px}
@@ -991,6 +992,7 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 .suite .comment-copy p {margin:0}
 .comment-entry {display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:10px;align-items:start}
 .comment-entry>:not(.lab-avatar) {grid-column:2}
+.comment-entry>form.row {margin-block-start:12px}
 .comment-entry>button {justify-self:start}
 .comment-entry .lab-avatar,.thread-profile .lab-avatar {width:42px;height:42px}
 .chat .chat-heading:first-child .thread-profile {gap:10px}
@@ -998,8 +1000,9 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
   --thread-neutral:color-mix(in srgb,var(--ink) 6%,var(--bg));
   --muted:color-mix(in srgb,var(--ink) 74%,var(--bg));
 }
-.dark .ticket-desk .inbox {background:var(--bg)}
-.dark .ticket-desk :is(.thread-head,.chat-heading:first-child,.write-bar) {background:var(--thread-neutral)}
+.ticket-desk .inbox {padding-top:0}
+.ticket-desk .inbox>:is(.thread-head,strong) {display:flex;align-items:center;margin-inline:-10px;min-height:62px}
+.dark .ticket-desk :is(.thread-head,.inbox>strong,.chat-heading:first-child,.write-bar) {background:var(--thread-neutral)}
 .dark .ticket-desk .write-bar textarea::placeholder {color:var(--muted);opacity:1}
 .dark .ticket-desk .chat article {background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
 .dark .ticket-desk .chat article.mine {background:color-mix(in srgb,var(--primary) 23%,var(--bg))}
