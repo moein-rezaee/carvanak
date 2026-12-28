@@ -6,8 +6,8 @@ const { once } = require("node:events"),
 const { chromium } = require("playwright-core"),
   { randomUUID, createHash } = require("node:crypto");
 const { DatabaseSync, backup } = require("node:sqlite");
-const source = process.argv[2],
-  dir = fs.mkdtempSync("bin/e1-");
+const source = process.argv[2];
+const { dir, dispose } = require("./test-shop.cjs")();
 const headers = { "X-Carvanak": "1" },
   media = "/api/v1/media",
   themes = "/api/v1/themes",
@@ -150,6 +150,15 @@ async function main() {
       if (c !== writer) await upload(c, [401, 403]);
       if (c !== guest) {
         const p = await c.newPage();
+        let requests = 0;
+        p.on("request", r => {
+          if (r.url().includes("/Order/Paged?")) requests++;
+        });
+        await p.goto("/admin#overview");
+        const canReadOrders = c === other;
+        await p.locator(canReadOrders ? "#overview .metrics" : "#overview .dashboard-empty").waitFor();
+        assert.equal(requests, Number(canReadOrders));
+        assert.equal(await p.locator("#overview a[href='#orders']").count(), Number(canReadOrders));
         await menu(p, allowed, false);
         await p.close();
       }
@@ -255,8 +264,7 @@ async function main() {
 }
 main()
   .finally(async () => {
-    await stop();
-    await browser?.close();
+    await dispose(server, browser);
   })
   .catch((e) => {
     console.error(e);

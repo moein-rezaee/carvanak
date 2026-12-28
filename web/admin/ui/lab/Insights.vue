@@ -1,4 +1,5 @@
 <script setup>
+import ChartPoint from "../ChartPoint.vue";
 import MetricCard from "../MetricCard.vue";
 import { ref, computed } from "vue";
 import { ProgressRoot, ProgressIndicator } from "reka-ui";
@@ -66,21 +67,12 @@ const cards = [
             "
           />
         </svg>
-        <button
-          v-for="(v, i) in data"
-          :key="i"
-          :aria-label="days[i] + ' ' + fa(v)"
-          :aria-pressed="day === i"
-          @focus="day = i"
-          @mouseenter="day = i"
-          @click="day = i"
-        >
-          <i
-            :class="{ bar: mode }"
-            :style="{ '--v': (90 * v) / Math.max(...data) + '%' }"
-          ></i
-          ><span>{{ days[i] }}</span>
-        </button>
+        <ChartPoint
+          v-for="(v, i) in data" :key="i"
+          :label="days[i] + ' ' + fa(v)" :selected="day === i"
+          :bar="Boolean(mode)" :percent="90 * v / Math.max(1, ...data)"
+          @focus="day = i" @mouseenter="day = i" @click="day = i"
+        >{{ days[i] }}</ChartPoint>
       </div>
     </template>
     <template v-else-if="id === 'stats'">

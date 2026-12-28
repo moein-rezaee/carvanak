@@ -10,7 +10,7 @@ async function run() {
   await new Promise((resolve) => socket.listen(0, "127.0.0.1", resolve));
   const address = "127.0.0.1:" + socket.address().port;
   await new Promise((resolve) => socket.close(resolve));
-  const dir = fs.mkdtempSync("bin/catalog-test-");
+  const { dir, dispose } = require("./test-shop.cjs")();
   const start = (disabled = false) =>
     spawn("./bin/qa63", ["-data", dir, "-addr", address], {
       env: {
@@ -269,8 +269,7 @@ async function run() {
       "PASS isolated setup, product, tree, brand, attribute, primary, filters and SKU",
     );
   } finally {
-    await browser?.close();
-    app.kill("SIGTERM");
+    await dispose(app, browser);
   }
 }
 run().catch((e) => {

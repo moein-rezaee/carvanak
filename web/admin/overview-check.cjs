@@ -31,7 +31,10 @@ async function run(){
    await p.waitForTimeout(300)
    assert.equal(await toggle.getAttribute("aria-pressed"),String(mode==="dark"))
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-   await p.screenshot({path:out+"/"+mode+width+".png"})
+   assert.ok(await p.locator("body.ds-v1").count())
+   assert.ok(await p.locator(".latest .pill").count())
+   assert.ok(await p.locator(".amount-bars .bar").first().evaluate(el=>el.offsetWidth>0))
+   await p.screenshot({fullPage:true,path:out+"/"+mode+width+".png"})
    assert.ok(await title.locator("a svg").isVisible())
    assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth))
    await p.locator(".plots article").first().screenshot({path:out+"/amount-"+mode+width+".png"})
@@ -76,6 +79,7 @@ async function run(){
     await manage.press("Enter")
    }else await manage.click()
    await p.locator("#orders").waitFor()
+   assert.equal(await p.locator("body.ds-v1").count(),0)
    await p.goto("/admin#overview")
    await p.locator(".metrics").waitFor()
    console.log("PASS",width,mode)
@@ -142,6 +146,7 @@ async function run(){
  }
  await p.route(orders,r=>r.fulfill({status:503,json:{}}),{times:1})
  await p.reload()
+ await p.locator(".lab-result[role=alert]").screenshot({path:out+"/error.png"})
  await p.locator(".dash-retry").click()
  await p.locator(".metrics").waitFor()
  await p.route(orders,r=>r.fulfill({json:{totalCount:0,items:[]}}),{times:1})
@@ -158,6 +163,7 @@ async function run(){
      if(await toggle.getAttribute("aria-pressed")!==String(mode==="dark"))await toggle.click()
      await p.evaluate(()=>document.fonts.ready)
      await verify(rows.length,rows)
+     if(!rows.length)await p.locator(".lab-result").screenshot({path:out+"/empty-"+mode+width+".png"})
      await p.locator(".metrics").screenshot({path:out+"/"+name+"-"+mode+width+".png",animations:"disabled"})
     }
    }

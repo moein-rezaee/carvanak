@@ -301,6 +301,7 @@ if(admin){
    const target=[...app.children].find(el=>el.id===id&&id)
    for(const el of app.children)el.classList.toggle("current-page",el===target)
    document.body.classList.toggle("focused",!!target)
+   document.body.classList.toggle("ds-v1", !target)
    tools.replaceChildren();reference.replaceChildren()
    const anchor=id==="products-new"?"products":id
    const nav=[...bar.querySelectorAll("a")].find(a=>a.hash==="#"+anchor)

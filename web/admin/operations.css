@@ -893,7 +893,7 @@ body[data-mode=admin] #app .module-index .dt a{background:var(--info-soft);color
 .relation-picker {min-inline-size:0;display:grid;align-content:start;gap:.3rem}.relation-picker .ck-pages{justify-content:start;flex-wrap:wrap}
 
 /* Admin workspace: one set of surfaces and interaction states. */
-body.dark[data-mode=admin] {
+body.dark[data-mode=admin]:not(.ds-v1) {
  --bg:#202934;--soft:#16202b;--ink:#e6edf4;--muted:#a9bacb;--edge:#354150;
  --info-soft:#223e53;--info-text:#acdafa;--success-soft:#193e37;--success-text:#95e4cc;
  --danger-soft:#442c38;--danger-text:#ffb8bf;--warning-soft:#473925;--warning-text:#ffda91;
@@ -1127,10 +1127,10 @@ body[data-mode=admin] #app .op dialog.ck-drawer{inset-block:0;margin-block:0;max
 #overview .amount-scale {display:flex;flex-direction:column;justify-content:space-between;align-items:end;height:126px;font-size:12px;color:var(--muted);line-height:1}
 #overview .amount-bars {display:flex;overflow-x:auto;scrollbar-width:thin;padding-block:6px 26px;background:linear-gradient(var(--line),var(--line)) 0 6px/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 63px/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 120px/100% 1px no-repeat}
 #overview .amount-bars button {position:relative;display:flex;align-items:end;justify-content:center;flex:1 0 36px;height:114px;padding:0;border:0;background:transparent;color:var(--muted);box-shadow:none}
-#overview .amount-bars button span {width:58%;max-width:38px;min-height:2px;border-radius:5px 5px 0 0;background:var(--secondary,#cb6484);opacity:.7}
-#overview .amount-bars button[aria-pressed=true] span {background:var(--accent);opacity:1}
-#overview .amount-bars button small {position:absolute;inset-block-start:100%;line-height:24px;font-size:12px}
-#overview .amount-bars button[aria-pressed=true] small {color:var(--ink);font-weight:700;text-decoration:underline}
+#overview .amount-bars button i {height:var(--v);width:58%;max-width:38px;min-height:2px;border-radius:5px 5px 0 0;background:var(--primary);opacity:.72}
+#overview .amount-bars button[aria-pressed=true] i {background:var(--accent);opacity:1}
+#overview .amount-bars button span {position:absolute;inset-block-start:100%;line-height:24px;font-size:12px}
+#overview .amount-bars button[aria-pressed=true] span {color:var(--ink);font-weight:700;text-decoration:underline}
 #overview .amount-bars button:is(:hover,:focus-visible) {background:var(--info-soft)}
 #overview .ring {margin:8px auto}
 #overview .ring circle {stroke-linecap:butt}
@@ -1138,8 +1138,8 @@ body[data-mode=admin] #app .op dialog.ck-drawer{inset-block:0;margin-block:0;max
 #overview .ring small {display:block;font-size:12px;color:var(--muted);font-weight:400}
 #overview .order-key {display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:6px 12px;margin:0;font-size:13px}
 #overview .order-key div {display:flex;align-items:center;gap:6px}
-#overview .order-key dt::before {content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;background:var(--secondary,#cb6484)}
-#overview .order-key div:last-child dt::before {background:var(--accent);border-radius:2px}
+#overview .order-key dt::before {content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;background:var(--warning)}
+#overview .order-key div:last-child dt::before {background:var(--success);border-radius:2px}
 #overview .order-key dd {margin:0;font-weight:600}
 #overview .order-key bdi {font-weight:400;color:var(--muted)}
 #overview .latest .order-link {
@@ -1357,7 +1357,7 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
   --control-focus:color-mix(in srgb,var(--primary) 23%,var(--bg));
   --control-selected:var(--primary);
  }
- body.dark[data-mode=admin] {
+ body.dark[data-mode=admin]:not(.ds-v1) {
   --bg:#272729;--soft:#1d1d1f;--admin-rail:#222224;--admin-raised:#323234;
   --line:#424245;--edge:var(--line);--ink:#f4f3f2;--deep:var(--ink);--muted:#bcbabd;
   --brand:#dedcde;--tint:#39383b;--info-soft:#37383b;--info-text:#d4deeb;
@@ -1481,3 +1481,42 @@ body[data-mode=admin] .copy-fallback button {border:0;padding:6px 16px;color:var
  #overview .dash-title a:hover {background:var(--field-hover)}
  #overview .dash-title a:focus-visible {background:var(--field-focus);text-decoration:underline;text-underline-offset:4px}
 }
+
+/* Only the overview opts the shell into the lab palette. */
+body[data-mode=admin].ds-v1 {
+ background:var(--soft);color:var(--ink);
+ --control-rest:var(--bg);--field-hover:var(--hover);--field-focus:var(--primary-soft);
+ --nav-current:var(--primary-soft);--admin-rail:var(--bg);--admin-raised:var(--hover);--edge:var(--line);
+}
+body[data-mode=admin].ds-v1 nav.workbar a[aria-current] {
+ color:var(--primary-text);background:var(--primary-soft);
+}
+body[data-mode=admin].ds-v1 nav.workbar a[aria-current]:hover {background:var(--hover)}
+.ds-v1 #overview {gap:16px}
+.ds-v1 #overview :is(.plots article,.latest,.lab-result) {
+ background:var(--bg);border:1px solid var(--line);border-radius:var(--dialog);padding:16px;
+}
+.ds-v1 #overview h2 {font-size:16px;font-weight:600;line-height:1.75}
+.ds-v1 #overview .dash-title a {background:var(--primary-soft);color:var(--primary-text)}
+.ds-v1 #overview .dash-title a:is(:hover,:focus-visible) {background:var(--hover);color:var(--ink)}
+.ds-v1 #overview .amount-heading strong {color:var(--primary-text)}
+.ds-v1 #overview .amount-bars button:focus-visible {outline:2px solid var(--focus);outline-offset:-2px}
+.ds-v1 #overview .latest th {background:var(--soft);border:0}
+.ds-v1 #overview .latest td {padding-block:7px}
+.ds-v1 #overview .latest tr:hover td {background:var(--soft)}
+.ds-v1 #overview .latest .order-link {color:var(--primary-text);width:fit-content}
+.ds-v1 #overview .latest .order-link:is(:hover,:focus-visible) {background:var(--primary-soft)}
+.ds-v1 #overview .pill[data-tone=warning] {background:var(--warning-soft);color:var(--warning-text)}
+.ds-v1 #overview .pill[data-tone=success] {background:var(--success-soft);color:var(--success-text)}
+.ds-v1 #overview .dash-retry {width:fit-content;background:var(--primary);color:var(--primary-on)}
+body[data-mode=admin].ds-v1 nav.workbar .sign-out {
+ background:var(--danger-soft);color:var(--danger-text);
+}
+body[data-mode=admin].ds-v1 nav.workbar .sign-out:is(:hover,:focus-visible) {
+ background:var(--danger);color:var(--danger-on);
+}
+body[data-mode=admin].ds-v1 #overview .amount-bars button:focus-visible {
+ outline:2px solid var(--focus)!important;
+}
+.ds-v1 #overview .dashboard-empty {min-block-size:260px;justify-content:center}
+.ds-v1 #overview .dashboard-empty svg {color:var(--primary-text);margin-block-end:6px}

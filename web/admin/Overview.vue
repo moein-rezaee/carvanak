@@ -1,4 +1,8 @@
 <script setup>
+import Button from "./ui/Button.vue";
+import { Badge } from "./ui/parts.js";
+import Empty from "./ui/lab/Empty.vue";
+import ChartPoint from "./ui/ChartPoint.vue";
 import MetricCard from "./ui/MetricCard.vue";
 import { computed, ref, onMounted } from "vue";
 import Glyph from "./ui/Glyph.vue";
@@ -90,9 +94,8 @@ onMounted(() => {
           <Glyph name="store" :size="16" /><bdi>{{ nameOfStore }}</bdi>
         </span>
       </div>
-      <small role="status" v-if="pages.has('orders')">
-        <template v-if="failed">{{ t("دریافت سفارش‌ها ناموفق بود.", "Could not load orders.") }}</template>
-        <template v-else-if="!data">{{ t("در حال دریافت سفارش‌ها…", "Loading orders…") }}</template>
+      <small role="status" v-if="pages.has('orders') && !failed">
+        <template v-if="!data">{{ t("در حال دریافت سفارش‌ها…", "Loading orders…") }}</template>
         <template v-else-if="rows.length && partial">
           {{ t("مبنای مبلغ و وضعیت", "Amount and status cover") }} {{ fmt.format(rows.length) }} {{ t("سفارش اخیر از", "latest orders of") }} {{ fmt.format(data.totalCount) }}
         </template>
@@ -103,9 +106,16 @@ onMounted(() => {
       {{ t("مدیریت سفارش‌ها", "Manage orders") }}<Glyph name="chevron-left" :size="16"/>
     </a>
   </div>
-  <button class="dash-retry" v-if="failed" @click="refresh">{{ t("تلاش دوباره", "Retry") }}</button>
+  <Empty v-if="!pages.has('orders')" class="dashboard-empty"
+    :title="t('هنوز گزارشی برای نمایش وجود ندارد.', 'No reports to display yet.')">
+    <template #icon><Glyph name="layout-dashboard" :size="42" /></template>
+    <p>{{ t("گزارش‌های بخش‌های فعال و در دسترس شما اینجا نمایش داده می‌شوند.", "Reports from available modules will appear here.") }}</p>
+  </Empty>
+  <Empty v-else-if="failed" error :title="t('دریافت سفارش‌ها ناموفق بود.', 'Could not load orders.')">
+    <Button class="dash-retry" @click="refresh">{{ t("تلاش دوباره", "Retry") }}</Button>
+  </Empty>
   <template v-else-if="data">
-    <div class="metrics ds-v1">
+    <div class="metrics">
       <MetricCard v-for="[icon, tone, title, value, suffix] in cards" :key="icon"
         stacked :icon="icon" :title="title" :tone="tone" :value="value" :unit="suffix" />
     </div>
@@ -128,12 +138,11 @@ onMounted(() => {
               <span v-if="peak">{{ fmt.format(0) }}</span>
             </div>
             <div class="amount-bars" role="group" aria-labelledby="amount-title">
-              <button v-for="(row,i) in rows" :key="row.id" type="button"
-                :aria-label="orderLabel(row,i)" :aria-pressed="i===selected"
-                :tabindex="i===selected ? 0 : -1" @click="selected=i" @keydown="move($event,i)">
-                <span :style="{height: (peak ? amount(row)*100/peak : 0)+'%'}"></span>
-                <small>{{ fmt.format(i+1) }}</small>
-              </button>
+              <ChartPoint v-for="(row,i) in rows" :key="row.id" bar
+                :label="orderLabel(row,i)" :selected="i===selected"
+                :percent="peak ? amount(row)*100/peak : 0"
+                :tabindex="i===selected ? 0 : -1" @click="selected=i" @keydown="move($event,i)"
+              >{{ fmt.format(i+1) }}</ChartPoint>
             </div>
           </div>
         </article>
@@ -141,14 +150,14 @@ onMounted(() => {
           <h2>{{ t("وضعیت سفارش‌ها", "Order breakdown") }}</h2>
           <div class="ring">
             <svg aria-hidden="true" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="42" stroke="var(--secondary,#cb6484)" />
+              <circle cx="50" cy="50" r="42" stroke="var(--warning)" />
               <circle
                 cx="50"
                 cy="50"
                 r="42"
                 pathLength="100"
                 :stroke-dasharray="(closed * 100) / rows.length + ' 100'"
-                stroke="var(--accent)"
+                stroke="var(--success)"
               /></svg
             ><b>{{ fmt.format(rows.length) }} <small>{{ t("سفارش","orders") }}</small></b>
           </div>
@@ -162,7 +171,7 @@ onMounted(() => {
       </div>
       <article class="latest">
         <h2>{{ t("آخرین سفارش‌ها", "Recent orders") }}</h2>
-        <table>
+        <table :aria-label="t('آخرین سفارش‌ها', 'Recent orders')">
           <thead>
             <tr>
               <th
@@ -181,26 +190,24 @@ onMounted(() => {
           <tbody>
             <tr v-for="(row,i) in rows.slice(0, 6)" :key="row.id">
               <td>
-                <button type="button" class="order-link" @click="openOrder(row.id)"
+                <Button variant="ghost" class="order-link" @click="openOrder(row.id)"
                   :aria-label="orderLabel(row,i)">
                   <bdi>{{ row.number || t("سفارش", "Order") + " " + fmt.format(i+1) }}</bdi>
                   <Glyph name="chevron-left" :size="14"/>
-                </button>
+                </Button>
               </td>
               <td>{{ date.format(new Date(row.date)) }}</td>
               <td>{{ money(row.netPrice ?? row.price) }}</td>
               <td>
-                <span :class="{ closed: row.closed }">{{
+                <Badge :tone="row.closed ? 'success' : 'warning'">{{
                   row.closed ? t("بسته", "Closed") : t("باز", "Open")
-                }}</span>
+                }}</Badge>
               </td>
             </tr>
           </tbody>
         </table>
       </article>
     </template>
-    <article v-else>
-      {{ t("هنوز سفارشی ثبت نشده است.", "No orders yet.") }}
-    </article>
+    <Empty v-else :title="t('هنوز سفارشی ثبت نشده است.', 'No orders yet.')" />
   </template>
 </template>

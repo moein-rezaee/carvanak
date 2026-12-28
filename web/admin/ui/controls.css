@@ -517,3 +517,6 @@
 }
 :is(#overview, .suite) .metrics .metric-card.stacked bdi {min-width:0;overflow-wrap:anywhere}
 :is(#overview, .suite) .metrics .metric-card.stacked small {color:inherit;font-size:13px;font-weight:450}
+.lab-result {display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 12px;color:var(--ink);font-size:14px}
+.lab-result strong {font-size:14px;font-weight:600}
+.lab-result p {font-size:13px;color:var(--muted);margin:0}
