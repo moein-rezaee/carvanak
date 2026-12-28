@@ -141,6 +141,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
 		var in struct {
 			Role     *identity.Role
 			Member   *identity.Member
+			Name     *string
 			Password string
 			Remove   bool
 		}
@@ -151,12 +152,18 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
 			return
 		}
 		var e error
-		if v := in.Role; v != nil {
+		if in.Name != nil {
+			if in.Member == nil || in.Member.ID != "" || in.Member.Role != "" || in.Remove {
+				w.WriteHeader(400)
+				return
+			}
+			e = identity.CreateColleague(r.Context(), team, *in.Name, in.Member.Email, in.Password)
+		} else if v := in.Role; v != nil {
 			v.Name = strings.TrimSpace(v.Name)
 			if v.ID == "" && !in.Remove {
 				v.ID = uuid.NewString()
 			}
-			if uuid.Validate(v.ID) != nil || strings.EqualFold(v.Name, "SuperAdmin") || strings.EqualFold(v.Name, "owner") || v.Name == "" || len(v.Name) > 150 || len(v.Scopes) == 0 || len(v.Scopes) > 64 {
+			if v.ID == identity.UnassignedRole || uuid.Validate(v.ID) != nil || strings.EqualFold(v.Name, "SuperAdmin") || strings.EqualFold(v.Name, "owner") || v.Name == "" || len(v.Name) > 150 || len(v.Scopes) == 0 || len(v.Scopes) > 64 {
 				w.WriteHeader(400)
 				return
 			}
@@ -276,7 +283,7 @@ func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http
 			return
 		}
 		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
-		if p == "/admin/api/ticket-assignees" || p == "/admin/api/me" || p == "/admin/api/me/notices" || r.Method == "GET" && (p == "/admin" || p == "/admin/modules") {
+		if p == "/admin/api/ticket-assignees" || p == "/admin/api/me" || p == "/admin/api/me/notices" || r.Method == "GET" && (p == "/admin" || p == "/admin/signup" || p == "/admin/modules") {
 			m.ServeHTTP(w, restricted)
 			return
 		}

@@ -117,7 +117,6 @@ small {
 #lab .heading h1 {font-size:22px}
 #lab .toolbar button,#lab .guide {font-size:13px;font-weight:400}
 #lab .lab-version {color:var(--primary-text);font-size:12px}
-body[data-mode=admin] {--lab-radius:8px}
 body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(.lab-anchor,button:not([role=switch],[role=checkbox],[role=radio]),.ck-search,.find,.ck-date,.ck-field input,.ck-field textarea) {border-radius:var(--lab-radius)}
 #lab .layout.rail {grid-template-columns:58px minmax(0,1fr)}
 .catalog-top {margin-bottom:8px;font-size:14px;padding-inline-start:6px}

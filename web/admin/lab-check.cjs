@@ -655,7 +655,7 @@ async function run() {
               await suite
                 .locator("input[type=email]")
                 .fill("demo@example.test");
-              await suite.locator("input[type=password]").fill("test-only");
+              await suite.locator("input[type=password]").fill("test-only-pass");
               await click(".auth-preview button[type=submit]");
               await suite.getByText(/موفقیت/).waitFor();
               break;

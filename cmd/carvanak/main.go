@@ -287,7 +287,7 @@ func main() {
 		handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
 	}
 	mux.Handle("/", web.WithIntegrationDocs(handler, db, web.Scalar{}))
-	srv := http.Server{Addr: *addr, Handler: web.TeamAccess(mux, db, db), ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	srv := http.Server{Addr: *addr, Handler: web.PanelErrors(web.TeamAccess(mux, db, db), db), ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	drained := make(chan error, 1)
 	go func() {
 		<-ctx.Done()

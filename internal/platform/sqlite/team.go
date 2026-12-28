@@ -79,11 +79,31 @@ func (d DB) SaveRole(c context.Context, v identity.Role, remove bool) error {
 	return e
 }
 func (d DB) SaveMember(c context.Context, m identity.Member, o identity.Owner) error {
+	return d.saveMember(c, m, o, "")
+}
+
+func (d DB) CreateColleague(c context.Context, m identity.Member, o identity.Owner, name string) error {
+	return d.saveMember(c, m, o, name)
+}
+
+func (d DB) saveMember(c context.Context, m identity.Member, o identity.Owner, name string) error {
 	tx, e := d.BeginTx(c, nil)
 	if e != nil {
 		return e
 	}
 	defer tx.Rollback()
+	if name != "" {
+		if _, e = tx.ExecContext(c, "INSERT INTO identity_roles VALUES(?, 'بدون دسترسی', '[]') ON CONFLICT(id) DO NOTHING", m.Role); e != nil {
+			return e
+		}
+		var scopes string
+		if e = tx.QueryRowContext(c, "SELECT scopes FROM identity_roles WHERE id=?", m.Role).Scan(&scopes); e != nil || scopes != "[]" {
+			return identity.Invalid
+		}
+		if _, e = tx.ExecContext(c, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,'')", m.ID, name); e != nil {
+			return e
+		}
+	}
 	var exists bool
 	if e = tx.QueryRowContext(c, "SELECT EXISTS(SELECT 1 FROM identity_roles WHERE id=?) AND NOT EXISTS(SELECT 1 FROM identity_owner WHERE lower(email)=lower(?))", m.Role, m.Email).Scan(&exists); e != nil || !exists {
 		return identity.Invalid

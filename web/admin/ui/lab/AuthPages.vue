@@ -5,7 +5,15 @@ import Field from "./Field.vue";
 import Button from "../Button.vue";
 import Choice from "./Choice.vue";
 
-const p = defineProps({ id: String });
+const p = defineProps({
+  id: String,
+  request: Function,
+  en: Boolean,
+  gate: Boolean,
+});
+const t = (fa, en) => (p.en ? en : fa);
+const busy = ref(false),
+  success = ref(false);
 const name = ref(""),
   email = ref(""),
   password = ref(""),
@@ -14,9 +22,11 @@ const name = ref(""),
   agreed = ref(false),
   message = ref(""),
   seconds = ref(30);
-const timer = setInterval(() => {
-  if (seconds.value) seconds.value--;
-}, 1000);
+const timer =
+  p.id === "otp" &&
+  setInterval(() => {
+    if (seconds.value) seconds.value--;
+  }, 1000);
 onUnmounted(() => clearInterval(timer));
 function fixDigits(e) {
   if (e.target instanceof HTMLInputElement)
@@ -25,14 +35,16 @@ function fixDigits(e) {
       (d) => d.charCodeAt(0) & 15,
     );
 }
-function submit(e) {
+async function submit(e) {
+  if (busy.value) return;
+  success.value = false;
   if (p.id !== "otp") {
     const invalid = e.target.querySelector("input:invalid");
     if (invalid) {
       message.value =
         invalid.type === "email"
-          ? "نشانی ایمیل معتبر وارد کنید."
-          : "رمز عبور را با طول مجاز وارد کنید.";
+          ? t("نشانی ایمیل معتبر وارد کنید.", "Enter a valid email address.")
+          : t("رمز عبور را با طول مجاز وارد کنید.", "Enter a valid password.");
       invalid.focus();
       return;
     }
@@ -41,6 +53,31 @@ function submit(e) {
     message.value = "کد اشتباه است. دوباره تلاش کنید.";
     return;
   }
+  if (p.request) {
+    busy.value = true;
+    try {
+      message.value = await p.request({
+        name: name.value.trim(),
+        email: email.value.trim(),
+        password: password.value,
+      });
+      if (!message.value && p.id === "signup") {
+        name.value = email.value = password.value = "";
+        agreed.value = visible.value = false;
+        success.value = true;
+        message.value = t("حساب همکار ساخته شد.", "Staff account created.");
+      }
+    } catch {
+      message.value = t(
+        "اتصال برقرار نشد. دوباره تلاش کنید.",
+        "Connection failed. Try again.",
+      );
+    } finally {
+      busy.value = false;
+    }
+    return;
+  }
+  success.value = true;
   message.value = "نمونه با موفقیت تأیید شد.";
   password.value = "";
 }
@@ -48,7 +85,7 @@ function submit(e) {
 <template>
   <form
     class="suite auth-preview"
-    autocomplete="off"
+    :autocomplete="request ? 'on' : 'off'"
     novalidate
     @submit.prevent="submit"
     @input="message = ''"
@@ -56,13 +93,27 @@ function submit(e) {
     <h2>
       {{
         id === "login"
-          ? "ورود به کاروانک"
+          ? t("ورود به کاروانک", "Sign in to Carvanak")
           : id === "signup"
-            ? "ساخت حساب"
+            ? t("ساخت حساب", "Create account")
             : "تأیید شمارهٔ همراه"
       }}
     </h2>
-    <small>نمونهٔ محلی · از اطلاعات آزمایشی استفاده کنید.</small>
+    <small v-if="request && id === 'signup'">{{
+      t(
+        "حساب همکار بدون دسترسی به ماژول‌ها ساخته می‌شود.",
+        "New staff accounts start without module permissions.",
+      )
+    }}</small>
+    <small v-else-if="request && gate">{{
+      t(
+        "برای ساخت حساب همکار، با حساب مالک وارد شوید.",
+        "Sign in as the owner to create a staff account.",
+      )
+    }}</small>
+    <small v-else-if="!request"
+      >نمونهٔ محلی · از اطلاعات آزمایشی استفاده کنید.</small
+    >
     <template v-if="id === 'otp'">
       <span>کد نمونه برای ۰۹۱۲•••۱۲۳۴ برابر ۱۲۳۴۵۶ است.</span>
       <PinInputRoot
@@ -95,12 +146,17 @@ function submit(e) {
     <template v-else>
       <Field
         v-if="id === 'signup'"
-        label="نام و نام خانوادگی"
+        :label="t('نام و نام خانوادگی', 'Full name')"
+        autocomplete="name"
+        name="name"
+        maxlength="150"
         required
         v-model="name"
       />
       <Field
-        label="ایمیل"
+        :label="t('ایمیل', 'Email')"
+        autocomplete="username"
+        name="email"
         type="email"
         placeholder="name@example.com"
         dir="ltr"
@@ -108,38 +164,58 @@ function submit(e) {
         v-model="email"
       />
       <Field
-        label="رمز عبور"
+        :label="t('رمز عبور', 'Password')"
+        name="password"
         :type="visible ? 'text' : 'password'"
-        autocomplete="new-password"
+        :autocomplete="id === 'signup' ? 'new-password' : 'current-password'"
         dir="ltr"
         required
-        :minlength="id === 'signup' ? 8 : 1"
-        :help="id === 'signup' ? 'حداقل ۸ نویسه' : ''"
+        :minlength="id === 'signup' ? 12 : 1"
+        :help="
+          id === 'signup' ? t('حداقل ۱۲ نویسه', 'At least 12 characters') : ''
+        "
         v-model="password"
       />
-      <Choice v-model="visible">نمایش رمز عبور</Choice>
-      <Choice v-if="id === 'signup'" v-model="agreed"
-        >شرایط استفاده را می‌پذیرم</Choice
-      >
-      <a v-else href="#otp">ورود با کد یک‌بارمصرف</a>
+      <Choice v-model="visible">{{
+        t("نمایش رمز عبور", "Show password")
+      }}</Choice>
+      <Choice v-if="id === 'signup'" v-model="agreed">{{
+        request
+          ? t(
+              "ساخت حساب بدون دسترسی را تأیید می‌کنم",
+              "Create this account without permissions",
+            )
+          : "شرایط استفاده را می‌پذیرم"
+      }}</Choice>
+      <a v-else-if="!request" href="#otp">ورود با کد یک‌بارمصرف</a>
     </template>
     <Button
       type="submit"
+      :busy="busy"
       :disabled="
         id === 'otp'
           ? code.length !== 6
           : id === 'signup' && (!agreed || !name.trim())
       "
       >{{
-        id === "login" ? "ورود" : id === "signup" ? "ثبت‌نام" : "تأیید کد"
+        id === "login"
+          ? t("ورود", "Sign in")
+          : id === "signup"
+            ? t("ثبت‌نام", "Create account")
+            : "تأیید کد"
       }}</Button
     >
-    <output
-      :role="message.includes('موفقیت') ? 'status' : 'alert'"
-      v-if="message"
-      >{{ message }}</output
-    >
-    <a :href="id === 'login' ? '#signup' : '#login'">{{
+    <output :role="success ? 'status' : 'alert'" v-if="message">{{
+      message
+    }}</output>
+    <a v-if="request" :href="gate ? '/admin' : '/admin/signup'">{{
+      id === "signup"
+        ? t("بازگشت به پیشخوان", "Back to dashboard")
+        : gate
+          ? t("بازگشت به ورود", "Back to sign in")
+          : t("ساخت حساب همکار", "Create staff account")
+    }}</a>
+    <a v-else :href="id === 'login' ? '#signup' : '#login'">{{
       id === "login" ? "ساخت حساب جدید" : "بازگشت به ورود"
     }}</a>
   </form>

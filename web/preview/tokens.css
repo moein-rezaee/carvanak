@@ -362,3 +362,5 @@ button:disabled:hover,
 .error {
   color: var(--danger-text);
 }
+
+body.ds-v1 { --lab-radius: 8px; }

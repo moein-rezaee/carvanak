@@ -52,39 +52,57 @@ async function run() {
           await toggle.click();
         await p.mouse.move(0, 0);
         await shot(mode + width);
-        const pass = p.locator('[name=Password]');
-        const eye = p.locator('.setup-eye');
-        for (const field of [pass, p.locator('[name=Code]')])
-          assert.equal(await field.evaluate(el => getComputedStyle(el).textAlign), 'center');
+        const pass = p.locator("[name=Password]");
+        const eye = p.locator(".setup-eye");
+        for (const field of [pass, p.locator("[name=Code]")])
+          assert.equal(
+            await field.evaluate((el) => getComputedStyle(el).textAlign),
+            "center",
+          );
         const box = await pass.boundingBox();
-        const icon = await eye.locator('svg').boundingBox();
-        assert.ok(Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) <= 1);
+        const icon = await eye.locator("svg").boundingBox();
+        assert.ok(
+          Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) <= 1,
+        );
         assert.ok(Math.abs(icon.x + icon.width / 2 - box.x - 18) <= 1);
-        await pass.fill('test-only');
-        await p.locator('[name=Code]').fill('123456');
-        await shot('filled-' + mode + width);
-        await p.locator('[name=Code]').fill('');
-        for (const type of ['text', 'password']) {
+        await pass.fill("test-only");
+        await p.locator("[name=Code]").fill("123456");
+        await shot("filled-" + mode + width);
+        await p.locator("[name=Code]").fill("");
+        for (const type of ["text", "password"]) {
           await eye.click();
-          assert.equal(await pass.getAttribute('type'), type);
-          assert.equal(await eye.locator('use').getAttribute('href'),
-            '/assets/navigation.svg#' + (type === 'text' ? 'eye' : 'eye-off'));
-          assert.equal(await pass.inputValue(), 'test-only');
-          assert.equal(await p.locator('[name=Code]').getAttribute('type'), 'password');
+          assert.equal(await pass.getAttribute("type"), type);
+          assert.equal(
+            await eye.locator("use").getAttribute("href"),
+            "/assets/navigation.svg#" + (type === "text" ? "eye" : "eye-off"),
+          );
+          assert.equal(await pass.inputValue(), "test-only");
+          assert.equal(
+            await p.locator("[name=Code]").getAttribute("type"),
+            "password",
+          );
         }
-        await pass.fill('');
-        assert.ok(await p.locator('.ck-field:has([name=Code]) small').evaluate(el => {
-          const svg = el.querySelector('svg');
-          const color = getComputedStyle(el).color;
-          const ref = document.createElement('span');
-          ref.style.color = 'var(--info-text)';
-          el.append(ref);
-          const expected = getComputedStyle(ref).color;
-          ref.remove();
-          return color === expected && getComputedStyle(svg).stroke === expected && svg.getBBox().width > 0;
-        }));
-        const code = await p.locator('[name=Code]').boundingBox();
-        const hint = await p.locator('.ck-field:has([name=Code]) small').boundingBox();
+        await pass.fill("");
+        assert.ok(
+          await p.locator(".ck-field:has([name=Code]) small").evaluate((el) => {
+            const svg = el.querySelector("svg");
+            const color = getComputedStyle(el).color;
+            const ref = document.createElement("span");
+            ref.style.color = "var(--info-text)";
+            el.append(ref);
+            const expected = getComputedStyle(ref).color;
+            ref.remove();
+            return (
+              color === expected &&
+              getComputedStyle(svg).stroke === expected &&
+              svg.getBBox().width > 0
+            );
+          }),
+        );
+        const code = await p.locator("[name=Code]").boundingBox();
+        const hint = await p
+          .locator(".ck-field:has([name=Code]) small")
+          .boundingBox();
         assert.ok(Math.abs(hint.y - code.y - code.height - 4) <= 1);
 
         const bounds = await p
@@ -124,7 +142,8 @@ async function run() {
     await fill("Code", "bad");
     await submit();
     await p.locator(".ck-error:visible").first().waitFor();
-    await fill("Password", require("node:crypto").randomUUID());
+    const ownerPass = require("node:crypto").randomUUID();
+    await fill("Password", ownerPass);
     await submit();
     await p.locator("[role=alert]").waitFor();
     await shot("error");
@@ -132,31 +151,64 @@ async function run() {
     await submit();
     await p.waitForURL("**/admin");
     await p.locator("#lab main h1").waitFor();
-    assert.equal(await p.locator("main > *").count(), 1);
+    assert.equal(await p.locator("main > *").count(), 2);
     assert.equal(await p.locator("aside a").count(), 1);
-    assert.equal(await p.locator('[src*="admin.js"],[href*="operations.css"],#app,.workbar').count(), 0);
+    assert.equal(
+      await p
+        .locator('[src*="admin.js"],[href*="operations.css"],#app,.workbar')
+        .count(),
+      0,
+    );
     const lab = await browser.newPage();
-    await lab.goto(require("node:url").pathToFileURL(require("node:path").resolve("web/preview/controls.html")).href);
+    await lab.goto(
+      require("node:url").pathToFileURL(
+        require("node:path").resolve("web/preview/controls.html"),
+      ).href,
+    );
     await lab.locator("#lab main h1").waitFor();
-    const geometry = page => page.evaluate(() => ["header > .between", ".layout", "aside", "main", ".heading h1", ".icon"].map(selector => {
-      const el = document.querySelector(selector);
-      const {x, width} = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      return [...(selector === ".heading h1" ? [x + width] : [x, width]), style.fontSize, style.backgroundColor, style.color];
-    }));
+    const geometry = (page) =>
+      page.evaluate(() =>
+        [
+          "header > .between",
+          ".layout",
+          "aside",
+          "main",
+          ".heading h1",
+          ".icon",
+        ].map((selector) => {
+          const el = document.querySelector(selector);
+          const { x, width } = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return [
+            ...(selector === ".heading h1" ? [x + width] : [x, width]),
+            style.fontSize,
+            style.backgroundColor,
+            style.color,
+          ];
+        }),
+      );
     for (const width of [1440, 1100]) {
-      await lab.setViewportSize({width, height:900});
+      await lab.setViewportSize({ width, height: 900 });
       await p.setViewportSize({ width, height: 900 });
       const theme = p.locator("header [aria-pressed]");
       for (const mode of ["light", "dark"]) {
-        if ((await theme.getAttribute("aria-pressed")) !== String(mode === "dark")) await theme.click();
+        if (
+          (await theme.getAttribute("aria-pressed")) !== String(mode === "dark")
+        )
+          await theme.click();
         const labTheme = lab.locator("header [aria-pressed]");
-        if ((await labTheme.getAttribute("aria-pressed")) !== String(mode === "dark")) await labTheme.click();
-        for (const page of [lab,p]) {
+        if (
+          (await labTheme.getAttribute("aria-pressed")) !==
+          String(mode === "dark")
+        )
+          await labTheme.click();
+        for (const page of [lab, p]) {
           await page.mouse.move(400, 600);
           await page.evaluate(async () => {
             await document.fonts.ready;
-            await Promise.allSettled(document.getAnimations().map(a => a.finished));
+            await Promise.allSettled(
+              document.getAnimations().map((a) => a.finished),
+            );
           });
         }
         await shot("frame-" + mode + width);
@@ -164,10 +216,18 @@ async function run() {
         assert.equal((await p.locator("aside").boundingBox()).width, 224);
         await p.locator("aside button").click();
         await p.locator(".layout.rail").waitFor();
-        await p.waitForFunction(w => document.querySelector("aside").getBoundingClientRect().width === w, 58);
+        await p.waitForFunction(
+          (w) =>
+            document.querySelector("aside").getBoundingClientRect().width === w,
+          58,
+        );
         assert.equal((await p.locator("aside").boundingBox()).width, 58);
         await p.locator("aside button").click();
-        await p.waitForFunction(w => document.querySelector("aside").getBoundingClientRect().width === w, 224);
+        await p.waitForFunction(
+          (w) =>
+            document.querySelector("aside").getBoundingClientRect().width === w,
+          224,
+        );
       }
     }
     assert.equal(await p.locator("body").getAttribute("data-unit"), "IRR");
@@ -176,7 +236,99 @@ async function run() {
     assert.equal(new URL(p.url()).pathname, "/admin");
     await p.locator("header .guide").click();
     await p.locator("body[data-mode=login]").waitFor();
-    console.log("PASS setup and frame");
+    p.setDefaultTimeout(4500);
+    const review = async (id) => {
+      await p.locator(".access h2").waitFor();
+      for (const width of [1100, 1440]) {
+        await p.setViewportSize({ width, height: 900 });
+        for (const mode of ["light", "dark"]) {
+          const toggle = p.locator(".access .icon");
+          if (
+            (await toggle.getAttribute("aria-pressed")) !==
+            String(mode === "dark")
+          )
+            await toggle.click();
+          await p.mouse.move(10, 700);
+          await p.evaluate(() =>
+            Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+          );
+          assert.ok(
+            await p.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+          await shot(id + "-" + mode + width);
+        }
+      }
+    };
+    await review("login");
+    assert.equal(
+      await p
+        .locator("input[name=email]")
+        .evaluate((el) => getComputedStyle(el).borderRadius),
+      "8px",
+    );
+    await fill("email", "invalid");
+    await submit();
+    await p.locator("output[role=alert]").waitFor();
+    await fill("email", "owner@example.org");
+    await fill("password", "wrong");
+    await submit();
+    await p.getByText("ایمیل یا رمز عبور درست نیست.").waitFor();
+    assert.equal((await p.request.get("/admin/api/team")).status(), 401);
+    for (const id of ["403", "404", "500", "503", "development"]) {
+      const res = await p.goto("/admin/status/" + id);
+      assert.equal(res.status(), id === "development" ? 503 : Number(id));
+      await review(id);
+      await p.locator(".status-art a").click();
+      await p.locator(".auth-preview").waitFor();
+    }
+    assert.equal((await p.goto("/admin/missing")).status(), 404);
+    await p.locator(".status-art").waitFor();
+    await p.goto("/admin");
+    await p.locator("a[href='/admin/signup']").click();
+    await review("owner-gate");
+    const signIn = async (email, pass) => {
+      await fill("email", email);
+      await fill("password", pass);
+      await submit();
+    };
+    await signIn("owner@example.org", ownerPass);
+    await p.locator("body[data-mode=signup]").waitFor();
+    await review("signup");
+    const staffPass = require("node:crypto").randomUUID();
+    await fill("name", "همکار آزمایشی");
+    await p.locator("[role=checkbox]").last().click();
+    await signIn("staff@example.org", staffPass);
+    await p.locator("output").waitFor();
+    assert.equal(
+      await p.locator("output").getAttribute("role"),
+      "status",
+      await p.locator("output").textContent(),
+    );
+    await fill("name", "همکار تکراری");
+    await p.locator("[role=checkbox]").last().click();
+    await signIn("staff@example.org", staffPass);
+    await p.locator("output[role=alert]").waitFor();
+    await p.locator(".auth-preview a").click();
+    await p.locator(".ck-path [aria-current]").waitFor();
+    await p.locator("header .guide").click();
+    await signIn("staff@example.org", staffPass);
+    await p.locator(".ck-path").waitFor();
+    const card = await p.request.get("/admin/api/me");
+    assert.equal((await card.json()).name, "همکار آزمایشی");
+    assert.equal((await p.goto("/admin/signup")).status(), 403);
+    await p.locator(".status-art").waitFor();
+    assert.equal(
+      (
+        await p.request.post("/admin/api/team", {
+          headers: { "X-Carvanak": "1" },
+          data: {},
+        })
+      ).status(),
+      401,
+    );
+    console.log("PASS setup, panel, access and statuses");
   } finally {
     await dispose(app, browser);
   }

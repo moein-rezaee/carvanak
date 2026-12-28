@@ -40,7 +40,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			return priceText(n.Shift(-1).String())
 		}
 		return priceText(n.String())
-	}}).ParseFS(files, "page.html", "frame.html", "reading.html", "storefront.html"))
+	}}).ParseFS(files, "page.html", "reading.html", "storefront.html"))
 	mux := http.NewServeMux()
 	if publishing != nil {
 		if publishing.Themes != nil {
@@ -180,7 +180,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		switch r.URL.Path {
 		case "/setup":
 			mode = "setup"
-		case "/admin":
+		case "/admin", "/admin/signup":
 			mode = "login"
 			if staffAuthorized(r) || auth.Store.Valid(c, key, time.Now().Unix()) {
 				mode = "admin"
@@ -391,8 +391,17 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		}
 		// An identity-only installation has no module pages or navigation to hydrate.
-		if mode == "admin" && len(registered.modules) == 1 && Enabled("identity") {
-			page.ExecuteTemplate(w, "frame.html", s)
+		if (mode == "admin" || mode == "login") && barePanel() {
+			if r.URL.Path == "/admin/signup" {
+				if staffAuthorized(r) {
+					w.WriteHeader(403)
+					return
+				}
+				if mode == "admin" {
+					mode = "signup"
+				}
+			}
+			renderFrame(w, s, mode, 200)
 			return
 		}
 		data := map[string]any{"Filters": r.URL.Query(), "ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": visibleModules(r), "Grants": staffGrants(r), "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}
@@ -415,6 +424,19 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		for _, route := range []string{"GET /pages/{slug}", "GET /blog", "GET /blog/{slug}", "GET /topics/{slug}", "GET /collections/{slug}"} {
 			mux.HandleFunc(route, handler)
 		}
+	}
+	if barePanel() {
+		mux.HandleFunc("GET /admin/signup", handler)
+		mux.HandleFunc("GET /admin/status/{code}", func(w http.ResponseWriter, r *http.Request) {
+			mode := r.PathValue("code")
+			status := map[string]int{"403": 403, "404": 404, "500": 500, "503": 503, "development": 503}[mode]
+			if status == 0 {
+				http.NotFound(w, r)
+				return
+			}
+			s, _ := auth.Store.Shop(r.Context())
+			renderFrame(w, s, mode, status)
+		})
 	}
 	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /setup", "POST /login", "POST /logout", "POST /api/v1/products"} {
 		if Enabled("catalog") || !strings.HasSuffix(route, "/api/v1/products") {

@@ -1,3 +1,4 @@
+@import "./access.css";
 @import "./lab-combo.css";
 @import "./frame.css";
 .box {
@@ -273,17 +274,11 @@ fieldset {
 #lab .canvas {background:var(--bg);min-height:212px;padding:24px 16px 36px}
 #lab .knobs {gap:12px;padding:16px}
 #lab .knobs label {min-width:0}
-#lab .btn,.lab-dialog .btn {font-size:13px;font-weight:400;border-radius:8px}
-#lab .btn[data-size=md]{min-height:36px;padding:6px 12px}
-#lab .btn.ck-square {padding:0;aspect-ratio:1}
 #lab .stack {gap:12px;max-width:100%}
 #lab .stack fieldset {border:0;padding:0}
 #lab .stack legend {margin-bottom:8px}
 #lab .stack .ck-fold {background:var(--soft);border:0;border-radius:8px;padding:10px}
 #lab .stack .ck-fold .lab-choice {display:flex;margin-block:8px}
-.lab-choice {display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
-body .lab-choice :is(button,[role=checkbox]) {display:grid;place-items:center;padding:0;min-height:0;width:18px;height:18px;background:var(--line);color:var(--accent-on);border-radius:5px;border:0;line-height:1}
-body .lab-choice :is(button,[role=checkbox]):is([data-state=checked],[data-state=indeterminate]) {background:var(--accent)}
 body .lab-choice button[role=radio] {border-radius:50%}
 .lab-choice [role=radio] span {width:8px;height:8px;background:white;border-radius:50%}
 .lab-tabs {display:flex;padding:4px;background:var(--soft);gap:4px;border-radius:9px;margin-bottom:12px}
@@ -295,7 +290,6 @@ body .lab-choice button[role=radio] {border-radius:50%}
 .lab-drawer {margin:0 auto 0 0;height:100dvh;max-height:100dvh;border-radius:0;align-content:start}
 .lab-toasts {position:fixed;bottom:20px;inset-inline-end:20px;list-style:none;padding:0;z-index:102}
 .lab-toast {display:flex;gap:24px;padding:10px 14px;align-items:center;background:var(--tone-bg);color:var(--tone-fg)}
-#lab :is(button,a):focus-visible,.lab-dialog button:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
 #lab aside nav {max-height:calc(100dvh - 164px);overflow:auto;scrollbar-width:thin}
 #lab .toolbar i {background:var(--accent);box-shadow:none}
 #lab .lab-pages {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
@@ -322,32 +316,6 @@ body .lab-choice button[role=radio] {border-radius:50%}
 #lab .dt-views button[aria-pressed=true] {border-block-end:0}
 #lab .dt-primary .ck-search input:focus {outline:0;box-shadow:none}
 
-/* UI-03: one dimension for text, icon and loading buttons. */
-body[data-mode=admin] .ck-button {
-  --height:36px;
-  --glyph:18px;
-  height:var(--height);
-  min-height:var(--height);
-  gap:6px;
-  padding-block:0;
-  border-radius:8px;
-  transition:background-color 140ms ease;
-}
-body[data-mode=admin] .ck-button[data-size=sm] {--height:32px;--glyph:16px}
-body[data-mode=admin] .ck-button[data-size=lg] {--height:40px;--glyph:20px}
-#lab .ck-button.ck-square {width:var(--height);min-width:var(--height)}
-body[data-mode=admin] .ck-button svg {width:var(--glyph);height:var(--glyph)}
-body[data-mode=admin] .btn[data-tone]:enabled:is(:hover,:active) {
-  box-shadow:none;
-  transform:none;
-  filter:none;
-  background:color-mix(in srgb,var(--tone-solid) 91%,black);
-}
-body[data-mode=admin] .btn[data-tone]:enabled:is(:hover,:active):is([data-variant=soft],[data-variant=ghost],[data-variant=outline]) {
-  background:color-mix(in srgb,var(--tone-fg) 8%,var(--tone-bg));
-  color:var(--tone-fg);
-}
-body[data-mode=admin] .btn[data-tone]:enabled:active {filter:brightness(.95)}
 #lab .toolbar button:is(:hover,[aria-pressed=true]) {background:var(--hover);font-weight:400;border-radius:6px}
 #lab .toolbar button {padding:4px 8px}
 #lab .lab-anchor button:hover,.lab-tabs button:hover {background:var(--hover);color:var(--ink)}
@@ -357,7 +325,6 @@ body[data-mode=admin] .btn[data-tone]:enabled:active {filter:brightness(.95)}
 #lab .hljs-string {color:var(--success-text)}
 #lab .hljs-comment {color:var(--muted)}
 @media(prefers-reduced-motion:reduce){body[data-mode=admin] .ck-button {transition:none}}
-.lab-choice {min-height:32px}
 body .lab-choice button[role=switch] {
   --travel:-16px;
   width:36px;
@@ -390,8 +357,6 @@ body .lab-choice button[role=switch][data-state=checked] {background:var(--accen
 
 /* Desktop lab. Reka portals sit outside #lab. */
 .lab-page-options [role=option] {justify-content:center}
-.lab-choice [role=checkbox] > span {color:white;display:grid;place-items:center;line-height:1}
-.lab-choice [role=checkbox] svg {display:block;stroke-width:2.5}
 #lab .lab-pages button svg {width:17px;height:17px;transform:none}
 #lab .lab-pages :dir(rtl):is([aria-label="اول"],[aria-label="قبلی"]) svg,
 #lab .lab-pages :dir(ltr):is([aria-label="آخر"],[aria-label="بعدی"]) svg {transform:rotate(180deg)}
@@ -414,12 +379,8 @@ body .lab-choice button[role=switch][data-state=checked] {background:var(--accen
 .lab-filter .ck-field {min-width:0;gap:4px}
 .lab-filter .lab-caption {display:block;margin-bottom:4px}
 .lab-filter .ck-field label {color:var(--muted)}
-body[data-mode=admin] :is(#lab,.lab-dialog) .ck-field :is(input,textarea):not([role=combobox]) {box-sizing:border-box;width:100%;padding:6px 10px;border:0;border-radius:var(--lab-radius);background:var(--soft);color:var(--ink);font-size:14px;min-height:36px}
-body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(input,textarea):focus {outline:none!important;box-shadow:none!important}
-body[data-mode=admin] :is(#lab,.lab-dialog) .ck-field :is(input,textarea):focus:not([role=combobox]),.lab-dialog .lab-anchor:focus-within {background:color-mix(in srgb,var(--ink) 10%,var(--soft))}
 #lab thead button:hover {color:var(--primary-text);background:var(--hover)}
 #lab th[aria-sort]:not([aria-sort=none]) button {color:var(--primary-text)}
-@media(forced-colors:active){body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(input,textarea):focus {outline:2px solid Highlight!important}}
 #lab .dt-options .dt-presets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:12px}
 #lab .dt-presets > button,#lab .dt-presets .lab-anchor {height:36px;min-height:36px;width:100%;margin:0;padding-block:0;box-sizing:border-box}
 #lab .dt-presets :is(.choice,.lab-combo,.lab-selection) {width:100%;min-width:0;display:block;margin:0}
@@ -438,7 +399,6 @@ body[data-mode=admin] :is(#lab,.lab-dialog) .ck-field :is(input,textarea):focus:
 #lab .dt-primary > .dt-more-button {width:var(--track);display:grid;place-items:center;padding:0}
 #lab .dt-primary > .grid-filter {background:var(--primary-soft);color:var(--primary-text);border:none;box-shadow:none}
 #lab .dt-primary > .grid-filter:hover {background:var(--hover)}
-:is(#lab,.lab-dialog) .ck-field:focus-within label {color:var(--primary-text);font-weight:600}
 .lab-filter fieldset {align-items:start}
 .lab-filter fieldset > .ck-field {display:grid;grid-template-rows:subgrid;grid-row:span 3}
 #lab .knobs .lab-anchor {min-width:0}
@@ -597,7 +557,6 @@ body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 .write-bar textarea:placeholder-shown {direction:rtl;text-align:start}
 .lab-special:has(.lab-hour) {grid-template-columns:1fr auto auto;align-items:center;width:fit-content}
 .lab-hour [role=spinbutton]:focus-visible {text-decoration:underline;text-underline-offset:4px}
-.suite {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:min(100%,660px);font-size:14px;overflow-wrap:anywhere}
 .suite :is(h2,p,blockquote) {margin:0}
 .suite small {color:var(--muted);font-size:12px}
 .suite a,.chat article button {color:var(--primary-text)}
@@ -624,8 +583,6 @@ body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 .steps,.pin-row {display:flex;gap:8px}
 .steps span {flex:1;text-align:center;padding:6px 0;border-radius:8px;background:var(--soft)}
 .steps .past {background:var(--success-soft);color:var(--success-text)}
-.suite.auth-preview {max-width:380px;gap:12px}
-.auth-preview h2 {font-size:21px}
 .suite .pin-row input {width:100%;height:48px;text-align:center;font-size:19px}
 .suite .line-item {display:flex;align-items:center;gap:12px;padding:10px;background:var(--soft);border-radius:10px}
 .line-item>:last-child {margin-inline-start:auto}
@@ -656,11 +613,6 @@ body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 #lab .catalog-nav a {margin-inline-start:13px}
 #lab .catalog-nav h3 button:hover {background:var(--hover)}
 #lab .catalog-nav h3 button:disabled {opacity:1}
-.status-art {text-align:center;display:grid;place-items:center;gap:10px;padding-block:20px}
-.status-art strong {font:700 32px monospace;color:var(--primary-text)}
-.status-art :is(h2,p) {margin:0}
-.status-art p {color:var(--muted)}
-.status-art a {padding:8px 18px;background:var(--primary-soft);color:var(--primary-text);border-radius:8px}
 .metrics.plain article {grid-template-columns:1fr auto;text-align:start}
 .metrics.plain small {grid-column:1/-1}
 .notif-icon {display:grid;place-items:center;width:34px;height:34px;border-radius:10px}
@@ -715,7 +667,6 @@ body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 .media-tools .lab-anchor {flex-wrap:nowrap}
 #lab .media-tools .lab-anchor,#lab .media-tools .ck-button {height:36px}
 #lab .library-body .media-tools .choice {width:160px}
-#lab .auth-preview [role=alert] {color:var(--danger-text)}
 .catalog-label {display:block;margin:14px 8px 6px;font-size:12px;color:var(--muted);font-weight:500}
 body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--ink) 4%,var(--bg))}
 .time-demo {display:grid;gap:8px;width:min(100%,290px)}

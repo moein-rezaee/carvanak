@@ -1,0 +1,58 @@
+#lab .btn,.lab-dialog .btn {font-size:13px;font-weight:400;border-radius:8px}
+#lab .btn[data-size=md]{min-height:36px;padding:6px 12px}
+#lab .btn.ck-square {padding:0;aspect-ratio:1}
+.lab-choice {display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+body .lab-choice :is(button,[role=checkbox]) {display:grid;place-items:center;padding:0;min-height:0;width:18px;height:18px;background:var(--line);color:var(--accent-on);border-radius:5px;border:0;line-height:1}
+body .lab-choice :is(button,[role=checkbox]):is([data-state=checked],[data-state=indeterminate]) {background:var(--accent)}
+#lab :is(button,a):focus-visible,.lab-dialog button:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
+/* UI-03: one dimension for text, icon and loading buttons. */
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .ck-button {
+  --height:36px;
+  --glyph:18px;
+  height:var(--height);
+  min-height:var(--height);
+  gap:6px;
+  padding-block:0;
+  border-radius:8px;
+  transition:background-color 140ms ease;
+}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .ck-button[data-size=sm] {--height:32px;--glyph:16px}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .ck-button[data-size=lg] {--height:40px;--glyph:20px}
+#lab .ck-button.ck-square {width:var(--height);min-width:var(--height)}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .ck-button svg {width:var(--glyph);height:var(--glyph)}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .btn[data-tone]:enabled:is(:hover,:active) {
+  box-shadow:none;
+  transform:none;
+  filter:none;
+  background:color-mix(in srgb,var(--tone-solid) 91%,black);
+}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .btn[data-tone]:enabled:is(:hover,:active):is([data-variant=soft],[data-variant=ghost],[data-variant=outline]) {
+  background:color-mix(in srgb,var(--tone-fg) 8%,var(--tone-bg));
+  color:var(--tone-fg);
+}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .btn[data-tone]:enabled:active {filter:brightness(.95)}
+.lab-choice {min-height:32px}
+.lab-choice [role=checkbox] > span {color:white;display:grid;place-items:center;line-height:1}
+.lab-choice [role=checkbox] svg {display:block;stroke-width:2.5}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-dialog) .ck-field :is(input,textarea):not([role=combobox]) {box-sizing:border-box;width:100%;padding:6px 10px;border:0;border-radius:var(--lab-radius);background:var(--soft);color:var(--ink);font-size:14px;min-height:36px}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-dialog,dialog) :is(input,textarea):focus {outline:none!important;box-shadow:none!important}
+body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-dialog) .ck-field :is(input,textarea):focus:not([role=combobox]),.lab-dialog .lab-anchor:focus-within {background:color-mix(in srgb,var(--ink) 10%,var(--soft))}
+@media(forced-colors:active){body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-dialog,dialog) :is(input,textarea):focus {outline:2px solid Highlight!important}}
+:is(#lab,.lab-dialog) .ck-field:focus-within label {color:var(--primary-text);font-weight:600}
+.suite {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:min(100%,660px);font-size:14px;overflow-wrap:anywhere}
+.suite.auth-preview {max-width:380px;gap:12px}
+.auth-preview h2 {font-size:21px}
+.status-art {text-align:center;display:grid;place-items:center;gap:10px;padding-block:20px}
+.status-art strong {font:700 32px monospace;color:var(--primary-text)}
+.status-art :is(h2,p) {margin:0}
+.status-art p {color:var(--muted)}
+.status-art a {padding:8px 18px;background:var(--primary-soft);color:var(--primary-text);border-radius:8px}
+#lab .auth-preview [role=alert] {color:var(--danger-text)}
+
+.access {min-height:100dvh;display:grid;place-items:center;padding:64px 20px;background:var(--soft)}
+.access > .icon {position:absolute;inset-block-start:16px;inset-inline-end:20px}
+.access .auth-preview {background:var(--bg);padding:24px;border-radius:12px}
+.auth-preview button[type=submit] {justify-self:start}
+.auth-preview a {color:var(--primary-text);width:fit-content}
+.auth-preview output[role=status] {color:var(--success-text)}
+.auth-preview output[role=alert] {color:var(--danger-text)}

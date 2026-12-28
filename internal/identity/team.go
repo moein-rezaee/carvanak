@@ -64,6 +64,26 @@ func StaffLogin(ctx context.Context, t Team, email, pass string) (string, error)
 	return token, t.StartStaff(ctx, id, o.Hash, sha256.Sum256([]byte(token)), time.Now().Add(12*time.Hour).Unix())
 }
 func ManageMember(ctx context.Context, t Team, m Member, password string) error {
+	return writeMember(ctx, t.SaveMember, m, password)
+}
+
+const UnassignedRole = "9ca502ee-2867-4e16-bd8a-9b126342908c"
+
+// The owner can create a colleague without delegating any module.
+func CreateColleague(ctx context.Context, t Team, name, email, password string) error {
+	store, ok := t.(interface {
+		CreateColleague(context.Context, Member, Owner, string) error
+	})
+	name = strings.TrimSpace(name)
+	if !ok || name == "" || len(name) > 150 {
+		return Invalid
+	}
+	return writeMember(ctx, func(c context.Context, m Member, o Owner) error {
+		return store.CreateColleague(c, m, o, name)
+	}, Member{Email: email, Active: true, Role: UnassignedRole}, password)
+}
+
+func writeMember(ctx context.Context, save func(context.Context, Member, Owner) error, m Member, password string) error {
 	m.Email = strings.ToLower(strings.TrimSpace(m.Email))
 	a, e := mail.ParseAddress(m.Email)
 	if e != nil || a.Address != m.Email || len(m.Email) > 254 || uuid.Validate(m.Role) != nil {
@@ -86,7 +106,7 @@ func ManageMember(ctx context.Context, t Team, m Member, password string) error 
 		rand.Read(o.Salt)
 		o.Hash = derive(password, o.Salt)
 	}
-	return t.SaveMember(ctx, m, o)
+	return save(ctx, m, o)
 }
 
 // Candidate exposes only the identity needed to delegate work.

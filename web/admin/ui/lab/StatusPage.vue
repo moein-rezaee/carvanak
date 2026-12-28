@@ -1,6 +1,18 @@
 <script setup>
-import { computed } from "vue";
-defineProps({ id: String });
+defineProps({ id: String, home: String, en: Boolean });
+const english = {
+  403: [
+    "Access restricted",
+    "Use an account with permission to view this page.",
+  ],
+  404: ["Page not found", "The page may have moved or been removed."],
+  500: [
+    "Server error",
+    "Try again later. Contact support if the problem persists.",
+  ],
+  503: ["Temporarily unavailable", "Please try again in a few minutes."],
+  development: ["Under construction", "Other sections are still available."],
+};
 const states = {
   403: [
     "دسترسی محدود است",
@@ -44,10 +56,16 @@ const states = {
         <path d="M-17 36h14m-7-7v14M93 70h12m-6-6v12" stroke="var(--accent)" />
       </g></svg
     ><strong v-if="id !== 'development'">{{ id }}</strong>
-    <h2>{{ states[id][0] }}</h2>
-    <p>{{ states[id][1] }}</p>
-    <a :href="id === '403' ? '#login' : '#table'">{{
-      id === "403" ? "ورود با حساب دیگر" : "بازگشت به فهرست"
+    <h2>{{ (en ? english : states)[id][0] }}</h2>
+    <p>{{ (en ? english : states)[id][1] }}</p>
+    <a :href="home || (id === '403' ? '#login' : '#table')">{{
+      home
+        ? en
+          ? "Back to administration"
+          : "بازگشت به پنل مدیریت"
+        : id === "403"
+          ? "ورود با حساب دیگر"
+          : "بازگشت به فهرست"
     }}</a>
   </div>
 </template>
