@@ -409,15 +409,17 @@ async function run() {
                 assert.ok(results.length && results.every(Boolean));
               };
               const panelColor = () =>
-                find(".inbox").evaluate(
-                  (el) => getComputedStyle(el).backgroundColor,
+                find(".inbox").evaluate((el) =>
+                  [el, el.firstElementChild].map(
+                    (node) => getComputedStyle(node).backgroundColor,
+                  ),
                 );
               const usersColor = await panelColor();
               await checkCounts(".user-item em");
               await click(".inbox [role=switch]");
               assert.equal(await find(".user-item").count(), 2);
               await click(".user-item");
-              assert.notEqual(await panelColor(), usersColor);
+              assert.deepEqual(await panelColor(), usersColor);
               await checkCounts(".thread-row em.fresh");
               assert.ok(
                 await find(".thread-profile").evaluate((el) => {

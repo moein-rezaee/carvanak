@@ -1005,16 +1005,11 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
   --muted:color-mix(in srgb,var(--ink) 74%,var(--bg));
 }
 .ticket-desk .inbox {padding-top:0;background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
-.ticket-desk .inbox:has(.thread-head) {background:color-mix(in srgb,var(--primary) 8%,var(--soft))}
-.ticket-desk .inbox>strong {background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
-.ticket-desk .inbox>.thread-head {background:color-mix(in srgb,var(--primary) 16%,var(--soft))}
-.ticket-desk .inbox>:is(.thread-head,strong) {display:flex;align-items:center;margin-inline:-10px;min-height:62px}
+.ticket-desk .inbox>:is(.thread-head,strong) {background:color-mix(in srgb,var(--ink) 14%,var(--bg));display:flex;align-items:center;margin-inline:-10px;min-height:62px}
 .dark .ticket-desk :is(.chat-heading:first-child,.write-bar) {background:var(--thread-neutral)}
 .dark .ticket-desk .write-bar textarea::placeholder {color:var(--muted);opacity:1}
 .dark .ticket-desk .chat article {background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
 .dark .ticket-desk .chat article.mine {background:color-mix(in srgb,var(--primary) 23%,var(--bg))}
-.dark .ticket-desk .inbox:has(.thread-head) {background:color-mix(in srgb,var(--primary) 9%,var(--bg))}
-.dark .ticket-desk .inbox>.thread-head {background:color-mix(in srgb,var(--primary) 16%,var(--bg))}
 .ticket-desk .inbox button[aria-pressed=true] {background:color-mix(in srgb,var(--primary) 21%,var(--bg));color:var(--primary-text)}
 .dark .ticket-desk .inbox button[aria-pressed=true] {background:color-mix(in srgb,var(--primary) 29%,var(--bg));color:var(--ink)}
 .dark .ticket-desk .thread-profile .lab-avatar {background:var(--primary-soft)}
