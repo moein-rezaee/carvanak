@@ -500,9 +500,8 @@ body .lab-choice button[role=switch][data-state=checked] {background:var(--accen
 }
 .lab-choice [role=switch][data-state=checked] span {
   transform:translateX(var(--travel));
-  background:var(--accent-on);
 }
-.lab-choice:hover [role=switch]:enabled {filter:brightness(.95)}
+.lab-choice:hover [role=switch]:enabled {box-shadow:inset 0 0 0 20px #0001}
 @media(prefers-reduced-motion:reduce){
   body .lab-choice button[role=switch],.lab-choice [role=switch] span {transition:none}
 }
@@ -985,14 +984,32 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 @media(prefers-reduced-motion:no-preference){.asset-tile.decoding::after {animation:file-load 1.1s linear infinite}}
 @keyframes file-load {to{background-position:220% 0}}
 .file-failure {position:absolute;top:4px;right:4px;background:var(--danger-soft);color:var(--danger-text);font-size:11px}
-.chat .chat-heading:first-child {background:var(--primary-soft);margin:0}
-.chat .chat-heading:first-child .thread-profile,.comment-author,.lab-fold>span,.lab-tabs button[role=tab] {display:flex;align-items:center;gap:8px}
-.thread-profile>div {display:grid;gap:3px}
+.chat .chat-heading:first-child {background:var(--primary-soft);margin:0;padding:10px}
+.chat .chat-heading:first-child .thread-profile,.lab-fold>span,.lab-tabs button[role=tab] {display:flex;align-items:center;gap:8px}
+.thread-profile>div,.comment-copy {display:grid;gap:2px}
+.thread-profile>div>*,.comment-copy>* {line-height:20px}
+.suite .comment-copy p {margin:0}
+.comment-entry {display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:10px;align-items:start}
+.comment-entry>:not(.lab-avatar) {grid-column:2}
+.comment-entry>button {justify-self:start}
+.comment-entry .lab-avatar,.thread-profile .lab-avatar {width:42px;height:42px}
+.chat .chat-heading:first-child .thread-profile {gap:10px}
+.dark .ticket-desk {
+  --thread-neutral:color-mix(in srgb,var(--ink) 6%,var(--bg));
+  --muted:color-mix(in srgb,var(--ink) 74%,var(--bg));
+}
+.dark .ticket-desk .inbox {background:var(--bg)}
+.dark .ticket-desk :is(.thread-head,.chat-heading:first-child,.write-bar) {background:var(--thread-neutral)}
+.dark .ticket-desk .write-bar textarea::placeholder {color:var(--muted);opacity:1}
+.dark .ticket-desk .chat article {background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
+.dark .ticket-desk .chat article.mine {background:color-mix(in srgb,var(--primary) 23%,var(--bg))}
+.dark .ticket-desk .inbox button[aria-pressed=true] {background:var(--primary-soft)}
+.dark .ticket-desk .thread-profile .lab-avatar {background:var(--primary-soft)}
 .lab-avatar {display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;font-style:normal;color:var(--primary-text);background:var(--bg)}
-.comment-author .lab-avatar {background:var(--primary-soft)}
+.comment-entry .lab-avatar {background:var(--primary-soft)}
 .chat article {min-width:110px}
 .chat article time {position:absolute;bottom:-28px;right:0;font-size:11px;line-height:18px;color:var(--muted);direction:ltr}
 .chat article.mine time {left:20px;right:auto}
 .chat button.reply-icon::before {content:"";position:absolute;inset:-6px 0 0}
 #lab .lab-tabs button[role=tab] {justify-content:center;white-space:nowrap}
-body:not(.dark) #lab .lab-choice [role=switch] span {background:white;box-shadow:0 1px 3px #0002}
+body #lab .lab-choice [role=switch] span {background:white;box-shadow:0 1px 3px #0002}

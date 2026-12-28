@@ -132,18 +132,18 @@ function read() {
           maxlength="500"
         /><Button type="submit" :disabled="!text">ارسال</Button>
       </form>
-      <article v-for="(comment, i) in comments" :key="i">
-        <b class="comment-author"
-          ><img
-            v-if="comment.avatar"
-            :src="comment.avatar"
-            alt=""
-            class="lab-avatar"
-            @error="comment.avatar = null"
-          /><i v-else class="lab-avatar">{{ comment.author[0] }}</i
-          >{{ comment.author }}</b
-        >
-        <p>{{ comment.body }}</p>
+      <article v-for="(comment, i) in comments" :key="i" class="comment-entry">
+        <img
+          v-if="comment.avatar"
+          :src="comment.avatar"
+          alt=""
+          class="lab-avatar"
+          @error="comment.avatar = null"
+        /><i v-else class="lab-avatar">{{ comment.author[0] }}</i>
+        <div class="comment-copy">
+          <b>{{ comment.author }}</b>
+          <p>{{ comment.body }}</p>
+        </div>
         <p v-for="(answer, k) in comment.answers" :key="k" class="answer">
           شما · {{ answer }}
         </p>

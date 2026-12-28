@@ -286,6 +286,21 @@ async function run() {
               await shot("empty-alerts");
               break;
             case "comments":
+              assert.ok(
+                await find(".comment-entry")
+                  .first()
+                  .evaluate((el) => {
+                    const avatar = el.firstElementChild.getBoundingClientRect(),
+                      copy = el
+                        .querySelector(".comment-copy")
+                        .getBoundingClientRect();
+                    return (
+                      Math.abs(avatar.y - copy.y) < 1 &&
+                      avatar.left > copy.right &&
+                      copy.height >= avatar.height
+                    );
+                  }),
+              );
               await hit("پاسخ");
               await hit("انصراف");
               assert.equal(await suite.getByLabel("پاسخ").count(), 0);
@@ -365,6 +380,25 @@ async function run() {
               await click(".inbox [role=switch]");
               assert.equal(await find(".user-item").count(), 2);
               await click(".user-item");
+              assert.ok(
+                await find(".thread-profile").evaluate((el) => {
+                  const box = el
+                      .closest(".chat-heading")
+                      .getBoundingClientRect(),
+                    a = el.firstElementChild.getBoundingClientRect(),
+                    b = el.lastElementChild.getBoundingClientRect();
+                  return (
+                    [
+                      a.top - box.top,
+                      box.bottom - a.bottom,
+                      box.right - a.right,
+                      a.left - b.right,
+                    ].every((n) => Math.abs(n - 10) < 1) &&
+                    Math.abs(a.height - b.height) < 1 &&
+                    Math.abs(a.top - b.top) < 1
+                  );
+                }),
+              );
               await suite.getByLabel("مرتب‌سازی اولویت").click();
               await suite.getByLabel("مرتب‌سازی اولویت").click();
               assert.match(
@@ -1029,10 +1063,14 @@ async function run() {
             case "choice": {
               const toggle = find(".stage [role=switch]").first();
               const thumb = toggle.locator("span");
+              const thumbColor = () =>
+                thumb.evaluate((el) => getComputedStyle(el).backgroundColor);
+              assert.equal(await thumbColor(), "rgb(255, 255, 255)");
               const x = (await thumb.boundingBox()).x;
               await toggle.press("Space");
               await page.waitForTimeout(220);
               assert.equal(await toggle.getAttribute("aria-checked"), "false");
+              assert.equal(await thumbColor(), "rgb(255, 255, 255)");
               assert.ok(Math.abs((await thumb.boundingBox()).x - x - 16) < 0.5);
               await page.emulateMedia({ reducedMotion: "reduce" });
               assert.equal(
