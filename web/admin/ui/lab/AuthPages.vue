@@ -4,7 +4,7 @@ import { PinInputRoot, PinInputInput } from "reka-ui";
 import Field from "./Field.vue";
 import Button from "../Button.vue";
 import Choice from "./Choice.vue";
-import Glyph from "../Glyph.vue";
+
 const p = defineProps({ id: String });
 const name = ref(""),
   email = ref(""),
@@ -18,7 +18,25 @@ const timer = setInterval(() => {
   if (seconds.value) seconds.value--;
 }, 1000);
 onUnmounted(() => clearInterval(timer));
-function submit() {
+function fixDigits(e) {
+  if (e.target instanceof HTMLInputElement)
+    e.target.value = e.target.value.replace(
+      /[۰-۹٠-٩]/g,
+      (d) => d.charCodeAt(0) & 15,
+    );
+}
+function submit(e) {
+  if (p.id !== "otp") {
+    const invalid = e.target.querySelector("input:invalid");
+    if (invalid) {
+      message.value =
+        invalid.type === "email"
+          ? "نشانی ایمیل معتبر وارد کنید."
+          : "رمز عبور را با طول مجاز وارد کنید.";
+      invalid.focus();
+      return;
+    }
+  }
   if (p.id === "otp" && code.value.join("") !== "123456") {
     message.value = "کد اشتباه است. دوباره تلاش کنید.";
     return;
@@ -31,6 +49,7 @@ function submit() {
   <form
     class="suite auth-preview"
     autocomplete="off"
+    novalidate
     @submit.prevent="submit"
     @input="message = ''"
   >
@@ -48,6 +67,7 @@ function submit() {
       <span>کد نمونه برای ۰۹۱۲•••۱۲۳۴ برابر ۱۲۳۴۵۶ است.</span>
       <PinInputRoot
         class="pin-row"
+        @input.capture="fixDigits"
         dir="ltr"
         type="number"
         otp
@@ -114,7 +134,11 @@ function submit() {
         id === "login" ? "ورود" : id === "signup" ? "ثبت‌نام" : "تأیید کد"
       }}</Button
     >
-    <output v-if="message">{{ message }}</output>
+    <output
+      :role="message.includes('موفقیت') ? 'status' : 'alert'"
+      v-if="message"
+      >{{ message }}</output
+    >
     <a :href="id === 'login' ? '#signup' : '#login'">{{
       id === "login" ? "ساخت حساب جدید" : "بازگشت به ورود"
     }}</a>

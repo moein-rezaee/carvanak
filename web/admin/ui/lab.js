@@ -1,6 +1,7 @@
 import { createApp, h } from "vue";
 import { ConfigProvider, TooltipProvider, ToastProvider } from "reka-ui";
 import Lab from "./Lab.vue";
+import { stories } from "./stories.js";
 
 import ComboBox from "./lab/ComboBox.vue";
 import { ref } from "vue";
@@ -8,6 +9,9 @@ if (typeof icons !== "undefined")
   Object.assign(
     icons,
     {
+      clock: '<circle cx="12" cy="12" r="10" />\n  <path d="M12 6v6l4 2" />',
+      "circle-alert":
+        '<circle cx="12" cy="12" r="10" />\n  <line x1="12" x2="12" y1="8" y2="12" />\n  <line x1="12" x2="12.01" y1="16" y2="16" />',
       "chart-line":
         '<path d="M3 3v16a2 2 0 0 0 2 2h16" />\n  <path d="m19 9-5 5-4-4-3 3" />',
       "panels-top-left":
@@ -41,6 +45,21 @@ if (typeof icons !== "undefined")
   );
 const tone = document.querySelector("#tone");
 if (tone) {
+  const indexes = document.querySelectorAll(".guide-index");
+  const links = new Map(
+    [...document.querySelectorAll(".guide-index a")].map((link) => [
+      link.hash.slice(1),
+      link,
+    ]),
+  );
+  for (const story of stories) {
+    const link = links.get(story.id);
+    if (link) {
+      link.querySelector("strong").textContent = story.title;
+      indexes[Number(story.page)].append(link);
+    }
+  }
+
   const value = ref("primary");
   const options = JSON.parse(tone.dataset.options);
   createApp({

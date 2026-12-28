@@ -3,23 +3,38 @@ import { ref } from "vue";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
 import Overlay from "./Overlay.vue";
-import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
+
 defineProps({ id: String });
-const stars = ref(0),
-  saved = ref(0),
-  text = ref(""),
+const text = ref(""),
   reply = ref(""),
   comments = ref([
     { body: "ارسال به شیراز چند روز طول می‌کشد؟", author: "سارا", answers: [] },
   ]);
-const items = ref([
-  { name: "چادر مسافرتی", liked: true },
-  { name: "کوله‌پشتی", liked: true },
-  { name: "کفش کوه‌پیمایی", liked: false },
-]);
 const alerts = ref([
-  { name: "سفارش ارسال شد", body: "سفارش ۲۴۱ به پست تحویل داده شد." },
-  { name: "پاسخ جدید پشتیبانی", body: "درخواست تغییر نشانی تأیید شد." },
+  {
+    tone: "success",
+    icon: "circle-check",
+    name: "سفارش ارسال شد",
+    body: "سفارش ۲۴۱ به پست تحویل داده شد.",
+  },
+  {
+    tone: "info",
+    icon: "messages-square",
+    name: "پاسخ جدید پشتیبانی",
+    body: "درخواست تغییر نشانی تأیید شد.",
+  },
+  {
+    tone: "warning",
+    icon: "clock",
+    name: "موجودی رو به پایان",
+    body: "تنها دو عدد کوله در انبار باقی مانده است.",
+  },
+  {
+    tone: "danger",
+    icon: "circle-alert",
+    name: "خطای پرداخت",
+    body: "پرداخت سفارش ۲۳۵ انجام نشد. وضعیت تراکنش را بررسی کنید.",
+  },
 ]);
 const selected = ref(null),
   open = ref(false);
@@ -29,50 +44,7 @@ function read() {
 </script>
 <template>
   <div class="suite">
-    <template v-if="id === 'ratings'">
-      <b>تجربهٔ خریدتان چطور بود؟</b>
-      <RadioGroupRoot
-        class="row stars"
-        v-model="stars"
-        aria-label="امتیاز"
-        dir="rtl"
-        ><RadioGroupItem
-          v-for="i in 5"
-          :key="i"
-          :value="i"
-          :aria-label="i + ' ستاره'"
-          :class="{ lit: i <= stars }"
-          ><Glyph name="star" :size="26" /></RadioGroupItem
-      ></RadioGroupRoot>
-      <span>{{
-        ["امتیاز بدهید", "خیلی ضعیف", "ضعیف", "متوسط", "خوب", "عالی"][stars]
-      }}</span>
-      <div class="row">
-        <Button :disabled="!stars || stars === saved" @click="saved = stars"
-          >ثبت امتیاز</Button
-        ><output v-if="saved"
-          >{{ saved.toLocaleString("fa") }} از ۵ ثبت شد</output
-        >
-      </div>
-    </template>
-    <template v-else-if="id === 'favorites'">
-      <b
-        >علاقه‌مندی‌ها ·
-        {{ items.filter((x) => x.liked).length.toLocaleString("fa") }}</b
-      >
-      <div v-for="(item, i) in items" :key="item.name" class="line-item">
-        <img :src="'assets/' + i + '.webp'" alt="" />{{ item.name
-        }}<Button
-          variant="ghost"
-          :tone="item.liked ? 'danger' : 'neutral'"
-          :aria-pressed="item.liked"
-          @click="item.liked = !item.liked"
-          ><template #icon><Glyph name="heart" /></template
-          >{{ item.liked ? "حذف از فهرست" : "افزودن" }}</Button
-        >
-      </div>
-    </template>
-    <template v-else-if="id === 'notifications'">
+    <template v-if="id === 'notifications'">
       <b
         >خوانده‌نشده ·
         {{ alerts.filter((x) => !x.read).length.toLocaleString("fa") }}</b
@@ -86,14 +58,24 @@ function read() {
           open = true;
         "
       >
-        <Glyph name="bell" />{{ a.name
-        }}<small>{{ a.read ? "خوانده شد" : "جدید" }}</small>
+        <span
+          class="notif-icon"
+          :style="{
+            background: 'var(--' + a.tone + '-soft)',
+            color: 'var(--' + a.tone + '-text)',
+          }"
+          ><Glyph :name="a.icon" /></span
+        ><span class="notif-body"
+          ><b>{{ a.name }}</b
+          ><small>{{ a.body }}</small></span
+        ><small>{{ a.read ? "خوانده شد" : "جدید" }}</small>
       </button>
       <Overlay v-model="open" :title="selected?.name"
         ><p @vue:mounted="read">{{ selected?.body }}</p></Overlay
       >
     </template>
-    <template v-else>
+    <template v-else
+      ><b>دیدگاه‌های محصول · چادر مسافرتی</b>
       <form
         class="row"
         @submit.prevent="

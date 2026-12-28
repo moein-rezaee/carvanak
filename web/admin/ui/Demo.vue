@@ -9,6 +9,7 @@ import { today, iso } from "./calendar.js";
 import { ref, watch, computed } from "vue";
 import Button from "./Button.vue";
 import UploadDemo from "./lab/UploadDemo.vue";
+import ConfirmDemo from "./lab/ConfirmDemo.vue"
 import SpecialDemo from "./lab/SpecialDemo.vue";
 import TreeDemo from "./lab/TreeDemo.vue";
 import TagsDemo from "./lab/TagsDemo.vue";
@@ -255,7 +256,7 @@ const settings = computed(() => ({
         >تأیید</Button
       ></Overlay
     >
-  </div>
+<ConfirmDemo/></div>
   <div v-else-if="id === 'dropdown'" class="demo-row">
     <DropdownMenuRoot>
      <DropdownMenuTrigger class="btn outline">عملیات <Glyph name="chevron-down"/></DropdownMenuTrigger>
@@ -287,7 +288,7 @@ const settings = computed(() => ({
     <p>صفحهٔ {{ page }} از ۱۲</p>
   </div>
   <UploadDemo v-else-if="id==='upload'"/>
-  <SpecialDemo v-else-if="['media','time','relation','composer','actions'].includes(id)" :id="id" :key="id"/>
+  <SpecialDemo v-else-if="['time','composer'].includes(id)" :id="id" :key="id"/>
   <TreeDemo v-else-if="id==='tree'"/>
   <TagsDemo v-else-if="id==='tags'"/>
   <Breadcrumb

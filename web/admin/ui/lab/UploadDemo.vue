@@ -3,6 +3,7 @@ import { ref, onUnmounted } from "vue";
 import { ProgressRoot, ProgressIndicator } from "reka-ui";
 import Button from "../Button.vue";
 import Choice from "./Choice.vue";
+import Empty from "./Empty.vue";
 import Glyph from "../Glyph.vue";
 const queue = ref([]),
   input = ref(),
@@ -103,9 +104,7 @@ onUnmounted(() => {
       @dragleave="over = false"
       @drop.prevent="add($event.dataTransfer.files)"
     >
-      <Glyph name="upload" :size="26" /><strong
-        >انتخاب فایل یا رها کردن اینجا</strong
-      >
+      <Empty title="انتخاب فایل یا رها کردن اینجا" />
       <small>تا ۵ فایل JPG، PNG، WebP یا PDF · هر فایل تا ۸ مگابایت</small>
     </button>
     <div v-if="errors.length" role="alert">
@@ -120,19 +119,21 @@ onUnmounted(() => {
         :size="24"
       />
       <div>
-        <bdi>{{ r.file.name }}</bdi
-        ><small
-          >{{
-            Math.ceil(r.file.size / 1024).toLocaleString("fa")
-          }}
-          کیلوبایت</small
-        >
+        <bdi>{{ r.file.name }}</bdi>
         <ProgressRoot :model-value="r.percent" :aria-label="r.file.name"
           ><ProgressIndicator :style="{ width: r.percent + '%' }"
         /></ProgressRoot>
-        <small role="status"
-          >{{ states[r.state] }} · {{ r.percent.toLocaleString("fa") }}٪</small
-        >
+        <div class="between">
+          <small role="status"
+            >{{ states[r.state] }} ·
+            {{ r.percent.toLocaleString("fa") }}٪</small
+          >
+          <small dir="ltr">{{
+            r.file.size >= 1048576
+              ? (r.file.size / 1048576).toFixed(1) + "M"
+              : Math.ceil(r.file.size / 1024) + "k"
+          }}</small>
+        </div>
       </div>
       <div class="row">
         <Button
@@ -160,7 +161,7 @@ onUnmounted(() => {
         <Button
           v-else
           size="sm"
-          variant="ghost"
+          variant="solid"
           tone="danger"
           :icon-label="'حذف ' + r.file.name"
           @click="remove(r)"

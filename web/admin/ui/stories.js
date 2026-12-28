@@ -1,4 +1,4 @@
-export const stories = [
+const definitions = [
   [
     "table",
     "جدول داده‌ها",
@@ -112,7 +112,7 @@ export const stories = [
   ],
   [
     "overlay",
-    "دیالوگ و کشو",
+    "دیالوگ، تأیید و کشو",
     "Modal · Drawer",
     "panel-right",
     "برای تأیید از دیالوگ و برای کار جانبی از کشو استفاده کنید. Escape پنجره را می‌بندد.",
@@ -218,37 +218,17 @@ export const stories = [
     "تصویر را جست‌وجو و تأیید کنید. بستن پنجره انتخاب قبلی را حفظ می‌کند.",
     "DialogRoot",
     "update:open",
-    '<SpecialDemo id="media" />',
-  ],
-  [
-    "relation",
-    "رکورد مرتبط",
-    "Relation",
-    "users",
-    "برای تشخیص خریداران هم‌نام از شهر و نشانی کمک بگیرید.",
-    "searchable, options",
-    "update:modelValue",
-    '<ComboBox searchable :options="people" v-model="person" />',
+    '<MediaDesk id="media" />',
   ],
   [
     "time",
-    "ساعت انتشار",
+    "انتخاب ساعت",
     "Time field",
     "calendar-days",
     "ساعت و دقیقه را با کلیدهای جهت یا اعداد وارد کنید.",
     "hourCycle",
     "update:modelValue",
     '<SpecialDemo id="time" />',
-  ],
-  [
-    "actions",
-    "عملیات ردیف و تأیید",
-    "Confirmation",
-    "trash",
-    "پیش از حذف، اثر عملیات را توضیح دهید. امکان انصراف و بازگردانی را حفظ کنید.",
-    "AlertDialogRoot",
-    "click",
-    '<SpecialDemo id="actions" />',
   ],
   [
     "chart",
@@ -285,7 +265,7 @@ export const stories = [
     "ثبت موقعیت",
     "Location",
     "map-pin",
-    "مختصات را دستی یا با اجازهٔ مرورگر ثبت کنید. کلیک روی نقشه نیاز به کلید Google Maps دارد.",
+    "مختصات را دستی یا با اجازهٔ مرورگر ثبت کنید. کلیک روی نقشه نیاز به کلید نشان دارد.",
     "بدون ورودی",
     "محلی",
     "<LocationDemo />",
@@ -311,38 +291,8 @@ export const stories = [
     '<Community id="notifications" />',
   ],
   [
-    "favorites",
-    "علاقه‌مندی‌ها",
-    "Favorites",
-    "heart",
-    "هر مورد را مستقل به فهرست اضافه یا از آن حذف کنید.",
-    "id",
-    "محلی",
-    '<Community id="favorites" />',
-  ],
-  [
-    "ratings",
-    "امتیازدهی",
-    "Ratings",
-    "star",
-    "امتیاز یک تا پنج را با صفحه‌کلید یا کلیک تعیین و سپس ثبت کنید.",
-    "id",
-    "محلی",
-    '<Community id="ratings" />',
-  ],
-  [
-    "explorer",
-    "مرورگر رسانه",
-    "Explorer",
-    "folder-open",
-    "رسانه را جست‌وجو کنید، نما را تغییر دهید و تصویر را باز کنید.",
-    "id",
-    "محلی",
-    '<MediaDesk id="explorer" />',
-  ],
-  [
     "manager",
-    "مدیریت رسانه",
+    "مدیریت و مرور رسانه",
     "Manager",
     "images",
     "افزودن، ویرایش مشخصات، حذف و بازگردانی در حافظهٔ همین نمونه انجام می‌شود.",
@@ -390,37 +340,74 @@ export const stories = [
     "محلی",
     '<AuthPages id="otp" />',
   ],
-].map(([id, title, en, icon, help, props, event, code], i) => ({
-  id,
-  title,
-  en,
-  icon,
-  help,
-  props,
-  event,
-  code,
-  group:
-    {
-      chart: "داده و وضعیت",
-      stats: "داده و وضعیت",
-      progress: "داده و وضعیت",
-      location: "موقعیت مکانی",
-      comments: "تعامل کاربران",
-      notifications: "تعامل کاربران",
-      favorites: "تعامل کاربران",
-      ratings: "تعامل کاربران",
-      explorer: "رسانه و پشتیبانی",
-      manager: "رسانه و پشتیبانی",
-      ticket: "رسانه و پشتیبانی",
-      login: "صفحه‌های آماده",
-      signup: "صفحه‌های آماده",
-      otp: "صفحه‌های آماده",
-    }[id] ??
-    (i === 0
-      ? "جدول‌ها"
-      : i < 7
-        ? "ورودی و عملیات"
-        : i < 11
-          ? "نمایش و بازخورد"
-          : "تعامل و پیمایش"),
-}));
+  [
+    "403",
+    "دسترسی محدود · ۴۰۳",
+    "Status",
+    "circle-alert",
+    "صفحهٔ نمونه با مسیر بازگشت",
+    "id",
+    "href",
+    '<StatusPage id="403" />',
+  ],
+  [
+    "404",
+    "صفحه پیدا نشد · ۴۰۴",
+    "Status",
+    "circle-alert",
+    "صفحهٔ نمونه با مسیر بازگشت",
+    "id",
+    "href",
+    '<StatusPage id="404" />',
+  ],
+  [
+    "500",
+    "خطای سرور · ۵۰۰",
+    "Status",
+    "circle-alert",
+    "صفحهٔ نمونه با مسیر بازگشت",
+    "id",
+    "href",
+    '<StatusPage id="500" />',
+  ],
+  [
+    "503",
+    "عدم دسترسی · ۵۰۳",
+    "Status",
+    "circle-alert",
+    "صفحهٔ نمونه با مسیر بازگشت",
+    "id",
+    "href",
+    '<StatusPage id="503" />',
+  ],
+  [
+    "development",
+    "در حال توسعه",
+    "Status",
+    "circle-alert",
+    "صفحهٔ نمونه با مسیر بازگشت",
+    "id",
+    "href",
+    '<StatusPage id="development" />',
+  ],
+];
+export const catalog = [
+  ["فرم و ورودی", ["field", "select", "choice", "tags", "validation"]],
+  ["تاریخ، ساعت و مکان", ["date", "time", "location"]],
+  ["دکمه و عملیات", ["button", "dropdown", "overlay"]],
+  ["پیمایش و ساختار", ["sidebar", "path", "tabs", "tree"]],
+  ["جدول و گزارش", ["table", "pages", "chart", "stats"]],
+  ["وضعیت و بازخورد", ["badge", "notice", "loading", "progress", "empty"]],
+  ["فایل و رسانه", ["upload", "media", "manager"]],
+  ["ارتباط و پشتیبانی", ["composer", "ticket", "comments", "notifications"]],
+  ["احراز هویت", ["login", "signup", "otp"], true],
+  ["خطا و وضعیت سایت", ["403", "404", "500", "503", "development"], true],
+];
+export const stories = catalog.flatMap(([group, ids, page = false]) =>
+  ids.map((id) => {
+    const [, title, en, icon, help, props, event, code] = definitions.find(
+      (row) => row[0] === id,
+    );
+    return { id, title, en, icon, help, props, event, code, group, page };
+  }),
+);

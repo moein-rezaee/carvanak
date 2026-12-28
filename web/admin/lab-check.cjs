@@ -22,9 +22,32 @@ async function run() {
     );
     const find = (selector) => page.locator(selector);
     const click = (selector) => find(selector).first().click();
+    await click(".catalog-top button");
+    await find(".mini-nav button").first().hover();
+    await find(".nav-hint").first().waitFor();
+    await click(".catalog-top button");
+    const headings = find("aside nav h3 button");
+    assert.equal(await find("aside nav a:visible").count(), 0);
+    await click("aside [role=switch]");
+    for (const h of await headings.all()) await h.click();
     const ids = await find("aside nav a").evaluateAll((links) =>
       links.map((a) => a.hash.slice(1)),
     );
+    const byGroup = await find("aside nav>div>div").evaluateAll((nodes) =>
+      nodes.map((el) =>
+        [...el.querySelectorAll("a")].map((a) => a.hash.slice(1)),
+      ),
+    );
+    await click("aside [role=switch]");
+    assert.equal(
+      await find("aside nav h3 button[aria-expanded=true]").count(),
+      1,
+    );
+    assert.equal(new Set(ids).size, 39);
+    assert.deepEqual(byGroup.slice(-2), [
+      ["login", "signup", "otp"],
+      ["403", "404", "500", "503", "development"],
+    ]);
     console.log(ids);
     assert.ok(ids.length === 39);
     for (const width of [1440, 1100]) {
@@ -37,6 +60,11 @@ async function run() {
         )
           await click("header button");
         for (const id of ids) {
+          const heading = headings.nth(
+            byGroup.findIndex((group) => group.includes(id)),
+          );
+          if ((await heading.getAttribute("aria-expanded")) !== "true")
+            await heading.click();
           await click('aside a[href="#' + id + '"]');
           await find('aside a[href="#' + id + '"][aria-current]').waitFor();
           await page.evaluate(() => document.fonts.ready);
@@ -115,6 +143,25 @@ async function run() {
               await shot("bars");
               break;
             case "stats":
+              assert.equal(
+                await suite.locator(".metrics svg g:not(:empty)").count(),
+                4,
+              );
+
+              await click(".suite [role=switch]");
+              await shot("plain");
+              assert.ok(
+                await find(".metrics article").evaluateAll((els) =>
+                  els.every(
+                    (e) =>
+                      Math.abs(
+                        e.querySelector("span").getBoundingClientRect().right -
+                          e.querySelector("small").getBoundingClientRect()
+                            .right,
+                      ) < 1,
+                  ),
+                ),
+              );
               await hit("بدون داده");
               assert.equal(await find(".metrics small").count(), 4);
               break;
@@ -123,13 +170,56 @@ async function run() {
               await find(".suite [aria-valuenow='100']").waitFor();
               break;
             case "location":
+              assert.equal(await suite.getByLabel("کلید وب نشان").count(), 1);
+              await hit("نمایش نقشهٔ نشان");
+              await suite.getByRole("alert").waitFor();
+
               await find(".pair input").first().fill("91");
               assert.ok(await suite.getByText("ثبت موقعیت").isDisabled());
               await find(".pair input").first().fill("35");
               await hit("ثبت موقعیت");
               await find(".suite output").waitFor();
+              // Offline contract check for Neshan's Leaflet adapter, without requesting tiles.
+              await page.evaluate(() => {
+                window.L = {
+                  Map: class {
+                    constructor(el, opts) {
+                      if (opts.maptype !== "neshan") throw Error("provider");
+                      this.el = el;
+                    }
+                    on(name, cb) {
+                      if (name === "click")
+                        this.el.onclick = () =>
+                          cb({ latlng: { lat: 35.72, lng: 51.44 } });
+                    }
+                    panTo() {}
+                    remove() {}
+                  },
+                  marker: () => ({
+                    addTo() {
+                      return this;
+                    },
+                    on() {},
+                    setLatLng() {},
+                  }),
+                };
+              });
+              await suite.getByLabel("کلید وب نشان").fill("offline-test");
+              await hit("نمایش نقشهٔ نشان");
+              await suite.locator("[data-map]").click();
+              await hit("ثبت موقعیت");
+              assert.match(
+                await suite.locator("output").innerText(),
+                /35.72,51.44/,
+              );
+              await page.evaluate(() => delete window.L);
               break;
             case "notifications":
+              assert.equal(
+                await suite.locator(".notif-icon svg g:not(:empty)").count(),
+                4,
+              );
+
               await click(".suite .line-item");
               await find(".lab-dialog").waitFor();
               await page.keyboard.press("Escape");
@@ -141,35 +231,46 @@ async function run() {
               await hit("ثبت پاسخ");
               await find(".answer").waitFor();
               break;
-            case "favorites":
-              await hit("افزودن");
-              assert.equal(
-                await suite.locator("[aria-pressed=true]").count(),
-                3,
-              );
-              break;
-            case "ratings":
-              await find(".stars button").last().click();
-              await hit("ثبت امتیاز");
-              await suite.locator("output").waitFor();
-              break;
-            case "explorer":
-              await hit("فهرست");
-              await click(".assets button");
-              await find(".lab-dialog a").waitFor();
-              await page.keyboard.press("Escape");
-              break;
             case "manager":
-              await click(".assets button");
+              {
+                const rects = await find(
+                  ".library-body .media-tools:first-child > input:visible,.library-body .lab-anchor,.library-body .media-tools:first-child .ck-button",
+                ).evaluateAll((els) =>
+                  els.map((e) => {
+                    let { top, bottom } = e.getBoundingClientRect();
+                    return [top, bottom];
+                  }),
+                );
+                assert.equal(rects.length, 3);
+                for (const r of rects)
+                  assert.ok(
+                    r.every((v, i) => Math.abs(v - rects[0][i]) <= 1),
+                    JSON.stringify(rects),
+                  );
+              }
+              await click(".library-body .asset-tile");
               await find(".lab-dialog")
                 .getByText("حذف", { exact: true })
                 .click();
-              assert.equal(await find(".assets button").count(), 5);
+              assert.equal(await find(".library-body .asset-tile").count(), 5);
               await suite.getByText(/بازگردانی/).click();
+              await suite.getByLabel("نام پوشه").fill("تازه");
+              await hit("ساخت پوشه");
+              await suite.locator("[type=file]").setInputFiles({
+                name: "notes.txt",
+                mimeType: "text/plain",
+                buffer: Buffer.from("notes"),
+              });
+              await suite.getByText("notes.txt").waitFor();
+              await click(".library [role=switch]");
+              await hit("فهرست");
+              await shot("files-list");
               break;
             case "ticket":
+              await click(".inbox button");
+              await shot("threads");
               await hit("پاسخ");
-              await click(".chat [role=switch]");
+              await click(".ticket-desk [role=switch]");
               await find(".chat textarea").fill("پیگیری");
               await find(".composer input").setInputFiles(
                 path.resolve(__dirname, "../preview/assets/1.webp"),
@@ -177,11 +278,15 @@ async function run() {
               await find(".chat textarea").press("Control+Enter");
               await suite.getByText("تلاش مجدد").waitFor();
               await shot("unsent");
-              await click(".chat [role=switch]");
+              await click(".ticket-desk [role=switch]");
               await hit("تلاش مجدد");
               await suite.getByText("ارسال شد", { exact: true }).waitFor();
               await hit("بستن تیکت");
               await hit("بازگشایی");
+              await hit("کاربر");
+              assert.equal(await find(".inbox button").count(), 2);
+              await suite.getByText("تیکت‌های من").waitFor();
+              await shot("user-chat");
               break;
             case "login":
             case "signup":
@@ -194,7 +299,7 @@ async function run() {
                 .fill("demo@example.test");
               await suite.locator("input[type=password]").fill("test-only");
               await click(".auth-preview button[type=submit]");
-              await suite.locator("output").waitFor();
+              await suite.getByText(/موفقیت/).waitFor();
               break;
             case "otp":
               await click(".pin-row input");
@@ -261,38 +366,40 @@ async function run() {
               break;
             }
             case "media": {
-              await click(".lab-special button");
-              await click(".media-options button");
+              await click(".library .upload-zone");
+              for (const el of await find(".lab-dialog .asset-tile").all())
+                await el.click();
               await shot("gallery");
-              await page.getByText("تأیید تصویر", { exact: true }).click();
-              await find(".lab-special img").waitFor();
+              await find(".lab-dialog")
+                .getByText(/تأیید انتخاب/)
+                .click();
+              assert.equal(
+                await find(".selected-files .asset-tile").count(),
+                4,
+              );
+              await suite.getByText(/فایل دیگر/).click();
+              await find(".selected-files .asset-tile").first().hover();
+              await shot("selected");
+              await click(".unpick");
+              await click(".library [role=switch]");
+              assert.equal(
+                await find(".selected-files .asset-tile").count(),
+                1,
+              );
               break;
             }
             case "composer": {
+              await click(".lab-special [role=switch]");
+              await shot("large-compose");
               await find(".composer textarea").fill("تست پیام");
               await find(".composer textarea").press("Control+Enter");
               await page.getByText("تست پیام", { exact: true }).waitFor();
-              break;
-            }
-            case "actions": {
-              await click(".lab-special button");
-              await shot("confirm");
-              await page
-                .getByRole("button", { name: "حذف", exact: true })
-                .click();
-              await page.getByText("بازگردانی تصویر").click();
               break;
             }
             case "time": {
               await find(".lab-hour [role=spinbutton]")
                 .first()
                 .press("ArrowUp");
-              break;
-            }
-            case "relation": {
-              await find(".lab-special input:visible").fill("شیراز");
-              await click("[role=option]");
-              await page.getByText("شیراز، باغ ارم").waitFor();
               break;
             }
             case "tags": {
@@ -304,6 +411,10 @@ async function run() {
             }
             case "sidebar": {
               const nav = find(".workspace-story");
+              await nav
+                .locator("h3 button")
+                .filter({ hasText: "کاتالوگ" })
+                .click();
               await nav.getByText("دسته‌بندی‌ها", { exact: true }).click();
               await click(".nav-toggle");
               const catalog = nav.locator('[aria-label^="کاتالوگ"]');
@@ -316,6 +427,10 @@ async function run() {
                 .locator("[aria-current=page]")
                 .filter({ hasText: "دسته‌بندی‌ها" })
                 .waitFor();
+              await nav
+                .locator("h3 button")
+                .filter({ hasText: "فروش" })
+                .click();
               await nav.getByText("پرداخت‌ها", { exact: true }).click();
               await nav
                 .locator("[aria-current=page]")
@@ -538,6 +653,10 @@ async function run() {
               );
               await aligned(".dt-views button", true);
               await checkPopup(".page-size");
+              await click(".catalog-top button");
+              await find(".mini-nav button").first().hover();
+              await find(".nav-hint").first().waitFor();
+              await click(".catalog-top button");
               const headings = find("thead th > button");
               await headings.first().click();
               await find("thead th[aria-sort=ascending]").waitFor();
@@ -670,7 +789,7 @@ async function run() {
               break;
             }
             case "choice": {
-              const toggle = find("[role=switch]").first();
+              const toggle = find(".stage [role=switch]").first();
               const thumb = toggle.locator("span");
               const x = (await thumb.boundingBox()).x;
               await toggle.press("Space");
@@ -716,9 +835,11 @@ async function run() {
             case "overlay":
               for (const button of await find(".stage .ck-button").all()) {
                 await button.click();
-                await find("[role=dialog]").waitFor();
+                await find("[role=dialog],[role=alertdialog]").waitFor();
                 await page.keyboard.press("Escape");
-                await find("[role=dialog]").waitFor({ state: "hidden" });
+                await find("[role=dialog],[role=alertdialog]").waitFor({
+                  state: "hidden",
+                });
                 await page.waitForTimeout(100);
                 assert.ok(
                   await button.evaluate((el) => document.activeElement === el),

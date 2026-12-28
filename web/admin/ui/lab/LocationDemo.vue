@@ -16,7 +16,9 @@ const point = computed(() =>
     ? lat.value + "," + lng.value
     : "",
 );
-let map, listener, pin;
+let map, pin;
+const loading = ref(false),
+  key = ref(window.CARVANAK_NESHAN_KEY || "");
 function set(a, b) {
   lat.value = +a.toFixed(6);
   lng.value = +b.toFixed(6);
@@ -27,7 +29,7 @@ function sync() {
   if (map && point.value) {
     const pos = { lat: lat.value, lng: lng.value };
     map.panTo(pos);
-    pin.setPosition(pos);
+    pin.setLatLng(pos);
   }
 }
 function locate() {
@@ -42,62 +44,87 @@ function locate() {
   );
 }
 async function load() {
+  if (!key.value.trim()) {
+    error.value = "کلید وب نشان برای نمایش نقشه لازم است.";
+    return;
+  }
+  loading.value = true;
   try {
-    if (!window.google?.maps) {
-      const key = window.CARVANAK_MAPS_KEY;
-      if (!key) {
-        error.value =
-          "برای نقشهٔ تعاملی، کلید Google Maps لازم است. می‌توانید مختصات را دستی ثبت کنید.";
-        return;
-      }
+    if (!window.L) {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href =
+        "https://cdn.jsdelivr.net/npm/@neshan-maps-platform/leaflet@1.0.8/dist/leaflet.css";
+      css.integrity =
+        "sha384-0gmKf9t9ibJam9g6ABl64XFoT9MP8uF8vLDvQMsPub+6W0EjHt325pYZkaiDm3/Z";
+      css.crossOrigin = "anonymous";
+      document.head.append(css);
       await new Promise((ok, fail) => {
-        const s = document.createElement("script");
-        s.src =
-          "https://maps.googleapis.com/maps/api/js?language=fa&key=" +
-          encodeURIComponent(key);
-        s.onload = ok;
-        s.onerror = fail;
-        document.head.append(s);
+        const script = document.createElement("script");
+        script.src = css.href.replace(".css", ".js");
+        script.integrity =
+          "sha384-FmPB/jyM+URfAGdiQpxG9Fh7TLD1yb7NAqe9+QTp60z0RKxyEsnXve0PpqGvcyZk";
+        script.crossOrigin = "anonymous";
+        script.onload = ok;
+        script.onerror = fail;
+        document.head.append(script);
       });
     }
-    if (!host.value || !point.value) return;
-    active.value = true; await nextTick(); if(!host.value)return;
-    const pos = { lat: lat.value, lng: lng.value };
-    map = new window.google.maps.Map(host.value, { center: pos, zoom: 15 });
-    pin = new window.google.maps.Marker({ map, position: pos });
-    listener = map.addListener("click", (e) =>
-      set(e.latLng.lat(), e.latLng.lng()),
+    active.value = true;
+    await nextTick();
+    if (!host.value) return;
+    const center = [lat.value, lng.value];
+    map = new window.L.Map(host.value, {
+      key: key.value.trim(),
+      maptype: "neshan",
+      center,
+      zoom: 15,
+    });
+    pin = window.L.marker(center, { draggable: true }).addTo(map);
+    map.on("click", ({ latlng }) => set(latlng.lat, latlng.lng));
+    pin.on("dragend", () => {
+      const pos = pin.getLatLng();
+      set(pos.lat, pos.lng);
+    });
+    map.on(
+      "tileerror",
+      () =>
+        (error.value = "نقشهٔ نشان در دسترس نیست. کلید و دامنه را بررسی کنید."),
     );
-    sync();
     error.value = "";
   } catch {
-    active.value=false;
-    error.value = "نقشه بارگیری نشد. مختصات را دستی ثبت کنید.";
+    active.value = false;
+    error.value = "نقشهٔ نشان بارگیری نشد.";
+  } finally {
+    loading.value = false;
   }
 }
-onUnmounted(() => listener?.remove());
+onUnmounted(() => map?.remove());
 </script>
 <template>
   <div class="suite">
-    <div v-show="active" ref="host" style="height: 280px"></div>
+    <div v-show="active" data-map ref="host" style="height: 280px"></div>
+    <small>{{
+      active
+        ? "روی نقشهٔ نشان کلیک کنید یا نشانگر را جابه‌جا کنید."
+        : "برای انتخاب روی نقشه کلید وب نشان را وارد کنید. ثبت دستی بدون کلید هم ممکن است."
+    }}</small>
     <div class="row">
+      <input
+        v-if="!active"
+        aria-label="کلید وب نشان"
+        placeholder="کلید وب نشان"
+        autocomplete="off"
+        type="password"
+        v-model="key"
+      />
       <Glyph name="map-pin" /><Button
         v-if="!active"
-        :disabled="!point"
+        :disabled="!point || loading"
         variant="soft"
         @click="load"
-        >فعال‌سازی نقشه</Button
-      ><Button variant="ghost" @click="locate">موقعیت من</Button
-      ><a
-        v-if="point"
-        target="_blank"
-        rel="noopener noreferrer"
-        :href="
-          'https://www.google.com/maps/search/?api=1&query=' +
-          encodeURIComponent(point)
-        "
-        >مشاهده در Google Maps ↗</a
-      >
+        >نمایش نقشهٔ نشان</Button
+      ><Button variant="ghost" @click="locate">موقعیت من</Button>
     </div>
     <div class="pair">
       <label

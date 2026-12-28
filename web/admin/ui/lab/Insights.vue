@@ -3,6 +3,8 @@ import { ref, computed } from "vue";
 import { ProgressRoot, ProgressIndicator } from "reka-ui";
 import Tabs from "./Tabs.vue";
 import Button from "../Button.vue";
+import Choice from "./Choice.vue";
+const iconsOn = ref(true);
 import Glyph from "../Glyph.vue";
 defineProps({ id: String });
 const fa = (n) => n.toLocaleString("fa");
@@ -86,7 +88,8 @@ const cards = [
         label="حالت کارت"
         v-model="mode"
       />
-      <div class="metrics">
+      <Choice v-model="iconsOn" kind="switch">نمایش آیکون</Choice>
+      <div class="metrics" :class="{ plain: !iconsOn }">
         <article
           v-for="[tone, icon, title, value, desc] in cards"
           :key="tone"
@@ -95,8 +98,8 @@ const cards = [
             '--fg': 'var(--' + tone + '-text)',
           }"
         >
-          <Glyph :name="icon" />{{ title
-          }}<b>{{ mode === 2 ? "…" : mode === 3 ? "—" : value }}</b
+          <Glyph v-if="iconsOn" :name="icon" /><span>{{ title }}</span
+          ><b>{{ mode === 2 ? "…" : mode === 3 ? "—" : value }}</b
           ><small v-if="!mode">{{ desc }}</small
           ><small v-else-if="mode === 3">داده‌ای ثبت نشده</small>
         </article>

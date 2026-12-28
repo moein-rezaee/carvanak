@@ -1,11 +1,14 @@
 <script setup>
+import NavGroups from "./lab/NavGroups.vue";
+import Choice from "./lab/Choice.vue";
+const multiple = ref(false);
+
 import { computed, ref, nextTick } from "vue";
 import {
   TooltipRoot,
   TooltipPortal,
   TooltipContent,
   TooltipTrigger,
-  AccordionRoot,
   AccordionItem,
   AccordionHeader,
   AccordionTrigger,
@@ -34,7 +37,7 @@ const compact = ref(false),
 async function reveal(group) {
   compact.value = false;
   query.value = "";
-  if (!open.value.includes(group)) open.value.push(group);
+  open.value = multiple.value ? [...new Set([...open.value, group])] : [group];
   await nextTick();
   bar.value
     .querySelectorAll("h3 button")
@@ -42,7 +45,7 @@ async function reveal(group) {
 }
 const active = ref("سفارش‌ها"),
   query = ref(""),
-  open = ref([groups[0][0], groups[1][0]]);
+  open = ref([]);
 const term = computed(() => normalize(query.value));
 const matches = computed(() =>
   groups
@@ -61,7 +64,10 @@ const expanded = computed({
 });
 function select(item, group) {
   active.value = item;
-  if (group && !open.value.includes(group)) open.value.push(group);
+  if (group)
+    open.value = multiple.value
+      ? [...new Set([...open.value, group])]
+      : [group];
   query.value = "";
 }
 </script>
@@ -131,7 +137,8 @@ function select(item, group) {
       >
         <Glyph name="layout-dashboard" :size="18" />پیشخوان
       </button>
-      <AccordionRoot type="multiple" v-model="expanded" dir="rtl">
+      <Choice kind="switch" v-model="multiple">باز ماندن چند گروه</Choice
+      ><NavGroups :multiple="multiple" v-model="expanded">
         <AccordionItem
           v-for="[name, icon, items] in matches"
           :key="name"
@@ -169,7 +176,7 @@ function select(item, group) {
             </button>
           </AccordionContent>
         </AccordionItem>
-      </AccordionRoot>
+      </NavGroups>
       <p
         role="status"
         v-if="!matches.length && !normalize('پیشخوان').includes(term)"
