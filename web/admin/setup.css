@@ -1,0 +1,248 @@
+@import "../preview/lab-combo.css";
+body[data-mode="setup"].ds-v1 {
+  background: var(--soft);
+  color: var(--ink);
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+}
+[data-mode="setup"] > header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 60px;
+}
+.setup-bar {
+  width: min(1210px, 94%);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+}
+.setup-bar strong {
+  font-size: 24px;
+  padding-inline-end: 20px;
+  border-inline-end: 1px solid var(--line);
+}
+.setup-bar button.ck-button {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.setup-bar button.ck-button:hover {
+  background: var(--hover);
+}
+[data-mode="setup"] #setup-root {
+  width: min(740px, 94%);
+  margin: 32px auto;
+  padding: 0;
+}
+[data-mode="setup"] #setup-root .setup-form {
+  display: grid;
+  gap: 16px;
+  max-width: none;
+  width: 100%;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  border: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.setup-form :is(h1, h2, p) {
+  margin: 0;
+}
+.setup-form h1 {
+  font-size: 22px;
+}
+.setup-form p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.9;
+  align-self: center;
+}
+.setup-form section {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.setup-form h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  font-size: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.setup-form h2 svg {
+  color: var(--primary-text);
+}
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 14px 20px;
+  align-items: start;
+  padding: 16px 18px;
+}
+.setup-grid > div {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+}
+.setup-grid :is(label, .lab-caption) {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink);
+  margin: 0;
+  font-weight: 500;
+}
+.setup-grid .ck-field input,
+.setup-product,
+.setup-grid .lab-anchor {
+  height: 36px;
+  min-height: 36px;
+  background: var(--soft);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 0 10px;
+  width: 100%;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.setup-grid .ck-field input:focus,
+.setup-grid .lab-anchor:focus-within {
+  outline: none;
+  background: var(--primary-soft);
+}
+.setup-grid .lab-anchor input {
+  color: var(--ink);
+  font-family: inherit;
+}
+.setup-product {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setup-grid small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.setup-grid .ck-error,
+.setup-form [role="alert"] {
+  color: var(--danger-text);
+}
+.setup-form footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.setup-form footer button.ck-button {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary);
+  color: var(--primary-on);
+  border-radius: 8px;
+  width: fit-content;
+  white-space: nowrap;
+  min-height: 36px;
+}
+.setup-form footer button.ck-button:hover {
+  filter: brightness(0.94);
+}
+.setup-form:dir(ltr) footer svg {
+  transform: scaleX(-1);
+}
+body[data-mode="setup"] {
+  font:
+    14px/1.7 Peyda,
+    system-ui,
+    sans-serif;
+}
+[data-mode="setup"] * {
+  box-sizing: border-box;
+}
+[data-mode="setup"] :is(button, input) {
+  font: inherit;
+  border: 0;
+  color: inherit;
+}
+[data-mode="setup"] button {
+  cursor: pointer;
+}
+[data-mode="setup"] button:disabled {
+  cursor: wait;
+}
+[data-mode="setup"] > header {
+  display: flex;
+  align-items: center;
+}
+[data-mode="setup"] #setup-root .setup-form section {
+  display: block;
+}
+[data-mode="setup"] #setup-root .setup-grid .lab-anchor {
+  display: flex;
+  flex-wrap: nowrap;
+  padding-inline: 10px 4px;
+}
+[data-mode="setup"] #setup-root .setup-grid .lab-anchor input {
+  min-width: 0;
+  width: 0;
+  padding: 0;
+  background: transparent;
+  height: 32px;
+}
+[data-mode="setup"] #setup-root .lab-anchor button {
+  width: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+}
+[data-mode="setup"] .setup-grid .ck-field input[aria-invalid="true"] {
+  background: var(--danger-soft);
+}
+[data-mode="setup"] .lab-options {
+  font-family: Peyda, system-ui, sans-serif;
+}
+
+[data-mode="setup"] .setup-grid .ck-field input {
+  border: none;
+  min-height: 36px;
+  height: 36px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+[data-mode="setup"] .setup-grid .ck-field input:focus {
+  background: var(--primary-soft);
+}
+[data-mode="setup"] .setup-grid .lab-anchor button {
+  color: var(--muted);
+}
+[data-mode="setup"] .setup-grid :is(label, .lab-caption) {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+[data-mode="setup"] .setup-grid .ck-field input[aria-invalid="true"] {
+  background: var(--danger-soft);
+}

@@ -1,3 +1,4 @@
+import Setup from "./Setup.vue"
 import NoticeMenu from "./NoticeMenu.vue"
 import {adminHints} from "./ui/adminHints"
 import StaffCard from "./StaffCard.vue"
@@ -41,10 +42,7 @@ function submit(e:Event){
  const Items=rows.value.map((_,i)=>({Color:form.get('color'+i),Size:form.get('size'+i),Stock:Number(form.get('stock'+i)),Price:Number(form.get('price'+i))*(prices.value==='IRT'?10:1)}))
  return send('/api/v1/products',{Name:form.get('Name'),Items})
  }
- send(setup?'/setup':'/login',Object.fromEntries(form))
-}
-function select(label:string,key:string,options:string[][],val:string,change:(v:string)=>void){
- return h('label',[label,h('select',{name:key,value:val,onChange:(e:any)=>change(e.target.value)},options.map(([value,text])=>h('option',{value},text)))])
+ send('/login',Object.fromEntries(form))
 }
 const money=()=>prices.value==='IRT'?t('تومان','Toman'):t('ریال','Rial')
 const search=document.querySelector<HTMLInputElement>("#workspace-search")
@@ -67,17 +65,20 @@ function mountRegistry(root:HTMLElement, source=root){
  grid.mount(root)
 }
 if(mode==="guides")mountRegistry(document.querySelector<HTMLElement>(".module-index")!)
+else if(setup){
+ document.getElementById("app")!.id="setup-root"
+ document.body.classList.add("ds-v1")
+ document.querySelector("body > header")!.replaceChildren()
+ createApp({render:()=>h(Setup,{busy:busy.value,error:error.value,onInstall:(data:any)=>{
+   lang.value=data.Lang
+   send("/setup",data)
+ }})}).mount("#setup-root")
+}
 else createApp({setup(){
  const slots = mountPages(pages,t)
  return ()=>[...slots.before.map(render=>render()),admin&&(!pages.has('products')||!canAdd)?null:h('form',{id:admin?'products-new':undefined,class:admin?'create-product':'access-form',onSubmit:submit},[
- h('small',setup?'CARVANAK   /   01':name),
- h('h1',admin?t('افزودن کالا','New product'):setup?t('فروشگاه‌تان را بسازید','Create your store'):t('ورود مدیر','Admin sign in')),
- ...setup?[
- select(t('زبان','Language'),'Lang',[['fa','فارسی'],['en','English']],lang.value,v=>{lang.value=document.documentElement.lang=v;document.documentElement.dir=v==='fa'?'rtl':'ltr'}),
- input(t('نام فروشگاه','Store name'),'Name'),
- h('div',{class:'pair'},[select(t('نوع فروشگاه','Store type'),'Kind',[['physical',t('کالای فیزیکی','Physical goods')]],'physical',()=>{}),select(t('واحد نمایش','Display currency'),'Unit',[['IRT',t('تومان','Toman')],['IRR',t('ریال','Rial')]],prices.value,v=>prices.value=v)]),
- input(t('کد نصب از فایل setup.key','Setup code from setup.key'),'Code','password',{dir:'ltr',autocomplete:'off'})
- ]:[],
+ h('small',name),
+ h('h1',admin?t('افزودن کالا','New product'):t('ورود مدیر','Admin sign in')),
  ...admin?[
  h('a',{href:'#products'},t('بازگشت به کالاها','Back to products')),
  input(t('نام کالا','Product name'),'Name'),
@@ -87,9 +88,9 @@ else createApp({setup(){
  h('div',{class:'pair'},[input(t('قیمت','Price')+' ('+money()+')','price'+i,'number',{min:1}),input(t('موجودی','Stock'),'stock'+i,'number',{min:0})]) ])),
  h('button',{type:'button',class:'link',disabled:rows.value.length>=100,onClick:()=>rows.value.push(item())},t('+ افزودن تنوع','+ Add variant')),
  rows.value.length>1?h('button',{type:'button',class:'link',onClick:()=>rows.value.pop()},t('حذف آخرین تنوع','Remove last variant')):null
- ]:[input(t('ایمیل مدیر','Admin email'),'Email','email',{dir:'ltr',autocomplete:'username'}),input(setup?t('رمز عبور (حداقل ۱۲ نویسه)','Password (12+ characters)'):t('رمز عبور','Password'),'Password','password',{minlength:12,dir:'ltr',autocomplete:setup?'new-password':'current-password'})],
+ ]:[input(t('ایمیل مدیر','Admin email'),'Email','email',{dir:'ltr',autocomplete:'username'}),input(t('رمز عبور','Password'),'Password','password',{minlength:12,dir:'ltr',autocomplete:'current-password'})],
  error.value?h('span',{role:'alert'},error.value):null,
- h('button',{disabled:busy.value},busy.value?'…':admin?t('انتشار کالا','Publish product'):setup?t('ساخت فروشگاه','Create store'):t('ورود','Sign in')),
+ h('button',{disabled:busy.value},busy.value?'…':admin?t('انتشار کالا','Publish product'):t('ورود','Sign in')),
 
 ]),...slots.after.map(render=>render())]}}).mount('#app')
 

@@ -1,0 +1,113 @@
+const { chromium } = require("playwright-core");
+const fs = require("node:fs"),
+  net = require("node:net"),
+  assert = require("node:assert/strict");
+const { once } = require("node:events");
+const { spawn } = require("node:child_process");
+async function run() {
+  const socket = net.createServer().listen(0, "127.0.0.1");
+  await once(socket, "listening");
+  const address = "127.0.0.1:" + socket.address().port;
+  socket.close();
+  await once(socket, "close");
+  const { dir, dispose } = require("./test-shop.cjs")();
+  console.log(dir);
+  const app = spawn(
+    process.argv[2],
+    ["-addr", address, "-modules", "identity", "-data", dir],
+    { env: { PATH: process.env.PATH, HOME: process.env.HOME } },
+  );
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.CARVANAK_TEST_CHROME,
+    });
+    const p = await browser.newPage({ baseURL: "http://" + address });
+    p.setDefaultTimeout(4500);
+    p.on("pageerror", (e) => console.log(e.message));
+    for (let i = 0; i < 100; i++) {
+      if ((await fetch("http://" + address + "/healthz").catch(() => null))?.ok)
+        break;
+      if (app.exitCode !== null) throw Error("Server failed to start");
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    }
+    await p.goto("/setup");
+    await p.locator("[name=Name]").waitFor();
+    const shot = async (n) => {
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({
+        path: dir + "/" + n + ".png",
+        fullPage: true,
+        animations: "disabled",
+      });
+    };
+    const toggle = p.locator(".setup-bar button");
+    for (const width of [1440, 1100]) {
+      await p.setViewportSize({ width, height: 900 });
+      for (const mode of ["light", "dark"]) {
+        if (
+          (await toggle.getAttribute("aria-pressed")) !==
+          String(mode === "dark")
+        )
+          await toggle.click();
+        await p.mouse.move(0, 0);
+        await shot(mode + width);
+
+        const bounds = await p
+          .locator(
+            "section:first-of-type .setup-grid .ck-field input, section:first-of-type .lab-anchor, .setup-product",
+          )
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+        assert.equal(bounds.length, 4);
+        for (const [a, b] of [
+          [0, 1],
+          [2, 3],
+        ]) {
+          assert.ok(Math.abs(bounds[a].top - bounds[b].top) <= 1);
+          assert.equal(bounds[a].height, 36);
+          assert.equal(bounds[b].height, 36);
+        }
+        assert.ok(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      }
+    }
+    const combo = p.locator(".lab-anchor input");
+    await combo.first().click();
+    await p.getByRole("option", { name: "English" }).click();
+    assert.equal(await p.locator("html").getAttribute("dir"), "ltr");
+    await combo.first().click();
+    await p.getByRole("option", { name: "فارسی" }).click();
+    await combo.last().click();
+    await p.getByRole("option", { name: "ریال" }).click();
+    const fill = (key, value) => p.locator("[name=" + key + "]").fill(value);
+    const submit = () => p.locator("button[type=submit]").click();
+    await fill("Name", "پایلوت آزمایشی");
+    await fill("Email", "owner@example.org");
+    await fill("Password", "short");
+    await fill("Code", "bad");
+    await submit();
+    await p.locator(".ck-error:visible").first().waitFor();
+    await fill("Password", require("node:crypto").randomUUID());
+    await submit();
+    await p.locator("[role=alert]").waitFor();
+    await shot("error");
+    await fill("Code", fs.readFileSync(dir + "/setup.key", "utf8").trim());
+    await submit();
+    await p.waitForURL("**/admin");
+    await p.locator("#overview .dashboard-empty").waitFor();
+    assert.equal(await p.locator("body").getAttribute("data-unit"), "IRR");
+    assert.equal(fs.existsSync(dir + "/setup.key"), false);
+    await p.goto("/setup");
+    assert.equal(new URL(p.url()).pathname, "/admin");
+    console.log("PASS setup");
+  } finally {
+    await dispose(app, browser);
+  }
+}
+run().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

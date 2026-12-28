@@ -3,3 +3,5 @@ node_modules/
 /bin/
 *.db*
 .DS_Store
+
+/pilot-v1/

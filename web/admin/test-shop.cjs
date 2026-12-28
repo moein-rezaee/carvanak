@@ -4,7 +4,9 @@ const { once } = require("node:events");
 const path = require("node:path");
 
 module.exports = function testShop() {
-  const dir = fs.mkdtempSync("bin/test-shop-");
+  const root = "bin/tmp/shops";
+  fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+  const dir = fs.mkdtempSync(path.join(root, "test-shop-"));
   async function dispose(server, browser) {
     try {
       await browser?.close();
