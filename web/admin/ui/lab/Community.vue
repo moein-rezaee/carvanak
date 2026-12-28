@@ -49,27 +49,34 @@ function read() {
         >خوانده‌نشده ·
         {{ alerts.filter((x) => !x.read).length.toLocaleString("fa") }}</b
       >
-      <button
-        class="line-item"
-        v-for="a in alerts"
-        :key="a.name"
-        @click="
-          selected = a;
-          open = true;
-        "
-      >
-        <span
-          class="notif-icon"
-          :style="{
-            background: 'var(--' + a.tone + '-soft)',
-            color: 'var(--' + a.tone + '-text)',
-          }"
-          ><Glyph :name="a.icon" /></span
-        ><span class="notif-body"
-          ><b>{{ a.name }}</b
-          ><small>{{ a.body }}</small></span
-        ><small>{{ a.read ? "خوانده شد" : "جدید" }}</small>
-      </button>
+      <p v-if="!alerts.length" role="status">اعلانی باقی نمانده است.</p>
+      <div class="alert-entry" v-for="a in alerts" :key="a.name">
+        <button
+          class="line-item"
+          @click="
+            selected = a;
+            open = true;
+          "
+        >
+          <span
+            class="notif-icon"
+            :style="{
+              background: 'var(--' + a.tone + '-soft)',
+              color: 'var(--' + a.tone + '-text)',
+            }"
+            ><Glyph :name="a.icon" /></span
+          ><span class="notif-body"
+            ><b>{{ a.name }}</b
+            ><small>{{ a.body }}</small></span
+          ><small>{{ a.read ? "خوانده شد" : "جدید" }}</small></button
+        ><button
+          class="dismiss-alert"
+          :aria-label="'بستن اعلان ' + a.name"
+          @click="alerts = alerts.filter((item) => item !== a)"
+        >
+          <Glyph name="x" :size="14" />
+        </button>
+      </div>
       <Overlay v-model="open" :title="selected?.name"
         ><p @vue:mounted="read">{{ selected?.body }}</p></Overlay
       >
@@ -111,6 +118,15 @@ function read() {
             maxlength="500"
           /><Button type="submit" :disabled="!comment.draft?.trim()"
             >ثبت پاسخ</Button
+          >
+          <Button
+            type="button"
+            variant="ghost"
+            @click="
+              reply = '';
+              comment.draft = '';
+            "
+            >انصراف</Button
           >
         </form>
         <Button v-else variant="ghost" @click="reply = i">پاسخ</Button>

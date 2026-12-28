@@ -50,16 +50,20 @@ const result = ref("");
           class="lab-confirm"
           dir="rtl"
         >
-          <AlertDialogTitle>{{
-            title
-          }}</AlertDialogTitle><AlertDialogDescription>{{
-            detail
-          }}</AlertDialogDescription>
-          <div class="row">
+          <div class="dialog-head">
+            <AlertDialogTitle>{{ title }}</AlertDialogTitle><AlertDialogCancel
+              aria-label="بستن"
+              >×</AlertDialogCancel
+            >
+          </div>
+          <AlertDialogDescription>{{ detail }}</AlertDialogDescription>
+          <div class="dialog-actions">
             <AlertDialogCancel as-child
-              ><Button variant="ghost">{{
-                tone === "info" ? "متوجه شدم" : "انصراف"
-              }}</Button></AlertDialogCancel
+              ><Button
+                :variant="tone === 'info' ? 'solid' : 'ghost'"
+                :tone="tone === 'info' ? 'info' : 'secondary'"
+                >{{ tone === "info" ? "متوجه شدم" : "انصراف" }}</Button
+              ></AlertDialogCancel
             ><AlertDialogAction v-if="tone !== 'info'" as-child
               ><Button :tone="tone" @click="result = action + ' تأیید شد'">{{
                 action

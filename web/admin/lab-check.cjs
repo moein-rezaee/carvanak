@@ -191,8 +191,10 @@ async function run() {
               break;
             case "location":
               await suite
-                .locator(".atlas")
-                .click({ position: { x: 260, y: 180 } });
+                .getByLabel("نشانی نقشه نشان")
+                .fill("https://neshan.org/maps#c35.712-51.382-11z-0p");
+              await hit("انتخاب مرکز نقشه");
+              await find(".geo-label bdi").getByText("35.712,51.382").waitFor();
               await page.evaluate(() => {
                 Object.defineProperty(navigator, "geolocation", {
                   configurable: true,
@@ -221,40 +223,50 @@ async function run() {
               await find(".pair input").first().fill("35");
               await hit("ثبت موقعیت");
               await find(".suite output").waitFor();
-              // Offline contract check for Neshan's Leaflet adapter, without requesting tiles.
-              await page.evaluate(() => {
-                window.L = {
-                  Map: class {
-                    constructor(el, opts) {
-                      if (opts.maptype !== "neshan") throw Error("provider");
-                      this.el = el;
-                    }
-                    on(name, cb) {
-                      if (name === "click")
-                        this.el.onclick = () =>
-                          cb({ latlng: { lat: 35.72, lng: 51.44 } });
-                    }
-                    panTo() {}
-                    remove() {}
-                  },
-                  marker: () => ({
-                    addTo() {
-                      return this;
-                    },
-                    on() {},
-                    setLatLng() {},
-                  }),
-                };
-              });
-              await suite.getByLabel("کلید وب نشان").fill("offline-test");
+              // Use the packaged Neshan SDK without sending test coordinates or credentials.
+              const requests = [];
+              const blockTiles = (route) => {
+                requests.push(route);
+              };
+              await page.route(/^https?:/, blockTiles);
+              await suite
+                .getByLabel("کلید وب نشان")
+                .fill("web.lab-offline-test");
               await hit("نمایش نقشهٔ نشان");
-              await suite.locator("[data-map]").click();
-              await hit("ثبت موقعیت");
-              assert.match(
-                await suite.locator("output").innerText(),
-                /35.72,51.44/,
+              await suite.locator(".neshan-point").waitFor();
+              const marker = suite.locator(".neshan-point");
+
+              const pos = await marker.boundingBox();
+              const prior = await suite.locator(".geo-label bdi").innerText();
+              await page.mouse.move(pos.x + 11, pos.y + 11);
+              await page.mouse.down();
+              await page.mouse.move(pos.x + 72, pos.y + 49, { steps: 10 });
+              await page.mouse.up();
+              await page.waitForFunction(
+                (value) =>
+                  document.querySelector(".geo-label bdi").innerText !== value,
+                prior,
               );
-              await page.evaluate(() => delete window.L);
+              const before = await suite.locator(".geo-label bdi").innerText();
+              await suite
+                .locator("[data-map]")
+                .click({ position: { x: 220, y: 135 } });
+              assert.notEqual(
+                await suite.locator(".geo-label bdi").innerText(),
+                before,
+              );
+              await hit("ثبت موقعیت");
+              assert.ok(
+                (await suite.locator("output").innerText()).includes(
+                  await suite.locator(".geo-label bdi").innerText(),
+                ),
+              );
+              await Promise.all(
+                requests.map((route) => route.abort().catch(() => {})),
+              );
+              await suite.getByRole("alert").waitFor();
+              await hit("تغییر کلید");
+              await page.unroute(/^https?:/, blockTiles);
               break;
             case "notifications":
               assert.equal(
@@ -266,8 +278,14 @@ async function run() {
               await find(".lab-dialog").waitFor();
               await page.keyboard.press("Escape");
               assert.equal(await suite.getByText("خوانده شد").count(), 1);
+              await find(".alert-entry").first().hover();
+              await click(".dismiss-alert");
+              assert.equal(await find(".alert-entry").count(), 3);
               break;
             case "comments":
+              await hit("پاسخ");
+              await hit("انصراف");
+              assert.equal(await suite.getByLabel("پاسخ").count(), 0);
               await hit("پاسخ");
               await suite.getByLabel("پاسخ").fill("دو روز");
               await hit("ثبت پاسخ");
@@ -318,6 +336,12 @@ async function run() {
               await click(".inbox [role=switch]");
               assert.equal(await find(".user-item").count(), 2);
               await click(".user-item");
+              await suite.getByLabel("مرتب‌سازی اولویت").click();
+              await suite.getByLabel("مرتب‌سازی اولویت").click();
+              assert.match(
+                await find(".thread-row").first().innerText(),
+                /عادی/,
+              );
               await shot("threads");
               await find(".chat article").first().hover();
               await click(".reply-icon");
@@ -334,11 +358,32 @@ async function run() {
               await hit("تلاش مجدد");
               for (const state of ["ارسال شد", "دریافت شد", "خوانده شد"])
                 await find('.receipt[data-state="' + state + '"]').waitFor();
+              await find(".chat article.mine").last().hover();
+              await page.waitForTimeout(200);
               await shot("read");
+              assert.ok(
+                await find(".chat article.mine")
+                  .last()
+                  .evaluate((el) => {
+                    const box = el.getBoundingClientRect(),
+                      reply = el
+                        .querySelector(".reply-icon")
+                        .getBoundingClientRect(),
+                      status = el
+                        .querySelector(".receipt")
+                        .getBoundingClientRect();
+                    return (
+                      Math.abs(box.left - reply.left) < 1 &&
+                      Math.abs(box.right - status.right) < 1 &&
+                      reply.top >= box.bottom
+                    );
+                  }),
+              );
+
               await hit("بستن تیکت");
               await hit("بازگشایی");
               await hit("کاربر");
-              assert.equal(await find(".inbox button").count(), 2);
+              assert.equal(await find(".thread-row").count(), 2);
               await suite.getByText("تیکت‌های من").waitFor();
               await shot("user-chat");
               break;
@@ -425,6 +470,11 @@ async function run() {
                 await el.click();
               await shot("gallery");
               assert.ok(
+                await find(".lab-dialog .dialog-actions .ck-button").evaluate(
+                  (el) => el.offsetWidth < el.parentElement.offsetWidth * 0.75,
+                ),
+              );
+              assert.ok(
                 await find(".lab-dialog .picked").evaluateAll(
                   (nodes) =>
                     nodes.length === 6 &&
@@ -450,7 +500,18 @@ async function run() {
               await find(".selected-files .asset-tile").first().hover();
               await shot("selected");
               await hit("فهرست");
+              await click(".column-count .lab-anchor button");
+              await page.keyboard.press("End");
+              await page.keyboard.press("Enter");
+              await page.waitForTimeout(240);
               await shot("selected-list");
+              assert.ok(
+                await find(".selected-files").evaluate(
+                  (el) =>
+                    getComputedStyle(el).gridTemplateColumns.split(" ")
+                      .length === (el.clientWidth > 780 ? 3 : 2),
+                ),
+              );
               await find(".selected-files .asset-tile").first().hover();
               await click(".unpick");
               await shot("file-confirm");
@@ -933,6 +994,14 @@ async function run() {
               for (const button of await find(".stage .ck-button").all()) {
                 await button.click();
                 await find("[role=dialog],[role=alertdialog]").waitFor();
+                if (await find(".lab-dialog").count())
+                  await shot(
+                    (await find(".lab-drawer").count())
+                      ? "order-drawer"
+                      : "order-dialog",
+                  );
+                else if (await find(".lab-confirm [data-tone=danger]").count())
+                  await shot("delete-dialog");
                 await page.keyboard.press("Escape");
                 await find("[role=dialog],[role=alertdialog]").waitFor({
                   state: "hidden",
@@ -941,6 +1010,45 @@ async function run() {
                 assert.ok(
                   await button.evaluate((el) => document.activeElement === el),
                 );
+              }
+              // Enumerate every combination once across the four desktop runs.
+              const options = find(".dialog-options [role=checkbox]");
+              const start = (width === 1440 ? 0 : 16) + (dark ? 8 : 0);
+              for (let mask = start; mask < start + 8; mask++) {
+                for (let i = 0; i < 5; i++) {
+                  const box = options.nth(i);
+                  if (
+                    ((await box.getAttribute("aria-checked")) === "true") !==
+                    Boolean(mask & (1 << i))
+                  )
+                    await box.click();
+                }
+                await click(".dialog-options .ck-button");
+                await find(".lab-dialog").waitFor();
+                const head = Boolean(mask & 1);
+                const foot = Boolean(mask & 8);
+                assert.equal(
+                  await find(".lab-dialog .dialog-head").count(),
+                  Number(head && Boolean(mask & 6)),
+                );
+                assert.equal(
+                  await find(".lab-dialog .dialog-head button").count(),
+                  Number(head && Boolean(mask & 4)),
+                );
+                assert.equal(
+                  await find(".lab-dialog .dialog-head h2").count(),
+                  Number(head && Boolean(mask & 2)),
+                );
+                assert.equal(
+                  await find(".lab-dialog .dialog-actions").count(),
+                  Number(foot),
+                );
+                assert.equal(
+                  await find(".lab-dialog .dialog-actions button").count(),
+                  foot && mask & 16 ? 2 : 0,
+                );
+                await page.keyboard.press("Escape");
+                await find(".lab-dialog").waitFor({ state: "hidden" });
               }
               break;
             case "dropdown":

@@ -59,7 +59,7 @@ const value = ref(""),
   toast = ref(false),
   busy = ref(true),
   empty = ref(true),
-  drawer = ref(false),
+  drawer = ref(false), head=ref(true),titleOn=ref(true),closeOn=ref(true),foot=ref(true),actions=ref(true),
   open = ref(false),
   tab = ref(0),
   page = ref(1),
@@ -241,22 +241,22 @@ const settings = computed(() => ({
       ></Empty
     ><Button v-else @click="empty = true">اعمال دوبارهٔ فیلتر</Button></template
   >
-  <div v-else-if="id === 'overlay'" class="demo-row">
-    <Button @click="show(false)">باز کردن دیالوگ</Button
+  <div v-else-if="id === 'overlay'" class="demo-row dialog-options">
+<div class="row"><Choice v-model="head">سربرگ</Choice><Choice v-model="titleOn">عنوان</Choice><Choice v-model="closeOn">ضربدر</Choice><Choice v-model="foot">پاورقی</Choice><Choice v-model="actions">دکمه‌ها</Choice></div>
+<div class="row"><Button @click="show(false)">باز کردن دیالوگ</Button
     ><Button variant="outline" @click="show(true)">نمایش کشو</Button
     ><Overlay
       v-model="open"
       :drawer="drawer"
-      :title="drawer ? 'جزئیات سفارش' : 'تأیید سفارش'"
+      :header="head" :close="closeOn" :footer="foot" label="سفارش" :title="titleOn?(drawer ? 'جزئیات سفارش' : 'تأیید سفارش'):''"
       ><p>یک کوله‌پشتی سفر · ارسال با پست</p>
-      <Button :tone="operations.approve.tone"
+      <template #footer><template v-if="actions"><Button variant="ghost" @click="open=false">انصراف</Button><Button :tone="operations.approve.tone"
         @click="
           open = false;
           emit('result', 'تأیید شد');
         "
         >تأیید</Button
-      ></Overlay
-    >
+      ></template><small v-else>سفارش آزمایشی</small></template></Overlay></div>
 <ConfirmDemo/></div>
   <div v-else-if="id === 'dropdown'" class="demo-row">
     <DropdownMenuRoot>

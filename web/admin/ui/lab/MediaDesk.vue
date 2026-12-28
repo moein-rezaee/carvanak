@@ -20,7 +20,15 @@ import Empty from "./Empty.vue";
 import Field from "./Field.vue";
 import Tabs from "./Tabs.vue";
 import { normalize } from "../normalize";
-const props = defineProps({ id: String });
+const props = defineProps({
+  id: String,
+  columns: {
+    type: Number,
+    default: 1,
+    validator: (n) => [1, 2, 3].includes(n),
+  },
+});
+const columns = ref(props.columns);
 const picker = props.id === "media";
 const folders = ref(["محصولات", "تجهیزات", "اسناد"]);
 const list = ref(
@@ -148,10 +156,22 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         >انتخاب چندتایی</Choice
       >
       <Choice v-else kind="switch" v-model="management">امکانات مدیریت</Choice>
-      <Tabs v-model="mode" :items="['کارت', 'فهرست']" label="نمای رسانه" />
+      <label v-if="mode" class="column-count"
+        >ستون‌ها<SelectBox
+          ><select v-model="columns">
+            <option v-for="n in 3" :key="n" :value="n">
+              {{ n.toLocaleString("fa") }}
+            </option>
+          </select></SelectBox
+        ></label
+      ><Tabs v-model="mode" :items="['کارت', 'فهرست']" label="نمای رسانه" />
     </div>
     <template v-if="picker">
-      <div class="file-set selected-files" :class="{ linear: mode }">
+      <div
+        class="file-set selected-files"
+        :class="{ linear: mode }"
+        :style="{ '--columns': columns }"
+      >
         <FileTile
           v-for="x in shown"
           :key="x.url"
@@ -194,7 +214,15 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         <div class="media-tools" v-if="picker">
           <span>{{
             multi ? "چند فایل انتخاب کنید" : "یک فایل انتخاب کنید"
-          }}</span><Tabs
+          }}</span><label v-if="mode" class="column-count"
+            >ستون‌ها<SelectBox
+              ><select v-model="columns">
+                <option v-for="n in 3" :key="n" :value="n">
+                  {{ n.toLocaleString("fa") }}
+                </option>
+              </select></SelectBox
+            ></label
+          ><Tabs
             v-model="mode"
             :items="['کارت', 'فهرست']"
             label="نمای کتابخانه"
@@ -234,7 +262,11 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
           >
         </form>
         <small v-if="error" role="alert">{{ error }}</small>
-        <div class="file-set" :class="{ linear: mode }">
+        <div
+          class="file-set"
+          :class="{ linear: mode }"
+          :style="{ '--columns': columns }"
+        >
           <FileTile
             v-for="x in matches"
             :key="x.url"
@@ -247,15 +279,6 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         </div>
         <Empty v-if="!matches.length" title="فایلی پیدا نشد" />
         <Button
-          v-if="picker"
-          @click="
-            selection = [...pending];
-            dialog = false;
-            more = false;
-          "
-          >تأیید انتخاب · {{ pending.length.toLocaleString("fa") }}</Button
-        >
-        <Button
           v-if="removed"
           variant="soft"
           @click="
@@ -265,7 +288,18 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
           >بازگردانی {{ removed.name }}</Button
         >
       </div>
-    </component>
+      <template v-if="picker" #footer>
+        <Button
+          tone="success"
+          @click="
+            selection = [...pending];
+            dialog = false;
+            more = false;
+          "
+          >تأیید انتخاب · {{ pending.length.toLocaleString("fa") }}</Button
+        >
+      </template></component
+    >
     <div class="file-summary">
       <span>{{ summary.length.toLocaleString("fa") }} فایل</span
       ><bdi dir="ltr">{{ total }}</bdi>
@@ -275,9 +309,13 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         ><AlertDialogOverlay
           class="confirm-shade delete-layer"
         /><AlertDialogContent class="lab-confirm delete-layer" dir="rtl">
-          <AlertDialogTitle>{{
-            picker ? "از انتخاب حذف شود؟" : "فایل حذف شود؟"
-          }}</AlertDialogTitle>
+          <div class="dialog-head">
+            <AlertDialogTitle>{{
+              picker ? "از انتخاب حذف شود؟" : "فایل حذف شود؟"
+            }}</AlertDialogTitle><AlertDialogCancel aria-label="بستن"
+              >×</AlertDialogCancel
+            >
+          </div>
           <AlertDialogDescription
             >{{ target?.name }}
             {{
@@ -286,7 +324,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
                 : "از کتابخانهٔ نمونه حذف می‌شود."
             }}</AlertDialogDescription
           >
-          <div class="row">
+          <div class="dialog-actions">
             <AlertDialogCancel as-child
               ><Button variant="ghost">انصراف</Button></AlertDialogCancel
             ><AlertDialogAction as-child
@@ -319,15 +357,17 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         ><Field label="نام بدون پسوند" v-model="draft.name" /><Field
           v-if="draft.type === 'image'"
           label="متن جایگزین"
-          v-model="draft.alt" />
+          v-model="draft.alt"
+        />
         <label
           >انتقال به پوشه<SelectBox
             ><select v-model="draft.folder">
               <option v-for="f in folders" :key="f">{{ f }}</option>
             </select></SelectBox
           ></label
-        >
-        <div class="media-actions">
+        > </template
+      ><template #footer v-if="management"
+        ><div class="media-actions">
           <Button
             tone="success"
             :disabled="!draft.name?.trim()"

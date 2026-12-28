@@ -1,10 +1,9 @@
 <script setup>
-import RegionMap from "./RegionMap.vue";
 import { onMounted, watch, ref, computed, onUnmounted, nextTick } from "vue";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
-const lat = ref(35.69974),
-  lng = ref(51.33805),
+const lat = ref(35.689),
+  lng = ref(51.389),
   saved = ref(""),
   error = ref(""),
   host = ref(),
@@ -17,7 +16,27 @@ const point = computed(() =>
     ? lat.value + "," + lng.value
     : "",
 );
-let map, pin;
+let map, pin, observer;
+const link = ref("");
+function importLink() {
+  const m = link.value
+    .trim()
+    .match(
+      /^https?:\/\/(?:www\.)?neshan\.org\/maps\/?#c(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)(?:-\d+(?:\.\d+)?z(?:-\d+(?:\.\d+)?p)?)?$/i,
+    );
+  if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) {
+    error.value = "نشانی مرکز نقشهٔ نشان با ‎#c‎ لازم است.";
+    return;
+  }
+  set(+m[1], +m[2]);
+  link.value = "";
+}
+function resetMap() {
+  observer?.disconnect();
+  map?.remove();
+  map = pin = null;
+  active.value = false;
+}
 const address = ref("");
 watch(
   point,
@@ -86,18 +105,11 @@ async function load() {
     if (!window.L) {
       const css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href =
-        "https://cdn.jsdelivr.net/npm/@neshan-maps-platform/leaflet@1.0.8/dist/leaflet.css";
-      css.integrity =
-        "sha384-0gmKf9t9ibJam9g6ABl64XFoT9MP8uF8vLDvQMsPub+6W0EjHt325pYZkaiDm3/Z";
-      css.crossOrigin = "anonymous";
+      css.href = "neshan/leaflet.css";
       document.head.append(css);
       await new Promise((ok, fail) => {
         const script = document.createElement("script");
-        script.src = css.href.replace(".css", ".js");
-        script.integrity =
-          "sha384-FmPB/jyM+URfAGdiQpxG9Fh7TLD1yb7NAqe9+QTp60z0RKxyEsnXve0PpqGvcyZk";
-        script.crossOrigin = "anonymous";
+        script.src = "neshan/leaflet.js";
         script.onload = ok;
         script.onerror = fail;
         document.head.append(script);
@@ -111,9 +123,28 @@ async function load() {
       key: key.value.trim(),
       maptype: "neshan",
       center,
-      zoom: 15,
+      zoom: 11,
     });
-    pin = window.L.marker(center, { draggable: true }).addTo(map);
+    pin = window.L.marker(center, {
+      draggable: true,
+      icon: window.L.divIcon({
+        className: "neshan-point",
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      }),
+    }).addTo(map);
+    map.invalidateSize();
+    observer = new MutationObserver(() => {
+      if (
+        active.value &&
+        host.value &&
+        !host.value.querySelector(".neshan-point")
+      ) {
+        error.value =
+          "اتصال به نشان برقرار نشد. کلید و دامنه را بررسی کنید یا از نشانی نقشه استفاده کنید.";
+      }
+    });
+    observer.observe(host.value, { childList: true, subtree: true });
     map.on("click", ({ latlng }) => set(latlng.lat, latlng.lng));
     pin.on("dragend", () => {
       const pos = pin.getLatLng();
@@ -126,36 +157,61 @@ async function load() {
     );
     error.value = "";
   } catch {
-    active.value = false;
+    resetMap();
     error.value = "نقشهٔ نشان بارگیری نشد.";
   } finally {
     loading.value = false;
   }
 }
-onUnmounted(() => map?.remove());
+onUnmounted(resetMap);
 </script>
 <template>
   <div class="suite">
     <div class="map-shell">
-      <RegionMap
-        v-if="!active"
-        :lat="point ? lat : 35.7"
-        :lng="point ? lng : 51.4"
-        @pick="set"
-      />
-      <div v-show="active" data-map ref="host" style="height: 100%"></div>
+      <div v-if="!active" class="map-intro">
+        <Glyph name="map-pin" :size="30" /><b>انتخاب موقعیت روی نشان</b
+        ><span>برای انتخاب مستقیم، کلید وب نشان را وارد کنید.</span
+        ><a
+          :href="
+            'https://neshan.org/maps#c' +
+            (point ? lat : 35.689) +
+            '-' +
+            (point ? lng : 51.389) +
+            '-11z-0p'
+          "
+          target="_blank"
+          rel="noopener noreferrer"
+          >باز کردن نقشهٔ نشان ↗</a
+        >
+      </div>
+      <div v-if="active" data-map ref="host" style="height: 100%"></div>
       <button class="geo-me" @click="locate">
         <Glyph name="locate-fixed" />موقعیت من
       </button>
       <div class="geo-label" role="status">
-        <small>{{ active ? "نشان" : "نقشهٔ آفلاین · Natural Earth" }}</small
-        ><bdi dir="ltr">{{ point || "—" }}</bdi
+        <small>{{ active ? "نشان" : "مختصات" }}</small><bdi dir="ltr">{{
+          point || "—"
+        }}</bdi
         ><span v-if="address">{{ address }}</span>
       </div>
     </div>
-    <small
-      >برای انتخاب، روی نقشه کلیک کنید. برای دیدن خیابان‌ها نقشهٔ نشان را فعال
-      کنید.</small
+    <div class="row" v-if="active">
+      <small>روی نقشه کلیک کنید یا نشانگر را بکشید.</small
+      ><Button variant="ghost" @click="resetMap">تغییر کلید</Button>
+    </div>
+    <template v-else
+      ><small
+        >بدون کلید، نقطه را در مرکز نقشهٔ نشان قرار دهید و نشانی نوار مرورگر را
+        اینجا بچسبانید.</small
+      >
+      <form class="row" @submit.prevent="importLink">
+        <input
+          aria-label="نشانی نقشه نشان"
+          v-model="link"
+          dir="ltr"
+          placeholder="https://neshan.org/maps#c…"
+        /><Button type="submit" variant="soft">انتخاب مرکز نقشه</Button>
+      </form></template
     >
     <div class="row" v-if="!active">
       <input

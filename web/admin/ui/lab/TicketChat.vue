@@ -79,6 +79,17 @@ function changeRole(v) {
   selectUser(clients.value[0]);
   level.value = v;
 }
+const sort = ref(0);
+const ordered = computed(() => {
+  const list = [...user.value.tickets];
+  return sort.value
+    ? list.sort(
+        (a, b) =>
+          (Number(b.priority === "فوری") - Number(a.priority === "فوری")) *
+          sort.value,
+      )
+    : list.sort((a, b) => b.updated - a.updated);
+});
 const onlyOpen = ref(false);
 clients.value.at(-1).tickets[0].closed = true;
 const visible = computed(() =>
@@ -171,20 +182,43 @@ onUnmounted(() => {
           <p v-if="!visible.length">تیکت بازی وجود ندارد.</p>
         </template>
         <template v-else
-          ><button v-if="!role" @click="level = 0">→ همهٔ کاربران</button
-          ><strong>{{ role ? "تیکت‌های من" : user.name }}</strong>
+          ><div class="thread-head">
+            <b>{{ role ? "تیکت‌های من" : "تیکت‌ها" }}</b><button
+              v-if="!role"
+              aria-label="بازگشت به کاربران"
+              @click="level = 0"
+            >
+              <Glyph name="chevron-left" />
+            </button>
+          </div>
+          <div class="thread-sort">
+            <span v-if="!role">{{ user.name }}</span><button
+              aria-label="مرتب‌سازی اولویت"
+              @click="sort = sort === 0 ? 1 : sort === 1 ? -1 : 0"
+            >
+              {{
+                sort === 1
+                  ? "فوری اول ↓"
+                  : sort === -1
+                    ? "عادی اول ↑"
+                    : "اولویت ↕"
+              }}
+            </button>
+          </div>
           <button
-            v-for="t in user.tickets"
+            class="thread-row"
+            v-for="t in ordered"
             :key="t.id"
             :aria-pressed="t === thread"
             @click="selectTicket(t)"
           >
-            <b>{{ t.title }}</b><em v-if="t.unread" class="fresh">{{
+            <b>{{ t.title }}</b><bdi class="ticket-number"
+              >#{{ t.id.toLocaleString("fa") }}</bdi
+            ><em v-if="t.unread" class="fresh">{{
               t.unread.toLocaleString("fa")
             }}</em>
             <small>{{ t.messages.at(-1).body }}</small>
             <span class="ticket-tags"
-              ><bdi>#{{ t.id.toLocaleString("fa") }}</bdi
               ><small :class="{ urgent: t.priority === 'فوری' }">{{
                 t.priority
               }}</small
@@ -219,7 +253,10 @@ onUnmounted(() => {
             :key="i"
             :class="{ mine: m.author === (role ? 'مشتری' : 'پشتیبانی') }"
           >
-            <small>{{ author(m) }} · {{ m.time }}</small>
+            <small class="sender"
+              ><i>{{ m.author === "مشتری" ? user.initials : "پ" }}</i
+              >{{ author(m) }} · {{ m.time }}</small
+            >
             <blockquote v-if="m.quote">{{ m.quote }}</blockquote>
             <p dir="auto">{{ m.body }}</p>
             <a
