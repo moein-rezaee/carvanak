@@ -692,8 +692,8 @@ body .tree-choice [role=radio] {display:grid;place-items:center;background:var(-
 body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 .tree-demo p,.lab-special p,.upload-demo p {margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .upload-demo small,.lab-special small {display:block;color:var(--muted)}
-#lab button.upload-zone {display:grid;justify-items:center;gap:6px;padding:20px;background:var(--soft);color:var(--ink);height:auto}
-#lab button.upload-zone:is(.over,:hover) {background:var(--primary-soft)}
+:is(#lab,.lab-dialog) button.upload-zone {display:grid;justify-items:center;gap:6px;padding:20px;background:var(--soft);color:var(--ink);height:auto}
+:is(#lab,.lab-dialog) button.upload-zone:is(.over,:hover) {background:var(--primary-soft)}
 .upload-zone svg {color:var(--primary-text)}
 .upload-demo article {display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;overflow-wrap:anywhere}
 .upload-demo img,.lab-special img,.media-options img {width:44px;height:44px;object-fit:cover;border-radius:8px}
@@ -795,7 +795,7 @@ body .tree-choice [role=radio][data-state=checked] {background:var(--accent)}
 #lab :is(.media-tools,.ticket-desk) .lab-tabs {margin:0;height:36px;padding:2px}
 .library-body {display:grid;gap:12px;min-width:0}
 .lab-dialog:has(.library-body) {width:min(720px,90vw)}
-#lab button.upload-zone .lab-result {margin:0;padding:0;gap:6px}
+:is(#lab,.lab-dialog) button.upload-zone .lab-result {margin:0;padding:0;gap:6px}
 .upload-zone .lab-result svg {height:62px}
 .lab-special.tall .write-bar textarea {min-height:112px}
 #lab .write-bar {align-items:end}
@@ -1035,3 +1035,13 @@ body.dark #lab .lab-disclosure .lab-answer {background:color-mix(in srgb,var(--i
 .chat button.reply-icon::before {content:"";position:absolute;inset:-6px 0 0}
 #lab .lab-tabs button[role=tab] {justify-content:center;white-space:nowrap}
 body #lab .lab-choice [role=switch] span {background:white;box-shadow:0 1px 3px #0002}
+
+.media-import {display:grid;gap:12px;min-width:0}
+.media-import .upload-zone {border-radius:var(--lab-radius);font:inherit}
+.media-import small {color:var(--muted)}
+.media-import [role=alert],.import-list button {color:var(--danger-text);overflow-wrap:anywhere}
+.import-list {max-height:210px;overflow:auto}
+.import-list>div {display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:10px;overflow-wrap:anywhere}
+.import-list button {height:32px}
+.import-destination {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.import-list bdi:first-child {text-align:right}

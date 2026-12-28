@@ -345,7 +345,7 @@ async function run() {
                     return [top, bottom];
                   }),
                 );
-                assert.equal(rects.length, 3);
+                assert.equal(rects.length, 2);
                 for (const r of rects)
                   assert.ok(
                     r.every((v, i) => Math.abs(v - rects[0][i]) <= 1),
@@ -369,11 +369,39 @@ async function run() {
                 });
                 observer.observe(root, { childList: true, subtree: true });
               });
-              await suite
-                .locator("[type=file]")
-                .setInputFiles(
-                  path.resolve(__dirname, "../preview/assets/1.webp"),
-                );
+              const openAdd = () => click(".library-body .add-asset");
+              const files = find(".media-import [type=file]");
+              const saveFiles = () =>
+                find(".lab-dialog")
+                  .getByText("تأیید افزودن", { exact: true })
+                  .click();
+              await openAdd();
+              await files.setInputFiles({
+                name: "empty.txt",
+                mimeType: "text/plain",
+                buffer: Buffer.alloc(0),
+              });
+              await find(".media-import [role=alert]").waitFor();
+              const imageFile = path.resolve(
+                __dirname,
+                "../preview/assets/1.webp",
+              );
+              await files.setInputFiles(imageFile);
+              await page.waitForTimeout(210);
+              await shot("add-dialog");
+              await find(".lab-dialog")
+                .getByText("انصراف", { exact: true })
+                .click();
+              assert.equal(await find(".library-body .asset-tile").count(), 5);
+              await openAdd();
+              assert.equal(await find(".import-list").count(), 0);
+              await files.setInputFiles([
+                imageFile,
+                path.resolve(__dirname, "../preview/assets/2.webp"),
+              ]);
+              await find(".import-list button").last().click();
+              await saveFiles();
+              assert.equal(await find(".library-body .asset-tile").count(), 6);
               await find(".library-body .asset-tile img")
                 .first()
                 .evaluate((img) => img.decode());
@@ -388,11 +416,13 @@ async function run() {
               );
               await suite.getByLabel("نام پوشه").fill("تازه");
               await hit("ساخت پوشه");
-              await suite.locator("[type=file]").setInputFiles({
+              await openAdd();
+              await files.setInputFiles({
                 name: "notes.txt",
                 mimeType: "text/plain",
                 buffer: Buffer.from("notes"),
               });
+              await saveFiles();
               await suite.getByText("notes.txt").waitFor();
               await click(".library [role=switch]");
               await hit("فهرست");

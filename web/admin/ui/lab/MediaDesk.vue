@@ -107,21 +107,40 @@ function pick(x) {
       ? [...pending.value, x]
       : [x];
 }
-function add() {
+const adding = ref(false),
+  queue = ref([]),
+  destination = ref("");
+const extensions =
+  ".png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.wav,.pdf,.zip,.txt,.docx,.xlsx";
+watch(adding, (open) => {
+  queue.value = [];
   error.value = "";
-  for (const file of input.value.files) {
-    const ext = file.name.split(".").pop().toLowerCase();
+  if (open) destination.value = folder.value || "اسناد";
+});
+function stage(files) {
+  const rejected = [];
+  for (const file of files) {
+    const dot = file.name.lastIndexOf(".");
     if (
-      !/^(png|jpe?g|webp|gif|mp4|webm|mp3|wav|pdf|zip|txt|docx|xlsx)$/.test(
-        ext,
-      ) ||
-      !file.name.includes(".") ||
+      dot < 1 ||
+      !extensions.split(",").includes(file.name.slice(dot).toLowerCase()) ||
       !file.size ||
       file.size > 64 * 1024 * 1024
     ) {
-      error.value = "فایل نامعتبر یا بیش از ۶۴ مگابایت · " + file.name;
+      rejected.push(file.name);
       continue;
     }
+    queue.value.push(file);
+  }
+  error.value = rejected.length
+    ? "فایل خالی، نامعتبر یا بیش از ۶۴ مگابایت · " + rejected.join("، ")
+    : "";
+  input.value.value = "";
+}
+function add() {
+  if (!queue.value.length) return;
+  for (const file of queue.value) {
+    const ext = file.name.split(".").pop().toLowerCase();
     const url = URL.createObjectURL(file);
     urls.push(url);
     list.value.unshift({
@@ -132,11 +151,12 @@ function add() {
       alt: "",
       type: file.type.split("/")[0],
       size: file.size,
-      folder: folder.value || "اسناد",
+      folder: destination.value,
     });
   }
   query.value = "";
-  input.value.value = "";
+  if (folder.value) folder.value = destination.value;
+  adding.value = false;
 }
 function create() {
   const name = folderName.value.trim();
@@ -224,15 +244,6 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
               <option v-for="f in folders" :key="f">{{ f }}</option>
             </select></SelectBox
           >
-          <template v-if="management"
-            ><input
-              hidden
-              type="file"
-              multiple
-              ref="input"
-              @change="add"
-            /><Button @click="input.click()">افزودن فایل</Button></template
-          >
         </div>
         <form v-if="management" class="media-tools" @submit.prevent="create">
           <input
@@ -244,7 +255,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
             >ساخت پوشه</Button
           >
         </form>
-        <small v-if="error" role="alert">{{ error }}</small>
+
         <div
           class="file-set"
           :class="{ linear: mode }"
@@ -259,6 +270,14 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
             @open="pick(x)"
             @remove="ask(x)"
           />
+          <button
+            v-if="management"
+            type="button"
+            class="add-asset"
+            @click="adding = true"
+          >
+            <Glyph name="plus" :size="24" />افزودن فایل
+          </button>
         </div>
         <Empty v-if="!matches.length" title="فایلی پیدا نشد" />
       </div>
@@ -278,6 +297,55 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
       <span>{{ summary.length.toLocaleString("fa") }} فایل</span
       ><bdi dir="ltr">{{ total }}</bdi>
     </div>
+    <Overlay v-model="adding" title="افزودن فایل">
+      <div class="media-import">
+        <div class="import-destination">
+          <span>پوشهٔ مقصد</span>
+          <SelectBox
+            ><select aria-label="پوشهٔ مقصد" v-model="destination">
+              <option v-for="name in folders" :key="name">{{ name }}</option>
+            </select></SelectBox
+          >
+        </div>
+        <input
+          hidden
+          type="file"
+          multiple
+          ref="input"
+          :accept="extensions"
+          @change="stage($event.target.files)"
+        />
+        <button
+          type="button"
+          class="upload-zone"
+          @click="input.click()"
+          @dragover.prevent
+          @drop.prevent="stage($event.dataTransfer.files)"
+        >
+          <Glyph name="plus" :size="24" />انتخاب فایل یا رها کردن اینجا
+          <small>هر فایل تا ۶۴ مگابایت</small>
+        </button>
+        <small v-if="error" role="alert">{{ error }}</small>
+        <div v-if="queue.length" class="import-list">
+          <div v-for="(file, i) in queue" :key="i">
+            <bdi>{{ file.name }}</bdi><bdi dir="ltr">{{ size(file) }}</bdi
+            ><button
+              type="button"
+              :aria-label="'حذف از فهرست ' + file.name"
+              @click="queue.splice(i, 1)"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      </div>
+      <template #footer
+        ><Button variant="ghost" @click="adding = false">انصراف</Button
+        ><Button tone="success" :disabled="!queue.length" @click="add"
+          >تأیید افزودن</Button
+        ></template
+      >
+    </Overlay>
     <AlertDialogRoot v-model:open="confirm"
       ><AlertDialogPortal
         ><AlertDialogOverlay
