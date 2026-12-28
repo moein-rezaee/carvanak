@@ -226,7 +226,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
           >
           <Button
             v-if="management"
-            variant="outline"
+            variant="solid"
             icon-label="ساخت پوشه"
             title="ساخت پوشه"
             @click="
