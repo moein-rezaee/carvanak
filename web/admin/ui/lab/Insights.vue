@@ -1,4 +1,5 @@
 <script setup>
+import MetricCard from "../MetricCard.vue";
 import { ref, computed } from "vue";
 import { ProgressRoot, ProgressIndicator } from "reka-ui";
 import Tabs from "./Tabs.vue";
@@ -84,25 +85,27 @@ const cards = [
     </template>
     <template v-else-if="id === 'stats'">
       <Tabs
-        :items="['تفصیلی', 'فشرده', 'بارگذاری', 'بدون داده']"
+        :items="['تفصیلی', 'فشرده', 'بارگذاری', 'بدون داده', 'پیشخوان']"
         label="حالت کارت"
         v-model="mode"
       />
       <Choice v-model="iconsOn" kind="switch">نمایش آیکون</Choice>
-      <div class="metrics" :class="{ plain: !iconsOn }">
-        <article
+      <div v-if="mode === 4" class="metrics">
+        <MetricCard v-for="[tone, icon, title, value] in [
+          ['info','shopping-bag','کل سفارش‌ها','۴'],
+          ['primary','wallet','مبلغ سفارش‌ها','۱٬۳۲۴٬۰۰۰'],
+          ['warning','package','سفارش باز','۳'],
+          ['success','badge-check','سفارش بسته','۱']
+        ]" :key="tone" stacked :icon="iconsOn ? icon : undefined" :tone="tone"
+          :title="title" :value="value" :unit="tone === 'primary' ? 'تومان' : undefined" />
+      </div>
+      <div v-else class="metrics" :class="{ plain: !iconsOn }">
+        <MetricCard
           v-for="[tone, icon, title, value, desc] in cards"
-          :key="tone"
-          :style="{
-            '--shade': 'var(--' + tone + '-soft)',
-            '--fg': 'var(--' + tone + '-text)',
-          }"
-        >
-          <Glyph v-if="iconsOn" :name="icon" /><span>{{ title }}</span
-          ><b>{{ mode === 2 ? "…" : mode === 3 ? "—" : value }}</b
-          ><small v-if="!mode">{{ desc }}</small
-          ><small v-else-if="mode === 3">داده‌ای ثبت نشده</small>
-        </article>
+          :key="tone" :tone="tone" :icon="iconsOn ? icon : undefined" :title="title"
+          :value="mode === 2 ? '…' : mode === 3 ? '—' : value"
+          :description="!mode ? desc : mode === 3 ? 'داده‌ای ثبت نشده' : undefined"
+        />
       </div>
     </template>
     <template v-else>

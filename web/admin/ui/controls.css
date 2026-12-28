@@ -496,3 +496,24 @@
 .drop-file>*{pointer-events:auto}
 .drop-file.over>*{pointer-events:none}
 .drop-file [role=alert]{flex-basis:100%;color:var(--danger-text)}
+
+.metric-card[data-tone="info"] {--shade:var(--info-soft);--fg:var(--info-text)}
+.metric-card[data-tone="success"] {--shade:var(--success-soft);--fg:var(--success-text)}
+.metric-card[data-tone="warning"] {--shade:var(--warning-soft);--fg:var(--warning-text)}
+.metric-card[data-tone="danger"] {--shade:var(--danger-soft);--fg:var(--danger-text)}
+.metric-card[data-tone="primary"] {--shade:var(--primary-soft);--fg:var(--primary-text)}
+.metric-card:not(.stacked) strong {font-size:22px}
+:is(#overview, .suite) .metrics .metric-card.stacked {
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+ grid-template-rows:1fr auto;min-inline-size:0;gap:8px;
+ padding:14px 16px;background:var(--shade);color:var(--fg);border:0;border-radius:12px;font-weight:500;
+}
+:is(#overview, .suite) .metrics .metric-card.stacked svg {
+ background:transparent;color:var(--fg);width:19px;height:19px;padding:0;border-radius:0;
+}
+:is(#overview, .suite) .metrics .metric-card.stacked strong {
+ grid-column:1/-1;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
+ margin:0;font-size:clamp(18px,1.6vw,25px);font-variant-numeric:tabular-nums;line-height:1.55;
+}
+:is(#overview, .suite) .metrics .metric-card.stacked bdi {min-width:0;overflow-wrap:anywhere}
+:is(#overview, .suite) .metrics .metric-card.stacked small {color:inherit;font-size:13px;font-weight:450}

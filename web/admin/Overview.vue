@@ -1,4 +1,5 @@
 <script setup>
+import MetricCard from "./ui/MetricCard.vue";
 import { computed, ref, onMounted } from "vue";
 import Glyph from "./ui/Glyph.vue";
 import { send } from "./operations";
@@ -10,10 +11,9 @@ const fmt = new Intl.NumberFormat(document.documentElement.lang, {
   maximumFractionDigits: 2,
 });
 const toman = document.body.dataset.unit === "IRT";
-const money = (n) =>
-  fmt.format(n / (toman ? 10 : 1)) +
-  " " +
-  (toman ? t("تومان", "Toman") : t("ریال", "Rial"));
+const unit = toman ? t("تومان", "Toman") : t("ریال", "Rial");
+const amountText = n => fmt.format(n / (toman ? 10 : 1));
+const money = n => amountText(n) + " " + unit;
 const date = new Intl.DateTimeFormat(document.documentElement.lang, {
   month: "short",
   day: "numeric",
@@ -24,22 +24,22 @@ const percent = new Intl.NumberFormat(document.documentElement.lang, {style:"per
 const partial = computed(() => data.value.totalCount > rows.value.length);
 const cards = computed(() => [
   [
-    "shopping-bag",
+    "shopping-bag", "info",
     t("کل سفارش‌ها", "All orders"),
     fmt.format(data.value.totalCount),
   ],
   [
-    "wallet",
+    "wallet", "primary",
     partial.value ? t("مبلغ سفارش‌های اخیر", "Recent order total") : t("مبلغ سفارش‌ها", "Order total"),
-    money(rows.value.reduce((sum, x) => sum + (x.netPrice ?? x.price), 0)),
+    amountText(rows.value.reduce((sum, x) => sum + amount(x), 0)), unit,
   ],
   [
-    "package",
+    "package", "warning",
     partial.value ? t("باز از سفارش‌های اخیر", "Recent open orders") : t("سفارش باز", "Open orders"),
     fmt.format(rows.value.length - closed.value),
   ],
   [
-    "badge-check",
+    "badge-check", "success",
     partial.value ? t("بسته از سفارش‌های اخیر", "Recent closed orders") : t("سفارش بسته", "Closed orders"),
     fmt.format(closed.value),
   ],
@@ -105,12 +105,9 @@ onMounted(() => {
   </div>
   <button class="dash-retry" v-if="failed" @click="refresh">{{ t("تلاش دوباره", "Retry") }}</button>
   <template v-else-if="data">
-    <div class="metrics">
-      <article v-for="[icon, title, value] in cards" :key="icon">
-        <svg><use :href="'/assets/navigation.svg#' + icon" /></svg>
-        <span>{{ title }}</span>
-        <strong><bdi>{{ value }}</bdi></strong>
-      </article>
+    <div class="metrics ds-v1">
+      <MetricCard v-for="[icon, tone, title, value, suffix] in cards" :key="icon"
+        stacked :icon="icon" :title="title" :tone="tone" :value="value" :unit="suffix" />
     </div>
     <template v-if="rows.length">
       <div class="plots">

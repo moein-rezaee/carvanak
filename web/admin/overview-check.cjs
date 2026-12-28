@@ -10,6 +10,15 @@ async function run(){
  try{
  const p=await browser.newPage({baseURL,hasTouch:true,storageState:process.argv[3]})
  p.setDefaultTimeout(6000)
+ const lab=await browser.newPage()
+ lab.setDefaultTimeout(4000)
+ await lab.goto(require("node:url").pathToFileURL(require("node:path").resolve(__dirname,"../preview/controls.html")).href+"#stats")
+ await lab.locator(".suite").getByText("پیشخوان",{exact:true}).click()
+ await lab.locator(".metric-card.stacked").first().waitFor()
+ const styles=page=>page.locator(".metric-card.stacked").evaluateAll(cards=>cards.map(card=>{
+  const css=getComputedStyle(card)
+  return [css.backgroundColor,css.color,css.borderRadius,css.padding,...["svg","span","strong"].map(sel=>getComputedStyle(card.querySelector(sel)).color)]
+ }))
  const title=p.locator(".dash-title")
  const toggle=p.locator("body>header button[aria-pressed]").first()
  for(const width of (process.env.DESKTOP_ONLY ? [1440,1100] : [1440,390])){
@@ -29,6 +38,12 @@ async function run(){
    await p.locator(".plots article").last().screenshot({path:out+"/status-"+mode+width+".png"})
    await p.locator(".latest").screenshot({path:out+"/latest-"+mode+width+".png"})
    const metrics=p.locator(".metrics")
+   if(width>=1100){
+    await lab.setViewportSize({width,height:900})
+    if(await lab.locator("body.dark").count()!==Number(mode==="dark"))await lab.locator("header button").first().click()
+    await lab.locator(".suite .metrics").screenshot({path:out+"/lab-"+mode+width+".png",animations:"disabled"})
+    assert.deepEqual(await styles(p),await styles(lab))
+   }
    await metrics.screenshot({path:out+"/metrics-"+mode+width+".png"})
    assert.ok(await metrics.locator("article").evaluateAll(cards=>cards.length===4 && cards.every(c=>c.scrollWidth<=c.clientWidth)))
    const manage=title.locator("a")
@@ -69,7 +84,24 @@ async function run(){
  const orders="**/Order/Paged?*"
  const response=p.waitForResponse(r=>r.url().includes("/Order/Paged?"))
  await p.reload()
- const actual=(await (await response).json()).items
+ const {items:actual,totalCount}=await (await response).json()
+ const divisor=await p.evaluate(()=>document.body.dataset.unit==="IRT"?10:1)
+ const verify=async (total,rows)=>{
+  const closed=rows.filter(x=>x.closed).length
+  const amounts=[total,rows.reduce((n,x)=>n+(x.netPrice??x.price),0)/divisor,rows.length-closed,closed]
+  const grid=p.locator(".metrics")
+  await grid.waitFor()
+  const expected=await p.evaluate(values=>values.map(v=>new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:2}).format(v)),amounts)
+  assert.deepEqual(await grid.locator("strong bdi").allTextContents(),expected)
+  assert.equal(await grid.locator("strong small").innerText(),divisor===10?"تومان":"ریال")
+  assert.ok(await grid.evaluate(g=>{
+   const cards=[...g.querySelectorAll("article")]
+   const tops=cards.map(c=>c.querySelector("bdi").getBoundingClientRect().top)
+   return cards.every(c=>c.scrollWidth<=c.clientWidth && c.querySelector("bdi").getClientRects().length===1) &&
+     Math.max(...tops)-Math.min(...tops)<=1
+  }))
+ }
+ if(process.env.DESKTOP_ONLY)await verify(totalCount,actual)
  assert.ok(actual.length>=2,"Use a seeded disposable shop with two orders")
  for(const i of [0,1]){
   const loaded=p.waitForResponse(r=>new URL(r.url()).pathname==="/v1/api/Order/"+actual[i].id)
@@ -115,6 +147,23 @@ async function run(){
  await p.route(orders,r=>r.fulfill({json:{totalCount:0,items:[]}}),{times:1})
  await p.reload()
  await p.getByText("هنوز سفارشی ثبت نشده است.").waitFor()
+ if(process.env.DESKTOP_ONLY){
+  for(const width of [1100,1440]){
+   await p.setViewportSize({width,height:900})
+   for(const mode of ["light","dark"]){
+    for(const [name,rows] of [["zero",[]],["long",[{...actual[0],netPrice:123456789012340}]]]){
+     await p.route(orders,r=>r.fulfill({json:{totalCount:rows.length,items:rows}}),{times:1})
+     await p.reload()
+     await p.locator(".metrics").waitFor()
+     if(await toggle.getAttribute("aria-pressed")!==String(mode==="dark"))await toggle.click()
+     await p.evaluate(()=>document.fonts.ready)
+     await verify(rows.length,rows)
+     await p.locator(".metrics").screenshot({path:out+"/"+name+"-"+mode+width+".png",animations:"disabled"})
+    }
+   }
+  }
+  console.log("PASS D02 real, zero and long totals")
+ }
  console.log("PASS retry and empty")
  }finally{await browser.close()}
 }

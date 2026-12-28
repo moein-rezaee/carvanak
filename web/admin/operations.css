@@ -1,3 +1,4 @@
+@import "./ui/palette.css";
 @import "./ui/table.css";
 @import "./ui/controls.css";
 body[data-mode="admin"] {
@@ -1115,12 +1116,10 @@ body[data-mode=admin] #app .op dialog.ck-drawer{inset-block:0;margin-block:0;max
 }
 #overview .dash-title:dir(ltr) a svg {transform:scaleX(-1)}
 #overview .dash-retry {justify-self:start}
-#overview .metrics article {
- display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
- grid-template-rows:1fr auto;font-weight:500;min-inline-size:0;
+#overview .metrics {gap:12px;color:var(--ink)}
+@media(min-width:1051px){
+ #overview .metrics {grid-template-columns:1fr 1.65fr 1fr 1fr}
 }
-#overview .metrics strong {grid-column:1/-1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-
 #overview .amount-heading {display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
 #overview .amount-heading strong {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #overview .amount-caption {font-size:13px;color:var(--muted);overflow-wrap:anywhere}

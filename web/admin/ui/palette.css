@@ -1,0 +1,121 @@
+/* Shared v1 tokens. Scope to migrated surfaces during rollout. */
+body:not(.dark) .ds-v1, body.ds-v1:not(.dark) {
+  --bg: #ffffff;
+  --soft: #f7f7fa;
+  --ink: #292932;
+  --muted: #656574;
+  --line: #e5e5ec;
+  --hover: #efeff4;
+  --brand: #5e56c9;
+  --coral: #8875c8;
+  --accent: #f2b632;
+  --primary-on: #fff;
+  --primary-soft: #eeedfc;
+  --secondary-soft: #f1edfc;
+  --secondary-text: #664b9c;
+  --control: 8px;
+  --dialog: 16px;
+  --body: 14px;
+  --title: 20px;
+}
+body.dark .ds-v1, body.dark.ds-v1 {
+  --bg: #212127;
+  --soft: #19191e;
+  --ink: #e5e5ec;
+  --muted: #9999a8;
+  --line: #323239;
+  --hover: #2b2b33;
+  --brand: #9389f5;
+  --coral: #ac9bd9;
+  --accent: #f5c451;
+  --primary-on: #19191e;
+  --primary-soft: #302e49;
+  --secondary-soft: #352f44;
+  --secondary-text: #cbb6fa;
+}
+.ds-v1 {
+  --primary: var(--brand);
+  --secondary: var(--coral);
+  --on-primary: var(--primary-on);
+  --primary-text: var(--brand);
+  --focus: var(--brand);
+  --deep: var(--ink);
+  --tint: var(--primary-soft);
+}
+/* Semantic roles: solid, quiet surface, foreground, on-solid. */
+body:not(.dark) .ds-v1, body.ds-v1:not(.dark) {
+  --success: #32785F;
+  --success-soft: #E7F4EE;
+  --success-text: #25654D;
+  --success-on: #FFFFFF;
+  --info: #506FA4;
+  --info-soft: #ECF2FB;
+  --info-text: #395B8B;
+  --info-on: #FFFFFF;
+  --warning: #E6BA7A;
+  --warning-soft: #FBF1E2;
+  --warning-text: #80521E;
+  --warning-on: #392912;
+  --danger: #B44F60;
+  --danger-soft: #FBECEF;
+  --danger-text: #973D50;
+  --danger-on: #FFFFFF;
+  --default: #606176;
+  --default-soft: #EDEDF3;
+  --default-text: #49495C;
+  --default-on: #FFFFFF;
+  --neutral: #676979;
+  --neutral-soft: #F0F0F4;
+  --neutral-text: #575866;
+  --neutral-on: #FFFFFF;
+  --disabled: #DCDCE4;
+  --disabled-soft: #F3F3F6;
+  --disabled-text: #666777;
+  --disabled-on: #50515B;
+  --secondary: #8875C8;
+  --secondary-soft: #F1EDFC;
+  --secondary-text: #664B9C;
+  --secondary-on: #101018;
+  --accent: #F2B632;
+  --accent-soft: #FFF4DA;
+  --accent-text: #77500F;
+  --accent-on: #19191E;
+}
+body.dark .ds-v1, body.dark.ds-v1 {
+  --success: #317B62;
+  --success-soft: #213B33;
+  --success-text: #94D9BA;
+  --success-on: #FFFFFF;
+  --info: #526FA2;
+  --info-soft: #262F43;
+  --info-text: #AFC9F5;
+  --info-on: #FFFFFF;
+  --warning: #E2B578;
+  --warning-soft: #403326;
+  --warning-text: #F1C78D;
+  --warning-on: #372719;
+  --danger: #B44F60;
+  --danger-soft: #432B35;
+  --danger-text: #F5AABA;
+  --danger-on: #FFFFFF;
+  --default: #64647B;
+  --default-soft: #30303B;
+  --default-text: #D6D6E4;
+  --default-on: #FFFFFF;
+  --neutral: #666879;
+  --neutral-soft: #2C2C34;
+  --neutral-text: #C2C2D0;
+  --neutral-on: #FFFFFF;
+  --disabled: #41414B;
+  --disabled-soft: #292930;
+  --disabled-text: #ADAEBC;
+  --disabled-on: #D9D9E3;
+  --secondary: #AC9BD9;
+  --secondary-soft: #352F44;
+  --secondary-text: #CBB6FA;
+  --secondary-on: #19191E;
+  --accent: #F5C451;
+  --accent-soft: #403623;
+  --accent-text: #F9D789;
+  --accent-on: #19191E;
+}
