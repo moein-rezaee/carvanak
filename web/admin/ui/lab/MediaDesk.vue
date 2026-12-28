@@ -1,5 +1,16 @@
 <script setup>
 import { ref, computed, onUnmounted, watch } from "vue";
+import FileTile from "./FileTile.vue";
+import {
+  AlertDialogRoot,
+  AlertDialogContent,
+  AlertDialogOverlay,
+  AlertDialogPortal,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "reka-ui";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
 import SelectBox from "../SelectBox.vue";
@@ -53,6 +64,25 @@ const size = (x) =>
   x.size >= 1048576
     ? (x.size / 1048576).toFixed(1) + " MB"
     : Math.ceil(x.size / 1024) + " KB";
+const confirm = ref(false),
+  target = ref(null);
+function ask(x) {
+  target.value = x;
+  confirm.value = true;
+}
+function remove() {
+  if (picker)
+    selection.value = selection.value.filter((x) => x.url !== target.value.url);
+  else {
+    removed.value = list.value.find((x) => x.url === target.value.url);
+    list.value = list.value.filter((x) => x.url !== target.value.url);
+    detail.value = false;
+  }
+}
+const summary = computed(() => (picker ? selection.value : matches.value));
+const total = computed(() =>
+  size({ size: summary.value.reduce((sum, x) => sum + x.size, 0) }),
+);
 const shown = computed(() =>
   more.value ? selection.value : selection.value.slice(0, 4),
 );
@@ -121,33 +151,26 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
       <Tabs v-model="mode" :items="['کارت', 'فهرست']" label="نمای رسانه" />
     </div>
     <template v-if="picker">
-      <button
-        class="upload-zone"
-        @click="
-          pending = [...selection];
-          dialog = true;
-        "
-      >
-        <Empty v-if="!selection.length" title="انتخاب از کتابخانهٔ رسانه" /><span
-          v-else
-          >تغییر انتخاب · {{ selection.length.toLocaleString("fa") }} فایل</span
-        >
-      </button>
       <div class="file-set selected-files" :class="{ linear: mode }">
-        <div class="asset-tile" v-for="x in shown" :key="x.url">
-          <img v-if="x.type === 'image'" :src="x.url" :alt="x.alt" /><Glyph
-            v-else
-            name="clipboard-list"
-          />
-          <bdi>{{ label(x) }}</bdi><small dir="ltr">{{ size(x) }}</small>
-          <button
-            class="unpick"
-            :aria-label="'حذف ' + label(x)"
-            @click="selection = selection.filter((y) => y !== x)"
-          >
-            <Glyph name="x" :size="14" />
-          </button>
-        </div>
+        <FileTile
+          v-for="x in shown"
+          :key="x.url"
+          :file="x"
+          selected
+          removable
+          @remove="ask(x)"
+        />
+        <button
+          class="add-asset"
+          @click="
+            pending = [...selection];
+            dialog = true;
+          "
+        >
+          <Glyph name="plus" :size="24" />{{
+            selection.length ? "تغییر انتخاب" : "انتخاب فایل"
+          }}
+        </button>
       </div>
       <Button
         variant="ghost"
@@ -171,8 +194,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         <div class="media-tools" v-if="picker">
           <span>{{
             multi ? "چند فایل انتخاب کنید" : "یک فایل انتخاب کنید"
-          }}</span
-          ><Tabs
+          }}</span><Tabs
             v-model="mode"
             :items="['کارت', 'فهرست']"
             label="نمای کتابخانه"
@@ -213,26 +235,15 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         </form>
         <small v-if="error" role="alert">{{ error }}</small>
         <div class="file-set" :class="{ linear: mode }">
-          <button
-            class="asset-tile"
+          <FileTile
             v-for="x in matches"
             :key="x.url"
-            :aria-pressed="picker ? pending.includes(x) : undefined"
-            @click="pick(x)"
-          >
-            <img v-if="x.type === 'image'" :src="x.url" :alt="x.alt" /><Glyph
-              v-else
-              name="clipboard-list"
-              :size="36"
-            />
-            <bdi>{{ label(x) }}</bdi><small
-              ><bdi dir="ltr">{{ size(x) }}</bdi> · {{ x.folder }}</small
-            ><Glyph
-              v-if="picker && pending.includes(x)"
-              class="picked"
-              name="check"
-            />
-          </button>
+            :file="x"
+            :marked="picker && pending.includes(x)"
+            :removable="management"
+            @open="pick(x)"
+            @remove="ask(x)"
+          />
         </div>
         <Empty v-if="!matches.length" title="فایلی پیدا نشد" />
         <Button
@@ -255,7 +266,39 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         >
       </div>
     </component>
-    <Overlay v-model="detail" :title="label(draft)">
+    <div class="file-summary">
+      <span>{{ summary.length.toLocaleString("fa") }} فایل</span
+      ><bdi dir="ltr">{{ total }}</bdi>
+    </div>
+    <AlertDialogRoot v-model:open="confirm"
+      ><AlertDialogPortal
+        ><AlertDialogOverlay
+          class="confirm-shade delete-layer"
+        /><AlertDialogContent class="lab-confirm delete-layer" dir="rtl">
+          <AlertDialogTitle>{{
+            picker ? "از انتخاب حذف شود؟" : "فایل حذف شود؟"
+          }}</AlertDialogTitle>
+          <AlertDialogDescription
+            >{{ target?.name }}
+            {{
+              picker
+                ? "فقط از انتخاب فعلی کنار گذاشته می‌شود."
+                : "از کتابخانهٔ نمونه حذف می‌شود."
+            }}</AlertDialogDescription
+          >
+          <div class="row">
+            <AlertDialogCancel as-child
+              ><Button variant="ghost">انصراف</Button></AlertDialogCancel
+            ><AlertDialogAction as-child
+              ><Button tone="danger" @click="remove"
+                >حذف</Button
+              ></AlertDialogAction
+            >
+          </div>
+        </AlertDialogContent></AlertDialogPortal
+      ></AlertDialogRoot
+    >
+    <Overlay v-model="detail" :title="'\u2066' + label(draft) + '\u2069'">
       <img
         v-if="draft.type === 'image'"
         :src="draft.url"
@@ -276,8 +319,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         ><Field label="نام بدون پسوند" v-model="draft.name" /><Field
           v-if="draft.type === 'image'"
           label="متن جایگزین"
-          v-model="draft.alt"
-        />
+          v-model="draft.alt" />
         <label
           >انتقال به پوشه<SelectBox
             ><select v-model="draft.folder">
@@ -285,8 +327,9 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
             </select></SelectBox
           ></label
         >
-        <div class="between">
+        <div class="media-actions">
           <Button
+            tone="success"
             :disabled="!draft.name?.trim()"
             @click="
               Object.assign(
@@ -295,19 +338,12 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
               );
               detail = false;
             "
-            >ذخیره</Button
-          ><Button
-            tone="danger"
-            variant="ghost"
-            @click="
-              removed = list.find((x) => x.url === draft.url);
-              list = list.filter((x) => x.url !== draft.url);
-              detail = false;
-            "
-            >حذف</Button
+            ><template #icon><Glyph name="save" /></template>ذخیره</Button
           >
-        </div></template
-      >
+          <Button tone="danger" icon-label="حذف فایل" @click="ask(draft)"
+            ><template #icon><Glyph name="trash" /></template
+          ></Button></div
+      ></template>
     </Overlay>
   </div>
 </template>

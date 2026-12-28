@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, onUnmounted, nextTick } from "vue";
+import RegionMap from "./RegionMap.vue";
+import { onMounted, watch, ref, computed, onUnmounted, nextTick } from "vue";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
 const lat = ref(35.69974),
@@ -17,6 +18,38 @@ const point = computed(() =>
     : "",
 );
 let map, pin;
+const address = ref("");
+watch(
+  point,
+  (v, old, cleanup) => {
+    address.value = "";
+    if (!v || typeof window.CARVANAK_NESHAN_REVERSE !== "function") return;
+    const abort = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const data = await window.CARVANAK_NESHAN_REVERSE(
+          lat.value,
+          lng.value,
+          abort.signal,
+        );
+        if (!abort.signal.aborted)
+          address.value =
+            data?.formatted_address || data?.formattedAddress || "";
+      } catch {
+        if (!abort.signal.aborted) address.value = "نشانی در دسترس نیست";
+      }
+    }, 350);
+    cleanup(() => {
+      clearTimeout(timer);
+      abort.abort();
+    });
+  },
+  { immediate: true },
+);
+onMounted(() => {
+  if (key.value) load();
+});
+
 const loading = ref(false),
   key = ref(window.CARVANAK_NESHAN_KEY || "");
 function set(a, b) {
@@ -103,28 +136,37 @@ onUnmounted(() => map?.remove());
 </script>
 <template>
   <div class="suite">
-    <div v-show="active" data-map ref="host" style="height: 280px"></div>
-    <small>{{
-      active
-        ? "روی نقشهٔ نشان کلیک کنید یا نشانگر را جابه‌جا کنید."
-        : "برای انتخاب روی نقشه کلید وب نشان را وارد کنید. ثبت دستی بدون کلید هم ممکن است."
-    }}</small>
-    <div class="row">
-      <input
+    <div class="map-shell">
+      <RegionMap
         v-if="!active"
+        :lat="point ? lat : 35.7"
+        :lng="point ? lng : 51.4"
+        @pick="set"
+      />
+      <div v-show="active" data-map ref="host" style="height: 100%"></div>
+      <button class="geo-me" @click="locate">
+        <Glyph name="locate-fixed" />موقعیت من
+      </button>
+      <div class="geo-label" role="status">
+        <small>{{ active ? "نشان" : "نقشهٔ آفلاین · Natural Earth" }}</small
+        ><bdi dir="ltr">{{ point || "—" }}</bdi
+        ><span v-if="address">{{ address }}</span>
+      </div>
+    </div>
+    <small
+      >برای انتخاب، روی نقشه کلیک کنید. برای دیدن خیابان‌ها نقشهٔ نشان را فعال
+      کنید.</small
+    >
+    <div class="row" v-if="!active">
+      <input
         aria-label="کلید وب نشان"
         placeholder="کلید وب نشان"
         autocomplete="off"
         type="password"
         v-model="key"
-      />
-      <Glyph name="map-pin" /><Button
-        v-if="!active"
-        :disabled="!point || loading"
-        variant="soft"
-        @click="load"
+      /><Button :disabled="!point || loading" variant="soft" @click="load"
         >نمایش نقشهٔ نشان</Button
-      ><Button variant="ghost" @click="locate">موقعیت من</Button>
+      >
     </div>
     <div class="pair">
       <label

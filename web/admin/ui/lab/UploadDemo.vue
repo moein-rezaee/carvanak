@@ -138,6 +138,7 @@ onUnmounted(() => {
       <div class="row">
         <Button
           v-if="r.state === 'sending'"
+          tone="warning"
           size="sm"
           variant="soft"
           @click="r.state = 'paused'"
@@ -151,7 +152,8 @@ onUnmounted(() => {
         <Button
           v-if="['paused', 'sending'].includes(r.state)"
           size="sm"
-          variant="ghost"
+          variant="soft"
+          tone="danger"
           @click="
             r.state = 'cancelled';
             r.percent = 0;

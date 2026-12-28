@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, nextTick, onUnmounted } from "vue";
+import Glyph from "../Glyph.vue";
 import Button from "../Button.vue";
 import MessageComposer from "../MessageComposer.vue";
 import Choice from "./Choice.vue";
@@ -78,9 +79,21 @@ function changeRole(v) {
   selectUser(clients.value[0]);
   level.value = v;
 }
-const latest = (u) =>
-  u.tickets.reduce((a, b) => (a.updated > b.updated ? a : b));
-const count = (u) => u.tickets.reduce((n, t) => n + t.unread, 0);
+const onlyOpen = ref(false);
+clients.value.at(-1).tickets[0].closed = true;
+const visible = computed(() =>
+  clients.value.filter(
+    (u) => !onlyOpen.value || u.tickets.some((t) => !t.closed),
+  ),
+);
+const receipt = {
+  "در حال ارسال": "clock",
+  "ارسال شد": "check",
+  "دریافت شد": "check-check",
+  "خوانده شد": "check-check",
+  "ارسال نشد": "circle-alert",
+};
+const timers = [];
 const author = (m) => (m.author === "مشتری" ? user.value.name : "پشتیبانی");
 const urls = [];
 let timer;
@@ -90,6 +103,12 @@ function deliver(m) {
   timer = setTimeout(() => {
     busy.value = false;
     m.state = offline.value ? "ارسال نشد" : "ارسال شد";
+    if (!offline.value) {
+      timers.push(
+        setTimeout(() => (m.state = "دریافت شد"), 1300),
+        setTimeout(() => (m.state = "خوانده شد"), 2600),
+      );
+    }
   }, 450);
 }
 async function send() {
@@ -118,6 +137,7 @@ async function send() {
 }
 onUnmounted(() => {
   clearTimeout(timer);
+  timers.forEach(clearTimeout);
   urls.forEach((url) => URL.revokeObjectURL(url));
 });
 </script>
@@ -135,20 +155,20 @@ onUnmounted(() => {
       <div class="inbox" aria-label="فهرست پشتیبانی">
         <template v-if="!role && !level"
           ><strong>کاربران</strong>
+          <Choice kind="switch" v-model="onlyOpen">فقط دارای تیکت باز</Choice>
           <button
-            v-for="u in clients"
+            v-for="u in visible"
+            class="user-item"
             :key="u.name"
             @click="selectUser(u)"
             :aria-pressed="user === u"
           >
             <i>{{ u.initials }}</i><b>{{ u.name }}</b
-            ><em v-if="count(u)">{{ count(u).toLocaleString("fa") }}</em
-            ><small>{{ latest(u).messages.at(-1).body }}</small
-            ><span
-              >{{ u.tickets.length.toLocaleString("fa") }} تیکت ·
-              {{ latest(u).priority }}</span
-            >
+            ><em :aria-label="u.tickets.length + ' تیکت'">{{
+              u.tickets.length.toLocaleString("fa")
+            }}</em>
           </button>
+          <p v-if="!visible.length">تیکت بازی وجود ندارد.</p>
         </template>
         <template v-else
           ><button v-if="!role" @click="level = 0">→ همهٔ کاربران</button
@@ -159,21 +179,39 @@ onUnmounted(() => {
             :aria-pressed="t === thread"
             @click="selectTicket(t)"
           >
-            <b>{{ t.title }}</b><em v-if="t.unread">{{
+            <b>{{ t.title }}</b><em v-if="t.unread" class="fresh">{{
               t.unread.toLocaleString("fa")
-            }}</em
-            ><small>{{ t.messages.at(-1).body }}</small
-            ><span :class="{ urgent: t.priority === 'فوری' }"
-              >#{{ t.id.toLocaleString("fa") }} · {{ t.priority }} ·
-              {{ t.closed ? "بسته" : "باز" }}</span
+            }}</em>
+            <small>{{ t.messages.at(-1).body }}</small>
+            <span class="ticket-tags"
+              ><bdi>#{{ t.id.toLocaleString("fa") }}</bdi
+              ><small :class="{ urgent: t.priority === 'فوری' }">{{
+                t.priority
+              }}</small
+              ><small :class="{ live: !t.closed }">{{
+                t.closed ? "بسته" : "باز"
+              }}</small></span
             >
           </button></template
         >
       </div>
       <div class="chat">
         <div>
-          <b>{{ thread.title }} · #{{ thread.id.toLocaleString("fa") }}</b
-          ><small>{{ user.name }} · {{ thread.priority }}</small>
+          <div>
+            <b
+              >{{ thread.title }}
+              <bdi class="ticket-number"
+                >#{{ thread.id.toLocaleString("fa") }}</bdi
+              ></b
+            ><small>{{ user.name }} · {{ thread.priority }}</small>
+          </div>
+          <Button
+            variant="soft"
+            :tone="closed ? 'success' : 'danger'"
+            :disabled="busy"
+            @click="closed = !closed"
+            >{{ closed ? "بازگشایی" : "بستن تیکت" }}</Button
+          >
         </div>
         <div role="log" aria-label="گفت‌وگو" ref="feed">
           <article
@@ -191,15 +229,30 @@ onUnmounted(() => {
               :download="file.name"
               ><bdi>{{ file.name }}</bdi></a
             >
-            <div class="between">
-              <small>{{ m.state }}</small><button
-                v-if="m.state === 'ارسال نشد' && !closed"
-                :disabled="busy"
-                @click="deliver(m)"
-              >
-                تلاش مجدد</button
-              ><button v-else-if="!closed" @click="reply = m">پاسخ</button>
-            </div>
+            <span
+              v-if="m.state && m.author === (role ? 'مشتری' : 'پشتیبانی')"
+              class="receipt"
+              :data-state="m.state"
+              :aria-label="m.state"
+              :title="m.state"
+              role="img"
+              ><Glyph :name="receipt[m.state]" :size="16"
+            /></span>
+            <button
+              v-if="m.state === 'ارسال نشد' && !closed"
+              :disabled="busy"
+              @click="deliver(m)"
+            >
+              تلاش مجدد
+            </button>
+            <button
+              v-if="!closed"
+              class="reply-icon"
+              aria-label="پاسخ"
+              @click="reply = m"
+            >
+              <Glyph name="reply" :size="16" />
+            </button>
           </article>
         </div>
         <div class="chat-foot">
@@ -208,7 +261,9 @@ onUnmounted(() => {
               <small
                 >پاسخ به {{ author(reply) }} ·
                 {{ reply.body.slice(0, 40) }}</small
-              ><button @click="reply = null">لغو پاسخ</button>
+              ><button aria-label="لغو پاسخ" @click="reply = null">
+                <Glyph name="x" :size="16" />
+              </button>
             </div>
             <MessageComposer
               :key="role + ':' + thread.id"
@@ -220,13 +275,6 @@ onUnmounted(() => {
             />
           </template>
           <output v-else>تیکت بسته است. برای ارسال پاسخ آن را باز کنید.</output>
-          <Button
-            variant="soft"
-            :tone="closed ? 'success' : 'danger'"
-            :disabled="busy"
-            @click="closed = !closed"
-            >{{ closed ? "بازگشایی" : "بستن تیکت" }}</Button
-          >
         </div>
       </div>
     </div>

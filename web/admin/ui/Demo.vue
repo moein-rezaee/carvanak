@@ -9,6 +9,7 @@ import { today, iso } from "./calendar.js";
 import { ref, watch, computed } from "vue";
 import Button from "./Button.vue";
 import UploadDemo from "./lab/UploadDemo.vue";
+import TipDemo from "./lab/TipDemo.vue"
 import ConfirmDemo from "./lab/ConfirmDemo.vue"
 import SpecialDemo from "./lab/SpecialDemo.vue";
 import TreeDemo from "./lab/TreeDemo.vue";
@@ -264,10 +265,7 @@ const settings = computed(() => ({
       <DropdownMenuItem v-for="key in ['view','edit','delete']" :key="key" :data-tone="operations[key].tone" @select="emit('result', operations[key].label)"><Glyph :name="operations[key].icon" :size="16"/>{{operations[key].label}}</DropdownMenuItem>
      </DropdownMenuContent></DropdownMenuPortal>
     </DropdownMenuRoot>
-    <TooltipRoot>
-     <TooltipTrigger aria-label="راهنما" @click="emit('result','یک گزینه از منوی عملیات انتخاب کنید')"><Glyph name="circle-help"/></TooltipTrigger>
-     <TooltipPortal><TooltipContent class="lab-popup" :side-offset="6">راهنمای عملیات</TooltipContent></TooltipPortal>
-    </TooltipRoot>
+    <TipDemo/>
   </div>
   <div v-else-if="id === 'tabs'" class="stack">
     <Tabs
