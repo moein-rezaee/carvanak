@@ -32,7 +32,7 @@ const states = {
 <template>
   <div class="status-art">
     <svg viewBox="0 0 180 104" width="216" aria-hidden="true">
-      <ellipse cx="90" cy="52" rx="76" ry="46" fill="var(--primary-soft)" />
+      <circle cx="90" cy="52" r="51" fill="var(--primary-soft)" />
       <g
         transform="translate(40 4)"
         stroke-width="4"

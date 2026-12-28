@@ -281,6 +281,9 @@ async function run() {
               await find(".alert-entry").first().hover();
               await click(".dismiss-alert");
               assert.equal(await find(".alert-entry").count(), 3);
+              for (let i = 0; i < 3; i++) await click(".dismiss-alert");
+              await find(".suite .lab-result svg").waitFor();
+              await shot("empty-alerts");
               break;
             case "comments":
               await hit("پاسخ");
@@ -315,7 +318,33 @@ async function run() {
                 .getByText("حذف", { exact: true })
                 .click();
               assert.equal(await find(".library-body .asset-tile").count(), 5);
-              await suite.getByText(/بازگردانی/).click();
+              assert.equal(await suite.getByText(/بازگردانی/).count(), 0);
+              await find(".library-body").evaluate((root) => {
+                const observer = new MutationObserver(() => {
+                  if (root.querySelector(".asset-tile[aria-busy=true]")) {
+                    root.dataset.observedLoading = "yes";
+                    observer.disconnect();
+                  }
+                });
+                observer.observe(root, { childList: true, subtree: true });
+              });
+              await suite
+                .locator("[type=file]")
+                .setInputFiles(
+                  path.resolve(__dirname, "../preview/assets/1.webp"),
+                );
+              await find(".library-body .asset-tile img")
+                .first()
+                .evaluate((img) => img.decode());
+              await find(".library-body .asset-tile[aria-busy=true]").waitFor({
+                state: "hidden",
+              });
+              assert.equal(
+                await find(".library-body").getAttribute(
+                  "data-observed-loading",
+                ),
+                "yes",
+              );
               await suite.getByLabel("نام پوشه").fill("تازه");
               await hit("ساخت پوشه");
               await suite.locator("[type=file]").setInputFiles({
@@ -373,9 +402,9 @@ async function run() {
                         .querySelector(".receipt")
                         .getBoundingClientRect();
                     return (
-                      Math.abs(box.left - reply.left) < 1 &&
-                      Math.abs(box.right - status.right) < 1 &&
-                      reply.top >= box.bottom
+                      Math.abs(box.right - reply.right) < 1 &&
+                      Math.abs(box.left - status.left) < 1 &&
+                      reply.top >= box.bottom + 4
                     );
                   }),
               );
@@ -469,6 +498,34 @@ async function run() {
               for (const el of await find(".lab-dialog .asset-tile").all())
                 await el.click();
               await shot("gallery");
+              await find(".lab-dialog [role=tab]").last().click();
+              await page.waitForTimeout(210);
+              await shot("gallery-list");
+              assert.ok(
+                await find(".lab-dialog .linear").evaluate((el) => {
+                  const tools = el.parentElement
+                      .querySelector(".media-tools input")
+                      .getBoundingClientRect(),
+                    folder = el.parentElement
+                      .querySelector(".lab-anchor")
+                      .getBoundingClientRect(),
+                    tiles = el.querySelectorAll(".asset-tile"),
+                    first = tiles[0].getBoundingClientRect(),
+                    third = tiles[2].getBoundingClientRect();
+                  return (
+                    Math.abs(first.right - tools.right) < 1 &&
+                    Math.abs(third.left - folder.left) < 1 &&
+                    [...tiles].every(
+                      (tile) =>
+                        tile.querySelector(".file-size").getBoundingClientRect()
+                          .left -
+                          tile.getBoundingClientRect().left >=
+                        10,
+                    )
+                  );
+                }),
+              );
+
               assert.ok(
                 await find(".lab-dialog .dialog-actions .ck-button").evaluate(
                   (el) => el.offsetWidth < el.parentElement.offsetWidth * 0.75,
@@ -489,6 +546,7 @@ async function run() {
                     }),
                 ),
               );
+              await find(".lab-dialog [role=tab]").first().click();
               await find(".lab-dialog")
                 .getByText(/تأیید انتخاب/)
                 .click();
@@ -500,19 +558,41 @@ async function run() {
               await find(".selected-files .asset-tile").first().hover();
               await shot("selected");
               await hit("فهرست");
-              await click(".column-count .lab-anchor button");
-              await page.keyboard.press("End");
-              await page.keyboard.press("Enter");
-              await page.waitForTimeout(240);
+              assert.equal(await find(".column-count").count(), 0);
               await shot("selected-list");
               assert.ok(
                 await find(".selected-files").evaluate(
                   (el) =>
                     getComputedStyle(el).gridTemplateColumns.split(" ")
-                      .length === (el.clientWidth > 780 ? 3 : 2),
+                      .length === (el.clientWidth >= 650 ? 3 : 2),
                 ),
               );
               await find(".selected-files .asset-tile").first().hover();
+              await page.waitForTimeout(200);
+              await shot("file-hover");
+              assert.ok(
+                await find(".selected-files .file-wrap")
+                  .first()
+                  .evaluate((el) => {
+                    const rect = (q) =>
+                        el.querySelector(q).getBoundingClientRect(),
+                      box = el.getBoundingClientRect(),
+                      size = rect(".file-size"),
+                      x = rect(".unpick"),
+                      img = rect("img"),
+                      tools = document
+                        .querySelector(".library>.media-tools")
+                        .getBoundingClientRect();
+                    return (
+                      size.left - box.left >= 10 &&
+                      Math.abs(x.left + x.width / 2 - box.right) < 1 &&
+                      Math.abs(x.top + x.height / 2 - box.top) < 1 &&
+                      Math.abs(img.top - box.top) < 1 &&
+                      Math.abs(img.right - box.right) < 1 &&
+                      Math.abs(tools.right - box.right) < 1
+                    );
+                  }),
+              );
               await click(".unpick");
               await shot("file-confirm");
               await find("[role=alertdialog]")
@@ -1068,9 +1148,19 @@ async function run() {
               await find("output:not(:empty)").waitFor();
               break;
             case "tabs":
+              await click(".stack [role=combobox]");
+              await page.keyboard.press("Home");
+              await page.keyboard.press("Enter");
+              await click(".stack [role=checkbox]");
+              await shot("tabs-text");
+              await click(".stack [role=combobox]");
+              await page.keyboard.press("Home");
+              await page.keyboard.press("ArrowDown");
+              await page.keyboard.press("Enter");
+              await shot("tabs-icon");
               await aligned(".lab-tabs button", true);
               await find("[role=tab]").last().click();
-              await click(".stack button[aria-expanded]");
+              await click(".stack .lab-fold");
               await page.mouse.move(0, 0);
               await page.waitForTimeout(300);
               const answer = find(".lab-answer");

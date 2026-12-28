@@ -2,13 +2,19 @@
 import { ref } from "vue";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
+import Empty from "./Empty.vue";
 import Overlay from "./Overlay.vue";
 
 defineProps({ id: String });
 const text = ref(""),
   reply = ref(""),
   comments = ref([
-    { body: "ارسال به شیراز چند روز طول می‌کشد؟", author: "سارا", answers: [] },
+    {
+      body: "ارسال به شیراز چند روز طول می‌کشد؟",
+      author: "سارا",
+      avatar: "assets/comment-avatar.svg",
+      answers: [],
+    },
   ]);
 const alerts = ref([
   {
@@ -49,7 +55,36 @@ function read() {
         >خوانده‌نشده ·
         {{ alerts.filter((x) => !x.read).length.toLocaleString("fa") }}</b
       >
-      <p v-if="!alerts.length" role="status">اعلانی باقی نمانده است.</p>
+      <Empty v-if="!alerts.length" title="همهٔ اعلان‌ها را دیدید"
+        ><template #icon
+          ><svg
+            width="96"
+            height="82"
+            viewBox="0 0 96 82"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="48" cy="41" r="37" fill="var(--primary-soft)" />
+            <g
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M46 20v-4m-6 44q6 8 12 0M59 37c0-22-27-22-27 0q0 9-6 15h27"
+                stroke="var(--primary-text)"
+              />
+              <circle
+                cx="62"
+                cy="51"
+                r="12"
+                fill="var(--success-soft)"
+                stroke="var(--success-text)"
+              />
+              <path d="m56 51 4 4 8-8" stroke="var(--success-text)" />
+              <path d="M16 20h8m-4-4v8m52 0h8m-4-4v8" stroke="var(--accent)" />
+            </g></svg></template
+      ></Empty>
       <div class="alert-entry" v-for="a in alerts" :key="a.name">
         <button
           class="line-item"
@@ -98,7 +133,16 @@ function read() {
         /><Button type="submit" :disabled="!text">ارسال</Button>
       </form>
       <article v-for="(comment, i) in comments" :key="i">
-        <b>{{ comment.author }}</b>
+        <b class="comment-author"
+          ><img
+            v-if="comment.avatar"
+            :src="comment.avatar"
+            alt=""
+            class="lab-avatar"
+            @error="comment.avatar = null"
+          /><i v-else class="lab-avatar">{{ comment.author[0] }}</i
+          >{{ comment.author }}</b
+        >
         <p>{{ comment.body }}</p>
         <p v-for="(answer, k) in comment.answers" :key="k" class="answer">
           شما · {{ answer }}

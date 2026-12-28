@@ -61,7 +61,7 @@ const value = ref(""),
   empty = ref(true),
   drawer = ref(false), head=ref(true),titleOn=ref(true),closeOn=ref(true),foot=ref(true),actions=ref(true),
   open = ref(false),
-  tab = ref(0),
+  tab = ref(0), groupMode=ref("both"), foldIcon=ref(true),
   page = ref(1),
   attempt = ref(false),
   count = ref(0);
@@ -268,7 +268,9 @@ const settings = computed(() => ({
     <TipDemo/>
   </div>
   <div v-else-if="id === 'tabs'" class="stack">
-    <Tabs
+    <label>نمای گروه دکمه<SelectBox><select v-model="groupMode"><option value="text">متن</option><option value="icon">آیکون</option><option value="both">آیکون و متن</option></select></SelectBox></label>
+    <Choice v-model="foldIcon">آیکون عنوان آکاردئون</Choice>
+    <Tabs :display="groupMode" :icons="['panels-top-left','send','circle-check']"
       v-model="tab"
       :items="['مشخصات', 'ارسال', 'ضمانت']"
       label="اطلاعات محصول"
@@ -276,7 +278,7 @@ const settings = computed(() => ({
       >{{
         ["وزن ۳۰۰ گرم", "ارسال رایگان", "تا ۱۲ ماه"][index]
       }}</Tabs><AccordionRoot type="single" collapsible>
-      <AccordionItem value="return" class="lab-disclosure"><AccordionHeader><AccordionTrigger class="lab-fold">شرایط بازگشت <Glyph name="chevron-down"/></AccordionTrigger></AccordionHeader>
+      <AccordionItem value="return" class="lab-disclosure"><AccordionHeader><AccordionTrigger class="lab-fold"><span><Glyph v-if="foldIcon" name="reply" :size="16"/>شرایط بازگشت</span> <Glyph name="chevron-down"/></AccordionTrigger></AccordionHeader>
        <AccordionContent class="lab-answer">تا ۷ روز پس از تحویل</AccordionContent>
       </AccordionItem>
     </AccordionRoot>

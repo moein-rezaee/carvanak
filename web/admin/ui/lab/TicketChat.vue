@@ -27,7 +27,6 @@ function make(id, title, priority, body, unread = 1) {
 const clients = ref([
   {
     name: "سارا مهرابی",
-    initials: "س م",
     tickets: [
       make(241, "تغییر نشانی", "فوری", "سلام، امکان تغییر نشانی سفارش هست؟", 0),
       make(235, "بازهٔ ارسال", "عادی", "چه ساعتی تحویل می‌دهید؟"),
@@ -35,7 +34,6 @@ const clients = ref([
   },
   {
     name: "امیر رضایی",
-    initials: "ا ر",
     tickets: [
       make(247, "پیگیری پرداخت", "فوری", "پرداخت من هنوز در انتظار است."),
       make(209, "فاکتور", "عادی", "فاکتور را دریافت کردم.", 0),
@@ -43,7 +41,6 @@ const clients = ref([
   },
   {
     name: "لاله کریمی",
-    initials: "ل ک",
     tickets: [make(228, "موجودی کالا", "عادی", "رنگ سبز موجود است؟")],
   },
 ]);
@@ -174,7 +171,7 @@ onUnmounted(() => {
             @click="selectUser(u)"
             :aria-pressed="user === u"
           >
-            <i>{{ u.initials }}</i><b>{{ u.name }}</b
+            <i>{{ u.name[0] }}</i><b>{{ u.name }}</b
             ><em :aria-label="u.tickets.length + ' تیکت'">{{
               u.tickets.length.toLocaleString("fa")
             }}</em>
@@ -230,14 +227,17 @@ onUnmounted(() => {
         >
       </div>
       <div class="chat">
-        <div>
-          <div>
-            <b
-              >{{ thread.title }}
-              <bdi class="ticket-number"
-                >#{{ thread.id.toLocaleString("fa") }}</bdi
-              ></b
-            ><small>{{ user.name }} · {{ thread.priority }}</small>
+        <div class="chat-heading">
+          <div class="thread-profile">
+            <i class="lab-avatar">{{ user.name[0] }}</i>
+            <div>
+              <b
+                >{{ thread.title }}
+                <bdi class="ticket-number"
+                  >#{{ thread.id.toLocaleString("fa") }}</bdi
+                ></b
+              ><small>{{ user.name }} · {{ thread.priority }}</small>
+            </div>
           </div>
           <Button
             variant="soft"
@@ -253,10 +253,9 @@ onUnmounted(() => {
             :key="i"
             :class="{ mine: m.author === (role ? 'مشتری' : 'پشتیبانی') }"
           >
-            <small class="sender"
-              ><i>{{ m.author === "مشتری" ? user.initials : "پ" }}</i
-              >{{ author(m) }} · {{ m.time }}</small
-            >
+            <small class="sender">{{ author(m) }}</small><time>{{
+              m.time
+            }}</time>
             <blockquote v-if="m.quote">{{ m.quote }}</blockquote>
             <p dir="auto">{{ m.body }}</p>
             <a

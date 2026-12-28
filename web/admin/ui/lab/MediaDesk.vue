@@ -24,11 +24,11 @@ const props = defineProps({
   id: String,
   columns: {
     type: Number,
-    default: 1,
+    default: 3,
     validator: (n) => [1, 2, 3].includes(n),
   },
 });
-const columns = ref(props.columns);
+
 const picker = props.id === "media";
 const folders = ref(["محصولات", "تجهیزات", "اسناد"]);
 const list = ref(
@@ -54,7 +54,6 @@ const mode = ref(0),
   folderName = ref(""),
   draft = ref({}),
   detail = ref(false),
-  removed = ref(null),
   input = ref(),
   error = ref(""),
   urls = [];
@@ -82,7 +81,6 @@ function remove() {
   if (picker)
     selection.value = selection.value.filter((x) => x.url !== target.value.url);
   else {
-    removed.value = list.value.find((x) => x.url === target.value.url);
     list.value = list.value.filter((x) => x.url !== target.value.url);
     detail.value = false;
   }
@@ -128,6 +126,7 @@ function add() {
     urls.push(url);
     list.value.unshift({
       url,
+      local: true,
       name: file.name.slice(0, -ext.length - 1),
       ext,
       alt: "",
@@ -156,21 +155,13 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         >انتخاب چندتایی</Choice
       >
       <Choice v-else kind="switch" v-model="management">امکانات مدیریت</Choice>
-      <label v-if="mode" class="column-count"
-        >ستون‌ها<SelectBox
-          ><select v-model="columns">
-            <option v-for="n in 3" :key="n" :value="n">
-              {{ n.toLocaleString("fa") }}
-            </option>
-          </select></SelectBox
-        ></label
-      ><Tabs v-model="mode" :items="['کارت', 'فهرست']" label="نمای رسانه" />
+      <Tabs v-model="mode" :items="['کارت', 'فهرست']" label="نمای رسانه" />
     </div>
     <template v-if="picker">
       <div
         class="file-set selected-files"
         :class="{ linear: mode }"
-        :style="{ '--columns': columns }"
+        :style="{ '--columns': props.columns }"
       >
         <FileTile
           v-for="x in shown"
@@ -214,15 +205,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         <div class="media-tools" v-if="picker">
           <span>{{
             multi ? "چند فایل انتخاب کنید" : "یک فایل انتخاب کنید"
-          }}</span><label v-if="mode" class="column-count"
-            >ستون‌ها<SelectBox
-              ><select v-model="columns">
-                <option v-for="n in 3" :key="n" :value="n">
-                  {{ n.toLocaleString("fa") }}
-                </option>
-              </select></SelectBox
-            ></label
-          ><Tabs
+          }}</span><Tabs
             v-model="mode"
             :items="['کارت', 'فهرست']"
             label="نمای کتابخانه"
@@ -265,7 +248,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         <div
           class="file-set"
           :class="{ linear: mode }"
-          :style="{ '--columns': columns }"
+          :style="{ '--columns': props.columns }"
         >
           <FileTile
             v-for="x in matches"
@@ -278,15 +261,6 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
           />
         </div>
         <Empty v-if="!matches.length" title="فایلی پیدا نشد" />
-        <Button
-          v-if="removed"
-          variant="soft"
-          @click="
-            list.unshift(removed);
-            removed = null;
-          "
-          >بازگردانی {{ removed.name }}</Button
-        >
       </div>
       <template v-if="picker" #footer>
         <Button
