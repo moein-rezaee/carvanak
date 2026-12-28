@@ -414,7 +414,24 @@ async function run() {
                     (node) => getComputedStyle(node).backgroundColor,
                   ),
                 );
+              const checkHover = async (selector, name) => {
+                const row = find(selector + "[aria-pressed=false]").first();
+                const active = find(selector + "[aria-pressed=true]").first();
+                const color = (target) =>
+                  target.evaluate((el) => getComputedStyle(el).backgroundColor);
+                await find(".chat-heading").hover();
+                await page.waitForTimeout(210);
+                const rest = await color(row);
+                await row.hover();
+                await page.waitForTimeout(210);
+                const hover = await color(row);
+                assert.notEqual(hover, rest);
+                assert.notEqual(hover, (await panelColor())[0]);
+                assert.notEqual(hover, await color(active));
+                await shot(name);
+              };
               const usersColor = await panelColor();
+              await checkHover(".user-item", "user-hover");
               await checkCounts(".user-item em");
               await click(".inbox [role=switch]");
               assert.equal(await find(".user-item").count(), 2);
@@ -461,6 +478,7 @@ async function run() {
                 }),
               );
               await shot("threads");
+              await checkHover(".thread-row", "thread-hover");
               await find(".chat article").first().hover();
               await click(".reply-icon");
               await shot("reply");
