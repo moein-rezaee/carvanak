@@ -67,10 +67,16 @@ func main() {
 	quota := flag.Int64("media-quota", 16000000000, "managed media quota in bytes")
 	enabled := flag.Bool("product-media", true, "discover product images by SKU")
 	issue := flag.Bool("issue-customer-session", false, "read an independently verified phone from stdin and issue a one-hour personal token")
+	modules := flag.String("modules", "all", "compiled modules to enable, including prerequisites (comma-separated or all)")
+	plan := flag.Bool("plan-modules", false, "show effective modules and exit before opening storage")
 	flag.Parse()
-	off, err := web.ConfigureModules(os.Getenv("CARVANAK_DISABLED_MODULES"), os.Getenv("CARVANAK_DISABLE_RATINGS") == "1")
+	active, off, err := web.ConfigureInstallation(*modules, os.Getenv("CARVANAK_DISABLED_MODULES"), os.Getenv("CARVANAK_DISABLE_RATINGS") == "1")
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *plan {
+		fmt.Printf("active %v\ninactive %v\n", active, off)
+		return
 	}
 	if len(off) > 0 {
 		log.Printf("inactive modules (including dependents): %v", off)

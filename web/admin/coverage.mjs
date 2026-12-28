@@ -14,25 +14,39 @@ for(const {id,admin,openapi} of registry){
  const inForm=forms.some(o=>o.key===op)
  let dest=inForm?'operations':'dedicated'
  if(!inForm){
- if(path.includes('/Me/')||path.startsWith('/my-')||path.includes('WalletTopUps')||path==='/v1/api/Payment'||path.startsWith('/checkout/api/')&&!path.includes('/moderation')&&!path.includes('/ratings/pending'))dest='shopper'
+ if(id==='identity' && ['/admin/api/me','/admin/api/me/notices'].includes(path))dest='self'
+ else if(id==='ticketing' && op==='get /admin/api/ticket-assignees')dest='assignees'
+ else if(id==='payment' && op==='post /v1/api/Payment/Refund')dest='unsupported'
+ else if(path.includes('/Me/')||path.startsWith('/my-')||path.includes('WalletTopUps')||path==='/v1/api/Payment'||path.startsWith('/checkout/api/')&&!path.includes('/moderation')&&!path.includes('/ratings/pending'))dest='shopper'
  else if(path.includes('/Callback/')||path.startsWith('/callback/'))dest='bank'
  else if(id==='integration'||id==='licensing'||id==='notification')dest='external'
  else if(path.includes('/Debug/'))dest='diagnostic'
  else if(path==='/setup'||path==='/login'||path==='/logout')dest='auth'
  else assert.ok(['catalog','theme','content','media','navigation','ratings','reviews'].includes(id)||path==='/admin/api/team',op)
  }
- const request=method.toUpperCase()+' '+(spec.servers?.[0]?.url||'')+path
- let access='-'
- if(['operations','dedicated'].includes(dest)){
+ const server=verbs[method].servers?.[0] ?? verbs.servers?.[0] ?? spec.servers?.[0]
+ const request=method.toUpperCase()+' '+(server?.url||'').replace(/\/$/,'')+path
+ let access=dest==='self'?'signed-in-admin':dest==='assignees'?'ticketing.write':'-'
+ if(['operations','dedicated','unsupported'].includes(dest)){
  access='owner'
- if(!['identity','theme','integration'].includes(id)&&!path.startsWith('/signing-keys/')){
+ // The staff allowlist does not delegate creation of wallet top-ups.
+ if(request!=='POST /v1/api/Order/WalletTopUps' && !['identity','theme','integration'].includes(id)&&!path.startsWith('/signing-keys/')){
  access=id+(method==='get'?'.read':'.write')
  ;(scopeRules[id]??=[]).push(request)
  }}
  rows.push([id,request,dest,access].join('\t'))
  }
 }
-const artifacts={[dir+'staff-routes.json']:JSON.stringify(scopeRules,null,2)+'\n',[dir+'../../docs/admin-coverage.tsv']:['module\toperation\tsurface\tpermission',...rows].join('\n')+'\n'}
+// Keep the human review index and the operation ledger on the same registry.
+const inventory=['# شناسنامهٔ ماژول‌های کاروانک','','خروجی web/admin/coverage.mjs از شناسنامه‌ها و [دفتر عملیات](admin-coverage.tsv). تعداد مسیر، شاهد موفقیت فرم یا مجوز نیست. صفحات مشترک پوسته و پیشخوان خارج از این شمارش‌اند.','','|ماژول|صفحات مدیریت|نیاز مستقیم|عملیات مستند|','|---|---|---|---|']
+for(const {id,fa,admin,requires=[],document} of registry){
+ const pages=admin.map(({anchor,fa})=>{
+  assert.ok(fs.existsSync(new URL('./pages/'+anchor+'.ts',import.meta.url)),anchor)
+  return '['+fa+'](../web/admin/pages/'+anchor+'.ts)'
+ })
+ inventory.push('|['+fa+'](../'+document+') ('+id+')|'+pages.join('، ')+'|'+(requires.join('، ')||'—')+'|'+rows.filter(row=>row.startsWith(id+'\t')).length+'|')
+}
+const artifacts={[dir+'../../docs/admin-modules.md']:inventory.join('\n')+'\n',[dir+'staff-routes.json']:JSON.stringify(scopeRules,null,2)+'\n',[dir+'../../docs/admin-coverage.tsv']:['module\toperation\tsurface\tpermission',...rows].join('\n')+'\n'}
 for(const [path,data] of Object.entries(artifacts)){
  if(process.argv.includes('--write'))fs.writeFileSync(path,data)
  else assert.ok(fs.readFileSync(path,'utf8')===data,'Review route changes before regenerating '+path)

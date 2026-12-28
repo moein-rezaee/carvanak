@@ -191,6 +191,10 @@ identity	GET /checkout/api/my-attributions/summary	shopper	-
 identity	GET /checkout/api/referrer-types/search	shopper	-
 identity	PUT /checkout/api/inbox/channels	shopper	-
 identity	PUT /checkout/api/Me/Addresses/{id}/primary	shopper	-
+identity	GET /admin/api/me	self	signed-in-admin
+identity	PUT /admin/api/me	self	signed-in-admin
+identity	GET /admin/api/me/notices	self	signed-in-admin
+identity	PUT /admin/api/me/notices	self	signed-in-admin
 integration	GET /api/v1/integration/keys	operations	owner
 integration	POST /api/v1/integration/keys	operations	owner
 integration	DELETE /api/v1/integration/keys/{id}	operations	owner
@@ -258,7 +262,7 @@ order	GET /v1/api/Me/Orders	shopper	-
 order	POST /v1/api/Me/Orders	shopper	-
 order	GET /v1/api/Me/Orders/{id}	shopper	-
 order	PUT /v1/api/Order/{id}/Status	operations	order.write
-order	POST /v1/api/Order/WalletTopUps	shopper	-
+order	POST /v1/api/Order/WalletTopUps	operations	owner
 order	POST /v1/api/Order/Batch	operations	order.write
 order	POST /v1/api/Order/{id}/Close	operations	order.write
 order	POST /v1/api/Order/{id}/Unclose	operations	order.write
@@ -271,7 +275,7 @@ payment	GET /v1/api/Me/Payments/{id}	shopper	-
 payment	POST /v1/api/Payment	shopper	-
 payment	POST /v1/api/Payment/WalletTopUps	shopper	-
 payment	POST /v1/api/Payment/Verify	operations	payment.write
-payment	POST /v1/api/Payment/Refund	operations	payment.write
+payment	POST /v1/api/Payment/Refund	unsupported	payment.write
 payment	POST /callback/irantarakonesh	bank	-
 payment	POST /v1/api/Payment/Callback/Sep	bank	-
 ratings	GET /checkout/api/ratings/{kind}/{key}	shopper	-
@@ -307,6 +311,7 @@ theme	POST /api/v1/themes/{id}/activate	dedicated	owner
 theme	POST /api/v1/themes/rollback	dedicated	owner
 theme	GET /api/v1/themes/home	dedicated	owner
 theme	PUT /api/v1/themes/home	dedicated	owner
+ticketing	GET /admin/api/ticket-assignees	assignees	ticketing.write
 ticketing	POST /v1/api/my-tickets/close	shopper	-
 ticketing	POST /v1/api/my-tickets/create	shopper	-
 ticketing	GET /v1/api/my-tickets/find	shopper	-

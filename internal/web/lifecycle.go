@@ -9,19 +9,68 @@ import (
 
 // ConfigureModules runs once in the composition root, before opening the database.
 func ConfigureModules(disabled string, legacyRatings bool) ([]string, error) {
-	r, e := readRegistry(builtins)
-	if e != nil {
-		return nil, e
+	_, off, err := ConfigureInstallation("all", disabled, legacyRatings)
+	return off, err
+}
+
+// ConfigureInstallation selects compiled modules before storage is opened.
+// Explicit selections include their prerequisites; exclusions always win by
+// rejecting a conflicting plan, never silently enabling an excluded module.
+func ConfigureInstallation(selection, disabled string, legacyRatings bool) ([]string, []string, error) {
+	r, err := readRegistry(builtins)
+	if err != nil {
+		return nil, nil, err
 	}
 	if legacyRatings {
 		disabled += ",ratings"
 	}
-	active, off, e := r.resolve(disabled)
-	if e != nil {
-		return nil, e
+	if selection != "all" {
+		required := map[string]bool{}
+		var include func(string) error
+		include = func(id string) error {
+			if required[id] {
+				return nil
+			}
+			for _, m := range r.modules {
+				if m.ID != id {
+					continue
+				}
+				required[id] = true
+				for _, dep := range m.Requires {
+					if err := include(dep); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+			return fmt.Errorf("unknown installation module %q", id)
+		}
+		for _, id := range strings.Split("identity,"+selection, ",") {
+			if err := include(strings.TrimSpace(id)); err != nil {
+				return nil, nil, err
+			}
+		}
+		for _, id := range strings.Split(disabled, ",") {
+			if required[strings.TrimSpace(id)] {
+				return nil, nil, fmt.Errorf("required module %q is disabled", id)
+			}
+		}
+		for _, m := range r.modules {
+			if !required[m.ID] {
+				disabled += "," + m.ID
+			}
+		}
+	}
+	active, off, err := r.resolve(disabled)
+	if err != nil {
+		return nil, nil, err
+	}
+	ids := make([]string, 0, len(active.modules))
+	for _, m := range active.modules {
+		ids = append(ids, m.ID)
 	}
 	registered = active
-	return off, nil
+	return ids, off, nil
 }
 func Enabled(id string) bool { return registered.has(id) }
 func (r registry) has(id string) bool {
