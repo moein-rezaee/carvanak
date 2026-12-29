@@ -69,6 +69,8 @@ func ConfigureInstallation(selection, disabled string, legacyRatings bool) ([]st
 	for _, m := range active.modules {
 		ids = append(ids, m.ID)
 	}
+	// Preserve the original invocation for installations created before -panel.
+	active.panelV1 = strings.TrimSpace(selection) == "identity"
 	registered = active
 	return ids, off, nil
 }

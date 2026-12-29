@@ -2736,7 +2736,7 @@
           "login"
         ],
         "security": [],
-        "description": "Identity-only pilot. Send X-Carvanak: 1. No login or grants. Existing emails are unchanged.",
+        "description": "V1 panel with local registration. Send X-Carvanak: 1. No login or grants. Existing emails are unchanged.",
         "requestBody": {
           "required": true,
           "content": {

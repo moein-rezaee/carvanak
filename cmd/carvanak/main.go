@@ -68,10 +68,14 @@ func main() {
 	enabled := flag.Bool("product-media", true, "discover product images by SKU")
 	issue := flag.Bool("issue-customer-session", false, "read an independently verified phone from stdin and issue a one-hour personal token")
 	modules := flag.String("modules", "all", "compiled modules to enable, including prerequisites (comma-separated or all)")
+	panel := flag.String("panel", "auto", "admin shell: v1, legacy or auto (compatibility)")
 	plan := flag.Bool("plan-modules", false, "show effective modules and exit before opening storage")
 	flag.Parse()
 	active, off, err := web.ConfigureInstallation(*modules, os.Getenv("CARVANAK_DISABLED_MODULES"), os.Getenv("CARVANAK_DISABLE_RATINGS") == "1")
 	if err != nil {
+		log.Fatal(err)
+	}
+	if err := web.ConfigurePanel(*panel); err != nil {
 		log.Fatal(err)
 	}
 	if *plan {

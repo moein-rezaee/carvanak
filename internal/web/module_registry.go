@@ -23,6 +23,7 @@ type module struct {
 	Requires                                        []string
 }
 type registry struct {
+	panelV1 bool
 	modules []module
 	specs   map[string][]byte
 }

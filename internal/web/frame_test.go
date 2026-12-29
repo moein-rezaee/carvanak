@@ -39,3 +39,34 @@ func TestPanelErrorsPreserveStatusAndAPIs(t *testing.T) {
 		}
 	}
 }
+
+func TestPanelChoiceIndependentOfModules(t *testing.T) {
+	before := registered
+	defer func() { registered = before }()
+	for _, selection := range []string{"identity", "identity,customer", "all"} {
+		if _, _, err := ConfigureInstallation(selection, "", false); err != nil {
+			t.Fatal(err)
+		}
+		if registered.panelV1 != (selection == "identity") {
+			t.Fatal("compatibility", selection)
+		}
+		for _, mode := range []string{"v1", "legacy"} {
+			if err := ConfigurePanel(mode); err != nil {
+				t.Fatal(err)
+			}
+			h := PanelErrors(http.NotFoundHandler(), frameShop{})
+			for _, path := range []string{"/admin/missing", "/checkout/missing", "/admin/api/missing", "/missing"} {
+				req := httptest.NewRequest("GET", path, nil)
+				req.Header.Set("Accept", "text/html")
+				w := httptest.NewRecorder()
+				h.ServeHTTP(w, req)
+				if w.Code != 404 || strings.Contains(w.Body.String(), "data-mode=\"404\"") != (mode == "v1" && path == "/admin/missing") {
+					t.Fatalf("%s %s %s: %s", selection, mode, path, w.Body.String())
+				}
+			}
+		}
+	}
+	if ConfigurePanel("unknown") == nil {
+		t.Fatal("unknown panel accepted")
+	}
+}

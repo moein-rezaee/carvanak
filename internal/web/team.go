@@ -161,7 +161,7 @@ func signupHandler(store identity.Store, team identity.Team) http.Handler {
 }
 
 func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
-	if barePanel() {
+	if registered.panelV1 {
 		m.Handle("POST /admin/signup", signupHandler(store, team))
 	}
 	manage := func(w http.ResponseWriter, r *http.Request) {

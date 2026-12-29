@@ -2,6 +2,7 @@ package web
 
 import (
 	"carvanak/internal/identity"
+	"fmt"
 	"html/template"
 	"net/http"
 	"strings"
@@ -9,7 +10,19 @@ import (
 
 var frame = template.Must(template.ParseFS(files, "frame.html"))
 
-func barePanel() bool { return len(registered.modules) == 1 && Enabled("identity") }
+// ConfigurePanel is called once at startup, before any routes are mounted.
+func ConfigurePanel(mode string) error {
+	switch mode {
+	case "auto":
+	case "v1":
+		registered.panelV1 = true
+	case "legacy":
+		registered.panelV1 = false
+	default:
+		return fmt.Errorf("unknown panel %q (expected auto, v1 or legacy)", mode)
+	}
+	return nil
+}
 
 func renderFrame(w http.ResponseWriter, s identity.Shop, mode string, status int) {
 	if s.Lang == "" {
@@ -39,14 +52,14 @@ func renderFrame(w http.ResponseWriter, s identity.Shop, mode string, status int
 
 // Only replace document errors. API clients keep their status and response body.
 func PanelErrors(next http.Handler, store identity.Store) http.Handler {
-	if !barePanel() {
+	if !registered.panelV1 {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
 		api := strings.HasPrefix(p, "/admin/api/") || strings.HasPrefix(p, "/admin/docs/") ||
 			strings.HasPrefix(p, "/api/") || strings.HasPrefix(p, "/v1/") || strings.HasPrefix(p, "/assets/") || p == "/healthz"
-		if r.Method != "GET" || api || !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		if (p != "/admin" && !strings.HasPrefix(p, "/admin/")) || r.Method != "GET" || api || !strings.Contains(r.Header.Get("Accept"), "text/html") {
 			next.ServeHTTP(w, r)
 			return
 		}

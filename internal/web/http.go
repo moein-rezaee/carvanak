@@ -390,8 +390,8 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		} else if mode != "reading" {
 			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		}
-		// An identity-only installation has no module pages or navigation to hydrate.
-		if (mode == "admin" || mode == "login") && barePanel() {
+		// Panel selection is independent of the enabled feature modules.
+		if (mode == "admin" || mode == "login") && registered.panelV1 {
 			if r.URL.Path == "/admin/signup" {
 				mode = "signup"
 			}
@@ -419,7 +419,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			mux.HandleFunc(route, handler)
 		}
 	}
-	if barePanel() {
+	if registered.panelV1 {
 		mux.HandleFunc("GET /admin/signup", handler)
 		mux.HandleFunc("GET /admin/status/{code}", func(w http.ResponseWriter, r *http.Request) {
 			mode := r.PathValue("code")

@@ -28,7 +28,7 @@ async function run() {
   console.log(dir);
   const app = spawn(
     process.argv[2],
-    ["-addr", address, "-modules", "identity", "-data", dir],
+    ["-addr", address, "-panel", "v1", "-modules", process.argv[3] || "identity", "-data", dir],
     { env: { PATH: process.env.PATH, HOME: process.env.HOME } },
   );
   let browser;
