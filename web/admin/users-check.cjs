@@ -347,6 +347,14 @@ async function run() {
       assert.equal(await create.locator("form button").count(), 0);
       const close = create.getByRole("button", { name: "بستن" });
       await close.waitFor();
+      const summary = create.locator(".profile-summary");
+      const [avatar, identity, status] = await summary.evaluate((el) =>
+        Array.from(el.children, (node) => node.getBoundingClientRect().toJSON()),
+      );
+      assert.equal(avatar.width, 44);
+      assert.ok(avatar.left > identity.right && identity.left > status.right);
+      assert.ok(Math.abs(avatar.y - identity.y) < 2);
+      assert.ok(Math.abs(avatar.y + 22 - status.y - status.height / 2) < 2);
       await p.screenshot({ path: dir + "/details-" + mode + ".png" });
       if (mode === "light") await close.click();
       else await p.keyboard.press("Escape");

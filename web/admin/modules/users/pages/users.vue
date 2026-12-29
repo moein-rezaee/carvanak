@@ -388,20 +388,29 @@ async function load({ page, size, search, sort, filters }, signal) {
       </p>
 
       <template v-if="action === 'profile' || action === 'details'">
-        <div class="member-name">
+        <div
+          class="member-name"
+          :class="{ 'profile-summary': action === 'details' }"
+        >
           <img
             v-if="photo"
             :src="'data:image/jpeg;base64,' + photo"
             alt=""
           /><span aria-hidden="true" v-else>{{
             (profile.name || profile.email || "—")[0]
-          }}</span
-          ><bdi>{{ profile.name || "—" }}</bdi
-          ><Badge v-if="profile.status" :tone="states[profile.status].tone">{{
+          }}</span>
+          <div v-if="action === 'details'" class="profile-identity">
+            <strong
+              ><bdi>{{ profile.name || "—" }}</bdi></strong
+            >
+            <small>{{ profile.role || "—" }}</small>
+          </div>
+          <bdi v-else>{{ profile.name || "—" }}</bdi>
+          <Badge v-if="profile.status" :tone="states[profile.status].tone">{{
             states[profile.status].label
           }}</Badge>
         </div>
-        <small>{{ profile.role || "—" }}</small>
+        <small v-if="action === 'profile'">{{ profile.role || "—" }}</small>
         <template v-if="action === 'details'"
           ><bdi dir="ltr">{{ profile.email || "—" }}</bdi
           ><bdi dir="ltr">{{ profile.phone || "—" }}</bdi></template
@@ -609,5 +618,29 @@ async function load({ page, size, search, sort, filters }, signal) {
   border-radius: 50%;
   background: var(--primary-soft);
   color: var(--primary-text);
+}
+.profile-summary {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.profile-summary img,
+.profile-summary > span[aria-hidden] {
+  inline-size: 44px;
+  block-size: 44px;
+}
+.profile-identity {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.profile-identity strong {
+  font-size: 16px;
+  line-height: 24px;
+}
+.profile-identity small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
 }
 </style>
