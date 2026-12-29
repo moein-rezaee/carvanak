@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref, watchEffect } from "vue";
 import { Breadcrumb } from "./ui/parts.js";
-import ComboBox from "./ui/lab/ComboBox.vue";
 import Button from "./ui/Button.vue";
 import Frame from "./ui/Frame.vue";
 import Glyph from "./ui/Glyph.vue";
@@ -34,15 +33,6 @@ const docs = computed(() => anchor.value.endsWith("/scalar"));
 const current = computed(() =>
   pages.find((page) => page.page === anchor.value.replace(/\/scalar$/, "")),
 );
-const views = [
-  { value: "panel", label: t("API پنل مدیریت", "Panel API") },
-  { value: "service", label: t("سرویس مستقل", "Standalone service") },
-  { value: "iam", label: t("ارتباط بین سرویس‌ها", "Service to service") },
-];
-const view = ref("panel");
-watchEffect(() => {
-  if (anchor.value) view.value = "panel";
-});
 const moduleTitle = computed(() => {
   const name = current.value?.moduleTitle;
   return name ? t("ماژول " + name, name + " module") : homeTitle;
@@ -142,22 +132,16 @@ function toggleDocs() {
             : [{ text: title }]),
         ]"
       />
-      <div v-if="current" class="docs-actions">
-        <div v-if="docs && current.serviceDocs" class="docs-view">
-          <ComboBox
-            v-model="view"
-            :label="t('نوع API', 'API type')"
-            :options="views"
-            :searchable="false"
-            :clearable="false"
-            :grouped="false"
-          />
-        </div>
-        <Button size="sm" tone="info" variant="soft" @click="toggleDocs">
-          {{ docs ? t("بازگشت", "Back") : docsTitle
-          }}<Glyph :name="docs ? 'chevron-left' : 'clipboard-list'" />
-        </Button>
-      </div>
+      <Button
+        v-if="current"
+        size="sm"
+        tone="info"
+        variant="soft"
+        @click="toggleDocs"
+      >
+        {{ docs ? t("بازگشت", "Back") : docsTitle
+        }}<Glyph :name="docs ? 'chevron-left' : 'clipboard-list'" />
+      </Button>
     </div>
     <template v-if="current">
       <iframe
@@ -167,8 +151,7 @@ function toggleDocs() {
           '/admin/docs/' +
           encodeURIComponent(current.module) +
           '?panel=1&mode=' +
-          (dark ? 'dark' : 'light') +
-          (current.serviceDocs && view !== 'panel' ? '&view=' + view : '')
+          (dark ? 'dark' : 'light')
         "
       ></iframe>
       <component v-else :is="current.component" :key="current.page" />
@@ -186,16 +169,7 @@ iframe {
   border: 0;
   border-radius: 12px;
 }
-.docs-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.docs-view {
-  inline-size: 200px;
-}
 .page-path {
-  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;

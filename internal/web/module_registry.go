@@ -17,7 +17,6 @@ import (
 var builtins embed.FS
 
 type adminPage struct {
-	ServiceDocs                                               bool   `json:"-"`
 	ModuleFa, ModuleEn                                        string `json:"-"`
 	Anchor, Fa, En, GroupFa, GroupEn, Icon, Permission, Needs string
 	Order                                                     int

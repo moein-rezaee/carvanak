@@ -3,9 +3,9 @@ package web
 import (
 	"carvanak/internal/identity"
 	_ "embed"
+	"encoding/json"
 	"html/template"
 	"net/http"
-	"strconv"
 	"strings"
 )
 
@@ -25,6 +25,8 @@ var referenceCSS string
 
 // Only embedded references use the dashboard spacing. Keep the standalone layout intact.
 const panelReferenceCSS = `
+.document-selector button[aria-haspopup=listbox] {width:fit-content;max-width:100%;padding:5px 10px;background:var(--scalar-background-1);color:var(--scalar-color-1);border-radius:6px}
+.document-selector button[aria-haspopup=listbox]:hover {background:var(--scalar-background-3)}
 .references-rendered .section-container {padding-inline: 0 !important}
 .references-rendered .section-container .section.section-with-divider {
   padding: 24px clamp(16px, 2.5vw, 24px) !important;
@@ -56,9 +58,19 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if id == "integration" {
 			url = "/api/v1/openapi.json"
 		}
-		private := r.URL.Query().Get("view") != "" && r.URL.Query().Get("view") != "panel"
+		view := r.URL.Query().Get("view")
+		private := view == "service" || view == "iam"
 		if private {
-			url += "?view=" + r.URL.Query().Get("view")
+			url += "?view=" + view
+		}
+		sources := ""
+		if !private && registered.serviceProfile(id) != nil && !staffAuthorized(r) {
+			list := []map[string]string{}
+			for _, item := range []struct{ slug, title, suffix string }{{"panel", "Panel API", ""}, {"service", "Standalone API", "?view=service"}, {"iam", "Service to service", "?view=iam"}} {
+				list = append(list, map[string]string{"title": item.title, "slug": item.slug, "url": url + item.suffix})
+			}
+			raw, _ := json.Marshal(list)
+			sources = `"sources":` + string(raw) + ","
 		}
 		theme := "light"
 		styles := referenceCSS
@@ -73,7 +85,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("panel") == "1" {
 			styles += panelReferenceCSS
 		}
-		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title><style>html{color-scheme:` + theme + `}body{margin:0;background:Canvas;color:CanvasText}html body.light-mode,html body .light-mode{color-scheme:light;--scalar-background-1:#fff;--scalar-background-2:#f4f7fa;--scalar-background-3:#e7edf4;--scalar-background-code:#f4f7fa;--scalar-color-1:#1c293b;--scalar-color-2:#46576e;--scalar-color-3:#56667b;--scalar-border-color:#dfe6ee;--scalar-color-accent:#941c45;--scalar-sidebar-background-1:#f4f7fa;--scalar-sidebar-color-1:#1c293b}` + styles + `</style></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{"forceDarkModeState":"` + theme + `","hideDarkModeToggle":true,"darkMode":` + mode + `,"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true,"hideTestRequestButton":` + strconv.FormatBool(private) + `}'></script><script src="/admin/docs/` + id + `/reference.js"></script>` + samples + `</body></html>`
+		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title><style>html{color-scheme:` + theme + `}body{margin:0;background:Canvas;color:CanvasText}html body.light-mode,html body .light-mode{color-scheme:light;--scalar-background-1:#fff;--scalar-background-2:#f4f7fa;--scalar-background-3:#e7edf4;--scalar-background-code:#f4f7fa;--scalar-color-1:#1c293b;--scalar-color-2:#46576e;--scalar-color-3:#56667b;--scalar-border-color:#dfe6ee;--scalar-color-accent:#941c45;--scalar-sidebar-background-1:#f4f7fa;--scalar-sidebar-color-1:#1c293b}` + styles + `</style></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{` + sources + `"forceDarkModeState":"` + theme + `","hideDarkModeToggle":true,"darkMode":` + mode + `,"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/` + id + `/reference.js"></script>` + samples + `</body></html>`
 		w.Write([]byte(ioText))
 		return
 	} else {

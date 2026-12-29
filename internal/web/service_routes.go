@@ -49,7 +49,7 @@ func privateSpec(module string, profile *serviceDocs, iam bool) ([]byte, error) 
 	info := spec["info"].(map[string]any)
 	title := info["title"].(string)
 	info["title"] = title + " · Standalone API"
-	info["description"] = "JWT Bearer + Carvanak-Delegation. The panel issues a 30-second access token for this service and a separate IAM grant for the same operation. Browser cookies are rejected. Documentation only.\n\n### Authentication\n\n| Required header | Value |\n| --- | --- |\n| `Authorization` | Bearer JWT · 30 seconds |\n| `Carvanak-Delegation` | Signed IAM grant for this request |"
+	info["description"] = "JWT Bearer + Carvanak-Delegation. Documentation only. Do not enter real credentials.\n\n### How to obtain a token\n\n1. Sign in as the shop owner and run the operation through the panel API.\n2. In remote mode the panel signs two 30-second grants for this exact method, URL and body. It sends the service JWT in `Authorization: Bearer` and the IAM grant in `Carvanak-Delegation`.\n3. There is no public token endpoint. The browser never receives these tokens. Local mode uses the session directly."
 	spec["servers"] = []map[string]string{{"url": "https://" + module + ".invalid"}}
 	spec["components"].(map[string]any)["securitySchemes"] = map[string]any{
 		"serviceToken": map[string]string{"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
@@ -77,7 +77,7 @@ func privateSpec(module string, profile *serviceDocs, iam bool) ([]byte, error) 
 	requirement := []map[string][]string{{"serviceToken": {}, "delegation": {}}}
 	if iam {
 		info["title"] = title + " · Service-to-service API"
-		info["description"] = "OAuth 2.0 Client Credentials + Carvanak-Delegation. IAM checks the service account and the owner's delegated operation. Example hosts only. Never enter client secrets here.\n\n### Authentication\n\n| Required | Value |\n| --- | --- |\n| OAuth 2.0 flow | `client_credentials` |\n| Scope | `" + IAMScope(module) + "` |\n| `Authorization` | Bearer access token |\n| `Carvanak-Delegation` | Signed IAM grant for this request |"
+		info["description"] = "OAuth 2.0 Client Credentials + Carvanak-Delegation. Documentation only. Never enter client secrets in Scalar.\n\n### How to obtain a token\n\n1. On the service host, POST to the configured `TokenURL` with HTTP Basic client authentication using `ClientID` and the secret from `SecretEnv`.\n2. Send form fields `grant_type=client_credentials`, `scope=" + IAMScope(module) + "` and `resource` set to the configured `IAMURL`.\n3. Send `access_token` as a Bearer token and forward the panel grant in `Carvanak-Delegation`. Service credentials alone cannot act as the owner. Addresses ending in .invalid are examples."
 		spec["servers"] = []map[string]string{{"url": "https://iam.invalid"}}
 		schemes := spec["components"].(map[string]any)["securitySchemes"].(map[string]any)
 		delete(schemes, "serviceToken")

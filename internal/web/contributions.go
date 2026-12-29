@@ -187,7 +187,6 @@ func (r registry) pages(req *http.Request) []adminPage {
 			if staffAuthorized(req) && (p.Permission == "owner" || !granted(staffScopes(req), m.ID, p.Permission == m.ID+".write")) {
 				continue
 			}
-			p.ServiceDocs = m.Contribution.ServiceDocs != nil && !staffAuthorized(req)
 			p.Module = m.ID
 			p.ModuleFa, p.ModuleEn = m.Fa, m.En
 			result = append(result, p)

@@ -541,14 +541,30 @@ async function run() {
         "carvanak",
       );
       const docs = p.frameLocator('iframe[title="مستندات توسعه"]');
-      const selector = p.getByRole("combobox", { name: "نوع API" });
+      const selector = docs
+        .locator(".document-selector button:visible")
+        .first();
       for (const [view, label, heading] of [
-        ["service", "سرویس مستقل", "JWT Bearer +"],
-        ["iam", "ارتباط بین سرویس‌ها", "OAuth 2.0 Client Credentials +"],
-        ["panel", "API پنل مدیریت", "Authentication uses"],
+        ["service", "Standalone API", "JWT Bearer +"],
+        ["iam", "Service to service", "OAuth 2.0 Client Credentials +"],
+        ["panel", "Panel API", "Authentication uses"],
       ]) {
+        await docs
+          .locator(
+            ".document-selector button:visible, .t-doc__header button:visible",
+          )
+          .first()
+          .waitFor();
+        if (!(await selector.isVisible()))
+          await docs
+            .getByRole("button", { name: /Open Menu/i })
+            .first()
+            .click();
         await selector.click();
-        await p.getByRole("option", { name: label }).click();
+        await docs.getByRole("option", { name: label }).click();
+        const closeMenu = docs.getByRole("button", { name: /Close Menu/i });
+        if (await closeMenu.isVisible()) await closeMenu.click();
+
         await docs
           .getByText(new RegExp("^" + heading.replace("+", "[+]")))
           .first()
@@ -576,22 +592,19 @@ async function run() {
             view === "iam",
           );
           await docs
-            .getByRole("heading", { name: /Authentication/ })
+            .getByText("How to obtain a token", { exact: false })
             .first()
             .waitFor();
           await docs
-            .locator("table")
-            .getByText(
-              view === "iam" ? "iam.users" : "Bearer JWT · 30 seconds",
-              { exact: true },
-            )
+            .getByText("Authentication", { exact: true })
             .first()
             .waitFor();
-          assert.equal(
-            await docs.getByRole("button", { name: /Test Request/i }).count(),
-            0,
-          );
           await p.waitForTimeout(450);
+          await docs
+            .getByText("Authentication", { exact: true })
+            .first()
+            .evaluate((n) => n.scrollIntoView({ block: "center" }));
+          await p.waitForTimeout(300);
           await p.screenshot({
             path: dir + "/view-" + view + "-" + mode + ".png",
           });

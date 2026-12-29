@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Users",
-    "description": "Authentication uses the current panel session. Sign in to this shop in the same browser. The browser sends the HttpOnly carvanak cookie automatically. Never paste the cookie into Scalar. Writes also require X-Carvanak: 1.",
+    "description": "Authentication uses the current panel session. Sign in to this shop in the same browser. The browser sends the HttpOnly carvanak cookie automatically. Never paste the cookie into Scalar. Writes also require X-Carvanak: 1.\n\n### How to authenticate\n\nOpen `/admin` and sign in locally or through the configured OIDC provider. Return to this page in the same browser and use Test Request. No Bearer token is required.",
     "version": "1.0.0"
   },
   "security": [

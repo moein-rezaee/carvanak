@@ -39,17 +39,24 @@ func TestScalarServiceViews(t *testing.T) {
 		return w.Body.String()
 	}
 	before := get("/openapi.json", "owner", 200)
+	shell := get("?panel=1", "owner", 200)
+	if !strings.Contains(shell, `"sources":[`) || !strings.Contains(shell, "?view=service") || !strings.Contains(shell, "?view=iam") || strings.Contains(shell, `"hideTestRequestButton":true`) {
+		t.Fatal("missing native document selector or authentication")
+	}
+	if strings.Contains(get("?panel=1", "staff", 200), `"sources":[`) {
+		t.Fatal("staff can see private sources")
+	}
 	for _, view := range []string{"service", "iam"} {
 		url := "/openapi.json?view=" + view
 		get(url, "", 401)
 		get(url, "staff", 403)
 		get("?view="+view, "staff", 403)
 		html := get("?view="+view, "owner", 200)
-		if !strings.Contains(html, url) || !strings.Contains(html, `"hideTestRequestButton":true`) {
+		if !strings.Contains(html, url) || strings.Contains(html, `"hideTestRequestButton":true`) {
 			t.Fatal(view)
 		}
 		raw := get(url, "owner", 200)
-		if strings.Contains(raw, "X-Carvanak") || strings.Contains(raw, `"session"`) {
+		if !strings.Contains(raw, "How to obtain a token") || strings.Contains(raw, "X-Carvanak") || strings.Contains(raw, `"session"`) {
 			t.Fatal("panel scheme leaked")
 		}
 		var doc struct {
