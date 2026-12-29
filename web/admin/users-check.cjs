@@ -71,8 +71,17 @@ async function run() {
     await p.goto("/admin#users");
     await p.locator(".dt tbody .member-name").first().waitFor();
     await p.locator(".dt-foot .lab-pages").waitFor();
+    assert.deepEqual(
+      await p.locator(".dt-foot > span[aria-live]").evaluate((el) => {
+        const s = getComputedStyle(el);
+        return [s.fontSize, s.wordSpacing];
+      }),
+      ["14px", "3px"],
+    );
     assert.equal(await p.locator(".lab-pages button:disabled").count(), 4);
-    await p.locator("#module-actions button").waitFor();
+    await p
+      .locator(".users-directory .dt-head button[data-tone=success]")
+      .waitFor();
     await p.screenshot({ path: dir + "/single.png" });
     await p.goto("/admin");
     const names = [
@@ -354,7 +363,9 @@ async function run() {
           .count(),
         1,
       );
-      await p.locator("#module-actions button").click();
+      await p
+        .locator(".users-directory .dt-head button[data-tone=success]")
+        .click();
       const create = p.getByRole("dialog");
       await create.getByLabel("نام", { exact: true }).fill("مینا");
       await create.getByLabel("نام خانوادگی", { exact: true }).fill("کریمی");
@@ -367,9 +378,31 @@ async function run() {
       await p.screenshot({ path: dir + "/create-" + mode + ".png" });
       await p.keyboard.press("Escape");
       await create.waitFor({ state: "hidden" });
-      await table
-        .getByRole("button", { name: /مشاهدهٔ نمایه.*staff10/ })
-        .click();
+      const nameLink = table.getByRole("button", {
+        name: /مشاهدهٔ نمایه.*staff10/,
+      });
+      await nameLink.hover();
+      await p.waitForTimeout(200);
+      const inset = await nameLink.evaluate((el) => {
+        const box = el.getBoundingClientRect(),
+          label = el.querySelector("bdi").getBoundingClientRect();
+        return [
+          label.left - box.left,
+          box.right - label.right,
+          label.top - box.top,
+          box.bottom - label.bottom,
+        ];
+      });
+      assert.ok(
+        inset.every((n) => n >= 2.9) &&
+          Math.abs(inset[0] - inset[1]) < 1 &&
+          Math.abs(inset[2] - inset[3]) < 1 &&
+          inset[2] <= 4,
+        JSON.stringify(inset),
+      );
+      await p.screenshot({ path: dir + "/hover-" + mode + ".png" });
+      await nameLink.click();
+      await create.getByText("نمایه کاربر", { exact: true }).waitFor();
       await create.getByText("staff10@example.org").waitFor();
       assert.equal(await create.locator("form button").count(), 0);
       const close = create.getByRole("button", { name: "بستن" });
@@ -461,6 +494,7 @@ async function run() {
       await table.getByText("staff10@example.org").first().waitFor();
       await table.getByRole("button", { name: "ویرایش نمایهٔ مالک" }).click();
       const dialog = p.getByRole("dialog");
+      await dialog.getByText("نمایه کاربر", { exact: true }).waitFor();
       const ownerSwitch = dialog.getByRole("switch");
       assert.ok(await ownerSwitch.isDisabled());
       assert.equal(await ownerSwitch.getAttribute("aria-checked"), "true");
@@ -628,7 +662,9 @@ async function run() {
       assert.equal(r.status(), 204, r.url());
       await drawer.waitFor({ state: "hidden" });
     };
-    await p.locator("#module-actions button").click();
+    await p
+      .locator(".users-directory .dt-head button[data-tone=success]")
+      .click();
     await drawer.getByLabel("نام", { exact: true }).fill("کاوه");
     await drawer.getByLabel("نام خانوادگی", { exact: true }).fill("طالبی");
     await drawer

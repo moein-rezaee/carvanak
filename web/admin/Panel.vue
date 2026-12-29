@@ -114,9 +114,8 @@ function toggleDocs() {
         </template>
       </nav>
     </template>
-    <div class="heading page-path">
+    <div class="heading">
       <h1>{{ docs && current ? "Scalar" : title }}</h1>
-      <div id="module-actions"></div>
     </div>
     <div class="between page-path">
       <Breadcrumb

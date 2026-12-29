@@ -317,15 +317,9 @@ async function load({ page, size, search, sort, filters }, signal) {
 }
 </script>
 <template>
-  <Teleport defer to="#module-actions"
-    ><Button variant="soft" @click="show({}, 'create')"
-      ><template #icon><Glyph name="plus" /></template
-      >{{ operations.create[0] }}</Button
-    ></Teleport
-  >
   <DataTable
     class="users-directory"
-    :title="t('کاربران', 'Users')"
+    :title="t('فهرست کاربران', 'User list')"
     :locale="fa ? 'fa' : 'en'"
     :columns="columns"
     :features="{ filters: true, actions: true }"
@@ -333,6 +327,11 @@ async function load({ page, size, search, sort, filters }, signal) {
     :load-page="loader"
     @open="show($event)"
   >
+    <template #toolbar>
+      <Button variant="soft" tone="success" @click="show({}, 'create')"
+        >{{ operations.create[0] }}<Glyph name="plus"
+      /></Button>
+    </template>
     <template #actions="{ row }">
       <Button
         v-for="op in actions(row)"
@@ -365,6 +364,7 @@ async function load({ page, size, search, sort, filters }, signal) {
         ><Button
           size="sm"
           variant="ghost"
+          tone="info"
           :aria-label="operations.details[0] + ' ' + row.email"
           @click.stop="show(row, 'details')"
           ><bdi>{{ row.name || "—" }}</bdi></Button
@@ -391,7 +391,11 @@ async function load({ page, size, search, sort, filters }, signal) {
   </DataTable>
   <Overlay
     v-model="opened"
-    :title="owner ? t('نمایهٔ مالک', 'Owner profile') : operations[action][0]"
+    :title="
+      ['profile', 'details'].includes(action)
+        ? t('نمایه کاربر', 'User profile')
+        : operations[action][0]
+    "
     drawer
   >
     <form class="owner-profile" @submit.prevent="save">
@@ -643,8 +647,10 @@ async function load({ page, size, search, sort, filters }, signal) {
   align-items: center;
   gap: 8px;
 }
-.member-name .ck-button {
-  padding-inline: 0;
+.users-directory .member-name .ck-button[data-size="sm"] {
+  padding: 3px 8px;
+  min-height: 26px;
+  line-height: 20px;
   max-width: 100%;
   min-width: 0;
   height: auto;
