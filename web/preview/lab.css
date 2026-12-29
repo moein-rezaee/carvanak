@@ -1,6 +1,7 @@
 @import "../admin/ui/lab/UploadDemo.css";
 @import "./access.css";
 @import "./frame.css";
+@import "../admin/ui/lab/Switch.css";
 .box {
   padding: 0;
   margin-block: 20px;
@@ -313,36 +314,6 @@ body .lab-choice button[role=radio] {border-radius:50%}
 #lab .hljs-string {color:var(--success-text)}
 #lab .hljs-comment {color:var(--muted)}
 @media(prefers-reduced-motion:reduce){body[data-mode=admin] .ck-button {transition:none}}
-body .lab-choice button[role=switch] {
-  --travel:-16px;
-  width:36px;
-  height:20px;
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  flex:none;
-  padding:3px;
-  border-radius:20px;
-  background:var(--muted);
-  transition:background-color 180ms ease;
-}
-body .lab-choice button[role=switch]:dir(ltr) {--travel:16px}
-body .lab-choice button[role=switch][data-state=checked] {background:var(--accent)}
-.lab-choice [role=switch] span {
-  width:14px;
-  height:14px;
-  border-radius:50%;
-  background:white;
-  transition:transform 180ms cubic-bezier(.2,.8,.2,1), background-color 140ms ease;
-}
-.lab-choice [role=switch][data-state=checked] span {
-  transform:translateX(var(--travel));
-}
-.lab-choice:hover [role=switch]:enabled {box-shadow:inset 0 0 0 20px #0001}
-@media(prefers-reduced-motion:reduce){
-  body .lab-choice button[role=switch],.lab-choice [role=switch] span {transition:none}
-}
-
 /* Desktop lab. Reka portals sit outside #lab. */
 #lab :is(.lab-tabs,.dt-views) {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:3px}
 #lab :is(.lab-tabs,.dt-views) button {min-width:0;justify-content:center;padding:4px 8px;min-height:32px}

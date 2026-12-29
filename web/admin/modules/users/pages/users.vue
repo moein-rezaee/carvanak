@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
+import Choice from "../../../ui/lab/Choice.vue";
 import Upload from "../../../ui/lab/UploadDemo.vue";
 import Glyph from "../../../ui/Glyph.vue";
 import ComboBox from "../../../ui/lab/ComboBox.vue";
@@ -89,6 +90,7 @@ async function show(row, op = "details") {
     firstName: "",
     lastName: "",
     ...row,
+    enabled: row.status === "active",
     nextRole:
       op === "activate" && assignable.value.some((x) => x.value === row.roleId)
         ? row.roleId
@@ -102,6 +104,13 @@ async function show(row, op = "details") {
 const owner = computed(() => profile.value.id === "owner");
 const needsRole = computed(() =>
   ["create", "approve", "activate", "role"].includes(action.value),
+);
+const canToggle = computed(
+  () =>
+    !owner.value &&
+    (profile.value.status === "active" ||
+      (profile.value.status === "disabled" &&
+        assignable.value.some((r) => r.value === profile.value.roleId))),
 );
 const photoBusy = ref(false);
 async function portrait(file) {
@@ -219,7 +228,15 @@ async function save() {
     : {
         ...(owner.value ? {} : { roleId, status }),
         ...(edit
-          ? { name, phone, portrait }
+          ? {
+              name,
+              phone,
+              portrait,
+              ...(canToggle.value &&
+              profile.value.enabled !== (status === "active")
+                ? { nextStatus: profile.value.enabled ? "active" : "disabled" }
+                : {}),
+            }
           : needsRole.value
             ? { nextRole }
             : action.value === "password"
@@ -388,10 +405,7 @@ async function load({ page, size, search, sort, filters }, signal) {
       </p>
 
       <template v-if="action === 'profile' || action === 'details'">
-        <div
-          class="member-name"
-          :class="{ 'profile-summary': action === 'details' }"
-        >
+        <div class="member-name profile-summary">
           <img
             v-if="photo"
             :src="'data:image/jpeg;base64,' + photo"
@@ -399,18 +413,35 @@ async function load({ page, size, search, sort, filters }, signal) {
           /><span aria-hidden="true" v-else>{{
             (profile.name || profile.email || "—")[0]
           }}</span>
-          <div v-if="action === 'details'" class="profile-identity">
+          <div class="profile-identity">
             <strong
               ><bdi>{{ profile.name || "—" }}</bdi></strong
             >
             <small>{{ profile.role || "—" }}</small>
           </div>
-          <bdi v-else>{{ profile.name || "—" }}</bdi>
-          <Badge v-if="profile.status" :tone="states[profile.status].tone">{{
-            states[profile.status].label
-          }}</Badge>
+          <Choice
+            v-if="action === 'profile'"
+            kind="switch"
+            v-model="profile.enabled"
+            :disabled="saving || !canToggle"
+            :aria-label="t('وضعیت کاربر', 'User status')"
+            >{{
+              states[
+                profile.status === "pending"
+                  ? "pending"
+                  : profile.enabled
+                    ? "active"
+                    : "disabled"
+              ].label
+            }}</Choice
+          >
+          <Badge
+            v-else-if="profile.status"
+            :tone="states[profile.status].tone"
+            >{{ states[profile.status].label }}</Badge
+          >
         </div>
-        <small v-if="action === 'profile'">{{ profile.role || "—" }}</small>
+
         <template v-if="action === 'details'"
           ><bdi dir="ltr">{{ profile.email || "—" }}</bdi
           ><bdi dir="ltr">{{ profile.phone || "—" }}</bdi></template
@@ -515,38 +546,47 @@ async function load({ page, size, search, sort, filters }, signal) {
           readonly
           dir="ltr"
         />
-        <Upload
-          :key="profile.id + uploadKey"
-          single
-          automatic
-          extensions=".jpg,.jpeg,.png,.webp"
-          :max-m-b="5"
-          :upload="portrait"
-        />
-        <Button
-          class="remove-photo"
-          v-if="photo"
-          variant="soft"
-          tone="danger"
-          :disabled="saving || photoBusy"
-          @click="confirmRemoval = true"
-          >{{ t("حذف تصویر", "Remove photo") }}</Button
-        >
+        <div class="portrait-upload">
+          <Upload
+            :key="profile.id + uploadKey"
+            single
+            automatic
+            extensions=".jpg,.jpeg,.png,.webp"
+            :max-m-b="5"
+            :upload="portrait"
+          />
+          <Button
+            class="remove-photo"
+            v-if="photo"
+            variant="soft"
+            tone="danger"
+            :disabled="saving || photoBusy"
+            size="sm"
+            :icon-label="t('حذف تصویر', 'Remove photo')"
+            @click="confirmRemoval = true"
+            ><template #icon><Glyph name="trash" /></template
+          ></Button>
+        </div>
       </template>
       <p v-if="error" role="alert">{{ error }}</p>
       <div v-if="action !== 'details'" class="profile-actions">
         <Button
           type="submit"
           :disabled="photoBusy || (needsRole && !profile.nextRole)"
-          :tone="operations[action][2]"
+          :tone="action === 'profile' ? 'success' : operations[action][2]"
+          :variant="action === 'profile' ? 'ghost' : 'solid'"
           :busy="saving"
           >{{
             action === "profile" ? t("ذخیره", "Save") : operations[action][0]
           }}</Button
         >
-        <Button variant="ghost" :disabled="saving" @click="opened = false">{{
-          t("انصراف", "Cancel")
-        }}</Button>
+        <Button
+          variant="ghost"
+          :tone="action === 'profile' ? 'neutral' : 'primary'"
+          :disabled="saving"
+          @click="opened = false"
+          >{{ t("انصراف", "Cancel") }}</Button
+        >
       </div>
     </form>
     <Overlay
@@ -573,8 +613,14 @@ async function load({ page, size, search, sort, filters }, signal) {
   gap: 8px;
   justify-content: flex-end;
 }
+.portrait-upload {
+  position: relative;
+  min-width: 0;
+}
 .remove-photo {
-  justify-self: start;
+  position: absolute;
+  top: 8px;
+  left: 8px;
 }
 .owner-profile {
   display: grid;

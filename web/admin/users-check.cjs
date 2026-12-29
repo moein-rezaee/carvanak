@@ -228,6 +228,33 @@ async function run() {
       ).status(),
       204,
     );
+    assert.equal(
+      (
+        await call(p, {
+          id: "owner",
+          action: "profile",
+          name: "مالک",
+          phone: "",
+          nextStatus: "disabled",
+        })
+      ).status(),
+      400,
+    );
+    const awaiting = initial.rows.find((r) => r.status === "pending");
+    assert.equal(
+      (
+        await call(p, {
+          id: awaiting.id,
+          roleId: awaiting.roleId,
+          status: "pending",
+          action: "profile",
+          name: "عضو",
+          phone: "",
+          nextStatus: "active",
+        })
+      ).status(),
+      400,
+    );
     const staff = initial.rows.find(
       (r) => r.status === "active" && r.id !== "owner",
     );
@@ -349,7 +376,9 @@ async function run() {
       await close.waitFor();
       const summary = create.locator(".profile-summary");
       const [avatar, identity, status] = await summary.evaluate((el) =>
-        Array.from(el.children, (node) => node.getBoundingClientRect().toJSON()),
+        Array.from(el.children, (node) =>
+          node.getBoundingClientRect().toJSON(),
+        ),
       );
       assert.equal(avatar.width, 44);
       assert.ok(avatar.left > identity.right && identity.left > status.right);
@@ -432,8 +461,25 @@ async function run() {
       await table.getByText("staff10@example.org").first().waitFor();
       await table.getByRole("button", { name: "ویرایش نمایهٔ مالک" }).click();
       const dialog = p.getByRole("dialog");
+      const ownerSwitch = dialog.getByRole("switch");
+      assert.ok(await ownerSwitch.isDisabled());
+      assert.equal(await ownerSwitch.getAttribute("aria-checked"), "true");
+      assert.equal(await ownerSwitch.evaluate((el) => el.offsetWidth), 36);
+      const before = await dialog
+        .locator(".profile-summary img")
+        .getAttribute("src");
+      await dialog.locator("input[type=file]").setInputFiles({
+        name: "replacement.jpg",
+        mimeType: "image/jpeg",
+        buffer: photo,
+      });
+      await p.waitForFunction(
+        (old) => document.querySelector(".profile-summary img")?.src !== old,
+        before,
+      );
+      assert.equal(await dialog.locator(".profile-summary img").count(), 1);
       if (mode === "dark") {
-        await dialog.getByText("حذف تصویر").click();
+        await dialog.getByRole("button", { name: "حذف تصویر" }).click();
         await p.getByText("تأیید حذف").click();
         await p.locator(".remove-photo").waitFor({ state: "hidden" });
         assert.ok(!(await list()).rows[0].thumbnail);
@@ -627,19 +673,38 @@ async function run() {
           mimeType: "image/jpeg",
           buffer: photo,
         });
-        await drawer.getByText("حذف تصویر", { exact: true }).waitFor();
+        await drawer.getByRole("button", { name: "حذف تصویر" }).waitFor();
       }
       await submit(action === "ویرایش نمایه" ? "PATCH" : "POST");
       await row.waitFor();
     }
     await row.locator("img").evaluate((img) => img.decode());
+    for (const status of ["disabled", "active"]) {
+      await open("ویرایش نمایه");
+      const toggle = drawer.getByRole("switch");
+      await toggle.click();
+      await submit("PATCH");
+      await row
+        .getByText(status === "active" ? "فعال" : "غیرفعال", { exact: true })
+        .waitFor();
+      assert.equal(
+        (await (await p.request.get(api + "/" + applicant.id)).json()).status,
+        status,
+      );
+    }
     await guest.goto("/admin");
     await guest.locator("[name=email]").fill(applicant.email);
     await guest.locator("[name=password]").fill(password);
     await guest.locator("button[type=submit]").click();
     await guest.locator(".ck-path").waitFor();
     assert.equal((await guest.request.get(api)).status(), 403);
-    await change(applicant.id, "suspend");
+    const current = await p.request.get(api + "/" + applicant.id);
+    const member = await current.json();
+    await change(applicant.id, "profile", {
+      name: member.name,
+      phone: member.phone,
+      nextStatus: "disabled",
+    });
     assert.equal((await guest.request.get(api)).status(), 401);
     console.log("Registration lifecycle passed", path.basename(dir));
   } finally {

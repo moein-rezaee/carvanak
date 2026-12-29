@@ -1,0 +1,29 @@
+body .lab-choice button[role=switch] {
+  --travel:-16px;
+  width:36px;
+  height:20px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex:none;
+  padding:3px;
+  border-radius:20px;
+  background:var(--muted);
+  transition:background-color 180ms ease;
+}
+body .lab-choice button[role=switch]:dir(ltr) {--travel:16px}
+body .lab-choice button[role=switch][data-state=checked] {background:var(--accent)}
+.lab-choice [role=switch] span {
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:white;
+  transition:transform 180ms cubic-bezier(.2,.8,.2,1), background-color 140ms ease;
+}
+.lab-choice [role=switch][data-state=checked] span {
+  transform:translateX(var(--travel));
+}
+.lab-choice:hover [role=switch]:enabled {box-shadow:inset 0 0 0 20px #0001}
+@media(prefers-reduced-motion:reduce){
+  body .lab-choice button[role=switch],.lab-choice [role=switch] span {transition:none}
+}

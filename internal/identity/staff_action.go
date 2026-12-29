@@ -12,11 +12,11 @@ import (
 )
 
 type StaffAction struct {
-	Portrait               *[]byte
-	ID, Action, Status     string
-	RoleID, NextRole       string
-	Name, Phone            string
-	Password, Confirmation string
+	Portrait                       *[]byte
+	ID, Action, Status, NextStatus string
+	RoleID, NextRole               string
+	Name, Phone                    string
+	Password, Confirmation         string
 }
 type StaffActionStore interface {
 	ApplyStaffAction(context.Context, StaffAction, Owner) error
@@ -29,6 +29,9 @@ func ActOnStaff(ctx context.Context, s StaffActionStore, a StaffAction) error {
 	var secret Owner
 	switch a.Action {
 	case "profile":
+		if a.NextStatus != "" && !(a.Status == "active" && a.NextStatus == "disabled" || a.Status == "disabled" && a.NextStatus == "active" && a.RoleID != UnassignedRole) {
+			return Invalid
+		}
 		if !ValidatePanelCard(&a) {
 			return Invalid
 		}

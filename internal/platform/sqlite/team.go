@@ -360,6 +360,16 @@ func (d DB) ApplyStaffAction(ctx context.Context, a identity.StaffAction, secret
 	switch a.Action {
 	case "profile":
 		e = writeCard(ctx, tx, a.ID, identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait})
+		if e == nil && a.NextStatus != "" {
+			_, e = tx.ExecContext(ctx, "UPDATE identity_members SET active=? WHERE id=?", a.NextStatus == "active", a.ID)
+			if e == nil {
+				event := "suspend"
+				if a.NextStatus == "active" {
+					event = "activate"
+				}
+				_, e = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users."+event+" "+a.ID)
+			}
+		}
 	case "password":
 		e = replaceCredential(ctx, tx, a.ID, secret)
 	case "suspend":
@@ -382,7 +392,7 @@ func (d DB) ApplyStaffAction(ctx context.Context, a identity.StaffAction, secret
 	if _, e = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users."+a.Action+" "+a.ID); e != nil {
 		return e
 	}
-	if a.Action == "profile" {
+	if a.Action == "profile" && a.NextStatus == "" {
 		return tx.Commit()
 	}
 	return commitMemberChange(ctx, tx, a.ID)

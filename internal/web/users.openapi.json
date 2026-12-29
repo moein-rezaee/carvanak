@@ -149,6 +149,14 @@
                 "type": "string",
                 "format": "byte",
                 "description": "Square JPEG up to 320px and 128 KiB. Omit to keep, empty string to remove."
+              },
+              "nextStatus": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "disabled"
+                ],
+                "description": "Optional opposite status for approved staff only. Reactivation retains the assigned role. Status changes revoke sessions atomically with the profile update."
               }
             },
             "required": [

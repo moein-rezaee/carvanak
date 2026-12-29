@@ -112,6 +112,13 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 			delete(fields, "name")
 			delete(fields, "phone")
 		}
+		if action == "profile" && !removeOnly && a.ID != "owner" && body["nextStatus"] != nil {
+			if string(body["nextStatus"]) == `""` {
+				w.WriteHeader(400)
+				return
+			}
+			fields["nextStatus"] = &a.NextStatus
+		}
 		if len(body) != len(fields) {
 			w.WriteHeader(400)
 			return
