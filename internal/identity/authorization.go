@@ -11,7 +11,7 @@ import (
 
 // Delegable excludes owner-only modules. The caller supplies the installation's active module set.
 func Delegable(id string) bool {
-	return id != "" && id != "identity" && id != "integration" && id != "theme"
+	return id != "" && id != "identity" && id != "integration" && id != "theme" && id != "users"
 }
 
 // Allows evaluates a staff grant for an already enabled module. Write implies read.

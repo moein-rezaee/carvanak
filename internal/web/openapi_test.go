@@ -66,6 +66,7 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 		method, path, _ := strings.Cut(route, " ")
 		add("identity", method, "/checkout/api/"+path)
 	}
+	add("users", "GET", "/admin/api/modules/users/members")
 	n := 0
 	for _, m := range registered.modules {
 		var doc struct {

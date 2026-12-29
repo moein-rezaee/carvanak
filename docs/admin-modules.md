@@ -23,4 +23,5 @@
 |[دیدگاه‌ها](../docs/modules/reviews.md) (reviews)|[بررسی دیدگاه‌ها](../web/admin/pages/reviews.ts)|catalog، customer|5|
 |[قالب فروشگاه](../docs/modules/theme.md) (theme)|[قالب فروشگاه](../web/admin/pages/themes.ts)|content|6|
 |[پشتیبانی](../docs/modules/ticketing.md) (ticketing)|[صندوق پشتیبانی](../web/admin/pages/support.ts)|order، media|23|
+|[کاربران](../docs/modules/users.md) (users)|[کاربران](../web/admin/modules/users/pages/users.vue)|identity|1|
 |[علاقه‌مندی‌ها](../docs/modules/wishlist.md) (wishlist)|[کالاهای محبوب](../web/admin/pages/popular.ts)|catalog، customer|4|

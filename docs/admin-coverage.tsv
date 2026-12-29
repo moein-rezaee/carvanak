@@ -335,6 +335,7 @@ ticketing	POST /v1/api/tickets/upload	operations	ticketing.write
 ticketing	GET /v1/api/tickets/download	operations	ticketing.read
 ticketing	POST /v1/api/my-tickets/upload	shopper	-
 ticketing	GET /v1/api/my-tickets/download	shopper	-
+users	GET /admin/api/modules/users/members	dedicated	owner
 wishlist	GET /checkout/api/wishlist	shopper	-
 wishlist	PUT /checkout/api/wishlist/{id}	shopper	-
 wishlist	DELETE /checkout/api/wishlist/{id}	shopper	-

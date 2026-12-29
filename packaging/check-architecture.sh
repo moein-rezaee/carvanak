@@ -9,8 +9,12 @@ done
 grep -q '^FROM scratch$' Dockerfile
 grep -q '^ENTRYPOINT .*"/carvanak"' Dockerfile
 if grep -Ei '^(FROM .*node|RUN .*npm|CMD )' Dockerfile; then exit 1; fi
+if go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/users | grep -E '^(carvanak/|database/|net/|modernc.org/|github.com/)'; then
+  echo 'Users must consume IAM through its own port'
+  exit 1
+fi
 deps=$(go list -deps ./cmd/carvanak)
-for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/payment carvanak/internal/invoice carvanak/internal/referral carvanak/internal/ticketing carvanak/internal/licensing carvanak/internal/integration carvanak/internal/discount carvanak/internal/notification carvanak/internal/platform/notify carvanak/internal/platform/bank carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity; do
+for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/payment carvanak/internal/invoice carvanak/internal/referral carvanak/internal/ticketing carvanak/internal/licensing carvanak/internal/integration carvanak/internal/discount carvanak/internal/notification carvanak/internal/platform/notify carvanak/internal/platform/bank carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity carvanak/internal/users; do
   echo "$deps" | grep -Fxq "$pkg" || { echo "Missing runtime dependency $pkg"; exit 1; }
 done
 imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/basket)

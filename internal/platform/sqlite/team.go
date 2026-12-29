@@ -37,24 +37,15 @@ func (d DB) TeamDirectory(ctx context.Context) (identity.Directory, error) {
 	if e = rows.Err(); e != nil {
 		return out, e
 	}
-	rows, e = d.QueryContext(ctx, "SELECT m.id,m.email,m.role,m.active,p.member IS NOT NULL FROM identity_members m LEFT JOIN identity_pending_members p ON p.member=m.id ORDER BY m.email")
+	rows, e = d.QueryContext(ctx, "SELECT m.id,m.email,m.role,m.active,"+memberStatusSQL+" FROM identity_members m LEFT JOIN identity_pending_members p ON p.member=m.id ORDER BY m.email")
 	if e != nil {
 		return out, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var v identity.Member
-		var pending bool
-		if e = rows.Scan(&v.ID, &v.Email, &v.Role, &v.Active, &pending); e != nil {
+		if e = rows.Scan(&v.ID, &v.Email, &v.Role, &v.Active, &v.Status); e != nil {
 			return out, e
-		}
-		switch {
-		case v.Active:
-			v.Status = identity.MemberActive
-		case pending:
-			v.Status = identity.MemberPending
-		default:
-			v.Status = identity.MemberDisabled
 		}
 		out.Members = append(out.Members, v)
 	}

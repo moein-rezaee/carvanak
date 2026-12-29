@@ -1,0 +1,37 @@
+{
+  "id": "users",
+  "format": 2,
+  "fa": "کاربران",
+  "en": "Users",
+  "guideFa": "فهرست اعضای پنل برای مالک",
+  "guideEn": "Owner-only panel directory",
+  "document": "docs/modules/users.md",
+  "openapi": "users.openapi.json",
+  "admin": [
+    {
+      "anchor": "users",
+      "fa": "کاربران",
+      "en": "Users",
+      "groupFa": "مدیریت دسترسی",
+      "groupEn": "Access management",
+      "icon": "users",
+      "order": 1,
+      "permission": "owner"
+    }
+  ],
+  "contribution": {
+    "version": "1.0.0",
+    "migrations": [],
+    "optional": [],
+    "entities": [
+      {
+        "tag": "Member",
+        "schema": "Member",
+        "guide": "members"
+      }
+    ]
+  },
+  "requires": [
+    "identity"
+  ]
+}
