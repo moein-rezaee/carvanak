@@ -14,11 +14,12 @@ import (
 
 // Only compiled handlers can be bound. Their keys are moduleID.operationId.
 type contribution struct {
-	Version    string
-	Migrations []string
-	Optional   []string
-	Compatible map[string]string
-	Entities   []entity
+	ServiceDocs *serviceDocs
+	Version     string
+	Migrations  []string
+	Optional    []string
+	Compatible  map[string]string
+	Entities    []entity
 }
 type entity struct{ Tag, Schema, Guide string }
 type operationBinding struct{ Pattern, Key, Permission, Needs string }
@@ -186,6 +187,7 @@ func (r registry) pages(req *http.Request) []adminPage {
 			if staffAuthorized(req) && (p.Permission == "owner" || !granted(staffScopes(req), m.ID, p.Permission == m.ID+".write")) {
 				continue
 			}
+			p.ServiceDocs = m.Contribution.ServiceDocs != nil && !staffAuthorized(req)
 			p.Module = m.ID
 			p.ModuleFa, p.ModuleEn = m.Fa, m.En
 			result = append(result, p)

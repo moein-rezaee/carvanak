@@ -74,9 +74,10 @@ func (c runtimeConfig) httpClient() (*http.Client, error) {
 
 var errIAMUnavailable = errors.New("IAM unavailable")
 
-const iamPrefix = "/internal/iam"
+const iamPrefix = web.IAMPrefix
 const grantHeader = "Carvanak-Delegation"
-const iamScope = "iam.users"
+
+var iamScope = web.IAMScope("users")
 
 func (c remoteConfig) validate() error {
 	if _, e := c.Panel.keys(); e != nil {

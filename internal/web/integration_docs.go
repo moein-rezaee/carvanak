@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"html/template"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -55,6 +56,10 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if id == "integration" {
 			url = "/api/v1/openapi.json"
 		}
+		private := r.URL.Query().Get("view") != "" && r.URL.Query().Get("view") != "panel"
+		if private {
+			url += "?view=" + r.URL.Query().Get("view")
+		}
 		theme := "light"
 		styles := referenceCSS
 		samples := `<script src="/assets/scalar-theme.js"></script>`
@@ -68,7 +73,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("panel") == "1" {
 			styles += panelReferenceCSS
 		}
-		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title><style>html{color-scheme:` + theme + `}body{margin:0;background:Canvas;color:CanvasText}html body.light-mode,html body .light-mode{color-scheme:light;--scalar-background-1:#fff;--scalar-background-2:#f4f7fa;--scalar-background-3:#e7edf4;--scalar-background-code:#f4f7fa;--scalar-color-1:#1c293b;--scalar-color-2:#46576e;--scalar-color-3:#56667b;--scalar-border-color:#dfe6ee;--scalar-color-accent:#941c45;--scalar-sidebar-background-1:#f4f7fa;--scalar-sidebar-color-1:#1c293b}` + styles + `</style></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{"forceDarkModeState":"` + theme + `","hideDarkModeToggle":true,"darkMode":` + mode + `,"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/` + id + `/reference.js"></script>` + samples + `</body></html>`
+		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title><style>html{color-scheme:` + theme + `}body{margin:0;background:Canvas;color:CanvasText}html body.light-mode,html body .light-mode{color-scheme:light;--scalar-background-1:#fff;--scalar-background-2:#f4f7fa;--scalar-background-3:#e7edf4;--scalar-background-code:#f4f7fa;--scalar-color-1:#1c293b;--scalar-color-2:#46576e;--scalar-color-3:#56667b;--scalar-border-color:#dfe6ee;--scalar-color-accent:#941c45;--scalar-sidebar-background-1:#f4f7fa;--scalar-sidebar-color-1:#1c293b}` + styles + `</style></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{"forceDarkModeState":"` + theme + `","hideDarkModeToggle":true,"darkMode":` + mode + `,"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true,"hideTestRequestButton":` + strconv.FormatBool(private) + `}'></script><script src="/admin/docs/` + id + `/reference.js"></script>` + samples + `</body></html>`
 		w.Write([]byte(ioText))
 		return
 	} else {
@@ -101,6 +106,25 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 		if _, yes := owner(r); !yes {
 			w.WriteHeader(401)
 			return
+		}
+		if view := r.URL.Query().Get("view"); view != "" && view != "panel" {
+			if staffAuthorized(r) {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+			profile := registered.serviceProfile(id)
+			if profile == nil || (view != "service" && view != "iam") || (part != "" && part != "openapi.json") {
+				http.NotFound(w, r)
+				return
+			}
+			if part == "openapi.json" {
+				var err error
+				spec, err = privateSpec(id, profile, view == "iam")
+				if err != nil {
+					w.WriteHeader(http.StatusInternalServerError)
+					return
+				}
+			}
 		}
 		switch {
 		case path == "/admin/modules":

@@ -536,8 +536,67 @@ async function run() {
       assert.equal(entries.length, 10);
       assert.deepEqual(contract.security, [{ session: [] }]);
       assert.equal(contract.components.securitySchemes.session.in, "cookie");
-      assert.equal(contract.components.securitySchemes.session.name, "carvanak");
+      assert.equal(
+        contract.components.securitySchemes.session.name,
+        "carvanak",
+      );
       const docs = p.frameLocator('iframe[title="مستندات توسعه"]');
+      const selector = p.getByRole("combobox", { name: "نوع API" });
+      for (const [view, label, heading] of [
+        ["service", "سرویس مستقل", "JWT Bearer +"],
+        ["iam", "ارتباط بین سرویس‌ها", "OAuth 2.0 Client Credentials +"],
+        ["panel", "API پنل مدیریت", "Authentication uses"],
+      ]) {
+        await selector.click();
+        await p.getByRole("option", { name: label }).click();
+        await docs
+          .getByText(new RegExp("^" + heading.replace("+", "[+]")))
+          .first()
+          .waitFor({ timeout: 12000 });
+        if (view !== "panel") {
+          const response = await p.request.get(
+            "/admin/docs/users/openapi.json?view=" + view,
+          );
+          const data = await response.json();
+          const ops = Object.values(data.paths).flatMap((methods) =>
+            Object.values(methods),
+          );
+          assert.equal(ops.length, 10);
+          assert.ok(
+            ops.every(
+              (o) =>
+                o.security[0].delegation &&
+                o.security[0][view === "iam" ? "oauth2" : "serviceToken"],
+            ),
+          );
+          assert.equal(
+            Object.keys(data.paths).every((x) =>
+              x.startsWith("/internal/iam/"),
+            ),
+            view === "iam",
+          );
+          await docs
+            .getByRole("heading", { name: /Authentication/ })
+            .first()
+            .waitFor();
+          await docs
+            .locator("table")
+            .getByText(
+              view === "iam" ? "iam.users" : "Bearer JWT · 30 seconds",
+              { exact: true },
+            )
+            .first()
+            .waitFor();
+          assert.equal(
+            await docs.getByRole("button", { name: /Test Request/i }).count(),
+            0,
+          );
+          await p.waitForTimeout(450);
+          await p.screenshot({
+            path: dir + "/view-" + view + "-" + mode + ".png",
+          });
+        }
+      }
       for (const op of entries) {
         assert.equal(op["x-permission"], "owner");
         await docs
@@ -564,7 +623,10 @@ async function run() {
           ),
         16,
       );
-      await docs.getByText(/Authentication uses the current panel session/).first().waitFor();
+      await docs
+        .getByText(/Authentication uses the current panel session/)
+        .first()
+        .waitFor();
       await p.screenshot({ path: dir + "/start-" + mode + ".png" });
       await docs
         .locator(".tag-section-container")

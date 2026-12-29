@@ -21,6 +21,7 @@
   ],
   "contribution": {
     "version": "1.0.0",
+    "serviceDocs": { "directoryOperation": "list-members" },
     "migrations": [],
     "optional": [],
     "entities": [

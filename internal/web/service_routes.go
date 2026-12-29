@@ -2,6 +2,7 @@ package web
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -18,35 +19,101 @@ func MountService(mux *http.ServeMux, module string, bind func(string, string) h
 	}
 }
 
-// ServiceSpec derives an offline, private contract without modifying the
-// session-based OpenAPI document displayed by the panel.
+const IAMPrefix = "/internal/iam"
+
+func IAMScope(module string) string { return "iam." + module }
+
+type serviceDocs struct{ DirectoryOperation string }
+
+func (r registry) serviceProfile(id string) *serviceDocs {
+	for _, m := range r.modules {
+		if m.ID == id && m.Contribution != nil {
+			return m.Contribution.ServiceDocs
+		}
+	}
+	return nil
+}
+
+// ServiceSpec shares the same projection as the owner-only Scalar view.
 func ServiceSpec(module string) ([]byte, error) {
+	return privateSpec(module, registered.serviceProfile(module), false)
+}
+func privateSpec(module string, profile *serviceDocs, iam bool) ([]byte, error) {
+	if profile == nil {
+		return nil, errors.New("service contract not registered")
+	}
 	var spec map[string]any
 	if err := json.Unmarshal(registered.specs[module], &spec); err != nil {
 		return nil, err
 	}
-	spec["info"].(map[string]any)["description"] = "Internal HTTPS service. Only the authenticated panel issues the two operation-bound credentials. Browser cookies are rejected."
+	info := spec["info"].(map[string]any)
+	title := info["title"].(string)
+	info["title"] = title + " · Standalone API"
+	info["description"] = "JWT Bearer + Carvanak-Delegation. The panel issues a 30-second access token for this service and a separate IAM grant for the same operation. Browser cookies are rejected. Documentation only.\n\n### Authentication\n\n| Required header | Value |\n| --- | --- |\n| `Authorization` | Bearer JWT · 30 seconds |\n| `Carvanak-Delegation` | Signed IAM grant for this request |"
+	spec["servers"] = []map[string]string{{"url": "https://" + module + ".invalid"}}
 	spec["components"].(map[string]any)["securitySchemes"] = map[string]any{
 		"serviceToken": map[string]string{"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
 		"delegation":   map[string]string{"type": "apiKey", "in": "header", "name": "Carvanak-Delegation", "description": "Separate grant for IAM, bound to the same request."},
 	}
-	responses := spec["components"].(map[string]any)["responses"].(map[string]any)
+	responses, _ := spec["components"].(map[string]any)["responses"].(map[string]any)
 	for name, detail := range map[string]string{"Problem401": serviceAuthDetail, "Problem403": serviceScopeDetail} {
 		obj, ok := responses[name].(map[string]any)
 		if !ok {
 			continue
 		}
 		obj["description"] = detail
-		obj["content"].(map[string]any)["application/problem+json"].(map[string]any)["example"].(map[string]any)["detail"] = detail
+		content, _ := obj["content"].(map[string]any)
+		media, _ := content["application/problem+json"].(map[string]any)
+		example, _ := media["example"].(map[string]any)
+		if example != nil {
+			example["detail"] = detail
+			if iam {
+				if path, ok := example["instance"].(string); ok {
+					example["instance"] = IAMPrefix + path
+				}
+			}
+		}
 	}
 	requirement := []map[string][]string{{"serviceToken": {}, "delegation": {}}}
+	if iam {
+		info["title"] = title + " · Service-to-service API"
+		info["description"] = "OAuth 2.0 Client Credentials + Carvanak-Delegation. IAM checks the service account and the owner's delegated operation. Example hosts only. Never enter client secrets here.\n\n### Authentication\n\n| Required | Value |\n| --- | --- |\n| OAuth 2.0 flow | `client_credentials` |\n| Scope | `" + IAMScope(module) + "` |\n| `Authorization` | Bearer access token |\n| `Carvanak-Delegation` | Signed IAM grant for this request |"
+		spec["servers"] = []map[string]string{{"url": "https://iam.invalid"}}
+		schemes := spec["components"].(map[string]any)["securitySchemes"].(map[string]any)
+		delete(schemes, "serviceToken")
+		scope := IAMScope(module)
+		schemes["oauth2"] = map[string]any{"type": "oauth2", "flows": map[string]any{"clientCredentials": map[string]any{"tokenUrl": "https://issuer.invalid/token", "scopes": map[string]string{scope: "Call IAM for " + module}}}}
+		requirement = []map[string][]string{{"oauth2": {scope}, "delegation": {}}}
+		paths := map[string]any{}
+		var page any
+		for path, methods := range spec["paths"].(map[string]any) {
+			paths[IAMPrefix+path] = methods
+			get, _ := methods.(map[string]any)["get"].(map[string]any)
+			if profile.DirectoryOperation != "" && get["operationId"] == profile.DirectoryOperation {
+				page = get["responses"].(map[string]any)["200"]
+			}
+		}
+		if profile.DirectoryOperation != "" && page == nil {
+			return nil, errors.New("missing IAM directory response")
+		}
+		if page != nil {
+			for _, methods := range paths {
+				if get, ok := methods.(map[string]any)["get"].(map[string]any); ok {
+					responses := get["responses"].(map[string]any)
+					responses["200"] = page
+					delete(responses, "404")
+				}
+			}
+		}
+		spec["paths"] = paths
+	}
 	spec["security"] = requirement
 	for _, path := range spec["paths"].(map[string]any) {
 		for _, operation := range path.(map[string]any) {
 			op := operation.(map[string]any)
 			op["security"] = requirement
 			if params, ok := op["parameters"].([]any); ok {
-				op["parameters"] = slices.DeleteFunc(params, func(v any) bool { p := v.(map[string]any); return p["in"] == "header" && p["name"] == "X-Carvanak" })
+				op["parameters"] = slices.DeleteFunc(params, func(v any) bool { p, _ := v.(map[string]any); return p["in"] == "header" && p["name"] == "X-Carvanak" })
 			}
 		}
 	}
