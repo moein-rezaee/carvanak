@@ -121,6 +121,7 @@ async function submit(e) {
 <template>
   <form
     class="suite auth-preview"
+    :class="{ 'signup-form': id === 'signup' }"
     :autocomplete="request ? 'on' : 'off'"
     novalidate
     @submit.prevent="submit"

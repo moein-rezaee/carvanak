@@ -54,6 +54,7 @@ body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-di
 .access > .icon {position:absolute;inset-block-start:16px;inset-inline-end:20px}
 .access .auth-preview {background:var(--bg);padding:24px;border-radius:12px}
 .auth-preview button[type=submit] {justify-self:start}
+#lab .auth-preview.signup-form input {text-align:center}
 .auth-preview button.signup-submit[type=submit] {width:100%;justify-content:center}
 .auth-preview a {color:var(--primary-text);width:fit-content}
 .auth-preview output[role=status] {color:var(--success-text)}

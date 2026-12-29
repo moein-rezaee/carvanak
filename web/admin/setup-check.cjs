@@ -5,6 +5,10 @@ const fs = require("node:fs"),
 const { once } = require("node:events");
 const { spawn } = require("node:child_process");
 async function checkWidth(form) {
+  const alignments = await form.locator("input:visible").evaluateAll(inputs =>
+    inputs.map(input => getComputedStyle(input).textAlign),
+  );
+  assert.deepEqual(alignments, Array(6).fill("center"));
   const email = await form.locator("input[name=email]").boundingBox();
   const submit = await form.locator("button[type=submit]").boundingBox();
   assert.ok(Math.abs(email.x - submit.x) <= 1 && Math.abs(email.width - submit.width) <= 1);
@@ -427,7 +431,7 @@ async function run() {
     }
     const denied = await p.request.post("/admin/api/team", {
       headers: { "X-Carvanak": "1" },
-      data: { firstName: "مینا", lastName: "رضایی", phone: "۰۹۱۲۱۲۳۴۵۶۷", member: { email: "staff@example.org" }, password: "example-123456", confirmPassword: "example-123456" },
+      data: { firstName: "مینا", lastName: "رضایی", phone: "۰۹۱۲۱۲۳۴۵۶۷", member: { email: "operator@example.org" }, password: "example-123456", confirmPassword: "example-123456" },
     });
     assert.ok([401, 403].includes(denied.status()), String(denied.status()));
     const signIn = async (email, pass) => {
@@ -440,7 +444,7 @@ async function run() {
     const account = {
       firstName: "مینا",
       lastName: "رضایی", phone: "۰۹۱۲۱۲۳۴۵۶۷",
-      email: "staff@example.org",
+      email: "operator@example.org",
       password: staffPass,
       confirmPassword: staffPass,
     };
@@ -469,7 +473,7 @@ async function run() {
     await fill("lastName", "رضایی");
     await fill("phone", "۰۹۱۲۱۲۳۴۵۶۷");
     await fill("confirmPassword", "different");
-    await signIn("staff@example.org", staffPass);
+    await signIn("operator@example.org", staffPass);
     await p.getByText("تکرار رمز عبور با رمز عبور یکسان نیست.").waitFor();
     await shot("mismatch");
     await fill("confirmPassword", staffPass);
@@ -484,10 +488,10 @@ async function run() {
     await fill("lastName", "رضایی");
     await fill("phone", "۰۹۱۲۱۲۳۴۵۶۷");
     await fill("confirmPassword", staffPass);
-    await signIn("staff@example.org", staffPass);
+    await signIn("operator@example.org", staffPass);
     await p.locator("output[role=status]").waitFor();
     await p.locator(".auth-preview a").click();
-    await signIn("staff@example.org", staffPass);
+    await signIn("operator@example.org", staffPass);
     await p.locator("output[role=alert]").waitFor();
     await p.waitForTimeout(1100);
     await signIn("owner@example.org", ownerPass);
@@ -503,7 +507,7 @@ async function run() {
     });
     assert.equal(approval.status(), 204);
     await p.locator("header .guide").click();
-    await signIn("staff@example.org", staffPass);
+    await signIn("operator@example.org", staffPass);
     await p.locator(".ck-path").waitFor();
     const card = await p.request.get("/admin/api/me");
     const profile = await card.json();
