@@ -16,7 +16,7 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 		return out, err
 	}
 	defer tx.Rollback()
-	roles, err := tx.QueryContext(ctx, "SELECT DISTINCT name FROM identity_roles ORDER BY name")
+	roles, err := tx.QueryContext(ctx, "SELECT name FROM identity_roles UNION SELECT 'مالک' FROM identity_owner ORDER BY name")
 	if err != nil {
 		return out, err
 	}
@@ -34,7 +34,9 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 	from := ` FROM (SELECT m.id,coalesce(c.name,'') name,m.email,coalesce(c.phone,'') phone,r.name role,
  ` + memberStatusSQL + ` status
  FROM identity_members m JOIN identity_roles r ON r.id=m.role
- LEFT JOIN identity_staff_cards c ON c.actor=m.id LEFT JOIN identity_pending_members p ON p.member=m.id) WHERE 1`
+ LEFT JOIN identity_staff_cards c ON c.actor=m.id LEFT JOIN identity_pending_members p ON p.member=m.id
+ UNION ALL SELECT 'owner',coalesce(c.name,''),o.email,coalesce(c.phone,''),'مالک','active'
+ FROM identity_owner o LEFT JOIN identity_staff_cards c ON c.actor='owner') WHERE 1`
 	var args []any
 	if q.Search != "" {
 		from += " AND (instr(lower(name),lower(?)) OR instr(lower(email),lower(?)) OR instr(phone,?))"
@@ -65,6 +67,9 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 	}
 	fields := map[string]string{"email": "email", "name": "name", "role": "role", "status": "status", "phone": "phone"}
 	order := " ORDER BY "
+	if len(q.Sort) == 0 {
+		order += "(id='owner') DESC, "
+	}
 	for _, s := range q.Sort {
 		field, ok := fields[strings.TrimPrefix(s, "-")]
 		if !ok {

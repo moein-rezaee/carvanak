@@ -125,8 +125,43 @@ async function run() {
       assert.equal(r.status(), 200);
       return r.json();
     };
-    const data = await list();
-    assert.equal(data.total, 12);
+    const initial = await list();
+    assert.equal(initial.rows[0].id, "owner");
+    assert.equal((await list("?role=مالک")).rows[0].id, "owner");
+    const me = "/admin/api/me";
+    const guard = { ...headers, "X-Carvanak-Owner": "1" };
+    assert.equal(
+      (
+        await guest.request.put(me, { headers: guard, data: { name: "Other" } })
+      ).status(),
+      403,
+    );
+    for (const extra of [
+      { role: "admin" },
+      { active: false },
+      { remove: true },
+    ])
+      assert.equal(
+        (await p.request.put(me, { headers: guard, data: extra })).status(),
+        400,
+      );
+    for (const active of [true, false])
+      assert.equal(
+        (
+          await p.request.post(team, {
+            headers,
+            data: { member: { ...members[0], id: "owner", active } },
+          })
+        ).status(),
+        400,
+      );
+    assert.ok(
+      [404, 405].includes(
+        (await p.request.delete(api + "/owner", { headers })).status(),
+      ),
+    );
+    let data = initial;
+    assert.equal(data.total, 13);
     assert.equal(data.rows.length, 10);
     assert.deepEqual(Object.keys(data.rows[0]).sort(), [
       "email",
@@ -137,7 +172,7 @@ async function run() {
       "status",
     ]);
     assert.equal((await list("?status=disabled")).total, 1);
-    assert.equal((await list("?status=active")).total, 1);
+    assert.equal((await list("?status=active")).total, 2);
     assert.equal((await list("?status=pending")).total, 10);
     assert.equal((await list("?role=missing")).total, 0);
     assert.equal((await list("?search=۰۹۱۲۱۲۳۴۵۱۰")).total, 1);
@@ -156,6 +191,25 @@ async function run() {
         await p.locator("body.dark").count(),
         Number(mode === "dark"),
       );
+      await table.getByRole("button", { name: "ویرایش نمایهٔ مالک" }).click();
+      const dialog = p.getByRole("dialog");
+      await dialog
+        .getByLabel("نام و نام خانوادگی")
+        .fill(mode === "light" ? "نگار محمدی" : "نگار احمدی");
+      await dialog.getByLabel("شمارهٔ تماس").fill("۰۹۱۲۳۴۵۶۷۸۹");
+      assert.ok(
+        await dialog.getByLabel("ایمیل ورود").evaluate((el) => el.readOnly),
+      );
+      await p.waitForTimeout(300);
+      await p.screenshot({ path: dir + "/profile-" + mode + ".png" });
+      await dialog.getByRole("button", { name: "ذخیره" }).click();
+      await dialog.waitFor({ state: "hidden" });
+      await table
+        .getByText(mode === "light" ? "نگار محمدی" : "نگار احمدی")
+        .waitFor();
+      data = await list();
+      assert.equal(data.rows[0].phone, "09123456789");
+      assert.equal(data.rows[0].email, "owner@example.org");
       for (const width of [1440, 1100]) {
         await p.setViewportSize({ width, height: 900 });
         await p.waitForTimeout(300);

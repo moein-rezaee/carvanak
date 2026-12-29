@@ -342,6 +342,11 @@ func staffCardRoutes(m *http.ServeMux, store identity.Store, team interface {
 			}
 		}
 		id := workerID(r)
+		// Do not save an owner form into a staff session after an account switch.
+		if r.Header.Get("X-Carvanak-Owner") == "1" && id != "owner" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
 		if r.URL.Path == "/admin/api/me/notices" {
 			if r.Method == "GET" {
 				ids, e := team.NoticeReads(r.Context(), id)

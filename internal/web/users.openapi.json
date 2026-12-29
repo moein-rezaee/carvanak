@@ -17,6 +17,7 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
             "type": "string"
           },
           "name": {
