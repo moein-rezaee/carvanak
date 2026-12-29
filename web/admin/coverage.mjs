@@ -1,3 +1,5 @@
+import {checkManifests,entryPath} from './manifest.mjs'
+checkManifests()
 import fs from 'node:fs'
 import {operations} from './operations.js'
 import assert from 'node:assert/strict'
@@ -10,6 +12,10 @@ for(const {id,admin,openapi} of registry){
  const spec=JSON.parse(fs.readFileSync(dir+openapi))
  const forms=fs.existsSync(new URL('./pages/'+admin.at(-1).anchor+'.ts',import.meta.url))&&fs.readFileSync(new URL('./pages/'+admin.at(-1).anchor+'.ts',import.meta.url),'utf8').includes('adminOperation')?operations(spec,id,x=>x,true,true):[]
  for(const [path,verbs] of Object.entries(spec.paths))for(const method of Object.keys(verbs)){
+ if(registry.find(m=>m.id===id).format===2){
+ rows.push([id,method.toUpperCase()+' '+path,'dedicated',verbs[method]['x-permission']].join('\t'))
+ continue
+ }
  const op=method+' '+path
  const inForm=forms.some(o=>o.key===op)
  let dest=inForm?'operations':'dedicated'
@@ -41,8 +47,8 @@ for(const {id,admin,openapi} of registry){
 const inventory=['# شناسنامهٔ ماژول‌های کاروانک','','خروجی web/admin/coverage.mjs از شناسنامه‌ها و [دفتر عملیات](admin-coverage.tsv). تعداد مسیر، شاهد موفقیت فرم یا مجوز نیست. صفحات مشترک پوسته و پیشخوان خارج از این شمارش‌اند.','','|ماژول|صفحات مدیریت|نیاز مستقیم|عملیات مستند|','|---|---|---|---|']
 for(const {id,fa,admin,requires=[],document} of registry){
  const pages=admin.map(({anchor,fa})=>{
-  assert.ok(fs.existsSync(new URL('./pages/'+anchor+'.ts',import.meta.url)),anchor)
-  return '['+fa+'](../web/admin/pages/'+anchor+'.ts)'
+  const file=entryPath(registry.find(m=>m.id===id),anchor)
+  return '['+fa+'](../web/admin/'+file+')'
  })
  inventory.push('|['+fa+'](../'+document+') ('+id+')|'+pages.join('، ')+'|'+(requires.join('، ')||'—')+'|'+rows.filter(row=>row.startsWith(id+'\t')).length+'|')
 }

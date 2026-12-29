@@ -1,0 +1,11 @@
+{
+  "openapi":"3.0.3","info":{"title":"Reports","version":"1.0.0"},
+  "components":{"securitySchemes":{"session":{"type":"apiKey","in":"cookie","name":"carvanak"}},"schemas":{"Report":{"type":"object","properties":{"count":{"type":"integer"}}}}},
+  "paths":{"/admin/api/modules/probe/report":{
+    "get":{"operationId":"read-report","summary":"Get report","tags":["Report"],"security":[{"session":[]}],"x-permission":"probe.read",
+      "responses":{"200":{"description":"Report","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Report"},"example":{"count":3}}}},"403":{"description":"Forbidden"}}},
+    "post":{"operationId":"save-report","summary":"Save report","tags":["Report"],"security":[{"session":[]}],"x-permission":"probe.write",
+      "requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Report"},"example":{"count":5}}}},
+      "responses":{"204":{"description":"Saved"},"403":{"description":"Forbidden"}}}
+  }}
+}

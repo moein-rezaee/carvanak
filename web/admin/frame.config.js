@@ -1,5 +1,7 @@
+import {checkManifests} from "./manifest.mjs";
 import config from "./vite.config.js";
 export default ({ mode }) => {
+  checkManifests();
   const name = mode === "access" ? "access" : "frame";
   return {
     ...config,

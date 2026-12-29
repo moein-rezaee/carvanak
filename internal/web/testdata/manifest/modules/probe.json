@@ -1,0 +1,7 @@
+{
+  "id":"probe", "format":2, "fa":"نمونه", "en":"Probe",
+  "guideFa":"بررسی ثبت", "guideEn":"Registration check",
+  "document":"docs/modules/probe.md", "openapi":"probe.openapi.json",
+  "admin":[{"anchor":"probe","fa":"گزارش نمونه","en":"Sample report","groupFa":"گزارش‌ها","groupEn":"Reports","icon":"layout-dashboard","order":1,"permission":"probe.read"}],
+  "contribution":{"version":"1.0.0","migrations":["initial"],"optional":["media"],"entities":[{"tag":"Report","schema":"Report","guide":"report"}]}
+}

@@ -72,6 +72,15 @@ func visibleModules(r *http.Request) []module {
 	var out []module
 	for _, m := range registered.modules {
 		if granted(staffScopes(r), m.ID, false) {
+			if m.Contribution != nil {
+				pages := []adminPage{}
+				for _, p := range m.Admin {
+					if p.Permission != "owner" && granted(staffScopes(r), m.ID, p.Permission == m.ID+".write") {
+						pages = append(pages, p)
+					}
+				}
+				m.Admin = pages
+			}
 			out = append(out, m)
 		}
 	}
@@ -247,6 +256,13 @@ func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler
 	if e := json.Unmarshal(approvedStaffRoutes, &approved); e != nil {
 		panic(e)
 	}
+	// New modules authorize their own compiled handlers. Do not let a
+	// generated legacy allowlist implicitly delegate an owner-only operation.
+	for _, mod := range registered.modules {
+		if mod.Contribution != nil {
+			delete(approved, mod.ID)
+		}
+	}
 	for id, patterns := range approved {
 		if !identity.Delegable(id) || !Enabled(id) {
 			continue
@@ -284,6 +300,14 @@ func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler
 			return
 		}
 		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
+		if strings.HasPrefix(p, "/admin/api/modules/") {
+			if r.Method != "GET" && r.Method != "HEAD" {
+				audit(team, w, restricted, p, m.ServeHTTP)
+			} else {
+				m.ServeHTTP(w, restricted)
+			}
+			return
+		}
 		if p == "/admin/api/ticket-assignees" || p == "/admin/api/me" || p == "/admin/api/me/notices" || r.Method == "GET" && (p == "/admin" || p == "/admin/signup" || p == "/admin/modules") {
 			m.ServeHTTP(w, restricted)
 			return

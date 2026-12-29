@@ -17,7 +17,13 @@ func Open(path string) (DB, error) { return OpenModules(path, true) }
 func OpenModules(path string, withRatings bool) (DB, error) {
 	return OpenEnabled(path, func(id string) bool { return id != "ratings" || withRatings })
 }
-func OpenEnabled(path string, enabled func(string) bool) (DB, error) {
+
+type ModuleMigration struct {
+	ID    string
+	Apply func(*sql.Tx) error
+}
+
+func OpenEnabled(path string, enabled func(string) bool, steps ...ModuleMigration) (DB, error) {
 	abs, e := filepath.Abs(path)
 	if e != nil {
 		return DB{}, e
@@ -28,14 +34,14 @@ func OpenEnabled(path string, enabled func(string) bool) (DB, error) {
 		return DB{}, e
 	}
 	db.SetMaxOpenConns(1)
-	if e = migrateModules(db, enabled); e != nil {
+	if e = migrateModules(db, enabled, steps...); e != nil {
 		db.Close()
 		return DB{}, e
 	}
 	return DB{db}, nil
 }
 func migrate(db *sql.DB) error { return migrateModules(db, func(string) bool { return true }) }
-func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
+func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigration) (err error) {
 	if _, e := db.Exec("PRAGMA journal_mode=WAL"); e != nil {
 		return e
 	}
@@ -272,6 +278,26 @@ func migrateModules(db *sql.DB, enabled func(string) bool) (err error) {
 	}
 	if _, e = tx.Exec("PRAGMA user_version=26"); e != nil {
 		return e
+	}
+	if len(steps) > 0 {
+		if _, err = tx.Exec("CREATE TABLE IF NOT EXISTS module_migrations(id TEXT PRIMARY KEY)"); err != nil {
+			return err
+		}
+		for _, step := range steps {
+			res, e := tx.Exec("INSERT INTO module_migrations(id) VALUES(?) ON CONFLICT(id) DO NOTHING", step.ID)
+			if e != nil {
+				return e
+			}
+			n, e := res.RowsAffected()
+			if e != nil {
+				return e
+			}
+			if n == 1 {
+				if e = step.Apply(tx); e != nil {
+					return e
+				}
+			}
+		}
 	}
 	return tx.Commit()
 }

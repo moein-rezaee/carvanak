@@ -420,7 +420,11 @@ func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, 
 			if r.URL.Path == "/admin/signup" {
 				mode = "signup"
 			}
-			renderFrame(w, s, mode, 200)
+			var pages []adminPage
+			if mode == "admin" {
+				pages = registered.pages(r)
+			}
+			renderFrame(w, s, mode, 200, pages...)
 			return
 		}
 		data := map[string]any{"Filters": r.URL.Query(), "ScriptHash": shopHash, "Front": front, "Reading": readingView, "Canonical": r.URL.EscapedPath(), "Modules": visibleModules(r), "Grants": staffGrants(r), "Shop": s, "Mode": mode, "List": list, "Terms": terms, "Paths": categoryPaths(terms.Tree()), "Profile": profile, "Facets": facets, "Query": r.URL.Query().Get("title"), "Detail": r.URL.Query().Get("sku") != ""}

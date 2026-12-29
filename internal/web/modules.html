@@ -8,6 +8,7 @@
 {{range .Modules}}<article id="{{.ID}}" data-requires="{{range .Requires}}{{.}} {{end}}">
 <h2>{{if $.Fa}}{{.Fa}}{{else}}{{.En}}{{end}}</h2>
 <p>{{if $.Fa}}{{.GuideFa}}{{else}}{{.GuideEn}}{{end}}</p>
+{{if .Contribution}}<ul>{{range .Contribution.Entities}}<li>{{.Tag}} · <code>{{.Schema}}</code></li>{{end}}</ul>{{end}}
 <nav>{{range .Admin}}<a href="/admin#{{.Anchor}}">{{if $.Fa}}{{.Fa}}{{else}}{{.En}}{{end}}</a>{{end}}
 {{if .OpenAPI}}<a href="/admin/docs/{{.ID}}">Scalar</a><a href="/admin/docs/{{.ID}}/openapi.json">OpenAPI</a>{{else}}<small>{{if $.Fa}}سند API هنوز آماده نیست{{else}}API reference pending{{end}}</small>{{end}}</nav>
 </article>{{end}}

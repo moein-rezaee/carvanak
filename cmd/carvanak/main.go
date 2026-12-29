@@ -78,6 +78,10 @@ func main() {
 	if err := web.ConfigurePanel(*panel); err != nil {
 		log.Fatal(err)
 	}
+	keys, steps, err := compiledPlan()
+	if err != nil {
+		log.Fatal(err)
+	}
 	if *plan {
 		fmt.Printf("active %v\ninactive %v\n", active, off)
 		return
@@ -88,7 +92,7 @@ func main() {
 	if e := os.MkdirAll(*dir, 0700); e != nil {
 		log.Fatal(e)
 	}
-	db, e := sqlite.OpenEnabled(filepath.Join(*dir, "shop.db"), web.Enabled)
+	db, e := sqlite.OpenEnabled(filepath.Join(*dir, "shop.db"), web.Enabled, steps...)
 	if e != nil {
 		log.Fatal(e)
 	}
@@ -129,6 +133,11 @@ func main() {
 		os.Remove(path)
 	}
 	mux := http.NewServeMux()
+	adapters := map[string]http.Handler{}
+	for _, key := range keys {
+		adapters[key] = moduleHandlers[key](db)
+	}
+	web.MountContributions(mux, db, adapters)
 	products := catalog.Service{Store: db}
 	var library *media.Service
 	if web.Enabled("media") {

@@ -1,11 +1,36 @@
 <script setup>
-import { ref, watchEffect } from "vue";
+import { computed, onUnmounted, ref, watchEffect } from "vue";
 import { Breadcrumb } from "./ui/parts.js";
 import Frame from "./ui/Frame.vue";
 import Glyph from "./ui/Glyph.vue";
 const fa = document.documentElement.lang === "fa";
 const t = (faText, enText) => (fa ? faText : enText);
-const title = t("پیشخوان", "Dashboard");
+const homeTitle = t("پیشخوان", "Dashboard");
+const entries = import.meta.glob("./modules/*/pages/*.vue", {
+  eager: true,
+  import: "default",
+});
+const pages = Array.from(
+  document.querySelectorAll("template[data-page]"),
+  ({ dataset }) => ({
+    ...dataset,
+    component:
+      entries[
+        "./modules/" + dataset.module + "/pages/" + dataset.page + ".vue"
+      ],
+  }),
+).filter((page) => page.component);
+const groups = [...new Set(pages.map((page) => page.group))];
+const anchor = ref(location.hash.slice(1));
+const navigate = () => {
+  anchor.value = location.hash.slice(1);
+};
+window.addEventListener("hashchange", navigate);
+onUnmounted(() => window.removeEventListener("hashchange", navigate));
+const current = computed(() =>
+  pages.find((page) => page.page === anchor.value),
+);
+const title = computed(() => current.value?.title ?? homeTitle);
 const dark = ref(localStorage.getItem("admin-theme") === "dark");
 const rail = ref(false);
 const busy = ref(false);
@@ -46,17 +71,42 @@ async function logout() {
       <span v-if="failed" role="alert">{{
         t("خروج انجام نشد. دوباره تلاش کنید.", "Sign out failed. Try again.")
       }}</span>
-      <button type="button" class="guide sign-out" :disabled="busy" @click="logout">
+      <button
+        type="button"
+        class="guide sign-out"
+        :disabled="busy"
+        @click="logout"
+      >
         <Glyph name="log-out" />{{ t("خروج", "Sign out") }}
       </button>
     </template>
     <template #navigation>
       <nav :class="rail ? 'mini-nav' : 'catalog-nav'">
-        <a href="/admin" aria-current="page" :aria-label="title" :title="title">
+        <a
+          href="/admin"
+          :aria-current="!current ? 'page' : undefined"
+          :aria-label="homeTitle"
+          :title="homeTitle"
+        >
           <Glyph name="layout-dashboard" :size="17" /><span v-if="!rail">{{
-            title
+            homeTitle
           }}</span>
         </a>
+        <template v-for="group in groups" :key="group">
+          <h3 v-if="!rail">{{ group }}</h3>
+          <a
+            v-for="page in pages.filter((item) => item.group === group)"
+            :key="page.page"
+            :href="'#' + page.page"
+            :aria-current="current === page ? 'page' : undefined"
+            :title="page.title"
+            :aria-label="page.title"
+          >
+            <Glyph :name="page.icon" :size="17" /><span v-if="!rail">{{
+              page.title
+            }}</span>
+          </a>
+        </template>
       </nav>
     </template>
     <div class="heading">
@@ -69,6 +119,14 @@ async function logout() {
         { text: title },
       ]"
     />
+    <template v-if="current">
+      <a
+        class="guide"
+        :href="'/admin/docs/' + current.module + (dark ? '?mode=dark' : '')"
+        >Scalar</a
+      >
+      <component :is="current.component" :key="current.page" />
+    </template>
   </Frame>
 </template>
 

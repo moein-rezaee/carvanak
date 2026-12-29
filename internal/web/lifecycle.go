@@ -168,7 +168,11 @@ func (r registry) resolve(csv string) (registry, []string, error) {
 			r.specs[id] = b
 		}
 	}
-	return r, ids, nil
+	if err := r.checkVersions(); err != nil {
+		return registry{}, nil, err
+	}
+	active, err := r.activeContributions()
+	return active, ids, err
 }
 func (r registry) checkoutPath(p string) bool {
 	switch {

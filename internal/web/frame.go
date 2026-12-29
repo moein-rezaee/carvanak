@@ -24,7 +24,7 @@ func ConfigurePanel(mode string) error {
 	return nil
 }
 
-func renderFrame(w http.ResponseWriter, s identity.Shop, mode string, status int) {
+func renderFrame(w http.ResponseWriter, s identity.Shop, mode string, status int, pages ...adminPage) {
 	if s.Lang == "" {
 		s.Lang = "fa"
 	}
@@ -47,7 +47,8 @@ func renderFrame(w http.ResponseWriter, s identity.Shop, mode string, status int
 	frame.Execute(w, struct {
 		identity.Shop
 		Mode, Title string
-	}{s, mode, title})
+		Pages       []adminPage
+	}{s, mode, title, pages})
 }
 
 // Only replace document errors. API clients keep their status and response body.

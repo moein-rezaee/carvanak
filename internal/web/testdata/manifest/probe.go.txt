@@ -1,0 +1,40 @@
+package main
+
+import (
+	"carvanak/internal/platform/sqlite"
+	"database/sql"
+	"encoding/json"
+	"net/http"
+)
+
+func init() {
+	moduleMigrations["probe.initial"] = sqlite.ModuleMigration{ID: "probe.initial", Apply: func(tx *sql.Tx) error {
+		_, err := tx.Exec("CREATE TABLE probe_count(n INTEGER); INSERT INTO probe_count VALUES(3)")
+		return err
+	}}
+	moduleHandlers["probe.read-report"] = func(db sqlite.DB) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var n int
+			if err := db.QueryRow("SELECT n FROM probe_count").Scan(&n); err != nil {
+				w.WriteHeader(500)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]int{"count": n})
+		})
+	}
+	moduleHandlers["probe.save-report"] = func(db sqlite.DB) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var v struct{ Count int }
+			if json.NewDecoder(r.Body).Decode(&v) != nil {
+				w.WriteHeader(400)
+				return
+			}
+			if _, err := db.Exec("UPDATE probe_count SET n=?", v.Count); err != nil {
+				w.WriteHeader(500)
+				return
+			}
+			w.WriteHeader(204)
+		})
+	}
+}

@@ -33,6 +33,9 @@ func TestModuleCoverage(t *testing.T) {
 	for _, m := range registered.modules {
 		for _, p := range m.Admin {
 			name := filepath.Join("../../web/admin/pages", p.Anchor+".ts")
+			if m.Contribution != nil {
+				name = filepath.Join("../../web/admin/modules", m.ID, "pages", p.Anchor+".vue")
+			}
 			if _, e := os.Stat(name); e != nil {
 				t.Error(e)
 			}

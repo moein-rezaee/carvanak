@@ -16,8 +16,15 @@ import (
 //go:embed modules/*.json *.openapi.json
 var builtins embed.FS
 
-type adminPage struct{ Anchor, Fa, En string }
+type adminPage struct {
+	Anchor, Fa, En, GroupFa, GroupEn, Icon, Permission, Needs string
+	Order                                                     int
+	Module                                                    string `json:",omitempty"`
+}
 type module struct {
+	Format                                          int
+	Contribution                                    *contribution
+	bindings                                        []operationBinding
 	ID, Fa, En, GuideFa, GuideEn, Document, OpenAPI string
 	Admin                                           []adminPage
 	Requires                                        []string
@@ -36,6 +43,7 @@ func readRegistry(files fs.FS) (registry, error) {
 		return out, err
 	}
 	key := regexp.MustCompile("^[a-z][a-z0-9-]*$")
+	ids := map[string]bool{}
 	anchors := map[string]bool{}
 	for _, entry := range entries {
 		if !strings.HasSuffix(entry.Name(), ".json") {
@@ -77,6 +85,9 @@ func readRegistry(files fs.FS) (registry, error) {
 				return out, fmt.Errorf("invalid OpenAPI for %s", m.ID)
 			}
 			out.specs[m.ID] = spec
+		}
+		if err := validateContribution(&m, out.specs[m.ID], ids); err != nil {
+			return out, fmt.Errorf("%s: %w", m.ID, err)
 		}
 		out.modules = append(out.modules, m)
 	}
