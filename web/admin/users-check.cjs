@@ -74,6 +74,7 @@ async function run() {
       const body = await response.json();
       assert.equal(body.status, status);
       assert.equal(body.errorCode, code);
+      assert.match(body.messageFa, /[آ-ی]/);
       assert.equal(body.instance, new URL(response.url()).pathname);
       assert.ok(body.title && body.detail && body.type && body.traceId);
     }
@@ -734,6 +735,11 @@ async function run() {
         .filter({ visible: true })
         .first();
       await tab.click();
+      await docs
+        .getByText(/اطلاعات واردشده معتبر نیست/)
+        .filter({ visible: true })
+        .first()
+        .waitFor();
       await docs
         .getByText("Example", { exact: true })
         .filter({ visible: true })

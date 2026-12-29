@@ -30,7 +30,7 @@ func TestUsersProblemExamples(t *testing.T) {
 			t.Fatal(err)
 		}
 		example := spec.Components.Responses["Problem"+strconv.Itoa(code)].Content["application/problem+json"].Example
-		for _, field := range []string{"status", "type", "title", "detail", "errorCode"} {
+		for _, field := range []string{"status", "type", "title", "detail", "errorCode", "messageFa"} {
 			if example[field] == nil || example[field] != got[field] {
 				t.Errorf("%d %s: example %v, actual %v", code, field, example[field], got[field])
 			}

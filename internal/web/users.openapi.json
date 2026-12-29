@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Users",
-    "description": "Authentication uses the current panel session. Sign in to this shop in the same browser. The browser sends the HttpOnly carvanak cookie automatically. Never paste the cookie into Scalar. Writes also require X-Carvanak: 1.\n\n### How to authenticate\n\nOpen `/admin` and sign in locally or through the configured OIDC provider. Return to this page in the same browser and use Test Request. No Bearer token is required.",
+    "description": "Authentication uses the current panel session. The browser sends the HttpOnly cookie automatically. Never copy a cookie or token from the browser. Writes also require X-Carvanak: 1.\n\n### How to authenticate\n\nOpen `/admin`, sign in and use Test Request in this browser. OIDC uses the configured provider redirect. Local login is disabled in OIDC mode.\n\n### Local login with curl\n\nSet BASE to the trusted shop origin (HTTPS outside localhost). Prepare a private LOGIN_JSON file containing Email and Password. Use a protected cookie jar. A successful login returns 204 and Set-Cookie, not a bearer token.\n\n```bash\n(\n  set -eu\n  umask 077\n  jar=$(mktemp)\n  trap 'rm -f \"$jar\"' EXIT\n  curl -fsS -c \"$jar\" -H 'X-Carvanak: 1' -H 'Content-Type: application/json' --data-binary \"@${LOGIN_JSON:?}\" \"${BASE:?}/login\"\n  curl -fsS -b \"$jar\" \"$BASE/admin/api/modules/users/members\"\n)\n```",
     "version": "1.0.0"
   },
   "security": [
@@ -396,6 +396,7 @@
           "status",
           "detail",
           "instance",
+          "messageFa",
           "errorCode",
           "traceId"
         ],
@@ -415,6 +416,7 @@
           "instance": {
             "type": "string"
           },
+          "messageFa": { "type": "string", "description": "Safe Persian message for display. Branch on errorCode." },
           "errorCode": {
             "type": "string"
           },
@@ -439,6 +441,7 @@
               "status": 400,
               "detail": "Check the request fields and query parameters.",
               "instance": "/admin/api/modules/users/members",
+              "messageFa": "اطلاعات واردشده معتبر نیست. فیلدها و گزینه‌های جست‌وجو را بررسی کنید.",
               "errorCode": "validation_error",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -458,6 +461,7 @@
               "status": 401,
               "detail": "Sign in with a valid panel session.",
               "instance": "/admin/api/modules/users/members",
+              "messageFa": "برای ادامه دوباره وارد حساب کاربری شوید.",
               "errorCode": "unauthorized",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -477,6 +481,7 @@
               "status": 403,
               "detail": "Check permissions, request origin and the X-Carvanak header on writes.",
               "instance": "/admin/api/modules/users/members",
+              "messageFa": "اجازهٔ انجام این عملیات را ندارید. دسترسی و مشخصات درخواست را بررسی کنید.",
               "errorCode": "forbidden",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -496,6 +501,7 @@
               "status": 404,
               "detail": "No member matches this identifier in the current shop.",
               "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+              "messageFa": "این کاربر در فروشگاه فعلی پیدا نشد.",
               "errorCode": "not_found",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -515,6 +521,7 @@
               "status": 409,
               "detail": "Refresh the member and check the current status and role before retrying.",
               "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+              "messageFa": "اطلاعات کاربر با این تغییر سازگار نیست. صفحه را تازه کنید و وضعیت و نقش او را بررسی کنید.",
               "errorCode": "conflict",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -534,6 +541,7 @@
               "status": 500,
               "detail": "The request could not be completed. Use the trace ID when contacting support.",
               "instance": "/admin/api/modules/users/members",
+              "messageFa": "درخواست انجام نشد. اگر مشکل ادامه داشت، کد پیگیری را به پشتیبانی بدهید.",
               "errorCode": "internal_error",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -553,6 +561,7 @@
               "status": 503,
               "detail": "A required service is unavailable.",
               "instance": "/admin/api/modules/users/members",
+              "messageFa": "سرویس موقتاً در دسترس نیست. کمی بعد دوباره تلاش کنید.",
               "errorCode": "unavailable",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }

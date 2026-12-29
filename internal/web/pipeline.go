@@ -15,9 +15,16 @@ import (
 // The Kit middleware serializes the base ProblemDetails type. Validation
 // errors appear in detail in rule order, unlike MVC binding errors.
 func serviceProblem(w http.ResponseWriter, r *http.Request, status int, code, title, detail string) {
+	writeProblem(w, r, status, code, title, detail, "")
+}
+func writeProblem(w http.ResponseWriter, r *http.Request, status int, code, title, detail, messageFa string) {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(map[string]any{"type": "https://httpstatuses.io/" + strconv.Itoa(status), "status": status, "title": title, "detail": detail, "instance": r.URL.Path, "errorCode": code, "traceId": uuid.NewString()})
+	problem := map[string]any{"type": "https://httpstatuses.io/" + strconv.Itoa(status), "status": status, "title": title, "detail": detail, "instance": r.URL.Path, "errorCode": code, "traceId": uuid.NewString()}
+	if messageFa != "" {
+		problem["messageFa"] = messageFa
+	}
+	json.NewEncoder(w).Encode(problem)
 }
 
 type violations []string

@@ -76,6 +76,14 @@ func TestScalarServiceViews(t *testing.T) {
 			t.Fatal(view)
 		}
 		raw := get(url, "owner", 200)
+		for _, msg := range privateMessagesFa {
+			if !strings.Contains(raw, msg) {
+				t.Fatal("missing private message", view)
+			}
+		}
+		if (view == "iam") != strings.Contains(raw, "curl -fsS") {
+			t.Fatal("wrong token flow", view)
+		}
 		if !strings.Contains(raw, "How to obtain a token") || strings.Contains(raw, "X-Carvanak") || strings.Contains(raw, `"session"`) {
 			t.Fatal("panel scheme leaked")
 		}
