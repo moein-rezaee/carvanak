@@ -52,7 +52,7 @@ func TestAdminPermissionMatrix(t *testing.T) {
 					if mask&(1<<bit) != 0 {
 						if bit >= 2 && other.ID == module {
 							for _, peer := range registered.modules {
-								if peer.ID != module && delegable(peer.ID) {
+								if peer.ID != module && identity.Delegable(peer.ID) {
 									staff.scopes = append(staff.scopes, peer.ID+scope[len(module):])
 								}
 							}
@@ -101,16 +101,23 @@ func TestRoleScopeTransitions(t *testing.T) {
 	count := 0
 	for _, target := range registered.modules {
 		id := target.ID
-		for state := accessBits(0); state < 4; state++ {
+		for state := 0; state < 4; state++ {
 			for _, source := range registered.modules {
 				for i, verb := range []string{"read", "write", "unknown"} {
 					want := state
 					if source.ID == id && i < 2 {
 						want |= 1 << i
 					}
-					got := state.add(source.ID+"."+verb, id+".read", id+".write")
-					if got != want {
-						t.Fatalf("%s %d + %s.%s: got %d want %d", id, state, source.ID, verb, got, want)
+					grants := []string{source.ID + "." + verb}
+					if state&1 != 0 {
+						grants = append(grants, id+".read")
+					}
+					if state&2 != 0 {
+						grants = append(grants, id+".write")
+					}
+					allowed := identity.Delegable(id)
+					if granted(grants, id, false) != (allowed && want != 0) || granted(grants, id, true) != (allowed && want&2 != 0) {
+						t.Fatalf("%s %d + %s.%s: expected mask %d", id, state, source.ID, verb, want)
 					}
 					count++
 				}
@@ -121,4 +128,20 @@ func TestRoleScopeTransitions(t *testing.T) {
 		t.Fatal("empty role transition matrix")
 	}
 	t.Logf("%d permission transitions", count)
+}
+
+func TestDisabledModuleGrantsStayDormant(t *testing.T) {
+	old := registered
+	defer func() { registered = old }()
+	scopes := []string{"customer.write"}
+	for _, selection := range []string{"identity,customer", "identity", "identity,customer"} {
+		if _, _, err := ConfigureInstallation(selection, "", false); err != nil {
+			t.Fatal(err)
+		}
+		for _, write := range []bool{false, true} {
+			if granted(scopes, "customer", write) != (selection != "identity") {
+				t.Fatal(selection, write)
+			}
+		}
+	}
 }

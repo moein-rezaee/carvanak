@@ -42,7 +42,7 @@ import (
 
 type installationStore struct {
 	identity.Store
-	identity.Team
+	identity.StaffCredentials
 	keyPath string
 }
 
@@ -240,7 +240,7 @@ func main() {
 			publishing.Themes = &theme.Service{Store: db, Decoder: liquid.ZIP{}, Renderer: &liquid.Engine{}}
 		}
 	}
-	panelAuth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, Team: db, keyPath: path}})
+	panelAuth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, StaffCredentials: db, keyPath: path}})
 	var handler http.Handler = panelAuth.NewShop(publishing, products, code, *secure, profiles, verify, basketJWT, carts)
 	if web.Enabled("order") {
 		handler = web.WithOrders(handler, orders, db, verify, orderJWT)

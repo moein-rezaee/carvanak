@@ -54,7 +54,7 @@ func (s Service) Login(ctx context.Context, email, pass string) (string, error) 
 		return "", e
 	}
 	if !strings.EqualFold(o.Email, strings.TrimSpace(email)) {
-		if team, ok := s.Store.(Team); ok {
+		if team, ok := s.Store.(StaffCredentials); ok {
 			return StaffLogin(ctx, team, email, pass)
 		}
 		return "", Invalid

@@ -8,13 +8,11 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"github.com/google/uuid"
 	"image/jpeg"
 	"io"
 	"log"
 	"net"
 	"net/http"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -47,7 +45,7 @@ func (w *auditResponse) Write(b []byte) (int, error) {
 	}
 	return w.ResponseWriter.Write(b)
 }
-func audit(team identity.Team, w http.ResponseWriter, r *http.Request, action string, fn http.HandlerFunc) {
+func audit(team identity.AccessLog, w http.ResponseWriter, r *http.Request, action string, fn http.HandlerFunc) {
 	out := &auditResponse{ResponseWriter: w}
 	fn(out, r)
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 2*time.Second)
@@ -56,8 +54,6 @@ func audit(team identity.Team, w http.ResponseWriter, r *http.Request, action st
 		log.Print("cannot record administration event")
 	}
 }
-func delegable(id string) bool { return id != "identity" && id != "integration" && id != "theme" }
-
 func staffScopes(r *http.Request) []string {
 	v, _ := r.Context().Value(staffKey{}).([]string)
 	return v
@@ -82,37 +78,11 @@ func visibleModules(r *http.Request) []module {
 	return out
 }
 func granted(scopes []string, id string, write bool) bool {
-	if !delegable(id) {
-		return false
-	}
-	readKey, writeKey := id+".read", id+".write"
-	var state accessBits
-	for _, scope := range scopes {
-		state = state.add(scope, readKey, writeKey)
-	}
-	return state&canWrite != 0 || !write && state&canRead != 0
-}
-
-type accessBits uint8
-
-const (
-	canRead accessBits = 1 << iota
-	canWrite
-)
-
-// A permission decision depends only on the two grants for the requested module.
-func (state accessBits) add(scope, readKey, writeKey string) accessBits {
-	switch scope {
-	case readKey:
-		return state | canRead
-	case writeKey:
-		return state | canWrite
-	}
-	return state
+	return Enabled(id) && identity.Allows(scopes, id, write)
 }
 
 // Registration never accepts an actor, role, permissions or activation flag.
-func signupHandler(store identity.Store, team identity.Team) http.Handler {
+func signupHandler(store identity.Store, team identity.Registration) http.Handler {
 	var mu sync.Mutex
 	attempts := map[string]int{}
 	reset := time.Now().Add(time.Minute)
@@ -182,7 +152,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, loca
 			}
 			var scopes []string
 			for _, mod := range registered.modules {
-				if delegable(mod.ID) {
+				if identity.Delegable(mod.ID) {
 					scopes = append(scopes, mod.ID+".read", mod.ID+".write")
 				}
 			}
@@ -207,33 +177,11 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, loca
 		}
 		var e error
 		if v := in.Role; v != nil {
-			v.Name = strings.TrimSpace(v.Name)
-			if v.ID == "" && !in.Remove {
-				v.ID = uuid.NewString()
-			}
-			if v.ID == identity.UnassignedRole || uuid.Validate(v.ID) != nil || strings.EqualFold(v.Name, "SuperAdmin") || strings.EqualFold(v.Name, "owner") || v.Name == "" || len(v.Name) > 150 || len(v.Scopes) == 0 || len(v.Scopes) > 64 {
-				w.WriteHeader(400)
-				return
-			}
-			existing, err := team.TeamDirectory(r.Context())
-			if err != nil {
+			e = identity.ManageRole(r.Context(), team, *v, in.Remove, Enabled)
+			if e == identity.ErrDirectoryUnavailable {
 				w.WriteHeader(503)
 				return
 			}
-			var current []string
-			for _, role := range existing.Roles {
-				if role.ID == v.ID {
-					current = role.Scopes
-				}
-			}
-			for _, scope := range v.Scopes {
-				id, op, _ := strings.Cut(scope, ".")
-				if (!Enabled(id) && !slices.Contains(current, scope)) || !delegable(id) || (op != "read" && op != "write") {
-					w.WriteHeader(400)
-					return
-				}
-			}
-			e = team.SaveRole(r.Context(), *v, in.Remove)
 		} else {
 			e = identity.ManageMember(r.Context(), team, *in.Member, in.Password)
 		}
@@ -300,7 +248,7 @@ func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler
 		panic(e)
 	}
 	for id, patterns := range approved {
-		if !delegable(id) || !Enabled(id) {
+		if !identity.Delegable(id) || !Enabled(id) {
 			continue
 		}
 		for _, pattern := range patterns {
@@ -357,7 +305,10 @@ func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler
 	})
 }
 
-func staffCardRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
+func staffCardRoutes(m *http.ServeMux, store identity.Store, team interface {
+	identity.ProfileStore
+	identity.NoticeStore
+}) {
 	handle := http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		if !staffAuthorized(r) {
