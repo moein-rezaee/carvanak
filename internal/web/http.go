@@ -31,6 +31,10 @@ func NewWithBasketJWT(auth identity.Service, products catalog.Service, code stri
 	return NewShop(nil, auth, products, code, secure, customers, verify, jwtAuth, carts...)
 }
 func NewShop(publishing *Publishing, auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
+	return LocalPanelAuth(auth.Store, auth).NewShop(publishing, products, code, secure, customers, verify, jwtAuth, carts...)
+}
+
+func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
 	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"enabled": Enabled, "row": func(d map[string]any, items []catalog.Product) map[string]any {
 		return map[string]any{"Shop": d["Shop"], "List": items}
 	}, "more": func(d map[string]any) map[string]any {
@@ -44,30 +48,30 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 	mux := http.NewServeMux()
 	if publishing != nil {
 		if publishing.Themes != nil {
-			themeRoutes(mux, publishing.Themes, ownerSession(auth.Store))
+			themeRoutes(mux, publishing.Themes, ownerSession(auth.store))
 		}
-		publishing.routes(mux, ownerSession(auth.Store), products.Store)
+		publishing.routes(mux, ownerSession(auth.store), products.Store)
 	}
 	if Enabled("catalog") {
-		taxonomyRoutes(mux, products.Store, ownerSession(auth.Store))
-		editor := variants(products, ownerSession(auth.Store))
+		taxonomyRoutes(mux, products.Store, ownerSession(auth.store))
+		editor := variants(products, ownerSession(auth.store))
 		mux.HandleFunc("GET /api/v1/catalog/variants", editor)
 		mux.HandleFunc("PUT /api/v1/catalog/variants/{id}", editor)
 	}
 	var api http.HandlerFunc = http.NotFound
 	if Enabled("catalog") {
-		api = catalogHTTP(products, ownerSession(auth.Store))
+		api = catalogHTTP(products, ownerSession(auth.store))
 	}
 	if Enabled("customer") {
-		api = customerHTTP(customers, verify, ownerSession(auth.Store), api)
+		api = customerHTTP(customers, verify, ownerSession(auth.store), api)
 	}
 	if Enabled("basket") && len(carts) > 0 {
-		api = basketHTTP(carts[0], verify, ownerSession(auth.Store), api, jwtAuth, auth.Store)
+		api = basketHTTP(carts[0], verify, ownerSession(auth.store), api, jwtAuth, auth.store)
 	}
 	mux.HandleFunc("/v1/api/", api)
 	mux.Handle("GET /assets/", http.FileServerFS(files))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		if _, e := auth.Store.Shop(r.Context()); e != nil {
+		if _, e := auth.store.Shop(r.Context()); e != nil {
 			w.WriteHeader(503)
 			return
 		}
@@ -77,7 +81,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 	var next time.Time
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		c := r.Context()
-		s, e := auth.Store.Shop(c)
+		s, e := auth.store.Shop(c)
 		if e != nil {
 			w.WriteHeader(503)
 			return
@@ -88,8 +92,29 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		if cookie != nil {
 			key = sha256.Sum256([]byte(cookie.Value))
 		}
-		set := func(value string, age int) {
-			http.SetCookie(w, &http.Cookie{Name: "carvanak", Value: value, Path: "/", HttpOnly: true, Secure: secure || r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: age})
+		if auth.redirect != nil {
+			switch r.URL.Path {
+			case "/setup", "/login", "/admin/signup":
+				w.WriteHeader(http.StatusNotFound)
+				return
+			case "/admin/auth/callback":
+				if s.Name == "" {
+					w.WriteHeader(http.StatusServiceUnavailable)
+					return
+				}
+				auth.callback(w, r, secure)
+				return
+			case "/admin":
+				if s.Name == "" {
+					w.WriteHeader(http.StatusServiceUnavailable)
+					return
+				}
+				if !staffAuthorized(r) && !auth.store.Valid(c, key, time.Now().Unix()) {
+					w.Header().Set("Referrer-Policy", "no-referrer")
+					auth.redirect.Begin(w, r)
+					return
+				}
+			}
 		}
 		if r.Method == "POST" {
 			if r.Header.Get("X-Carvanak") != "1" || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
@@ -122,29 +147,29 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 						w.WriteHeader(400)
 						return
 					}
-					token, err = auth.SetupAndLogin(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password)
+					token, err = auth.local.SetupAndLogin(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password)
 					if err != nil {
 						w.WriteHeader(400)
 						return
 					}
 					code = ""
 				} else {
-					token, err = auth.Login(c, input.Email, input.Password)
+					token, err = auth.local.Login(c, input.Email, input.Password)
 				}
 				if err != nil {
 					next = time.Now().Add(time.Second)
 					w.WriteHeader(401)
 					return
 				}
-				set(token, 43200)
+				panelCookie(w, r, secure, token, 43200)
 			case "/logout":
-				if auth.Store.Revoke(c, key) != nil {
+				if auth.store.Revoke(c, key) != nil {
 					w.WriteHeader(500)
 					return
 				}
-				set("", -1)
+				panelCookie(w, r, secure, "", -1)
 			case "/api/v1/products":
-				if !staffAuthorized(r) && !auth.Store.Valid(c, key, time.Now().Unix()) {
+				if !staffAuthorized(r) && !auth.store.Valid(c, key, time.Now().Unix()) {
 					w.WriteHeader(401)
 					return
 				}
@@ -182,7 +207,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			mode = "setup"
 		case "/admin", "/admin/signup":
 			mode = "login"
-			if staffAuthorized(r) || auth.Store.Valid(c, key, time.Now().Unix()) {
+			if staffAuthorized(r) || auth.store.Valid(c, key, time.Now().Unix()) {
 				mode = "admin"
 			}
 		default:
@@ -408,7 +433,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 				view.Page = "product"
 				view.Title = list[0].Name
 			}
-			if !decorate(w, r, publishing.Themes, ownerSession(auth.Store), view, data) {
+			if !decorate(w, r, publishing.Themes, ownerSession(auth.store), view, data) {
 				return
 			}
 		}
@@ -419,8 +444,13 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 			mux.HandleFunc(route, handler)
 		}
 	}
+	if auth.redirect != nil {
+		mux.HandleFunc("GET /admin/auth/callback", handler)
+	}
 	if registered.panelV1 {
-		mux.HandleFunc("GET /admin/signup", handler)
+		if auth.local != nil {
+			mux.HandleFunc("GET /admin/signup", handler)
+		}
 		mux.HandleFunc("GET /admin/status/{code}", func(w http.ResponseWriter, r *http.Request) {
 			mode := r.PathValue("code")
 			status := map[string]int{"403": 403, "404": 404, "500": 500, "503": 503, "development": 503}[mode]
@@ -428,7 +458,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 				http.NotFound(w, r)
 				return
 			}
-			s, _ := auth.Store.Shop(r.Context())
+			s, _ := auth.store.Shop(r.Context())
 			renderFrame(w, s, mode, status)
 		})
 	}

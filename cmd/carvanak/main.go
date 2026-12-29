@@ -240,7 +240,8 @@ func main() {
 			publishing.Themes = &theme.Service{Store: db, Decoder: liquid.ZIP{}, Renderer: &liquid.Engine{}}
 		}
 	}
-	var handler http.Handler = web.NewShop(publishing, identity.Service{Store: installationStore{Store: db, Team: db, keyPath: path}}, products, code, *secure, profiles, verify, basketJWT, carts)
+	panelAuth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, Team: db, keyPath: path}})
+	var handler http.Handler = panelAuth.NewShop(publishing, products, code, *secure, profiles, verify, basketJWT, carts)
 	if web.Enabled("order") {
 		handler = web.WithOrders(handler, orders, db, verify, orderJWT)
 	}
@@ -291,7 +292,7 @@ func main() {
 		handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
 	}
 	mux.Handle("/", web.WithIntegrationDocs(handler, db, web.Scalar{}))
-	srv := http.Server{Addr: *addr, Handler: web.PanelErrors(web.TeamAccess(mux, db, db), db), ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	srv := http.Server{Addr: *addr, Handler: web.PanelErrors(panelAuth.TeamAccess(mux, db), db), ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	drained := make(chan error, 1)
 	go func() {
 		<-ctx.Done()

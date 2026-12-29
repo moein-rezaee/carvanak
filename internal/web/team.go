@@ -160,8 +160,8 @@ func signupHandler(store identity.Store, team identity.Team) http.Handler {
 	}))
 }
 
-func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
-	if registered.panelV1 {
+func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, local bool) {
+	if registered.panelV1 && local {
 		m.Handle("POST /admin/signup", signupHandler(store, team))
 	}
 	manage := func(w http.ResponseWriter, r *http.Request) {
@@ -263,6 +263,11 @@ var approvedStaffRoutes []byte
 // Staff credentials are separate from owner sessions. Only a matched operation
 // on an enabled module can grant the legacy handler its request-local privilege.
 func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http.Handler {
+	return LocalPanelAuth(store, identity.Service{Store: store}).TeamAccess(m, team)
+}
+
+func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler {
+	store := a.store
 	if Enabled("ticketing") {
 		m.HandleFunc("GET /admin/api/ticket-assignees", func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "private, no-store")
@@ -287,7 +292,7 @@ func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http
 			reply(w, 200, list)
 		})
 	}
-	teamRoutes(m, store, team)
+	teamRoutes(m, store, team, a.local != nil)
 	staffCardRoutes(m, store, team)
 	rules := http.NewServeMux()
 	var approved map[string][]string
