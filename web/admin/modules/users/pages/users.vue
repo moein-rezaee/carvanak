@@ -525,9 +525,8 @@ async function load({ page, size, search, sort, filters }, signal) {
         >
       </template>
       <p v-if="error" role="alert">{{ error }}</p>
-      <div>
+      <div v-if="action !== 'details'" class="profile-actions">
         <Button
-          v-if="action !== 'details'"
           type="submit"
           :disabled="photoBusy || (needsRole && !profile.nextRole)"
           :tone="operations[action][2]"
@@ -537,7 +536,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           }}</Button
         >
         <Button variant="ghost" :disabled="saving" @click="opened = false">{{
-          action === "details" ? t("بستن", "Close") : t("انصراف", "Cancel")
+          t("انصراف", "Cancel")
         }}</Button>
       </div>
     </form>
@@ -573,7 +572,7 @@ async function load({ page, size, search, sort, filters }, signal) {
   gap: 16px;
   margin: 0;
 }
-.owner-profile > div:last-child {
+.profile-actions {
   display: flex;
   gap: 8px;
   justify-content: flex-end;

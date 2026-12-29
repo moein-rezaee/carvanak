@@ -344,7 +344,12 @@ async function run() {
         .getByRole("button", { name: /مشاهدهٔ نمایه.*staff10/ })
         .click();
       await create.getByText("staff10@example.org").waitFor();
-      await p.keyboard.press("Escape");
+      assert.equal(await create.locator("form button").count(), 0);
+      const close = create.getByRole("button", { name: "بستن" });
+      await close.waitFor();
+      await p.screenshot({ path: dir + "/details-" + mode + ".png" });
+      if (mode === "light") await close.click();
+      else await p.keyboard.press("Escape");
       await create.waitFor({ state: "hidden" });
       await p.locator(".grid-filter").click();
       await p.locator(".lab-filter [role=combobox]").last().click();
