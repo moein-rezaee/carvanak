@@ -18,13 +18,15 @@ const states = {
   disabled: { label: t("غیرفعال", "Disabled"), tone: "danger" },
 };
 const roles = ref([]),
-  loaded = ref(false);
+  confirmRemoval = ref(false),
+  uploadKey = ref(0);
 const opened = ref(false),
   saving = ref(false),
   error = ref(""),
   profile = ref({});
 watch(opened, (value) => {
   if (!value) {
+    confirmRemoval.value = false;
     profile.value.password = "";
     profile.value.confirmation = "";
     delete profile.value.portrait;
@@ -139,6 +141,35 @@ async function portrait(file) {
   }
 }
 const photo = computed(() => profile.value.portrait ?? profile.value.thumbnail);
+async function removePhoto() {
+  const target = profile.value;
+  if (saving.value || photoBusy.value) return;
+  saving.value = true;
+  error.value = "";
+  try {
+    if (target.thumbnail) {
+      const res = await fetch(api + "/" + encodeURIComponent(target.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "X-Carvanak": "1" },
+        body: JSON.stringify(
+          target.id === "owner"
+            ? { portrait: "" }
+            : { portrait: "", roleId: target.roleId, status: target.status },
+        ),
+      });
+      if (!res.ok) throw Error();
+      loader.value = (...args) => load(...args);
+    }
+    target.thumbnail = "";
+    delete target.portrait;
+    uploadKey.value++;
+  } catch {
+    error.value = t("حذف تصویر انجام نشد.", "Could not remove photo.");
+  } finally {
+    saving.value = false;
+    confirmRemoval.value = false;
+  }
+}
 async function save() {
   if (saving.value || photoBusy.value || action.value === "details") return;
   const { id, roleId, status, nextRole, password, confirmation, portrait } =
@@ -262,7 +293,6 @@ async function load({ page, size, search, sort, filters }, signal) {
   if (!response.ok) throw Error(String(response.status));
   const data = await response.json();
   if (!signal.aborted) {
-    loaded.value = true;
     roles.value = data.roles;
     assignable.value = data.assignable || [];
   }
@@ -270,14 +300,12 @@ async function load({ page, size, search, sort, filters }, signal) {
 }
 </script>
 <template>
-  <p v-if="loaded && !assignable.length" class="role-help">
-    {{
-      t(
-        "برای افزودن یا تأیید کاربر، ابتدا یک نقش قابل واگذاری در مدیریت دسترسی تعریف کنید.",
-        "Create an assignable IAM role to add or approve members.",
-      )
-    }}
-  </p>
+  <Teleport defer to="#module-actions"
+    ><Button variant="soft" @click="show({}, 'create')"
+      ><template #icon><Glyph name="plus" /></template
+      >{{ operations.create[0] }}</Button
+    ></Teleport
+  >
   <DataTable
     class="users-directory"
     :title="t('کاربران', 'Users')"
@@ -288,15 +316,6 @@ async function load({ page, size, search, sort, filters }, signal) {
     :load-page="loader"
     @open="show($event)"
   >
-    <template #toolbar
-      ><Button
-        v-if="assignable.length"
-        variant="soft"
-        @click="show({}, 'create')"
-        ><template #icon><Glyph name="plus" /></template
-        >{{ operations.create[0] }}</Button
-      ></template
-    >
     <template #actions="{ row }">
       <Button
         v-for="op in actions(row)"
@@ -359,6 +378,15 @@ async function load({ page, size, search, sort, filters }, signal) {
     drawer
   >
     <form class="owner-profile" @submit.prevent="save">
+      <p v-if="action === 'create' && !assignable.length" class="role-help">
+        {{
+          t(
+            "برای افزودن یا تأیید کاربر، ابتدا یک نقش قابل واگذاری در مدیریت دسترسی تعریف کنید.",
+            "Create an assignable IAM role to add or approve members.",
+          )
+        }}
+      </p>
+
       <template v-if="action === 'profile' || action === 'details'">
         <div class="member-name">
           <img
@@ -479,7 +507,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           dir="ltr"
         />
         <Upload
-          :key="profile.id"
+          :key="profile.id + uploadKey"
           single
           automatic
           extensions=".jpg,.jpeg,.png,.webp"
@@ -491,7 +519,8 @@ async function load({ page, size, search, sort, filters }, signal) {
           v-if="photo"
           variant="soft"
           tone="danger"
-          @click="profile.portrait = ''"
+          :disabled="saving || photoBusy"
+          @click="confirmRemoval = true"
           >{{ t("حذف تصویر", "Remove photo") }}</Button
         >
       </template>
@@ -512,12 +541,29 @@ async function load({ page, size, search, sort, filters }, signal) {
         }}</Button>
       </div>
     </form>
-  </Overlay>
+    <Overlay
+      v-model="confirmRemoval"
+      :title="t('تصویر نمایه حذف شود؟', 'Remove profile photo?')"
+    >
+      <div class="remove-actions">
+        <Button variant="ghost" @click="confirmRemoval = false">{{
+          t("انصراف", "Cancel")
+        }}</Button><Button tone="danger" :busy="saving" @click="removePhoto">{{
+          t("تأیید حذف", "Confirm removal")
+        }}</Button>
+      </div>
+    </Overlay></Overlay
+  >
 </template>
 <style scoped>
 .role-help {
   font-size: 13px;
   color: var(--muted);
+}
+.remove-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
 }
 .remove-photo {
   justify-self: start;

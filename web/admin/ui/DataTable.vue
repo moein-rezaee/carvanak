@@ -839,7 +839,6 @@ const sortKey = ref("");
         {{ format(Math.min(page * size, total)) }} از {{ format(total) }}</span
       >
       <Pagination
-        v-if="pages > 1"
         :total="pages"
         v-model="page"
         :locale="locale"

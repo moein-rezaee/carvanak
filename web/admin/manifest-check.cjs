@@ -130,12 +130,12 @@ async function run() {
       await p.waitForTimeout(300)
       await p.screenshot({ path: dir + "/panel-" + mode + ".png" });
       await p.getByText("Scalar", { exact: true }).click();
-      await p
+      await p.frameLocator("iframe")
         .locator("body")
         .getByText("Get report", { exact: true })
         .first()
         .waitFor({ state: "attached" });
-      await p.getByText('Get report',{exact:true}).first().click()
+      await p.frameLocator('iframe').getByText(api,{exact:true}).filter({visible:true}).first().click()
       await p.waitForTimeout(500)
       await p.screenshot({ path: dir + "/scalar-" + mode + ".png" });
     }
@@ -151,6 +151,7 @@ async function run() {
     await stop();
     await start("identity");
     await p.goto("/admin#probe");
+    await p.reload();
     await p.locator("main h1").waitFor();
     assert.equal(
       await p.locator('[data-probe],aside a[href="#probe"]').count(),

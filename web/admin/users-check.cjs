@@ -68,6 +68,13 @@ async function run() {
     assert.equal((await guest.request.get(api)).status(), 401);
     const headers = { "X-Carvanak": "1" };
     const password = require("node:crypto").randomUUID();
+    await p.goto("/admin#users");
+    await p.locator(".dt tbody .member-name").first().waitFor();
+    await p.locator(".dt-foot .lab-pages").waitFor();
+    assert.equal(await p.locator(".lab-pages button:disabled").count(), 4);
+    await p.locator("#module-actions button").waitFor();
+    await p.screenshot({ path: dir + "/single.png" });
+    await p.goto("/admin");
     const names = [
       "مینا",
       "آوا",
@@ -205,6 +212,22 @@ async function run() {
           data,
         },
       );
+    assert.equal(
+      (
+        await call(p, { id: "owner", action: "profile", portrait: "" })
+      ).status(),
+      204,
+    );
+    assert.ok(!(await list()).rows[0].thumbnail);
+    assert.equal(
+      (
+        await p.request.put(me, {
+          headers: guard,
+          data: { name: "", portrait: photo.toString("base64") },
+        })
+      ).status(),
+      204,
+    );
     const staff = initial.rows.find(
       (r) => r.status === "active" && r.id !== "owner",
     );
@@ -304,7 +327,7 @@ async function run() {
           .count(),
         1,
       );
-      await table.getByRole("button", { name: "افزودن کاربر" }).click();
+      await p.locator("#module-actions button").click();
       const create = p.getByRole("dialog");
       await create.getByLabel("نام", { exact: true }).fill("مینا");
       await create.getByLabel("نام خانوادگی", { exact: true }).fill("کریمی");
@@ -323,6 +346,21 @@ async function run() {
       await create.getByText("staff10@example.org").waitFor();
       await p.keyboard.press("Escape");
       await create.waitFor({ state: "hidden" });
+      await p.locator(".grid-filter").click();
+      await p.locator(".lab-filter [role=combobox]").last().click();
+      await p.getByRole("option").first().waitFor();
+      await p.waitForTimeout(300);
+      assert.equal(
+        await p
+          .getByRole("option")
+          .first()
+          .evaluate((el) => getComputedStyle(el).direction),
+        "rtl",
+      );
+      await p.screenshot({ path: dir + "/filter-" + mode + ".png" });
+      await p.keyboard.press("Escape");
+      await p.keyboard.press("Escape");
+      await p.locator(".lab-filter").waitFor({ state: "hidden" });
       const scalar = p.getByRole("button", { name: "Scalar" });
       const edge = () =>
         scalar.evaluate((el) => {
@@ -351,24 +389,28 @@ async function run() {
         Object.values(methods),
       );
       assert.equal(entries.length, 10);
+      const docs = p.frameLocator('iframe[title="Scalar"]');
       for (const op of entries) {
         assert.equal(op["x-permission"], "owner");
-        await p
+        await docs
           .getByText(op.summary, { exact: true })
           .first()
           .waitFor({ state: "attached" });
       }
-      await p
-        .getByText("List panel members", { exact: true })
+      await p.waitForTimeout(600);
+      await p.screenshot({ path: dir + "/start-" + mode + ".png" });
+      await docs
+        .getByText(api, { exact: true })
+        .filter({ visible: true })
         .first()
-        .waitFor();
-      await p
+        .click();
+      await docs
         .getByRole("button", { name: /Test Request/i })
         .first()
         .click();
       const [response] = await Promise.all([
         p.waitForResponse((r) => new URL(r.url()).pathname === api),
-        p.getByRole("button", { name: /^Send/i }).first().click(),
+        docs.getByRole("button", { name: /^Send/i }).first().click(),
       ]);
       assert.equal(response.status(), 200);
       assert.ok((await response.json()).rows.length);
@@ -377,6 +419,12 @@ async function run() {
       await table.getByText("staff10@example.org").first().waitFor();
       await table.getByRole("button", { name: "ویرایش نمایهٔ مالک" }).click();
       const dialog = p.getByRole("dialog");
+      if (mode === "dark") {
+        await dialog.getByText("حذف تصویر").click();
+        await p.getByText("تأیید حذف").click();
+        await p.locator(".remove-photo").waitFor({ state: "hidden" });
+        assert.ok(!(await list()).rows[0].thumbnail);
+      }
       await dialog
         .getByLabel("نام و نام خانوادگی")
         .fill(mode === "light" ? "نگار محمدی" : "نگار احمدی");
@@ -487,9 +535,22 @@ async function run() {
     const detail = await (await p.request.get(api + "/" + pending.id)).json();
     assert.ok(detail.thumbnail);
     assert.equal(detail.phone, "09123456789");
+    assert.equal(
+      (
+        await call(p, {
+          id: pending.id,
+          action: "profile",
+          portrait: "",
+          roleId: detail.roleId,
+          status: "disabled",
+        })
+      ).status(),
+      409,
+    );
+    assert.ok(
+      (await (await p.request.get(api + "/" + pending.id)).json()).thumbnail,
+    );
     await change(pending.id, "profile", {
-      name: detail.name,
-      phone: detail.phone,
       portrait: "",
     });
     assert.ok(
@@ -508,7 +569,7 @@ async function run() {
       assert.equal(r.status(), 204, r.url());
       await drawer.waitFor({ state: "hidden" });
     };
-    await directory.getByRole("button", { name: "افزودن کاربر" }).click();
+    await p.locator("#module-actions button").click();
     await drawer.getByLabel("نام", { exact: true }).fill("کاوه");
     await drawer.getByLabel("نام خانوادگی", { exact: true }).fill("طالبی");
     await drawer

@@ -68,6 +68,7 @@ func directoryHandler(d users.Directory) http.Handler {
 type panelWriter interface {
 	identity.StaffActionStore
 	identity.Registration
+	RemovePanelPortrait(context.Context, identity.StaffAction) error
 	SaveStaffCard(context.Context, string, identity.StaffCard) error
 }
 
@@ -106,6 +107,11 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 			a.Portrait = &photo
 			delete(body, "portrait")
 		}
+		removeOnly := a.Portrait != nil && len(*a.Portrait) == 0 && body["name"] == nil && body["phone"] == nil
+		if removeOnly {
+			delete(fields, "name")
+			delete(fields, "phone")
+		}
 		if len(body) != len(fields) {
 			w.WriteHeader(400)
 			return
@@ -118,6 +124,8 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 		}
 		var err error
 		switch {
+		case removeOnly:
+			err = store.RemovePanelPortrait(r.Context(), a)
 		case action == "create":
 			err = identity.AddPanelMember(r.Context(), store, newUser)
 		case action == "profile" && a.ID == "owner":

@@ -28,8 +28,9 @@ const navigate = () => {
 };
 window.addEventListener("hashchange", navigate);
 onUnmounted(() => window.removeEventListener("hashchange", navigate));
+const docs = computed(() => anchor.value.endsWith("/scalar"));
 const current = computed(() =>
-  pages.find((page) => page.page === anchor.value),
+  pages.find((page) => page.page === anchor.value.replace(/\/scalar$/, "")),
 );
 const title = computed(() => current.value?.title ?? homeTitle);
 const dark = ref(localStorage.getItem("admin-theme") === "dark");
@@ -54,10 +55,8 @@ async function logout() {
   failed.value = true;
   busy.value = false;
 }
-function openDocs(module, dark) {
-  window.location.assign(
-    "/admin/docs/" + encodeURIComponent(module) + (dark ? "?mode=dark" : ""),
-  );
+function toggleDocs() {
+  location.hash = current.value.page + (docs.value ? "" : "/scalar");
 }
 </script>
 <template>
@@ -115,15 +114,18 @@ function openDocs(module, dark) {
         </template>
       </nav>
     </template>
-    <div class="heading">
-      <h1>{{ title }}</h1>
+    <div class="heading page-path">
+      <h1>{{ docs && current ? "Scalar" : title }}</h1>
+      <div id="module-actions"></div>
     </div>
     <div class="between page-path">
       <Breadcrumb
         :label="t('مسیر صفحه', 'Breadcrumb')"
         :items="[
           { text: t('پنل مدیریت', 'Administration'), href: '/admin' },
-          { text: title },
+          ...(current && docs
+            ? [{ text: title, href: '#' + current.page }, { text: 'Scalar' }]
+            : [{ text: title }]),
         ]"
       />
       <Button
@@ -131,18 +133,36 @@ function openDocs(module, dark) {
         size="sm"
         tone="info"
         variant="soft"
-        @click="openDocs(current.module, dark)"
+        @click="toggleDocs"
       >
-        <template #icon><Glyph name="clipboard-list" /></template>Scalar
+        {{ docs ? t("بازگشت", "Back") : "Scalar"
+        }}<Glyph :name="docs ? 'chevron-left' : 'clipboard-list'" />
       </Button>
     </div>
     <template v-if="current">
-      <component :is="current.component" :key="current.page" />
+      <iframe
+        v-if="docs"
+        title="Scalar"
+        :src="
+          '/admin/docs/' +
+          encodeURIComponent(current.module) +
+          '?panel=1&mode=' +
+          (dark ? 'dark' : 'light')
+        "
+      ></iframe>
+      <component v-else :is="current.component" :key="current.page" />
     </template>
   </Frame>
 </template>
 
 <style scoped>
+iframe {
+  display: block;
+  width: 100%;
+  height: max(520px, calc(100dvh - 230px));
+  border: 0;
+  border-radius: 12px;
+}
 .page-path {
   display: flex;
   align-items: center;

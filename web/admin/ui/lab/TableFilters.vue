@@ -51,6 +51,7 @@ function apply() {
             :options="c.options"
             searchable
             multiple
+            :grouped="false"
             clearable
           />
         </div>

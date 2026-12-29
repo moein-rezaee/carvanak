@@ -406,3 +406,29 @@ func writeCard(ctx context.Context, tx *sql.Tx, id string, v identity.StaffCard)
 	}
 	return nil
 }
+
+// RemovePanelPortrait leaves profile fields and sessions untouched.
+func (d DB) RemovePanelPortrait(ctx context.Context, a identity.StaffAction) error {
+	tx, err := d.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if a.ID != "owner" {
+		var status string
+		err = tx.QueryRowContext(ctx, "SELECT "+memberStatusSQL+" FROM identity_members m LEFT JOIN identity_pending_members p ON p.member=m.id WHERE m.id=? AND m.role=?", a.ID, a.RoleID).Scan(&status)
+		if err != nil {
+			return err
+		}
+		if status != a.Status {
+			return sql.ErrNoRows
+		}
+	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM identity_portraits WHERE actor=?", a.ID); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users.remove-portrait "+a.ID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}

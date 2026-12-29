@@ -182,6 +182,50 @@
               "name",
               "phone"
             ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "roleId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "pending",
+                  "disabled"
+                ]
+              },
+              "portrait": {
+                "type": "string",
+                "enum": [
+                  ""
+                ]
+              }
+            },
+            "required": [
+              "roleId",
+              "status",
+              "portrait"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "portrait": {
+                "type": "string",
+                "enum": [
+                  ""
+                ]
+              }
+            },
+            "required": [
+              "portrait"
+            ]
           }
         ]
       },
@@ -592,7 +636,7 @@
         "x-permission": "owner",
         "operationId": "profile-panel-member",
         "summary": "Edit profile and portrait",
-        "description": "Use owner as id for the owner and omit status and roleId. Email is read-only.",
+        "description": "Use owner as id for the owner and omit status and roleId. Email is read-only. To remove only the portrait send an empty portrait string without name or phone. For staff include current roleId and status.",
         "tags": [
           "ProfileMember"
         ],

@@ -35,9 +35,11 @@ const props = defineProps({
   placeholder: { default: defaults.placeholder },
 });
 const anchor = ref();
+const direction = ref(document.documentElement.dir || "rtl");
 const compact = ref(false);
 const inDialog = ref(false);
 onMounted(() => {
+  direction.value = getComputedStyle(anchor.value.$el.closest(".lab-combo").parentElement).direction;
   compact.value = !!anchor.value?.$el?.closest(".page-size");
   inDialog.value = !!anchor.value?.$el?.closest("dialog");
 });
@@ -83,6 +85,7 @@ function backspace() {
   <span v-if="showLabel" class="lab-caption">{{ label }}</span>
   <ComboboxRoot
     class="lab-combo"
+    :dir="direction"
     :multiple="multiple"
     :model-value="model"
     :disabled="disabled"
@@ -129,6 +132,7 @@ function backspace() {
     <ComboboxPortal :disabled="inDialog">
       <ComboboxContent
         class="lab-popup lab-options"
+        :dir="direction"
         :class="{ 'lab-page-options': compact }"
         position="popper"
         :side-offset="5"
