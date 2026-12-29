@@ -192,6 +192,7 @@ async function submit(e) {
         v-model="confirmPassword"
       />
     <Button
+      :class="{ 'signup-submit': id === 'signup' }"
       type="submit"
       :busy="busy"
       >{{

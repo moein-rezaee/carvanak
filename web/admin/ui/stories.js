@@ -331,6 +331,16 @@ const definitions = [
     '<AuthPages id="signup" />',
   ],
   [
+    "otp",
+    "کد یک‌بارمصرف",
+    "Otp",
+    "key-round",
+    "کد شش‌رقمی، شمارنده و ارسال مجدد آزمایشی هستند.",
+    "id",
+    "محلی",
+    '<OtpPreview />',
+  ],
+  [
     "403",
     "دسترسی محدود · ۴۰۳",
     "Status",
@@ -390,7 +400,7 @@ export const catalog = [
   ["وضعیت و بازخورد", ["badge", "notice", "loading", "progress", "empty"]],
   ["فایل و رسانه", ["upload", "media", "manager"]],
   ["ارتباط و پشتیبانی", ["composer", "ticket", "comments", "notifications"]],
-  ["احراز هویت", ["login", "signup"], true],
+  ["احراز هویت", ["login", "signup", "otp"], true],
   ["خطا و وضعیت سایت", ["403", "404", "500", "503", "development"], true],
 ];
 export const stories = catalog.flatMap(([group, ids, page = false]) =>

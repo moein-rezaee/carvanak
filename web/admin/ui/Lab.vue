@@ -46,6 +46,7 @@ import LocationDemo from "./lab/LocationDemo.vue";
 import Community from "./lab/Community.vue";
 import MediaDesk from "./lab/MediaDesk.vue";
 import TicketChat from "./lab/TicketChat.vue";
+import OtpPreview from "./lab/OtpPreview.vue";
 import AuthPages from "./lab/AuthPages.vue";
 const groups = catalog.map(([group]) => group);
 const filtered = computed(() =>
@@ -271,6 +272,7 @@ async function copy() {
               v-else-if="['ticket'].includes(current.id)"
               :key="current.id + rev"
             />
+            <OtpPreview v-else-if="current.id === 'otp'" :key="rev" />
             <AuthPages
               v-else-if="['login', 'signup'].includes(current.id)"
               :key="current.id + rev"

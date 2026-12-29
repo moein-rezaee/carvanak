@@ -4,6 +4,11 @@ const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const { once } = require("node:events");
 const { spawn } = require("node:child_process");
+async function checkWidth(form) {
+  const email = await form.locator("input[name=email]").boundingBox();
+  const submit = await form.locator("button[type=submit]").boundingBox();
+  assert.ok(Math.abs(email.x - submit.x) <= 1 && Math.abs(email.width - submit.width) <= 1);
+}
 async function run() {
   const socket = net.createServer().listen(0, "127.0.0.1");
   await once(socket, "listening");
@@ -299,6 +304,7 @@ async function run() {
           assert.ok(Math.abs(url.y - pass.y) <= 1);
           assert.ok(Math.abs(url.height - pass.height) <= 1);
         }
+        if (hash === "signup") await checkWidth(sample);
         await sample.screenshot({
           path: dir + "/lab-" + hash + "-" + mode + ".png",
           animations: "disabled",
@@ -307,6 +313,11 @@ async function run() {
         assert.equal(await field.getAttribute("type"), "password");
       }
     }
+    await lab.evaluate(() => (location.hash = "otp"));
+    await lab.locator(".pin-row input").first().click();
+    await lab.keyboard.type("123456");
+    await lab.locator(".auth-preview button[type=submit]").click();
+    await lab.getByText(/نمونه با موفقیت/).waitFor();
     assert.equal(await p.locator("body").getAttribute("data-unit"), "IRR");
     assert.equal(fs.existsSync(dir + "/setup.key"), false);
     await p.goto("/setup");
@@ -377,6 +388,7 @@ async function run() {
             await input.fill("");
             await p.mouse.move(10, 700);
           }
+          if (id === "signup") await checkWidth(p.locator(".auth-preview"));
           await shot(id + "-" + mode + width);
         }
       }
