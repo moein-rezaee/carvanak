@@ -1,7 +1,6 @@
 <script setup>
 import { ref, watchEffect } from "vue";
 import { Breadcrumb } from "./ui/parts.js";
-import Button from "./ui/Button.vue";
 import Frame from "./ui/Frame.vue";
 import Glyph from "./ui/Glyph.vue";
 const fa = document.documentElement.lang === "fa";
@@ -47,15 +46,9 @@ async function logout() {
       <span v-if="failed" role="alert">{{
         t("خروج انجام نشد. دوباره تلاش کنید.", "Sign out failed. Try again.")
       }}</span>
-      <Button
-        class="guide"
-        tone="danger"
-        variant="ghost"
-        size="sm"
-        :disabled="busy"
-        @click="logout"
-        ><Glyph name="log-out" />{{ t("خروج", "Sign out") }}</Button
-      >
+      <button type="button" class="guide sign-out" :disabled="busy" @click="logout">
+        <Glyph name="log-out" />{{ t("خروج", "Sign out") }}
+      </button>
     </template>
     <template #navigation>
       <nav :class="rail ? 'mini-nav' : 'catalog-nav'">
@@ -78,3 +71,9 @@ async function logout() {
     />
   </Frame>
 </template>
+
+<style scoped>
+.sign-out:enabled:hover {
+  color: var(--danger-text);
+}
+</style>

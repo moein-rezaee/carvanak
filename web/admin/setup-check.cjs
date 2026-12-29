@@ -212,6 +212,26 @@ async function run() {
           });
         }
         await shot("frame-" + mode + width);
+        const logout = p.locator("header .sign-out");
+        for (const hover of [false, true]) {
+          if (hover) await logout.hover();
+          await logout.evaluate(async el => {
+            await Promise.allSettled(el.getAnimations().map(a => a.finished));
+          });
+          assert.ok(await logout.evaluate((el, token) => {
+            const style = getComputedStyle(el);
+            const ref = document.createElement("span");
+            ref.style.color = "var(" + token + ")";
+            el.append(ref);
+            const expected = getComputedStyle(ref).color;
+            ref.remove();
+            return style.color === expected && getComputedStyle(el.querySelector("svg")).stroke === expected &&
+              style.borderWidth === "0px" && style.outlineStyle === "none" &&
+              style.backgroundColor === "rgba(0, 0, 0, 0)" && style.boxShadow === "none";
+          }, hover ? "--danger-text" : "--muted"));
+        }
+        await shot("logout-" + mode + width);
+        await p.mouse.move(400, 600);
         assert.deepEqual(await geometry(p), await geometry(lab));
         assert.equal((await p.locator("aside").boundingBox()).width, 224);
         await p.locator("aside button").click();
