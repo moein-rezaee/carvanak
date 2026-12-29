@@ -57,3 +57,6 @@ body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-di
 .auth-preview a {color:var(--primary-text);width:fit-content}
 .auth-preview output[role=status] {color:var(--success-text)}
 .auth-preview output[role=alert] {color:var(--danger-text)}
+
+.auth-preview .account-name {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.auth-preview .ck-error {color:var(--danger-text);font:inherit;font-size:12px}

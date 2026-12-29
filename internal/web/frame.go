@@ -15,7 +15,7 @@ func renderFrame(w http.ResponseWriter, s identity.Shop, mode string, status int
 	if s.Lang == "" {
 		s.Lang = "fa"
 	}
-	titles := map[string][2]string{"admin": {"پیشخوان", "Dashboard"}, "login": {"ورود", "Sign in"}, "signup": {"ساخت حساب", "Create account"}, "development": {"در حال ساخت", "Under construction"}}
+	titles := map[string][2]string{"admin": {"پیشخوان", "Dashboard"}, "login": {"ورود", "Sign in"}, "signup": {"ایجاد حساب کاربری", "Create account"}, "development": {"در حال ساخت", "Under construction"}}
 	title := mode
 	if pair, ok := titles[mode]; ok {
 		title = pair[0]

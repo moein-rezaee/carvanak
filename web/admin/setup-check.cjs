@@ -53,7 +53,7 @@ async function run() {
         await p.mouse.move(0, 0);
         await shot(mode + width);
         const pass = p.locator("[name=Password]");
-        const eye = p.locator(".password-eye");
+        const eye = p.locator(".password-eye").first();
         for (const field of [pass, p.locator("[name=Code]")])
           assert.equal(
             await field.evaluate((el) => getComputedStyle(el).textAlign),
@@ -269,12 +269,16 @@ async function run() {
       await lab
         .locator("main .heading")
         .getByText(
-          hash === "field" ? /ورودی/ : hash === "login" ? /ورود/ : /ثبت‌نام/,
+          hash === "field"
+            ? /ورودی/
+            : hash === "login"
+              ? /ورود/
+              : /ایجاد حساب کاربری/,
         )
         .first()
         .waitFor({ timeout: 3000 });
       const field = sample.locator("input[name=password]");
-      const eye = sample.locator(".password-eye");
+      const eye = sample.locator(".password-eye").first();
       await field.fill("Sample-123456");
       for (const mode of ["light", "dark"]) {
         const toggle = lab.locator("header [aria-pressed]");
@@ -332,7 +336,7 @@ async function run() {
           );
           if (["login", "signup", "owner-gate"].includes(id)) {
             const input = p.locator("input[name=password]");
-            const eye = p.locator(".password-eye");
+            const eye = p.locator(".password-eye").first();
             assert.equal(
               await p.locator("[role=checkbox]").count(),
               id === "signup" ? 1 : 0,
@@ -413,16 +417,48 @@ async function run() {
     await p.locator("body[data-mode=signup]").waitFor();
     await review("signup");
     const staffPass = require("node:crypto").randomUUID();
-    await fill("name", "همکار آزمایشی");
-    await p.locator("[role=checkbox]").last().click();
+    const account = {
+      firstName: "مینا",
+      lastName: "رضایی",
+      member: { email: "staff@example.org" },
+      password: staffPass,
+      confirmPassword: staffPass,
+    };
+    for (const invalid of [
+      { firstName: "   " },
+      { lastName: "۱۲۳" },
+      { lastName: undefined },
+      { confirmPassword: undefined },
+      { confirmPassword: staffPass + " " },
+      { password: "کوتاه", confirmPassword: "کوتاه" },
+      { member: { email: "bad" } },
+    ]) {
+      const result = await p.request.post("/admin/api/team", {
+        headers: { "X-Carvanak": "1" },
+        data: { ...account, ...invalid },
+      });
+      assert.equal(result.status(), 400);
+    }
+    await p.locator("[role=checkbox]").click();
+    await submit();
+    await p.getByText("نام خانوادگی را وارد کنید.", { exact: true }).waitFor();
+    await fill("firstName", "مینا");
+    await fill("lastName", "رضایی");
+    await fill("confirmPassword", "different");
     await signIn("staff@example.org", staffPass);
+    await p.getByText("تکرار رمز عبور با رمز عبور یکسان نیست.").waitFor();
+    await shot("mismatch");
+    await fill("confirmPassword", staffPass);
+    await submit();
     await p.locator("output").waitFor();
     assert.equal(
       await p.locator("output").getAttribute("role"),
       "status",
       await p.locator("output").textContent(),
     );
-    await fill("name", "همکار تکراری");
+    await fill("firstName", "مینا");
+    await fill("lastName", "رضایی");
+    await fill("confirmPassword", staffPass);
     await p.locator("[role=checkbox]").last().click();
     await signIn("staff@example.org", staffPass);
     await p.locator("output[role=alert]").waitFor();
@@ -432,7 +468,7 @@ async function run() {
     await signIn("staff@example.org", staffPass);
     await p.locator(".ck-path").waitFor();
     const card = await p.request.get("/admin/api/me");
-    assert.equal((await card.json()).name, "همکار آزمایشی");
+    assert.equal((await card.json()).name, "مینا رضایی");
     assert.equal((await p.goto("/admin/signup")).status(), 403);
     await p.locator(".status-art").waitFor();
     assert.equal(

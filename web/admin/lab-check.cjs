@@ -649,13 +649,15 @@ async function run() {
             case "login":
             case "signup":
               if (id === "signup") {
-                await suite.locator("input").first().fill("کاربر نمونه");
+                await suite.locator("[name=firstName]").fill("کاربر");
+                await suite.locator("[name=lastName]").fill("نمونه");
+                await suite.locator("[name=confirmPassword]").fill("test-only-pass");
                 await suite.locator("[role=checkbox]").last().click();
               }
               await suite
                 .locator("input[type=email]")
                 .fill("demo@example.test");
-              await suite.locator("input[type=password]").fill("test-only-pass");
+              await suite.locator("[name=password]").fill("test-only-pass");
               await click(".auth-preview button[type=submit]");
               await suite.getByText(/موفقیت/).waitFor();
               break;

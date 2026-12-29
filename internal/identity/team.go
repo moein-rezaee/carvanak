@@ -9,6 +9,8 @@ import (
 	"net/mail"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 type Role struct {
@@ -69,13 +71,15 @@ func ManageMember(ctx context.Context, t Team, m Member, password string) error 
 
 const UnassignedRole = "9ca502ee-2867-4e16-bd8a-9b126342908c"
 
-// The owner can create a colleague without delegating any module.
-func CreateColleague(ctx context.Context, t Team, name, email, password string) error {
+// CreateAccount starts a user with no delegated module permissions.
+func CreateAccount(ctx context.Context, t Team, first, last, email, password, confirmation string) error {
 	store, ok := t.(interface {
 		CreateColleague(context.Context, Member, Owner, string) error
 	})
-	name = strings.TrimSpace(name)
-	if !ok || name == "" || len(name) > 150 {
+	first, last = strings.TrimSpace(first), strings.TrimSpace(last)
+	name := first + " " + last
+	if !ok || strings.IndexFunc(first, unicode.IsLetter) < 0 || strings.IndexFunc(last, unicode.IsLetter) < 0 ||
+		strings.IndexFunc(name, unicode.IsControl) >= 0 || len(name) > 150 || password != confirmation || utf8.RuneCountInString(password) < 12 {
 		return Invalid
 	}
 	return writeMember(ctx, func(c context.Context, m Member, o Owner) error {

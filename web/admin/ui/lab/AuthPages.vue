@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onUnmounted } from "vue";
+import { computed, ref, onUnmounted } from "vue";
 import { PinInputRoot, PinInputInput } from "reka-ui";
 import PasswordField from "./PasswordField.vue";
 import Field from "./Field.vue";
@@ -15,13 +15,52 @@ const p = defineProps({
 const t = (fa, en) => (p.en ? en : fa);
 const busy = ref(false),
   success = ref(false);
-const name = ref(""),
+const firstName = ref(""),
+  lastName = ref(""),
+  confirmPassword = ref(""),
+  checked = ref(false),
   email = ref(""),
   password = ref(""),
   code = ref([]),
   agreed = ref(false),
   message = ref(""),
   seconds = ref(30);
+const errors = computed(() => {
+  if (p.id !== "signup") return {};
+  const result = {};
+  const bytes = (text) => new TextEncoder().encode(text).length;
+  for (const [field, value] of Object.entries({
+    firstName: firstName.value,
+    lastName: lastName.value,
+  })) {
+    if (!/\p{L}/u.test(value) || /\p{Cc}/u.test(value.trim()))
+      result[field] =
+        field === "firstName"
+          ? t("نام را وارد کنید.", "Enter a first name.")
+          : t("نام خانوادگی را وارد کنید.", "Enter a last name.");
+  }
+  if (bytes(firstName.value.trim() + " " + lastName.value.trim()) > 150)
+    result.lastName = t(
+      "نام و نام خانوادگی بیش از حد طولانی است.",
+      "Full name is too long.",
+    );
+  if (Array.from(password.value).length < 12 || bytes(password.value) > 256)
+    result.password = t(
+      "حداقل ۱۲ نویسه و حداکثر ۲۵۶ بایت وارد کنید.",
+      "Use at least 12 characters and at most 256 bytes.",
+    );
+  if (!confirmPassword.value)
+    result.confirmPassword = t(
+      "رمز عبور را دوباره وارد کنید.",
+      "Repeat your password.",
+    );
+  else if (confirmPassword.value !== password.value)
+    result.confirmPassword = t(
+      "تکرار رمز عبور با رمز عبور یکسان نیست.",
+      "Passwords do not match.",
+    );
+  return result;
+});
 const timer =
   p.id === "otp" &&
   setInterval(() => {
@@ -38,6 +77,12 @@ function fixDigits(e) {
 async function submit(e) {
   if (busy.value) return;
   success.value = false;
+  checked.value = true;
+  const firstError = Object.keys(errors.value)[0];
+  if (firstError) {
+    e.target.elements.namedItem(firstError)?.focus();
+    return;
+  }
   if (p.id !== "otp") {
     const invalid = e.target.querySelector("input:invalid");
     if (invalid) {
@@ -57,15 +102,23 @@ async function submit(e) {
     busy.value = true;
     try {
       message.value = await p.request({
-        name: name.value.trim(),
+        firstName: firstName.value.trim(),
+        lastName: lastName.value.trim(),
+        confirmPassword: confirmPassword.value,
         email: email.value.trim(),
         password: password.value,
       });
       if (!message.value && p.id === "signup") {
-        name.value = email.value = password.value = "";
+        firstName.value =
+          lastName.value =
+          email.value =
+          password.value =
+          confirmPassword.value =
+            "";
+        checked.value = false;
         agreed.value = false;
         success.value = true;
-        message.value = t("حساب همکار ساخته شد.", "Staff account created.");
+        message.value = t("حساب کاربری ایجاد شد.", "Account created.");
       }
     } catch {
       message.value = t(
@@ -79,7 +132,8 @@ async function submit(e) {
   }
   success.value = true;
   message.value = "نمونه با موفقیت تأیید شد.";
-  password.value = "";
+  checked.value = false;
+  confirmPassword.value = password.value = "";
 }
 </script>
 <template>
@@ -95,20 +149,20 @@ async function submit(e) {
         id === "login"
           ? t("ورود به کاروانک", "Sign in to Carvanak")
           : id === "signup"
-            ? t("ساخت حساب", "Create account")
+            ? t("ایجاد حساب کاربری", "Create account")
             : "تأیید شمارهٔ همراه"
       }}
     </h2>
     <small v-if="request && id === 'signup'">{{
       t(
-        "حساب همکار بدون دسترسی به ماژول‌ها ساخته می‌شود.",
-        "New staff accounts start without module permissions.",
+        "حساب کاربری بدون دسترسی به ماژول‌ها ساخته می‌شود.",
+        "New accounts start without module permissions.",
       )
     }}</small>
     <small v-else-if="request && gate">{{
       t(
-        "برای ساخت حساب همکار، با حساب مالک وارد شوید.",
-        "Sign in as the owner to create a staff account.",
+        "برای ایجاد حساب کاربری، با حساب مالک وارد شوید.",
+        "Sign in as the owner to create an account.",
       )
     }}</small>
     <small v-else-if="!request"
@@ -144,15 +198,24 @@ async function submit(e) {
       >
     </template>
     <template v-else>
-      <Field
-        v-if="id === 'signup'"
-        :label="t('نام و نام خانوادگی', 'Full name')"
-        autocomplete="name"
-        name="name"
-        maxlength="150"
-        required
-        v-model="name"
-      />
+      <div v-if="id === 'signup'" class="account-name">
+        <Field
+          :label="t('نام', 'First name')"
+          autocomplete="given-name"
+          name="firstName"
+          required
+          v-model="firstName"
+          :error="checked ? errors.firstName : ''"
+        />
+        <Field
+          :label="t('نام خانوادگی', 'Last name')"
+          autocomplete="family-name"
+          name="lastName"
+          required
+          v-model="lastName"
+          :error="checked ? errors.lastName : ''"
+        />
+      </div>
       <Field
         :label="t('ایمیل', 'Email')"
         autocomplete="username"
@@ -173,12 +236,23 @@ async function submit(e) {
         :help="
           id === 'signup' ? t('حداقل ۱۲ نویسه', 'At least 12 characters') : ''
         "
+        :error="checked ? errors.password : ''"
         v-model="password"
+      />
+      <PasswordField
+        v-if="id === 'signup'"
+        name="confirmPassword"
+        :label="t('تکرار رمز عبور', 'Repeat password')"
+        :show-label="t('نمایش تکرار رمز عبور', 'Show repeated password')"
+        autocomplete="new-password"
+        required
+        :error="checked || confirmPassword ? errors.confirmPassword : ''"
+        v-model="confirmPassword"
       />
       <Choice v-if="id === 'signup'" v-model="agreed">{{
         request
           ? t(
-              "ساخت حساب بدون دسترسی را تأیید می‌کنم",
+              "ایجاد حساب بدون دسترسی را تأیید می‌کنم",
               "Create this account without permissions",
             )
           : "شرایط استفاده را می‌پذیرم"
@@ -188,16 +262,12 @@ async function submit(e) {
     <Button
       type="submit"
       :busy="busy"
-      :disabled="
-        id === 'otp'
-          ? code.length !== 6
-          : id === 'signup' && (!agreed || !name.trim())
-      "
+      :disabled="id === 'otp' ? code.length !== 6 : id === 'signup' && !agreed"
       >{{
         id === "login"
           ? t("ورود", "Sign in")
           : id === "signup"
-            ? t("ثبت‌نام", "Create account")
+            ? t("ایجاد حساب کاربری", "Create account")
             : "تأیید کد"
       }}</Button
     >
@@ -209,10 +279,10 @@ async function submit(e) {
         ? t("بازگشت به پیشخوان", "Back to dashboard")
         : gate
           ? t("بازگشت به ورود", "Back to sign in")
-          : t("ساخت حساب همکار", "Create staff account")
+          : t("ایجاد حساب کاربری", "Create account")
     }}</a>
     <a v-else :href="id === 'login' ? '#signup' : '#login'">{{
-      id === "login" ? "ساخت حساب جدید" : "بازگشت به ورود"
+      id === "login" ? "ایجاد حساب کاربری" : "بازگشت به ورود"
     }}</a>
   </form>
 </template>

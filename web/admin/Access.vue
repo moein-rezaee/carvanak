@@ -13,13 +13,13 @@ watchEffect(() => {
   document.body.classList.toggle("dark", dark.value);
   localStorage.setItem("admin-theme", dark.value ? "dark" : "light");
 });
-async function send({ name, email, password }) {
+async function send({ firstName, lastName, email, password, confirmPassword }) {
   const response = await fetch(signup ? "/admin/api/team" : "/login", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Carvanak": "1" },
     body: JSON.stringify(
       signup
-        ? { name, member: { email }, password }
+        ? { firstName, lastName, member: { email }, password, confirmPassword }
         : { Email: email, Password: password },
     ),
   });
@@ -45,7 +45,7 @@ async function send({ name, email, password }) {
       "Please sign in again as the owner.",
     );
   return t(
-    "ساخت حساب ممکن نشد. ایمیل و تکراری نبودن آن را بررسی کنید.",
+    "ایجاد حساب کاربری ممکن نشد. ایمیل را بررسی کنید.",
     "Check that the email is valid and unused.",
   );
 }

@@ -1909,8 +1909,22 @@
                   },
                   "remove": {
                     "type": "boolean"
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "confirmPassword": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "minLength": 12
                   }
-                }
+                },
+                "description": "For a new account without module permissions, supply firstName, lastName, member.email, password and matching confirmPassword. Only the owner may create accounts. Omit member.id and member.roleId. The combined trimmed name is limited to 150 UTF-8 bytes. The password must have at least 12 characters and at most 256 bytes."
               }
             }
           }
