@@ -6,6 +6,7 @@ import Glyph from "./ui/Glyph.vue";
 const mode = document.body.dataset.mode;
 const signup = mode === "signup";
 const gate = location.pathname === "/admin/signup";
+const locked = gate && mode === "login" && !new URLSearchParams(location.search).has("login");
 const en = document.documentElement.lang === "en";
 const t = (fa, english) => (en ? english : fa);
 const dark = ref(localStorage.getItem("admin-theme") === "dark");
@@ -62,7 +63,8 @@ async function send({ firstName, lastName, email, password, confirmPassword }) {
     </button>
     <AuthPages
       v-if="signup || mode === 'login'"
-      :id="mode"
+      :id="locked ? 'signup' : mode"
+      :locked="locked"
       :request="send"
       :en="en"
       :gate="gate"

@@ -407,6 +407,17 @@ async function run() {
     await p.locator(".status-art").waitFor();
     await p.goto("/admin");
     await p.locator("a[href='/admin/signup']").click();
+    await review("locked-signup");
+    for (const field of ["firstName", "lastName", "email", "password", "confirmPassword"]) {
+      const input = p.locator("input[name=" + field + "]");
+      assert.ok(await input.isVisible() && await input.isDisabled());
+    }
+    const denied = await p.request.post("/admin/api/team", {
+      headers: { "X-Carvanak": "1" },
+      data: { firstName: "مینا", lastName: "رضایی", member: { email: "staff@example.org" }, password: "example-123456", confirmPassword: "example-123456" },
+    });
+    assert.ok([401, 403].includes(denied.status()), String(denied.status()));
+    await p.locator("a[href='/admin/signup?login']").click();
     await review("owner-gate");
     const signIn = async (email, pass) => {
       await fill("email", email);

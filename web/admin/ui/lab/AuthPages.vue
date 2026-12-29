@@ -11,6 +11,7 @@ const p = defineProps({
   request: Function,
   en: Boolean,
   gate: Boolean,
+  locked: Boolean,
 });
 const t = (fa, en) => (p.en ? en : fa);
 const busy = ref(false),
@@ -75,6 +76,7 @@ function fixDigits(e) {
     );
 }
 async function submit(e) {
+  if (p.locked) return;
   if (busy.value) return;
   success.value = false;
   checked.value = true;
@@ -153,7 +155,9 @@ async function submit(e) {
             : "تأیید شمارهٔ همراه"
       }}
     </h2>
-    <small v-if="request && id === 'signup'">{{
+    <small v-if="locked">{{ t("برای فعال شدن فرم، ابتدا با حساب مالک وارد شوید.", "Sign in as the owner to enable this form.") }}</small>
+    <a v-if="locked" href="/admin/signup?login">{{ t("ورود مالک", "Owner sign in") }}</a>
+    <small v-else-if="request && id === 'signup'">{{
       t(
         "حساب کاربری بدون دسترسی به ماژول‌ها ساخته می‌شود.",
         "New accounts start without module permissions.",
@@ -197,7 +201,7 @@ async function submit(e) {
         {{ seconds ? seconds.toLocaleString("fa") + " ثانیه" : "" }}</Button
       >
     </template>
-    <template v-else>
+    <fieldset v-else class="auth-fields" :disabled="locked">
       <div v-if="id === 'signup'" class="account-name">
         <Field
           :label="t('نام', 'First name')"
@@ -258,8 +262,9 @@ async function submit(e) {
           : "شرایط استفاده را می‌پذیرم"
       }}</Choice>
       <a v-else-if="!request" href="#otp">ورود با کد یک‌بارمصرف</a>
-    </template>
+    </fieldset>
     <Button
+      v-if="!locked"
       type="submit"
       :busy="busy"
       :disabled="id === 'otp' ? code.length !== 6 : id === 'signup' && !agreed"
@@ -275,7 +280,7 @@ async function submit(e) {
       message
     }}</output>
     <a v-if="request" :href="gate ? '/admin' : '/admin/signup'">{{
-      id === "signup"
+      id === "signup" && !locked
         ? t("بازگشت به پیشخوان", "Back to dashboard")
         : gate
           ? t("بازگشت به ورود", "Back to sign in")
