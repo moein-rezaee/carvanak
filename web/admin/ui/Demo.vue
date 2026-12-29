@@ -1,9 +1,15 @@
 <script setup>
+import {defaults as dateOptions} from "./DatePicker.options.js";
+import {defaults as combo} from "./lab/ComboBox.options.js";
+import {defaults as overlay} from "./lab/Overlay.options.js";
+import {defaults as tabs} from "./lab/Tabs.options.js";
+import {defaults as notice} from "./lab/Toast.options.js";
+
 import { operations, messages } from "./lab/semantics"
 import SelectBox from "./SelectBox.vue"
-import Toast from "./Toast.vue"
-const toastTone=ref("success"),timed=ref(false)
-import ComboBox from "./ComboBox.vue";
+import Toast from "./lab/Toast.vue"
+const toastTone=ref(notice.tone),timed=ref(notice.duration>0)
+import ComboBox from "./lab/ComboBox.vue";
 import DatePicker from "./DatePicker.vue";
 import { today, iso } from "./calendar.js";
 import { ref, watch, computed } from "vue";
@@ -15,13 +21,13 @@ import SpecialDemo from "./lab/SpecialDemo.vue";
 import TreeDemo from "./lab/TreeDemo.vue";
 import TagsDemo from "./lab/TagsDemo.vue";
 import InputGallery from "./lab/InputGallery.vue";
-import Field from "./Field.vue";
-import Choice from "./Choice.vue";
+import Field from "./lab/Field.vue";
+import Choice from "./lab/Choice.vue";
 import {DropdownMenuRoot,DropdownMenuTrigger,DropdownMenuPortal,DropdownMenuContent,DropdownMenuItem,
   RadioGroupRoot,RadioGroupItem,RadioGroupIndicator,TooltipRoot,TooltipTrigger,TooltipPortal,TooltipContent,
   AccordionRoot,AccordionItem,AccordionHeader,AccordionTrigger,AccordionContent} from "reka-ui"
-import Overlay from "./Overlay.vue";
-import Tabs from "./Tabs.vue";
+import Overlay from "./lab/Overlay.vue";
+import Tabs from "./lab/Tabs.vue";
 import Glyph from "./Glyph.vue";
 import {
   Badge,
@@ -32,7 +38,7 @@ import {
   Pagination,
   Breadcrumb,
 
-} from "./parts.js";
+} from "./lab/parts.js";
 const start = ref(iso(today())),
   end = ref("");
 const props = defineProps({
@@ -43,15 +49,16 @@ const props = defineProps({
   state: String,
 });
 const emit = defineEmits(["result"]);
+const tags=ref(["سفر","طبیعت‌گردی"]);
 const value = ref(""),
   active = ref(true),
   accepted = ref(false),
   delivery = ref("پست"),
-  miladi = ref(false),
-  searchable = ref(true),
-  grouped = ref(true),
+  miladi = ref(dateOptions.calendar==="gregory"),
+  searchable = ref(combo.searchable),
+  grouped = ref(combo.grouped),
   limited = ref(false),
-  clearable = ref(true),
+  clearable = ref(combo.clearable),
   extra = ref(false),
   city = ref("تهران"),
   colors = ref(["نیلی"]),
@@ -59,9 +66,9 @@ const value = ref(""),
   toast = ref(false),
   busy = ref(true),
   empty = ref(true),
-  drawer = ref(false), head=ref(true),titleOn=ref(true),closeOn=ref(true),foot=ref(true),actions=ref(true),
+  drawer = ref(overlay.drawer), head=ref(overlay.header),titleOn=ref(true),closeOn=ref(overlay.close),foot=ref(overlay.footer),actions=ref(true),
   open = ref(false),
-  tab = ref(0), groupMode=ref("both"), foldIcon=ref(true),
+  tab = ref(0), groupMode=ref(tabs.display), foldIcon=ref(tabs.foldIcon),
   page = ref(1),
   attempt = ref(false),
   count = ref(0);
@@ -284,13 +291,13 @@ const settings = computed(() => ({
     </AccordionRoot>
   </div>
   <div class="stack" v-else-if="id === 'pages'">
-    <Pagination edges v-model="page" :total="12" />
+    <Pagination v-model="page" :total="12" />
     <p>صفحهٔ {{ page }} از ۱۲</p>
   </div>
-  <UploadDemo v-else-if="id==='upload'"/>
+  <UploadDemo preview v-else-if="id==='upload'"/>
   <SpecialDemo v-else-if="['time','composer'].includes(id)" :id="id" :key="id"/>
   <TreeDemo v-else-if="id==='tree'"/>
-  <TagsDemo v-else-if="id==='tags'"/>
+  <TagsDemo v-model="tags" v-else-if="id==='tags'"/>
   <Breadcrumb
     v-else
     :items="[

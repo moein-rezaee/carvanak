@@ -151,6 +151,18 @@ const UnassignedRole = "9ca502ee-2867-4e16-bd8a-9b126342908c"
 
 // CreateAccount starts a user with no delegated module permissions.
 func CreateAccount(ctx context.Context, store Registration, first, last, phone, email, password, confirmation string) error {
+	return registerMember(ctx, store, first, last, phone, email, password, confirmation, UnassignedRole)
+}
+
+type NewPanelMember struct{ FirstName, LastName, Phone, Email, Password, Confirmation, NextRole string }
+
+func AddPanelMember(ctx context.Context, store Registration, in NewPanelMember) error {
+	if !validID(in.NextRole) || in.NextRole == UnassignedRole {
+		return Invalid
+	}
+	return registerMember(ctx, store, in.FirstName, in.LastName, in.Phone, in.Email, in.Password, in.Confirmation, in.NextRole)
+}
+func registerMember(ctx context.Context, store Registration, first, last, phone, email, password, confirmation, role string) error {
 	first, last = strings.TrimSpace(first), strings.TrimSpace(last)
 	name := first + " " + last
 	phone = strings.Map(func(r rune) rune {
@@ -171,7 +183,7 @@ func CreateAccount(ctx context.Context, store Registration, first, last, phone, 
 	}
 	return writeMember(ctx, func(c context.Context, m Member, o Owner) error {
 		return store.CreateColleague(c, m, o, name, phone)
-	}, Member{Email: email, Active: false, Role: UnassignedRole}, password)
+	}, Member{Email: email, Active: role != UnassignedRole, Role: role}, password)
 }
 
 func normalizeMember(m *Member) bool {

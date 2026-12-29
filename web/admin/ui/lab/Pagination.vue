@@ -1,4 +1,6 @@
 <script setup>
+import {defaults} from "./Pagination.options.js";
+
 import {
   PaginationRoot,
   PaginationList,
@@ -12,9 +14,9 @@ import {
 import Glyph from "../Glyph.vue";
 defineProps({
   total: Number,
-  edges: Boolean,
+  edges: {type:Boolean,default:defaults.edges}, siblings:{type:Number,default:defaults.siblings},
   label: { default: "صفحه‌بندی" },
-  locale: { default: "fa" },
+  locale: { default: defaults.locale },
 });
 const page = defineModel();
 </script>
@@ -25,7 +27,7 @@ const page = defineModel();
     :items-per-page="1"
     :aria-label="label"
     :show-edges="false"
-    :sibling-count="1"
+    :sibling-count="siblings"
   >
     <PaginationList v-slot="{ items }" class="ck-pages lab-pages">
       <PaginationFirst v-if="edges" aria-label="اول"

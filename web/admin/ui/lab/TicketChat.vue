@@ -1,51 +1,32 @@
 <script setup>
 import { ref, computed, nextTick, onUnmounted } from "vue";
+import Empty from "./Empty.vue";
+import { watch } from "vue";
 import Glyph from "../Glyph.vue";
 import Button from "../Button.vue";
 import MessageComposer from "../MessageComposer.vue";
 import Choice from "./Choice.vue";
 import Tabs from "./Tabs.vue";
-const role = ref(0),
-  level = ref(0),
+const props = defineProps({
+  preview: Boolean,
+  customer: Boolean,
+  onlyOpen: Boolean,
+  deliver: Function,
+});
+const role = ref(Number(props.customer)),
+  level = ref(role.value),
   feed = ref(),
   busy = ref(false),
   offline = ref(false);
-function make(id, title, priority, body, unread = 1) {
-  return {
-    updated: id,
-    id,
-    title,
-    priority,
-    unread,
-    text: "",
-    reply: null,
-    files: [],
-    closed: false,
-    messages: [{ body, time: "۱۰:۱۲", author: "مشتری" }],
-  };
-}
-const clients = ref([
-  {
-    name: "سارا مهرابی",
-    tickets: [
-      make(241, "تغییر نشانی", "فوری", "سلام، امکان تغییر نشانی سفارش هست؟", 0),
-      make(235, "بازهٔ ارسال", "عادی", "چه ساعتی تحویل می‌دهید؟"),
-    ],
-  },
-  {
-    name: "امیر رضایی",
-    tickets: [
-      make(247, "پیگیری پرداخت", "فوری", "پرداخت من هنوز در انتظار است."),
-      make(209, "فاکتور", "عادی", "فاکتور را دریافت کردم.", 0),
-    ],
-  },
-  {
-    name: "لاله کریمی",
-    tickets: [make(228, "موجودی کالا", "عادی", "رنگ سبز موجود است؟")],
-  },
-]);
+const source = defineModel("clients", { default: () => [] });
+const clients = computed(() => source.value.filter((u) => u.tickets?.length));
 const user = ref(clients.value[0]),
-  thread = ref(user.value.tickets[0]);
+  thread = ref(user.value?.tickets[0]);
+watch(clients, (list) => {
+  if (!list.includes(user.value)) user.value = list[0];
+  if (!user.value?.tickets.includes(thread.value))
+    thread.value = user.value?.tickets[0];
+});
 const prop = (k) =>
   computed({ get: () => thread.value[k], set: (v) => (thread.value[k] = v) });
 const text = prop("text"),
@@ -87,8 +68,8 @@ const ordered = computed(() => {
       )
     : list.sort((a, b) => b.updated - a.updated);
 });
-const onlyOpen = ref(false);
-clients.value.at(-1).tickets[0].closed = true;
+const onlyOpen = ref(props.onlyOpen);
+
 const visible = computed(() =>
   clients.value.filter(
     (u) => !onlyOpen.value || u.tickets.some((t) => !t.closed),
@@ -105,9 +86,21 @@ const timers = [];
 const author = (m) => (m.author === "مشتری" ? user.value.name : "پشتیبانی");
 const urls = [];
 let timer;
-function deliver(m) {
+async function deliver(m) {
   busy.value = true;
   m.state = "در حال ارسال";
+  if (!props.preview) {
+    try {
+      if (!props.deliver) throw Error();
+      await props.deliver(thread.value.id, { ...m, files: [...files.value] });
+      m.state = "ارسال شد";
+    } catch {
+      m.state = "ارسال نشد";
+    } finally {
+      busy.value = false;
+    }
+    return;
+  }
   timer = setTimeout(() => {
     busy.value = false;
     m.state = offline.value ? "ارسال نشد" : "ارسال شد";
@@ -150,8 +143,9 @@ onUnmounted(() => {
 });
 </script>
 <template>
-  <div class="suite ticket-desk">
-    <div class="between">
+  <Empty v-if="!thread" title="تیکتی برای نمایش نیست" />
+  <div v-else class="suite ticket-desk">
+    <div v-if="preview" class="between">
       <Tabs
         :model-value="role"
         @update:model-value="changeRole"

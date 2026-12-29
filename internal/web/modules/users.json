@@ -28,6 +28,46 @@
         "tag": "Member",
         "schema": "Member",
         "guide": "members"
+      },
+      {
+        "tag": "CreateMember",
+        "schema": "CreateMember",
+        "guide": "create-panel-member"
+      },
+      {
+        "tag": "ProfileMember",
+        "schema": "ProfileMember",
+        "guide": "profile-panel-member"
+      },
+      {
+        "tag": "AssignableRole",
+        "schema": "AssignableRole",
+        "guide": "assignable-roles"
+      },
+      {
+        "tag": "ApproveMember",
+        "schema": "ApproveMember",
+        "guide": "approve-panel-member"
+      },
+      {
+        "tag": "SuspendMember",
+        "schema": "SuspendMember",
+        "guide": "suspend-panel-member"
+      },
+      {
+        "tag": "ActivateMember",
+        "schema": "ActivateMember",
+        "guide": "activate-panel-member"
+      },
+      {
+        "tag": "RoleMember",
+        "schema": "RoleMember",
+        "guide": "role-panel-member"
+      },
+      {
+        "tag": "PasswordMember",
+        "schema": "PasswordMember",
+        "guide": "password-panel-member"
       }
     ]
   },

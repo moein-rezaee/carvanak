@@ -9,19 +9,25 @@ import {
   Label,
 } from "reka-ui";
 import Glyph from "../Glyph.vue";
-const tags = ref(["سفر", "طبیعت‌گردی"]),
+import { useId } from "vue";
+const uid = useId();
+defineProps({
+  max: { type: Number, default: 8 },
+  label: { type: String, default: "برچسب‌های مطلب" },
+});
+const tags = defineModel({ default: () => [] }),
   error = ref("");
 </script>
 <template>
   <div class="lab-tags">
-    <Label for="entry-tags">برچسب‌های مطلب</Label>
+    <Label :for="uid">{{ label }}</Label>
     <TagsInputRoot
       v-model="tags"
       dir="rtl"
       class="tag-control"
       :delimiter="/[,،]/"
       add-on-paste
-      :max="8"
+      :max="max"
       @invalid="error = 'برچسب تکراری یا بیشتر از حد مجاز است.'"
       @update:model-value="error = ''"
     >
@@ -37,14 +43,15 @@ const tags = ref(["سفر", "طبیعت‌گردی"]),
         /></TagsInputItemDelete>
       </TagsInputItem>
       <TagsInputInput
-        id="entry-tags"
-        aria-label="برچسب‌های مطلب"
-        aria-describedby="tags-help"
+        :id="uid"
+        :aria-label="label"
+        :aria-describedby="uid + '-help'"
         placeholder="افزودن برچسب…"
       />
     </TagsInputRoot>
-    <small id="tags-help" aria-live="polite">{{
-      error || "تا ۸ برچسب با Enter یا ویرگول اضافه کنید."
+    <small :id="uid + '-help'" aria-live="polite">{{
+      error ||
+      "تا " + max.toLocaleString("fa") + " برچسب با Enter یا ویرگول اضافه کنید."
     }}</small>
   </div>
 </template>

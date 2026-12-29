@@ -8,20 +8,28 @@ import (
 	"strings"
 )
 
+type RoleOption struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
+}
 type Member struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Email  string `json:"email"`
-	Phone  string `json:"phone"`
-	Role   string `json:"role"`
-	Status string `json:"status"`
+	Thumbnail []byte `json:"thumbnail,omitempty"`
+	RoleID    string `json:"roleId,omitempty"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Email     string `json:"email"`
+	Phone     string `json:"phone"`
+	Role      string `json:"role"`
+	Status    string `json:"status"`
 }
 type Page struct {
-	Rows  []Member `json:"rows"`
-	Total int      `json:"total"`
-	Roles []string `json:"roles"`
+	Assignable []RoleOption `json:"assignable"`
+	Rows       []Member     `json:"rows"`
+	Total      int          `json:"total"`
+	Roles      []string     `json:"roles"`
 }
 type Query struct {
+	ID                    string
 	Search                string
 	Roles, Statuses, Sort []string
 	Page, Size            int

@@ -149,8 +149,7 @@ body[data-mode="admin"] {
   width: auto;
 }
 .op :focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+  background:var(--primary-soft);
 }
 .op-actions {
   display: flex;
@@ -237,8 +236,7 @@ body[data-mode="admin"] {
 }
 .op button:focus-visible,
 .workbar a:focus-visible {
-  outline: 3px solid #e8ab26;
-  outline-offset: 3px;
+  background:var(--primary-soft);text-decoration:underline;
 }
 .op summary small {
   font-weight: 400;
@@ -887,7 +885,7 @@ body[data-mode=admin] #app .module-index .dt a{background:var(--info-soft);color
 .portrait-editor .staff-photo {inline-size:64px;block-size:64px}
 .library .file-actions button,.queued-files button,.portrait-editor button {width:auto;min-height:34px;padding-inline:.8rem}
 .queued-files button bdi {max-inline-size:min(12rem,48vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.library .asset[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px}
+.library .asset[aria-pressed=true] {background:var(--primary-soft);color:var(--primary-text)}
 .history article a[download] {display:block;padding-block:.3rem}
 .inbox .drop-file:has(.queued-files) {flex-wrap:wrap;max-width:100%}
 .inbox .queued-files {flex-basis:100%}
@@ -1501,7 +1499,7 @@ body[data-mode=admin].ds-v1 nav.workbar a[aria-current]:hover {background:var(--
 .ds-v1 #overview .dash-title a {background:var(--primary-soft);color:var(--primary-text)}
 .ds-v1 #overview .dash-title a:is(:hover,:focus-visible) {background:var(--hover);color:var(--ink)}
 .ds-v1 #overview .amount-heading strong {color:var(--primary-text)}
-.ds-v1 #overview .amount-bars button:focus-visible {outline:2px solid var(--focus);outline-offset:-2px}
+.ds-v1 #overview .amount-bars button:focus-visible {background:var(--primary-soft)}
 .ds-v1 #overview .latest th {background:var(--soft);border:0}
 .ds-v1 #overview .latest td {padding-block:7px}
 .ds-v1 #overview .latest tr:hover td {background:var(--soft)}
@@ -1517,7 +1515,7 @@ body[data-mode=admin].ds-v1 nav.workbar .sign-out:is(:hover,:focus-visible) {
  background:var(--danger);color:var(--danger-on);
 }
 body[data-mode=admin].ds-v1 #overview .amount-bars button:focus-visible {
- outline:2px solid var(--focus)!important;
+ background:var(--primary-soft);
 }
 .ds-v1 #overview .dashboard-empty {min-block-size:260px;justify-content:center}
 .ds-v1 #overview .dashboard-empty svg {color:var(--primary-text);margin-block-end:6px}

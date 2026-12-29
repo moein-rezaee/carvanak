@@ -39,7 +39,7 @@ func renderFrame(w http.ResponseWriter, s identity.Shop, mode string, status int
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+	w.Header().Set("Content-Security-Policy", documentPolicy(mode == "admin"))
 	if status >= 400 {
 		w.Header().Set("X-Carvanak-Status", mode)
 	}

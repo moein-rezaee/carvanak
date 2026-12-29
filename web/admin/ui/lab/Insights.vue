@@ -1,5 +1,5 @@
 <script setup>
-import ChartPoint from "../ChartPoint.vue";
+import SeriesChart from "../SeriesChart.vue";
 import MetricCard from "../MetricCard.vue";
 import { ref, computed } from "vue";
 import { ProgressRoot, ProgressIndicator } from "reka-ui";
@@ -47,33 +47,7 @@ const cards = [
         >{{ days[day] }} · <b>{{ fa(data[day]) }}</b>
         {{ metric ? "سفارش" : "میلیون تومان" }}</output
       >
-      <div class="plot" dir="ltr">
-        <svg
-          v-if="!mode"
-          viewBox="0 0 700 200"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <polyline
-            fill="none"
-            stroke="currentColor"
-            stroke-width="3"
-            :points="
-              data
-                .map((v, i) =>
-                  [50 + i * 100, 200 - (180 * v) / Math.max(...data)].join(','),
-                )
-                .join(' ')
-            "
-          />
-        </svg>
-        <ChartPoint
-          v-for="(v, i) in data" :key="i"
-          :label="days[i] + ' ' + fa(v)" :selected="day === i"
-          :bar="Boolean(mode)" :percent="90 * v / Math.max(1, ...data)"
-          @focus="day = i" @mouseenter="day = i" @click="day = i"
-        >{{ days[i] }}</ChartPoint>
-      </div>
+      <SeriesChart v-model="day" :data="data" :days="days" :mode="mode" />
     </template>
     <template v-else-if="id === 'stats'">
       <Tabs

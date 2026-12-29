@@ -1,4 +1,8 @@
 <script setup>
+import { useId } from "vue";
+const formId = useId();
+import { defaults } from "./MediaDesk.options.js";
+
 import { ref, computed, onUnmounted, watch } from "vue";
 import SearchBox from "../SearchBox.vue";
 import UploadDemo from "./UploadDemo.vue";
@@ -24,30 +28,24 @@ import Tabs from "./Tabs.vue";
 import { normalize } from "../normalize";
 const props = defineProps({
   id: String,
+  preview: Boolean,
+  manage: { type: Boolean, default: true },
+  view: { type: Number, default: defaults.view },
+  multiple: { type: Boolean, default: defaults.multiple },
   columns: {
     type: Number,
-    default: 3,
+    default: defaults.columns,
     validator: (n) => [1, 2, 3].includes(n),
   },
 });
 
 const picker = props.id === "media";
-const folders = ref(["محصولات", "تجهیزات", "اسناد"]);
-const list = ref(
-  ["چادر", "کوله", "کفش", "قمقمه", "فانوس", "کیسه خواب"].map((name, i) => ({
-    name,
-    url: "assets/" + i + ".webp",
-    alt: name,
-    ext: "webp",
-    size: [21668, 21822, 25102, 5828, 16058, 18706][i],
-    folder: folders.value[i % 2],
-    type: "image",
-  })),
-);
-const mode = ref(0),
-  management = ref(!picker),
-  multi = ref(true),
-  selection = ref([]),
+const folders = defineModel("folders", { default: () => [] });
+const list = defineModel("files", { default: () => [] });
+const mode = ref(props.view),
+  management = ref(!picker && props.manage),
+  multi = ref(props.multiple),
+  selection = defineModel({ default: () => [] }),
   pending = ref([]),
   more = ref(false),
   dialog = ref(false),
@@ -112,7 +110,7 @@ const adding = ref(false),
 const extensions =
   ".png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.wav,.pdf,.zip,.txt,.docx,.xlsx";
 watch(adding, (open) => {
-  if (open) destination.value = folder.value || "اسناد";
+  if (open) destination.value = folder.value || folders.value.at(-1) || "";
 });
 function add(file, targetFolder) {
   const ext = file.name.split(".").pop().toLowerCase();
@@ -151,10 +149,12 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
 <template>
   <div class="suite library">
     <div class="media-tools">
-      <Choice v-if="picker" kind="switch" v-model="multi"
+      <Choice v-if="preview && picker" kind="switch" v-model="multi"
         >انتخاب چندتایی</Choice
       >
-      <Choice v-else kind="switch" v-model="management">امکانات مدیریت</Choice>
+      <Choice v-else-if="preview" kind="switch" v-model="management"
+        >امکانات مدیریت</Choice
+      >
       <Tabs v-model="mode" :items="['کارت', 'فهرست']" label="نمای رسانه" />
     </div>
     <template v-if="picker">
@@ -278,7 +278,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
       ><bdi dir="ltr">{{ total }}</bdi>
     </div>
     <Overlay v-model="creating" title="ساخت پوشه">
-      <form id="media-create-folder" @submit.prevent="create">
+      <form :id="formId" @submit.prevent="create">
         <Field
           label="نام پوشه"
           v-model="folderName"
@@ -290,7 +290,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
       <template #footer
         ><Button
           type="submit"
-          form="media-create-folder"
+          :form="formId"
           tone="success"
           :disabled="!folderName.trim() || duplicate"
           >ساخت پوشه</Button
@@ -308,6 +308,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
           >
         </div>
         <UploadDemo
+          :preview="preview"
           automatic
           :extensions="extensions"
           :max-m-b="64"

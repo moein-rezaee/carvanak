@@ -1,11 +1,13 @@
 <script setup>
+import {defaults} from "./Toast.options.js";
+
 import {
   ToastRoot,
   ToastViewport,
   ToastClose,
   ToastDescription,
 } from "reka-ui";
-defineProps({ message: String, tone: String, duration: Number });
+defineProps({ message: String, tone: {type:String,default:defaults.tone}, duration: {type:Number,default:defaults.duration} });
 defineEmits(["dismiss"]);
 </script>
 <template>

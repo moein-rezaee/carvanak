@@ -1,0 +1,22 @@
+.upload-demo {width:min(100%,520px);display:grid;gap:12px;font-size:14px;min-width:0}
+.upload-demo p {margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.upload-demo small {display:block;color:var(--muted)}
+:is(#lab,.lab-dialog) button.upload-zone {display:grid;justify-items:center;gap:6px;padding:20px;background:var(--soft);color:var(--ink);height:auto}
+:is(#lab,.lab-dialog) button.upload-zone:is(.over,:hover) {background:var(--primary-soft)}
+.upload-zone svg {color:var(--primary-text)}
+.upload-demo article {display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;overflow-wrap:anywhere}
+.upload-demo img {width:44px;height:44px;object-fit:cover;border-radius:8px}
+.upload-demo [role=progressbar] {height:5px;margin-block:5px;background:var(--line);border-radius:8px;overflow:hidden}
+.upload-demo [role=progressbar]>div {height:100%;background:var(--primary)}
+.upload-demo [data-state=done] [role=status] {color:var(--success-text)}
+.upload-demo [data-state=failed] [role=status],.upload-demo [role=alert] {color:var(--danger-text)}
+:is(#lab,.lab-dialog) button.upload-zone .lab-result {margin:0;padding:0;gap:6px}
+.upload-zone .lab-result svg {height:62px}
+.media-import .upload-zone {border-radius:var(--lab-radius);font:inherit}
+.media-import .upload-demo article {grid-template-columns:44px minmax(0,1fr)}
+.media-import .upload-demo .between {display:flex;justify-content:space-between;align-items:center}
+
+.upload-demo {min-width:0;width:100%;display:grid;gap:12px}
+.upload-demo .upload-zone {border-radius:var(--lab-radius,8px);font:inherit}
+.upload-demo .between {display:flex;justify-content:space-between}
+.upload-demo.single article {grid-template-columns:44px minmax(0,1fr)}

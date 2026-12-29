@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onUnmounted, ref, watchEffect } from "vue";
 import { Breadcrumb } from "./ui/parts.js";
+import Button from "./ui/Button.vue";
 import Frame from "./ui/Frame.vue";
 import Glyph from "./ui/Glyph.vue";
 const fa = document.documentElement.lang === "fa";
@@ -52,6 +53,11 @@ async function logout() {
   } catch {}
   failed.value = true;
   busy.value = false;
+}
+function openDocs(module, dark) {
+  window.location.assign(
+    "/admin/docs/" + encodeURIComponent(module) + (dark ? "?mode=dark" : ""),
+  );
 }
 </script>
 <template>
@@ -112,25 +118,37 @@ async function logout() {
     <div class="heading">
       <h1>{{ title }}</h1>
     </div>
-    <Breadcrumb
-      :label="t('مسیر صفحه', 'Breadcrumb')"
-      :items="[
-        { text: t('پنل مدیریت', 'Administration'), href: '/admin' },
-        { text: title },
-      ]"
-    />
-    <template v-if="current">
-      <a
-        class="guide"
-        :href="'/admin/docs/' + current.module + (dark ? '?mode=dark' : '')"
-        >Scalar</a
+    <div class="between page-path">
+      <Breadcrumb
+        :label="t('مسیر صفحه', 'Breadcrumb')"
+        :items="[
+          { text: t('پنل مدیریت', 'Administration'), href: '/admin' },
+          { text: title },
+        ]"
+      />
+      <Button
+        v-if="current"
+        size="sm"
+        tone="info"
+        variant="soft"
+        @click="openDocs(current.module, dark)"
       >
+        <template #icon><Glyph name="clipboard-list" /></template>Scalar
+      </Button>
+    </div>
+    <template v-if="current">
       <component :is="current.component" :key="current.page" />
     </template>
   </Frame>
 </template>
 
 <style scoped>
+.page-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .sign-out:enabled:hover {
   color: var(--danger-text);
 }

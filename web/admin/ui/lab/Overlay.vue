@@ -1,4 +1,6 @@
 <script setup>
+import {defaults} from "./Overlay.options.js";
+
 import {
   DialogRoot,
   DialogPortal,
@@ -9,10 +11,10 @@ import {
 } from "reka-ui";
 defineProps({
   title: String,
-  drawer: Boolean,
-  header: { type: Boolean, default: true },
-  close: { type: Boolean, default: true },
-  footer: { type: Boolean, default: true },
+  drawer: {type:Boolean,default:defaults.drawer},
+  header: { type: Boolean, default: defaults.header },
+  close: { type: Boolean, default: defaults.close },
+  footer: { type: Boolean, default: defaults.footer },
   label: { type: String, default: "پنجره" },
 });
 const open = defineModel();

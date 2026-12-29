@@ -1,0 +1,6 @@
+@import "../../../preview/lab-combo.css";
+#lab .dt-primary .ck-search:focus-within,#lab .lab-anchor input:focus {border:0;box-shadow:none;outline:none}
+#lab .lab-caption {color:var(--muted);font-size:13px}
+.lab-page-options [role=option] {justify-content:center}
+.lab-popup [role=option]:has(.option-check) {justify-content:start;gap:8px}
+.lab-popup .option-check {pointer-events:none;min-height:18px;flex:none}

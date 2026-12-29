@@ -1,4 +1,6 @@
 <script setup>
+import {defaults} from "./ComboBox.options.js";
+
 import { computed, ref, onMounted } from "vue";
 import {
   CheckboxRoot,
@@ -21,16 +23,16 @@ const props = defineProps({
   showLabel: Boolean,
   label: String,
   options: Array,
-  searchable: Boolean,
-  multiple: Boolean,
-  grouped: Boolean,
-  clearable: Boolean,
+  searchable: {type:Boolean,default:defaults.searchable},
+  multiple: {type:Boolean,default:defaults.multiple},
+  grouped: {type:Boolean,default:defaults.grouped},
+  clearable: {type:Boolean,default:defaults.clearable},
   disabled: Boolean,
   required: Boolean,
   loading: Boolean,
   max: Number,
   navigation: Boolean,
-  placeholder: { default: "انتخاب کنید" },
+  placeholder: { default: defaults.placeholder },
 });
 const anchor = ref();
 const compact = ref(false);

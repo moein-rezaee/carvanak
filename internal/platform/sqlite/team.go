@@ -147,13 +147,20 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 		// Do not reveal registered addresses or replace an existing account.
 		var taken bool
 		if e = tx.QueryRowContext(c, "SELECT EXISTS(SELECT 1 FROM identity_members WHERE email=?) OR EXISTS(SELECT 1 FROM identity_owner WHERE lower(email)=?)", m.Email, m.Email).Scan(&taken); e != nil || taken {
+			if taken && m.Active {
+				return identity.Invalid
+			}
 			return e
 		}
-		if _, e = tx.ExecContext(c, "INSERT INTO identity_roles VALUES(?, 'بدون دسترسی', '[]') ON CONFLICT(id) DO NOTHING", m.Role); e != nil {
-			return e
-		}
-		var scopes string
-		if e = tx.QueryRowContext(c, "SELECT scopes FROM identity_roles WHERE id=?", m.Role).Scan(&scopes); e != nil || scopes != "[]" {
+		if !m.Active {
+			if _, e = tx.ExecContext(c, "INSERT INTO identity_roles VALUES(?, 'بدون دسترسی', '[]') ON CONFLICT(id) DO NOTHING", m.Role); e != nil {
+				return e
+			}
+			var scopes string
+			if e = tx.QueryRowContext(c, "SELECT scopes FROM identity_roles WHERE id=?", m.Role).Scan(&scopes); e != nil || scopes != "[]" {
+				return identity.Invalid
+			}
+		} else if m.Role == identity.UnassignedRole {
 			return identity.Invalid
 		}
 		if _, e = tx.ExecContext(c, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?)", m.ID, name, phone); e != nil {
@@ -185,8 +192,11 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 		}
 	}
 	// Marker, profile, membership and session invalidation commit together.
-	if name != "" {
-		if m.Active || m.Role != identity.UnassignedRole || n != 0 {
+	if name != "" && n != 0 {
+		return identity.Invalid
+	}
+	if name != "" && !m.Active {
+		if m.Role != identity.UnassignedRole || n != 0 {
 			return identity.Invalid
 		}
 		_, e = tx.ExecContext(c, "INSERT INTO identity_pending_members(member) VALUES(?)", m.ID)
@@ -195,6 +205,11 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 	}
 	if e != nil {
 		return e
+	}
+	if name != "" && m.Active {
+		if _, e = tx.ExecContext(c, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users.create "+m.ID); e != nil {
+			return e
+		}
 	}
 	return commitMemberChange(c, tx, m.ID)
 }
@@ -263,18 +278,7 @@ func (d DB) SaveStaffCard(ctx context.Context, id string, v identity.StaffCard) 
 		return e
 	}
 	defer tx.Rollback()
-	if v.Portrait != nil {
-		if len(*v.Portrait) == 0 {
-			_, e = tx.ExecContext(ctx, "DELETE FROM identity_portraits WHERE actor=?", id)
-		} else {
-			_, e = tx.ExecContext(ctx, "INSERT INTO identity_portraits(actor,jpeg) VALUES(?,?) ON CONFLICT(actor) DO UPDATE SET jpeg=excluded.jpeg", id, *v.Portrait)
-		}
-		if e != nil {
-			return e
-		}
-	}
-	_, e = tx.ExecContext(ctx, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?) ON CONFLICT(actor) DO UPDATE SET name=excluded.name,phone=excluded.phone", id, v.Name, v.Phone)
-	if e != nil {
+	if e = writeCard(ctx, tx, id, v); e != nil {
 		return e
 	}
 	return tx.Commit()
@@ -336,4 +340,69 @@ func (d DB) EligibleStaff(ctx context.Context, scope, id string) ([]identity.Can
 		out = append(out, v)
 	}
 	return out, rows.Err()
+}
+
+// Compare the displayed membership before applying one change. Never upsert a member.
+func (d DB) ApplyStaffAction(ctx context.Context, a identity.StaffAction, secret identity.Owner) error {
+	tx, e := d.BeginTx(ctx, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	var current string
+	e = tx.QueryRowContext(ctx, "SELECT "+memberStatusSQL+" FROM identity_members m LEFT JOIN identity_pending_members p ON p.member=m.id WHERE m.id=? AND m.role=?", a.ID, a.RoleID).Scan(&current)
+	if e != nil {
+		return e
+	}
+	if current != a.Status {
+		return sql.ErrNoRows
+	}
+	switch a.Action {
+	case "profile":
+		e = writeCard(ctx, tx, a.ID, identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait})
+	case "password":
+		e = replaceCredential(ctx, tx, a.ID, secret)
+	case "suspend":
+		_, e = tx.ExecContext(ctx, "UPDATE identity_members SET active=0 WHERE id=?", a.ID)
+	case "approve", "activate", "role":
+		var role string
+		if e = tx.QueryRowContext(ctx, "SELECT id FROM identity_roles WHERE id=?", a.NextRole).Scan(&role); e != nil {
+			return e
+		}
+		_, e = tx.ExecContext(ctx, "UPDATE identity_members SET role=?,active=? WHERE id=?", role, a.Action != "role" || current == "active", a.ID)
+		if e == nil && a.Action == "approve" {
+			_, e = tx.ExecContext(ctx, "DELETE FROM identity_pending_members WHERE member=?", a.ID)
+		}
+	default:
+		return identity.Invalid
+	}
+	if e != nil {
+		return e
+	}
+	if _, e = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users."+a.Action+" "+a.ID); e != nil {
+		return e
+	}
+	if a.Action == "profile" {
+		return tx.Commit()
+	}
+	return commitMemberChange(ctx, tx, a.ID)
+}
+
+func writeCard(ctx context.Context, tx *sql.Tx, id string, v identity.StaffCard) error {
+	var e error
+	if v.Portrait != nil {
+		if len(*v.Portrait) == 0 {
+			_, e = tx.ExecContext(ctx, "DELETE FROM identity_portraits WHERE actor=?", id)
+		} else {
+			_, e = tx.ExecContext(ctx, "INSERT INTO identity_portraits(actor,jpeg) VALUES(?,?) ON CONFLICT(actor) DO UPDATE SET jpeg=excluded.jpeg", id, *v.Portrait)
+		}
+		if e != nil {
+			return e
+		}
+	}
+	_, e = tx.ExecContext(ctx, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?) ON CONFLICT(actor) DO UPDATE SET name=excluded.name,phone=excluded.phone", id, v.Name, v.Phone)
+	if e != nil {
+		return e
+	}
+	return nil
 }

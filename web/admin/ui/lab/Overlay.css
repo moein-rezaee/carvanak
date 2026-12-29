@@ -1,0 +1,18 @@
+.lab-mask {position:fixed;inset:0;background:#11111b66;z-index:100}
+.lab-dialog {position:fixed;inset:0;margin:auto;width:min(420px,90vw);height:fit-content;max-height:92dvh;overflow:auto;padding:20px;display:grid;gap:16px}
+.lab-dialog h2 {font-size:16px}
+.lab-drawer {margin:0 auto 0 0;height:100dvh;max-height:100dvh;border-radius:0;align-content:start}
+.dialog-options .row,.dialog-head,.dialog-actions,.thread-head,.thread-sort,.sender {display:flex;align-items:center;gap:10px}
+.lab-dialog,.lab-confirm {display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding:22px}
+.lab-dialog {display:flex;flex-direction:column}
+.dialog-body {display:grid;gap:14px;min-height:0;overflow:auto;overflow-wrap:anywhere}
+.dialog-body>.btn,.dialog-body>.ck-button,.library-body>.ck-button {justify-self:end;width:fit-content}
+.dialog-head,.thread-head,.thread-sort {justify-content:space-between}
+.dialog-head button {margin-inline-start:auto;width:30px;height:30px;color:var(--muted);font-size:20px}
+.dialog-head button:hover {background:var(--hover)}
+.dialog-actions {justify-content:flex-end;flex-wrap:wrap}
+.dialog-actions .ck-button {flex:none}
+.dialog-actions .ck-button:not([aria-label]) {width:fit-content}
+.dialog-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:is(.lab-confirm,.lab-dialog) :is(p,h2) {margin:0;line-height:1.9}
+.lab-confirm p,.dialog-body>p {color:var(--muted)}

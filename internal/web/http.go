@@ -472,12 +472,16 @@ func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, 
 		}
 	}
 	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		policy := "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
-		if r.URL.Path == "/admin" {
-			policy += "; img-src 'self' data:"
-		}
-		w.Header().Set("Content-Security-Policy", policy)
+		w.Header().Set("Content-Security-Policy", documentPolicy(r.URL.Path == "/admin"))
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		mux.ServeHTTP(w, r)
 	}))
+}
+
+func documentPolicy(admin bool) string {
+	policy := "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+	if admin {
+		policy += "; img-src 'self' data:"
+	}
+	return policy
 }

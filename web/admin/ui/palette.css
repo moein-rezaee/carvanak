@@ -119,3 +119,19 @@ body.dark .ds-v1, body.dark.ds-v1 {
   --accent-text: #F9D789;
   --accent-on: #19191E;
 }
+
+/* Keep focus visible without changing control geometry, including teleports. */
+@media (forced-colors: none) {
+  .ds-v1 :focus {
+    outline: none !important;
+  }
+  .ds-v1 :is(button,a,summary,[tabindex],[role=option]):focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    background-image: linear-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 0 0) !important;
+  }
+  .ds-v1 :is(input,textarea,select):focus-visible {
+    caret-color: var(--primary-text);
+    background-color: color-mix(in srgb,var(--ink) 10%,var(--soft));
+  }
+}

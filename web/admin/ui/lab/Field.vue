@@ -52,7 +52,7 @@ const id = useId();
       v-show="error || help || counter"
       :id="id + '-hint'"
       :class="{ 'ck-error': error }"
-      aria-live="polite"
+      :role="error ? 'alert' : help ? 'status' : undefined"
       ><slot v-if="!error && help" name="hintIcon" />{{ error || help
       }}<span v-if="counter && !error && $attrs.maxlength">
         {{ String(value ?? "").length }} از {{ $attrs.maxlength }} نویسه</span

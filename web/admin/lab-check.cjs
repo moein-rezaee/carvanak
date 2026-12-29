@@ -874,8 +874,8 @@ async function run() {
               break;
             }
             case "tags": {
-              await find("#entry-tags").fill("کمپینگ");
-              await find("#entry-tags").press("Enter");
+              await find(".tag-control input").fill("کمپینگ");
+              await find(".tag-control input").press("Enter");
               await click('[aria-label="حذف کمپینگ"]');
               assert.equal(await find(".tag-chip").count(), 2);
               break;
@@ -954,7 +954,7 @@ async function run() {
               );
               assert.ok(
                 await form
-                  .locator(".sample-input:has(#lab-count)")
+                  .locator(".sample-input.ck-number")
                   .evaluate((el) => {
                     const box = el.getBoundingClientRect();
                     const buttons = [...el.querySelectorAll("button")]
@@ -1471,10 +1471,10 @@ async function run() {
           ),
         );
         assert.equal(await find("select:visible").count(), 0);
-        await click("#tone .lab-anchor button");
+        await click("#tone .lab-anchor button[aria-label=گزینه‌ها]");
         await find("[role=option]").filter({ hasText: "موفق" }).click();
         await find(".variants [data-tone=success]").first().waitFor();
-        await click("#tone .lab-anchor button");
+        await click("#tone .lab-anchor button[aria-label=گزینه‌ها]");
         await page.keyboard.press("Home");
         await page.keyboard.press("Enter");
         await find(".variants [data-tone=primary]").first().waitFor();

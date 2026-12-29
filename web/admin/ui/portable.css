@@ -1,0 +1,9 @@
+@import "../../preview/tokens.css";
+@import "./controls.css";
+@import "./table.css";
+@import "../../preview/lab.css";
+@import "../../preview/workspace.css";
+@import "../../preview/admin-palette.css";
+
+/* Table UA rules can reset inherited colour in embedded documents. */
+.ck-root .dt table {color:var(--ink);font-family:inherit}

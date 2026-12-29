@@ -1,3 +1,8 @@
+@import "./lab/ComboBox.css";
+@import "./lab/Overlay.css";
+@import "./lab/TableFilters.css";
+@import "./lab/Pagination.css";
+@import "./lab/DataTable.css";
 .dt-lab,
 .dt {
   min-width: 0;
@@ -134,12 +139,12 @@
 .dt th.dt-pin {
   z-index: 3;
 }
-.dt td button {
+.dt td button:not(.ck-button) {
   width: 30px;
   min-height: 30px;
   border-radius: 9px;
 }
-.dt td button:hover {
+.dt td button:not(.ck-button):hover {
   background: var(--tint);
 }
 .dt tr:hover td {
@@ -301,7 +306,7 @@
   .dt-tools .btn {
     min-height: 40px;
   }
-  .dt td button {
+  .dt td button:not(.ck-button) {
     min-height: 38px;
   }
 }

@@ -21,21 +21,315 @@
             "type": "string"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 90
           },
           "phone": {
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
           },
           "role": {
             "type": "string"
           },
           "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "pending",
+              "disabled"
+            ]
+          },
+          "thumbnail": {
+            "type": "string",
+            "format": "byte"
+          },
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "email",
+          "role",
+          "status"
+        ]
+      },
+      "CreateMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90,
+            "pattern": "\\S"
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90,
+            "pattern": "\\S"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^09[0-9]{9}$"
+          },
+          "nextRole": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 12,
+            "maxLength": 256,
+            "description": "At least 12 characters, at most 256 UTF-8 bytes. Enter the same value twice."
+          },
+          "confirmation": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 12,
+            "maxLength": 256,
+            "description": "At least 12 characters, at most 256 UTF-8 bytes. Enter the same value twice."
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "nextRole",
+          "password",
+          "confirmation"
+        ]
+      },
+      "ProfileMember": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "roleId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "pending",
+                  "disabled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "\\S"
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^(09[0-9]{9})?$"
+              },
+              "portrait": {
+                "type": "string",
+                "format": "byte",
+                "description": "Square JPEG up to 320px and 128 KiB. Omit to keep, empty string to remove."
+              }
+            },
+            "required": [
+              "roleId",
+              "status",
+              "name",
+              "phone"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "\\S"
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^(09[0-9]{9})?$"
+              },
+              "portrait": {
+                "type": "string",
+                "format": "byte",
+                "description": "Square JPEG up to 320px and 128 KiB. Omit to keep, empty string to remove."
+              }
+            },
+            "required": [
+              "name",
+              "phone"
+            ]
+          }
+        ]
+      },
+      "AssignableRole": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
             "type": "string"
           }
         }
+      },
+      "ApproveMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "nextRole": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "roleId",
+          "status",
+          "nextRole"
+        ]
+      },
+      "SuspendMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active"
+            ]
+          }
+        },
+        "required": [
+          "roleId",
+          "status"
+        ]
+      },
+      "ActivateMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "disabled"
+            ]
+          },
+          "nextRole": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "roleId",
+          "status",
+          "nextRole"
+        ]
+      },
+      "RoleMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          },
+          "nextRole": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "roleId",
+          "status",
+          "nextRole"
+        ]
+      },
+      "PasswordMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 12,
+            "maxLength": 256,
+            "description": "At least 12 characters, at most 256 UTF-8 bytes. Enter the same value twice."
+          },
+          "confirmation": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 12,
+            "maxLength": 256,
+            "description": "At least 12 characters, at most 256 UTF-8 bytes. Enter the same value twice."
+          }
+        },
+        "required": [
+          "roleId",
+          "status",
+          "password",
+          "confirmation"
+        ]
       }
     }
   },
@@ -75,13 +369,28 @@
                     },
                     "total": {
                       "type": "integer"
+                    },
+                    "assignable": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 },
                 "example": {
                   "rows": [],
                   "roles": [],
-                  "total": 0
+                  "total": 0,
+                  "assignable": []
                 }
               }
             }
@@ -106,6 +415,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
+              "default": 1,
               "maximum": 1000000
             }
           },
@@ -160,6 +470,595 @@
             }
           }
         ]
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "create-panel-member",
+        "summary": "Create active panel member",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "tags": [
+          "CreateMember"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMember"
+              },
+              "example": {
+                "firstName": "سارا",
+                "lastName": "پارسایی",
+                "email": "sara@example.org",
+                "phone": "09123456789",
+                "nextRole": "b73351ea-3a4b-44fa-9f48-ba00312110ad",
+                "password": "<replace-with-a-private-password>",
+                "confirmation": "<replace-with-a-private-password>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Invalid command"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "409": {
+            "description": "Stale membership"
+          }
+        }
+      }
+    },
+    "/admin/api/modules/users/members/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "panel-member-details",
+        "summary": "View member or owner",
+        "tags": [
+          "Member"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
+              "type": "string"
+            },
+            "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "View member or owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "404": {
+            "description": "Member not found"
+          }
+        }
+      },
+      "patch": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "profile-panel-member",
+        "summary": "Edit profile and portrait",
+        "description": "Use owner as id for the owner and omit status and roleId. Email is read-only.",
+        "tags": [
+          "ProfileMember"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
+              "type": "string"
+            },
+            "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileMember"
+              },
+              "example": {
+                "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                "status": "active",
+                "name": "سارا پارسایی",
+                "phone": "09123456789"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Invalid command"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "409": {
+            "description": "Stale membership"
+          }
+        }
+      }
+    },
+    "/admin/api/modules/users/assignable-roles": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "assignable-roles",
+        "summary": "List assignable IAM roles",
+        "tags": [
+          "AssignableRole"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List assignable IAM roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignableRole"
+                  }
+                },
+                "example": [
+                  {
+                    "label": "اپراتور",
+                    "value": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "404": {
+            "description": "Member not found"
+          }
+        }
+      }
+    },
+    "/admin/api/modules/users/members/{id}/approve": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "approve-panel-member",
+        "summary": "Approve pending registration",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "tags": [
+          "ApproveMember"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
+              "type": "string"
+            },
+            "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveMember"
+              },
+              "example": {
+                "roleId": "9ca502ee-2867-4e16-bd8a-9b126342908c",
+                "status": "pending",
+                "nextRole": "b73351ea-3a4b-44fa-9f48-ba00312110ad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Invalid command"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "409": {
+            "description": "Stale membership"
+          }
+        }
+      }
+    },
+    "/admin/api/modules/users/members/{id}/suspend": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "suspend-panel-member",
+        "summary": "Suspend member and revoke sessions",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "tags": [
+          "SuspendMember"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
+              "type": "string"
+            },
+            "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendMember"
+              },
+              "example": {
+                "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                "status": "active"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Invalid command"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "409": {
+            "description": "Stale membership"
+          }
+        }
+      }
+    },
+    "/admin/api/modules/users/members/{id}/activate": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "activate-panel-member",
+        "summary": "Reactivate disabled member",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "tags": [
+          "ActivateMember"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
+              "type": "string"
+            },
+            "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivateMember"
+              },
+              "example": {
+                "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                "status": "disabled",
+                "nextRole": "b73351ea-3a4b-44fa-9f48-ba00312110ad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Invalid command"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "409": {
+            "description": "Stale membership"
+          }
+        }
+      }
+    },
+    "/admin/api/modules/users/members/{id}/role": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "role-panel-member",
+        "summary": "Change role and revoke sessions",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "tags": [
+          "RoleMember"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
+              "type": "string"
+            },
+            "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleMember"
+              },
+              "example": {
+                "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                "status": "active",
+                "nextRole": "b73351ea-3a4b-44fa-9f48-ba00312110ad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Invalid command"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "409": {
+            "description": "Stale membership"
+          }
+        }
+      }
+    },
+    "/admin/api/modules/users/members/{id}/password": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "owner",
+        "operationId": "password-panel-member",
+        "summary": "Reset local password and revoke sessions",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "tags": [
+          "PasswordMember"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
+              "type": "string"
+            },
+            "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordMember"
+              },
+              "example": {
+                "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                "status": "active",
+                "password": "<replace-with-a-private-password>",
+                "confirmation": "<replace-with-a-private-password>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Invalid command"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Owner only"
+          },
+          "409": {
+            "description": "Stale membership"
+          }
+        }
       }
     }
   }

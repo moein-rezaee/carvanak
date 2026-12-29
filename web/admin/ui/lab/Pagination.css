@@ -1,0 +1,10 @@
+#lab .lab-pages {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#lab .lab-pages button {min-width:32px;height:32px;padding:0;display:grid;place-items:center;background:var(--soft);color:var(--ink);border:0;border-radius:8px}
+#lab .lab-pages button[data-selected] {background:var(--primary-soft);color:var(--primary-text)}
+.lab-pages [aria-label="قبلی"] svg {transform:rotate(180deg)}
+#lab .lab-pages button:enabled:hover {background:var(--hover)}
+#lab .lab-pages button:disabled {opacity:.5}
+#lab .lab-pages button svg {width:17px;height:17px;transform:none}
+#lab .lab-pages :dir(rtl):is([aria-label="اول"],[aria-label="قبلی"]) svg,
+#lab .lab-pages :dir(ltr):is([aria-label="آخر"],[aria-label="بعدی"]) svg {transform:rotate(180deg)}
+#lab .dt .dt-foot .lab-pages button {min-inline-size:32px;min-block-size:32px;block-size:32px;padding:0}

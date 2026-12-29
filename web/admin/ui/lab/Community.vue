@@ -5,43 +5,16 @@ import Glyph from "../Glyph.vue";
 import Empty from "./Empty.vue";
 import Overlay from "./Overlay.vue";
 
-defineProps({ id: String });
+defineProps({
+  id: String,
+  title: { type: String, default: "دیدگاه‌ها" },
+  maxLength: { type: Number, default: 500 },
+  dismissible: { type: Boolean, default: true },
+});
 const text = ref(""),
   reply = ref(""),
-  comments = ref([
-    {
-      body: "ارسال به شیراز چند روز طول می‌کشد؟",
-      author: "سارا",
-      avatar: "assets/comment-avatar.svg",
-      answers: [],
-    },
-  ]);
-const alerts = ref([
-  {
-    tone: "success",
-    icon: "circle-check",
-    name: "سفارش ارسال شد",
-    body: "سفارش ۲۴۱ به پست تحویل داده شد.",
-  },
-  {
-    tone: "info",
-    icon: "messages-square",
-    name: "پاسخ جدید پشتیبانی",
-    body: "درخواست تغییر نشانی تأیید شد.",
-  },
-  {
-    tone: "warning",
-    icon: "clock",
-    name: "موجودی رو به پایان",
-    body: "تنها دو عدد کوله در انبار باقی مانده است.",
-  },
-  {
-    tone: "danger",
-    icon: "circle-alert",
-    name: "خطای پرداخت",
-    body: "پرداخت سفارش ۲۳۵ انجام نشد. وضعیت تراکنش را بررسی کنید.",
-  },
-]);
+  comments = defineModel("comments", { default: () => [] }),
+  alerts = defineModel("alerts", { default: () => [] });
 const selected = ref(null),
   open = ref(false);
 function read() {
@@ -105,6 +78,7 @@ function read() {
             ><small>{{ a.body }}</small></span
           ><small>{{ a.read ? "خوانده شد" : "جدید" }}</small></button
         ><button
+          v-if="dismissible"
           class="dismiss-alert"
           :aria-label="'بستن اعلان ' + a.name"
           @click="alerts = alerts.filter((item) => item !== a)"
@@ -117,7 +91,7 @@ function read() {
       >
     </template>
     <template v-else
-      ><b>دیدگاه‌های محصول · چادر مسافرتی</b>
+      ><b>{{ title }}</b>
       <form
         class="row"
         @submit.prevent="
@@ -129,7 +103,7 @@ function read() {
           aria-label="دیدگاه"
           v-model.trim="text"
           placeholder="دیدگاه تازه…"
-          maxlength="500"
+          :maxlength="maxLength"
         /><Button type="submit" :disabled="!text">ارسال</Button>
       </form>
       <article v-for="(comment, i) in comments" :key="i" class="comment-entry">
@@ -159,7 +133,7 @@ function read() {
           <input
             aria-label="پاسخ"
             v-model="comment.draft"
-            maxlength="500"
+            :maxlength="maxLength"
           /><Button type="submit" :disabled="!comment.draft?.trim()"
             >ثبت پاسخ</Button
           >

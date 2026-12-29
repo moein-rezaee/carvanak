@@ -1,8 +1,12 @@
 package sqlite
 
 import (
+	"bytes"
+	"carvanak/internal/identity"
 	"carvanak/internal/users"
 	"context"
+	"image"
+	"image/jpeg"
 	"strings"
 )
 
@@ -10,34 +14,43 @@ const memberStatusSQL = "CASE WHEN m.active=1 THEN 'active' WHEN p.member IS NOT
 
 // ListMembers projects IAM data in one snapshot, without credentials or portrait blobs.
 func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) {
-	out := users.Page{Rows: []users.Member{}, Roles: []string{}}
+	out := users.Page{Assignable: []users.RoleOption{}, Rows: []users.Member{}, Roles: []string{}}
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
 		return out, err
 	}
 	defer tx.Rollback()
-	roles, err := tx.QueryContext(ctx, "SELECT name FROM identity_roles UNION SELECT 'مالک' FROM identity_owner ORDER BY name")
+	roles, err := tx.QueryContext(ctx, "SELECT name,id FROM identity_roles UNION ALL SELECT 'مالک','owner' FROM identity_owner ORDER BY name")
 	if err != nil {
 		return out, err
 	}
 	defer roles.Close()
 	for roles.Next() {
-		var name string
-		if err = roles.Scan(&name); err != nil {
+		var name, id string
+		if err = roles.Scan(&name, &id); err != nil {
 			return out, err
 		}
-		out.Roles = append(out.Roles, name)
+		if id != "owner" && id != identity.UnassignedRole {
+			out.Assignable = append(out.Assignable, users.RoleOption{Value: id, Label: name})
+		}
+		if len(out.Roles) == 0 || out.Roles[len(out.Roles)-1] != name {
+			out.Roles = append(out.Roles, name)
+		}
 	}
 	if err = roles.Err(); err != nil {
 		return out, err
 	}
-	from := ` FROM (SELECT m.id,coalesce(c.name,'') name,m.email,coalesce(c.phone,'') phone,r.name role,
+	from := ` FROM (SELECT m.id,coalesce(c.name,'') name,m.email,coalesce(c.phone,'') phone,r.name role,m.role roleID,
  ` + memberStatusSQL + ` status
  FROM identity_members m JOIN identity_roles r ON r.id=m.role
  LEFT JOIN identity_staff_cards c ON c.actor=m.id LEFT JOIN identity_pending_members p ON p.member=m.id
- UNION ALL SELECT 'owner',coalesce(c.name,''),o.email,coalesce(c.phone,''),'مالک','active'
+ UNION ALL SELECT 'owner',coalesce(c.name,''),o.email,coalesce(c.phone,''),'مالک','','active'
  FROM identity_owner o LEFT JOIN identity_staff_cards c ON c.actor='owner') WHERE 1`
 	var args []any
+	if q.ID != "" {
+		from += " AND id=?"
+		args = append(args, q.ID)
+	}
 	if q.Search != "" {
 		from += " AND (instr(lower(name),lower(?)) OR instr(lower(email),lower(?)) OR instr(phone,?))"
 		digits := strings.Map(func(r rune) rune {
@@ -81,20 +94,48 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 		}
 		order += ", "
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT id,name,email,phone,role,status"+from+order+"email,id LIMIT ? OFFSET ?", append(args, q.Size, (q.Page-1)*q.Size)...)
+	rows, err := tx.QueryContext(ctx, "SELECT id,name,email,phone,role,status,roleID,(SELECT jpeg FROM identity_portraits WHERE actor=id)"+from+order+"email,id LIMIT ? OFFSET ?", append(args, q.Size, (q.Page-1)*q.Size)...)
 	if err != nil {
 		return out, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var m users.Member
-		if err = rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Role, &m.Status); err != nil {
+		var raw []byte
+		if err = rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Role, &m.Status, &m.RoleID, &raw); err != nil {
 			return out, err
 		}
+		m.Thumbnail = directoryThumbnail(raw)
 		out.Rows = append(out.Rows, m)
 	}
 	if err = rows.Err(); err != nil {
 		return out, err
 	}
 	return out, tx.Commit()
+}
+
+// Only bounded square JPEGs accepted by IAM are eligible for list previews.
+func directoryThumbnail(raw []byte) []byte {
+	if len(raw) == 0 || len(raw) > 128*1024 {
+		return nil
+	}
+	cfg, err := jpeg.DecodeConfig(bytes.NewReader(raw))
+	if err != nil || cfg.Width != cfg.Height || cfg.Width > 320 {
+		return nil
+	}
+	src, err := jpeg.Decode(bytes.NewReader(raw))
+	if err != nil {
+		return nil
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, 64, 64))
+	for y := 0; y < 64; y++ {
+		for x := 0; x < 64; x++ {
+			dst.Set(x, y, src.At(x*cfg.Width/64, y*cfg.Height/64))
+		}
+	}
+	var b bytes.Buffer
+	if jpeg.Encode(&b, dst, nil) != nil {
+		return nil
+	}
+	return b.Bytes()
 }

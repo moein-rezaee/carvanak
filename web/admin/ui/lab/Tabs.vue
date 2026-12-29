@@ -1,11 +1,13 @@
 <script setup>
+import {defaults} from "./Tabs.options.js";
+
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from "reka-ui";
 import Glyph from "../Glyph.vue";
 defineProps({
   items: Array,
   label: String,
   icons: Array,
-  display: { type: String, default: "text" },
+  display: { type: String, default: defaults.display },
 });
 const index = defineModel({ default: 0 });
 </script>

@@ -14,8 +14,15 @@ import {
 import Tabs from "./Tabs.vue";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
-const mode = ref(1),
-  value = ref(),
+import { useId } from "vue";
+const uid = useId();
+const props = defineProps({
+  simple: Boolean,
+  showModes: Boolean,
+  label: { type: String, default: "ساعت انتشار" },
+});
+const mode = ref(props.simple ? 0 : 1),
+  value = defineModel(),
   open = ref(false),
   hour = ref(9),
   minute = ref(0);
@@ -29,7 +36,7 @@ function now() {
 function focusHour() {
   nextTick(() => {
     document
-      .querySelector(".times [aria-checked=true]")
+      .querySelector('[data-clock="' + uid + '"] [aria-checked=true]')
       ?.focus({ preventScroll: true });
     reveal();
   });
@@ -37,7 +44,7 @@ function focusHour() {
 function reveal() {
   nextTick(() =>
     document
-      .querySelectorAll(".times [aria-checked=true]")
+      .querySelectorAll('[data-clock="' + uid + '"] [aria-checked=true]')
       .forEach((x) => x.scrollIntoView({ block: "nearest" })),
   );
 }
@@ -52,12 +59,17 @@ function toggle(v) {
 </script>
 <template>
   <div class="time-demo">
-    <Tabs :items="['ساده', 'کامل']" label="حالت انتخاب ساعت" v-model="mode" />
-    <span id="hour-label">ساعت انتشار</span>
+    <Tabs
+      v-if="showModes"
+      :items="['ساده', 'کامل']"
+      label="حالت انتخاب ساعت"
+      v-model="mode"
+    />
+    <span :id="uid">{{ label }}</span>
     <div class="hour-field">
       <TimeFieldRoot
         v-model="value"
-        aria-labelledby="hour-label"
+        :aria-labelledby="uid"
         dir="ltr"
         locale="en-GB"
         :hour-cycle="24"
@@ -84,6 +96,7 @@ function toggle(v) {
         /></PopoverTrigger>
         <PopoverPortal
           ><PopoverContent
+            :data-clock="uid"
             class="lab-popup times"
             :side-offset="6"
             @open-auto-focus.prevent="focusHour"

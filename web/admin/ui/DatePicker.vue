@@ -1,4 +1,6 @@
 <script setup>
+import {defaults} from "./DatePicker.options.js";
+
 import SelectBox from "./SelectBox.vue"
 import { computed, ref, watch, useId, nextTick } from "vue";
 import {
@@ -14,7 +16,7 @@ import {
 } from "./calendar.js";
 const props = defineProps({
   label: { default: "تاریخ" },
-  calendar: { default: "persian" },
+  calendar: { default: defaults.calendar },
   min: String,
   max: String,
   required: Boolean,

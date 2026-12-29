@@ -1,4 +1,6 @@
 <script setup>
+import { defaults } from "./UploadDemo.options.js";
+
 import { ref, onUnmounted } from "vue";
 import { ProgressRoot, ProgressIndicator } from "reka-ui";
 import Button from "../Button.vue";
@@ -6,10 +8,14 @@ import Choice from "./Choice.vue";
 import Empty from "./Empty.vue";
 import Glyph from "../Glyph.vue";
 const props = defineProps({
-  automatic: Boolean,
+  preview: Boolean,
+  upload: Function,
+  single: Boolean,
+  automatic: { type: Boolean, default: defaults.automatic },
+  maxFiles: { type: Number, default: defaults.maxFiles },
   extensions: String,
   destination: String,
-  maxMB: { type: Number, default: 8 },
+  maxMB: { type: Number, default: defaults.maxMB },
 });
 const emit = defineEmits(["complete"]);
 const queue = ref([]),
@@ -30,6 +36,11 @@ const types = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 function add(files) {
   over.value = false;
   errors.value = [];
+  if (props.single && files.length > 1) {
+    errors.value = ["یک فایل انتخاب کنید"];
+    input.value.value = "";
+    return;
+  }
   for (const file of files) {
     const dot = file.name.lastIndexOf(".");
     const allowed = props.extensions
@@ -49,21 +60,26 @@ function add(files) {
                   r.file.lastModified === file.lastModified,
               )
             ? "فایل تکراری است"
-            : !props.automatic && queue.value.length >= 5
-              ? "حداکثر ۵ فایل"
+            : !props.automatic && queue.value.length >= props.maxFiles
+              ? "حداکثر " + props.maxFiles.toLocaleString("fa") + " فایل"
               : "";
     if (reason) {
       errors.value.push(file.name + " · " + reason);
       continue;
     }
+    if (props.single) for (const row of queue.value) remove(row);
     queue.value.push({
       id: ++serial,
       file,
-      url: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+      url:
+        !props.single && file.type.startsWith("image/")
+          ? URL.createObjectURL(file)
+          : null,
       destination: props.destination,
-      state: props.automatic ? "sending" : "ready",
+      state: "ready",
       percent: 0,
     });
+    if (props.automatic) start(queue.value.at(-1));
   }
   input.value.value = "";
 }
@@ -72,40 +88,64 @@ function discard(r) {
   r.url = null;
 }
 function remove(row) {
+  row.controller?.abort();
   if (row.url) URL.revokeObjectURL(row.url);
   queue.value = queue.value.filter((r) => r.id !== row.id);
 }
-function start(row) {
+async function start(row) {
   if (row.state === "cancelled") row.percent = 0;
   row.state = "sending";
-}
-const clock = setInterval(() => {
-  for (const row of queue.value) {
-    if (row.state !== "sending") continue;
-    if (failure.value && row.percent >= 30) {
-      row.state = "failed";
-      failure.value = false;
-      continue;
-    }
-    row.percent = Math.min(row.percent + 5, 100);
-    if (row.percent === 100) {
-      row.state = "done";
-      emit("complete", row.file, row.destination);
-    }
+  if (props.preview) return;
+  const controller = new AbortController();
+  row.controller = controller;
+  try {
+    if (props.upload)
+      await props.upload(row.file, {
+        signal: controller.signal,
+        destination: row.destination,
+        progress: (n) => {
+          if (!controller.signal.aborted)
+            row.percent = Math.max(0, Math.min(100, n));
+        },
+      });
+    if (controller.signal.aborted) return;
+    row.percent = 100;
+    row.state = "done";
+    emit("complete", row.file, row.destination);
+  } catch {
+    if (!controller.signal.aborted) row.state = "failed";
   }
-}, 180);
+}
+const clock =
+  props.preview &&
+  setInterval(() => {
+    for (const row of queue.value) {
+      if (row.state !== "sending") continue;
+      if (failure.value && row.percent >= 30) {
+        row.state = "failed";
+        failure.value = false;
+        continue;
+      }
+      row.percent = Math.min(row.percent + 5, 100);
+      if (row.percent === 100) {
+        row.state = "done";
+        emit("complete", row.file, row.destination);
+      }
+    }
+  }, 180);
 onUnmounted(() => {
   clearInterval(clock);
   queue.value.forEach((r) => {
+    r.controller?.abort();
     if (r.url) URL.revokeObjectURL(r.url);
   });
 });
 </script>
 <template>
-  <div class="upload-demo">
+  <div class="upload-demo" :class="{ single }">
     <input
       type="file"
-      multiple
+      :multiple="!single"
       hidden
       ref="input"
       :accept="extensions || types.join(',')"
@@ -124,7 +164,8 @@ onUnmounted(() => {
       <small v-if="extensions"
         >هر فایل تا {{ maxMB.toLocaleString("fa") }} مگابایت</small
       ><small v-else
-        >تا ۵ فایل JPG، PNG، WebP یا PDF · هر فایل تا ۸ مگابایت</small
+        >تا {{ maxFiles.toLocaleString("fa") }} فایل JPG، PNG، WebP یا PDF · هر
+        فایل تا {{ maxMB.toLocaleString("fa") }} مگابایت</small
       >
     </button>
     <div v-if="errors.length" role="alert">
@@ -161,7 +202,10 @@ onUnmounted(() => {
           tone="warning"
           size="sm"
           variant="soft"
-          @click="r.state = 'paused'"
+          @click="
+            r.controller?.abort();
+            r.state = 'paused';
+          "
           >توقف</Button
         >
         <Button v-else-if="r.state !== 'done'" size="sm" @click="start(r)">{{
@@ -175,6 +219,7 @@ onUnmounted(() => {
           variant="soft"
           tone="danger"
           @click="
+            r.controller?.abort();
             r.state = 'cancelled';
             r.percent = 0;
           "
@@ -191,14 +236,14 @@ onUnmounted(() => {
         ></Button>
       </div>
     </article>
-    <Choice v-if="!automatic" kind="switch" v-model="failure"
+    <Choice v-if="preview && !automatic" kind="switch" v-model="failure"
       >شبیه‌سازی یک بار قطع ارتباط</Choice
     >
     <small
       v-if="automatic && queue.some((r) => r.state === 'sending')"
       role="status"
       >با بستن پنجره، بارگذاری‌های ناتمام لغو می‌شوند.</small
-    ><small v-if="!automatic"
+    ><small v-if="preview && !automatic"
       >این نمونه محلی است. فایلی ارسال یا ذخیره نمی‌شود.</small
     >
   </div>

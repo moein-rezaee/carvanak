@@ -1,0 +1,8 @@
+.lab-filter {display:grid;gap:14px;min-width:0}
+.lab-filter fieldset {margin:0;padding:0;border:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lab-filter legend {padding:0;margin-bottom:4px;font-weight:600}
+.lab-filter .row {position:sticky;bottom:0;background:var(--bg);padding-block:6px}
+.lab-filter .ck-field {min-width:0;gap:4px}
+.lab-filter .lab-caption {display:block;margin-bottom:4px}
+.lab-filter .ck-field label {color:var(--muted)}
+.lab-filter .row {display:flex;gap:8px;align-items:center}

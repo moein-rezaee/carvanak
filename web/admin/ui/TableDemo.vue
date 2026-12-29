@@ -5,11 +5,11 @@ import { ref, computed, shallowRef } from "vue";
 import { display, fromISO } from "./calendar.js";
 import { processRows, slicePage } from "./table.js";
 import DataTable from "./DataTable.vue";
-import { Badge } from "./parts.js";
-import Choice from "./Choice.vue";
+import { Badge } from "./lab/parts.js";
+import Choice from "./lab/Choice.vue";
 import Button from "./Button.vue";
 import Glyph from "./Glyph.vue";
-import Overlay from "./Overlay.vue";
+import Overlay from "./lab/Overlay.vue";
 const states = ["ارسال شده", "در انتظار", "تحویل شده", "لغو شده"];
 const tones = ["info", "warning", "success", "danger"];
 const names = [
@@ -69,30 +69,7 @@ const data = shallowRef(
     city: ["تهران", "شیراز", "اصفهان", "مشهد", "تبریز"][i % 5],
   })),
 );
-const labels = {
-  images: "تصویر ردیف",
-  search: "جست‌وجو",
-  pagination: "صفحه‌بندی",
-  size: "تعداد ردیف",
-  sort: "مرتب‌سازی",
-  multiSort: "مرتب‌سازی چندستونی",
-  filters: "فیلتر ستون‌ها",
-  resize: "تغییر عرض",
-  reorder: "ترتیب ستون‌ها",
-  hide: "مخفی کردن",
-  pin: "ستون ثابت",
-  sticky: "سرستون ثابت",
-  density: "تراکم",
-  persist: "ذخیرهٔ نمایش",
-  details: "جزئیات",
-  actions: "عملیات ردیف",
-  bulk: "عملیات گروهی",
-  csv: "خروجی CSV",
-};
-const all = () => ({
-  ...Object.fromEntries(Object.keys(labels).map((k) => [k, true])),
-  selection: "multiple",
-});
+import {labels,all,sizes} from "./table-options.js";
 const features = ref(all()),
   remote = ref(false),
   ltr = ref(false),
@@ -151,7 +128,7 @@ const load = computed(() => {
   };
 });
 const views = ["table", "cards"];
-const sizes = [5, 10, 25, 50];
+
 </script>
 <template>
   <div class="dt-lab">

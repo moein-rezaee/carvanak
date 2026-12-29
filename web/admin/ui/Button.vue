@@ -1,9 +1,10 @@
 <script setup>
+import {buttonDefaults} from "./Button.options.js"
 defineProps({
   type:{default:"button"},
-  tone: { default: "primary" },
-  variant: { default: "solid" },
-  size: { default: "md" },
+  tone: { default: buttonDefaults.tone },
+  variant: { default: buttonDefaults.variant },
+  size: { default: buttonDefaults.size },
   busy: Boolean,
   disabled: Boolean,
   iconLabel: String,

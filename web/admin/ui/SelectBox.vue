@@ -1,6 +1,6 @@
 <script setup>
 import {onMounted,onUpdated,ref,shallowRef,nextTick} from "vue"
-import ComboBox from "./ComboBox.vue"
+import ComboBox from "./lab/ComboBox.vue"
 const root=ref(), items=shallowRef([]), current=ref(), caption=ref(""), disabled=ref(false), mandatory=ref(false)
 let snapshot=""
 function sync(){
@@ -27,6 +27,6 @@ onUpdated(sync)
 <template>
 <span class="choice" ref="root">
  <span hidden @change="sync" @invalid.capture.prevent="root.querySelector('input')?.focus()"><slot/></span>
- <ComboBox :label="caption" :options="items" :disabled="disabled" :required="mandatory" :searchable="items.length>6" :model-value="current" @update:model-value="select"/>
+ <ComboBox :label="caption" :options="items" :disabled="disabled" :required="mandatory" :searchable="items.length>6" :grouped="false" :clearable="false" :model-value="current" @update:model-value="select"/>
 </span>
 </template>

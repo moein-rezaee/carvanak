@@ -336,6 +336,15 @@ ticketing	GET /v1/api/tickets/download	operations	ticketing.read
 ticketing	POST /v1/api/my-tickets/upload	shopper	-
 ticketing	GET /v1/api/my-tickets/download	shopper	-
 users	GET /admin/api/modules/users/members	dedicated	owner
+users	POST /admin/api/modules/users/members	dedicated	owner
+users	GET /admin/api/modules/users/members/{id}	dedicated	owner
+users	PATCH /admin/api/modules/users/members/{id}	dedicated	owner
+users	GET /admin/api/modules/users/assignable-roles	dedicated	owner
+users	POST /admin/api/modules/users/members/{id}/approve	dedicated	owner
+users	POST /admin/api/modules/users/members/{id}/suspend	dedicated	owner
+users	POST /admin/api/modules/users/members/{id}/activate	dedicated	owner
+users	POST /admin/api/modules/users/members/{id}/role	dedicated	owner
+users	POST /admin/api/modules/users/members/{id}/password	dedicated	owner
 wishlist	GET /checkout/api/wishlist	shopper	-
 wishlist	PUT /checkout/api/wishlist/{id}	shopper	-
 wishlist	DELETE /checkout/api/wishlist/{id}	shopper	-

@@ -19,7 +19,7 @@ function send() {
     <template v-if="id === 'composer'">
       <Choice kind="switch" v-model="tall">کادر چندخطی</Choice>
       <p role="status" dir="auto">{{ sent }}</p>
-      <MessageComposer
+      <MessageComposer :tall="tall"
         v-model="text"
         v-model:files="files"
         :t="(fa) => fa"
@@ -30,6 +30,6 @@ function send() {
         ۲٬۰۰۰</small
       >
     </template>
-    <TimePicker v-else />
+    <TimePicker show-modes v-else />
   </div>
 </template>

@@ -1,4 +1,7 @@
 <script setup>
+import * as examples from "./examples.js";
+import {defaults as navDefaults} from "./lab/NavGroups.options.js";
+
 import Frame from "./Frame.vue";
 import NavGroups from "./lab/NavGroups.vue";
 import Choice from "./lab/Choice.vue";
@@ -14,8 +17,8 @@ import {
 } from "reka-ui";
 import StatusPage from "./lab/StatusPage.vue";
 const opened = ref([]),
-  multi = ref(false),
-  rail = ref(false);
+  multi = ref(navDefaults.multiple),
+  rail = ref(navDefaults.compact);
 
 import { operations } from "./lab/semantics";
 import hljs from "highlight.js/lib/core";
@@ -48,6 +51,13 @@ import MediaDesk from "./lab/MediaDesk.vue";
 import TicketChat from "./lab/TicketChat.vue";
 import OtpPreview from "./lab/OtpPreview.vue";
 import AuthPages from "./lab/AuthPages.vue";
+const exampleData=computed(()=>{
+ const id=current.value.id
+ rev.value
+ if(id==="ticket")return reactive({clients:examples.clients()})
+ if(id==="media"||id==="manager")return reactive({files:examples.files(),folders:examples.folders()})
+ return reactive({comments:examples.comments(),alerts:examples.alerts()})
+})
 const groups = catalog.map(([group]) => group);
 const filtered = computed(() =>
   stories.filter((s) =>
@@ -69,10 +79,10 @@ function expand(name) {
   query.value = "";
   rail.value = false;
 }
-const tone = ref("primary"),
-  variant = ref("solid"),
-  size = ref("md"),
-  state = ref("normal");
+import {buttonDefaults} from "./Button.options.js";
+import {reactive,toRefs} from "vue";
+const buttonOptions=reactive({...buttonDefaults})
+const {tone,variant,size,state}=toRefs(buttonOptions)
 const tones = {
   primary: "اصلی",
   secondary: "ثانویه",
@@ -122,10 +132,7 @@ function reset() {
   rev.value++;
   result.value = "";
   copied.value = "";
-  tone.value = "primary";
-  variant.value = "solid";
-  size.value = "md";
-  state.value = "normal";
+  Object.assign(buttonOptions,buttonDefaults);
 }
 window.addEventListener("hashchange", () => {
   hash.value = location.hash.slice(1);
@@ -258,17 +265,17 @@ async function copy() {
               v-else-if="['location'].includes(current.id)"
               :key="current.id + rev"
             />
-            <Community
+            <Community v-model:comments="exampleData.comments" v-model:alerts="exampleData.alerts" title="دیدگاه‌های محصول · چادر مسافرتی"
               v-else-if="['comments', 'notifications'].includes(current.id)"
               :key="current.id + rev"
               :id="current.id"
             />
-            <MediaDesk
+            <MediaDesk preview v-model:files="exampleData.files" v-model:folders="exampleData.folders"
               v-else-if="['manager', 'media'].includes(current.id)"
               :key="current.id + rev"
               :id="current.id"
             />
-            <TicketChat
+            <TicketChat preview v-model:clients="exampleData.clients"
               v-else-if="['ticket'].includes(current.id)"
               :key="current.id + rev"
             />

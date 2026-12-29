@@ -1,4 +1,6 @@
 <script setup>
+import {defaults} from "./ChoiceTree.options.js";
+
 import { ref } from "vue";
 import ChoiceTree from "./ChoiceTree.vue";
 const nodes = [
@@ -35,8 +37,8 @@ import SelectBox from "../SelectBox.vue";
 import Overlay from "./Overlay.vue";
 const single = ref(nodes[0].children[0].children[0]),
   many = ref([single.value]);
-const mode = ref("single"),
-  appearance = ref("both"),
+const mode = ref(defaults.multiple?"multiple":"single"),
+  appearance = ref(defaults.appearance),
   expanded = ref(["ir", "teh"]);
 const detail = ref(null),
   open = ref(false);

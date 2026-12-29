@@ -1,4 +1,5 @@
 <script setup>
+import NumberField from "./NumberField.vue";
 import { reactive, ref } from "vue";
 import {
   FieldRoot,
@@ -6,10 +7,6 @@ import {
   FieldLabel,
   FieldDescription,
   FieldError,
-  NumberFieldRoot,
-  NumberFieldInput,
-  NumberFieldIncrement,
-  NumberFieldDecrement,
 } from "reka-ui";
 import PasswordField from "./PasswordField.vue";
 import Glyph from "../Glyph.vue";
@@ -85,6 +82,10 @@ const values = reactive({
   locked: "انبار مرکزی",
 });
 const touched = reactive({ email: true, phone: true });
+const limits = defineProps({
+  min: { type: Number, default: 1 },
+  max: { type: Number, default: 99 },
+});
 const quantity = ref(4);
 function state(f) {
   if (!touched[f.key] || f.readonly || f.disabled || !f.error) return "default";
@@ -177,23 +178,11 @@ function state(f) {
         <FieldDescription v-else-if="f.help">{{ f.help }}</FieldDescription>
       </FieldRoot>
     </template>
-    <div class="sample-field">
-      <label for="lab-count">تعداد در بسته</label>
-      <NumberFieldRoot
-        v-model="quantity"
-        :min="1"
-        :max="99"
-        locale="fa-IR"
-        class="sample-input"
-      >
-        <NumberFieldIncrement aria-label="افزایش تعداد"
-          ><Glyph name="plus" :size="16"
-        /></NumberFieldIncrement>
-        <NumberFieldInput id="lab-count" />
-        <NumberFieldDecrement aria-label="کاهش تعداد"
-          ><Glyph name="minus" :size="16"
-        /></NumberFieldDecrement>
-      </NumberFieldRoot>
-    </div>
+    <NumberField
+      v-model="quantity"
+      label="تعداد در بسته"
+      :min="limits.min"
+      :max="limits.max"
+    />
   </div>
 </template>

@@ -42,7 +42,7 @@ async function run() {
       }
       throw Error("server timeout");
     }
-    await start("users");
+    await start("users,notification");
     browser = await chromium.launch({
       executablePath: process.env.CARVANAK_TEST_CHROME,
     });
@@ -181,6 +181,104 @@ async function run() {
       "staff21@example.org",
     );
     assert.equal((await p.request.get(api + "?sort=other")).status(), 400);
+    const photo = await require("sharp")({
+      create: { width: 96, height: 96, channels: 3, background: "#6584ad" },
+    })
+      .jpeg()
+      .toBuffer();
+    assert.equal(
+      (
+        await p.request.put(me, {
+          headers: guard,
+          data: { name: "", portrait: photo.toString("base64") },
+        })
+      ).status(),
+      204,
+    );
+    assert.ok((await list()).rows[0].thumbnail);
+    const call = (ctx, { id, action, ...data }) =>
+      ctx.request.fetch(
+        api + "/" + id + (action === "profile" ? "" : "/" + action),
+        {
+          method: action === "profile" ? "PATCH" : "POST",
+          headers: guard,
+          data,
+        },
+      );
+    const staff = initial.rows.find(
+      (r) => r.status === "active" && r.id !== "owner",
+    );
+    const command = {
+      action: "suspend",
+      id: staff.id,
+      roleId: staff.roleId,
+      status: staff.status,
+    };
+    assert.equal((await call(guest, command)).status(), 403);
+    assert.equal((await call(p, { ...command, id: "owner" })).status(), 400);
+    assert.equal(
+      (
+        await call(p, {
+          ...command,
+          action: "profile",
+          name: staff.name,
+          phone: staff.phone,
+        })
+      ).status(),
+      204,
+    );
+    assert.equal(
+      (
+        await call(p, {
+          ...command,
+          action: "password",
+          password,
+          confirmation: "invalid",
+        })
+      ).status(),
+      400,
+    );
+    for (const name of ["اپراتور", "پشتیبان"]) {
+      assert.equal(
+        (
+          await p.request.post(team, {
+            headers,
+            data: { role: { name, scopes: ["notification.read"] } },
+          })
+        ).status(),
+        204,
+      );
+    }
+    const roleOptions = await (
+      await p.request.get("/admin/api/modules/users/assignable-roles")
+    ).json();
+    assert.equal(roleOptions.length, 2);
+    const [one, two] = roleOptions.map((o) => o.value);
+    const input = {
+      firstName: "مینا",
+      lastName: "کریمی",
+      phone: "09122223344",
+      email: "newuser@example.org",
+      nextRole: one,
+      password,
+      confirmation: password,
+    };
+    for (const bad of [
+      { phone: "091" },
+      { firstName: "123" },
+      { lastName: "" },
+      { email: "bad" },
+      { confirmation: "a" },
+      { nextRole: staff.roleId },
+      { active: true },
+    ]) {
+      assert.equal(
+        (
+          await p.request.post(api, { headers, data: { ...input, ...bad } })
+        ).status(),
+        400,
+      );
+    }
     for (const mode of ["light", "dark"]) {
       await p.evaluate((m) => localStorage.setItem("admin-theme", m), mode);
       await p.goto("/admin");
@@ -191,6 +289,92 @@ async function run() {
         await p.locator("body.dark").count(),
         Number(mode === "dark"),
       );
+      await table
+        .locator(".member-name img")
+        .first()
+        .evaluate(async (img) => {
+          await img.decode();
+          if (img.naturalWidth !== 64) throw Error("thumbnail");
+        });
+      assert.equal(
+        await table
+          .locator("tbody tr")
+          .first()
+          .locator(".record-actions button")
+          .count(),
+        1,
+      );
+      await table.getByRole("button", { name: "افزودن کاربر" }).click();
+      const create = p.getByRole("dialog");
+      await create.getByLabel("نام", { exact: true }).fill("مینا");
+      await create.getByLabel("نام خانوادگی", { exact: true }).fill("کریمی");
+      await create.getByLabel("ایمیل", { exact: true }).fill(input.email);
+      await create.getByLabel("شماره همراه", { exact: true }).fill(input.phone);
+      await create.getByRole("combobox").click();
+      await p.getByRole("option").first().click();
+      await create.getByLabel("رمز جدید", { exact: true }).fill(password);
+      await create.getByLabel("تکرار رمز", { exact: true }).fill(password);
+      await p.screenshot({ path: dir + "/create-" + mode + ".png" });
+      await p.keyboard.press("Escape");
+      await create.waitFor({ state: "hidden" });
+      await table
+        .getByRole("button", { name: /مشاهدهٔ نمایه.*staff10/ })
+        .click();
+      await create.getByText("staff10@example.org").waitFor();
+      await p.keyboard.press("Escape");
+      await create.waitFor({ state: "hidden" });
+      const scalar = p.getByRole("button", { name: "Scalar" });
+      const edge = () =>
+        scalar.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [
+            s.borderWidth,
+            s.borderColor,
+            s.boxShadow,
+            s.outlineStyle,
+            el.offsetHeight,
+            el.offsetWidth,
+          ];
+        });
+      const initial = await edge();
+      await scalar.hover();
+      await p.waitForTimeout(200);
+      assert.deepEqual(await edge(), initial);
+      await p.keyboard.press("Tab");
+      await scalar.focus();
+      assert.equal((await edge())[3], "none");
+      await scalar.click();
+      const contract = await (
+        await p.request.get("/admin/docs/users/openapi.json")
+      ).json();
+      const entries = Object.values(contract.paths).flatMap((methods) =>
+        Object.values(methods),
+      );
+      assert.equal(entries.length, 10);
+      for (const op of entries) {
+        assert.equal(op["x-permission"], "owner");
+        await p
+          .getByText(op.summary, { exact: true })
+          .first()
+          .waitFor({ state: "attached" });
+      }
+      await p
+        .getByText("List panel members", { exact: true })
+        .first()
+        .waitFor();
+      await p
+        .getByRole("button", { name: /Test Request/i })
+        .first()
+        .click();
+      const [response] = await Promise.all([
+        p.waitForResponse((r) => new URL(r.url()).pathname === api),
+        p.getByRole("button", { name: /^Send/i }).first().click(),
+      ]);
+      assert.equal(response.status(), 200);
+      assert.ok((await response.json()).rows.length);
+      await p.screenshot({ path: dir + "/scalar-" + mode + ".png" });
+      await p.goto("/admin#users");
+      await table.getByText("staff10@example.org").first().waitFor();
       await table.getByRole("button", { name: "ویرایش نمایهٔ مالک" }).click();
       const dialog = p.getByRole("dialog");
       await dialog
@@ -235,10 +419,10 @@ async function run() {
     }
 
     await p.locator(".grid-filter").click();
-    await p.locator(".inline-filters [role=combobox]").last().click();
+    await p.locator(".lab-filter [role=combobox]").last().click();
     await p.getByRole("option", { name: "غیرفعال", exact: true }).click();
     await p.keyboard.press("Escape");
-    await p.locator(".dt-form button[type=submit]").click();
+    await p.locator(".lab-filter button[type=submit]").click();
     await p
       .locator(".dt tbody tr")
       .first()
@@ -261,10 +445,128 @@ async function run() {
     ])
       assert.equal((await p.request.get(url)).status(), 404);
     await stop();
-    await start("users");
+    await start("users,notification");
     await p.reload();
     await p.locator(".dt").waitFor();
     assert.deepEqual(await list(), data);
+    assert.equal((await call(p, command)).status(), 204);
+    assert.equal((await call(p, command)).status(), 409);
+    assert.equal((await list("?status=disabled")).total, 2);
+    assert.equal(
+      (await p.request.post(api, { headers, data: input })).status(),
+      204,
+    );
+    assert.equal(
+      (await p.request.post(api, { headers, data: input })).status(),
+      400,
+    );
+    const added = (await list("?search=newuser")).rows[0];
+    assert.equal(added.name, "مینا کریمی");
+    assert.equal(added.status, "active");
+    const pending = (await list("?status=pending")).rows[0];
+    const change = async (id, action, extra = {}) => {
+      const { roleId, status } = await (
+        await p.request.get(api + "/" + id)
+      ).json();
+      assert.equal(
+        (await call(p, { id, action, roleId, status, ...extra })).status(),
+        204,
+        action,
+      );
+    };
+    await change(pending.id, "approve", { nextRole: one });
+    await change(pending.id, "role", { nextRole: two });
+    await change(pending.id, "password", { password, confirmation: password });
+    await change(pending.id, "suspend");
+    await change(pending.id, "activate", { nextRole: one });
+    await change(pending.id, "profile", {
+      name: "کاربر نمونه",
+      phone: "۰۹۱۲۳۴۵۶۷۸۹",
+      portrait: photo.toString("base64"),
+    });
+    const detail = await (await p.request.get(api + "/" + pending.id)).json();
+    assert.ok(detail.thumbnail);
+    assert.equal(detail.phone, "09123456789");
+    await change(pending.id, "profile", {
+      name: detail.name,
+      phone: detail.phone,
+      portrait: "",
+    });
+    assert.ok(
+      !(await (await p.request.get(api + "/" + pending.id)).json()).thumbnail,
+    );
+    await p.goto("/admin#users");
+    const directory = p.locator(".dt");
+    const drawer = p.getByRole("dialog");
+    const submit = async (method) => {
+      const [r] = await Promise.all([
+        p.waitForResponse(
+          (r) => r.request().method() === method && r.url().includes(api),
+        ),
+        drawer.locator("button[type=submit]").click(),
+      ]);
+      assert.equal(r.status(), 204, r.url());
+      await drawer.waitFor({ state: "hidden" });
+    };
+    await directory.getByRole("button", { name: "افزودن کاربر" }).click();
+    await drawer.getByLabel("نام", { exact: true }).fill("کاوه");
+    await drawer.getByLabel("نام خانوادگی", { exact: true }).fill("طالبی");
+    await drawer
+      .getByLabel("ایمیل", { exact: true })
+      .fill("ui-new@example.org");
+    await drawer.getByLabel("شماره همراه", { exact: true }).fill(input.phone);
+    await drawer.getByRole("combobox").click();
+    await p.getByRole("option").first().click();
+    await drawer.getByLabel("رمز جدید", { exact: true }).fill(password);
+    await drawer.getByLabel("تکرار رمز", { exact: true }).fill(password);
+    await submit("POST");
+    const search = directory.locator("input").first();
+    const applicant = (await list("?status=pending")).rows[0];
+    await search.fill(applicant.email);
+    const row = directory
+      .locator("tbody tr")
+      .filter({ hasText: applicant.email });
+    const open = async (name) => {
+      await row.getByRole("button", { name, exact: true }).click();
+      await drawer.waitFor();
+    };
+    for (const action of [
+      "تأیید عضویت",
+      "تغییر نقش",
+      "غیرفعال‌سازی",
+      "فعال‌سازی",
+      "تغییر رمز",
+      "ویرایش نمایه",
+    ]) {
+      await open(action);
+      if (await drawer.getByRole("combobox").count()) {
+        await drawer.getByRole("combobox").click();
+        await p.getByRole("option").first().click();
+      }
+      if (action === "تغییر رمز") {
+        await drawer.getByLabel("رمز جدید", { exact: true }).fill(password);
+        await drawer.getByLabel("تکرار رمز", { exact: true }).fill(password);
+      }
+      if (action === "ویرایش نمایه") {
+        await drawer.locator("input[type=file]").setInputFiles({
+          name: "test.jpg",
+          mimeType: "image/jpeg",
+          buffer: photo,
+        });
+        await drawer.getByText("حذف تصویر", { exact: true }).waitFor();
+      }
+      await submit(action === "ویرایش نمایه" ? "PATCH" : "POST");
+      await row.waitFor();
+    }
+    await row.locator("img").evaluate((img) => img.decode());
+    await guest.goto("/admin");
+    await guest.locator("[name=email]").fill(applicant.email);
+    await guest.locator("[name=password]").fill(password);
+    await guest.locator("button[type=submit]").click();
+    await guest.locator(".ck-path").waitFor();
+    assert.equal((await guest.request.get(api)).status(), 403);
+    await change(applicant.id, "suspend");
+    assert.equal((await guest.request.get(api)).status(), 401);
     console.log("Registration lifecycle passed", path.basename(dir));
   } finally {
     await dispose(app, browser);

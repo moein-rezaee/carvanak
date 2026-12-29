@@ -1,4 +1,5 @@
 <script setup>
+import {defaults} from "./table-options.js"
 import SelectBox from "./SelectBox.vue"
 import RowImage from "./RowImage.vue";
 import {
@@ -11,12 +12,12 @@ import {
   useId,
 } from "vue";
 import { processRows, slicePage, cycleSort, layoutFor, csv } from "./table.js";
-import { Pagination, Loading, Notice, Empty } from "./parts.js";
+import { Pagination, Loading, Notice, Empty } from "./lab/parts.js";
 
 import SearchBox from "./SearchBox.vue";
 import Button from "./Button.vue";
 import Glyph from "./Glyph.vue";
-import TableFilters from "./TableFilters.vue";
+import TableFilters from "./lab/TableFilters.vue";
 const props = defineProps({
   actionWidth: {type:Number,default:96},
   imageKey: String,
@@ -41,10 +42,7 @@ function openRecord(e,r){
 }
 const selected = defineModel("selected", { default: () => [] });
 const f = computed(() => ({
-  pagination: true,
-  size: true,
-  sort: true,
-  search: true,
+  ...defaults,
   ...props.features,
 }));
 const additive = ref(false),
@@ -750,7 +748,7 @@ const sortKey = ref("");
               ></span>
             </th>
             <th class="dt-actions" v-if="f.actions" scope="col">
-              <span class="ck-hidden">عملیات</span>
+              <span>{{ locale === "en" ? "Actions" : "عملیات" }}</span>
             </th>
           </tr>
         </thead>

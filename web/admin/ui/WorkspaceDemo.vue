@@ -1,7 +1,9 @@
 <script setup>
+import {defaults as navDefaults} from "./lab/NavGroups.options.js";
+
 import NavGroups from "./lab/NavGroups.vue";
 import Choice from "./lab/Choice.vue";
-const multiple = ref(false);
+const multiple = ref(navDefaults.multiple);
 
 import { computed, ref, nextTick } from "vue";
 import {
@@ -32,7 +34,7 @@ const badges = {
 function badgeFor(items) {
   return items.map((item) => badges[item]).find(Boolean);
 }
-const compact = ref(false),
+const compact = ref(navDefaults.compact),
   bar = ref();
 async function reveal(group) {
   compact.value = false;

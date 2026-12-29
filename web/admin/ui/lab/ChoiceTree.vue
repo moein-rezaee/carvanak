@@ -1,4 +1,6 @@
 <script setup>
+import {defaults} from "./ChoiceTree.options.js";
+
 import {
   TreeRoot,
   TreeItem,
@@ -12,9 +14,10 @@ import Glyph from "../Glyph.vue";
 import Button from "../Button.vue";
 defineProps({
   nodes: { type: Array, required: true },
-  multiple: Boolean,
+  multiple: {type:Boolean,default:defaults.multiple},
   label: { type: String, required: true },
   appearance: {
+    default:defaults.appearance,
     type: String,
     validator: (v) => ["both", "icon", "text"].includes(v),
   },

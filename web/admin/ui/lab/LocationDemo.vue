@@ -2,8 +2,10 @@
 import { onMounted, watch, ref, computed, onUnmounted, nextTick } from "vue";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
-const lat = ref(35.689),
-  lng = ref(51.389),
+const props=defineProps({latitude:{type:Number,default:35.689},longitude:{type:Number,default:51.389},apiKey:String,reverse:Function,sdkBase:{type:String,default:"neshan/"}})
+const emit=defineEmits(["select"])
+const lat = ref(props.latitude),
+  lng = ref(props.longitude),
   saved = ref(""),
   error = ref(""),
   host = ref(),
@@ -42,11 +44,11 @@ watch(
   point,
   (v, old, cleanup) => {
     address.value = "";
-    if (!v || typeof window.CARVANAK_NESHAN_REVERSE !== "function") return;
+    if (!v || typeof (props.reverse || window.CARVANAK_NESHAN_REVERSE) !== "function") return;
     const abort = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const data = await window.CARVANAK_NESHAN_REVERSE(
+        const data = await (props.reverse || window.CARVANAK_NESHAN_REVERSE)(
           lat.value,
           lng.value,
           abort.signal,
@@ -70,7 +72,7 @@ onMounted(() => {
 });
 
 const loading = ref(false),
-  key = ref(window.CARVANAK_NESHAN_KEY || "");
+  key = ref(props.apiKey || window.CARVANAK_NESHAN_KEY || "");
 function set(a, b) {
   lat.value = +a.toFixed(6);
   lng.value = +b.toFixed(6);
@@ -105,11 +107,11 @@ async function load() {
     if (!window.L) {
       const css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = "neshan/leaflet.css";
+      css.href = props.sdkBase+"leaflet.css";
       document.head.append(css);
       await new Promise((ok, fail) => {
         const script = document.createElement("script");
-        script.src = "neshan/leaflet.js";
+        script.src = props.sdkBase+"leaflet.js";
         script.onload = ok;
         script.onerror = fail;
         document.head.append(script);
@@ -249,7 +251,7 @@ onUnmounted(resetMap);
       !point ? "عرض بین ۹۰± و طول بین ۱۸۰± باشد." : error
     }}</small>
     <div class="row">
-      <Button :disabled="!point" @click="saved = point">ثبت موقعیت</Button
+      <Button :disabled="!point" @click="saved = point;emit('select',{lat,lng,address})">ثبت موقعیت</Button
       ><output v-if="saved"
         >ثبت محلی · <bdi dir="ltr">{{ saved }}</bdi></output
       >

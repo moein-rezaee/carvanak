@@ -9,9 +9,10 @@ import {
 } from "reka-ui";
 import Choice from "./Choice.vue";
 import Glyph from "../Glyph.vue";
-const arrow = ref(true),
-  delay = ref(false),
-  detail = ref(false);
+const props=defineProps({arrow:{type:Boolean,default:true},delay:Boolean,detail:Boolean})
+const arrow = ref(props.arrow),
+  delay = ref(props.delay),
+  detail = ref(props.detail);
 </script>
 <template>
   <div class="tip-demo">

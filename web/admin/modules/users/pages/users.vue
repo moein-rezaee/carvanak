@@ -1,8 +1,12 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import Upload from "../../../ui/lab/UploadDemo.vue";
+import Glyph from "../../../ui/Glyph.vue";
+import ComboBox from "../../../ui/lab/ComboBox.vue";
+import PasswordField from "../../../ui/lab/PasswordField.vue";
 import Button from "../../../ui/Button.vue";
-import Field from "../../../ui/Field.vue";
-import Overlay from "../../../ui/Overlay.vue";
+import Field from "../../../ui/lab/Field.vue";
+import Overlay from "../../../ui/lab/Overlay.vue";
 import DataTable from "../../../ui/DataTable.vue";
 import { Badge } from "../../../ui/parts.js";
 import "../../../ui/table.css";
@@ -13,47 +17,207 @@ const states = {
   active: { label: t("فعال", "Active"), tone: "success" },
   disabled: { label: t("غیرفعال", "Disabled"), tone: "danger" },
 };
-const roles = ref([]);
+const roles = ref([]),
+  loaded = ref(false);
 const opened = ref(false),
   saving = ref(false),
   error = ref(""),
   profile = ref({});
+watch(opened, (value) => {
+  if (!value) {
+    profile.value.password = "";
+    profile.value.confirmation = "";
+    delete profile.value.portrait;
+  }
+});
 const loader = ref(load);
-function show(row) {
-  if (row.id !== "owner" || saving.value) return;
-  profile.value = { ...row };
+const assignable = ref([]),
+  action = ref("profile");
+const api = "/admin/api/modules/users/members";
+const operations = {
+  create: [t("افزودن کاربر", "Add user"), "plus", "primary"],
+  details: [t("مشاهدهٔ نمایه", "View profile"), "eye", "info"],
+  profile: [t("ویرایش نمایه", "Edit profile"), "pencil", "info"],
+  approve: [t("تأیید عضویت", "Approve membership"), "check", "success"],
+  activate: [t("فعال‌سازی", "Activate"), "check", "success"],
+  suspend: [t("غیرفعال‌سازی", "Deactivate"), "x", "danger"],
+  role: [t("تغییر نقش", "Change role"), "shield-check", "primary"],
+  password: [t("تغییر رمز", "Change password"), "rotate-ccw", "warning"],
+};
+function actions(row) {
+  const items = ["profile"];
+  if (row.id === "owner") return items;
+  if (row.status !== "pending") items.push("password");
+  if (assignable.value.length) {
+    if (row.status !== "active")
+      items.push(row.status === "pending" ? "approve" : "activate");
+    if (
+      row.status !== "pending" &&
+      assignable.value.some((x) => x.value !== row.roleId)
+    )
+      items.push("role");
+  }
+  if (row.status === "active") items.push("suspend");
+  return items;
+}
+async function show(row, op = "details") {
+  if (
+    saving.value ||
+    (!["create", "details"].includes(op) && !actions(row).includes(op))
+  )
+    return;
+  if (op === "details") {
+    try {
+      const res = await fetch(api + "/" + encodeURIComponent(row.id));
+      if (!res.ok) throw Error();
+      row = await res.json();
+    } catch {
+      error.value = t("خواندن نمایه ممکن نشد.", "Could not load profile.");
+      action.value = "details";
+      profile.value = {};
+      opened.value = true;
+      return;
+    }
+  }
+  action.value = op;
+  profile.value = {
+    name: "",
+    phone: "",
+    email: "",
+    firstName: "",
+    lastName: "",
+    ...row,
+    nextRole:
+      op === "activate" && assignable.value.some((x) => x.value === row.roleId)
+        ? row.roleId
+        : null,
+    password: "",
+    confirmation: "",
+  };
   error.value = "";
   opened.value = true;
 }
+const owner = computed(() => profile.value.id === "owner");
+const needsRole = computed(() =>
+  ["create", "approve", "activate", "role"].includes(action.value),
+);
+const photoBusy = ref(false);
+async function portrait(file) {
+  if (photoBusy.value) throw Error();
+  const target = profile.value;
+  error.value = "";
+  photoBusy.value = true;
+  try {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+      throw Error();
+    const img = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      const size = Math.min(img.width, img.height);
+      ctx.drawImage(
+        img,
+        (img.width - size) / 2,
+        (img.height - size) / 2,
+        size,
+        size,
+        0,
+        0,
+        256,
+        256,
+      );
+      target.portrait = canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+    } finally {
+      img.close();
+    }
+  } catch {
+    error.value = t("تصویر قابل خواندن نیست.", "Cannot decode image.");
+    throw Error();
+  } finally {
+    photoBusy.value = false;
+  }
+}
+const photo = computed(() => profile.value.portrait ?? profile.value.thumbnail);
 async function save() {
-  if (saving.value) return;
-  const name = profile.value.name.trim();
+  if (saving.value || photoBusy.value || action.value === "details") return;
+  const { id, roleId, status, nextRole, password, confirmation, portrait } =
+    profile.value;
+  const create = action.value === "create";
+  const name = profile.value.name.trim(),
+    firstName = profile.value.firstName.trim(),
+    lastName = profile.value.lastName.trim();
+  const email = profile.value.email.trim().toLowerCase();
   const phone = profile.value.phone
     .trim()
     .replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16));
-  if (
-    !name ||
-    !/^(?:[+]?[0-9][0-9 -]{5,19})?$/.test(phone) ||
-    phone.length > 20
-  ) {
-    error.value = t(
-      "نام و شمارهٔ تماس را بررسی کنید.",
-      "Check the name and phone number.",
-    );
-    return;
+  const fail = (fa, en) => {
+    error.value = t(fa, en);
+  };
+  if (create || action.value === "profile") {
+    const parts = create ? [firstName, lastName] : [name];
+    if (
+      parts.some((x) => !/[\p{L}]/u.test(x) || /[\p{Cc}]/u.test(x)) ||
+      (create && new TextEncoder().encode(parts.join(" ")).length > 150)
+    )
+      return fail("نام معتبر وارد کنید.", "Enter a valid name.");
+    if ((create || phone) && !/^09[0-9]{9}$/.test(phone))
+      return fail(
+        "شماره همراه ۱۱ رقمی با ۰۹ شروع می‌شود.",
+        "Enter 11 digits starting with 09.",
+      );
+    if (create && (!/^[^@\s]+@[^@\s]+$/.test(email) || email.length > 254))
+      return fail("ایمیل معتبر وارد کنید.", "Enter a valid email.");
   }
+  if (create || action.value === "password") {
+    if (
+      [...password].length < 12 ||
+      new TextEncoder().encode(password).length > 256
+    )
+      return fail(
+        "رمز باید حداقل ۱۲ نویسه و حداکثر ۲۵۶ بایت باشد.",
+        "Use at least 12 characters and at most 256 bytes.",
+      );
+    if (password !== confirmation)
+      return fail("رمز و تکرار آن یکسان نیستند.", "Passwords must match.");
+  }
+  if (needsRole.value && !nextRole) return;
+  const edit = action.value === "profile";
+  const data = create
+    ? { firstName, lastName, email, phone, password, confirmation, nextRole }
+    : {
+        ...(owner.value ? {} : { roleId, status }),
+        ...(edit
+          ? { name, phone, portrait }
+          : needsRole.value
+            ? { nextRole }
+            : action.value === "password"
+              ? { password, confirmation }
+              : {}),
+      };
   saving.value = true;
   error.value = "";
   try {
-    const res = await fetch("/admin/api/me", {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Carvanak": "1",
-        "X-Carvanak-Owner": "1",
+    const res = await fetch(
+      create
+        ? api
+        : api + "/" + encodeURIComponent(id) + (edit ? "" : "/" + action.value),
+      {
+        method: edit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json", "X-Carvanak": "1" },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify({ name, phone }),
-    });
+    );
+    if (res.status === 409)
+      return fail(
+        "اطلاعات تغییر کرده است. فهرست را بازخوانی کنید.",
+        "Refresh the directory and retry.",
+      );
+    if (res.status === 400)
+      return fail(
+        "اطلاعات، ایمیل و نقش را بررسی کنید.",
+        "Check profile, email and role.",
+      );
     if (!res.ok) throw Error();
     loader.value = (...args) => load(...args);
     opened.value = false;
@@ -71,11 +235,11 @@ const columns = computed(() => [
     key: "name",
     label: t("نام و نام خانوادگی", "Full name"),
     filterable: false,
-    width: 175,
+    width: 142,
   },
-  { key: "email", label: t("ایمیل", "Email"), filterable: false, width: 210 },
-  { key: "phone", label: t("همراه", "Phone"), filterable: false, width: 120 },
-  { key: "role", label: t("نقش", "Role"), options: roles.value, width: 140 },
+  { key: "email", label: t("ایمیل", "Email"), filterable: false, width: 160 },
+  { key: "phone", label: t("همراه", "Phone"), filterable: false, width: 108 },
+  { key: "role", label: t("نقش", "Role"), options: roles.value, width: 100 },
   {
     key: "status",
     label: t("وضعیت", "Status"),
@@ -83,7 +247,7 @@ const columns = computed(() => [
       value,
       label,
     })),
-    width: 130,
+    width: 110,
   },
 ]);
 async function load({ page, size, search, sort, filters }, signal) {
@@ -97,35 +261,80 @@ async function load({ page, size, search, sort, filters }, signal) {
   });
   if (!response.ok) throw Error(String(response.status));
   const data = await response.json();
-  if (!signal.aborted) roles.value = data.roles;
+  if (!signal.aborted) {
+    loaded.value = true;
+    roles.value = data.roles;
+    assignable.value = data.assignable || [];
+  }
   return data;
 }
 </script>
 <template>
+  <p v-if="loaded && !assignable.length" class="role-help">
+    {{
+      t(
+        "برای افزودن یا تأیید کاربر، ابتدا یک نقش قابل واگذاری در مدیریت دسترسی تعریف کنید.",
+        "Create an assignable IAM role to add or approve members.",
+      )
+    }}
+  </p>
   <DataTable
     class="users-directory"
     :title="t('کاربران', 'Users')"
     :locale="fa ? 'fa' : 'en'"
     :columns="columns"
-    :features="{ filters: true }"
+    :features="{ filters: true, actions: true }"
+    :action-width="164"
     :load-page="loader"
-    @open="show"
+    @open="show($event)"
   >
-    <template #cell-name="{ row }"
-      ><span class="member-name"
-        ><span aria-hidden="true">{{
+    <template #toolbar
+      ><Button
+        v-if="assignable.length"
+        variant="soft"
+        @click="show({}, 'create')"
+        ><template #icon><Glyph name="plus" /></template
+        >{{ operations.create[0] }}</Button
+      ></template
+    >
+    <template #actions="{ row }">
+      <Button
+        v-for="op in actions(row)"
+        :key="op"
+        size="sm"
+        variant="soft"
+        :tone="operations[op][2]"
+        :icon-label="
+          row.id === 'owner'
+            ? t('ویرایش نمایهٔ مالک', 'Edit owner profile')
+            : operations[op][0]
+        "
+        :title="operations[op][0]"
+        @click.stop="show(row, op)"
+      >
+        <template #icon
+          ><Glyph :name="operations[op][1]" :size="16"
+        /></template>
+      </Button>
+    </template>
+    <template #cell-name="{ row }">
+      <span class="member-name"
+        ><img
+          v-if="row.thumbnail"
+          alt=""
+          :src="'data:image/jpeg;base64,' + row.thumbnail"
+        /><span v-else aria-hidden="true">{{
           Array.from(row.name || row.email)[0]
         }}</span
         ><Button
-          v-if="row.id === 'owner'"
           size="sm"
           variant="ghost"
-          :aria-label="t('ویرایش نمایهٔ مالک', 'Edit owner profile')"
-          @click="show(row)"
-          >{{ row.name || t("ویرایش نمایه", "Edit profile") }}</Button
-        ><bdi v-else>{{ row.name || row.email }}</bdi></span
-      ></template
-    >
+          :aria-label="operations.details[0] + ' ' + row.email"
+          @click.stop="show(row, 'details')"
+          ><bdi>{{ row.name || "—" }}</bdi></Button
+        ></span
+      >
+    </template>
     <template #cell-email="{ value }"
       ><bdi dir="ltr">{{ value }}</bdi></template
     >
@@ -136,7 +345,7 @@ async function load({ page, size, search, sort, filters }, signal) {
       ><Badge v-if="row.id === 'owner'" tone="info">{{
         t("مالک", "Owner")
       }}</Badge
-      ><bdi v-else>{{ row.role }}</bdi></template
+      ><bdi v-else>{{ row.role || "—" }}</bdi></template
     >
     <template #cell-status="{ value }"
       ><Badge :tone="states[value].tone">{{
@@ -144,44 +353,179 @@ async function load({ page, size, search, sort, filters }, signal) {
       }}</Badge></template
     >
   </DataTable>
-  <Overlay v-model="opened" :title="t('نمایهٔ مالک', 'Owner profile')" drawer>
+  <Overlay
+    v-model="opened"
+    :title="owner ? t('نمایهٔ مالک', 'Owner profile') : operations[action][0]"
+    drawer
+  >
     <form class="owner-profile" @submit.prevent="save">
-      <Field
-        v-model="profile.name"
-        :label="t('نام و نام خانوادگی', 'Full name')"
+      <template v-if="action === 'profile' || action === 'details'">
+        <div class="member-name">
+          <img
+            v-if="photo"
+            :src="'data:image/jpeg;base64,' + photo"
+            alt=""
+          /><span aria-hidden="true" v-else>{{
+            (profile.name || profile.email || "—")[0]
+          }}</span
+          ><bdi>{{ profile.name || "—" }}</bdi
+          ><Badge v-if="profile.status" :tone="states[profile.status].tone">{{
+            states[profile.status].label
+          }}</Badge>
+        </div>
+        <small>{{ profile.role || "—" }}</small>
+        <template v-if="action === 'details'"
+          ><bdi dir="ltr">{{ profile.email || "—" }}</bdi
+          ><bdi dir="ltr">{{ profile.phone || "—" }}</bdi></template
+        >
+      </template>
+      <template v-else-if="action === 'create'">
+        <Field
+          v-model="profile.firstName"
+          :label="t('نام', 'First name')"
+          required
+          maxlength="90"
+          autocomplete="given-name"
+        />
+        <Field
+          v-model="profile.lastName"
+          :label="t('نام خانوادگی', 'Last name')"
+          required
+          maxlength="90"
+          autocomplete="family-name"
+        />
+        <Field
+          v-model="profile.email"
+          :label="t('ایمیل', 'Email')"
+          type="email"
+          required
+          maxlength="254"
+          dir="ltr"
+          autocomplete="email"
+        />
+        <Field
+          v-model="profile.phone"
+          :label="t('شماره همراه', 'Mobile')"
+          type="tel"
+          required
+          maxlength="11"
+          dir="ltr"
+          autocomplete="tel"
+        />
+      </template>
+      <template v-else
+        ><bdi>{{ profile.name || profile.email }}</bdi
+        ><small>{{
+          action === "approve"
+            ? t(
+                "با تأیید، ورود با نقش انتخابی ممکن می‌شود.",
+                "Approval enables sign-in with this role.",
+              )
+            : t(
+                "نشست‌های قبلی این کاربر بسته می‌شوند.",
+                "Existing sessions will end.",
+              )
+        }}</small></template
+      >
+      <ComboBox
+        v-if="needsRole"
+        v-model="profile.nextRole"
+        :options="
+          assignable.filter(
+            (x) => action !== 'role' || x.value !== profile.roleId,
+          )
+        "
+        show-label
+        :label="t('نقش', 'Role')"
+        :grouped="false"
         required
-        maxlength="90"
-        autocomplete="name"
       />
-      <Field
-        v-model="profile.phone"
-        :label="t('شمارهٔ تماس', 'Phone')"
-        type="tel"
-        dir="ltr"
-        maxlength="20"
-        autocomplete="tel"
-      />
-      <Field
-        v-model="profile.email"
-        :label="t('ایمیل ورود', 'Sign-in email')"
-        readonly
-        dir="ltr"
-      />
+      <template v-if="action === 'password' || action === 'create'">
+        <PasswordField
+          v-model="profile.password"
+          :show-label="t('نمایش رمز', 'Show password')"
+          :label="t('رمز جدید', 'New password')"
+          autocomplete="new-password"
+          required
+        />
+        <PasswordField
+          v-model="profile.confirmation"
+          :show-label="t('نمایش تکرار رمز', 'Show confirmation')"
+          :label="t('تکرار رمز', 'Confirm password')"
+          autocomplete="new-password"
+          required
+        />
+      </template>
+      <template v-if="action === 'profile'">
+        <Field
+          v-model="profile.name"
+          :label="t('نام و نام خانوادگی', 'Full name')"
+          required
+          maxlength="90"
+          autocomplete="name"
+        />
+        <Field
+          v-model="profile.phone"
+          :label="t('شمارهٔ تماس', 'Phone')"
+          type="tel"
+          dir="ltr"
+          maxlength="11"
+          autocomplete="tel"
+        />
+        <Field
+          v-model="profile.email"
+          :label="t('ایمیل ورود', 'Sign-in email')"
+          readonly
+          dir="ltr"
+        />
+        <Upload
+          :key="profile.id"
+          single
+          automatic
+          extensions=".jpg,.jpeg,.png,.webp"
+          :max-m-b="5"
+          :upload="portrait"
+        />
+        <Button
+          class="remove-photo"
+          v-if="photo"
+          variant="soft"
+          tone="danger"
+          @click="profile.portrait = ''"
+          >{{ t("حذف تصویر", "Remove photo") }}</Button
+        >
+      </template>
       <p v-if="error" role="alert">{{ error }}</p>
       <div>
-        <Button type="submit" :busy="saving">{{ t("ذخیره", "Save") }}</Button>
+        <Button
+          v-if="action !== 'details'"
+          type="submit"
+          :disabled="photoBusy || (needsRole && !profile.nextRole)"
+          :tone="operations[action][2]"
+          :busy="saving"
+          >{{
+            action === "profile" ? t("ذخیره", "Save") : operations[action][0]
+          }}</Button
+        >
         <Button variant="ghost" :disabled="saving" @click="opened = false">{{
-          t("انصراف", "Cancel")
+          action === "details" ? t("بستن", "Close") : t("انصراف", "Cancel")
         }}</Button>
       </div>
     </form>
   </Overlay>
 </template>
 <style scoped>
+.role-help {
+  font-size: 13px;
+  color: var(--muted);
+}
+.remove-photo {
+  justify-self: start;
+}
 .owner-profile {
   display: grid;
   gap: 16px;
-  margin-block-start: 20px;
+  margin: 0;
 }
 .owner-profile > div:last-child {
   display: flex;
@@ -199,7 +543,19 @@ async function load({ page, size, search, sort, filters }, signal) {
   align-items: center;
   gap: 8px;
 }
-.member-name > span {
+.member-name .ck-button {
+  padding-inline: 0;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+}
+.member-name bdi {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.member-name img,
+.member-name > span[aria-hidden] {
   display: grid;
   place-items: center;
   flex: none;
