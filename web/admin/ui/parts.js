@@ -15,7 +15,7 @@ export const Badge = ({ tone = "neutral", removeLabel }, { slots, emit }) =>
   ]);
 Badge.props = ["tone", "removeLabel"];
 Badge.emits = ["remove"];
-export const Notice = ({ tone = "info", toast }, { slots, emit }) =>
+export const Notice = ({ tone = "info", toast, dismissible }, { slots, emit }) =>
   h(
     "div",
     {
@@ -25,7 +25,7 @@ export const Notice = ({ tone = "info", toast }, { slots, emit }) =>
     },
     [
       slots.default?.(),
-      toast &&
+      (toast || dismissible) &&
         h(
           "button",
           {
@@ -37,7 +37,7 @@ export const Notice = ({ tone = "info", toast }, { slots, emit }) =>
         ),
     ],
   );
-Notice.props = { tone: String, toast: Boolean };
+Notice.props = { tone: String, toast: Boolean, dismissible: Boolean };
 Notice.emits = ["dismiss"];
 export const Loading = ({ skeleton, label = "در حال بارگذاری" }) =>
   h("div", { class: skeleton ? "ck-skeleton" : "row", role: "status" }, [

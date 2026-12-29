@@ -1,4 +1,5 @@
 <script setup>
+import { operations as intents } from "../../../ui/lab/semantics.js";
 import { computed, ref, watch } from "vue";
 import Choice from "../../../ui/lab/Choice.vue";
 import Upload from "../../../ui/lab/UploadDemo.vue";
@@ -9,7 +10,7 @@ import Button from "../../../ui/Button.vue";
 import Field from "../../../ui/lab/Field.vue";
 import Overlay from "../../../ui/lab/Overlay.vue";
 import DataTable from "../../../ui/DataTable.vue";
-import { Badge } from "../../../ui/parts.js";
+import { Badge, Notice } from "../../../ui/parts.js";
 import "../../../ui/table.css";
 const fa = document.documentElement.lang === "fa";
 const t = (a, b) => (fa ? a : b);
@@ -18,6 +19,7 @@ const states = {
   active: { label: t("فعال", "Active"), tone: "success" },
   disabled: { label: t("غیرفعال", "Disabled"), tone: "danger" },
 };
+const showRoleHelp = ref(true);
 const roles = ref([]),
   confirmRemoval = ref(false),
   uploadKey = ref(0);
@@ -38,9 +40,17 @@ const assignable = ref([]),
   action = ref("profile");
 const api = "/admin/api/modules/users/members";
 const operations = {
-  create: [t("افزودن کاربر", "Add user"), "plus", "primary"],
+  create: [
+    t("افزودن کاربر", "Add user"),
+    intents.create.icon,
+    intents.create.tone,
+  ],
   details: [t("مشاهدهٔ نمایه", "View profile"), "eye", "info"],
-  profile: [t("ویرایش نمایه", "Edit profile"), "pencil", "info"],
+  profile: [
+    t("ویرایش نمایه", "Edit profile"),
+    intents.edit.icon,
+    intents.edit.tone,
+  ],
   approve: [t("تأیید عضویت", "Approve membership"), "check", "success"],
   activate: [t("فعال‌سازی", "Activate"), "check", "success"],
   suspend: [t("غیرفعال‌سازی", "Deactivate"), "x", "danger"],
@@ -82,6 +92,7 @@ async function show(row, op = "details") {
       return;
     }
   }
+  showRoleHelp.value = true;
   action.value = op;
   profile.value = {
     name: "",
@@ -337,7 +348,10 @@ async function load({ page, size, search, sort, filters }, signal) {
     @open="show($event)"
   >
     <template #toolbar>
-      <Button variant="soft" tone="success" @click="show({}, 'create')"
+      <Button
+        variant="soft"
+        :tone="intents.create.tone"
+        @click="show({}, 'create')"
         >{{ operations.create[0] }}<Glyph name="plus"
       /></Button>
     </template>
@@ -408,14 +422,22 @@ async function load({ page, size, search, sort, filters }, signal) {
     drawer
   >
     <form class="owner-profile" @submit.prevent="save">
-      <p v-if="action === 'create' && !assignable.length" class="role-help">
-        {{
-          t(
-            "برای افزودن یا تأیید کاربر، ابتدا یک نقش قابل واگذاری در مدیریت دسترسی تعریف کنید.",
-            "Create an assignable IAM role to add or approve members.",
-          )
-        }}
-      </p>
+      <Notice
+        v-if="action === 'create' && !assignable.length && showRoleHelp"
+        dismissible
+        tone="info"
+        class="role-help"
+        @dismiss="showRoleHelp = false"
+      >
+        <Glyph name="info" :size="18" /><span>
+          {{
+            t(
+              "برای افزودن یا تأیید کاربر، ابتدا یک نقش قابل واگذاری در مدیریت دسترسی تعریف کنید.",
+              "Create an assignable IAM role to add or approve members.",
+            )
+          }}
+        </span></Notice
+      >
 
       <template v-if="action === 'profile' || action === 'details'">
         <div class="member-name profile-summary">
@@ -572,7 +594,7 @@ async function load({ page, size, search, sort, filters }, signal) {
             class="remove-photo"
             v-if="photo"
             variant="soft"
-            tone="danger"
+            :tone="intents.delete.tone"
             :disabled="saving || photoBusy"
             size="sm"
             :icon-label="t('حذف تصویر', 'Remove photo')"
@@ -609,9 +631,12 @@ async function load({ page, size, search, sort, filters }, signal) {
       <div class="remove-actions">
         <Button variant="ghost" @click="confirmRemoval = false">{{
           t("انصراف", "Cancel")
-        }}</Button><Button tone="danger" :busy="saving" @click="removePhoto">{{
-          t("تأیید حذف", "Confirm removal")
-        }}</Button>
+        }}</Button><Button
+          :tone="intents.delete.tone"
+          :busy="saving"
+          @click="removePhoto"
+          >{{ t("تأیید حذف", "Confirm removal") }}</Button
+        >
       </div>
     </Overlay></Overlay
   >
@@ -619,7 +644,19 @@ async function load({ page, size, search, sort, filters }, signal) {
 <style scoped>
 .role-help {
   font-size: 13px;
-  color: var(--muted);
+  line-height: 1.8;
+}
+.role-help :deep(svg) {
+  flex: none;
+}
+.role-help :deep(button) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  align-self: start;
+  margin-inline-start: auto;
+  cursor: pointer;
 }
 .remove-actions {
   display: flex;

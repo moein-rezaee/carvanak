@@ -14365,8 +14365,8 @@ const sr = ({ tone: e = "neutral", removeLabel: t }, { slots: n, emit: l }) => {
 };
 sr.props = ["tone", "removeLabel"];
 sr.emits = ["remove"];
-const El = ({ tone: e = "info", toast: t }, { slots: n, emit: l }) => {
-  var a;
+const El = ({ tone: e = "info", toast: t, dismissible: n }, { slots: l, emit: a }) => {
+  var i;
   return ke(
     "div",
     {
@@ -14375,20 +14375,20 @@ const El = ({ tone: e = "info", toast: t }, { slots: n, emit: l }) => {
       "data-tone": e
     },
     [
-      (a = n.default) == null ? void 0 : a.call(n),
-      t && ke(
+      (i = l.default) == null ? void 0 : i.call(l),
+      (t || n) && ke(
         "button",
         {
           type: "button",
           "aria-label": "بستن پیام",
-          onClick: () => l("dismiss")
+          onClick: () => a("dismiss")
         },
         "×"
       )
     ]
   );
 };
-El.props = { tone: String, toast: Boolean };
+El.props = { tone: String, toast: Boolean, dismissible: Boolean };
 El.emits = ["dismiss"];
 const ys = ({ skeleton: e, label: t = "در حال بارگذاری" }) => ke("div", { class: e ? "ck-skeleton" : "row", role: "status" }, [
   ke("span", { class: e ? "ck-hidden" : "ck-spin" }),
@@ -15518,10 +15518,7 @@ const lk = { months: ek, parts: go, start: yo, display: tk, parse: nk }, Ef = {
       "data-density": s.value.density ? Ie.value.density : "normal"
     }, [
       g("div", Ok, [
-        g("h2", null, [
-          Z(h(e.title) + " ", 1),
-          g("small", null, h(q(G.value)), 1)
-        ]),
+        g("h2", null, h(e.title), 1),
         e.views.length > 1 ? (f(), y("div", Ik, [
           (f(!0), y(Y, null, me(e.views, (F) => (f(), y("button", {
             type: "button",

@@ -17,6 +17,7 @@ import (
 var builtins embed.FS
 
 type adminPage struct {
+	ModuleFa, ModuleEn                                        string `json:"-"`
 	Anchor, Fa, En, GroupFa, GroupEn, Icon, Permission, Needs string
 	Order                                                     int
 	Module                                                    string `json:",omitempty"`

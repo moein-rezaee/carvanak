@@ -25,12 +25,13 @@ var referenceCSS string
 // Only embedded references use the dashboard spacing. Keep the standalone layout intact.
 const panelReferenceCSS = `
 .references-rendered .section-container {padding-inline: 0 !important}
-.references-rendered .section-container > .section {
+.references-rendered .section-container .section.section-with-divider {
   padding: 24px clamp(16px, 2.5vw, 24px) !important;
   gap: 24px;
   box-sizing: border-box;
 }
 .references-rendered .section-content {min-width: 0}
+.scalar-api-references-standalone-mobile .references-rendered :is(.section-container,.section-with-divider) {scroll-margin-block-start: 52px}
 `
 
 type Scalar struct{}

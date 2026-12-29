@@ -371,7 +371,7 @@ const sortKey = ref("");
   >
     <div class="dt-head">
       <h2>
-        {{ title }} <small>{{ format(total) }}</small>
+        {{ title }}
       </h2>
       <div
         v-if="views.length > 1"

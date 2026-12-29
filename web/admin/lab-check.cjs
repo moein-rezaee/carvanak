@@ -29,7 +29,7 @@ async function run() {
       await dot.waitFor();
       assert.equal(
         await dot.evaluate((el) => getComputedStyle(el).backgroundColor),
-        "rgb(255, 255, 255)",
+        "rgb(25, 25, 30)",
       );
       assert.equal(
         await find(
@@ -1290,7 +1290,7 @@ async function run() {
                 await find(".stack [role=checkbox] > span").evaluateAll(
                   (items) => items.map((el) => getComputedStyle(el).color),
                 ),
-                ["rgb(255, 255, 255)", "rgb(255, 255, 255)"],
+                ["rgb(25, 25, 30)", "rgb(25, 25, 30)"],
               );
               await page.waitForTimeout(210);
               await shot("radio-selected");

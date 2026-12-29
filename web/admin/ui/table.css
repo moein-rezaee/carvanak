@@ -70,14 +70,6 @@
 .dt-head h2 {
   font-size: 20px;
 }
-.dt-head small {
-  color: var(--brand);
-  background: var(--tint);
-  border-radius: 12px;
-  font: inherit;
-  font-size: 14px;
-  padding: 0 10px;
-}
 .dt-tools {
   padding: 0 14px 14px;
 }

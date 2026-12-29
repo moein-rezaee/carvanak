@@ -33,7 +33,7 @@ body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .btn[data-tone]:
 }
 body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) .btn[data-tone]:enabled:active {filter:brightness(.95)}
 .lab-choice {min-height:32px}
-.lab-choice [role=checkbox] > span {color:white;display:grid;place-items:center;line-height:1}
+.lab-choice [role=checkbox] > span {color:var(--accent-on);display:grid;place-items:center;line-height:1}
 .lab-choice [role=checkbox] svg {display:block;stroke-width:2.5}
 body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-dialog) .ck-field :is(input,textarea):not([role=combobox]) {box-sizing:border-box;width:100%;padding:6px 10px;border:0;border-radius:var(--lab-radius);background:var(--soft);color:var(--ink);font-size:14px;min-height:36px}
 body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-dialog,dialog) :is(input,textarea):focus {outline:none!important;box-shadow:none!important}
@@ -63,3 +63,5 @@ body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-di
 
 .auth-preview .account-name {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .auth-preview .ck-error {color:var(--danger-text);font:inherit;font-size:12px}
+body .lab-choice button[role=radio] {border-radius:50%}
+.lab-choice [role=radio] span {width:8px;height:8px;background:var(--accent-on);border-radius:50%}

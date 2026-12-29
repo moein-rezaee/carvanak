@@ -187,6 +187,7 @@ func (r registry) pages(req *http.Request) []adminPage {
 				continue
 			}
 			p.Module = m.ID
+			p.ModuleFa, p.ModuleEn = m.Fa, m.En
 			result = append(result, p)
 		}
 	}

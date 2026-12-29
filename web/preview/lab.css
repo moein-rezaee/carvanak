@@ -280,8 +280,6 @@ fieldset {
 #lab .stack legend {margin-bottom:8px}
 #lab .stack .ck-fold {background:var(--soft);border:0;border-radius:8px;padding:10px}
 #lab .stack .ck-fold .lab-choice {display:flex;margin-block:8px}
-body .lab-choice button[role=radio] {border-radius:50%}
-.lab-choice [role=radio] span {width:8px;height:8px;background:white;border-radius:50%}
 .lab-tabs {display:flex;padding:4px;background:var(--soft);gap:4px;border-radius:9px;margin-bottom:12px}
 .lab-tabs button {padding:5px 12px;border-radius:6px}
 .lab-tabs [data-state=active] {background:var(--primary-soft);color:var(--primary-text)}

@@ -82,7 +82,24 @@ async function run() {
     await p
       .locator(".users-directory .dt-head button[data-tone=success]")
       .waitFor();
+    assert.equal(await p.locator(".dt-head small").count(), 0);
     await p.screenshot({ path: dir + "/single.png" });
+    for (const theme of ["light", "dark"]) {
+      await p.evaluate((m) => localStorage.setItem("admin-theme", m), theme);
+      await p.reload();
+      await p.locator(".dt tbody .member-name").first().waitFor();
+      await p.locator(".dt-head button[data-tone=success]").click();
+      const tip = p.locator(".role-help[data-tone=info]");
+      await tip.locator("svg").waitFor();
+      await p.waitForFunction(
+        () => document.querySelector(".role-help svg").getBBox().width > 0,
+      );
+      await p.waitForTimeout(250);
+      await p.screenshot({ path: dir + "/help-" + theme + ".png" });
+      await tip.getByRole("button", { name: "بستن پیام" }).click();
+      await tip.waitFor({ state: "hidden" });
+      await p.keyboard.press("Escape");
+    }
     await p.goto("/admin");
     const names = [
       "مینا",
@@ -462,6 +479,7 @@ async function run() {
       await layout.getByText("پایان").click();
       await layout.waitFor({ state: "hidden" });
       await table.getByText("owner@example.org").first().waitFor();
+      assert.equal(await p.locator("main h1").innerText(), "ماژول کاربران");
       const scalar = p.getByRole("button", { name: "مستندات توسعه" });
       const edge = () =>
         scalar.evaluate((el) => {
@@ -483,6 +501,11 @@ async function run() {
       await scalar.focus();
       assert.equal((await edge())[3], "none");
       await scalar.click();
+      await p
+        .locator(".page-path")
+        .getByText("مستندات توسعه", { exact: true })
+        .waitFor();
+      assert.equal(await p.locator("main h1").innerText(), "ماژول کاربران");
       const contract = await (
         await p.request.get("/admin/docs/users/openapi.json")
       ).json();
@@ -519,6 +542,28 @@ async function run() {
       );
       await p.screenshot({ path: dir + "/start-" + mode + ".png" });
       await docs
+        .locator(".tag-section-container")
+        .first()
+        .evaluate((n) => n.scrollIntoView());
+      await p.waitForTimeout(500);
+      const offsets = await docs
+        .locator(".references-rendered .section-content")
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((n) => n.offsetWidth)
+            .map((n) => n.getBoundingClientRect().left),
+        );
+      assert.ok(
+        offsets.length > 1 && Math.max(...offsets) - Math.min(...offsets) < 1,
+        JSON.stringify(offsets),
+      );
+      await docs
+        .locator(".tag-section-container")
+        .first()
+        .evaluate((n) => n.scrollIntoView());
+      await p.waitForTimeout(500);
+      await p.screenshot({ path: dir + "/rows-" + mode + ".png" });
+      await docs
         .getByText(api, { exact: true })
         .filter({ visible: true })
         .first()
@@ -539,6 +584,17 @@ async function run() {
       await table.getByRole("button", { name: "ویرایش نمایهٔ مالک" }).click();
       const dialog = p.getByRole("dialog");
       await dialog.getByText("نمایه کاربر", { exact: true }).waitFor();
+      assert.equal(
+        await table
+          .locator(".record-actions button")
+          .first()
+          .getAttribute("data-tone"),
+        "warning",
+      );
+      assert.equal(
+        await dialog.locator(".remove-photo").getAttribute("data-tone"),
+        "danger",
+      );
       const ownerSwitch = dialog.getByRole("switch");
       assert.ok(await ownerSwitch.isDisabled());
       assert.equal(await ownerSwitch.getAttribute("aria-checked"), "true");
@@ -579,8 +635,15 @@ async function run() {
       data = await list();
       assert.equal(data.rows[0].phone, "09123456789");
       assert.equal(data.rows[0].email, "owner@example.org");
-      for (const width of [1440, 1100]) {
+      for (const width of [1920, 1440, 1100]) {
         await p.setViewportSize({ width, height: 900 });
+        const frameWidth = await p
+          .locator(".layout")
+          .evaluate((el) => el.getBoundingClientRect().width);
+        assert.ok(
+          Math.abs(frameWidth - Math.min(width * 0.94, 1440)) < 1,
+          String(frameWidth),
+        );
         await p.waitForTimeout(300);
         assert.ok(
           await p.evaluate(

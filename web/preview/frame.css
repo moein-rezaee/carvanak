@@ -7,7 +7,7 @@ header {
 }
 header > .between,
 .layout {
-  width: min(1210px, 94%);
+  width: min(1440px, 94%);
   margin: auto;
 }
 header > .between {

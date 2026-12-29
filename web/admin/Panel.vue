@@ -33,6 +33,10 @@ const docs = computed(() => anchor.value.endsWith("/scalar"));
 const current = computed(() =>
   pages.find((page) => page.page === anchor.value.replace(/\/scalar$/, "")),
 );
+const moduleTitle = computed(() => {
+  const name = current.value?.moduleTitle;
+  return name ? t("ماژول " + name, name + " module") : homeTitle;
+});
 const title = computed(() => current.value?.title ?? homeTitle);
 const dark = ref(localStorage.getItem("admin-theme") === "dark");
 const rail = ref(false);
@@ -116,7 +120,7 @@ function toggleDocs() {
       </nav>
     </template>
     <div class="heading">
-      <h1>{{ docs && current ? docsTitle : title }}</h1>
+      <h1>{{ moduleTitle }}</h1>
     </div>
     <div class="between page-path">
       <Breadcrumb

@@ -2,8 +2,7 @@
 #lab th[aria-sort]:not([aria-sort=none]) button {color:var(--primary-text)}
 #lab .lab-result .ck-button {width:fit-content;align-self:center;margin-top:4px;padding-inline:14px}
 #lab .dt-scroll:focus:not(:focus-visible),#lab .dt th button:focus:not(:focus-visible) {outline:none;box-shadow:none}
-#lab .dt:has(.lab-result) .dt-foot,
-#lab .dt:has(.lab-result[role=alert]) .dt-head h2 small {display:none}
+#lab .dt:has(.lab-result) .dt-foot {display:none}
 #lab .dt .page-size .choice {display:block;inline-size:88px;margin:0}
 #lab .dt .page-size .lab-anchor {flex-wrap:nowrap;block-size:36px;padding:0 6px}
 #lab .dt .page-size input {min-inline-size:0;text-align:center}
