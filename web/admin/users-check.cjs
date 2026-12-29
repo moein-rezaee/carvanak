@@ -534,6 +534,9 @@ async function run() {
         Object.values(methods),
       );
       assert.equal(entries.length, 10);
+      assert.deepEqual(contract.security, [{ session: [] }]);
+      assert.equal(contract.components.securitySchemes.session.in, "cookie");
+      assert.equal(contract.components.securitySchemes.session.name, "carvanak");
       const docs = p.frameLocator('iframe[title="مستندات توسعه"]');
       for (const op of entries) {
         assert.equal(op["x-permission"], "owner");
@@ -561,6 +564,7 @@ async function run() {
           ),
         16,
       );
+      await docs.getByText(/Authentication uses the current panel session/).first().waitFor();
       await p.screenshot({ path: dir + "/start-" + mode + ".png" });
       await docs
         .locator(".tag-section-container")

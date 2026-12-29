@@ -2,14 +2,19 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Users",
+    "description": "Authentication uses the current panel session. Sign in to this shop in the same browser. The browser sends the HttpOnly carvanak cookie automatically. Never paste the cookie into Scalar. Writes also require X-Carvanak: 1.",
     "version": "1.0.0"
   },
+  "security": [
+    { "session": [] }
+  ],
   "components": {
     "securitySchemes": {
       "session": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "carvanak"
+        "name": "carvanak",
+        "description": "Panel session cookie (HttpOnly). Sent automatically by the browser for same-origin requests."
       }
     },
     "schemas": {
