@@ -382,6 +382,7 @@ async function run() {
       }
     };
     await review("login");
+    assert.equal(await p.locator("input[name=phone]").count(), 0);
     assert.equal(
       await p
         .locator("input[name=email]")
@@ -408,13 +409,13 @@ async function run() {
     await p.goto("/admin");
     await p.locator("a[href='/admin/signup']").click();
     await review("locked-signup");
-    for (const field of ["firstName", "lastName", "email", "password", "confirmPassword"]) {
+    for (const field of ["firstName", "lastName", "phone", "email", "password", "confirmPassword"]) {
       const input = p.locator("input[name=" + field + "]");
       assert.ok(await input.isVisible() && await input.isDisabled());
     }
     const denied = await p.request.post("/admin/api/team", {
       headers: { "X-Carvanak": "1" },
-      data: { firstName: "مینا", lastName: "رضایی", member: { email: "staff@example.org" }, password: "example-123456", confirmPassword: "example-123456" },
+      data: { firstName: "مینا", lastName: "رضایی", phone: "۰۹۱۲۱۲۳۴۵۶۷", member: { email: "staff@example.org" }, password: "example-123456", confirmPassword: "example-123456" },
     });
     assert.ok([401, 403].includes(denied.status()), String(denied.status()));
     await p.locator("a[href='/admin/signup?login']").click();
@@ -430,7 +431,7 @@ async function run() {
     const staffPass = require("node:crypto").randomUUID();
     const account = {
       firstName: "مینا",
-      lastName: "رضایی",
+      lastName: "رضایی", phone: "۰۹۱۲۱۲۳۴۵۶۷",
       member: { email: "staff@example.org" },
       password: staffPass,
       confirmPassword: staffPass,
@@ -439,6 +440,8 @@ async function run() {
       { firstName: "   " },
       { lastName: "۱۲۳" },
       { lastName: undefined },
+      { phone: undefined },
+      { phone: "02112345678" },
       { confirmPassword: undefined },
       { confirmPassword: staffPass + " " },
       { password: "کوتاه", confirmPassword: "کوتاه" },
@@ -455,6 +458,7 @@ async function run() {
     await p.getByText("نام خانوادگی را وارد کنید.", { exact: true }).waitFor();
     await fill("firstName", "مینا");
     await fill("lastName", "رضایی");
+    await fill("phone", "۰۹۱۲۱۲۳۴۵۶۷");
     await fill("confirmPassword", "different");
     await signIn("staff@example.org", staffPass);
     await p.getByText("تکرار رمز عبور با رمز عبور یکسان نیست.").waitFor();
@@ -469,6 +473,7 @@ async function run() {
     );
     await fill("firstName", "مینا");
     await fill("lastName", "رضایی");
+    await fill("phone", "۰۹۱۲۱۲۳۴۵۶۷");
     await fill("confirmPassword", staffPass);
     await p.locator("[role=checkbox]").last().click();
     await signIn("staff@example.org", staffPass);
@@ -479,7 +484,9 @@ async function run() {
     await signIn("staff@example.org", staffPass);
     await p.locator(".ck-path").waitFor();
     const card = await p.request.get("/admin/api/me");
-    assert.equal((await card.json()).name, "مینا رضایی");
+    const profile = await card.json();
+    assert.equal(profile.phone, "09121234567");
+    assert.equal(profile.name, "مینا رضایی");
     assert.equal((await p.goto("/admin/signup")).status(), 403);
     await p.locator(".status-art").waitFor();
     assert.equal(

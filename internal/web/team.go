@@ -139,11 +139,11 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
 			return
 		}
 		var in struct {
-			Role                                 *identity.Role
-			Member                               *identity.Member
-			FirstName, LastName, ConfirmPassword *string
-			Password                             string
-			Remove                               bool
+			Role                                        *identity.Role
+			Member                                      *identity.Member
+			FirstName, LastName, Phone, ConfirmPassword *string
+			Password                                    string
+			Remove                                      bool
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
 		dec.DisallowUnknownFields()
@@ -152,12 +152,12 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
 			return
 		}
 		var e error
-		if in.FirstName != nil || in.LastName != nil || in.ConfirmPassword != nil {
-			if in.FirstName == nil || in.LastName == nil || in.ConfirmPassword == nil || in.Member == nil || in.Member.ID != "" || in.Member.Role != "" || in.Remove {
+		if in.Phone != nil || in.FirstName != nil || in.LastName != nil || in.ConfirmPassword != nil {
+			if in.Phone == nil || in.FirstName == nil || in.LastName == nil || in.ConfirmPassword == nil || in.Member == nil || in.Member.ID != "" || in.Member.Role != "" || in.Remove {
 				w.WriteHeader(400)
 				return
 			}
-			e = identity.CreateAccount(r.Context(), team, *in.FirstName, *in.LastName, in.Member.Email, in.Password, *in.ConfirmPassword)
+			e = identity.CreateAccount(r.Context(), team, *in.FirstName, *in.LastName, *in.Phone, in.Member.Email, in.Password, *in.ConfirmPassword)
 		} else if v := in.Role; v != nil {
 			v.Name = strings.TrimSpace(v.Name)
 			if v.ID == "" && !in.Remove {

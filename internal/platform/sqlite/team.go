@@ -79,14 +79,14 @@ func (d DB) SaveRole(c context.Context, v identity.Role, remove bool) error {
 	return e
 }
 func (d DB) SaveMember(c context.Context, m identity.Member, o identity.Owner) error {
-	return d.saveMember(c, m, o, "")
+	return d.saveMember(c, m, o, "", "")
 }
 
-func (d DB) CreateColleague(c context.Context, m identity.Member, o identity.Owner, name string) error {
-	return d.saveMember(c, m, o, name)
+func (d DB) CreateColleague(c context.Context, m identity.Member, o identity.Owner, name, phone string) error {
+	return d.saveMember(c, m, o, name, phone)
 }
 
-func (d DB) saveMember(c context.Context, m identity.Member, o identity.Owner, name string) error {
+func (d DB) saveMember(c context.Context, m identity.Member, o identity.Owner, name, phone string) error {
 	tx, e := d.BeginTx(c, nil)
 	if e != nil {
 		return e
@@ -100,7 +100,7 @@ func (d DB) saveMember(c context.Context, m identity.Member, o identity.Owner, n
 		if e = tx.QueryRowContext(c, "SELECT scopes FROM identity_roles WHERE id=?", m.Role).Scan(&scopes); e != nil || scopes != "[]" {
 			return identity.Invalid
 		}
-		if _, e = tx.ExecContext(c, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,'')", m.ID, name); e != nil {
+		if _, e = tx.ExecContext(c, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?)", m.ID, name, phone); e != nil {
 			return e
 		}
 	}

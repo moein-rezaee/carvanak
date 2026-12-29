@@ -72,18 +72,30 @@ func ManageMember(ctx context.Context, t Team, m Member, password string) error 
 const UnassignedRole = "9ca502ee-2867-4e16-bd8a-9b126342908c"
 
 // CreateAccount starts a user with no delegated module permissions.
-func CreateAccount(ctx context.Context, t Team, first, last, email, password, confirmation string) error {
+func CreateAccount(ctx context.Context, t Team, first, last, phone, email, password, confirmation string) error {
 	store, ok := t.(interface {
-		CreateColleague(context.Context, Member, Owner, string) error
+		CreateColleague(context.Context, Member, Owner, string, string) error
 	})
 	first, last = strings.TrimSpace(first), strings.TrimSpace(last)
 	name := first + " " + last
+	phone = strings.Map(func(r rune) rune {
+		switch {
+		case r >= '۰' && r <= '۹':
+			return r - '۰' + '0'
+		case r >= '٠' && r <= '٩':
+			return r - '٠' + '0'
+		}
+		return r
+	}, strings.TrimSpace(phone))
+	if len(phone) != 11 || !strings.HasPrefix(phone, "09") || strings.Trim(phone, "0123456789") != "" {
+		return Invalid
+	}
 	if !ok || strings.IndexFunc(first, unicode.IsLetter) < 0 || strings.IndexFunc(last, unicode.IsLetter) < 0 ||
 		strings.IndexFunc(name, unicode.IsControl) >= 0 || len(name) > 150 || password != confirmation || utf8.RuneCountInString(password) < 12 {
 		return Invalid
 	}
 	return writeMember(ctx, func(c context.Context, m Member, o Owner) error {
-		return store.CreateColleague(c, m, o, name)
+		return store.CreateColleague(c, m, o, name, phone)
 	}, Member{Email: email, Active: true, Role: UnassignedRole}, password)
 }
 

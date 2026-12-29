@@ -14,13 +14,13 @@ watchEffect(() => {
   document.body.classList.toggle("dark", dark.value);
   localStorage.setItem("admin-theme", dark.value ? "dark" : "light");
 });
-async function send({ firstName, lastName, email, password, confirmPassword }) {
+async function send({ firstName, lastName, phone, email, password, confirmPassword }) {
   const response = await fetch(signup ? "/admin/api/team" : "/login", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Carvanak": "1" },
     body: JSON.stringify(
       signup
-        ? { firstName, lastName, member: { email }, password, confirmPassword }
+        ? { firstName, lastName, phone, member: { email }, password, confirmPassword }
         : { Email: email, Password: password },
     ),
   });

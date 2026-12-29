@@ -18,6 +18,7 @@ const busy = ref(false),
   success = ref(false);
 const firstName = ref(""),
   lastName = ref(""),
+  phone = ref(""),
   confirmPassword = ref(""),
   checked = ref(false),
   email = ref(""),
@@ -26,6 +27,7 @@ const firstName = ref(""),
   agreed = ref(false),
   message = ref(""),
   seconds = ref(30);
+const mobile = computed(() => phone.value.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15)));
 const errors = computed(() => {
   if (p.id !== "signup") return {};
   const result = {};
@@ -45,6 +47,8 @@ const errors = computed(() => {
       "نام و نام خانوادگی بیش از حد طولانی است.",
       "Full name is too long.",
     );
+  if (!/^09[0-9]{9}$/.test(mobile.value))
+    result.phone = t("شماره همراه ۱۱ رقمی را با ۰۹ وارد کنید.", "Enter an 11-digit mobile number starting with 09.");
   if (Array.from(password.value).length < 12 || bytes(password.value) > 256)
     result.password = t(
       "حداقل ۱۲ نویسه و حداکثر ۲۵۶ بایت وارد کنید.",
@@ -106,6 +110,7 @@ async function submit(e) {
       message.value = await p.request({
         firstName: firstName.value.trim(),
         lastName: lastName.value.trim(),
+        phone: mobile.value,
         confirmPassword: confirmPassword.value,
         email: email.value.trim(),
         password: password.value,
@@ -113,6 +118,7 @@ async function submit(e) {
       if (!message.value && p.id === "signup") {
         firstName.value =
           lastName.value =
+          phone.value =
           email.value =
           password.value =
           confirmPassword.value =
@@ -230,6 +236,9 @@ async function submit(e) {
         required
         v-model="email"
       />
+      <Field v-if="id === 'signup'" :label="t('شماره همراه', 'Mobile number')"
+        name="phone" type="tel" autocomplete="tel-national" dir="ltr"
+        placeholder="09xxxxxxxxx" required v-model="phone" :error="checked ? errors.phone : ''" />
       <PasswordField
         :label="t('رمز عبور', 'Password')"
         name="password"

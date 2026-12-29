@@ -651,6 +651,7 @@ async function run() {
               if (id === "signup") {
                 await suite.locator("[name=firstName]").fill("کاربر");
                 await suite.locator("[name=lastName]").fill("نمونه");
+                await suite.locator("[name=phone]").fill("09121234567");
                 await suite.locator("[name=confirmPassword]").fill("test-only-pass");
                 await suite.locator("[role=checkbox]").last().click();
               }

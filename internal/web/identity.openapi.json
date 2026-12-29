@@ -1918,13 +1918,17 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "phone": {
+                    "type": "string",
+                    "description": "Required for account creation only. Iranian mobile number starting with 09, eleven digits. Persian and Arabic digits are normalized."
+                  },
                   "confirmPassword": {
                     "type": "string",
                     "writeOnly": true,
                     "minLength": 12
                   }
                 },
-                "description": "For a new account without module permissions, supply firstName, lastName, member.email, password and matching confirmPassword. Only the owner may create accounts. Omit member.id and member.roleId. The combined trimmed name is limited to 150 UTF-8 bytes. The password must have at least 12 characters and at most 256 bytes."
+                "description": "For a new account without module permissions, supply firstName, lastName, phone, member.email, password and matching confirmPassword. Only the owner may create accounts. Omit member.id and member.roleId. The combined trimmed name is limited to 150 UTF-8 bytes. The password must have at least 12 characters and at most 256 bytes."
               }
             }
           }
