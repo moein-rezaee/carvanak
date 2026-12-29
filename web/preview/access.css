@@ -1,3 +1,4 @@
+@import "./password.css";
 #lab .btn,.lab-dialog .btn {font-size:13px;font-weight:400;border-radius:8px}
 #lab .btn[data-size=md]{min-height:36px;padding:6px 12px}
 #lab .btn.ck-square {padding:0;aspect-ratio:1}

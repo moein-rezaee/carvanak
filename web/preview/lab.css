@@ -864,3 +864,7 @@ body #lab .lab-choice [role=switch] span {background:white;box-shadow:0 1px 3px 
 .media-import .upload-demo .between {display:flex;justify-content:space-between;align-items:center}
 
 #lab .library-body .media-tools>.ck-square {width:36px;min-width:36px;flex:none}
+
+.field-gallery .ck-field:has(.password-eye) { gap:5px; min-width:0; font-size:13px }
+.field-gallery .ck-field:has(.password-eye) label { font-size:13px; font-weight:500; line-height:22px }
+.field-gallery .ck-field:has(.password-eye) small:not(.ck-error) { color:var(--success-text); font-size:12px }

@@ -1,4 +1,5 @@
 <script setup>
+import PasswordField from "./ui/lab/PasswordField.vue"
 import Glyph from "./ui/Glyph.vue"
 import Choice from "./ui/Choice.vue"
 import SelectBox from "./ui/SelectBox.vue"
@@ -131,17 +132,16 @@ onMounted(() => load());
           required
           v-model.trim="member.email"
       /></label>
-      <label
-        >{{ t("گذرواژه جدید (حداقل ۱۲ نویسه)", "New password (12+ characters)")
-        }}<input
-          type="password"
+      <PasswordField
+          :label="t('گذرواژه جدید (حداقل ۱۲ نویسه)', 'New password (12+ characters)')"
+          :show-label="t('نمایش رمز عبور','Show password')"
           name="staffPassword"
           minlength="12"
           maxlength="256"
           autocomplete="new-password"
           :required="!member.id"
           v-model="password"
-      /></label>
+      />
       <label
         >{{ t("نقش", "Role")
         }}<SelectBox><select name="roleId" v-model="member.roleId" required>

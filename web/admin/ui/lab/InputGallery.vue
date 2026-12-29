@@ -11,6 +11,7 @@ import {
   NumberFieldIncrement,
   NumberFieldDecrement,
 } from "reka-ui";
+import PasswordField from "./PasswordField.vue";
 import Glyph from "../Glyph.vue";
 const entries = [
   {
@@ -61,10 +62,10 @@ const entries = [
     key: "password",
     type: "password",
     label: "گذرواژه",
-    placeholder: "حداقل ۸ نویسه",
+    placeholder: "حداقل ۱۲ نویسه",
     dir: "ltr",
-    minlength: 8,
-    error: "حداقل ۸ نویسه وارد کنید.",
+    minlength: 12,
+    error: "حداقل ۱۲ نویسه وارد کنید.",
   },
   { key: "code", label: "کد محصول", dir: "ltr", readonly: true, side: true },
   { key: "locked", label: "انبار", disabled: true, side: true },
@@ -84,8 +85,7 @@ const values = reactive({
   locked: "انبار مرکزی",
 });
 const touched = reactive({ email: true, phone: true });
-const reveal = ref(false),
-  quantity = ref(4);
+const quantity = ref(4);
 function state(f) {
   if (!touched[f.key] || f.readonly || f.disabled || !f.error) return "default";
   const text = (values[f.key] ?? "").trim();
@@ -115,69 +115,68 @@ function state(f) {
 </script>
 <template>
   <div class="field-gallery">
-    <FieldRoot
-      v-for="f in entries"
-      :key="f.key"
-      :name="f.key"
-      class="sample-field"
-      :class="{ side: f.side }"
-      :data-tone="state(f)"
-      :invalid="state(f) === 'danger'"
-      :required="f.required"
-      :disabled="f.disabled"
-    >
-      <FieldLabel
-        >{{ f.label
-        }}<span v-if="f.required" aria-hidden="true"> *</span></FieldLabel
+    <template v-for="f in entries" :key="f.key">
+      <PasswordField
+        v-if="f.type === 'password'"
+        v-model="values[f.key]"
+        :name="f.key"
+        :label="f.label"
+        show-label="نمایش گذرواژه"
+        :placeholder="f.placeholder"
+        :minlength="f.minlength"
+        autocomplete="new-password"
+        :error="state(f) === 'danger' ? f.error : ''"
+        :help="state(f) === 'success' ? 'قالب ورودی درست است.' : ''"
+        @blur="touched[f.key] = true"
+      />
+      <FieldRoot
+        v-else
+        :name="f.key"
+        class="sample-field"
+        :class="{ side: f.side }"
+        :data-tone="state(f)"
+        :invalid="state(f) === 'danger'"
+        :required="f.required"
+        :disabled="f.disabled"
       >
-      <div class="sample-input">
-        <Glyph v-if="f.icon" :name="f.icon" :size="17" />
-        <FieldControl
-          :as="f.multiline ? 'textarea' : 'input'"
-          v-model="values[f.key]"
-          :type="
-            f.multiline
-              ? undefined
-              : f.type === 'password' && reveal
-                ? 'text'
-                : f.type || 'text'
-          "
-          :readonly="f.readonly"
-          :placeholder="f.placeholder"
-          :dir="f.dir || 'rtl'"
-          :autocomplete="f.type === 'password' ? 'new-password' : 'off'"
-          :maxlength="f.maxlength"
-          :minlength="f.minlength"
-          :inputmode="f.inputmode"
-          @blur="touched[f.key] = true"
-        />
-        <button
-          v-if="f.type === 'password'"
-          type="button"
-          aria-label="نمایش گذرواژه"
-          :aria-pressed="reveal"
-          @click="reveal = !reveal"
+        <FieldLabel
+          >{{ f.label
+          }}<span v-if="f.required" aria-hidden="true"> *</span></FieldLabel
         >
-          <Glyph name="eye" :size="17" />
-        </button>
-        <Glyph
-          v-else-if="state(f) !== 'default'"
-          :name="state(f) === 'success' ? 'circle-check' : 'x'"
-          :size="16"
-        />
-      </div>
-      <FieldError v-if="state(f) === 'danger'" role="alert">{{
-        f.error
-      }}</FieldError>
-      <FieldDescription v-else-if="state(f) === 'success'" role="status"
-        >قالب ورودی درست است.</FieldDescription
-      >
-      <FieldDescription v-else-if="f.maxlength"
-        >{{ (values[f.key]?.length || 0).toLocaleString("fa") }} از ۱۲۰
-        نویسه</FieldDescription
-      >
-      <FieldDescription v-else-if="f.help">{{ f.help }}</FieldDescription>
-    </FieldRoot>
+        <div class="sample-input">
+          <Glyph v-if="f.icon" :name="f.icon" :size="17" />
+          <FieldControl
+            :as="f.multiline ? 'textarea' : 'input'"
+            v-model="values[f.key]"
+            :type="f.multiline ? undefined : f.type || 'text'"
+            :readonly="f.readonly"
+            :placeholder="f.placeholder"
+            :dir="f.dir || 'rtl'"
+            autocomplete="off"
+            :maxlength="f.maxlength"
+            :minlength="f.minlength"
+            :inputmode="f.inputmode"
+            @blur="touched[f.key] = true"
+          />
+          <Glyph
+            v-if="state(f) !== 'default'"
+            :name="state(f) === 'success' ? 'circle-check' : 'x'"
+            :size="16"
+          />
+        </div>
+        <FieldError v-if="state(f) === 'danger'" role="alert">{{
+          f.error
+        }}</FieldError>
+        <FieldDescription v-else-if="state(f) === 'success'" role="status"
+          >قالب ورودی درست است.</FieldDescription
+        >
+        <FieldDescription v-else-if="f.maxlength"
+          >{{ (values[f.key]?.length || 0).toLocaleString("fa") }} از ۱۲۰
+          نویسه</FieldDescription
+        >
+        <FieldDescription v-else-if="f.help">{{ f.help }}</FieldDescription>
+      </FieldRoot>
+    </template>
     <div class="sample-field">
       <label for="lab-count">تعداد در بسته</label>
       <NumberFieldRoot

@@ -53,7 +53,7 @@ async function run() {
         await p.mouse.move(0, 0);
         await shot(mode + width);
         const pass = p.locator("[name=Password]");
-        const eye = p.locator(".setup-eye");
+        const eye = p.locator(".password-eye");
         for (const field of [pass, p.locator("[name=Code]")])
           assert.equal(
             await field.evaluate((el) => getComputedStyle(el).textAlign),
@@ -215,20 +215,31 @@ async function run() {
         const logout = p.locator("header .sign-out");
         for (const hover of [false, true]) {
           if (hover) await logout.hover();
-          await logout.evaluate(async el => {
-            await Promise.allSettled(el.getAnimations().map(a => a.finished));
+          await logout.evaluate(async (el) => {
+            await Promise.allSettled(el.getAnimations().map((a) => a.finished));
           });
-          assert.ok(await logout.evaluate((el, token) => {
-            const style = getComputedStyle(el);
-            const ref = document.createElement("span");
-            ref.style.color = "var(" + token + ")";
-            el.append(ref);
-            const expected = getComputedStyle(ref).color;
-            ref.remove();
-            return style.color === expected && getComputedStyle(el.querySelector("svg")).stroke === expected &&
-              style.borderWidth === "0px" && style.outlineStyle === "none" &&
-              style.backgroundColor === "rgba(0, 0, 0, 0)" && style.boxShadow === "none";
-          }, hover ? "--danger-text" : "--muted"));
+          assert.ok(
+            await logout.evaluate(
+              (el, token) => {
+                const style = getComputedStyle(el);
+                const ref = document.createElement("span");
+                ref.style.color = "var(" + token + ")";
+                el.append(ref);
+                const expected = getComputedStyle(ref).color;
+                ref.remove();
+                return (
+                  style.color === expected &&
+                  getComputedStyle(el.querySelector("svg")).stroke ===
+                    expected &&
+                  style.borderWidth === "0px" &&
+                  style.outlineStyle === "none" &&
+                  style.backgroundColor === "rgba(0, 0, 0, 0)" &&
+                  style.boxShadow === "none"
+                );
+              },
+              hover ? "--danger-text" : "--muted",
+            ),
+          );
         }
         await shot("logout-" + mode + width);
         await p.mouse.move(400, 600);
@@ -248,6 +259,48 @@ async function run() {
             document.querySelector("aside").getBoundingClientRect().width === w,
           224,
         );
+      }
+    }
+    for (const hash of ["field", "login", "signup"]) {
+      await lab.evaluate((id) => (location.hash = id), hash);
+      const sample = lab.locator(
+        hash === "field" ? ".field-gallery" : ".auth-preview",
+      );
+      await lab
+        .locator("main .heading")
+        .getByText(
+          hash === "field" ? /ورودی/ : hash === "login" ? /ورود/ : /ثبت‌نام/,
+        )
+        .first()
+        .waitFor({ timeout: 3000 });
+      const field = sample.locator("input[name=password]");
+      const eye = sample.locator(".password-eye");
+      await field.fill("Sample-123456");
+      for (const mode of ["light", "dark"]) {
+        const toggle = lab.locator("header [aria-pressed]");
+        if (
+          (await toggle.getAttribute("aria-pressed")) !==
+          String(mode === "dark")
+        )
+          await toggle.click();
+        await eye.click();
+        assert.equal(await field.getAttribute("type"), "text");
+        assert.equal(
+          await field.evaluate((e) => getComputedStyle(e).textAlign),
+          "center",
+        );
+        if (hash === "field") {
+          const url = await sample.locator("input[name=url]").boundingBox();
+          const pass = await field.boundingBox();
+          assert.ok(Math.abs(url.y - pass.y) <= 1);
+          assert.ok(Math.abs(url.height - pass.height) <= 1);
+        }
+        await sample.screenshot({
+          path: dir + "/lab-" + hash + "-" + mode + ".png",
+          animations: "disabled",
+        });
+        await eye.click();
+        assert.equal(await field.getAttribute("type"), "password");
       }
     }
     assert.equal(await p.locator("body").getAttribute("data-unit"), "IRR");
@@ -277,6 +330,49 @@ async function run() {
               () => document.documentElement.scrollWidth <= innerWidth,
             ),
           );
+          if (["login", "signup", "owner-gate"].includes(id)) {
+            const input = p.locator("input[name=password]");
+            const eye = p.locator(".password-eye");
+            assert.equal(
+              await p.locator("[role=checkbox]").count(),
+              id === "signup" ? 1 : 0,
+            );
+            await input.fill("Sample-123456");
+            const box = await input.boundingBox();
+            const icon = await eye.locator("svg").boundingBox();
+            assert.ok(
+              Math.abs(icon.x + icon.width / 2 - box.x - 18) <= 1,
+              JSON.stringify({ icon, box, button: await eye.boundingBox() }),
+            );
+            assert.ok(
+              Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) <= 1,
+            );
+            for (const type of ["text", "password"]) {
+              await eye.click();
+              assert.equal(await input.getAttribute("type"), type);
+              assert.equal(await input.inputValue(), "Sample-123456");
+              assert.equal(
+                await input.evaluate((el) => getComputedStyle(el).textAlign),
+                "center",
+              );
+              assert.equal(
+                await eye.locator("use").getAttribute("href"),
+                "/assets/navigation.svg#" +
+                  (type === "text" ? "eye" : "eye-off"),
+              );
+              await p.waitForFunction(
+                () =>
+                  document.querySelector(".password-eye svg").getBBox().width >
+                  0,
+              );
+              await eye.evaluate(async (el) =>
+                Promise.allSettled(el.getAnimations().map((a) => a.finished)),
+              );
+              if (type === "text") await shot(id + "-shown-" + mode + width);
+            }
+            await input.fill("");
+            await p.mouse.move(10, 700);
+          }
           await shot(id + "-" + mode + width);
         }
       }

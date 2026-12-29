@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onUnmounted } from "vue";
 import { PinInputRoot, PinInputInput } from "reka-ui";
+import PasswordField from "./PasswordField.vue";
 import Field from "./Field.vue";
 import Button from "../Button.vue";
 import Choice from "./Choice.vue";
@@ -18,7 +19,6 @@ const name = ref(""),
   email = ref(""),
   password = ref(""),
   code = ref([]),
-  visible = ref(false),
   agreed = ref(false),
   message = ref(""),
   seconds = ref(30);
@@ -63,7 +63,7 @@ async function submit(e) {
       });
       if (!message.value && p.id === "signup") {
         name.value = email.value = password.value = "";
-        agreed.value = visible.value = false;
+        agreed.value = false;
         success.value = true;
         message.value = t("حساب همکار ساخته شد.", "Staff account created.");
       }
@@ -163,12 +163,11 @@ async function submit(e) {
         required
         v-model="email"
       />
-      <Field
+      <PasswordField
         :label="t('رمز عبور', 'Password')"
         name="password"
-        :type="visible ? 'text' : 'password'"
+        :show-label="t('نمایش رمز عبور', 'Show password')"
         :autocomplete="id === 'signup' ? 'new-password' : 'current-password'"
-        dir="ltr"
         required
         :minlength="id === 'signup' ? 12 : 1"
         :help="
@@ -176,9 +175,6 @@ async function submit(e) {
         "
         v-model="password"
       />
-      <Choice v-model="visible">{{
-        t("نمایش رمز عبور", "Show password")
-      }}</Choice>
       <Choice v-if="id === 'signup'" v-model="agreed">{{
         request
           ? t(

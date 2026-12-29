@@ -1,3 +1,4 @@
+@import "../preview/password.css";
 @import "../preview/lab-combo.css";
 body[data-mode="setup"].ds-v1 {
   background: var(--soft);
@@ -247,35 +248,6 @@ body[data-mode="setup"] {
   background: var(--danger-soft);
 }
 
-.setup-grid .ck-field:has(.setup-eye) {
-  grid-template-columns: minmax(0, 1fr);
-}
-.setup-grid .ck-field input[name="Password"],
-.setup-grid .setup-eye {
-  grid-area: 2 / 1;
-}
-.setup-grid .ck-field input[name="Password"] {
-  padding-inline: 36px;
-  text-align: center;
-}
-[data-mode="setup"] .setup-grid button.setup-eye {
-  justify-self: left;
-  width: 28px;
-  min-height: 28px;
-  height: 28px;
-  padding: 0;
-  margin: 0 4px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  box-shadow: none;
-  align-self: center;
-  z-index: 1;
-  color: var(--muted);
-}
-[data-mode="setup"] .setup-grid button.setup-eye:is(:hover, [aria-pressed="true"]) {
-  color: var(--primary);
-}
 .setup-grid .ck-field:has(input[name="Code"]) {
   row-gap: 4px;
 }

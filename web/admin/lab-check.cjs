@@ -945,7 +945,7 @@ async function run() {
               await form.locator("[name=phone]").fill("۰۹۱۲۳۴۵۶۷۸۹");
               await form.locator("[name=url]").fill("https://example.com");
               await form.locator("[name=password]").fill("example-text");
-              await click(".sample-input [aria-pressed]");
+              await click(".field-gallery .password-eye");
               assert.equal(
                 await form.locator("[name=password]").getAttribute("type"),
                 "text",

@@ -1,12 +1,13 @@
 <script setup>
 import { ref, watchEffect, computed } from "vue";
+import PasswordField from "./ui/lab/PasswordField.vue";
 import Field from "./ui/lab/Field.vue";
 import ComboBox from "./ui/lab/ComboBox.vue";
 import Button from "./ui/Button.vue";
 import Glyph from "./ui/Glyph.vue";
 const props = defineProps(["busy", "error"]);
 const emit = defineEmits(["install"]);
-const reveal = ref(false);
+
 const lang = ref("fa"),
   unit = ref("IRT"),
   name = ref(""),
@@ -142,11 +143,10 @@ function install(e) {
           autocomplete="username"
           :label="t('ایمیل مدیر', 'Admin email')"
         />
-        <Field
+        <PasswordField
           v-model="password"
           name="Password"
-          dir="ltr"
-          :type="reveal ? 'text' : 'password'"
+          :show-label="t('نمایش رمز عبور', 'Show password')"
           required
           autocomplete="new-password"
           :label="t('رمز عبور', 'Password')"
@@ -159,21 +159,7 @@ function install(e) {
                 )
               : ''
           "
-        >
-          <template #action="{ id }">
-            <Button
-              class="setup-eye"
-              size="sm"
-              variant="ghost"
-              :icon-label="t('نمایش رمز عبور', 'Show password')"
-              :aria-controls="id"
-              :aria-pressed="reveal"
-              @click="reveal = !reveal"
-            >
-              <Glyph :name="reveal ? 'eye' : 'eye-off'" :size="17" />
-            </Button>
-          </template>
-        </Field>
+        />
       </div>
     </section>
     <section>

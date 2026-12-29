@@ -5,7 +5,6 @@ const icons = vm.runInNewContext(
   fs.readFileSync("../preview/icons.js", "utf8") + ";icons",
 );
 Object.assign(icons,{
- 'eye-off':'<path d="m2 2 20 20M9.9 4.3A10 10 0 0 1 12 4c6 0 10 8 10 8a19 19 0 0 1-3 4M6.5 6.5A19 19 0 0 0 2 12s4 8 10 8a10 10 0 0 0 5.5-2.5M10 10a3 3 0 0 0 4 4"/>',
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4h-1m1-4h.01"/>',
  check:'<path d="m5 12 4 4L19 6"/>',
  send:'<path d="M22 2 2 10l8 3 3 8 9-19ZM10 13 22 2"/>',

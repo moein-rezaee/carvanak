@@ -1,3 +1,4 @@
+import PasswordField from "./ui/lab/PasswordField.vue"
 import Setup from "./Setup.vue"
 import NoticeMenu from "./NoticeMenu.vue"
 import {adminHints} from "./ui/adminHints"
@@ -88,7 +89,7 @@ else createApp({setup(){
  h('div',{class:'pair'},[input(t('قیمت','Price')+' ('+money()+')','price'+i,'number',{min:1}),input(t('موجودی','Stock'),'stock'+i,'number',{min:0})]) ])),
  h('button',{type:'button',class:'link',disabled:rows.value.length>=100,onClick:()=>rows.value.push(item())},t('+ افزودن تنوع','+ Add variant')),
  rows.value.length>1?h('button',{type:'button',class:'link',onClick:()=>rows.value.pop()},t('حذف آخرین تنوع','Remove last variant')):null
- ]:[input(t('ایمیل مدیر','Admin email'),'Email','email',{dir:'ltr',autocomplete:'username'}),input(t('رمز عبور','Password'),'Password','password',{minlength:12,dir:'ltr',autocomplete:'current-password'})],
+ ]:[input(t('ایمیل مدیر','Admin email'),'Email','email',{dir:'ltr',autocomplete:'username'}),h(PasswordField,{name:'Password',label:t('رمز عبور','Password'),showLabel:t('نمایش رمز عبور','Show password'),required:true,minlength:12,autocomplete:'current-password'})],
  error.value?h('span',{role:'alert'},error.value):null,
  h('button',{disabled:busy.value},busy.value?'…':admin?t('انتشار کالا','Publish product'):t('ورود','Sign in')),
 

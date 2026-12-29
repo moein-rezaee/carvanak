@@ -1,6 +1,7 @@
 <script setup>
 import CustomerAddressPicker from "./CustomerAddressPicker.vue"
 import RelationPicker from "./RelationPicker.vue"
+import PasswordField from "./ui/lab/PasswordField.vue"
 import SelectBox from "./ui/SelectBox.vue"
 import OperationDate from "./OperationDate.vue";
 import { computed } from "vue";
@@ -133,6 +134,10 @@ function add() {
     :with-time="spec.format === 'date-time'"
     :calendar="t('persian', 'gregory')"
   />
+  <PasswordField v-else-if="spec.format === 'password' && !pick"
+    v-model="val" :name="field" :label="label(field,t) + (required ? ' *' : '')"
+    :show-label="t('نمایش رمز عبور','Show password')" autocomplete="new-password"
+    :required="required" :maxlength="spec.maxLength" :minlength="spec.minLength" />
   <label v-else
     ><span
       >{{ label(field, t)
@@ -166,7 +171,7 @@ function add() {
       :type="
         ['integer', 'number'].includes(spec.type)
           ? 'number'
-          : ['date','email','password','url'].includes(spec.format)
+          : ['date','email','url'].includes(spec.format)
             ? spec.format
             : 'text'
       "
@@ -177,7 +182,6 @@ function add() {
       :maxlength="spec.maxLength"
       :minlength="spec.minLength"
       :inputmode="spec.type==='integer'?'numeric':spec.type==='number'?'decimal':undefined"
-      :autocomplete="spec.format==='password'?'new-password':undefined"
       :dir="/(email|phone|mobile|barcode|url|sku|Id$)/i.test(field)?'ltr':'auto'"
       v-model="val"
     />
