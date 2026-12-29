@@ -91,6 +91,9 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			styles = ""
 			mode = "true"
 		}
+		if sources == "" && id == "users" {
+			url += "?reference=" + theme
+		}
 		if r.URL.Query().Get("panel") == "1" {
 			styles += panelReferenceCSS
 		}
@@ -168,17 +171,49 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 			}
 		case part == "openapi.json":
 			w.Header().Set("Content-Type", "application/json")
-			if mode := r.URL.Query().Get("reference"); (mode == "dark" || mode == "light") && !staffAuthorized(r) && registered.serviceProfile(id) != nil {
+			if mode := r.URL.Query().Get("reference"); (mode == "dark" || mode == "light") && registered.serviceProfile(id) != nil {
 				var doc map[string]json.RawMessage
 				var info map[string]any
 				if json.Unmarshal(spec, &doc) != nil || json.Unmarshal(doc["info"], &info) != nil {
 					w.WriteHeader(500)
 					return
 				}
-				base := "/admin/docs/" + id + "?panel=1&mode=" + mode + "&view="
-				description, _ := info["description"].(string)
-				info["description"] = "**Authentication by API**  \n[Panel · Session](" + base + "panel)　·　[Standalone · JWT Bearer](" + base + "service)　·　[Service to service · OAuth 2.0](" + base + "iam)\n\n" + description
-				doc["info"], _ = json.Marshal(info)
+				if id == "users" {
+					var paths map[string]map[string]map[string]any
+					if json.Unmarshal(doc["paths"], &paths) != nil {
+						w.WriteHeader(500)
+						return
+					}
+					for _, methods := range paths {
+						for _, op := range methods {
+							id, _ := op["operationId"].(string)
+							if label, ok := userReferenceLabels[id]; ok {
+								op["tags"] = []string{label.group}
+								op["summary"] = label.name
+							}
+						}
+					}
+					doc["paths"], _ = json.Marshal(paths)
+					doc["tags"] = json.RawMessage(`[{"name":"Members"},{"name":"AccountStatus"},{"name":"Access"}]`)
+				}
+				if !staffAuthorized(r) {
+					base := "/admin/docs/" + id + "?panel=1&mode=" + mode + "&view="
+					active := r.URL.Query().Get("view")
+					if active == "" {
+						active = "panel"
+					}
+					var links []string
+					for _, item := range []struct{ key, label string }{{"panel", "Panel · Session"}, {"service", "Standalone · JWT Bearer"}, {"iam", "Service to service · OAuth 2.0"}} {
+						link := "[" + item.label + "](" + base + item.key + ")"
+						if active == item.key {
+							link = "**✓ " + item.label + "**"
+						}
+						links = append(links, link)
+					}
+					description, _ := info["description"].(string)
+					info["description"] = "**Authentication by API**  \n" + strings.Join(links, "　·　") + "\n\n" + description
+					doc["info"], _ = json.Marshal(info)
+				}
 				spec, _ = json.Marshal(doc)
 			}
 			w.Write(spec)

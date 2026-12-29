@@ -48,6 +48,17 @@ func TestScalarServiceViews(t *testing.T) {
 			t.Fatal(label)
 		}
 	}
+	for view, label := range map[string]string{"panel": "Panel · Session", "service": "Standalone · JWT Bearer", "iam": "Service to service · OAuth 2.0"} {
+		rendered := get("/openapi.json?reference=light&view="+view, "owner", 200)
+		if strings.Count(rendered, "✓") != 1 || !strings.Contains(rendered, "✓ "+label) {
+			t.Fatal(view)
+		}
+		for _, entry := range userReferenceLabels {
+			if !strings.Contains(rendered, `"summary":"`+entry.name+`"`) || !strings.Contains(rendered, `"tags":["`+entry.group+`"]`) {
+				t.Fatal(entry)
+			}
+		}
+	}
 	shell := get("?panel=1", "owner", 200)
 	if !strings.Contains(shell, `"sources":[`) || !strings.Contains(shell, "?view=service") || !strings.Contains(shell, "?view=iam") || strings.Contains(shell, `"hideTestRequestButton":true`) {
 		t.Fatal("missing native document selector or authentication")

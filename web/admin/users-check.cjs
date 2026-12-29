@@ -603,6 +603,18 @@ async function run() {
           .getByText(new RegExp("^" + heading.replace("+", "[+]")))
           .first()
           .waitFor({ timeout: 12000 });
+        await docs
+          .getByText(
+            "✓ " +
+              {
+                panel: "Panel · Session",
+                service: "Standalone · JWT Bearer",
+                iam: "Service to service · OAuth 2.0",
+              }[view],
+            { exact: true },
+          )
+          .first()
+          .waitFor({ state: "attached", timeout: 5000 });
         if (view !== "panel") {
           const response = await p.request.get(
             "/admin/docs/users/openapi.json?view=" + view,
@@ -652,7 +664,14 @@ async function run() {
           });
         }
       }
-      for (const op of entries) {
+      const reference = await (
+        await p.request.get("/admin/docs/users/openapi.json?reference=" + mode)
+      ).json();
+      const labels = Object.values(reference.paths).flatMap(Object.values);
+      assert.equal(labels.length, entries.length);
+      assert.equal(new Set(labels.flatMap((o) => o.tags)).size, 3);
+      for (const op of labels) {
+        assert.match(op.summary, /^[A-Z][a-z]+[A-Z][a-z]+$/);
         assert.equal(op["x-permission"], "owner");
         await docs
           .getByText(op.summary, { exact: true })
