@@ -59,6 +59,9 @@ func ExternalPanelAuth(store identity.Store, issuer string, provider RedirectLog
 
 func (a PanelAuth) callback(w http.ResponseWriter, r *http.Request, secure bool) {
 	w.Header().Set("Referrer-Policy", "no-referrer")
+	if closer, ok := a.redirect.(interface{ ClearTransaction(http.ResponseWriter) }); ok {
+		closer.ClearTransaction(w)
+	}
 	subject, err := a.redirect.Verify(r)
 	if err != nil || subject.Issuer != a.issuer || strings.TrimSpace(subject.Subject) == "" {
 		w.WriteHeader(http.StatusUnauthorized)

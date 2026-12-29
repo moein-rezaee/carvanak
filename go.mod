@@ -5,12 +5,15 @@ go 1.27.0
 require (
 	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/SherClockHolmes/webpush-go v1.4.0
+	github.com/coreos/go-oidc/v3 v3.22.0
+	github.com/go-jose/go-jose/v4 v4.1.8
 	github.com/golang-jwt/jwt/v5 v5.3.0
 	github.com/google/uuid v1.6.0
 	github.com/osteele/liquid v1.9.2
 	github.com/shopspring/decimal v1.4.0
 	golang.org/x/crypto v0.48.0
 	golang.org/x/image v0.36.0
+	golang.org/x/oauth2 v0.36.0
 	golang.org/x/text v0.34.0
 	modernc.org/sqlite v1.38.2
 )

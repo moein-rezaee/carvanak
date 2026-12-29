@@ -70,7 +70,38 @@ func main() {
 	modules := flag.String("modules", "all", "compiled modules to enable, including prerequisites (comma-separated or all)")
 	panel := flag.String("panel", "auto", "admin shell: v1, legacy or auto (compatibility)")
 	plan := flag.Bool("plan-modules", false, "show effective modules and exit before opening storage")
+	configPath := flag.String("auth-config", "", "installation-specific HTTPS and authentication configuration")
+	service := flag.String("service", "", "run only the specified stateless module")
+	spec := flag.Bool("service-openapi", false, "print private users service contract and exit")
 	flag.Parse()
+	if *spec {
+		if *service != "users" {
+			log.Fatal("specify -service users")
+		}
+		if _, _, err := web.ConfigureInstallation("users", os.Getenv("CARVANAK_DISABLED_MODULES"), false); err != nil || !web.Enabled("users") {
+			log.Fatal("users unavailable")
+		}
+		data, e := web.ServiceSpec(*service)
+		if e != nil {
+			log.Fatal(e)
+		}
+		fmt.Println(string(data))
+		return
+	}
+	config, err := readRuntime(*configPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	client, err := config.httpClient()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if *service != "" {
+		if *service != "users" || config.Remote == nil || config.Login != nil || *issue || *plan {
+			log.Fatal("invalid standalone service config")
+		}
+		*modules = "users"
+	}
 	active, off, err := web.ConfigureInstallation(*modules, os.Getenv("CARVANAK_DISABLED_MODULES"), os.Getenv("CARVANAK_DISABLE_RATINGS") == "1")
 	if err != nil {
 		log.Fatal(err)
@@ -89,6 +120,19 @@ func main() {
 	if len(off) > 0 {
 		log.Printf("inactive modules (including dependents): %v", off)
 	}
+	if *service != "" && !web.Enabled("users") {
+		log.Fatal("users module is inactive")
+	}
+	if *service != "" {
+		h, e := config.Remote.service(client, os.Getenv(config.Remote.SecretEnv))
+		if e != nil {
+			log.Fatal(e)
+		}
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		serve(ctx, *addr, h, config)
+		return
+	}
 	if e := os.MkdirAll(*dir, 0700); e != nil {
 		log.Fatal(e)
 	}
@@ -102,6 +146,9 @@ func main() {
 	shop, e := db.Shop(ctx)
 	if e != nil {
 		log.Fatal(e)
+	}
+	if config.Login != nil && shop.Name == "" {
+		log.Fatal("install locally before enabling OIDC")
 	}
 	if *issue {
 		if !web.Enabled("customer") {
@@ -136,6 +183,11 @@ func main() {
 	adapters := map[string]http.Handler{}
 	for _, key := range keys {
 		adapters[key] = moduleHandlers[key](db)
+	}
+	if config.Remote != nil && web.Enabled("users") {
+		if err := config.Remote.connect(mux, db, adapters, client); err != nil {
+			log.Fatal(err)
+		}
 	}
 	web.MountContributions(mux, db, adapters)
 	products := catalog.Service{Store: db}
@@ -250,6 +302,12 @@ func main() {
 		}
 	}
 	panelAuth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, StaffCredentials: db, keyPath: path}})
+	if config.Login != nil {
+		panelAuth, err = externalLogin(ctx, db, *config.Login, os.Getenv(config.Login.SecretEnv), client)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 	var handler http.Handler = panelAuth.NewShop(publishing, products, code, *secure, profiles, verify, basketJWT, carts)
 	if web.Enabled("order") {
 		handler = web.WithOrders(handler, orders, db, verify, orderJWT)
@@ -301,7 +359,10 @@ func main() {
 		handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
 	}
 	mux.Handle("/", web.WithIntegrationDocs(handler, db, web.Scalar{}))
-	srv := http.Server{Addr: *addr, Handler: web.PanelErrors(panelAuth.TeamAccess(mux, db), db), ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	serve(ctx, *addr, isolateLogin(config.Login, web.PanelErrors(panelAuth.TeamAccess(mux, db), db)), config)
+}
+func serve(ctx context.Context, addr string, handler http.Handler, config runtimeConfig) {
+	srv := http.Server{Addr: addr, Handler: handler, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	drained := make(chan error, 1)
 	go func() {
 		<-ctx.Done()
@@ -309,8 +370,14 @@ func main() {
 		defer cancel()
 		drained <- srv.Shutdown(c)
 	}()
-	log.Print("Carvanak ", *addr)
-	if e = srv.ListenAndServe(); !errors.Is(e, http.ErrServerClosed) {
+	log.Print("Carvanak ", addr)
+	var e error
+	if config.Certificate != "" {
+		e = srv.ListenAndServeTLS(config.Certificate, config.TLSKey)
+	} else {
+		e = srv.ListenAndServe()
+	}
+	if !errors.Is(e, http.ErrServerClosed) {
 		log.Fatal(e)
 	}
 	// ListenAndServe returns as soon as the listener closes. Keep SQLite

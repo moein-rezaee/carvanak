@@ -20,7 +20,8 @@ func init() {
 	moduleHandlers["users.assignable-roles"] = func(db sqlite.DB) http.Handler { return directoryHandler(db) }
 	moduleHandlers["users.list-members"] = func(db sqlite.DB) http.Handler { return directoryHandler(db) }
 }
-func directoryHandler(d users.Directory) http.Handler {
+func directoryHandler(d users.Directory) http.Handler { return directoryView(d, false) }
+func directoryView(d users.Directory, raw bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		v := r.URL.Query()
@@ -40,6 +41,10 @@ func directoryHandler(d users.Directory) http.Handler {
 			q = users.Query{ID: q.ID, Page: 1, Size: 10}
 		}
 		result, err := users.List(r.Context(), d, q)
+		if err == errIAMUnavailable {
+			web.ModuleProblem(w, r, 503)
+			return
+		}
 		if err == users.ErrQuery {
 			web.ModuleProblem(w, r, 400)
 			return
@@ -50,6 +55,10 @@ func directoryHandler(d users.Directory) http.Handler {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		enc := json.NewEncoder(w)
+		if raw {
+			enc.Encode(result)
+			return
+		}
 		if roles {
 			enc.Encode(result.Assignable)
 			return
@@ -74,6 +83,9 @@ type panelWriter interface {
 }
 
 func staffActionHandler(store panelWriter, action string) http.Handler {
+	return parseAction(store, action, nil)
+}
+func parseAction(store panelWriter, action string, remote http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a := identity.StaffAction{Action: action, ID: r.PathValue("id")}
 		fields := map[string]*string{"status": &a.Status, "roleId": &a.RoleID}
@@ -129,6 +141,10 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 				web.ModuleProblem(w, r, 400)
 				return
 			}
+		}
+		if remote != nil {
+			remote(w, r)
+			return
 		}
 		var err error
 		switch {

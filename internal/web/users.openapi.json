@@ -539,6 +539,25 @@
             }
           }
         }
+      },
+      "Problem503": {
+        "description": "Service unavailable. A required service is unavailable.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/503",
+              "title": "Service unavailable",
+              "status": 503,
+              "detail": "A required service is unavailable.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "unavailable",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
       }
     }
   },
@@ -629,6 +648,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Problem403"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
           },
           "500": {
             "$ref": "#/components/responses/Problem500"
@@ -756,6 +778,9 @@
           "403": {
             "$ref": "#/components/responses/Problem403"
           },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
           "409": {
             "$ref": "#/components/responses/Problem409"
           }
@@ -815,6 +840,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Problem404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
           },
           "500": {
             "$ref": "#/components/responses/Problem500"
@@ -887,6 +915,9 @@
           "403": {
             "$ref": "#/components/responses/Problem403"
           },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
           "409": {
             "$ref": "#/components/responses/Problem409"
           }
@@ -932,6 +963,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Problem403"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
           },
           "500": {
             "$ref": "#/components/responses/Problem500"
@@ -1005,6 +1039,9 @@
           "403": {
             "$ref": "#/components/responses/Problem403"
           },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
           "409": {
             "$ref": "#/components/responses/Problem409"
           }
@@ -1075,6 +1112,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Problem403"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
           },
           "409": {
             "$ref": "#/components/responses/Problem409"
@@ -1148,6 +1188,9 @@
           "403": {
             "$ref": "#/components/responses/Problem403"
           },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
           "409": {
             "$ref": "#/components/responses/Problem409"
           }
@@ -1219,6 +1262,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Problem403"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
           },
           "409": {
             "$ref": "#/components/responses/Problem409"
@@ -1292,6 +1338,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Problem403"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
           },
           "409": {
             "$ref": "#/components/responses/Problem409"

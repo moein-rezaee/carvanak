@@ -22,7 +22,7 @@ func TestUsersProblemExamples(t *testing.T) {
 	if err = json.Unmarshal(raw, &spec); err != nil {
 		t.Fatal(err)
 	}
-	for _, code := range []int{400, 401, 403, 404, 409, 500} {
+	for _, code := range []int{400, 401, 403, 404, 409, 500, 503} {
 		w := httptest.NewRecorder()
 		ModuleProblem(w, httptest.NewRequest("GET", "/admin/api/modules/users/members", nil), code)
 		var got map[string]any
