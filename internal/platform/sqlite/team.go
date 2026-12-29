@@ -37,15 +37,24 @@ func (d DB) TeamDirectory(ctx context.Context) (identity.Directory, error) {
 	if e = rows.Err(); e != nil {
 		return out, e
 	}
-	rows, e = d.QueryContext(ctx, "SELECT id,email,role,active FROM identity_members ORDER BY email")
+	rows, e = d.QueryContext(ctx, "SELECT m.id,m.email,m.role,m.active,p.member IS NOT NULL FROM identity_members m LEFT JOIN identity_pending_members p ON p.member=m.id ORDER BY m.email")
 	if e != nil {
 		return out, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var v identity.Member
-		if e = rows.Scan(&v.ID, &v.Email, &v.Role, &v.Active); e != nil {
+		var pending bool
+		if e = rows.Scan(&v.ID, &v.Email, &v.Role, &v.Active, &pending); e != nil {
 			return out, e
+		}
+		switch {
+		case v.Active:
+			v.Status = identity.MemberActive
+		case pending:
+			v.Status = identity.MemberPending
+		default:
+			v.Status = identity.MemberDisabled
 		}
 		out.Members = append(out.Members, v)
 	}
@@ -183,6 +192,18 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 		if e = replaceCredential(c, tx, m.ID, *o); e != nil {
 			return e
 		}
+	}
+	// Marker, profile, membership and session invalidation commit together.
+	if name != "" {
+		if m.Active || m.Role != identity.UnassignedRole || n != 0 {
+			return identity.Invalid
+		}
+		_, e = tx.ExecContext(c, "INSERT INTO identity_pending_members(member) VALUES(?)", m.ID)
+	} else if m.Active {
+		_, e = tx.ExecContext(c, "DELETE FROM identity_pending_members WHERE member=?", m.ID)
+	}
+	if e != nil {
+		return e
 	}
 	return commitMemberChange(c, tx, m.ID)
 }

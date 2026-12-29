@@ -71,7 +71,7 @@ func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigrat
 	if e = tx.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
 		return e
 	}
-	if v > 26 {
+	if v > 27 {
 		return errors.New("unsupported schema")
 	}
 	if v == 0 {
@@ -276,7 +276,8 @@ func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigrat
 	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_portraits(actor TEXT PRIMARY KEY,jpeg BLOB NOT NULL)"); e != nil {
 		return e
 	}
-	if _, e = tx.Exec("PRAGMA user_version=26"); e != nil {
+	// Do not infer pending requests from old inactive memberships.
+	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_pending_members(member TEXT PRIMARY KEY REFERENCES identity_members(id) ON DELETE CASCADE); PRAGMA user_version=27;"); e != nil {
 		return e
 	}
 	if len(steps) > 0 {

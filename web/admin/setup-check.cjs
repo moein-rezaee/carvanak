@@ -507,12 +507,15 @@ async function run() {
     assert.equal(directory.members.length, 1);
     const member = directory.members[0];
     assert.equal(member.active, false);
+    assert.equal(member.status, "pending");
     assert.deepEqual(directory.roles.find(r => r.id === member.roleId).scopes, []);
     const approval = await p.request.post("/admin/api/team", {
       headers: { "X-Carvanak": "1" },
       data: { member: { ...member, active: true } },
     });
     assert.equal(approval.status(), 204);
+    const approved = await (await p.request.get("/admin/api/team")).json();
+    assert.equal(approved.members[0].status, "active");
     await p.locator("header .guide").click();
     await signIn("operator@example.org", staffPass);
     await p.locator(".ck-path").waitFor();

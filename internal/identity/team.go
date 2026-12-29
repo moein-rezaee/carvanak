@@ -18,11 +18,21 @@ type Role struct {
 	Name   string   `json:"name"`
 	Scopes []string `json:"scopes"`
 }
+type MemberStatus string
+
+const (
+	MemberPending  MemberStatus = "pending"
+	MemberActive   MemberStatus = "active"
+	MemberDisabled MemberStatus = "disabled"
+)
+
+// Status is derived on read. Only registration may open a pending request.
 type Member struct {
-	ID     string `json:"id"`
-	Email  string `json:"email"`
-	Role   string `json:"roleId"`
-	Active bool   `json:"active"`
+	Status MemberStatus `json:"status,omitempty"`
+	ID     string       `json:"id"`
+	Email  string       `json:"email"`
+	Role   string       `json:"roleId"`
+	Active bool         `json:"active"`
 }
 type Event struct {
 	Actor     string `json:"actor"`

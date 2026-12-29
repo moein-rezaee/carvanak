@@ -90,6 +90,7 @@ func TestIAMShopIsolation(t *testing.T) {
 	}
 	dir, err := d.TeamDirectory(ctx)
 	check(err)
+	member.Status = identity.MemberActive
 	if len(dir.Members) != 1 || dir.Members[0] != member {
 		t.Fatal("password change modified membership")
 	}
