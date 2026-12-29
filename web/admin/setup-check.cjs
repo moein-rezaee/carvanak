@@ -334,12 +334,12 @@ async function run() {
               () => document.documentElement.scrollWidth <= innerWidth,
             ),
           );
-          if (["login", "signup", "owner-gate"].includes(id)) {
+          if (["login", "signup"].includes(id)) {
             const input = p.locator("input[name=password]");
             const eye = p.locator(".password-eye").first();
             assert.equal(
               await p.locator("[role=checkbox]").count(),
-              id === "signup" ? 1 : 0,
+              0,
             );
             await input.fill("Sample-123456");
             const box = await input.boundingBox();
@@ -408,31 +408,27 @@ async function run() {
     await p.locator(".status-art").waitFor();
     await p.goto("/admin");
     await p.locator("a[href='/admin/signup']").click();
-    await review("locked-signup");
+
     for (const field of ["firstName", "lastName", "phone", "email", "password", "confirmPassword"]) {
       const input = p.locator("input[name=" + field + "]");
-      assert.ok(await input.isVisible() && await input.isDisabled());
+      assert.ok(await input.isVisible() && await input.isEnabled());
     }
     const denied = await p.request.post("/admin/api/team", {
       headers: { "X-Carvanak": "1" },
       data: { firstName: "مینا", lastName: "رضایی", phone: "۰۹۱۲۱۲۳۴۵۶۷", member: { email: "staff@example.org" }, password: "example-123456", confirmPassword: "example-123456" },
     });
     assert.ok([401, 403].includes(denied.status()), String(denied.status()));
-    await p.locator("a[href='/admin/signup?login']").click();
-    await review("owner-gate");
     const signIn = async (email, pass) => {
       await fill("email", email);
       await fill("password", pass);
       await submit();
     };
-    await signIn("owner@example.org", ownerPass);
-    await p.locator("body[data-mode=signup]").waitFor();
     await review("signup");
     const staffPass = require("node:crypto").randomUUID();
     const account = {
       firstName: "مینا",
       lastName: "رضایی", phone: "۰۹۱۲۱۲۳۴۵۶۷",
-      member: { email: "staff@example.org" },
+      email: "staff@example.org",
       password: staffPass,
       confirmPassword: staffPass,
     };
@@ -445,15 +441,16 @@ async function run() {
       { confirmPassword: undefined },
       { confirmPassword: staffPass + " " },
       { password: "کوتاه", confirmPassword: "کوتاه" },
-      { member: { email: "bad" } },
+      { email: "bad" },
+      { active: true },
+      { roleId: "owner" },
     ]) {
-      const result = await p.request.post("/admin/api/team", {
+      const result = await p.request.post("/admin/signup", {
         headers: { "X-Carvanak": "1" },
         data: { ...account, ...invalid },
       });
       assert.equal(result.status(), 400);
     }
-    await p.locator("[role=checkbox]").click();
     await submit();
     await p.getByText("نام خانوادگی را وارد کنید.", { exact: true }).waitFor();
     await fill("firstName", "مینا");
@@ -475,11 +472,24 @@ async function run() {
     await fill("lastName", "رضایی");
     await fill("phone", "۰۹۱۲۱۲۳۴۵۶۷");
     await fill("confirmPassword", staffPass);
-    await p.locator("[role=checkbox]").last().click();
+    await signIn("staff@example.org", staffPass);
+    await p.locator("output[role=status]").waitFor();
+    await p.locator(".auth-preview a").click();
     await signIn("staff@example.org", staffPass);
     await p.locator("output[role=alert]").waitFor();
-    await p.locator(".auth-preview a").click();
-    await p.locator(".ck-path [aria-current]").waitFor();
+    await p.waitForTimeout(1100);
+    await signIn("owner@example.org", ownerPass);
+    await p.locator(".ck-path").waitFor();
+    const directory = await (await p.request.get("/admin/api/team")).json();
+    assert.equal(directory.members.length, 1);
+    const member = directory.members[0];
+    assert.equal(member.active, false);
+    assert.deepEqual(directory.roles.find(r => r.id === member.roleId).scopes, []);
+    const approval = await p.request.post("/admin/api/team", {
+      headers: { "X-Carvanak": "1" },
+      data: { member: { ...member, active: true } },
+    });
+    assert.equal(approval.status(), 204);
     await p.locator("header .guide").click();
     await signIn("staff@example.org", staffPass);
     await p.locator(".ck-path").waitFor();
@@ -487,8 +497,8 @@ async function run() {
     const profile = await card.json();
     assert.equal(profile.phone, "09121234567");
     assert.equal(profile.name, "مینا رضایی");
-    assert.equal((await p.goto("/admin/signup")).status(), 403);
-    await p.locator(".status-art").waitFor();
+    assert.equal((await p.goto("/admin/signup")).status(), 200);
+    await p.locator("input[name=firstName]").waitFor();
     assert.equal(
       (
         await p.request.post("/admin/api/team", {

@@ -393,13 +393,7 @@ func NewShop(publishing *Publishing, auth identity.Service, products catalog.Ser
 		// An identity-only installation has no module pages or navigation to hydrate.
 		if (mode == "admin" || mode == "login") && barePanel() {
 			if r.URL.Path == "/admin/signup" {
-				if staffAuthorized(r) {
-					w.WriteHeader(403)
-					return
-				}
-				if mode == "admin" {
-					mode = "signup"
-				}
+				mode = "signup"
 			}
 			renderFrame(w, s, mode, 200)
 			return

@@ -272,7 +272,7 @@ async function copy() {
               :key="current.id + rev"
             />
             <AuthPages
-              v-else-if="['login', 'signup', 'otp'].includes(current.id)"
+              v-else-if="['login', 'signup'].includes(current.id)"
               :key="current.id + rev"
               :id="current.id"
             />

@@ -5,8 +5,6 @@ import StatusPage from "./ui/lab/StatusPage.vue";
 import Glyph from "./ui/Glyph.vue";
 const mode = document.body.dataset.mode;
 const signup = mode === "signup";
-const gate = location.pathname === "/admin/signup";
-const locked = gate && mode === "login" && !new URLSearchParams(location.search).has("login");
 const en = document.documentElement.lang === "en";
 const t = (fa, english) => (en ? english : fa);
 const dark = ref(localStorage.getItem("admin-theme") === "dark");
@@ -15,17 +13,17 @@ watchEffect(() => {
   localStorage.setItem("admin-theme", dark.value ? "dark" : "light");
 });
 async function send({ firstName, lastName, phone, email, password, confirmPassword }) {
-  const response = await fetch(signup ? "/admin/api/team" : "/login", {
+  const response = await fetch(signup ? "/admin/signup" : "/login", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Carvanak": "1" },
     body: JSON.stringify(
       signup
-        ? { firstName, lastName, phone, member: { email }, password, confirmPassword }
+        ? { firstName, lastName, phone, email, password, confirmPassword }
         : { Email: email, Password: password },
     ),
   });
   if (response.status === 204) {
-    if (!signup) location.replace(gate ? "/admin/signup" : "/admin");
+    if (!signup) location.replace("/admin");
     return "";
   }
   if (response.status === 429)
@@ -40,14 +38,9 @@ async function send({ firstName, lastName, phone, email, password, confirmPasswo
     );
   if (!signup)
     return t("ایمیل یا رمز عبور درست نیست.", "Incorrect email or password.");
-  if ([401, 403].includes(response.status))
-    return t(
-      "دوباره با حساب مالک وارد شوید.",
-      "Please sign in again as the owner.",
-    );
   return t(
-    "ایجاد حساب کاربری ممکن نشد. ایمیل را بررسی کنید.",
-    "Check that the email is valid and unused.",
+    "ایجاد حساب کاربری ممکن نشد. اطلاعات فرم را بررسی کنید.",
+    "Check the account details.",
   );
 }
 </script>
@@ -63,11 +56,9 @@ async function send({ firstName, lastName, phone, email, password, confirmPasswo
     </button>
     <AuthPages
       v-if="signup || mode === 'login'"
-      :id="locked ? 'signup' : mode"
-      :locked="locked"
+      :id="mode"
       :request="send"
       :en="en"
-      :gate="gate"
     />
     <StatusPage v-else :id="mode" :en="en" home="/admin" />
   </main>

@@ -93,6 +93,11 @@ func (d DB) saveMember(c context.Context, m identity.Member, o identity.Owner, n
 	}
 	defer tx.Rollback()
 	if name != "" {
+		// Do not reveal registered addresses or replace an existing account.
+		var taken bool
+		if e = tx.QueryRowContext(c, "SELECT EXISTS(SELECT 1 FROM identity_members WHERE email=?) OR EXISTS(SELECT 1 FROM identity_owner WHERE lower(email)=?)", m.Email, m.Email).Scan(&taken); e != nil || taken {
+			return e
+		}
 		if _, e = tx.ExecContext(c, "INSERT INTO identity_roles VALUES(?, 'بدون دسترسی', '[]') ON CONFLICT(id) DO NOTHING", m.Role); e != nil {
 			return e
 		}

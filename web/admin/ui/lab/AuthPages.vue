@@ -1,17 +1,13 @@
 <script setup>
-import { computed, ref, onUnmounted } from "vue";
-import { PinInputRoot, PinInputInput } from "reka-ui";
+import { computed, ref } from "vue";
 import PasswordField from "./PasswordField.vue";
 import Field from "./Field.vue";
 import Button from "../Button.vue";
-import Choice from "./Choice.vue";
 
 const p = defineProps({
   id: String,
   request: Function,
   en: Boolean,
-  gate: Boolean,
-  locked: Boolean,
 });
 const t = (fa, en) => (p.en ? en : fa);
 const busy = ref(false),
@@ -23,10 +19,7 @@ const firstName = ref(""),
   checked = ref(false),
   email = ref(""),
   password = ref(""),
-  code = ref([]),
-  agreed = ref(false),
-  message = ref(""),
-  seconds = ref(30);
+  message = ref("");
 const mobile = computed(() => phone.value.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15)));
 const errors = computed(() => {
   if (p.id !== "signup") return {};
@@ -66,21 +59,7 @@ const errors = computed(() => {
     );
   return result;
 });
-const timer =
-  p.id === "otp" &&
-  setInterval(() => {
-    if (seconds.value) seconds.value--;
-  }, 1000);
-onUnmounted(() => clearInterval(timer));
-function fixDigits(e) {
-  if (e.target instanceof HTMLInputElement)
-    e.target.value = e.target.value.replace(
-      /[۰-۹٠-٩]/g,
-      (d) => d.charCodeAt(0) & 15,
-    );
-}
 async function submit(e) {
-  if (p.locked) return;
   if (busy.value) return;
   success.value = false;
   checked.value = true;
@@ -89,7 +68,7 @@ async function submit(e) {
     e.target.elements.namedItem(firstError)?.focus();
     return;
   }
-  if (p.id !== "otp") {
+  {
     const invalid = e.target.querySelector("input:invalid");
     if (invalid) {
       message.value =
@@ -99,10 +78,6 @@ async function submit(e) {
       invalid.focus();
       return;
     }
-  }
-  if (p.id === "otp" && code.value.join("") !== "123456") {
-    message.value = "کد اشتباه است. دوباره تلاش کنید.";
-    return;
   }
   if (p.request) {
     busy.value = true;
@@ -124,9 +99,8 @@ async function submit(e) {
           confirmPassword.value =
             "";
         checked.value = false;
-        agreed.value = false;
         success.value = true;
-        message.value = t("حساب کاربری ایجاد شد.", "Account created.");
+        message.value = t("درخواست بررسی شد. حساب جدید پس از تأیید مدیر فعال می‌شود.", "New accounts require administrator approval before sign-in.");
       }
     } catch {
       message.value = t(
@@ -156,58 +130,13 @@ async function submit(e) {
       {{
         id === "login"
           ? t("ورود به کاروانک", "Sign in to Carvanak")
-          : id === "signup"
-            ? t("ایجاد حساب کاربری", "Create account")
-            : "تأیید شمارهٔ همراه"
+          : t("ایجاد حساب کاربری", "Create account")
       }}
     </h2>
-    <small v-if="locked">{{ t("برای فعال شدن فرم، ابتدا با حساب مالک وارد شوید.", "Sign in as the owner to enable this form.") }}</small>
-    <a v-if="locked" href="/admin/signup?login">{{ t("ورود مالک", "Owner sign in") }}</a>
-    <small v-else-if="request && id === 'signup'">{{
-      t(
-        "حساب کاربری بدون دسترسی به ماژول‌ها ساخته می‌شود.",
-        "New accounts start without module permissions.",
-      )
-    }}</small>
-    <small v-else-if="request && gate">{{
-      t(
-        "برای ایجاد حساب کاربری، با حساب مالک وارد شوید.",
-        "Sign in as the owner to create an account.",
-      )
-    }}</small>
+    <small v-if="request && id === 'signup'">{{ t("ورود پس از تأیید مدیر امکان‌پذیر است.", "Sign-in requires administrator approval.") }}</small>
     <small v-else-if="!request"
       >نمونهٔ محلی · از اطلاعات آزمایشی استفاده کنید.</small
     >
-    <template v-if="id === 'otp'">
-      <span>کد نمونه برای ۰۹۱۲•••۱۲۳۴ برابر ۱۲۳۴۵۶ است.</span>
-      <PinInputRoot
-        class="pin-row"
-        @input.capture="fixDigits"
-        dir="ltr"
-        type="number"
-        otp
-        v-model="code"
-        aria-label="کد تأیید"
-        ><PinInputInput
-          v-for="i in 6"
-          :key="i"
-          :index="i - 1"
-          :aria-label="'رقم ' + i"
-      /></PinInputRoot>
-      <Button
-        type="button"
-        variant="ghost"
-        :disabled="seconds > 0"
-        @click="
-          seconds = 30;
-          code = [];
-          message = 'کد نمونه دوباره فعال شد.';
-        "
-        >ارسال مجدد
-        {{ seconds ? seconds.toLocaleString("fa") + " ثانیه" : "" }}</Button
-      >
-    </template>
-    <fieldset v-else class="auth-fields" :disabled="locked">
       <div v-if="id === 'signup'" class="account-name">
         <Field
           :label="t('نام', 'First name')"
@@ -262,38 +191,20 @@ async function submit(e) {
         :error="checked || confirmPassword ? errors.confirmPassword : ''"
         v-model="confirmPassword"
       />
-      <Choice v-if="id === 'signup'" v-model="agreed">{{
-        request
-          ? t(
-              "ایجاد حساب بدون دسترسی را تأیید می‌کنم",
-              "Create this account without permissions",
-            )
-          : "شرایط استفاده را می‌پذیرم"
-      }}</Choice>
-      <a v-else-if="!request" href="#otp">ورود با کد یک‌بارمصرف</a>
-    </fieldset>
     <Button
-      v-if="!locked"
       type="submit"
       :busy="busy"
-      :disabled="id === 'otp' ? code.length !== 6 : id === 'signup' && !agreed"
       >{{
         id === "login"
           ? t("ورود", "Sign in")
-          : id === "signup"
-            ? t("ایجاد حساب کاربری", "Create account")
-            : "تأیید کد"
+          : t("ایجاد حساب کاربری", "Create account")
       }}</Button
     >
     <output :role="success ? 'status' : 'alert'" v-if="message">{{
       message
     }}</output>
-    <a v-if="request" :href="gate ? '/admin' : '/admin/signup'">{{
-      id === "signup" && !locked
-        ? t("بازگشت به پیشخوان", "Back to dashboard")
-        : gate
-          ? t("بازگشت به ورود", "Back to sign in")
-          : t("ایجاد حساب کاربری", "Create account")
+    <a v-if="request" :href="id === 'signup' ? '/admin' : '/admin/signup'">{{
+      id === "signup" ? t("ورود به حساب کاربری", "Sign in") : t("ایجاد حساب کاربری", "Create account")
     }}</a>
     <a v-else :href="id === 'login' ? '#signup' : '#login'">{{
       id === "login" ? "ایجاد حساب کاربری" : "بازگشت به ورود"

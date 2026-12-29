@@ -12,9 +12,11 @@ import (
 	"image/jpeg"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -108,7 +110,60 @@ func (state accessBits) add(scope, readKey, writeKey string) accessBits {
 	}
 	return state
 }
+
+// Registration never accepts an actor, role, permissions or activation flag.
+func signupHandler(store identity.Store, team identity.Team) http.Handler {
+	var mu sync.Mutex
+	attempts := map[string]int{}
+	reset := time.Now().Add(time.Minute)
+	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		if r.Header.Get("X-Carvanak") != "1" || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+			w.WriteHeader(403)
+			return
+		}
+		shop, err := store.Shop(r.Context())
+		if err != nil || shop.Name == "" {
+			w.WriteHeader(503)
+			return
+		}
+		host, _, _ := net.SplitHostPort(r.RemoteAddr)
+		mu.Lock()
+		if time.Now().After(reset) {
+			clear(attempts)
+			reset = time.Now().Add(time.Minute)
+		}
+		if attempts[host] >= 15 || len(attempts) >= 4096 {
+			mu.Unlock()
+			w.WriteHeader(429)
+			return
+		}
+		attempts[host]++
+		mu.Unlock()
+		var in struct{ FirstName, LastName, Phone, Email, Password, ConfirmPassword string }
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+		dec.DisallowUnknownFields()
+		if dec.Decode(&in) != nil || dec.Decode(new(any)) != io.EOF {
+			w.WriteHeader(400)
+			return
+		}
+		err = identity.CreateAccount(r.Context(), team, in.FirstName, in.LastName, in.Phone, in.Email, in.Password, in.ConfirmPassword)
+		if err == identity.Invalid {
+			w.WriteHeader(400)
+			return
+		}
+		if err != nil {
+			w.WriteHeader(503)
+			return
+		}
+		w.WriteHeader(204)
+	}))
+}
+
 func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
+	if barePanel() {
+		m.Handle("POST /admin/signup", signupHandler(store, team))
+	}
 	manage := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		if staffAuthorized(r) {
@@ -139,11 +194,10 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
 			return
 		}
 		var in struct {
-			Role                                        *identity.Role
-			Member                                      *identity.Member
-			FirstName, LastName, Phone, ConfirmPassword *string
-			Password                                    string
-			Remove                                      bool
+			Role     *identity.Role
+			Member   *identity.Member
+			Password string
+			Remove   bool
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
 		dec.DisallowUnknownFields()
@@ -152,13 +206,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team) {
 			return
 		}
 		var e error
-		if in.Phone != nil || in.FirstName != nil || in.LastName != nil || in.ConfirmPassword != nil {
-			if in.Phone == nil || in.FirstName == nil || in.LastName == nil || in.ConfirmPassword == nil || in.Member == nil || in.Member.ID != "" || in.Member.Role != "" || in.Remove {
-				w.WriteHeader(400)
-				return
-			}
-			e = identity.CreateAccount(r.Context(), team, *in.FirstName, *in.LastName, *in.Phone, in.Member.Email, in.Password, *in.ConfirmPassword)
-		} else if v := in.Role; v != nil {
+		if v := in.Role; v != nil {
 			v.Name = strings.TrimSpace(v.Name)
 			if v.ID == "" && !in.Remove {
 				v.ID = uuid.NewString()

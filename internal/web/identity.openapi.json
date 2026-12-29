@@ -1909,26 +1909,8 @@
                   },
                   "remove": {
                     "type": "boolean"
-                  },
-                  "firstName": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "lastName": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "phone": {
-                    "type": "string",
-                    "description": "Required for account creation only. Iranian mobile number starting with 09, eleven digits. Persian and Arabic digits are normalized."
-                  },
-                  "confirmPassword": {
-                    "type": "string",
-                    "writeOnly": true,
-                    "minLength": 12
                   }
-                },
-                "description": "For a new account without module permissions, supply firstName, lastName, phone, member.email, password and matching confirmPassword. Only the owner may create accounts. Omit member.id and member.roleId. The combined trimmed name is limited to 150 UTF-8 bytes. The password must have at least 12 characters and at most 256 bytes."
+                }
               }
             }
           }
@@ -2743,6 +2725,80 @@
           },
           "403": {
             "description": "Missing request header"
+          }
+        }
+      }
+    },
+    "/admin/signup": {
+      "post": {
+        "summary": "Request an inactive panel account",
+        "tags": [
+          "login"
+        ],
+        "security": [],
+        "description": "Identity-only pilot. Send X-Carvanak: 1. No login or grants. Existing emails are unchanged.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Required for account creation only. Iranian mobile number starting with 09, eleven digits. Persian and Arabic digits are normalized."
+                  },
+                  "confirmPassword": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "minLength": 12
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName",
+                  "phone",
+                  "confirmPassword",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Processed"
+          },
+          "400": {
+            "description": "Invalid fields"
+          },
+          "403": {
+            "description": "Request rejected"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Unavailable"
           }
         }
       }

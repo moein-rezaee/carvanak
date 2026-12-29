@@ -96,7 +96,7 @@ func CreateAccount(ctx context.Context, t Team, first, last, phone, email, passw
 	}
 	return writeMember(ctx, func(c context.Context, m Member, o Owner) error {
 		return store.CreateColleague(c, m, o, name, phone)
-	}, Member{Email: email, Active: true, Role: UnassignedRole}, password)
+	}, Member{Email: email, Active: false, Role: UnassignedRole}, password)
 }
 
 func writeMember(ctx context.Context, save func(context.Context, Member, Owner) error, m Member, password string) error {
