@@ -64,10 +64,19 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			url += "?view=" + view
 		}
 		sources := ""
-		if !private && registered.serviceProfile(id) != nil && !staffAuthorized(r) {
-			list := []map[string]string{}
+		if registered.serviceProfile(id) != nil && !staffAuthorized(r) {
+			list := []map[string]any{}
+			base := "/admin/docs/" + id + "/openapi.json"
+			mode := "light"
+			if r.URL.Query().Get("mode") == "dark" {
+				mode = "dark"
+			}
 			for _, item := range []struct{ slug, title, suffix string }{{"panel", "Panel API", ""}, {"service", "Standalone API", "?view=service"}, {"iam", "Service to service", "?view=iam"}} {
-				list = append(list, map[string]string{"title": item.title, "slug": item.slug, "url": url + item.suffix})
+				sep := "?"
+				if item.suffix != "" {
+					sep = "&"
+				}
+				list = append(list, map[string]any{"title": item.title, "slug": item.slug, "url": base + item.suffix + sep + "reference=" + mode, "default": view == item.slug || view == "" && item.slug == "panel"})
 			}
 			raw, _ := json.Marshal(list)
 			sources = `"sources":` + string(raw) + ","
@@ -159,6 +168,19 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 			}
 		case part == "openapi.json":
 			w.Header().Set("Content-Type", "application/json")
+			if mode := r.URL.Query().Get("reference"); (mode == "dark" || mode == "light") && !staffAuthorized(r) && registered.serviceProfile(id) != nil {
+				var doc map[string]json.RawMessage
+				var info map[string]any
+				if json.Unmarshal(spec, &doc) != nil || json.Unmarshal(doc["info"], &info) != nil {
+					w.WriteHeader(500)
+					return
+				}
+				base := "/admin/docs/" + id + "?panel=1&mode=" + mode + "&view="
+				description, _ := info["description"].(string)
+				info["description"] = "**Authentication by API**  \n[Panel · Session](" + base + "panel)　·　[Standalone · JWT Bearer](" + base + "service)　·　[Service to service · OAuth 2.0](" + base + "iam)\n\n" + description
+				doc["info"], _ = json.Marshal(info)
+				spec, _ = json.Marshal(doc)
+			}
 			w.Write(spec)
 		default:
 			renderer.ServeHTTP(w, r)

@@ -541,6 +541,40 @@ async function run() {
         "carvanak",
       );
       const docs = p.frameLocator('iframe[title="مستندات توسعه"]');
+      await docs
+        .getByRole("link", { name: /Standalone · JWT Bearer/ })
+        .first()
+        .waitFor();
+      await docs
+        .getByRole("link", { name: /Service to service · OAuth 2.0/ })
+        .first()
+        .waitFor();
+      for (const [name, proof] of [
+        [/Standalone · JWT Bearer/, /ServiceToken: bearer/i],
+        [/Service to service · OAuth 2.0/, /Oauth2: clientCredentials/i],
+      ]) {
+        const link = docs.getByRole("link", { name }).first();
+        const target = await link.getAttribute("target");
+        if (target === "_blank") {
+          const [tab] = await Promise.all([
+            p.waitForEvent("popup"),
+            link.click(),
+          ]);
+          await tab.getByText(proof).first().waitFor({ timeout: 12000 });
+          await tab.close();
+        } else {
+          await link.click();
+          await docs.getByText(proof).first().waitFor({ timeout: 12000 });
+          await docs
+            .getByRole("link", { name: /Panel · Session/ })
+            .first()
+            .click();
+          await docs
+            .getByText(/Authentication uses/)
+            .first()
+            .waitFor();
+        }
+      }
       const selector = docs
         .locator(".document-selector button:visible")
         .first();
@@ -597,6 +631,14 @@ async function run() {
             .waitFor();
           await docs
             .getByText("Authentication", { exact: true })
+            .first()
+            .waitFor();
+          await docs
+            .getByText(
+              view === "iam"
+                ? /Oauth2: clientCredentials/i
+                : /ServiceToken: bearer/i,
+            )
             .first()
             .waitFor();
           await p.waitForTimeout(450);

@@ -39,6 +39,15 @@ func TestScalarServiceViews(t *testing.T) {
 		return w.Body.String()
 	}
 	before := get("/openapi.json", "owner", 200)
+	guide := get("/openapi.json?reference=dark", "owner", 200)
+	if strings.Contains(before, "Authentication by API") || strings.Contains(get("/openapi.json?reference=dark", "staff", 200), "Authentication by API") {
+		t.Fatal("private guide exposed")
+	}
+	for _, label := range []string{"Panel · Session", "JWT Bearer", "OAuth 2.0"} {
+		if !strings.Contains(guide, label) {
+			t.Fatal(label)
+		}
+	}
 	shell := get("?panel=1", "owner", 200)
 	if !strings.Contains(shell, `"sources":[`) || !strings.Contains(shell, "?view=service") || !strings.Contains(shell, "?view=iam") || strings.Contains(shell, `"hideTestRequestButton":true`) {
 		t.Fatal("missing native document selector or authentication")
@@ -52,7 +61,7 @@ func TestScalarServiceViews(t *testing.T) {
 		get(url, "staff", 403)
 		get("?view="+view, "staff", 403)
 		html := get("?view="+view, "owner", 200)
-		if !strings.Contains(html, url) || strings.Contains(html, `"hideTestRequestButton":true`) {
+		if !strings.Contains(html, `"default":true,"slug":"`+view+`"`) || !strings.Contains(html, url) || strings.Contains(html, `"hideTestRequestButton":true`) {
 			t.Fatal(view)
 		}
 		raw := get(url, "owner", 200)
