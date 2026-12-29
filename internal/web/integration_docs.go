@@ -22,6 +22,17 @@ var scalarJS []byte
 //go:embed scalar/reference.css
 var referenceCSS string
 
+// Only embedded references use the dashboard spacing. Keep the standalone layout intact.
+const panelReferenceCSS = `
+.references-rendered .section-container {padding-inline: 0 !important}
+.references-rendered .section-container > .section {
+  padding: 24px clamp(16px, 2.5vw, 24px) !important;
+  gap: 24px;
+  box-sizing: border-box;
+}
+.references-rendered .section-content {min-width: 0}
+`
+
 type Scalar struct{}
 
 func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -52,6 +63,9 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			samples = ""
 			styles = ""
 			mode = "true"
+		}
+		if r.URL.Query().Get("panel") == "1" {
+			styles += panelReferenceCSS
 		}
 		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title><style>html{color-scheme:` + theme + `}body{margin:0;background:Canvas;color:CanvasText}html body.light-mode,html body .light-mode{color-scheme:light;--scalar-background-1:#fff;--scalar-background-2:#f4f7fa;--scalar-background-3:#e7edf4;--scalar-background-code:#f4f7fa;--scalar-color-1:#1c293b;--scalar-color-2:#46576e;--scalar-color-3:#56667b;--scalar-border-color:#dfe6ee;--scalar-color-accent:#941c45;--scalar-sidebar-background-1:#f4f7fa;--scalar-sidebar-color-1:#1c293b}` + styles + `</style></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{"forceDarkModeState":"` + theme + `","hideDarkModeToggle":true,"darkMode":` + mode + `,"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/` + id + `/reference.js"></script>` + samples + `</body></html>`
 		w.Write([]byte(ioText))

@@ -436,7 +436,33 @@ async function run() {
       await p.keyboard.press("Escape");
       await p.keyboard.press("Escape");
       await p.locator(".lab-filter").waitFor({ state: "hidden" });
-      const scalar = p.getByRole("button", { name: "Scalar" });
+      assert.equal(
+        await table.evaluate(
+          (n) =>
+            n.getBoundingClientRect().top -
+            document.querySelector(".page-path").getBoundingClientRect().bottom,
+        ),
+        16,
+      );
+      await table.getByRole("button", { name: "نمایش", exact: true }).click();
+      const layout = p.getByRole("dialog", { name: "تنظیمات نمایش" });
+      await layout.waitFor();
+      await layout.getByRole("checkbox", { name: "ایمیل" }).click();
+      await table
+        .locator("tbody tr")
+        .first()
+        .getByText("owner@example.org")
+        .waitFor({ state: "hidden" });
+      await layout
+        .getByRole("button", { name: "پایین بردن نام و نام خانوادگی" })
+        .click();
+      await layout.getByText("بازنشانی نمایش").click();
+      await p.waitForTimeout(300);
+      await p.screenshot({ path: dir + "/display-" + mode + ".png" });
+      await layout.getByText("پایان").click();
+      await layout.waitFor({ state: "hidden" });
+      await table.getByText("owner@example.org").first().waitFor();
+      const scalar = p.getByRole("button", { name: "مستندات توسعه" });
       const edge = () =>
         scalar.evaluate((el) => {
           const s = getComputedStyle(el);
@@ -464,7 +490,7 @@ async function run() {
         Object.values(methods),
       );
       assert.equal(entries.length, 10);
-      const docs = p.frameLocator('iframe[title="Scalar"]');
+      const docs = p.frameLocator('iframe[title="مستندات توسعه"]');
       for (const op of entries) {
         assert.equal(op["x-permission"], "owner");
         await docs
@@ -473,6 +499,24 @@ async function run() {
           .waitFor({ state: "attached" });
       }
       await p.waitForTimeout(600);
+      assert.equal(
+        await docs
+          .locator(".introduction-section")
+          .first()
+          .evaluate((n) => getComputedStyle(n).paddingTop),
+        "24px",
+      );
+      assert.equal(
+        await p
+          .locator("main iframe")
+          .evaluate(
+            (n) =>
+              n.getBoundingClientRect().top -
+              document.querySelector(".page-path").getBoundingClientRect()
+                .bottom,
+          ),
+        16,
+      );
       await p.screenshot({ path: dir + "/start-" + mode + ".png" });
       await docs
         .getByText(api, { exact: true })

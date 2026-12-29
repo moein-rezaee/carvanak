@@ -375,20 +375,8 @@ body .lab-choice button[role=radio] {border-radius:50%}
 .lab-skeleton article:nth-child(even) dd i {width:68%}
 .lab-skeleton .dt-expand {display:flex;align-items:center;width:84px}
 #lab .dt th button:focus-visible {outline:none;background:var(--primary-soft);color:var(--primary-text)}
-.lab-layout {display:grid;gap:12px}
-.lab-layout .choice {display:block;width:100%;margin-top:6px}
-.lab-position {display:flex;align-items:center;gap:6px}
-.lab-position > :is(span,.lab-choice) {margin-inline-end:auto}
-.lab-position > button {min-width:32px;height:32px;background:var(--soft);border:0;border-radius:var(--lab-radius);color:var(--ink)}
-.lab-position > button:disabled {opacity:.45}
-.lab-position > button:enabled:hover {background:var(--hover)}
-.lab-position > button[aria-pressed=true] {background:var(--primary-soft);color:var(--primary-text)}
 #lab .dt th:focus-within:not(:has(:focus-visible)) {outline:none;box-shadow:none}
 
-.lab-positions {display:grid;gap:8px}
-@media (prefers-reduced-motion:no-preference) {
-  .lab-positions .position-move {transition:transform 180ms ease-out}
-}
 #lab .workspace-story {width:min(100%,308px);margin:auto;text-align:start;display:grid;gap:6px}
 #lab .workspace-story :is(h3,p) {margin:0;font:inherit}
 #lab .workspace-story button:not([role=switch]),.section-search {

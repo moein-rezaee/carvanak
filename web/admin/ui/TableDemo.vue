@@ -185,35 +185,6 @@ const views = ["table", "cards"];
       :error="mode === 'error' ? 'ارتباط آزمایشی قطع شد.' : ''"
       @retry="mode = 'ready'"
     >
-      <template #displaySettings="{ordered,pinned,shown,choose,prefs,features:f,move,reset,saved,close}">
-        <Overlay drawer title="تنظیمات نمایش" :model-value="true" @update:model-value="close">
-          <div class="lab-layout">
-            <label v-if="f.density">تراکم ردیف‌ها
-              <SelectBox><select aria-label="تراکم ردیف‌ها" v-model="prefs.density">
-                <option value="compact">فشرده</option><option value="normal">معمولی</option><option value="comfortable">باز</option>
-              </select></SelectBox>
-            </label>
-            <strong v-if="f.hide || f.reorder || f.pin">چیدمان ستون‌ها</strong>
-            <TransitionGroup v-if="f.hide || f.reorder || f.pin" tag="div" name="position" class="lab-positions">
-              <div v-for="(key,i) in ordered" :key="key" class="lab-position">
-                <Choice v-if="f.hide"
-                  :model-value="shown.includes(key)"
-                  :disabled="shown.length === 1 && shown.includes(key)"
-                  @update:model-value="choose($event ? [...shown, key] : shown.filter(k => k !== key))"
-                >{{ columns.find(c=>c.key===key).label }}</Choice>
-                <span v-else>{{ columns.find(c=>c.key===key).label }}</span>
-                <button v-if="f.pin" :disabled="f.hide && prefs.hidden.includes(key)" :aria-pressed="prefs.pin===key" @click="prefs.pin=prefs.pin===key?null:key">{{prefs.pin===key?'آزاد کردن':'ثابت'}}</button>
-                <template v-if="f.reorder">
-                  <button :disabled="!i || ordered[i-1]===pinned" :aria-label="'بالا بردن '+columns.find(c=>c.key===key).label" @click="move(i,-1)">↑</button>
-                  <button :disabled="key===pinned || i===ordered.length-1" :aria-label="'پایین بردن '+columns.find(c=>c.key===key).label" @click="move(i,1)">↓</button>
-                </template>
-              </div>
-            </TransitionGroup>
-            <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
-            <div class="row"><Button variant="ghost" @click="reset">بازنشانی نمایش</Button><Button @click="close">پایان</Button></div>
-          </div>
-        </Overlay>
-      </template>
       <template #failure="{error,retry}">
         <Empty error title="سفارش‌ها دریافت نشدند">
           <p>{{error}} دوباره تلاش کنید.</p>

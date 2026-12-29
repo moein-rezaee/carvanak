@@ -9,7 +9,7 @@ import {
   ref,
   watch,
   shallowRef,
-  useId,
+  useId, useSlots,
 } from "vue";
 import { processRows, slicePage, cycleSort, layoutFor, csv } from "./table.js";
 import { Pagination, Loading, Notice, Empty } from "./lab/parts.js";
@@ -17,7 +17,10 @@ import { Pagination, Loading, Notice, Empty } from "./lab/parts.js";
 import SearchBox from "./SearchBox.vue";
 import Button from "./Button.vue";
 import Glyph from "./Glyph.vue";
+import Overlay from "./lab/Overlay.vue";
+import Choice from "./lab/Choice.vue";
 import TableFilters from "./lab/TableFilters.vue";
+const slots=useSlots();
 const props = defineProps({
   actionWidth: {type:Number,default:96},
   imageKey: String,
@@ -253,6 +256,8 @@ const columns = computed(() => {
     .map((k) => byKey.value.get(k))
     .sort((a, b) => Number(b.key === pin.value) - Number(a.key === pin.value));
 });
+const visibleKeys = computed(()=>columns.value.map(c=>c.key));
+const extraTools = computed(()=>f.value.csv || (f.value.sort && f.value.multiSort && !slots.sortTools));
 const extra = computed(
   () =>
     Number(!!f.value.selection) +
@@ -277,10 +282,6 @@ function chooseColumns(keys) {
 function resetLayout() {
   prefs.value = layoutFor(props.columns);
   size.value = props.sizes[0];
-}
-function move(i, d) {
-  const a = prefs.value.order;
-  a.splice(i + d, 0, ...a.splice(i, 1));
 }
 function width(c) {
   return f.value.resize ? prefs.value.widths[c.key] : c.width || 150;
@@ -426,7 +427,7 @@ const sortKey = ref("");
         }}</span></Button
       >
       <button
-        v-if="configurable || f.csv || (f.sort && f.multiSort)"
+        v-if="extraTools"
         class="dt-more-button"
         type="button"
         :aria-expanded="more"
@@ -445,7 +446,7 @@ const sortKey = ref("");
         ><Glyph name="list-filter" :size="16" />چندستونی</Button
       >
       <Button
-        v-show="more" class="dt-extra"
+        v-show="more || !extraTools" :class="{'dt-extra':extraTools}"
         v-if="configurable"
         size="sm"
         variant="outline"
@@ -471,70 +472,34 @@ const sortKey = ref("");
       :filters="filters"
       @apply="filters = $event"
     />
-    <slot v-if="settings" name="displaySettings" :pinned="pin" :ordered="displayOrder" :shown="columns.map(c=>c.key)" :choose="chooseColumns" :prefs="prefs" :features="f" :move="moveDisplayed" :reset="resetLayout" :saved="saved" :close="()=>settings=false">
-    <div class="inline-config" role="group" aria-label="تنظیمات نمایش"
-      ><div class="dt-form">
-        <label v-if="f.density"
-          >تراکم ردیف‌ها
-          <SelectBox><select v-model="prefs.density">
-            <option value="compact">فشرده</option>
-            <option value="normal">معمولی</option>
-            <option value="comfortable">باز</option>
-          </select></SelectBox></label
-        >
-        <p v-if="f.pin">ستون ثابت در ابتدای جدول قرار می‌گیرد.</p>
-        <div class="dt-config" v-for="(k, i) in prefs.order" :key="k">
-          <label
-            ><input
-              v-if="f.hide"
-              type="checkbox"
-              :checked="!prefs.hidden.includes(k)"
-              :disabled="columns.length === 1 && columns[0].key === k"
-              @change="
-                prefs.hidden = $event.target.checked
-                  ? prefs.hidden.filter((x) => x !== k)
-                  : [...prefs.hidden, k]
-              "
-            />{{ byKey.get(k)?.label }}</label
-          >
-          <button
-            type="button"
-            v-if="f.pin"
-            :aria-pressed="prefs.pin === k"
-            :aria-label="'ثابت کردن ' + byKey.get(k)?.label"
-            @click="prefs.pin = prefs.pin === k ? null : k"
-          >
-            {{ prefs.pin === k ? "آزاد" : "ثابت" }}
-          </button>
-          <template v-if="f.reorder"
-            ><button
-              type="button"
-              :disabled="i === 0"
-              :aria-label="'بالا ' + k"
-              @click="move(i, -1)"
-            >
-              ↑</button
-            ><button
-              type="button"
-              :disabled="i === prefs.order.length - 1"
-              :aria-label="'پایین ' + k"
-              @click="move(i, 1)"
-            >
-              ↓
-            </button></template
-          >
-        </div>
-        <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
-        <Button
-          variant="outline"
-          @click="
-            prefs = layoutFor(props.columns);
-            size = sizes[0];
-          "
-          >بازنشانی نمایش</Button
-        ><Button @click="settings = false">پایان</Button>
-      </div></div
-    >
+    <slot v-if="settings" name="displaySettings" :pinned="pin" :ordered="displayOrder" :shown="visibleKeys" :choose="chooseColumns" :prefs="prefs" :features="f" :move="moveDisplayed" :reset="resetLayout" :saved="saved" :close="()=>settings=false">
+        <Overlay drawer title="تنظیمات نمایش" :model-value="true" @update:model-value="settings=false">
+          <div class="lab-layout">
+            <label v-if="f.density">تراکم ردیف‌ها
+              <SelectBox><select aria-label="تراکم ردیف‌ها" v-model="prefs.density">
+                <option value="compact">فشرده</option><option value="normal">معمولی</option><option value="comfortable">باز</option>
+              </select></SelectBox>
+            </label>
+            <strong v-if="f.hide || f.reorder || f.pin">چیدمان ستون‌ها</strong>
+            <TransitionGroup v-if="f.hide || f.reorder || f.pin" tag="div" name="position" class="lab-positions">
+              <div v-for="(key,i) in displayOrder" :key="key" class="lab-position">
+                <Choice v-if="f.hide"
+                  :model-value="visibleKeys.includes(key)"
+                  :disabled="visibleKeys.length === 1 && visibleKeys.includes(key)"
+                  @update:model-value="chooseColumns($event ? [...visibleKeys, key] : visibleKeys.filter(k => k !== key))"
+                >{{ byKey.get(key).label }}</Choice>
+                <span v-else>{{ byKey.get(key).label }}</span>
+                <button v-if="f.pin" :disabled="f.hide && prefs.hidden.includes(key)" :aria-pressed="prefs.pin===key" @click="prefs.pin=prefs.pin===key?null:key">{{prefs.pin===key?'آزاد کردن':'ثابت'}}</button>
+                <template v-if="f.reorder">
+                  <button :disabled="!i || displayOrder[i-1]===pin" :aria-label="'بالا بردن '+byKey.get(key).label" @click="moveDisplayed(i,-1)">↑</button>
+                  <button :disabled="key===pin || i===displayOrder.length-1" :aria-label="'پایین بردن '+byKey.get(key).label" @click="moveDisplayed(i,1)">↓</button>
+                </template>
+              </div>
+            </TransitionGroup>
+            <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
+            <div class="layout-actions"><Button variant="ghost" @click="resetLayout">بازنشانی نمایش</Button><Button @click="settings=false">پایان</Button></div>
+          </div>
+        </Overlay>
     </slot>
     <div class="dt-tools" v-if="Object.keys(params.filters).length">
       <button

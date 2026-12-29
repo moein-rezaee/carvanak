@@ -9,3 +9,17 @@
 #lab .dt .page-size input {min-inline-size:0;text-align:center}
 #lab .dt .record-actions {display:flex;align-items:center;justify-content:center;gap:4px}
 #lab .dt .record-actions .ck-button {inline-size:28px;block-size:28px;min-height:28px;padding:0;flex:none}
+.lab-layout {display:grid;gap:12px}
+.lab-layout .choice {display:block;width:100%;margin-top:6px}
+.lab-position {display:flex;align-items:center;gap:6px}
+.lab-position > :is(span,.lab-choice) {margin-inline-end:auto}
+.lab-position > button {min-width:32px;height:32px;background:var(--soft);border:0;border-radius:var(--lab-radius,8px);color:var(--ink)}
+.lab-position > button:disabled {opacity:.45}
+.lab-position > button:enabled:hover {background:var(--hover)}
+.lab-position > button[aria-pressed=true] {background:var(--primary-soft);color:var(--primary-text)}
+.lab-positions {display:grid;gap:8px}
+@media (prefers-reduced-motion:no-preference) {
+  .lab-positions .position-move {transition:transform 180ms ease-out}
+}
+.lab-layout .layout-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.lab-layout .lab-position > button {padding-inline:8px;font:inherit}

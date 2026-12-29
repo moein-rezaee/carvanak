@@ -6,6 +6,7 @@ import Frame from "./ui/Frame.vue";
 import Glyph from "./ui/Glyph.vue";
 const fa = document.documentElement.lang === "fa";
 const t = (faText, enText) => (fa ? faText : enText);
+const docsTitle = t("مستندات توسعه", "Developer documentation");
 const homeTitle = t("پیشخوان", "Dashboard");
 const entries = import.meta.glob("./modules/*/pages/*.vue", {
   eager: true,
@@ -115,7 +116,7 @@ function toggleDocs() {
       </nav>
     </template>
     <div class="heading">
-      <h1>{{ docs && current ? "Scalar" : title }}</h1>
+      <h1>{{ docs && current ? docsTitle : title }}</h1>
     </div>
     <div class="between page-path">
       <Breadcrumb
@@ -123,7 +124,7 @@ function toggleDocs() {
         :items="[
           { text: t('پنل مدیریت', 'Administration'), href: '/admin' },
           ...(current && docs
-            ? [{ text: title, href: '#' + current.page }, { text: 'Scalar' }]
+            ? [{ text: title, href: '#' + current.page }, { text: docsTitle }]
             : [{ text: title }]),
         ]"
       />
@@ -134,14 +135,14 @@ function toggleDocs() {
         variant="soft"
         @click="toggleDocs"
       >
-        {{ docs ? t("بازگشت", "Back") : "Scalar"
+        {{ docs ? t("بازگشت", "Back") : docsTitle
         }}<Glyph :name="docs ? 'chevron-left' : 'clipboard-list'" />
       </Button>
     </div>
     <template v-if="current">
       <iframe
         v-if="docs"
-        title="Scalar"
+        :title="docsTitle"
         :src="
           '/admin/docs/' +
           encodeURIComponent(current.module) +
@@ -158,7 +159,9 @@ function toggleDocs() {
 iframe {
   display: block;
   width: 100%;
-  height: max(520px, calc(100dvh - 230px));
+  margin-block-start: 16px;
+  height: max(480px, calc(100dvh - 220px));
+  background: var(--bg);
   border: 0;
   border-radius: 12px;
 }

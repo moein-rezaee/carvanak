@@ -322,7 +322,16 @@ async function load({ page, size, search, sort, filters }, signal) {
     :title="t('فهرست کاربران', 'User list')"
     :locale="fa ? 'fa' : 'en'"
     :columns="columns"
-    :features="{ filters: true, actions: true }"
+    storage-key="users-directory"
+    :features="{
+      filters: true,
+      actions: true,
+      hide: true,
+      pin: true,
+      reorder: true,
+      density: true,
+      persist: true,
+    }"
     :action-width="164"
     :load-page="loader"
     @open="show($event)"

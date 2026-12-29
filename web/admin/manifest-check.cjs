@@ -129,7 +129,7 @@ async function run() {
       assert.equal(await p.locator('aside [aria-current="page"]').getAttribute('href'),'#probe')
       await p.waitForTimeout(300)
       await p.screenshot({ path: dir + "/panel-" + mode + ".png" });
-      await p.getByText("Scalar", { exact: true }).click();
+      await p.getByText("مستندات توسعه", { exact: true }).click();
       await p.frameLocator("iframe")
         .locator("body")
         .getByText("Get report", { exact: true })
