@@ -210,19 +210,21 @@ func MountContributions(mux *http.ServeMux, store identity.Store, handlers map[s
 		if handler == nil {
 			panic("unbound operation " + route.Key)
 		}
-		mux.Handle(route.Pattern, http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		protection := http.NewCrossOriginProtection()
+		protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ModuleProblem(w, r, 403) }))
+		mux.Handle(route.Pattern, protection.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "private, no-store")
 			if _, ok := ownerSession(store)(r); !ok {
-				w.WriteHeader(401)
+				ModuleProblem(w, r, 401)
 				return
 			}
 			id, _, _ := strings.Cut(route.Key, ".")
 			if staffAuthorized(r) && (route.Permission == "owner" || !granted(staffScopes(r), id, route.Permission == id+".write")) {
-				w.WriteHeader(403)
+				ModuleProblem(w, r, 403)
 				return
 			}
 			if r.Method != "GET" && r.Method != "HEAD" && r.Header.Get("X-Carvanak") != "1" {
-				w.WriteHeader(403)
+				ModuleProblem(w, r, 403)
 				return
 			}
 			handler.ServeHTTP(w, r)

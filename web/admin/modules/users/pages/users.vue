@@ -722,6 +722,10 @@ async function load({ page, size, search, sort, filters }, signal) {
   grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 12px;
 }
+.profile-summary :deep(.lab-choice) {
+  display: inline-flex; align-items: center; gap: 8px;
+  flex-direction: row-reverse;
+}
 .profile-summary img,
 .profile-summary > span[aria-hidden] {
   inline-size: 44px;

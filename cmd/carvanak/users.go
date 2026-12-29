@@ -4,6 +4,7 @@ import (
 	"carvanak/internal/identity"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/users"
+	"carvanak/internal/web"
 	"context"
 	"encoding/json"
 	"io"
@@ -40,11 +41,11 @@ func directoryHandler(d users.Directory) http.Handler {
 		}
 		result, err := users.List(r.Context(), d, q)
 		if err == users.ErrQuery {
-			w.WriteHeader(400)
+			web.ModuleProblem(w, r, 400)
 			return
 		}
 		if err != nil {
-			w.WriteHeader(500)
+			web.ModuleProblem(w, r, 500)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -55,7 +56,7 @@ func directoryHandler(d users.Directory) http.Handler {
 		}
 		if q.ID != "" {
 			if len(result.Rows) == 0 {
-				w.WriteHeader(404)
+				web.ModuleProblem(w, r, 404)
 				return
 			}
 			enc.Encode(result.Rows[0])
@@ -95,13 +96,13 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 		var body map[string]json.RawMessage
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 180000))
 		if dec.Decode(&body) != nil || dec.Decode(new(any)) != io.EOF {
-			w.WriteHeader(400)
+			web.ModuleProblem(w, r, 400)
 			return
 		}
 		if action == "profile" && body["portrait"] != nil {
 			var photo []byte
 			if body["portrait"][0] != '"' || json.Unmarshal(body["portrait"], &photo) != nil {
-				w.WriteHeader(400)
+				web.ModuleProblem(w, r, 400)
 				return
 			}
 			a.Portrait = &photo
@@ -114,18 +115,18 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 		}
 		if action == "profile" && !removeOnly && a.ID != "owner" && body["nextStatus"] != nil {
 			if string(body["nextStatus"]) == `""` {
-				w.WriteHeader(400)
+				web.ModuleProblem(w, r, 400)
 				return
 			}
 			fields["nextStatus"] = &a.NextStatus
 		}
 		if len(body) != len(fields) {
-			w.WriteHeader(400)
+			web.ModuleProblem(w, r, 400)
 			return
 		}
 		for key, dst := range fields {
 			if string(body[key]) == "null" || json.Unmarshal(body[key], dst) != nil {
-				w.WriteHeader(400)
+				web.ModuleProblem(w, r, 400)
 				return
 			}
 		}
@@ -137,7 +138,7 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 			err = identity.AddPanelMember(r.Context(), store, newUser)
 		case action == "profile" && a.ID == "owner":
 			if !identity.ValidatePanelCard(&a) {
-				w.WriteHeader(400)
+				web.ModuleProblem(w, r, 400)
 				return
 			}
 			err = store.SaveStaffCard(r.Context(), "owner", identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait})
@@ -145,11 +146,11 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 			err = identity.ActOnStaff(r.Context(), store, a)
 		}
 		if err == identity.Invalid {
-			w.WriteHeader(400)
+			web.ModuleProblem(w, r, 400)
 			return
 		}
 		if err != nil {
-			w.WriteHeader(409)
+			web.ModuleProblem(w, r, 409)
 			return
 		}
 		w.WriteHeader(204)

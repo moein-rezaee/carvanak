@@ -15615,7 +15615,7 @@ const i0 = { months: l0, parts: Vr, start: Lr, display: o0, parse: r0 }, pd = {
       }, 8, ["modelValue", "title"])
     ], 64));
   }
-}, Qw = /* @__PURE__ */ vd(Zw, [["__scopeId", "data-v-3a865123"]]), e1 = { class: "between" }, t1 = { class: "row" }, n1 = ["href"], l1 = { class: "row" }, o1 = ["aria-label", "aria-pressed"], r1 = { class: "between catalog-top" }, i1 = { key: 0 }, a1 = ["aria-label", "aria-expanded"], s1 = {
+}, Qw = /* @__PURE__ */ vd(Zw, [["__scopeId", "data-v-94cf18c6"]]), e1 = { class: "between" }, t1 = { class: "row" }, n1 = ["href"], l1 = { class: "row" }, o1 = ["aria-label", "aria-pressed"], r1 = { class: "between catalog-top" }, i1 = { key: 0 }, a1 = ["aria-label", "aria-expanded"], s1 = {
   __name: "Frame",
   props: /* @__PURE__ */ St({
     home: String,

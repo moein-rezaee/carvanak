@@ -65,7 +65,24 @@ async function run() {
     const api = "/admin/api/modules/users/members";
     const guest = await browser.newPage({ baseURL: "http://" + addr });
     guest.setDefaultTimeout(5000);
-    assert.equal((await guest.request.get(api)).status(), 401);
+    async function checkProblem(response, status, code) {
+      assert.equal(response.status(), status);
+      assert.match(
+        response.headers()["content-type"],
+        /^application\/problem\+json/,
+      );
+      const body = await response.json();
+      assert.equal(body.status, status);
+      assert.equal(body.errorCode, code);
+      assert.equal(body.instance, new URL(response.url()).pathname);
+      assert.ok(body.title && body.detail && body.type && body.traceId);
+    }
+    await checkProblem(await guest.request.get(api), 401, "unauthorized");
+    await checkProblem(
+      await p.request.get(api + "/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"),
+      404,
+      "not_found",
+    );
     const headers = { "X-Carvanak": "1" };
     const password = require("node:crypto").randomUUID();
     await p.goto("/admin#users");
@@ -213,7 +230,11 @@ async function run() {
       (await list("?sort=-email")).rows[0].email,
       "staff21@example.org",
     );
-    assert.equal((await p.request.get(api + "?sort=other")).status(), 400);
+    await checkProblem(
+      await p.request.get(api + "?sort=other"),
+      400,
+      "validation_error",
+    );
     const photo = await require("sharp")({
       create: { width: 96, height: 96, channels: 3, background: "#6584ad" },
     })
@@ -290,7 +311,7 @@ async function run() {
       roleId: staff.roleId,
       status: staff.status,
     };
-    assert.equal((await call(guest, command)).status(), 403);
+    await checkProblem(await call(guest, command), 403, "forbidden");
     assert.equal((await call(p, { ...command, id: "owner" })).status(), 400);
     assert.equal(
       (
@@ -568,6 +589,22 @@ async function run() {
         .filter({ visible: true })
         .first()
         .click();
+      const tab = docs
+        .getByText("400", { exact: true })
+        .filter({ visible: true })
+        .first();
+      await tab.click();
+      await docs
+        .getByText("Example", { exact: true })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await docs
+        .getByText(/validation_error/)
+        .filter({ visible: true })
+        .first()
+        .waitFor();
+      await p.screenshot({ path: dir + "/problem-" + mode + ".png" });
       await docs
         .getByRole("button", { name: /Test Request/i })
         .first()
@@ -596,8 +633,23 @@ async function run() {
         "danger",
       );
       const ownerSwitch = dialog.getByRole("switch");
+      await p.screenshot({ path: dir + "/switch-" + mode + ".png" });
       assert.ok(await ownerSwitch.isDisabled());
       assert.equal(await ownerSwitch.getAttribute("aria-checked"), "true");
+      assert.ok(
+        await ownerSwitch.evaluate((el) => {
+          const text = document.createRange();
+          text.selectNodeContents(
+            [...el.parentElement.childNodes].find(
+              (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim(),
+            ),
+          );
+          return (
+            text.getBoundingClientRect().left >=
+            el.getBoundingClientRect().right - 0.5
+          );
+        }),
+      );
       assert.equal(await ownerSwitch.evaluate((el) => el.offsetWidth), 36);
       const before = await dialog
         .locator(".profile-summary img")
@@ -698,7 +750,7 @@ async function run() {
     await p.locator(".dt").waitFor();
     assert.deepEqual(await list(), data);
     assert.equal((await call(p, command)).status(), 204);
-    assert.equal((await call(p, command)).status(), 409);
+    await checkProblem(await call(p, command), 409, "conflict");
     assert.equal((await list("?status=disabled")).total, 2);
     assert.equal(
       (await p.request.post(api, { headers, data: input })).status(),

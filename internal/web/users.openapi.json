@@ -382,6 +382,158 @@
           "password",
           "confirmation"
         ]
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "errorCode",
+          "traceId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Problem400": {
+        "description": "Invalid request. Check the request fields and query parameters.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/400",
+              "title": "Invalid request",
+              "status": 400,
+              "detail": "Check the request fields and query parameters.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "validation_error",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem401": {
+        "description": "Authentication required. Sign in with a valid panel session.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/401",
+              "title": "Authentication required",
+              "status": 401,
+              "detail": "Sign in with a valid panel session.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "unauthorized",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem403": {
+        "description": "Access denied. Check permissions, request origin and the X-Carvanak header on writes.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/403",
+              "title": "Access denied",
+              "status": 403,
+              "detail": "Check permissions, request origin and the X-Carvanak header on writes.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "forbidden",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem404": {
+        "description": "Member not found. No member matches this identifier in the current shop.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/404",
+              "title": "Member not found",
+              "status": 404,
+              "detail": "No member matches this identifier in the current shop.",
+              "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+              "errorCode": "not_found",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem409": {
+        "description": "Update conflict. Refresh the member and check the current status and role before retrying.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/409",
+              "title": "Update conflict",
+              "status": 409,
+              "detail": "Refresh the member and check the current status and role before retrying.",
+              "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+              "errorCode": "conflict",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem500": {
+        "description": "Internal server error. The request could not be completed. Use the trace ID when contacting support.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/500",
+              "title": "Internal server error",
+              "status": 500,
+              "detail": "The request could not be completed. Use the trace ID when contacting support.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "internal_error",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
       }
     }
   },
@@ -439,25 +591,42 @@
                   }
                 },
                 "example": {
-                  "rows": [],
-                  "roles": [],
-                  "total": 0,
-                  "assignable": []
+                  "rows": [
+                    {
+                      "id": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+                      "name": "سارا پارسایی",
+                      "email": "sara@example.org",
+                      "phone": "09123456789",
+                      "role": "اپراتور",
+                      "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                      "status": "active"
+                    }
+                  ],
+                  "roles": [
+                    "اپراتور"
+                  ],
+                  "total": 1,
+                  "assignable": [
+                    {
+                      "value": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                      "label": "اپراتور"
+                    }
+                  ]
                 }
               }
             }
           },
-          "403": {
-            "description": "Forbidden"
-          },
           "400": {
-            "description": "Invalid query"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "Unauthorized"
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
           },
           "500": {
-            "description": "Directory unavailable"
+            "$ref": "#/components/responses/Problem500"
           }
         },
         "parameters": [
@@ -532,7 +701,7 @@
         "x-permission": "owner",
         "operationId": "create-panel-member",
         "summary": "Create active panel member",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember created. HTTP 204 returns no body.",
         "tags": [
           "CreateMember"
         ],
@@ -571,19 +740,19 @@
         },
         "responses": {
           "204": {
-            "description": "Updated"
+            "description": "Member created. HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid command"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "409": {
-            "description": "Stale membership"
+            "$ref": "#/components/responses/Problem409"
           }
         }
       }
@@ -620,18 +789,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Member"
+                },
+                "example": {
+                  "id": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+                  "name": "سارا پارسایی",
+                  "email": "sara@example.org",
+                  "phone": "09123456789",
+                  "role": "اپراتور",
+                  "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
+                  "status": "active"
                 }
               }
             }
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Member not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
           }
         }
       },
@@ -644,7 +825,7 @@
         "x-permission": "owner",
         "operationId": "profile-panel-member",
         "summary": "Edit profile and portrait",
-        "description": "Use owner as id for the owner and omit status and roleId. Email is read-only. To remove only the portrait send an empty portrait string without name or phone. For staff include current roleId and status.",
+        "description": "Use owner as id for the owner and omit status and roleId. Email is read-only. To remove only the portrait send an empty portrait string without name or phone. For staff include current roleId and status.\n\nProfile changes saved. HTTP 204 returns no body.",
         "tags": [
           "ProfileMember"
         ],
@@ -690,19 +871,19 @@
         },
         "responses": {
           "204": {
-            "description": "Updated"
+            "description": "Profile changes saved. HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid command"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "409": {
-            "description": "Stale membership"
+            "$ref": "#/components/responses/Problem409"
           }
         }
       }
@@ -742,13 +923,13 @@
             }
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
-          "404": {
-            "description": "Member not found"
+          "500": {
+            "$ref": "#/components/responses/Problem500"
           }
         }
       }
@@ -763,7 +944,7 @@
         "x-permission": "owner",
         "operationId": "approve-panel-member",
         "summary": "Approve pending registration",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMembership approved. HTTP 204 returns no body.",
         "tags": [
           "ApproveMember"
         ],
@@ -808,19 +989,19 @@
         },
         "responses": {
           "204": {
-            "description": "Updated"
+            "description": "Membership approved. HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid command"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "409": {
-            "description": "Stale membership"
+            "$ref": "#/components/responses/Problem409"
           }
         }
       }
@@ -835,7 +1016,7 @@
         "x-permission": "owner",
         "operationId": "suspend-panel-member",
         "summary": "Suspend member and revoke sessions",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember deactivated and sessions revoked. HTTP 204 returns no body.",
         "tags": [
           "SuspendMember"
         ],
@@ -879,19 +1060,19 @@
         },
         "responses": {
           "204": {
-            "description": "Updated"
+            "description": "Member deactivated and sessions revoked. HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid command"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "409": {
-            "description": "Stale membership"
+            "$ref": "#/components/responses/Problem409"
           }
         }
       }
@@ -906,7 +1087,7 @@
         "x-permission": "owner",
         "operationId": "activate-panel-member",
         "summary": "Reactivate disabled member",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember reactivated. HTTP 204 returns no body.",
         "tags": [
           "ActivateMember"
         ],
@@ -951,19 +1132,19 @@
         },
         "responses": {
           "204": {
-            "description": "Updated"
+            "description": "Member reactivated. HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid command"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "409": {
-            "description": "Stale membership"
+            "$ref": "#/components/responses/Problem409"
           }
         }
       }
@@ -978,7 +1159,7 @@
         "x-permission": "owner",
         "operationId": "role-panel-member",
         "summary": "Change role and revoke sessions",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nRole changed and sessions revoked. HTTP 204 returns no body.",
         "tags": [
           "RoleMember"
         ],
@@ -1023,19 +1204,19 @@
         },
         "responses": {
           "204": {
-            "description": "Updated"
+            "description": "Role changed and sessions revoked. HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid command"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "409": {
-            "description": "Stale membership"
+            "$ref": "#/components/responses/Problem409"
           }
         }
       }
@@ -1050,7 +1231,7 @@
         "x-permission": "owner",
         "operationId": "password-panel-member",
         "summary": "Reset local password and revoke sessions",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.",
+        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nPassword changed and sessions revoked. HTTP 204 returns no body.",
         "tags": [
           "PasswordMember"
         ],
@@ -1096,19 +1277,19 @@
         },
         "responses": {
           "204": {
-            "description": "Updated"
+            "description": "Password changed and sessions revoked. HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid command"
+            "$ref": "#/components/responses/Problem400"
           },
           "401": {
-            "description": "No session"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Owner only"
+            "$ref": "#/components/responses/Problem403"
           },
           "409": {
-            "description": "Stale membership"
+            "$ref": "#/components/responses/Problem409"
           }
         }
       }
