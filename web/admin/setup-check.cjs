@@ -4,6 +4,11 @@ const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const { once } = require("node:events");
 const { spawn } = require("node:child_process");
+async function checkLoginEmail(form) {
+  const email = form.locator("input[name=email]");
+  assert.equal(await email.evaluate(el => getComputedStyle(el).textAlign), "center");
+  assert.equal(await email.getAttribute("dir"), "ltr");
+}
 async function checkWidth(form) {
   const alignments = await form.locator("input:visible").evaluateAll(inputs =>
     inputs.map(input => getComputedStyle(input).textAlign),
@@ -308,6 +313,7 @@ async function run() {
           assert.ok(Math.abs(url.y - pass.y) <= 1);
           assert.ok(Math.abs(url.height - pass.height) <= 1);
         }
+        if (hash === "login") await checkLoginEmail(sample);
         if (hash === "signup") await checkWidth(sample);
         await sample.screenshot({
           path: dir + "/lab-" + hash + "-" + mode + ".png",
@@ -392,6 +398,7 @@ async function run() {
             await input.fill("");
             await p.mouse.move(10, 700);
           }
+          if (id === "login") await checkLoginEmail(p.locator(".auth-preview"));
           if (id === "signup") await checkWidth(p.locator(".auth-preview"));
           await shot(id + "-" + mode + width);
         }
