@@ -52,19 +52,38 @@ type ProfileStore interface {
 	SaveStaffCard(context.Context, string, StaffCard) error
 }
 type MemberStore interface {
-	SaveMember(context.Context, Member, Owner) error
+	UpdateMembership(context.Context, Member) error
+}
+type CredentialWriter interface {
+	ReplaceStaffCredential(context.Context, string, Owner) error
+}
+
+// MemberChanges also supports the existing atomic create/edit form.
+type MemberChanges interface {
+	MemberStore
+	SaveMemberWithCredential(context.Context, Member, Owner) error
 }
 type Registration interface {
 	CreateColleague(context.Context, Member, Owner, string, string) error
 }
 type RoleStore interface {
-	TeamDirectory(context.Context) (Directory, error)
-	SaveRole(context.Context, Role, bool) error
+	// A nil result without an error means the role does not exist.
+	RoleByID(context.Context, string) (*Role, error)
+	SaveRole(context.Context, Role, bool, *Role) error
 }
-type StaffCredentials interface {
+type StaffCredentialReader interface {
 	StaffCredential(context.Context, string) (string, Owner, error)
+}
+type StaffSessionIssuer interface {
 	StartStaff(context.Context, string, []byte, [32]byte, int64) error
 }
+type StaffCredentials interface {
+	StaffCredentialReader
+	StaffSessionIssuer
+}
+
+// StaffAccess reads expiry, active membership and current grants in one snapshot.
+// A nil scope slice indicates no staff session. An empty slice is authenticated.
 type StaffSessions interface {
 	StaffAccess(context.Context, [32]byte) (string, []string, error)
 }
@@ -74,9 +93,10 @@ type AccessLog interface {
 
 // Team groups the ports only at HTTP composition time.
 type Team interface {
+	TeamDirectory(context.Context) (Directory, error)
 	ProfileStore
 	NoticeStore
-	MemberStore
+	MemberChanges
 	Registration
 	RoleStore
 	StaffCredentials
@@ -92,8 +112,29 @@ func StaffLogin(ctx context.Context, t StaffCredentials, email, pass string) (st
 	token := rand.Text()
 	return token, t.StartStaff(ctx, id, o.Hash, sha256.Sum256([]byte(token)), time.Now().Add(12*time.Hour).Unix())
 }
-func ManageMember(ctx context.Context, t MemberStore, m Member, password string) error {
-	return writeMember(ctx, t.SaveMember, m, password)
+func ManageMember(ctx context.Context, t MemberChanges, m Member, password string) error {
+	if password == "" {
+		return ChangeMembership(ctx, t, m)
+	}
+	return writeMember(ctx, t.SaveMemberWithCredential, m, password)
+}
+
+func ChangeMembership(ctx context.Context, t MemberStore, m Member) error {
+	if uuid.Validate(m.ID) != nil || !normalizeMember(&m) {
+		return Invalid
+	}
+	return t.UpdateMembership(ctx, m)
+}
+
+func ChangeStaffPassword(ctx context.Context, t CredentialWriter, id, password string) error {
+	if uuid.Validate(id) != nil {
+		return Invalid
+	}
+	o, err := staffPassword(password)
+	if err != nil {
+		return err
+	}
+	return t.ReplaceStaffCredential(ctx, id, o)
 }
 
 const UnassignedRole = "9ca502ee-2867-4e16-bd8a-9b126342908c"
@@ -123,28 +164,37 @@ func CreateAccount(ctx context.Context, store Registration, first, last, phone, 
 	}, Member{Email: email, Active: false, Role: UnassignedRole}, password)
 }
 
-func writeMember(ctx context.Context, save func(context.Context, Member, Owner) error, m Member, password string) error {
+func normalizeMember(m *Member) bool {
 	m.Email = strings.ToLower(strings.TrimSpace(m.Email))
 	a, e := mail.ParseAddress(m.Email)
-	if e != nil || a.Address != m.Email || len(m.Email) > 254 || uuid.Validate(m.Role) != nil {
+	return e == nil && a.Address == m.Email && len(m.Email) <= 254 && uuid.Validate(m.Role) == nil
+}
+
+func staffPassword(password string) (Owner, error) {
+	if len(password) < 12 || len(password) > 256 {
+		return Owner{}, Invalid
+	}
+	var o Owner
+	o.Salt = make([]byte, 16)
+	if _, err := rand.Read(o.Salt); err != nil {
+		return Owner{}, err
+	}
+	o.Hash = derive(password, o.Salt)
+	return o, nil
+}
+
+func writeMember(ctx context.Context, save func(context.Context, Member, Owner) error, m Member, password string) error {
+	if !normalizeMember(&m) {
 		return Invalid
 	}
 	if m.ID == "" {
-		if password == "" {
-			return Invalid
-		}
 		m.ID = uuid.NewString()
 	} else if uuid.Validate(m.ID) != nil {
 		return Invalid
 	}
-	var o Owner
-	if password != "" {
-		if len(password) < 12 || len(password) > 256 {
-			return Invalid
-		}
-		o.Salt = make([]byte, 16)
-		rand.Read(o.Salt)
-		o.Hash = derive(password, o.Salt)
+	o, err := staffPassword(password)
+	if err != nil {
+		return err
 	}
 	return save(ctx, m, o)
 }

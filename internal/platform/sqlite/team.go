@@ -66,27 +66,78 @@ func (d DB) TeamDirectory(ctx context.Context) (identity.Directory, error) {
 	}
 	return out, rows.Err()
 }
-func (d DB) SaveRole(c context.Context, v identity.Role, remove bool) error {
+func (d DB) RoleByID(ctx context.Context, id string) (*identity.Role, error) {
+	role := identity.Role{ID: id}
+	var raw string
+	err := d.QueryRowContext(ctx, "SELECT name,scopes FROM identity_roles WHERE id=?", id).Scan(&role.Name, &raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err = json.Unmarshal([]byte(raw), &role.Scopes); err != nil {
+		return nil, err
+	}
+	return &role, nil
+}
+
+// Match the snapshot used by validGrants so a concurrent revocation cannot be undone.
+func (d DB) SaveRole(c context.Context, v identity.Role, remove bool, prior *identity.Role) error {
 	b, e := json.Marshal(v.Scopes)
 	if e != nil {
 		return e
 	}
-	if remove {
-		var id string
-		return d.QueryRowContext(c, "DELETE FROM identity_roles WHERE id=? AND NOT EXISTS(SELECT 1 FROM identity_members WHERE role=?) RETURNING id", v.ID, v.ID).Scan(&id)
+	if prior == nil {
+		if remove {
+			return sql.ErrNoRows
+		}
+		_, e = d.ExecContext(c, "INSERT INTO identity_roles VALUES(?,?,?)", v.ID, v.Name, string(b))
+		return e
 	}
-	_, e = d.ExecContext(c, "INSERT INTO identity_roles VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,scopes=excluded.scopes", v.ID, v.Name, string(b))
-	return e
+	old, e := json.Marshal(prior.Scopes)
+	if e != nil {
+		return e
+	}
+	var id string
+	if remove {
+		return d.QueryRowContext(c, "DELETE FROM identity_roles WHERE id=? AND name=? AND json(scopes)=json(?) AND NOT EXISTS(SELECT 1 FROM identity_members WHERE role=?) RETURNING id", v.ID, prior.Name, string(old), v.ID).Scan(&id)
+	}
+	return d.QueryRowContext(c, "UPDATE identity_roles SET name=?,scopes=? WHERE id=? AND name=? AND json(scopes)=json(?) RETURNING id", v.Name, string(b), v.ID, prior.Name, string(old)).Scan(&id)
 }
-func (d DB) SaveMember(c context.Context, m identity.Member, o identity.Owner) error {
-	return d.saveMember(c, m, o, "", "")
+
+func (d DB) UpdateMembership(c context.Context, m identity.Member) error {
+	return d.saveMember(c, m, nil, "", "")
+}
+
+func (d DB) SaveMemberWithCredential(c context.Context, m identity.Member, o identity.Owner) error {
+	return d.saveMember(c, m, &o, "", "")
+}
+
+func replaceCredential(c context.Context, tx *sql.Tx, id string, o identity.Owner) error {
+	if len(o.Hash) == 0 || len(o.Salt) == 0 {
+		return identity.Invalid
+	}
+	return tx.QueryRowContext(c, "UPDATE identity_members SET salt=?,password=? WHERE id=? RETURNING id", o.Salt, o.Hash, id).Scan(&id)
+}
+
+func (d DB) ReplaceStaffCredential(c context.Context, id string, o identity.Owner) error {
+	tx, err := d.BeginTx(c, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = replaceCredential(c, tx, id, o); err != nil {
+		return err
+	}
+	return commitMemberChange(c, tx, id)
 }
 
 func (d DB) CreateColleague(c context.Context, m identity.Member, o identity.Owner, name, phone string) error {
-	return d.saveMember(c, m, o, name, phone)
+	return d.saveMember(c, m, &o, name, phone)
 }
 
-func (d DB) saveMember(c context.Context, m identity.Member, o identity.Owner, name, phone string) error {
+func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, name, phone string) error {
 	tx, e := d.BeginTx(c, nil)
 	if e != nil {
 		return e
@@ -113,20 +164,32 @@ func (d DB) saveMember(c context.Context, m identity.Member, o identity.Owner, n
 	if e = tx.QueryRowContext(c, "SELECT EXISTS(SELECT 1 FROM identity_roles WHERE id=?) AND NOT EXISTS(SELECT 1 FROM identity_owner WHERE lower(email)=lower(?))", m.Role, m.Email).Scan(&exists); e != nil || !exists {
 		return identity.Invalid
 	}
-	r, e := tx.ExecContext(c, "UPDATE identity_members SET email=?,role=?,active=?,salt=coalesce(?,salt),password=coalesce(?,password) WHERE id=?", m.Email, m.Role, m.Active, o.Salt, o.Hash, m.ID)
+	r, e := tx.ExecContext(c, "UPDATE identity_members SET email=?,role=?,active=? WHERE id=?", m.Email, m.Role, m.Active, m.ID)
 	if e != nil {
 		return e
 	}
-	if n, _ := r.RowsAffected(); n == 0 {
-		if len(o.Hash) == 0 {
+	n, e := r.RowsAffected()
+	if e != nil {
+		return e
+	}
+	if n == 0 {
+		if o == nil || len(o.Hash) == 0 || len(o.Salt) == 0 {
 			return identity.Invalid
 		}
 		if _, e = tx.ExecContext(c, "INSERT INTO identity_members VALUES(?,?,?,?,?,?)", m.ID, m.Email, m.Role, m.Active, o.Salt, o.Hash); e != nil {
 			return e
 		}
+	} else if o != nil {
+		if e = replaceCredential(c, tx, m.ID, *o); e != nil {
+			return e
+		}
 	}
-	if _, e = tx.ExecContext(c, "DELETE FROM identity_staff_sessions WHERE member=?", m.ID); e != nil {
-		return e
+	return commitMemberChange(c, tx, m.ID)
+}
+
+func commitMemberChange(c context.Context, tx *sql.Tx, id string) error {
+	if _, err := tx.ExecContext(c, "DELETE FROM identity_staff_sessions WHERE member=?", id); err != nil {
+		return err
 	}
 	return tx.Commit()
 }

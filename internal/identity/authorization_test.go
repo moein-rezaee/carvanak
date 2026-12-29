@@ -11,10 +11,10 @@ type testRoles struct {
 	err     error
 }
 
-func (r *testRoles) TeamDirectory(context.Context) (Directory, error) {
-	return Directory{Roles: []Role{r.current}}, r.err
+func (r *testRoles) RoleByID(context.Context, string) (*Role, error) {
+	return &r.current, r.err
 }
-func (r *testRoles) SaveRole(_ context.Context, v Role, _ bool) error {
+func (r *testRoles) SaveRole(_ context.Context, v Role, _ bool, _ *Role) error {
 	r.writes++
 	r.current = v
 	return nil

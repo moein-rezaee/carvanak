@@ -73,19 +73,19 @@ func ManageRole(ctx context.Context, store RoleStore, role Role, remove bool, en
 	if !prepareRole(&role, remove) {
 		return Invalid
 	}
-	directory, err := store.TeamDirectory(ctx)
+	prior, err := store.RoleByID(ctx, role.ID)
 	if err != nil {
 		return ErrDirectoryUnavailable
 	}
 	var previous []string
-	for _, existing := range directory.Roles {
-		if existing.ID == role.ID {
-			previous = existing.Scopes
-			break
+	if prior != nil {
+		if prior.ID != role.ID {
+			return ErrDirectoryUnavailable
 		}
+		previous = prior.Scopes
 	}
 	if !validGrants(role.Scopes, previous, enabled) {
 		return Invalid
 	}
-	return store.SaveRole(ctx, role, remove)
+	return store.SaveRole(ctx, role, remove, prior)
 }
