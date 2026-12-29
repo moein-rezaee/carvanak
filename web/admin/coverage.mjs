@@ -21,7 +21,7 @@ for(const {id,admin,openapi} of registry){
  else if(path.includes('/Callback/')||path.startsWith('/callback/'))dest='bank'
  else if(id==='integration'||id==='licensing'||id==='notification')dest='external'
  else if(path.includes('/Debug/'))dest='diagnostic'
- else if(path==='/setup'||path==='/login'||path==='/logout')dest='auth'
+ else if(path==='/setup'||path==='/login'||path==='/logout'||(id==='identity' && op==='post /admin/signup'))dest='auth'
  else assert.ok(['catalog','theme','content','media','navigation','ratings','reviews'].includes(id)||path==='/admin/api/team',op)
  }
  const server=verbs[method].servers?.[0] ?? verbs.servers?.[0] ?? spec.servers?.[0]
@@ -52,3 +52,22 @@ for(const [path,data] of Object.entries(artifacts)){
  else assert.ok(fs.readFileSync(path,'utf8')===data,'Review route changes before regenerating '+path)
 }
 console.log(rows.length,rows.reduce((counts,row)=>{const k=row.split('\t')[2];counts[k]=(counts[k]||0)+1;return counts},{}))
+
+// The roadmap is reviewed by the owner. Never regenerate its decisions.
+const roadmap = fs.readFileSync(dir+'../../docs/module-roadmap.md','utf8')
+const decisions = roadmap.split(/\r?\n/).filter(line => /^\| M\d+ \|/.test(line))
+  .map(line => line.split('|').slice(1,-1).map(cell => cell.trim()))
+assert.equal(decisions.length, registry.length, 'Review module roadmap inventory')
+assert.equal(new Set(decisions.map(row => row[0])).size, decisions.length, 'Duplicate roadmap ID')
+const seen = new Set()
+for (const [key,id,deps,pages,count,decision,action,acceptance] of decisions) {
+  const mod = registry.find(m => m.id === id)
+  assert.ok(mod && !seen.has(id), 'Missing or duplicate module '+id)
+  assert.equal(deps, (mod.requires||[]).join(', ') || '—', key+' dependencies')
+  assert.equal(pages, mod.admin.map(page => page.anchor).join(', '), key+' pages')
+  assert.equal(count, String(rows.filter(row => row.startsWith(id+'\t')).length), key+' operations')
+  assert.ok(['حفظ','تفکیک','اصلاح'].includes(decision) && action && acceptance, key+' incomplete decision')
+  for (const dep of mod.requires||[]) assert.ok(seen.has(dep), key+' scheduled before '+dep)
+  seen.add(id)
+}
+console.log('Roadmap checked:', seen.size, 'modules,', registry.flatMap(m => m.admin).length, 'pages')

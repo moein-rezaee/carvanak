@@ -195,6 +195,7 @@ identity	GET /admin/api/me	self	signed-in-admin
 identity	PUT /admin/api/me	self	signed-in-admin
 identity	GET /admin/api/me/notices	self	signed-in-admin
 identity	PUT /admin/api/me/notices	self	signed-in-admin
+identity	POST /admin/signup	auth	-
 integration	GET /api/v1/integration/keys	operations	owner
 integration	POST /api/v1/integration/keys	operations	owner
 integration	DELETE /api/v1/integration/keys/{id}	operations	owner

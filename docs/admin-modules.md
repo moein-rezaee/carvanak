@@ -9,7 +9,7 @@
 |[محتوا و مجله](../docs/modules/content.md) (content)|[محتوا و مجله](../web/admin/pages/content.ts)|catalog، media|4|
 |[مشتریان](../docs/modules/customer.md) (customer)|[کشورها](../web/admin/pages/locations.ts)، [استان‌ها](../web/admin/pages/provinces.ts)، [شهرها](../web/admin/pages/cities.ts)، [پروندهٔ مشتریان](../web/admin/pages/customers.ts)|identity|56|
 |[تخفیف](../docs/modules/discount.md) (discount)|[کدهای تخفیف](../web/admin/pages/coupons.ts)|catalog، customer|5|
-|[هویت](../docs/modules/identity.md) (identity)|[دسترسی‌ها و نشست‌ها](../web/admin/pages/team.ts)|—|59|
+|[هویت](../docs/modules/identity.md) (identity)|[دسترسی‌ها و نشست‌ها](../web/admin/pages/team.ts)|—|60|
 |[یکپارچه‌سازی](../docs/modules/integration.md) (integration)|[کلیدها و گزارش اتصال](../web/admin/pages/connections.ts)|payment|11|
 |[فاکتور](../docs/modules/invoice.md) (invoice)|[فاکتور و رسید](../web/admin/pages/invoices.ts)|order|12|
 |[لایسنس](../docs/modules/licensing.md) (licensing)|[مجوزهای نرم‌افزار](../web/admin/pages/licenses.ts)|invoice|16|
