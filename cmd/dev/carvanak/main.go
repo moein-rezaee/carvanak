@@ -48,12 +48,13 @@ func run(ctx context.Context, args []string) error {
 					return e
 				}
 			}
-			for _, path := range []string{"go.mod", "internal/web/packages.json", "web/admin/node_modules/vite/bin/vite.js"} {
+			for _, path := range []string{"go.mod", "internal/web/packages.json", "web/admin/node_modules/vite/bin/vite.js",
+				"web/admin/ui/validate-design.mjs", "web/admin/node_modules/stylelint/package.json", "web/admin/node_modules/eslint/package.json", "web/admin/node_modules/vue-eslint-parser/package.json", "web/admin/node_modules/postcss-html/package.json"} {
 				if _, e := os.Stat(path); e != nil {
 					return e
 				}
 			}
-			fmt.Println("Go, Node, Vite and CMS sources found")
+			fmt.Println("Go, Node, Vite, design checks and CMS sources found")
 			return nil
 		}
 	}
@@ -82,6 +83,11 @@ func run(ctx context.Context, args []string) error {
 		_, err = os.Stdout.Write(p.API)
 		return err
 	case "docs validate", "plugin validate":
+		if action == "plugin validate" {
+			if err := p.ValidateDesign(ctx); err != nil {
+				return err
+			}
+		}
 		fmt.Println(p.Package.ID, p.Package.Version, "OK")
 		return nil
 	case "plugin build":

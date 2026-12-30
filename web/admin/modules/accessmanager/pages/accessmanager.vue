@@ -320,10 +320,4 @@ async function save() {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.ck-button[data-tone="danger"]:disabled {
-  color: var(--danger-text);
-  background: var(--danger-soft);
-  opacity: .6;
-  cursor: not-allowed;
-}
 </style>

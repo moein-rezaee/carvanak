@@ -532,3 +532,10 @@ body .ck-search > input[type="search"]:focus {
 .lab-result {display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 12px;color:var(--ink);font-size:14px}
 .lab-result strong {font-size:14px;font-weight:600}
 .lab-result p {font-size:13px;color:var(--muted);margin:0}
+
+.ck-button[data-variant="soft"][data-tone="danger"]:disabled {
+  color: var(--danger-text);
+  background: var(--danger-soft);
+  opacity: .6;
+  cursor: not-allowed;
+}

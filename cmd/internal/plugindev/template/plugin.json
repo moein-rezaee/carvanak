@@ -1,4 +1,5 @@
 {
+  "designSystem": "1",
   "initial": { "message": "آماده است" },
   "checks": [
     { "operation": "ReadState", "expect": { "message": "آماده است" } }

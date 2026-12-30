@@ -10,7 +10,8 @@ body .lab-anchor .lab-token {background:var(--primary-soft);color:var(--primary-
 .lab-popup :is([role=option],[role=menuitem]) {display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:5px 9px;border-radius:6px;min-height:32px;outline:none;margin-block:2px}
 .lab-popup [data-highlighted] {background:var(--hover)}
 .lab-popup [aria-selected=true] {background:var(--primary-soft);color:var(--primary-text)}
-.lab-popup [data-disabled],.lab-choice:has(:disabled) {opacity:.55;cursor:default}
+.lab-popup [data-disabled],.lab-choice > :disabled {opacity:.55;cursor:default}
+.lab-choice:has(:disabled) {cursor:default;color:var(--ink)}
 .lab-popup [data-reka-combobox-label],.lab-popup p {color:var(--muted);padding:4px 8px}
 #tone {width:180px}
 .lab-popup.lab-options {box-sizing:border-box;min-width:0;max-width:var(--reka-combobox-trigger-width);overflow-x:hidden;overflow-wrap:anywhere}

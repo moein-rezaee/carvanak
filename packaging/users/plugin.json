@@ -1,4 +1,5 @@
 {
+  "designSystem": "1",
   "host": "users",
   "vue": "modules/users/pages/users.vue",
   "initial": {}

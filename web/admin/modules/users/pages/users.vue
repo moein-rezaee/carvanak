@@ -65,11 +65,11 @@ const operations = {
     intents.edit.icon,
     intents.edit.tone,
   ],
-  approve: [t("تأیید عضویت", "Approve membership"), "check", "success"],
-  activate: [t("فعال‌سازی", "Activate"), "check", "success"],
-  suspend: [t("غیرفعال‌سازی", "Deactivate"), "x", "danger"],
-  role: [t("تغییر نقش", "Change role"), "shield-check", "primary"],
-  password: [t("تغییر رمز", "Change password"), "rotate-ccw", "warning"],
+  approve: [t("تأیید عضویت", "Approve membership"), "check", intents.approve.tone],
+  activate: [t("فعال‌سازی", "Activate"), "check", intents.approve.tone],
+  suspend: [t("غیرفعال‌سازی", "Deactivate"), "x", intents.reject.tone],
+  role: [t("تغییر نقش", "Change role"), "shield-check", intents.edit.tone],
+  password: [t("تغییر رمز", "Change password"), "rotate-ccw", intents.edit.tone],
 };
 const meta = document.querySelector('template[data-module="users"]')?.dataset;
 const delegated = Boolean(meta?.bundle && meta.actor && meta.actor !== "owner");

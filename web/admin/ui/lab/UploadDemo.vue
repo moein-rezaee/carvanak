@@ -228,7 +228,7 @@ onUnmounted(() => {
         <Button
           v-else
           size="sm"
-          variant="solid"
+          variant="soft"
           tone="danger"
           :icon-label="'حذف ' + r.file.name"
           @click="remove(r)"

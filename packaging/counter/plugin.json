@@ -1,4 +1,5 @@
 {
+  "designSystem": "1",
   "initial": { "count": 0 },
   "checks": [
     { "operation": "ReadCounter", "expect": { "count": 0 } },

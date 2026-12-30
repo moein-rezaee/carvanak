@@ -17,3 +17,28 @@ jobs:
       - run: go test -race ./...
       - run: CGO_ENABLED=0 go build -o "$RUNNER_TEMP/carvanak" ./cmd/carvanak
       - run: python3 packaging/acceptance.py "$RUNNER_TEMP/carvanak"
+  plugin-design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/admin/package-lock.json
+      - run: npm ci --prefix web/admin
+      - run: cd web/admin && node node_modules/vite/bin/vite.js build --config frame.config.js
+      - run: web/admin/node_modules/.bin/playwright-core install --with-deps chromium
+      - run: CARVANAK_UI_CHECK=1 sh packaging/check-cli.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugin-design-evidence
+          path: bin/review-evidence/**/*.png
+          retention-days: 7

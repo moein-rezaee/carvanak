@@ -11758,7 +11758,7 @@ const Fl = Object.freeze({ tone: "success", duration: 0 }), og = {
       ee(m(rg), { class: "lab-toasts" })
     ], 64));
   }
-}, ui = { fa: { requestError: "درخواست انجام نشد. دوباره تلاش کنید.", logout: "خروج انجام نشد. دوباره تلاش کنید.", login: "ایمیل یا رمز عبور درست نیست.", signup: "ایجاد حساب کاربری ممکن نشد. اطلاعات فرم را بررسی کنید.", rate: "کمی صبر کنید و دوباره تلاش کنید.", connection: "ارتباط با سرور برقرار نشد. دوباره تلاش کنید." } }, kl = document.documentElement.lang, Wr = ui[kl] ?? ui[kl.split("-")[0]] ?? ui.fa, Gu = Symbol("panel-feedback");
+}, ui = { fa: { requestError: "درخواست انجام نشد. دوباره تلاش کنید.", logout: "خروج انجام نشد. دوباره تلاش کنید.", login: "ایمیل یا رمز عبور درست نیست.", signup: "ایجاد حساب کاربری ممکن نشد. اطلاعات فرم را بررسی کنید.", rate: "کمی صبر کنید و دوباره تلاش کنید.", connection: "ارتباط با سرور برقرار نشد. دوباره تلاش کنید." } }, kl = document.documentElement.lang, Wr = ui[kl] ?? ui[kl.split("-")[0]] ?? ui.fa, Gu = Symbol.for("carvanak.panel-feedback");
 function ig() {
   return Nt(Gu);
 }

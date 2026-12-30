@@ -74,7 +74,7 @@ async function run() {
             document.body.classList.contains("dark"),
           )) !== dark
         )
-          await click("header button");
+          await click("header button:visible:not(.frame-toggle)");
         for (const id of ids) {
           const heading = headings.nth(
             byGroup.findIndex((group) => group.includes(id)),
@@ -1379,7 +1379,7 @@ async function run() {
                 );
                 assert.equal(
                   await find(".lab-dialog .dialog-actions button").count(),
-                  foot && mask & 16 ? 2 : 0,
+                  foot && (mask & 16) ? (head && (mask & 4) ? 1 : 2) : 0,
                 );
                 await page.keyboard.press("Escape");
                 await find(".lab-dialog").waitFor({ state: "hidden" });

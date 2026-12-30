@@ -23,8 +23,20 @@ func run(ctx context.Context, dir string, env []string, name string, args ...str
 	return nil
 }
 
+// ValidateDesign runs the same policy for source checks, builds and signed updates.
+func (p Project) ValidateDesign(ctx context.Context) error {
+	dir, err := filepath.Abs(p.Dir)
+	if err != nil {
+		return err
+	}
+	return run(ctx, "web/admin", nil, "node", "ui/validate-design.mjs", p.DesignSystem, dir, p.Vue)
+}
+
 // Build writes into a fresh staging directory, never a previous build.
 func (p Project) Build(ctx context.Context, dir string) error {
+	if err := p.ValidateDesign(ctx); err != nil {
+		return err
+	}
 	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return err
