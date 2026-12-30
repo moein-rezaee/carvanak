@@ -15,18 +15,12 @@ import { Badge, Notice } from "../../../ui/parts.js";
 import "../../../ui/table.css";
 const fa = document.documentElement.lang === "fa";
 const t = (a, b) => (fa ? a : b);
-class UserProblem extends Error {}
-async function checkResponse(response) {
-  if (response.ok) return;
-  if (
-    response.headers.get("content-type")?.startsWith("application/problem+json")
-  ) {
-    const problem = await response.json();
-    if (typeof problem.detail === "string" && problem.detail)
-      throw new UserProblem(problem.detail);
-  }
-  throw Error();
-}
+import {
+  checkResponse,
+  PanelProblem,
+  usePanelError,
+} from "../../../ui/panelErrors.js";
+const notifyError = usePanelError();
 const states = {
   pending: { label: t(ui.pending, "Pending"), tone: "warning" },
   active: { label: t(ui.active, "Active"), tone: "success" },
@@ -38,8 +32,8 @@ const roles = ref([]),
   uploadKey = ref(0);
 const opened = ref(false),
   saving = ref(false),
-  error = ref(""),
   profile = ref({});
+
 watch(opened, (value) => {
   if (!value) {
     confirmRemoval.value = false;
@@ -49,6 +43,11 @@ watch(opened, (value) => {
   }
 });
 const listProblem = ref("");
+function listFailed(reason) {
+  listProblem.value =
+    reason instanceof PanelProblem ? reason.message : ui.loadError;
+  notifyError(listProblem.value);
+}
 const loader = ref(load);
 const assignable = ref([]),
   action = ref("profile");
@@ -99,13 +98,11 @@ async function show(row, op = "details") {
       await checkResponse(res);
       row = await res.json();
     } catch (reason) {
-      error.value =
-        reason instanceof UserProblem
+      notifyError(
+        reason instanceof PanelProblem
           ? reason.message
-          : t(ui.profileError, "Could not load profile.");
-      action.value = "details";
-      profile.value = {};
-      opened.value = true;
+          : t(ui.profileError, "Could not load profile."),
+      );
       return;
     }
   }
@@ -126,7 +123,6 @@ async function show(row, op = "details") {
     password: "",
     confirmation: "",
   };
-  error.value = "";
   opened.value = true;
 }
 const owner = computed(() => profile.value.id === "owner");
@@ -144,7 +140,6 @@ const photoBusy = ref(false);
 async function portrait(file) {
   if (photoBusy.value) throw Error();
   const target = profile.value;
-  error.value = "";
   photoBusy.value = true;
   try {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
@@ -171,7 +166,7 @@ async function portrait(file) {
       img.close();
     }
   } catch {
-    error.value = t(ui.decodeError, "Cannot decode image.");
+    notifyError(t(ui.decodeError, "Cannot decode image."));
     throw Error();
   } finally {
     photoBusy.value = false;
@@ -182,7 +177,6 @@ async function removePhoto() {
   const target = profile.value;
   if (saving.value || photoBusy.value) return;
   saving.value = true;
-  error.value = "";
   try {
     if (target.thumbnail) {
       const res = await fetch(api + "/" + encodeURIComponent(target.id), {
@@ -201,10 +195,11 @@ async function removePhoto() {
     delete target.portrait;
     uploadKey.value++;
   } catch (reason) {
-    error.value =
-      reason instanceof UserProblem
+    notifyError(
+      reason instanceof PanelProblem
         ? reason.message
-        : t(ui.removeError, "Could not remove photo.");
+        : t(ui.removeError, "Could not remove photo."),
+    );
   } finally {
     saving.value = false;
     confirmRemoval.value = false;
@@ -223,7 +218,7 @@ async function save() {
     .trim()
     .replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16));
   const fail = (fa, en) => {
-    error.value = t(fa, en);
+    notifyError(t(fa, en));
   };
   if (create || action.value === "profile") {
     const parts = create ? [firstName, lastName] : [name];
@@ -272,7 +267,6 @@ async function save() {
               : {}),
       };
   saving.value = true;
-  error.value = "";
   try {
     const res = await fetch(
       create
@@ -288,10 +282,11 @@ async function save() {
     loader.value = (...args) => load(...args);
     opened.value = false;
   } catch (reason) {
-    error.value =
-      reason instanceof UserProblem
+    notifyError(
+      reason instanceof PanelProblem
         ? reason.message
-        : t(ui.saveError, "Could not save. Try again.");
+        : t(ui.saveError, "Could not save. Try again."),
+    );
   } finally {
     saving.value = false;
   }
@@ -338,9 +333,7 @@ async function load({ page, size, search, sort, filters }, signal) {
   <DataTable
     :error="listProblem"
     @loaded="listProblem = ''"
-    @load-error="
-      (e) => (listProblem = e instanceof UserProblem ? e.message : '')
-    "
+    @load-error="listFailed"
     class="users-directory"
     :title="t('فهرست کاربران', 'User list')"
     :locale="fa ? 'fa' : 'en'"
@@ -615,7 +608,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           ></Button>
         </div>
       </template>
-      <p v-if="error" role="alert">{{ error }}</p>
+
       <div v-if="action !== 'details'" class="profile-actions">
         <Button
           type="submit"

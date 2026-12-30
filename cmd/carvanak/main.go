@@ -358,7 +358,7 @@ func main() {
 	if web.Enabled("integration") {
 		handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
 	}
-	mux.Handle("/", web.WithIntegrationDocs(handler, db, web.Scalar{}))
+	mux.Handle("/", panelAuth.IntegrationDocs(handler, db, web.Scalar{}))
 	serve(ctx, *addr, isolateLogin(config.Login, web.PanelErrors(panelAuth.TeamAccess(mux, db), db)), config)
 }
 func serve(ctx context.Context, addr string, handler http.Handler, config runtimeConfig) {

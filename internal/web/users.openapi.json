@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Users",
-    "description": "Authentication uses the current panel session. The browser sends the HttpOnly cookie automatically. Never copy a cookie or token from the browser. Writes also require X-Carvanak: 1.\n\n### How to authenticate\n\nOpen `/admin`, sign in and use Test Request in this browser. OIDC uses the configured provider redirect. Local login is disabled in OIDC mode.\n\n### Local login with curl\n\nSet BASE to the trusted shop origin (HTTPS outside localhost). Prepare a private LOGIN_JSON file containing Email and Password. Use a protected cookie jar. A successful login returns 204 and Set-Cookie, not a bearer token.\n\n```bash\n(\n  set -eu\n  umask 077\n  jar=$(mktemp)\n  trap 'rm -f \"$jar\"' EXIT\n  curl -fsS -c \"$jar\" -H 'X-Carvanak: 1' -H 'Content-Type: application/json' --data-binary \"@${LOGIN_JSON:?}\" \"${BASE:?}/login\"\n  curl -fsS -b \"$jar\" \"$BASE/admin/api/modules/users/members\"\n)\n```",
+    "description": "Authentication uses the current panel session. The browser sends the HttpOnly cookie automatically. Writes require X-Carvanak: 1.",
     "version": "1.0.0"
   },
   "security": [

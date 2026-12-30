@@ -49,7 +49,7 @@ func privateSpec(module string, profile *serviceDocs, iam bool) ([]byte, error) 
 	info := spec["info"].(map[string]any)
 	title := info["title"].(string)
 	info["title"] = title + " · Standalone API"
-	info["description"] = "JWT Bearer + Carvanak-Delegation. Documentation only. Do not enter real credentials.\n\n### How to obtain a token\n\n1. Sign in as the shop owner and run the operation through the panel API.\n2. In remote mode the panel signs two 30-second grants for this exact method, URL and body. It sends the service JWT in `Authorization: Bearer` and the IAM grant in `Carvanak-Delegation`.\n3. There is no public token endpoint. The browser never receives these tokens. Local mode uses the session directly. There is no curl command to mint this JWT. Use the panel API with your local cookie jar or OIDC session. Never extract browser credentials."
+	info["description"] = "JWT Bearer + Carvanak-Delegation. Read-only reference. The panel signs both grants per request. There is no public token endpoint."
 	spec["servers"] = []map[string]string{{"url": "https://" + module + ".invalid"}}
 	spec["components"].(map[string]any)["securitySchemes"] = map[string]any{
 		"serviceToken": map[string]string{"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
@@ -81,7 +81,7 @@ func privateSpec(module string, profile *serviceDocs, iam bool) ([]byte, error) 
 	requirement := []map[string][]string{{"serviceToken": {}, "delegation": {}}}
 	if iam {
 		info["title"] = title + " · Service-to-service API"
-		info["description"] = "OAuth 2.0 Client Credentials + Carvanak-Delegation. Documentation only. Never enter client secrets in Scalar.\n\n### How to obtain a token\n\n1. On the service host, POST to the configured `TokenURL` with HTTP Basic client authentication using `ClientID` and the secret from `SecretEnv`.\n2. Send form fields `grant_type=client_credentials`, `scope=" + IAMScope(module) + "` and `resource` set to the configured `IAMURL`.\n3. Send `access_token` as a Bearer token and forward the panel grant in `Carvanak-Delegation`. Service credentials alone cannot act as the owner. Addresses ending in .invalid are examples." + "\n\n### Request a token with curl\n\nRun only on the service host. Use the trusted HTTPS issuer and a private NETRC file (0600) containing its machine name, client ID and secret. Set TOKEN_FILE to a new file in a private directory. Delete it after use. Do not log or paste it into Scalar.\n\n```bash\numask 077\ncurl -fsS --output \"${TOKEN_FILE:?}\" --proto '=https' --netrc-file \"${NETRC:?}\" --data-urlencode 'grant_type=client_credentials' --data-urlencode 'scope=" + IAMScope(module) + "' --data-urlencode \"resource=${IAMURL:?}\" \"${TOKEN_URL:?}\"\n```"
+		info["description"] = "OAuth 2.0 Client Credentials + Carvanak-Delegation. Read-only reference. Only the service host contacts the configured issuer."
 		spec["servers"] = []map[string]string{{"url": "https://iam.invalid"}}
 		schemes := spec["components"].(map[string]any)["securitySchemes"].(map[string]any)
 		delete(schemes, "serviceToken")

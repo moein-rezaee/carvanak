@@ -40,7 +40,7 @@ func TestScalarServiceViews(t *testing.T) {
 	}
 	before := get("/openapi.json", "owner", 200)
 	guide := get("/openapi.json?reference=dark", "owner", 200)
-	if strings.Contains(before, "Authentication by API") || strings.Contains(get("/openapi.json?reference=dark", "staff", 200), "Authentication by API") {
+	if strings.Contains(before, "### Authenticate") || strings.Contains(get("/openapi.json?reference=dark", "staff", 200), "### Authenticate") {
 		t.Fatal("private guide exposed")
 	}
 	for _, label := range []string{"Panel · Session", "JWT Bearer", "OAuth 2.0"} {
@@ -60,7 +60,7 @@ func TestScalarServiceViews(t *testing.T) {
 		}
 	}
 	shell := get("?panel=1", "owner", 200)
-	if !strings.Contains(shell, `"sources":[`) || !strings.Contains(shell, "?view=service") || !strings.Contains(shell, "?view=iam") || strings.Contains(shell, `"hideTestRequestButton":true`) {
+	if !strings.Contains(shell, `"sources":[`) || !strings.Contains(shell, "?view=service") || !strings.Contains(shell, "?view=iam") {
 		t.Fatal("missing native document selector or authentication")
 	}
 	if strings.Contains(get("?panel=1", "staff", 200), `"sources":[`) {
@@ -72,7 +72,7 @@ func TestScalarServiceViews(t *testing.T) {
 		get(url, "staff", 403)
 		get("?view="+view, "staff", 403)
 		html := get("?view="+view, "owner", 200)
-		if !strings.Contains(html, `"default":true,"slug":"`+view+`"`) || !strings.Contains(html, url) || strings.Contains(html, `"hideTestRequestButton":true`) {
+		if !strings.Contains(html, `"default":true,"hideTestRequestButton":true,"slug":"`+view+`"`) || !strings.Contains(html, url) {
 			t.Fatal(view)
 		}
 		raw := get(url, "owner", 200)
@@ -82,10 +82,10 @@ func TestScalarServiceViews(t *testing.T) {
 				t.Fatal("missing private message", view)
 			}
 		}
-		if (view == "iam") != strings.Contains(raw, "curl -fsS") {
+		if strings.Contains(raw, "curl -fsS") {
 			t.Fatal("wrong token flow", view)
 		}
-		if !strings.Contains(raw, "How to obtain a token") || strings.Contains(raw, "X-Carvanak") || strings.Contains(raw, `"session"`) {
+		if !strings.Contains(raw, "Read-only reference") || strings.Contains(raw, "X-Carvanak") || strings.Contains(raw, `"session"`) {
 			t.Fatal("panel scheme leaked")
 		}
 		var doc struct {

@@ -414,11 +414,12 @@ async function run() {
     );
     await fill("email", "invalid");
     await submit();
-    await p.locator("output[role=alert]").waitFor();
+    await p.locator(".lab-toast:visible").waitFor();
+    await p.locator(".lab-toast button").click();
     await fill("email", "owner@example.org");
     await fill("password", "wrong");
     await submit();
-    await p.getByText("ایمیل یا رمز عبور درست نیست.").waitFor();
+    await p.locator(".lab-toast").getByText("ایمیل یا رمز عبور درست نیست.").waitFor();
     assert.equal((await p.request.get("/admin/api/team")).status(), 401);
     for (const id of ["403", "404", "500", "503", "development"]) {
       const res = await p.goto("/admin/status/" + id);
@@ -481,7 +482,7 @@ async function run() {
     await fill("phone", "۰۹۱۲۱۲۳۴۵۶۷");
     await fill("confirmPassword", "different");
     await signIn("operator@example.org", staffPass);
-    await p.getByText("تکرار رمز عبور با رمز عبور یکسان نیست.").waitFor();
+    await p.locator(".auth-preview").getByText("تکرار رمز عبور با رمز عبور یکسان نیست.").waitFor();
     await shot("mismatch");
     await fill("confirmPassword", staffPass);
     await submit();
@@ -499,7 +500,8 @@ async function run() {
     await p.locator("output[role=status]").waitFor();
     await p.locator(".auth-preview a").click();
     await signIn("operator@example.org", staffPass);
-    await p.locator("output[role=alert]").waitFor();
+    await p.locator(".lab-toast:visible").waitFor();
+    await p.locator(".lab-toast button").click();
     await p.waitForTimeout(1100);
     await signIn("owner@example.org", ownerPass);
     await p.locator(".ck-path").waitFor();

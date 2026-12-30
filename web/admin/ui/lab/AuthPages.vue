@@ -59,12 +59,14 @@ const errors = computed(() => {
     );
   return result;
 });
+const emitFailure=defineEmits(["failure"]);
 async function submit(e) {
   if (busy.value) return;
   success.value = false;
   checked.value = true;
   const firstError = Object.keys(errors.value)[0];
   if (firstError) {
+    emitFailure("failure",errors.value[firstError]);
     e.target.elements.namedItem(firstError)?.focus();
     return;
   }
@@ -75,6 +77,7 @@ async function submit(e) {
         invalid.type === "email"
           ? t("نشانی ایمیل معتبر وارد کنید.", "Enter a valid email address.")
           : t("رمز عبور را با طول مجاز وارد کنید.", "Enter a valid password.");
+      emitFailure("failure",message.value);
       invalid.focus();
       return;
     }
@@ -90,6 +93,7 @@ async function submit(e) {
         email: email.value.trim(),
         password: password.value,
       });
+      if (message.value) emitFailure("failure",message.value);
       if (!message.value && p.id === "signup") {
         firstName.value =
           lastName.value =
@@ -107,6 +111,7 @@ async function submit(e) {
         "اتصال برقرار نشد. دوباره تلاش کنید.",
         "Connection failed. Try again.",
       );
+      emitFailure("failure",message.value);
     } finally {
       busy.value = false;
     }
@@ -202,7 +207,7 @@ async function submit(e) {
           : t("ایجاد حساب کاربری", "Create account")
       }}</Button
     >
-    <output :role="success ? 'status' : 'alert'" v-if="message">{{
+    <output :role="success ? 'status' : 'alert'" v-if="message && (success || !request)">{{
       message
     }}</output>
     <a v-if="request" :href="id === 'signup' ? '/admin' : '/admin/signup'">{{

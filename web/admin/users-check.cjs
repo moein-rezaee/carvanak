@@ -167,6 +167,23 @@ async function run() {
         204,
       );
     }
+    for (const mode of ["light", "dark"]) {
+      await guest.goto("/admin");
+      await guest.evaluate((m) => localStorage.setItem("admin-theme", m), mode);
+      await guest.reload();
+      await guest.locator("[name=email]").fill("owner@example.org");
+      await guest.locator("[name=password]").fill("invalid-password");
+      await guest.locator("button[type=submit]").click();
+      const notice = guest.locator(".lab-toast:visible");
+      await notice.getByText("ایمیل یا رمز عبور درست نیست.").waitFor();
+      await guest.screenshot({ path: dir + "/login-error-" + mode + ".png" });
+      await notice.locator("button").click();
+      await guest.goto("/admin/signup");
+      await guest.locator("button[type=submit]").click();
+      await notice.getByText("نام را وارد کنید.").waitFor();
+      await guest.screenshot({ path: dir + "/signup-error-" + mode + ".png" });
+      await guest.waitForTimeout(1100);
+    }
     await guest.goto("/admin");
     await guest.locator("[name=email]").fill(members[0].email);
     await guest.locator("[name=password]").fill(password);
@@ -384,6 +401,15 @@ async function run() {
       await p.evaluate((m) => localStorage.setItem("admin-theme", m), mode);
       await p.goto("/admin");
       await p.locator('aside a[href="#users"]').click();
+      await p.route("**/logout", (r) => r.fulfill({ status: 503 }), {
+        times: 1,
+      });
+      await p.locator(".sign-out").click();
+      await p
+        .locator(".lab-toast")
+        .getByText("خروج انجام نشد. دوباره تلاش کنید.")
+        .waitFor();
+      await p.locator(".lab-toast button").click();
       const table = p.locator(".dt");
       await table.getByText("staff10@example.org").first().waitFor();
       assert.equal(
@@ -418,6 +444,22 @@ async function run() {
       await create.getByLabel("رمز جدید", { exact: true }).fill(password);
       await create.getByLabel("تکرار رمز", { exact: true }).fill(password);
       await p.screenshot({ path: dir + "/create-" + mode + ".png" });
+      await p.route(
+        "**/admin/api/modules/users/members",
+        async (route) => {
+          const reply = await p.request.get(
+            api + "/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+          );
+          await route.fulfill({ response: reply });
+        },
+        { times: 1 },
+      );
+      await create.getByRole("button", { name: /افزودن کاربر/ }).click();
+      const toast = p.locator(".lab-toast:visible");
+      await toast.getByText("این کاربر در فروشگاه فعلی پیدا نشد.").waitFor();
+      await p.screenshot({ path: dir + "/toast-" + mode + ".png" });
+      await toast.locator("button").click();
+      await toast.waitFor({ state: "hidden" });
       await p.keyboard.press("Escape");
       await create.waitFor({ state: "hidden" });
       const nameLink = table.getByRole("button", {
@@ -553,9 +595,35 @@ async function run() {
         .getByRole("link", { name: /Service to service · OAuth 2.0/ })
         .first()
         .waitFor();
+      const identityLink = docs
+        .getByRole("link", { name: /Identity · Authentication/ })
+        .first();
+      await identityLink.click();
+      const authPage = docs;
+      await authPage
+        .getByText("Login", { exact: true })
+        .first()
+        .waitFor({ state: "attached", timeout: 8000 });
+      await authPage
+        .getByText("Logout", { exact: true })
+        .first()
+        .waitFor({ state: "attached" });
+      await authPage
+        .getByText("SignUp", { exact: true })
+        .first()
+        .waitFor({ state: "attached" });
+      await authPage
+        .getByText("Service authentication", { exact: true })
+        .first()
+        .waitFor();
+      await p.screenshot({ path: dir + "/identity-" + mode + ".png" });
+      await docs
+        .getByRole("link", { name: "Users API", exact: true })
+        .first()
+        .click();
       for (const [name, proof] of [
-        [/Standalone · JWT Bearer/, /ServiceToken: bearer/i],
-        [/Service to service · OAuth 2.0/, /Oauth2: clientCredentials/i],
+        [/Standalone · JWT Bearer/, /JWT Bearer [+]/i],
+        [/Service to service · OAuth 2.0/, /OAuth 2.0 Client Credentials [+]/i],
       ]) {
         const link = docs.getByRole("link", { name }).first();
         const target = await link.getAttribute("target");
@@ -642,27 +710,15 @@ async function run() {
             view === "iam",
           );
           await docs
-            .getByText("How to obtain a token", { exact: false })
+            .getByText(/Read-only reference/)
             .first()
             .waitFor();
-          await docs
-            .getByText("Authentication", { exact: true })
-            .first()
-            .waitFor();
-          await docs
-            .getByText(
-              view === "iam"
-                ? /Oauth2: clientCredentials/i
-                : /ServiceToken: bearer/i,
-            )
-            .first()
-            .waitFor();
-          await p.waitForTimeout(450);
-          await docs
-            .getByText("Authentication", { exact: true })
-            .first()
-            .evaluate((n) => n.scrollIntoView({ block: "center" }));
-          await p.waitForTimeout(300);
+          await p.waitForTimeout(500);
+          assert.equal(await docs.locator("input:visible").count(), 0);
+          assert.equal(
+            await docs.getByRole("button", { name: /Test Request/i }).count(),
+            0,
+          );
           await p.screenshot({
             path: dir + "/view-" + view + "-" + mode + ".png",
           });

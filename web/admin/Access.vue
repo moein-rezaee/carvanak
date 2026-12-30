@@ -3,6 +3,9 @@ import { ref, watchEffect } from "vue";
 import AuthPages from "./ui/lab/AuthPages.vue";
 import StatusPage from "./ui/lab/StatusPage.vue";
 import Glyph from "./ui/Glyph.vue";
+import { problemMessage, usePanelError } from "./ui/panelErrors.js";
+import ui from "catalog:core";
+const notifyError = usePanelError();
 const mode = document.body.dataset.mode;
 const signup = mode === "signup";
 const en = document.documentElement.lang === "en";
@@ -12,7 +15,14 @@ watchEffect(() => {
   document.body.classList.toggle("dark", dark.value);
   localStorage.setItem("admin-theme", dark.value ? "dark" : "light");
 });
-async function send({ firstName, lastName, phone, email, password, confirmPassword }) {
+async function send({
+  firstName,
+  lastName,
+  phone,
+  email,
+  password,
+  confirmPassword,
+}) {
   const response = await fetch(signup ? "/admin/signup" : "/login", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Carvanak": "1" },
@@ -26,21 +36,15 @@ async function send({ firstName, lastName, phone, email, password, confirmPasswo
     if (!signup) location.replace("/admin");
     return "";
   }
-  if (response.status === 429)
-    return t(
-      "کمی صبر کنید و دوباره تلاش کنید.",
-      "Please wait before trying again.",
-    );
-  if (response.status >= 500)
-    return t(
-      "سرویس در دسترس نیست. دوباره تلاش کنید.",
-      "Service unavailable. Try again.",
-    );
-  if (!signup)
-    return t("ایمیل یا رمز عبور درست نیست.", "Incorrect email or password.");
-  return t(
-    "ایجاد حساب کاربری ممکن نشد. اطلاعات فرم را بررسی کنید.",
-    "Check the account details.",
+  return (
+    (await problemMessage(response)) ||
+    (response.status === 429
+      ? ui.rate
+      : response.status >= 500
+        ? ui.requestError
+        : signup
+          ? ui.signup
+          : ui.login)
   );
 }
 </script>
@@ -58,6 +62,7 @@ async function send({ firstName, lastName, phone, email, password, confirmPasswo
       v-if="signup || mode === 'login'"
       :id="mode"
       :request="send"
+      @failure="notifyError"
       :en="en"
     />
     <StatusPage v-else :id="mode" :en="en" home="/admin" />

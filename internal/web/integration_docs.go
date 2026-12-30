@@ -64,6 +64,14 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			url += "?view=" + view
 		}
 		sources := ""
+		guide := id == "identity" && r.URL.Query().Get("guide") == "auth"
+		if guide {
+			url += "?guide=auth&reference=display&mode=" + themeName(r)
+			sources = `"hideTestRequestButton":true,"documentDownloadType":"none",`
+		}
+		if id == "users" {
+			sources = `"documentDownloadType":"none",`
+		}
 		if registered.serviceProfile(id) != nil && !staffAuthorized(r) {
 			list := []map[string]any{}
 			base := "/admin/docs/" + id + "/openapi.json"
@@ -76,10 +84,10 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				if item.suffix != "" {
 					sep = "&"
 				}
-				list = append(list, map[string]any{"title": item.title, "slug": item.slug, "url": base + item.suffix + sep + "reference=" + mode, "default": view == item.slug || view == "" && item.slug == "panel"})
+				list = append(list, map[string]any{"title": item.title, "slug": item.slug, "hideTestRequestButton": item.slug != "panel", "url": base + item.suffix + sep + "reference=" + mode, "default": view == item.slug || view == "" && item.slug == "panel"})
 			}
 			raw, _ := json.Marshal(list)
-			sources = `"sources":` + string(raw) + ","
+			sources += `"sources":` + string(raw) + ","
 		}
 		theme := "light"
 		styles := referenceCSS
@@ -91,7 +99,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			styles = ""
 			mode = "true"
 		}
-		if sources == "" && id == "users" {
+		if staffAuthorized(r) && id == "users" {
 			url += "?reference=" + theme
 		}
 		if r.URL.Query().Get("panel") == "1" {
@@ -105,6 +113,9 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer DocumentationRenderer) http.Handler {
+	return integrationDocs(next, sessions, renderer, false)
+}
+func integrationDocs(next http.Handler, sessions identity.Store, renderer DocumentationRenderer, external bool) http.Handler {
 	owner := ownerSession(sessions)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
@@ -170,6 +181,32 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 				http.Redirect(w, r, "/admin/modules", 302)
 			}
 		case part == "openapi.json":
+			guide := r.URL.Query().Get("guide") == "auth"
+			if id == "identity" && (external || guide) {
+				var err error
+				spec, err = identityReference(spec, external, guide, !staffAuthorized(r))
+				if err != nil {
+					w.WriteHeader(500)
+					return
+				}
+				if guide && r.URL.Query().Get("reference") == "display" {
+					var d map[string]json.RawMessage
+					if json.Unmarshal(spec, &d) != nil || scalarPresentation(d) != nil {
+						w.WriteHeader(500)
+						return
+					}
+					if !staffAuthorized(r) && registered.serviceProfile("users") != nil {
+						var info map[string]any
+						if json.Unmarshal(d["info"], &info) != nil {
+							w.WriteHeader(500)
+							return
+						}
+						info["description"] = "[Users API](/admin/docs/users?panel=1&mode=" + themeName(r) + ")\n\n" + info["description"].(string)
+						d["info"], _ = json.Marshal(info)
+					}
+					spec, _ = json.Marshal(d)
+				}
+			}
 			if registered.messagesFor(id) != nil {
 				languageHeaders(w, pilotLanguages.Base)
 			}
@@ -214,9 +251,26 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 						links = append(links, link)
 					}
 					description, _ := info["description"].(string)
-					info["description"] = "**Authentication by API**  \n" + strings.Join(links, "　·　") + "\n\n" + description
-					doc["info"], _ = json.Marshal(info)
+					info["description"] = "### Authenticate  \n" + strings.Join(links, "　·　") + "\n\n" + description
 				}
+				if id == "users" {
+					if scalarPresentation(doc) != nil {
+						w.WriteHeader(500)
+						return
+					}
+					view := r.URL.Query().Get("view")
+					url := "/admin/docs/" + id + "/openapi.json"
+					if view == "service" || view == "iam" {
+						url += "?view=" + view
+					}
+					description, _ := info["description"].(string)
+					links := "[OpenAPI JSON](" + url + ")"
+					if !staffAuthorized(r) && registered.has("identity") {
+						links = "[Identity · Authentication](/admin/docs/identity?panel=1&guide=auth&mode=" + mode + ") · " + links
+					}
+					info["description"] = description + "\n\n" + links
+				}
+				doc["info"], _ = json.Marshal(info)
 				spec, _ = json.Marshal(doc)
 			}
 			w.Write(spec)

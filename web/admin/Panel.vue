@@ -41,14 +41,16 @@ const title = computed(() => current.value?.title ?? homeTitle);
 const dark = ref(localStorage.getItem("admin-theme") === "dark");
 const rail = ref(false);
 const busy = ref(false);
-const failed = ref(false);
+import { problemMessage, usePanelError } from "./ui/panelErrors.js";
+import ui from "catalog:core";
+const notifyError = usePanelError();
 watchEffect(() => {
   document.body.classList.toggle("dark", dark.value);
   localStorage.setItem("admin-theme", dark.value ? "dark" : "light");
 });
 async function logout() {
   busy.value = true;
-  failed.value = false;
+
   try {
     const response = await fetch("/logout", {
       method: "POST",
@@ -56,8 +58,10 @@ async function logout() {
       body: "{}",
     });
     if (response.status === 204) return location.replace("/admin");
-  } catch {}
-  failed.value = true;
+    notifyError((await problemMessage(response)) || ui.logout);
+  } catch {
+    notifyError(ui.connection);
+  }
   busy.value = false;
 }
 function toggleDocs() {
@@ -78,9 +82,6 @@ function toggleDocs() {
     :collapse-label="t('جمع کردن فهرست', 'Collapse navigation')"
   >
     <template #actions>
-      <span v-if="failed" role="alert">{{
-        t("خروج انجام نشد. دوباره تلاش کنید.", "Sign out failed. Try again.")
-      }}</span>
       <button
         type="button"
         class="guide sign-out"
