@@ -65,3 +65,8 @@ body:is([data-mode=admin],[data-mode=login],[data-mode=signup]) :is(#lab,.lab-di
 .auth-preview .ck-error {color:var(--danger-text);font:inherit;font-size:12px}
 body .lab-choice button[role=radio] {border-radius:50%}
 .lab-choice [role=radio] span {width:8px;height:8px;background:var(--accent-on);border-radius:50%}
+@media (max-width: 420px) {
+  .access {padding:56px 12px 20px;grid-template-columns:minmax(0,1fr)}
+  .access .auth-preview {padding:16px}
+  .auth-preview .account-name {grid-template-columns:minmax(0,1fr)}
+}

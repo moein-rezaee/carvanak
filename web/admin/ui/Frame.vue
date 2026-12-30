@@ -1,4 +1,13 @@
 <script setup>
+import { ref } from "vue";
+const expanded = ref(false);
+const toggle = ref();
+function closeMenu(event) {
+  if (!expanded.value) return;
+  if (event.type === "click" && !event.target.closest("a, .mini-nav button")) return;
+  expanded.value = false;
+  if (event.type === "keydown") toggle.value.focus();
+}
 import Glyph from "./Glyph.vue";
 defineProps({
   home: String, title: String, menu: String,
@@ -16,6 +25,11 @@ const rail = defineModel("rail");
   <header>
     <div class="between">
       <div class="row">
+        <button ref="toggle" class="frame-toggle" type="button" aria-controls="frame-navigation"
+          :aria-label="expanded ? collapseLabel : expandLabel" :aria-expanded="expanded"
+          @click="expanded = !expanded" @keydown.esc="closeMenu">
+          <Glyph name="panel-right" :size="20" />
+        </button>
         <a class="brand" :href="home">{{ brand }}</a>
         <span class="divider"></span><strong>{{ title }}</strong>
         <slot name="version" />
@@ -34,7 +48,7 @@ const rail = defineModel("rail");
     </div>
   </header>
   <div class="layout" :class="{ rail }">
-    <aside>
+    <aside id="frame-navigation" :class="{ expanded }" @click="closeMenu" @keydown.esc="closeMenu">
       <div class="between catalog-top">
         <b v-if="!rail">{{ menu }}</b
         ><button

@@ -131,3 +131,21 @@ body[data-mode=admin] :is(#lab,.lab-dialog,dialog) :is(.lab-anchor,button:not([r
 :is(#lab,.lab-dialog,.lab-confirm) :is(button,input,textarea,a,.lab-anchor,.lab-choice [role=switch] span,aside,nav svg) {transition:background-color .16s ease,color .16s ease,opacity .16s ease,transform .18s ease}
 #lab .layout {transition:grid-template-columns .2s ease}
 }
+
+#lab .frame-toggle {display:none}
+@media (max-width: 1080px) {
+  #lab .layout, #lab .layout.rail {grid-template-columns:minmax(0,1fr);gap:14px;padding-block:12px 32px}
+  #lab .layout aside {display:none;position:static}
+  #lab .layout aside.expanded {display:block}
+  #lab .catalog-top {display:none}
+  #lab .frame-toggle {display:grid;place-items:center;width:40px;height:40px}
+  #lab header .row {gap:8px}
+  #lab .layout main {min-width:0}
+  #lab aside .catalog-nav a {min-height:44px}
+  #lab header > .between {flex-wrap:wrap;gap:4px}
+}
+@media (max-width: 580px) {
+  #lab header :is(.divider,.divider + strong,.lab-version) {display:none}
+  #lab header .brand {font-size:20px}
+  #lab .heading h1 {font-size:19px}
+}

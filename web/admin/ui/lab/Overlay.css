@@ -1,9 +1,9 @@
 .lab-mask {position:fixed;inset:0;background:#11111b66;z-index:100}
-.lab-dialog {position:fixed;inset:0;margin:auto;width:min(420px,90vw);height:fit-content;max-height:92dvh;overflow:auto;padding:20px;display:grid;gap:16px}
+.lab-dialog {position:fixed;inset:0;margin:auto;width:min(420px,90vw);height:fit-content;max-height:92dvh;overflow:auto}
 .lab-dialog h2 {font-size:16px}
 .lab-drawer {margin:0 auto 0 0;height:100dvh;max-height:100dvh;border-radius:0;align-content:start}
 .dialog-options .row,.dialog-head,.dialog-actions,.thread-head,.thread-sort,.sender {display:flex;align-items:center;gap:10px}
-.lab-dialog,.lab-confirm {display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding:22px}
+.lab-dialog,.lab-confirm {display:grid;gap:18px;grid-template-columns:minmax(0,1fr);--dialog-pad:22px;padding:var(--dialog-pad)}
 .lab-dialog {display:flex;flex-direction:column}
 .dialog-body {display:grid;gap:14px;min-height:0;overflow:auto;overflow-wrap:anywhere}
 .dialog-body>.btn,.dialog-body>.ck-button,.library-body>.ck-button {justify-self:end;width:fit-content}
@@ -16,3 +16,40 @@
 .dialog-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :is(.lab-confirm,.lab-dialog) :is(p,h2) {margin:0;line-height:1.9}
 .lab-confirm p,.dialog-body>p {color:var(--muted)}
+
+.dialog-body {overscroll-behavior:contain;grid-template-columns:minmax(0,1fr);align-content:start}
+.lab-dialog.lab-drawer {padding:var(--dialog-pad);border-radius:0}
+.lab-drawer > .dialog-head {
+  flex:none;
+  margin:calc(-1 * var(--dialog-pad)) calc(-1 * var(--dialog-pad)) 0;
+  padding:12px var(--dialog-pad);
+  background:var(--soft);
+}
+@media (max-width:640px), (pointer:coarse) and (max-height:500px) {
+  body :is(.lab-dialog,.lab-confirm)[role] {
+    --dialog-pad:16px;
+    box-sizing:border-box;
+    inset:0;
+    margin:0;
+    width:100%;
+    max-width:none;
+    height:100dvh;
+    max-height:100dvh;
+    padding:var(--dialog-pad);
+    border-radius:0;
+    box-shadow:none;
+    gap:12px;
+    display:flex;
+    flex-direction:column;
+    overflow:auto;
+  }
+  :is(.lab-dialog,.lab-confirm) > .dialog-head {
+    flex:none;
+    margin:calc(-1 * var(--dialog-pad)) calc(-1 * var(--dialog-pad)) 0;
+    padding:calc(8px + env(safe-area-inset-top)) var(--dialog-pad) 8px;
+    background:var(--soft);
+  }
+  .dialog-head button {width:44px;height:44px}
+  .dialog-body {flex:1}
+  .dialog-actions {margin-top:auto;padding-bottom:env(safe-area-inset-bottom)}
+}

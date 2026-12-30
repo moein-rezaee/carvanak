@@ -332,7 +332,7 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 const host = ref(),
-  small = ref(false),
+  availableWidth = ref(Infinity),
   choice = ref(""),
   more = ref(false);
 const layouts = {
@@ -340,18 +340,29 @@ const layouts = {
   list: ["لیستی", "menu"],
   cards: ["کارتی", "layout-grid"],
 };
+const tableWidth = computed(() => columns.value.reduce(
+  (sum, column) => sum + width(column),
+  extra.value * 48 + (f.value.actions ? props.actionWidth - 48 : 0),
+));
+// Explicit multi-view choices win. A table-only consumer can use the same
+// cells as cards when its declared columns no longer fit the container.
+const compact = computed(() =>
+  props.views.length === 1 && props.views[0] === "table"
+    ? availableWidth.value < Math.min(tableWidth.value, 768) && !f.value.details
+    : availableWidth.value < 580 && props.views.includes("cards"),
+);
 const view = computed(() =>
   props.views.includes(choice.value)
     ? choice.value
-    : small.value && props.views.includes("cards")
+    : compact.value
       ? "cards"
       : props.views[0] || "table",
 );
 let observer;
 onMounted(() => {
-  if (props.views.length > 1) {
+  if (props.views.includes("table")) {
     observer = new ResizeObserver(
-      ([entry]) => (small.value = entry.contentRect.width < 580),
+      ([entry]) => (availableWidth.value = entry.contentRect.width),
     );
     observer.observe(host.value);
   }
@@ -586,10 +597,12 @@ const sortKey = ref("");
           <RowImage v-if="photo" :src="r[imageKey]" :alt="r[imageAltKey]" />
           <div class="dt-record-title">
             <slot name="heading" :row="r"
-              ><bdi>{{ r[columns[0].key] }}</bdi></slot
+              ><slot :name="'cell-' + columns[0].key" :row="r" :value="r[columns[0].key]">
+                <bdi>{{ columns[0].format ? columns[0].format(r[columns[0].key]) : (r[columns[0].key] ?? "—") }}</bdi>
+              </slot></slot
             >
           </div>
-          <slot v-if="f.actions" name="actions" :row="r" />
+          <div v-if="f.actions" class="record-actions"><slot name="actions" :row="r" /></div>
         </div>
         <dl>
           <div v-for="c in columns.slice(1)" :key="c.key">
@@ -630,7 +643,7 @@ const sortKey = ref("");
         :aria-label="title"
         :class="{ 'dt-sticky': f.sticky }"
         :style="{
-          width: columns.reduce((s, c) => s + width(c), extra * 48 + (f.actions ? actionWidth - 48 : 0)) + 'px',
+          width: tableWidth + 'px',
         }"
       >
         <colgroup>

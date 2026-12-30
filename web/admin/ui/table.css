@@ -416,7 +416,7 @@
   font-size: 16px;
   font-weight: bold;
 }
-.dt-record-top button {
+.dt-record-top > button {
   width: 38px;
   height: 38px;
   border-radius: 12px;
@@ -594,7 +594,7 @@
 .dt-record-top input {
   flex: none;
 }
-.dt-record-top button {
+.dt-record-top > button {
   min-width: 40px;
   min-height: 40px;
 }
@@ -651,7 +651,7 @@
 .dt .inline-config .dt-config label{display:flex;align-items:center;gap:6px;flex:1}
 .dt .dt-record-top,.dt .dt-record-title{min-width:0;align-items:center}
 .dt .dt-record-title{flex:1;overflow-wrap:anywhere}
-.dt .dt-records article{padding:14px;border:0;border-radius:9px;min-width:0;background:var(--soft)}
+.dt .dt-records article{padding:var(--record-pad);border:0;border-radius:9px;min-width:0;background:var(--bg)}
 .dt .dt-records dl{display:grid;gap:6px;margin-block:10px 0}
 .dt .dt-records dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
 .dt .dt-records dd{margin:0;text-align:end;overflow-wrap:anywhere;min-width:0}
@@ -667,3 +667,17 @@
 .dt .dt-records dl>div{display:grid;grid-template-columns:minmax(0,35%) minmax(0,1fr)}
 .dt .dt-records dd bdi{unicode-bidi:isolate}
 .dt .dt-records dt{overflow-wrap:break-word}
+
+.dt .dt-record-top {flex-wrap:wrap;gap:8px}
+.dt .dt-record-title {flex:1 1 132px}
+.dt .dt-record-top .record-actions {flex-wrap:wrap;margin-inline-start:auto}
+#lab .dt .dt-record-top .record-actions .ck-button {inline-size:40px;block-size:40px}
+@container (max-width: 430px) {
+  .dt .dt-primary {flex-wrap:wrap}
+  .dt .dt-primary .ck-search {flex:1 0 100%;min-width:0}
+  .dt .dt-foot .lab-pages {flex-basis:100%}
+}
+@media (pointer:coarse) {
+  #lab .dt .lab-pages button {min-width:38px;min-height:40px}
+  .lab-layout .lab-position > button {min-height:38px}
+}

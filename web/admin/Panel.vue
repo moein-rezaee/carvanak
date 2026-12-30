@@ -199,6 +199,7 @@ iframe {
   border-radius: 12px;
 }
 .page-path {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
