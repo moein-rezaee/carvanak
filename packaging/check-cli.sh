@@ -14,7 +14,7 @@ if "$cli" plugin create "$work/users"; then exit 1; fi
 test ! -e "$work/users"
 "$cli" keygen "$work/test.seed"
 "$cli" plugin create "$work/third-example"
-for src in packaging/customer packaging/users packaging/accessmanager packaging/counter "$work/third-example"; do
+for src in packaging/customer packaging/users packaging/accessmanager packaging/counter packaging/party "$work/third-example"; do
   name=$(basename "$src")
   "$cli" plugin validate "$src"
   "$cli" docs validate "$src"
@@ -23,6 +23,11 @@ for src in packaging/customer packaging/users packaging/accessmanager packaging/
   test -s "$work/$name.pub"
   unzip -p "$work/$name.zip" openapi/api.json | cmp - "$work/$name.json"
 done
+# Exercise an independent record-backed package and a compatible behavior update.
+cp -R packaging/party "$work/party-next"
+sed 's/next.Name = name(b.OfficialName)/next.Name = name(b.OfficialName); if b.ExpectedVersion >= 2 { next.Name = "v2 " + next.Name }/' packaging/party/main.go > "$work/party-next/main.go"
+"$cli" plugin pack "$work/party-next" "$work/test.seed" "$work/party-next.zip"
+CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSignedPartyLifecycle$'
 # Exercise the same signed API with and without its production panel.
 fixture=$(mktemp -d "$PWD/packaging/.guest-XXXXXXXX")
 trap 'rm -r "$work" "$fixture"' EXIT

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/url"
 	"path/filepath"
+	"strings"
 )
 
 // The initial revision is an explicit opt-in. Old installations retain their
@@ -92,10 +93,20 @@ func (d DB) PluginDocument(ctx context.Context, id string) (json.RawMessage, int
 	var data []byte
 	var rev int64
 	err := d.QueryRowContext(ctx, "SELECT document,version FROM core_plugin_data WHERE package_id=?", id).Scan(&data, &rev)
+	// Scoped keys cannot collide with package IDs. Missing reads never insert.
+	if errors.Is(err, sql.ErrNoRows) && strings.Contains(id, ":") {
+		return json.RawMessage("null"), -1, nil
+	}
 	return data, rev, err
 }
 func (d DB) ReplacePluginDocument(ctx context.Context, id string, revision, version int64, data json.RawMessage) error {
-	res, err := d.ExecContext(ctx, "UPDATE core_plugin_data SET document=?,version=version+1 WHERE package_id=? AND version=? AND (SELECT max(revision) FROM core_plugin_log)=?", []byte(data), id, version, revision)
+	var res sql.Result
+	var err error
+	if version == -1 && strings.Contains(id, ":") {
+		res, err = d.ExecContext(ctx, "INSERT INTO core_plugin_data(package_id,document) SELECT ?,? WHERE (SELECT max(revision) FROM core_plugin_log)=? ON CONFLICT(package_id) DO NOTHING", id, []byte(data), revision)
+	} else {
+		res, err = d.ExecContext(ctx, "UPDATE core_plugin_data SET document=?,version=version+1 WHERE package_id=? AND version=? AND (SELECT max(revision) FROM core_plugin_log)=?", []byte(data), id, version, revision)
+	}
 	if err != nil {
 		return err
 	}

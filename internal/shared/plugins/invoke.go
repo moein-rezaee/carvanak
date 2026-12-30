@@ -3,8 +3,12 @@ package plugins
 import (
 	"context"
 	"encoding/json"
+	"regexp"
 	"slices"
 )
+
+// Only canonical UUIDv4 keys can follow the package namespace separator.
+var recordID = regexp.MustCompile("^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$")
 
 // Each guest gets a private JSON document. The host checks both revisions
 // before committing, including when a package is disabled mid-request.
@@ -46,11 +50,26 @@ func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, ro
 	if !ok {
 		return nil, ErrConflict
 	}
-	data, revision, err := db.PluginDocument(ctx, id)
+	mode := v.operations[route][method].RecordMode
+	document := id
+	var ref struct {
+		ID string `json:"id"`
+	}
+	if mode != "" {
+		if json.Unmarshal(body, &ref) != nil || !recordID.MatchString(ref.ID) {
+			return nil, ErrInvalid
+		}
+		document += ":" + ref.ID
+	}
+	data, revision, err := db.PluginDocument(ctx, document)
 	if err != nil {
 		return nil, err
 	}
-	input, err := json.Marshal(map[string]any{"path": route, "method": method, "state": data, "body": body})
+	request := map[string]any{"path": route, "method": method, "state": data, "body": body}
+	if mode != "" {
+		request["recordId"] = ref.ID
+	}
+	input, err := json.Marshal(request)
 	if err != nil {
 		return nil, ErrInvalid
 	}
@@ -59,17 +78,27 @@ func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, ro
 		return nil, err
 	}
 	var response struct {
-		Result, State json.RawMessage
-		Invalid       bool
+		Result, State     json.RawMessage
+		Invalid           bool
+		Conflict, Missing bool
 	}
-	if json.Unmarshal(out, &response) != nil || response.Invalid || response.Result == nil {
+	if json.Unmarshal(out, &response) != nil || response.Invalid {
+		return nil, ErrInvalid
+	}
+	if response.Conflict {
+		return nil, ErrConflict
+	}
+	if response.Missing {
+		return nil, ErrUnknown
+	}
+	if response.Result == nil {
 		return nil, ErrInvalid
 	}
 	if response.State != nil {
-		if method == "get" {
+		if method == "get" || mode == "read" {
 			return nil, ErrForbidden
 		}
-		if err = db.ReplacePluginDocument(ctx, id, l.Revision, revision, response.State); err != nil {
+		if err = db.ReplacePluginDocument(ctx, document, l.Revision, revision, response.State); err != nil {
 			return nil, err
 		}
 	}

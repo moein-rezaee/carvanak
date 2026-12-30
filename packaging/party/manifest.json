@@ -1,0 +1,15 @@
+{
+  "id": "party",
+  "version": "1.0.0",
+  "modules": [
+    "party"
+  ],
+  "requires": [
+    "identity"
+  ],
+  "title": "اشخاص",
+  "english": "Party",
+  "access": "delegated",
+  "license": "free",
+  "headless": true
+}

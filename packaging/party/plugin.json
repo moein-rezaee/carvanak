@@ -1,0 +1,53 @@
+{
+  "initial": {},
+  "checks": [
+    {
+      "operation": "CreateParty",
+      "body": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "kind": "person",
+        "officialName": "مینا رضایی"
+      },
+      "expect": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "version": 1
+      }
+    },
+    {
+      "operation": "ReadParty",
+      "body": {
+        "id": "12345678-1234-4234-8234-0123456789ab"
+      },
+      "expect": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "kind": "person",
+        "officialName": "مینا رضایی",
+        "version": 1
+      }
+    },
+    {
+      "operation": "UpdateParty",
+      "body": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "expectedVersion": 1,
+        "officialName": "مینا احمدی"
+      },
+      "expect": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "version": 2
+      }
+    },
+    {
+      "operation": "ReadParty",
+      "body": {
+        "id": "12345678-1234-4234-8234-0123456789ab"
+      },
+      "expect": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "kind": "person",
+        "officialName": "مینا احمدی",
+        "version": 2
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import (
 // The signed operation is the only source of delegable permissions.
 // A legacy archive never opts in by merely documenting an x-permission.
 type operation struct {
+	RecordMode string `json:"x-record-mode,omitempty"`
 	PanelEntry bool   `json:"x-panel-entry,omitempty"`
 	ID         string `json:"operationId"`
 	Permission string `json:"x-permission"`
@@ -34,6 +35,9 @@ func indexOperations(p Package, raw []byte, bundled bool) (operations, error) {
 	delegated := false
 	for _, methods := range doc.Paths {
 		for method, op := range methods {
+			if op.RecordMode != "" && (bundled || method == "get" || (op.RecordMode != "read" && op.RecordMode != "write")) {
+				return nil, ErrInvalid
+			}
 			if p.Access == "owner" {
 				op.Permission = "owner"
 				methods[method] = op

@@ -1,0 +1,504 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Party",
+    "version": "1.0.0",
+    "description": "شناسهٔ UUIDv4 را یک بار در فراخواننده تولید کنید. برای تکرار ایجاد همان شناسه را بفرستید. تغییر نام به آخرین نسخه نیاز دارد. نوع شخص ثابت است."
+  },
+  "security": [
+    {
+      "Session": []
+    }
+  ],
+  "paths": {
+    "/api/v1/extensions/party/create": {
+      "post": {
+        "operationId": "CreateParty",
+        "summary": "CreateParty",
+        "tags": [
+          "Party"
+        ],
+        "responses": {
+          "200": {
+            "description": "CreateParty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version"
+                  ]
+                },
+                "example": {
+                  "id": "12345678-1234-4234-8234-0123456789ab",
+                  "version": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-permission": "plugin.party.create",
+        "x-record-mode": "write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "person",
+                      "organization"
+                    ]
+                  },
+                  "officialName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "officialName"
+                ]
+              },
+              "example": {
+                "id": "12345678-1234-4234-8234-0123456789ab",
+                "kind": "person",
+                "officialName": "مینا رضایی"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1",
+            "in": "header"
+          }
+        ],
+        "description": "ایجاد شخص حقیقی یا حقوقی. شناسهٔ تکراری با اطلاعات متفاوت موجب تعارض می‌شود. مجوز لازم plugin.party.create"
+      }
+    },
+    "/api/v1/extensions/party/read": {
+      "post": {
+        "operationId": "ReadParty",
+        "summary": "ReadParty",
+        "tags": [
+          "Party"
+        ],
+        "responses": {
+          "200": {
+            "description": "ReadParty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "person",
+                        "organization"
+                      ]
+                    },
+                    "officialName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "officialName",
+                    "version"
+                  ]
+                },
+                "example": {
+                  "id": "12345678-1234-4234-8234-0123456789ab",
+                  "kind": "person",
+                  "officialName": "مینا رضایی",
+                  "version": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-permission": "plugin.party.read",
+        "x-record-mode": "read",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "example": {
+                "id": "12345678-1234-4234-8234-0123456789ab"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1",
+            "in": "header"
+          }
+        ],
+        "description": "مشخصات رسمی یک شخص در فروشگاه جاری. در صورت نبود پرونده پاسخ 404 است. مجوز لازم plugin.party.read"
+      }
+    },
+    "/api/v1/extensions/party/update": {
+      "put": {
+        "operationId": "UpdateParty",
+        "summary": "UpdateParty",
+        "tags": [
+          "Party"
+        ],
+        "responses": {
+          "200": {
+            "description": "UpdateParty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version"
+                  ]
+                },
+                "example": {
+                  "id": "12345678-1234-4234-8234-0123456789ab",
+                  "version": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-permission": "plugin.party.update",
+        "x-record-mode": "write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "officialName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion",
+                  "officialName"
+                ]
+              },
+              "example": {
+                "id": "12345678-1234-4234-8234-0123456789ab",
+                "expectedVersion": 1,
+                "officialName": "مینا احمدی"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1",
+            "in": "header"
+          }
+        ],
+        "description": "اصلاح نام رسمی. در تعارض نسخه با پاسخ 409 پرونده را دوباره بخوانید. مجوز لازم plugin.party.update"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "carvanak"
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "validation_error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 400,
+              "errorCode": "validation_error",
+              "instance": "/api/v1/extensions/party",
+              "type": "https://httpstatuses.io/400",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "unauthorized",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 401,
+              "errorCode": "unauthorized",
+              "instance": "/api/v1/extensions/party",
+              "type": "https://httpstatuses.io/401",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "forbidden",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 403,
+              "errorCode": "forbidden",
+              "instance": "/api/v1/extensions/party",
+              "type": "https://httpstatuses.io/403",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "not_found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 404,
+              "errorCode": "not_found",
+              "instance": "/api/v1/extensions/party",
+              "type": "https://httpstatuses.io/404",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "conflict",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 409,
+              "errorCode": "conflict",
+              "instance": "/api/v1/extensions/party",
+              "type": "https://httpstatuses.io/409",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "unavailable",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 503,
+              "errorCode": "unavailable",
+              "instance": "/api/v1/extensions/party",
+              "type": "https://httpstatuses.io/503",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "messageFa": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
