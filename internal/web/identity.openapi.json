@@ -105,16 +105,20 @@
             }
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "description": "Invalid request or validation failure",
+            "x-status-only": true
           },
           "401": {
-            "description": "Email or password not accepted."
+            "description": "Email or password not accepted.",
+            "x-status-only": true
           },
           "403": {
-            "description": "Invalid origin, content type or X-Carvanak header."
+            "description": "Invalid origin, content type or X-Carvanak header.",
+            "x-status-only": true
           },
           "429": {
-            "description": "Wait before retrying."
+            "description": "Wait before retrying.",
+            "x-status-only": true
           }
         },
         "description": "Send X-Carvanak: 1 and Content-Type: application/json. Session cookie is managed by the server.\n\nSet BASE to the trusted HTTPS shop origin. Use a private LOGIN_JSON file (0600) with email and password. A successful login returns 204 and an HttpOnly session cookie. No access token is issued. This example calls the Users directory as an authorized operator and revokes the session on exit.\n\n```bash\n(\n  set -eu\n  umask 077\n  : \"${BASE:?}\"\n  jar=$(mktemp)\n  cleanup() {\n    curl -q -fsS --proto '=https' -b \"$jar\" \\\n      -H 'X-Carvanak: 1' \\\n      -H 'Content-Type: application/json' \\\n      -d '{}' \"$BASE/logout\" >/dev/null || echo 'Check session revocation' >&2\n    rm -f \"$jar\"\n  }\n  trap cleanup EXIT\n  curl -q -fsS --proto '=https' -c \"$jar\" \\\n      -H 'X-Carvanak: 1' \\\n      -H 'Content-Type: application/json' \\\n      --data-binary \"@${LOGIN_JSON:?}\" \\\n      \"${BASE:?}/login\"\n  curl -q -fsS --proto '=https' -b \"$jar\" \\\n      \"$BASE/admin/api/modules/users/members\"\n)\n```",
@@ -176,16 +180,20 @@
             "description": "No content HTTP 204 returns no body."
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Authentication required",
+            "x-status-only": true
           },
           "403": {
-            "description": "Insufficient access"
+            "description": "Insufficient access",
+            "x-status-only": true
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "description": "Invalid request or validation failure",
+            "x-status-only": true
           },
           "500": {
-            "description": "Session could not be revoked."
+            "description": "Session could not be revoked.",
+            "x-status-only": true
           }
         },
         "description": "Send X-Carvanak: 1 and Content-Type: application/json. Session cookie is managed by the server.",
@@ -1802,10 +1810,12 @@
             }
           },
           "401": {
-            "description": "Owner session required"
+            "description": "Owner session required",
+            "x-status-only": true
           },
           "503": {
-            "description": "Unavailable"
+            "description": "Unavailable",
+            "x-status-only": true
           }
         }
       }
@@ -1826,13 +1836,16 @@
             "description": "Sign out other owner sessions HTTP 204 returns no body."
           },
           "401": {
-            "description": "Owner session required"
+            "description": "Owner session required",
+            "x-status-only": true
           },
           "503": {
-            "description": "Unavailable"
+            "description": "Unavailable",
+            "x-status-only": true
           },
           "403": {
-            "description": "Owner header required"
+            "description": "Owner header required",
+            "x-status-only": true
           }
         },
         "parameters": [
@@ -2874,16 +2887,20 @@
             "description": "Processed HTTP 204 returns no body."
           },
           "400": {
-            "description": "Invalid fields"
+            "description": "Invalid fields",
+            "x-status-only": true
           },
           "403": {
-            "description": "Request rejected"
+            "description": "Request rejected",
+            "x-status-only": true
           },
           "429": {
-            "description": "Rate limited"
+            "description": "Rate limited",
+            "x-status-only": true
           },
           "503": {
-            "description": "Unavailable"
+            "description": "Unavailable",
+            "x-status-only": true
           }
         }
       }

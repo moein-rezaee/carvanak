@@ -599,6 +599,16 @@ async function run() {
         .getByRole("link", { name: /Identity · Authentication/ })
         .first();
       await docs.getByText(/H2M · Session with curl/).filter({visible:true}).first().waitFor();
+      async function checkStatus(label, status, expected) {
+        await docs.getByText(label,{exact:true}).first().evaluate(n=>n.click());
+        const op = docs.locator(".section").filter({has: docs.getByText(label,{exact:true})}).filter({has: docs.locator(".response-card")}).first();
+        const card = op.locator(".response-card").first();
+        await card.scrollIntoViewIfNeeded();
+        await card.locator(".tab").filter({hasText:status}).first().click();
+        await card.locator(".http-status-summary").filter({hasText:expected}).waitFor();
+        await card.screenshot({path:dir+"/"+label+"-"+mode+".png"});
+      }
+      await checkStatus("EditProfile", "204", "HTTP 204 No Content");
       await identityLink.click();
       const authPage = docs;
       await authPage
@@ -620,6 +630,7 @@ async function run() {
       await authPage.getByText(/M2M · OAuth 2.0 Client Credentials/).filter({visible:true}).first().waitFor();
       await authPage.locator("pre:visible,code:visible").filter({hasText:"grant_type=client_credentials"}).first().waitFor();
       await p.screenshot({ path: dir + "/identity-" + mode + ".png" });
+      await checkStatus("Login", "401", "HTTP 401");
       await docs
         .getByRole("link", { name: "Users API", exact: true })
         .first()

@@ -105,6 +105,8 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("panel") == "1" {
 			styles += panelReferenceCSS
 		}
+		samples += `<script src="/assets/scalar-responses.js"></script>`
+		styles += `.response-card .http-status-summary{white-space:pre-line;text-align:start;padding:14px 16px;color:var(--scalar-color-2);line-height:1.65;font-size:13px}.response-card .http-status-summary::first-line{color:var(--scalar-color-1);font-weight:600}`
 		ioText := `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carvanak ` + id + ` API</title><style>html{color-scheme:` + theme + `}body{margin:0;background:Canvas;color:CanvasText}html body.light-mode,html body .light-mode{color-scheme:light;--scalar-background-1:#fff;--scalar-background-2:#f4f7fa;--scalar-background-3:#e7edf4;--scalar-background-code:#f4f7fa;--scalar-color-1:#1c293b;--scalar-color-2:#46576e;--scalar-color-3:#56667b;--scalar-border-color:#dfe6ee;--scalar-color-accent:#941c45;--scalar-sidebar-background-1:#f4f7fa;--scalar-sidebar-color-1:#1c293b}` + styles + `</style></head><body><script id="api-reference" data-url="` + url + `" data-configuration='{` + sources + `"forceDarkModeState":"` + theme + `","hideDarkModeToggle":true,"darkMode":` + mode + `,"agent":{"disabled":true},"defaultOpenAllTags":true,"withDefaultFonts":false,"telemetry":false,"persistAuth":false,"showDeveloperTools":"never","hideClientButton":true}'></script><script src="/admin/docs/` + id + `/reference.js"></script>` + samples + `</body></html>`
 		w.Write([]byte(ioText))
 		return

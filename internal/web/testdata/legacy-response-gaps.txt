@@ -1,0 +1,324 @@
+basket delete /v1/api/Me/Basket 401 403 default
+basket delete /v1/api/Me/Basket/ApplyCoupon 401 403 default
+basket delete /v1/api/Me/Basket/Items/{id} 401 403 404 default
+basket get /v1/api/Basket/Paged 401 403 default
+basket get /v1/api/Basket/{id} 401 403 404 default
+basket get /v1/api/Me/Basket 401 403 default
+basket post /v1/api/Me/Basket/ApplyCoupon 400 401 403 default
+basket post /v1/api/Me/Basket/Checkout 400 401 403 default
+basket post /v1/api/Me/Basket/Items 400 401 403 default
+basket post /v1/api/Me/Basket/Merge 400 401 403 default
+basket post /v1/api/Me/Basket/QuoteCoupon 400 401 403 default
+basket post /v1/api/Me/Basket/SetAddress 400 401 403 default
+basket post /v1/api/Me/Basket/SetDeliveryMethod 400 401 403 default
+basket post /v1/api/Me/Basket/SetPaymentMethod 400 401 403 default
+basket put /v1/api/Me/Basket/Items/{id} 400 401 403 404 default
+catalog delete /api/v1/catalog/terms/{id} 400 404 default
+catalog delete /v1/api/Currency/{id} 401 403 404 default
+catalog delete /v1/api/Item/{id} 401 403 404 409 default
+catalog delete /v1/api/Price/{id} 401 403 404 409 default
+catalog delete /v1/api/SaleType/{id} 401 403 404 default
+catalog delete /v1/api/Stock/{id} 401 403 404 default
+catalog delete /v1/api/Unit/{id} 401 403 404 default
+catalog get /api/v1/catalog/classification default
+catalog get /api/v1/catalog/groups default
+catalog get /api/v1/catalog/groups/{id} 404 default
+catalog get /api/v1/catalog/taxonomy default
+catalog get /api/v1/catalog/variants default
+catalog get /api/v1/products default
+catalog get /v1/api/Currency 401 403 default
+catalog get /v1/api/Currency/Paged 401 403 default
+catalog get /v1/api/Currency/{id} 401 403 404 default
+catalog get /v1/api/Defaults 401 403 default
+catalog get /v1/api/Item/Paged default
+catalog get /v1/api/Item/{id} 404 default
+catalog get /v1/api/Price/Paged default
+catalog get /v1/api/Price/{id} 404 default
+catalog get /v1/api/Product default
+catalog get /v1/api/Product/ByCode/{code} default
+catalog get /v1/api/Product/WithoutImageExcel 401 403 default
+catalog get /v1/api/Product/WithoutImageExcel/Download/{trackId} 401 403 default
+catalog get /v1/api/Product/{id} 404 default
+catalog get /v1/api/SaleType default
+catalog get /v1/api/SaleType/Paged 401 403 default
+catalog get /v1/api/SaleType/{id} 401 403 404 default
+catalog get /v1/api/Stock 401 403 default
+catalog get /v1/api/Stock/Paged 401 403 default
+catalog get /v1/api/Stock/{id} 401 403 404 default
+catalog get /v1/api/Unit 401 403 default
+catalog get /v1/api/Unit/Paged 401 403 default
+catalog get /v1/api/Unit/{id} 401 403 404 default
+catalog get /v1/api/products/{sku}/verify default
+catalog post /api/v1/catalog/terms 400 default
+catalog post /api/v1/products 201 400 401 403 default
+catalog post /v1/api/Catalog/CheckoutValidate 400 401 403 default
+catalog post /v1/api/Currency 400 401 403 default
+catalog post /v1/api/Item 400 401 403 default
+catalog post /v1/api/Item/ValidateBatch 400 401 403 default
+catalog post /v1/api/Price 400 401 403 default
+catalog post /v1/api/Price/ResolveBatch 400 401 403 default
+catalog post /v1/api/SaleType 400 401 403 default
+catalog post /v1/api/Stock 400 401 403 default
+catalog post /v1/api/Stock/CheckAvailabilityBatch 400 401 403 default
+catalog post /v1/api/Unit 400 401 403 default
+catalog put /api/v1/catalog/groups/{id} 400 404 default
+catalog put /api/v1/catalog/terms/{id} 400 404 default
+catalog put /api/v1/catalog/variants/{id} 400 404 default
+catalog put /v1/api/Currency/{id} 400 401 403 404 default
+catalog put /v1/api/Item/{id} 400 401 403 404 default
+catalog put /v1/api/Price/{id} 400 401 403 404 default
+catalog put /v1/api/SaleType/{id} 400 401 403 404 default
+catalog put /v1/api/Stock/{id} 400 401 403 404 default
+catalog put /v1/api/Unit/{id} 400 401 403 404 default
+content delete /api/v1/content/{id} 400 401 404 409 415 503
+content get /api/v1/content 400 401 404 409 415 503
+content post /api/v1/content 400 401 404 409 415 503
+content put /api/v1/content/{id} 400 401 404 409 415 503
+customer delete /v1/api/Address/{id} 401 403 404 default
+customer delete /v1/api/City/{id} 401 403 404 default
+customer delete /v1/api/Country/{id} 401 403 404 default
+customer delete /v1/api/CustomerCategory/{id} 401 403 404 default
+customer delete /v1/api/LegalCustomer/{id} 401 403 404 default
+customer delete /v1/api/Me/Addresses/{id} 401 403 404 default
+customer delete /v1/api/Phone/{id} 401 403 404 default
+customer delete /v1/api/Province/{id} 401 403 404 default
+customer delete /v1/api/RealCustomer/{id} 401 403 404 default
+customer get /v1/api/Address/Paged 401 403 default
+customer get /v1/api/Address/{id} 401 403 404 default
+customer get /v1/api/City/ByProvince/{provinceId} default
+customer get /v1/api/City/Paged default
+customer get /v1/api/City/{id} 404 default
+customer get /v1/api/Country 401 403 default
+customer get /v1/api/Country/Paged 401 403 default
+customer get /v1/api/Country/{id} 401 403 404 default
+customer get /v1/api/Customer/ByPhone/{phoneNumber} 401 403 default
+customer get /v1/api/Customer/Debug/Claims 401 403 default
+customer get /v1/api/Customer/Paged 401 403 default
+customer get /v1/api/Customer/{id} 401 403 404 default
+customer get /v1/api/CustomerCategory default
+customer get /v1/api/CustomerCategory/Paged default
+customer get /v1/api/CustomerCategory/{id} 404 default
+customer get /v1/api/LegalCustomer/Paged 401 403 default
+customer get /v1/api/LegalCustomer/{id} 401 403 404 default
+customer get /v1/api/Me/Addresses 401 403 default
+customer get /v1/api/Me/Customer 401 403 default
+customer get /v1/api/Me/ProfileStatus 401 403 default
+customer get /v1/api/Phone/Paged 401 403 default
+customer get /v1/api/Phone/{id} 401 403 404 default
+customer get /v1/api/Province/ByCountry/{countryId} default
+customer get /v1/api/Province/Paged default
+customer get /v1/api/Province/{id} 404 default
+customer get /v1/api/RealCustomer/Paged 401 403 default
+customer get /v1/api/RealCustomer/{id} 401 403 404 default
+customer post /v1/api/Address 400 401 403 default
+customer post /v1/api/City 400 401 403 default
+customer post /v1/api/Country 400 401 403 default
+customer post /v1/api/CustomerCategory 400 401 403 default
+customer post /v1/api/LegalCustomer 400 401 403 default
+customer post /v1/api/Me/Addresses 400 401 403 default
+customer post /v1/api/Me/Customer 400 401 403 default
+customer post /v1/api/Phone 400 401 403 default
+customer post /v1/api/Province 400 401 403 default
+customer post /v1/api/RealCustomer 400 401 403 default
+customer put /v1/api/Address/{id} 400 401 403 404 default
+customer put /v1/api/City/{id} 400 401 403 404 default
+customer put /v1/api/Country/{id} 400 401 403 404 default
+customer put /v1/api/CustomerCategory/{id} 400 401 403 404 default
+customer put /v1/api/LegalCustomer/{id} 400 401 403 404 default
+customer put /v1/api/Me/Addresses/{id} 400 401 403 404 default
+customer put /v1/api/Me/Customer 400 401 403 default
+customer put /v1/api/Phone/{id} 400 401 403 404 default
+customer put /v1/api/Province/{id} 400 401 403 404 default
+customer put /v1/api/RealCustomer/{id} 400 401 403 404 default
+discount get /v1/api/Coupons 401 403 default
+discount get /v1/api/Coupons/{code} 401 403 default
+discount get /v1/api/Coupons/{code}/Redemptions 401 403 default
+discount post /v1/api/Coupons 400 401 403 default
+discount put /v1/api/Coupons/{code} 400 401 403 default
+identity delete /checkout/api/Me/Addresses/{id} default
+identity delete /checkout/api/Me/Basket/ApplyCoupon 200 default
+identity delete /checkout/api/Me/Basket/Items/{id} 200 default
+identity get /admin/api/me 401
+identity get /admin/api/me/notices 401
+identity get /admin/api/team 401 403
+identity get /checkout/api/Me/Addresses 200 default
+identity get /checkout/api/Me/Basket 200 default
+identity get /checkout/api/Me/Customer 200 default
+identity get /checkout/api/Me/Invoices 200 default
+identity get /checkout/api/Me/Invoices/{id} 200 default
+identity get /checkout/api/Me/Orders 200 default
+identity get /checkout/api/Me/Orders/{id} 200 default
+identity get /checkout/api/Me/Payments 200 default
+identity get /checkout/api/Me/Payments/{id} 200 default
+identity get /checkout/api/Me/ProfileStatus 200 default
+identity get /checkout/api/inbox 200 default
+identity get /checkout/api/my-attributions/search 200 default
+identity get /checkout/api/my-attributions/summary 200 default
+identity get /checkout/api/my-referrers/find 200 default
+identity get /checkout/api/my-tickets/download 401 403 default
+identity get /checkout/api/my-tickets/find 401 403 default
+identity get /checkout/api/my-tickets/search 401 403 default
+identity get /checkout/api/referrer-types/search 200 default
+identity get /checkout/api/session 200 default
+identity get /checkout/api/wallet 200 default
+identity post /admin/api/team 400 401 403 409
+identity post /checkout/api/Me/Addresses 201 default
+identity post /checkout/api/Me/Basket/ApplyCoupon 200 default
+identity post /checkout/api/Me/Basket/Items 200 default
+identity post /checkout/api/Me/Basket/Merge 200 default
+identity post /checkout/api/Me/Customer 201 default
+identity post /checkout/api/logout default
+identity post /checkout/api/my-referrers/register 200 default
+identity post /checkout/api/my-tickets/close 400 401 403 default
+identity post /checkout/api/my-tickets/create 400 401 403 default
+identity post /checkout/api/my-tickets/reopen 400 401 403 default
+identity post /checkout/api/my-tickets/reply 400 401 403 default
+identity post /checkout/api/my-tickets/resolve 400 401 403 default
+identity post /checkout/api/my-tickets/upload 400 401 403 default
+identity post /checkout/api/place 200 409 default
+identity post /checkout/api/profile default
+identity post /checkout/api/send 429 default
+identity post /checkout/api/verify default
+identity post /checkout/api/wallet 200 default
+identity post /setup 400 default
+identity put /admin/api/me 400 403
+identity put /admin/api/me/notices 400 401 403
+identity put /checkout/api/Me/Addresses/{id} default
+identity put /checkout/api/Me/Addresses/{id}/primary default
+identity put /checkout/api/Me/Basket/Items/{id} 200 default
+identity put /checkout/api/inbox default
+identity put /checkout/api/inbox/channels default
+identity put /checkout/api/inbox/{id} default
+identity put /checkout/api/profile default
+invoice get /v1/api/Invoice/Paged 401 403 default
+invoice get /v1/api/Invoice/{id} 401 403 404 default
+invoice get /v1/api/Me/Invoices 401 403 default
+invoice get /v1/api/Me/Invoices/PurchaseAnalysis 401 403 default
+invoice get /v1/api/Me/Invoices/{id} 401 403 404 default
+invoice get /v1/api/Receipt/ByQuotation/{id} 401 403 404 default
+invoice post /v1/api/Invoice 400 401 403 default
+invoice post /v1/api/Invoice/BasedOnOrder 400 401 403 default
+invoice post /v1/api/Invoice/BasedOnQuotation 400 401 403 default
+invoice post /v1/api/Invoice/Batch 400 401 403 default
+invoice post /v1/api/Receipt 400 401 403 default
+invoice post /v1/api/Receipt/BasedOnInvoice 400 401 403 default
+licensing get /license-events/search 401 403 default
+licensing get /licenses/export 401 403 default
+licensing get /licenses/find 401 403 default
+licensing get /licenses/search 401 403 default
+licensing get /signing-keys/find default
+licensing get /signing-keys/search 401 403 default
+licensing post /licenses/activate 400 default
+licensing post /licenses/amend 400 401 403 default
+licensing post /licenses/issue 400 401 403 default
+licensing post /licenses/renew 400 401 403 default
+licensing post /licenses/resume 400 401 403 default
+licensing post /licenses/revoke 400 401 403 default
+licensing post /licenses/suspend 400 401 403 default
+licensing post /licenses/unbind 400 401 403 default
+licensing post /licenses/verify 400 default
+licensing post /signing-keys/rotate 400 401 403 default
+media delete /api/v1/media/{id} 400 404 default
+media get /api/v1/media default
+media get /api/v1/media/{id} 404 default
+media get /media/library/{id} 404
+media post /api/v1/media 400 default
+media put /api/v1/media/{id} 400 404 default
+navigation delete /api/v1/navigation/{id} 400 401 404 409 415 503
+navigation get /api/v1/navigation 400 401 404 409 415 503
+navigation post /api/v1/navigation 400 401 404 409 415 503
+navigation put /api/v1/navigation/{id} 400 401 404 409 415 503
+notification get /v1/api/Push/Counts 200 401 503
+notification get /v1/api/Push/Preferences/{userId} 401 403 default
+notification get /v1/api/Push/vapid-public-key default
+notification post /v1/api/Notifications/Business 400 401 403 default
+notification post /v1/api/Notifications/Send 400 401 403 default
+notification post /v1/api/Push/Send 400 401 403 default
+notification post /v1/api/Push/Subscribe 400 404 default
+notification post /v1/api/Push/Unsubscribe 400 404 default
+notification put /v1/api/Push/Preferences/{userId} 400 401 403 default
+order delete /v1/api/Order/{id} 401 403 404 409 default
+order get /v1/api/Me/Orders 401 403 default
+order get /v1/api/Me/Orders/{id} 401 403 404 default
+order get /v1/api/Order/Paged 401 403 default
+order get /v1/api/Order/{id} 401 403 404 default
+order post /v1/api/Me/Orders 400 401 403 default
+order post /v1/api/Order 400 401 403 default
+order post /v1/api/Order/Batch 400 401 403 default
+order post /v1/api/Order/CloseBatch 400 401 403 default
+order post /v1/api/Order/UncloseBatch 400 401 403 default
+order post /v1/api/Order/WalletTopUps 400 401 403 default
+order post /v1/api/Order/{id}/Close 401 403 404 default
+order post /v1/api/Order/{id}/Unclose 401 403 404 default
+order put /v1/api/Order/{id} 400 401 403 404 default
+order put /v1/api/Order/{id}/Status 400 401 403 404 default
+payment get /v1/api/Me/Payments 401 403 default
+payment get /v1/api/Me/Payments/{id} 401 403 404 default
+payment get /v1/api/Payment/Paged 401 403 default
+payment get /v1/api/Payment/{id} 401 403 404 default
+payment post /callback/irantarakonesh 400 401 403 default
+payment post /v1/api/Payment 400 401 403 default
+payment post /v1/api/Payment/Callback/Sep 303 400 default
+payment post /v1/api/Payment/Refund 200 400 401 403 default
+payment post /v1/api/Payment/Verify 400 401 403 default
+payment post /v1/api/Payment/WalletTopUps 400 401 403 default
+ratings delete /checkout/api/ratings/{kind}/{key} default
+ratings get /checkout/api/ratings/pending default
+ratings get /checkout/api/ratings/{kind}/{key} default
+ratings put /checkout/api/ratings/pending/{id} default
+ratings put /checkout/api/ratings/{kind}/{key} default
+referral get /attributions/search 401 403 default
+referral get /attributions/summary 401 403 default
+referral get /my-attributions/search 401 403 default
+referral get /my-attributions/summary 401 403 default
+referral get /my-referrers/find 401 403 default
+referral get /referrer-types/search 401 403 default
+referral get /referrers/find 401 403 default
+referral get /referrers/resolve 401 403 default
+referral get /referrers/search 401 403 default
+referral post /attributions/cancel 400 401 403 default
+referral post /attributions/record 400 401 403 default
+referral post /attributions/settle 400 401 403 default
+referral post /my-referrers/register 400 401 403 default
+referral post /referrer-types/create 400 401 403 default
+referral post /referrers/activate 400 401 403 default
+referral post /referrers/suspend 400 401 403 default
+referral put /referrer-types/update 400 401 403 default
+reviews delete /checkout/api/reviews/{id} default
+reviews get /checkout/api/moderation default
+reviews get /checkout/api/reviews/{id} default
+reviews put /checkout/api/moderation/{id} default
+reviews put /checkout/api/reviews/{id} default
+theme get /api/v1/themes 401 503
+theme get /api/v1/themes/home 401 503
+theme post /api/v1/themes 400 401 409 413 415 503
+theme post /api/v1/themes/rollback 400 401 404 409 415 503
+theme post /api/v1/themes/{id}/activate 400 401 404 409 415 503
+theme put /api/v1/themes/home 400 401 404 409 415 503
+ticketing get /admin/api/ticket-assignees 401 403 503
+ticketing get /my-tickets/download 401 403 default
+ticketing get /my-tickets/find 401 403 default
+ticketing get /my-tickets/search 401 403 default
+ticketing get /ticket-events/search 401 403 default
+ticketing get /tickets/download 401 403 default
+ticketing get /tickets/find 401 403 default
+ticketing get /tickets/search 401 403 default
+ticketing get /tickets/stats 401 403 default
+ticketing post /my-tickets/close 400 401 403 default
+ticketing post /my-tickets/create 400 401 403 default
+ticketing post /my-tickets/reopen 400 401 403 default
+ticketing post /my-tickets/reply 400 401 403 default
+ticketing post /my-tickets/resolve 400 401 403 default
+ticketing post /my-tickets/upload 400 401 403 default
+ticketing post /tickets/assign 400 401 403 default
+ticketing post /tickets/close 400 401 403 default
+ticketing post /tickets/release 400 401 403 default
+ticketing post /tickets/reopen 400 401 403 default
+ticketing post /tickets/reply 400 401 403 default
+ticketing post /tickets/resolve 400 401 403 default
+ticketing post /tickets/triage 400 401 403 default
+ticketing post /tickets/upload 200 400 401 403 default
+wishlist delete /checkout/api/wishlist/{id} default
+wishlist get /admin/api/popular-wishes 200 401 503
+wishlist get /checkout/api/wishlist default
+wishlist put /checkout/api/wishlist/{id} default

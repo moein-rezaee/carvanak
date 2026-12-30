@@ -112,13 +112,7 @@ func scalarPresentation(doc map[string]json.RawMessage) error {
 					statuses[status] = responses[name]
 				}
 			}
-			if _, empty := statuses["204"]; empty {
-				description, _ := op["description"].(string)
-				if !strings.Contains(description, "HTTP 204") {
-					description += "\n\nHTTP 204 returns no body."
-				}
-				op["description"] = description + "\n\n```http\nHTTP/1.1 204 No Content\n```"
-			}
+
 		}
 	}
 	doc["components"], _ = json.Marshal(components)
