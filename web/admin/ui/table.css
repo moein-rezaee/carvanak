@@ -675,9 +675,24 @@
 @container (max-width: 430px) {
   .dt .dt-primary {flex-wrap:wrap}
   .dt .dt-primary .ck-search {flex:1 0 100%;min-width:0}
-  .dt .dt-foot .lab-pages {flex-basis:100%}
+
 }
 @media (pointer:coarse) {
   #lab .dt .lab-pages button {min-width:38px;min-height:40px}
   .lab-layout .lab-position > button {min-height:38px}
+}
+
+.dt .dt-primary .dt-sort {inline-size:104px;margin-inline-end:auto}
+@container (max-width: 768px) {
+  .dt .dt-foot .dt-pager {order:-1;flex:0 0 100%;min-width:0}
+  .dt .dt-foot .dt-pager .ck-pages {justify-content:center}
+  .dt .dt-primary:has(.dt-sort) {display:flex;flex-wrap:wrap;gap:8px}
+  .dt .dt-primary:has(.dt-sort) .ck-search {flex:1 0 100%}
+  #lab .dt .dt-primary .dt-sort .lab-anchor,
+  #lab .dt .dt-primary:has(.dt-sort) > .ck-button {height:44px;min-height:44px;box-sizing:border-box}
+}
+@container (max-width: 350px) {
+  .dt .dt-primary:has(.dt-sort) {gap:4px}
+  .dt .dt-primary .dt-sort {inline-size:94px}
+  #lab .dt .dt-primary:has(.dt-sort) > .ck-button {padding-inline:7px;gap:4px}
 }

@@ -176,14 +176,46 @@ async function run() {
         await p.locator(".dt").waitFor();
         await p.getByRole("button", { name: "ویرایش نمایهٔ مالک" }).waitFor();
         assert.equal(await menu.getAttribute("aria-expanded"), "false");
-        assert.equal(
-          await p.locator(".dt").getAttribute("data-view"),
-          p.viewportSize().width < 800 ? "cards" : "table",
-        );
+        // ResizeObserver resolves the layout after the first render.
+        const view = p.viewportSize().width < 800 ? "cards" : "table";
+        await p.locator(`.dt[data-view="${view}"]`).waitFor();
         await shot("users");
         const pager = p.locator(".dt-foot .lab-pages");
         await pager.scrollIntoViewIfNeeded();
         await shot("pagination");
+        if (p.viewportSize().width <= 768) {
+          const controls = await p
+            .locator(
+              ".dt-primary .dt-sort .lab-anchor, .dt-primary > .ck-button:visible",
+            )
+            .evaluateAll((nodes) =>
+              nodes.map((node) => {
+                const { top, height, left, right } =
+                  node.getBoundingClientRect();
+                return { top, height, left, right };
+              }),
+            );
+          assert.equal(controls.length, 3);
+          const [sort, filter, display] = controls;
+          assert.ok(
+            sort.left > filter.right && filter.left > display.right,
+            JSON.stringify(controls),
+          );
+          for (const control of controls) {
+            assert.ok(
+              Math.abs(control.top - sort.top) < 1 &&
+                control.height === sort.height,
+              JSON.stringify(controls),
+            );
+          }
+          const pages = await pager.boundingBox();
+          const size = await p.locator(".dt-foot .page-size").boundingBox();
+          const foot = await p.locator(".dt-foot").boundingBox();
+          assert.ok(pages.y + pages.height <= size.y);
+          assert.ok(
+            Math.abs(pages.x + pages.width / 2 - foot.x - foot.width / 2) < 1,
+          );
+        }
         await pager.getByRole("button", { name: "بعدی", exact: true }).tap();
         await p
           .getByRole("button", { name: "ویرایش نمایهٔ مالک" })

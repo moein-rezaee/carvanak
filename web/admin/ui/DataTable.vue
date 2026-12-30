@@ -415,7 +415,7 @@ const sortKey = ref("");
         f.filters ||
         configurable ||
         f.csv ||
-        (f.multiSort && f.sort)
+        (f.sort && (f.multiSort || view !== 'table'))
       "
     >
       <SearchBox
@@ -426,6 +426,27 @@ const sortKey = ref("");
         :label="'جست‌وجو در ' + title"
         ><Glyph name="search" :size="17"
       /></SearchBox>
+      <SelectBox class="dt-sort" v-if="view !== 'table' && f.sort"><select
+
+        aria-label="مرتب‌سازی"
+        v-model="sortKey"
+        @change="
+          (e) => {
+            if (sortKey) change(byKey.get(sortKey), e);
+            else sort = [];
+            sortKey = '';
+          }
+        "
+      >
+        <option disabled value="">مرتب‌سازی</option>
+        <option
+          v-for="c in columns.filter((x) => x.sortable !== false)"
+          :key="c.key"
+          :value="c.key"
+        >
+          {{ c.label }} {{ order(c) ? (order(c).desc ? "↓" : "↑") : "" }}
+        </option>
+      </select></SelectBox>
       <Button
         v-if="f.filters"
         class="grid-filter"
@@ -531,7 +552,7 @@ const sortKey = ref("");
         :ids="selected"
       /><button type="button" @click="selected = []">لغو انتخاب</button>
     </div>
-    <div v-if="view !== 'table'" class="dt-cardtools">
+    <div v-if="view !== 'table' && (f.selection === 'multiple' || params.sort.length)" class="dt-cardtools">
       <label v-if="f.selection === 'multiple'"
         ><input
           type="checkbox"
@@ -542,27 +563,6 @@ const sortKey = ref("");
         />
         انتخاب صفحه</label
       >
-      <SelectBox v-if="f.sort"><select
-
-        aria-label="مرتب‌سازی"
-        v-model="sortKey"
-        @change="
-          (e) => {
-            if (sortKey) change(byKey.get(sortKey), e);
-            else sort = [];
-            sortKey = '';
-          }
-        "
-      >
-        <option disabled value="">مرتب‌سازی</option>
-        <option
-          v-for="c in columns.filter((x) => x.sortable !== false)"
-          :key="c.key"
-          :value="c.key"
-        >
-          {{ c.label }} {{ order(c) ? (order(c).desc ? "↓" : "↑") : "" }}
-        </option>
-      </select></SelectBox>
       <button
         v-for="o in params.sort"
         :key="o.key"
@@ -817,6 +817,7 @@ const sortKey = ref("");
         {{ format(Math.min(page * size, total)) }} از {{ format(total) }}</span
       >
       <Pagination
+        class="dt-pager"
         :total="pages"
         v-model="page"
         :locale="locale"
