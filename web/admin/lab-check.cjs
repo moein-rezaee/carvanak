@@ -931,6 +931,10 @@ async function run() {
             }
             case "field": {
               const form = find(".field-gallery");
+              const query = form.locator(".ck-search");
+              assert.equal(await query.locator(":scope > svg").count(), 1);
+              await query.locator("input").focus();
+              assert.equal(await query.evaluate(el=>getComputedStyle(el).outlineStyle), "none");
               const title = form.locator("[name=title]");
               await title.fill("آ");
               await title.press("Tab");
@@ -1150,6 +1154,7 @@ async function run() {
               await shot("multi");
               await click(".lab-sort button:last-child");
               assert.equal(await find(".lab-rank").count(), 0);
+              assert.equal(await find(".grid-filter").first().getAttribute("data-variant"), "soft");
               await click(".grid-filter");
               await find(".lab-filter").waitFor();
               assert.equal((await find(".lab-drawer").boundingBox()).x, 0);

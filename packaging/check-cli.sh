@@ -21,6 +21,7 @@ for src in packaging/users packaging/accessmanager packaging/counter "$work/thir
   unzip -p "$work/$name.zip" openapi/api.json | cmp - "$work/$name.json"
 done
 "$cli" plugin build "$work/third-example" "$work/out"
+CARVANAK_TEST_ZIPS="$work" go test -count=1 ./cmd/dev/carvanak -run "^TestUpdateSite$"
 "$cli" plugin test "$work/third-example"
 # An undeclared dependency must fail at runtime before publishing.
 node -e 'const fs=require("fs"),f=process.argv[1],m=JSON.parse(fs.readFileSync(f));m.requires.push("missing-provider");fs.writeFileSync(f,JSON.stringify(m))' "$work/third-example/manifest.json"

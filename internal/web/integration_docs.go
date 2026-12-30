@@ -243,7 +243,13 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					w.WriteHeader(500)
 					return
 				}
-				if id == "users" {
+				if id == "users" || id == "accessmanager" {
+					labels := userReferenceLabels
+					doc["tags"] = json.RawMessage(`[{"name":"Members"},{"name":"AccountStatus"},{"name":"Access"}]`)
+					if id == "accessmanager" {
+						labels = roleReferenceLabels
+						doc["tags"] = json.RawMessage(`[{"name":"Roles"}]`)
+					}
 					var paths map[string]map[string]map[string]any
 					if json.Unmarshal(doc["paths"], &paths) != nil {
 						w.WriteHeader(500)
@@ -252,14 +258,13 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					for _, methods := range paths {
 						for _, op := range methods {
 							id, _ := op["operationId"].(string)
-							if label, ok := userReferenceLabels[id]; ok {
+							if label, ok := labels[id]; ok {
 								op["tags"] = []string{label.group}
 								op["summary"] = label.name
 							}
 						}
 					}
 					doc["paths"], _ = json.Marshal(paths)
-					doc["tags"] = json.RawMessage(`[{"name":"Members"},{"name":"AccountStatus"},{"name":"Access"}]`)
 				}
 				if !staffAuthorized(r) && currentRegistry(r).serviceProfile(id) != nil {
 					base := "/admin/docs/" + id + "?panel=1&mode=" + mode + "&view="

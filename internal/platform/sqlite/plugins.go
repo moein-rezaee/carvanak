@@ -6,6 +6,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"net/url"
+	"path/filepath"
 )
 
 // The initial revision is an explicit opt-in. Old installations retain their
@@ -40,7 +42,7 @@ func (d DB) Archive(ctx context.Context, digest string) ([]byte, error) {
 	err := d.QueryRowContext(ctx, "SELECT payload FROM core_plugin_archives WHERE digest=?", digest).Scan(&raw)
 	return raw, err
 }
-func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id string, raw, initial []byte) error {
+func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id, action string, raw, initial []byte) error {
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -52,7 +54,7 @@ func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id string, raw,
 	if _, err = tx.ExecContext(ctx, "INSERT INTO core_plugin_data(package_id,document) VALUES(?,?) ON CONFLICT(package_id) DO NOTHING", id, initial); err != nil {
 		return err
 	}
-	if err = saveRevision(ctx, tx, s, id, "install-zip"); err != nil {
+	if err = saveRevision(ctx, tx, s, id, action); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -92,4 +94,19 @@ func (d DB) ReplacePluginDocument(ctx context.Context, id string, revision, vers
 		return plugins.ErrConflict
 	}
 	return nil
+}
+
+// OpenPluginStore opens an existing site without creating or migrating its schema.
+func OpenPluginStore(path string) (DB, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return DB{}, err
+	}
+	u := url.URL{Scheme: "file", Path: abs}
+	db, err := sql.Open("sqlite", u.String()+"?mode=rw&_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=synchronous(FULL)")
+	if err != nil {
+		return DB{}, err
+	}
+	db.SetMaxOpenConns(1)
+	return DB{db}, nil
 }

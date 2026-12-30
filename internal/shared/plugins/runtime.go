@@ -229,3 +229,34 @@ func ValidExtensionSpec(id string, raw []byte) bool {
 	}
 	return true
 }
+
+// UpdateZIP publishes a compatible rebuild in one revision. Initial installation,
+// version changes and migrations use separate workflows.
+func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision int64, raw []byte) (Listing, error) {
+	if !owner || e.runtime == nil {
+		return Listing{}, ErrForbidden
+	}
+	state, err := e.List(ctx, true)
+	if err != nil {
+		return Listing{}, err
+	}
+	item := state.Installed[id]
+	if revision != state.Revision || !item.Active || item.Definition == nil || item.Digest == "" {
+		return Listing{}, ErrConflict
+	}
+	old, err := e.Release(ctx, item)
+	if err != nil {
+		return Listing{}, err
+	}
+	if item.Digest == Digest(raw) {
+		return state, nil
+	}
+	next, err := e.runtime.load(ctx, Digest(raw), raw)
+	if err != nil {
+		return Listing{}, err
+	}
+	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(old.Manifest.Package, next.Manifest.Package) || !bytes.Equal(old.Asset(Spec), next.Asset(Spec)) || !bytes.Equal(old.Asset(Plan), next.Asset(Plan)) {
+		return Listing{}, ErrConflict
+	}
+	return e.change(ctx, true, Command{ID: id, Version: item.Version, Revision: revision, Action: "update"}, raw, &next.Manifest.Package)
+}

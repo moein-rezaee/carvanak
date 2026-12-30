@@ -1,8 +1,13 @@
 <script setup>
+import Glyph from "./Glyph.vue";
 import { watch, ref, onUnmounted } from "vue";
 const props = defineProps({
   label: { default: "جست‌وجو" },
   clearLabel: String,
+  placeholder: String,
+  name: String,
+  inputId: String,
+  icon: { default: true },
   delay: { default: 250 },
 });
 const value = defineModel({ default: "" }),
@@ -28,11 +33,11 @@ onUnmounted(() => clearTimeout(timer));
 </script>
 <template>
   <div class="ck-search" @click="field.focus()"
-    ><slot /><input
-      ref="field" type="search" autocomplete="off" enterkeyhint="search"
+    ><slot><Glyph v-if="icon" name="search" :size="17" /></slot><input
+      ref="field" :name="name" :id="inputId" type="search" autocomplete="off" enterkeyhint="search"
       v-model="draft"
       :aria-label="label"
-      :placeholder="label"
+      :placeholder="placeholder || label"
       @input="schedule"
       @keydown.enter.prevent="commit"
       @keydown.esc.prevent="reset"

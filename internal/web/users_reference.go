@@ -13,3 +13,10 @@ var userReferenceLabels = map[string]struct{ group, name string }{
 	"role-panel-member":     {"Access", "ChangeRole"},
 	"password-panel-member": {"Access", "ResetPassword"},
 }
+
+var roleReferenceLabels = map[string]struct{ group, name string }{
+	"list-roles":   {"Roles", "ListRoles"},
+	"create-roles": {"Roles", "CreateRole"},
+	"update-roles": {"Roles", "UpdateRole"},
+	"delete-roles": {"Roles", "DeleteRole"},
+}

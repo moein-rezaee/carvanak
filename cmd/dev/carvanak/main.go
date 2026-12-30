@@ -23,6 +23,7 @@ carvanak plugin validate DIR
 carvanak plugin build DIR NEW_DIRECTORY
 carvanak plugin test DIR
 carvanak plugin pack DIR KEY.seed OUT.zip
+carvanak plugin update DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
 carvanak docs validate DIR
 carvanak docs generate DIR > api.json
@@ -64,7 +65,7 @@ func run(ctx context.Context, args []string) error {
 		return errors.New(usage)
 	}
 	action := args[0] + " " + args[1]
-	arity := map[string]int{"plugin create": 3, "plugin validate": 3, "plugin test": 3, "plugin build": 4, "plugin pack": 5, "docs validate": 3, "docs generate": 3}
+	arity := map[string]int{"plugin create": 3, "plugin validate": 3, "plugin test": 3, "plugin build": 4, "plugin pack": 5, "plugin update": 5, "docs validate": 3, "docs generate": 3}
 	if len(args) != arity[action] {
 		return errors.New(usage)
 	}
@@ -105,7 +106,7 @@ func run(ctx context.Context, args []string) error {
 		return err
 	}
 	var key ed25519.PrivateKey
-	if action == "plugin pack" {
+	if action == "plugin pack" || action == "plugin update" {
 		key, err = plugindev.Seed(args[3], false)
 	} else {
 		_, key, err = ed25519.GenerateKey(nil)
@@ -119,6 +120,9 @@ func run(ctx context.Context, args []string) error {
 	}
 	if err = exercise(ctx, tmp, p, raw, key.Public().(ed25519.PublicKey)); err != nil {
 		return fmt.Errorf("runtime check: %w", err)
+	}
+	if action == "plugin update" {
+		return updateSite(ctx, args[4], p.Package.ID, raw, key.Public().(ed25519.PublicKey))
 	}
 	if action == "plugin pack" {
 		if err = plugindev.Publish(args[4], raw, key); err != nil {
@@ -223,5 +227,37 @@ func exercise(ctx context.Context, tmp string, project plugindev.Project, raw []
 	if !state.Installed[id].Active || version != newVersion || !bytes.Equal(before, after) {
 		return errors.New("reinstall lost state")
 	}
+	return nil
+}
+
+// Local deployment uses the same filesystem authority as the server CLI.
+// The installed archive must verify under the same publisher before any write.
+func updateSite(ctx context.Context, dir, id string, raw []byte, pub ed25519.PublicKey) error {
+	db, err := sqlite.OpenPluginStore(filepath.Join(dir, "shop.db"))
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	engine, err := web.LocalPlugins(db)
+	if err != nil {
+		return err
+	}
+	defer engine.Close()
+	if err = web.TrustPublisher(engine, pub); err != nil {
+		return err
+	}
+	state, err := engine.List(ctx, true)
+	if err != nil {
+		return err
+	}
+	current, err := engine.UpdateZIP(ctx, true, id, state.Revision, raw)
+	if err != nil {
+		return err
+	}
+	item := current.Installed[id]
+	if !item.Active || item.Digest != plugins.Digest(raw) {
+		return plugins.ErrConflict
+	}
+	fmt.Printf("%s verified %d -> %d %s\n", id, state.Revision, current.Revision, item.Digest)
 	return nil
 }

@@ -33,12 +33,12 @@ const definitions = [
   [
     "field",
     "ورودی‌های فرم",
-    "Field · PasswordField · NumberField",
+    "Field · PasswordField · NumberField · SearchBox",
     "clipboard-list",
     "برچسب همیشه قابل دیدن باشد. از راهنما برای توضیح قالب داده استفاده کنید.",
-    "name, required, invalid, disabled, dir, placeholder",
+    "name, required, invalid, disabled, dir, placeholder, icon, delay",
     "update:modelValue",
-    '<FieldRoot name="email" required>\n  <FieldLabel>ایمیل</FieldLabel>\n  <FieldControl type="email" dir="ltr" v-model="email" placeholder="name@example.com" />\n</FieldRoot>\n<PasswordField name="password" label="گذرواژه" show-label="نمایش گذرواژه" autocomplete="new-password" v-model="password" />',
+    '<SearchBox v-model="query" label="جست‌وجو" placeholder="نام یا کد محصول" />\n<FieldRoot name="email" required>\n  <FieldLabel>ایمیل</FieldLabel>\n  <FieldControl type="email" dir="ltr" v-model="email" placeholder="name@example.com" />\n</FieldRoot>\n<PasswordField name="password" label="گذرواژه" show-label="نمایش گذرواژه" autocomplete="new-password" v-model="password" />',
   ],
   [
     "select",

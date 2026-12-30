@@ -1,6 +1,7 @@
 <script setup>
 import NumberField from "./NumberField.vue";
-import { reactive, ref } from "vue";
+import SearchBox from "../SearchBox.vue";
+import { reactive, ref, useId } from "vue";
 import {
   FieldRoot,
   FieldControl,
@@ -10,6 +11,7 @@ import {
 } from "reka-ui";
 import PasswordField from "./PasswordField.vue";
 import Glyph from "../Glyph.vue";
+const searchId = useId();
 const entries = [
   {
     key: "title",
@@ -25,7 +27,6 @@ const entries = [
     type: "search",
     label: "جست‌وجو",
     placeholder: "نام یا کد محصول",
-    icon: "search",
   },
   {
     key: "email",
@@ -130,6 +131,11 @@ function state(f) {
         :help="state(f) === 'success' ? 'قالب ورودی درست است.' : ''"
         @blur="touched[f.key] = true"
       />
+      <div v-else-if="f.type === 'search'" class="sample-field">
+        <label :for="searchId">{{ f.label }}</label>
+        <SearchBox v-model="values[f.key]" :input-id="searchId" :name="f.key"
+          :label="f.label" :placeholder="f.placeholder" />
+      </div>
       <FieldRoot
         v-else
         :name="f.key"

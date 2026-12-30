@@ -200,7 +200,7 @@ func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, er
 }
 
 type ArchiveStore interface {
-	SaveArchive(context.Context, Snapshot, string, []byte, []byte) error
+	SaveArchive(context.Context, Snapshot, string, string, []byte, []byte) error
 	Archive(context.Context, string) ([]byte, error)
 }
 
@@ -238,6 +238,12 @@ func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []by
 			item.Digest = Digest(archive)
 			item.Definition = incoming
 		}
+		l.Installed[c.ID] = item
+	case "update":
+		if incoming == nil || archive == nil || !installed || !item.Active {
+			return Listing{}, ErrConflict
+		}
+		item.Digest = Digest(archive)
 		l.Installed[c.ID] = item
 	case "enable", "disable":
 		if !installed || item.Active == (c.Action == "enable") {
@@ -287,7 +293,7 @@ func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []by
 		if loadErr != nil {
 			return Listing{}, loadErr
 		}
-		err = e.store.(ArchiveStore).SaveArchive(ctx, l.Snapshot, c.ID, archive, v.Asset(Plan))
+		err = e.store.(ArchiveStore).SaveArchive(ctx, l.Snapshot, c.ID, c.Action+"-zip", archive, v.Asset(Plan))
 	} else {
 		err = e.store.SavePlugins(ctx, l.Snapshot, c.ID, c.Action)
 	}

@@ -22,6 +22,7 @@ import Choice from "./lab/Choice.vue";
 import TableFilters from "./lab/TableFilters.vue";
 const slots=useSlots();
 const props = defineProps({
+  toolVariant: { type: String, default: "soft" },
   actionWidth: {type:Number,default:96},
   imageKey: String,
   imageAltKey: String,
@@ -424,8 +425,7 @@ const sortKey = ref("");
         :delay="delay"
         v-model="search"
         :label="'جست‌وجو در ' + title"
-        ><Glyph name="search" :size="17"
-      /></SearchBox>
+      />
       <SelectBox class="dt-sort" v-if="view !== 'table' && f.sort"><select
 
         aria-label="مرتب‌سازی"
@@ -451,7 +451,7 @@ const sortKey = ref("");
         v-if="f.filters"
         class="grid-filter"
         size="sm"
-        variant="outline"
+        :variant="toolVariant"
         :aria-expanded="filterOpen" @click="filterOpen = !filterOpen; settings=false; more=false"
         ><Glyph name="funnel" :size="16" />فیلتر
         <span v-if="Object.keys(filters).length">{{
@@ -481,7 +481,7 @@ const sortKey = ref("");
         v-show="more || !extraTools" :class="{'dt-extra':extraTools}"
         v-if="configurable"
         size="sm"
-        variant="outline"
+        :variant="toolVariant"
         :aria-expanded="settings" @click="settings = !settings; filterOpen=false"
         ><Glyph name="sliders-horizontal" :size="16" />نمایش</Button
       >
