@@ -1,6 +1,7 @@
 package web
 
 import (
+	"carvanak/internal/customer/contract"
 	"carvanak/internal/identity"
 	"carvanak/internal/shared/plugins"
 	"context"
@@ -49,8 +50,33 @@ func TrustPublisher(e *plugins.Engine, key []byte) error {
 			contracts[m.ID] = spec
 		}
 	}
+	for _, m := range registered.dormant {
+		spec, err := builtins.ReadFile(m.OpenAPI)
+		if err != nil {
+			return err
+		}
+		contracts[m.ID] = spec
+	}
 	if err := e.Trust(key, contracts); err != nil {
 		return err
+	}
+	var packages []plugins.Package
+	if err := json.Unmarshal(packageManifest, &packages); err != nil {
+		return err
+	}
+	for _, p := range packages {
+		if contracts[p.ID] == nil {
+			continue
+		}
+		var required []string
+		var routes []byte
+		if p.ID == "customer" {
+			routes = contract.Routes
+			required = []string{"customers", "phones", "addresses", "categories", "countries", "cities", "provinces"}
+		}
+		if err := e.BindAdapter(p, required, routes); err != nil {
+			return err
+		}
 	}
 	e.AllowPreviousContract("users", "2805894496c398fb1ccaac829e570a7ed2c47e18e4cb880e535e3ac258d9708e")
 	e.AllowLegacyOwner("users", "70e5971467f258dcc06101d1f11d9dde63584b28b6c4bf12ed405eb2609ce36c")
@@ -198,7 +224,15 @@ func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 		}
 		view.specs = maps.Clone(view.specs)
 		for id, v := range loaded {
-			if v.External {
+			if !v.External && !view.has(id) {
+				for _, m := range active.dormant {
+					if m.ID == id {
+						view.modules = append(slices.Clone(view.modules), m)
+						break
+					}
+				}
+			}
+			if v.External || !active.has(id) {
 				view.specs[id] = v.Asset(plugins.Spec)
 			}
 		}
@@ -356,3 +390,5 @@ func pluginFailure(w http.ResponseWriter, r *http.Request, err error) {
 		pluginProblem(w, r, 503)
 	}
 }
+
+func ManagedRequest(ctx context.Context) bool { _, ok := ctx.Value(packageKey{}).(releases); return ok }

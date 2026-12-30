@@ -42,7 +42,7 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 		known := false
 		id := ""
 		matched := false
-		for _, rt := range customerRoutes {
+		for _, rt := range activeCustomerRoutes(r.Context()) {
 			if !strings.EqualFold(parts[0], rt.Kind) {
 				continue
 			}

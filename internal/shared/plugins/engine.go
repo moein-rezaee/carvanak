@@ -205,7 +205,7 @@ func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, er
 }
 
 type ArchiveStore interface {
-	SaveArchive(context.Context, Snapshot, string, string, []byte, []byte) error
+	SaveArchive(context.Context, Snapshot, string, string, []byte, []byte, *CollectionPlan) error
 	Archive(context.Context, string) ([]byte, error)
 }
 
@@ -301,7 +301,15 @@ func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []by
 		if loadErr != nil {
 			return Listing{}, loadErr
 		}
-		err = e.store.(ArchiveStore).SaveArchive(ctx, l.Snapshot, c.ID, c.Action+"-zip", archive, v.Asset(Plan))
+		var schema *CollectionPlan
+		if !v.External && e.runtime.ports[c.ID] != nil {
+			plan, err := ParseCollections(v.Asset(Plan))
+			if err != nil {
+				return Listing{}, err
+			}
+			schema = &plan
+		}
+		err = e.store.(ArchiveStore).SaveArchive(ctx, l.Snapshot, c.ID, c.Action+"-zip", archive, v.Asset(Plan), schema)
 	} else {
 		err = e.store.SavePlugins(ctx, l.Snapshot, c.ID, c.Action)
 	}

@@ -42,12 +42,25 @@ func (d DB) Archive(ctx context.Context, digest string) ([]byte, error) {
 	err := d.QueryRowContext(ctx, "SELECT payload FROM core_plugin_archives WHERE digest=?", digest).Scan(&raw)
 	return raw, err
 }
-func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id, action string, raw, initial []byte) error {
+func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id, action string, raw, initial []byte, plan *plugins.CollectionPlan) error {
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
+	if plan != nil {
+		for name, fields := range plan.Collections {
+			table := id + "_" + name
+			if _, err = tx.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS "+table+"(id TEXT PRIMARY KEY,data TEXT NOT NULL CHECK(json_valid(data) AND json_extract(data,'$.id')=id))"); err != nil {
+				return err
+			}
+			for _, field := range fields {
+				if _, err = tx.ExecContext(ctx, "CREATE INDEX IF NOT EXISTS idx_"+table+"_"+field+" ON "+table+"(json_extract(data,'$."+field+"'))"); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	if _, err = tx.ExecContext(ctx, "INSERT INTO core_plugin_archives VALUES(?,?) ON CONFLICT(digest) DO NOTHING", plugins.Digest(raw), raw); err != nil {
 		return err
 	}

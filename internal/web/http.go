@@ -3,7 +3,7 @@ package web
 import (
 	"carvanak/internal/basket"
 	"carvanak/internal/catalog"
-	"carvanak/internal/customer"
+
 	"carvanak/internal/identity"
 	"carvanak/internal/theme"
 	"crypto/sha256"
@@ -23,18 +23,18 @@ import (
 //go:embed assets frame.html page.html reading.html storefront.html checkout.html
 var files embed.FS
 
-func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, carts ...basket.Service) http.Handler {
+func New(auth identity.Service, products catalog.Service, code string, secure bool, customers customerOperations, verify CustomerVerifier, carts ...basket.Service) http.Handler {
 	return NewWithBasketJWT(auth, products, code, secure, customers, verify, nil, carts...)
 }
 
-func NewWithBasketJWT(auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
+func NewWithBasketJWT(auth identity.Service, products catalog.Service, code string, secure bool, customers customerOperations, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
 	return NewShop(nil, auth, products, code, secure, customers, verify, jwtAuth, carts...)
 }
-func NewShop(publishing *Publishing, auth identity.Service, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
+func NewShop(publishing *Publishing, auth identity.Service, products catalog.Service, code string, secure bool, customers customerOperations, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
 	return LocalPanelAuth(auth.Store, auth).NewShop(publishing, products, code, secure, customers, verify, jwtAuth, carts...)
 }
 
-func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, code string, secure bool, customers customer.Service, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
+func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, code string, secure bool, customers customerOperations, verify CustomerVerifier, jwtAuth *BasketJWT, carts ...basket.Service) http.Handler {
 	page := template.Must(template.New("page.html").Funcs(template.FuncMap{"enabled": Enabled, "row": func(d map[string]any, items []catalog.Product) map[string]any {
 		return map[string]any{"Shop": d["Shop"], "List": items}
 	}, "more": func(d map[string]any) map[string]any {

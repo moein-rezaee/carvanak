@@ -106,11 +106,22 @@ func Load(dir string) (Project, error) {
 	if err = checkSpec(m, p.API, p.Host != "", p.Checks); err != nil {
 		return p, err
 	}
+	if p.Host != "" && (p.Execution == nil || len(p.Execution.Request) == 0 || len(p.Execution.Expect) == 0 || string(p.Execution.Expect) == "null") {
+		return p, fmt.Errorf("host adapter requires a domain execution check")
+	}
 	if m.Headless {
-		if p.Host != "" && (p.Execution == nil || len(p.Execution.Request) == 0 || len(p.Execution.Expect) == 0 || string(p.Execution.Expect) == "null") {
-			return p, fmt.Errorf("headless requires a domain execution check")
+		if p.Host != "" {
+			routes, err := os.ReadFile(filepath.Join("internal", p.Host, "contract", "routes.json"))
+			if err != nil {
+				return p, err
+			}
+			p.Initial["routes"] = json.RawMessage(routes)
+			raw, _ := json.Marshal(p.Initial)
+			if _, err := plugins.ParseCollections(raw); err != nil {
+				return p, fmt.Errorf("invalid signed collections: %w", err)
+			}
 		}
-		if p.Vue != "" || (p.Host != "" && (len(p.Checks) > 0 || len(p.Initial) > 0)) || (p.Host == "" && (len(p.Checks) == 0 || p.Execution != nil)) {
+		if p.Vue != "" || (p.Host != "" && len(p.Checks) > 0) || (p.Host == "" && (len(p.Checks) == 0 || p.Execution != nil)) {
 			return p, fmt.Errorf("headless requires checks matching the selected runtime and no Vue entry")
 		}
 		info, err := os.Lstat(filepath.Join(dir, "main.go"))

@@ -50,7 +50,7 @@ func main() {
 	if in.Method != "execute" {
 		os.Exit(1)
 	}
-	data, err := (customer.Service{Store: r}).Execute(context.Background(), in.Request)
+	data, err := dispatch(context.Background(), customer.Service{Store: r}, in.Request)
 	var fault *customer.Fault
 	if err != nil {
 		f, ok := err.(customer.Fault)
@@ -62,4 +62,24 @@ func main() {
 	if r.out.Encode(map[string]any{"result": map[string]any{"data": data, "fault": fault}}) != nil {
 		os.Exit(1)
 	}
+}
+
+func dispatch(ctx context.Context, s customer.Service, q customer.Request) (any, error) {
+	if q.Kind != "$port" {
+		return s.Execute(ctx, q)
+	}
+	switch q.Action {
+	case "basket":
+		id, ids, err := s.BasketProfile(ctx, q.Phone)
+		return customer.Row{"id": id, "ids": ids}, err
+	case "names":
+		return s.DisplayNames(ctx, q.Values)
+	case "exists":
+		return s.CustomerExists(ctx, q.ID)
+	case "ticket":
+		return s.TicketPhone(ctx, q.ID)
+	case "order":
+		return s.ResolveOrderCustomer(ctx, q.Filters, q.Values)
+	}
+	return nil, os.ErrInvalid
 }

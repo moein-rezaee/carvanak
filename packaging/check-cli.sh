@@ -32,6 +32,15 @@ sed '/var fault \*customer.Fault/i\
  if page,ok:=data.(customer.Row); ok \&\& in.Request.Action=="Paged" { page["guestRevision"]=2 }
 ' packaging/customer/main.go > "$fixture/main.go"
 "$cli" plugin pack "$fixture" "$work/test.seed" "$work/customer-next.zip"
+node -e 'const fs=require("fs"),f=process.argv[1],p=JSON.parse(fs.readFileSync(f));p.initial.collections.customers.push("firstName");fs.writeFileSync(f,JSON.stringify(p))' "$fixture/plugin.json"
+"$cli" plugin pack "$fixture" "$work/test.seed" "$work/customer-schema.zip"
+for id in users accessmanager; do
+  mkdir "$fixture/$id"
+  cp "packaging/$id/plugin.json" "$fixture/$id/"
+  sed -E 's/json.NewEncoder\(os.Stdout\).Encode\((.*Plan\(.*\))\)/plan := \1; if plan.Name!="" { plan.Name="v2 "+plan.Name }; json.NewEncoder(os.Stdout).Encode(plan)/' "packaging/$id/main.go" > "$fixture/$id/main.go"
+  "$cli" plugin pack "$fixture/$id" "$work/test.seed" "$work/$id-next.zip"
+done
+CARVANAK_TEST_ZIPS="$work" go test -count=1 ./cmd/carvanak -run '^TestLiveIAMPackages$'
 # External headless guests use their own signed routes and scoped document.
 mkdir "$work/no-ui"
 printf "module example.local/no-ui\ngo 1.24\n" > "$work/no-ui/go.mod"

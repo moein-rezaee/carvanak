@@ -1,0 +1,394 @@
+[
+  {
+    "Kind": "CustomerCategory",
+    "Action": "All",
+    "Method": "GET",
+    "Path": "CustomerCategory",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "CustomerCategory",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "CustomerCategory/{id}",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "CustomerCategory",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "CustomerCategory/Paged",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "CustomerCategory",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "CustomerCategory",
+    "Permission": "Customer.Category.Create"
+  },
+  {
+    "Kind": "CustomerCategory",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "CustomerCategory/{id}",
+    "Permission": "Customer.Category.Update"
+  },
+  {
+    "Kind": "CustomerCategory",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "CustomerCategory/{id}",
+    "Permission": "Customer.Category.Delete"
+  },
+  {
+    "Kind": "City",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "City/{id}",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "City",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "City/Paged",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "City",
+    "Action": "ByProvince",
+    "Method": "GET",
+    "Path": "City/ByProvince/{provinceId}",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "City",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "City",
+    "Permission": "Customer.City.Create"
+  },
+  {
+    "Kind": "City",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "City/{id}",
+    "Permission": "Customer.City.Update"
+  },
+  {
+    "Kind": "City",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "City/{id}",
+    "Permission": "Customer.City.Delete"
+  },
+  {
+    "Kind": "Country",
+    "Action": "All",
+    "Method": "GET",
+    "Path": "Country",
+    "Permission": "Customer.Country.GetAll"
+  },
+  {
+    "Kind": "Country",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "Country/{id}",
+    "Permission": "Customer.Country.GetById"
+  },
+  {
+    "Kind": "Country",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "Country/Paged",
+    "Permission": "Customer.Country.GetPaged"
+  },
+  {
+    "Kind": "Country",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "Country",
+    "Permission": "Customer.Country.Create"
+  },
+  {
+    "Kind": "Country",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "Country/{id}",
+    "Permission": "Customer.Country.Update"
+  },
+  {
+    "Kind": "Country",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "Country/{id}",
+    "Permission": "Customer.Country.Delete"
+  },
+  {
+    "Kind": "Province",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "Province/{id}",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "Province",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "Province/Paged",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "Province",
+    "Action": "ByCountry",
+    "Method": "GET",
+    "Path": "Province/ByCountry/{countryId:guid}",
+    "Permission": "Anonymous"
+  },
+  {
+    "Kind": "Province",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "Province",
+    "Permission": "Customer.Province.Create"
+  },
+  {
+    "Kind": "Province",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "Province/{id}",
+    "Permission": "Customer.Province.Update"
+  },
+  {
+    "Kind": "Province",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "Province/{id}",
+    "Permission": "Customer.Province.Delete"
+  },
+  {
+    "Kind": "Phone",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "Phone/{id}",
+    "Permission": "Customer.Phone.GetById"
+  },
+  {
+    "Kind": "Phone",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "Phone/Paged",
+    "Permission": "Customer.Phone.GetPaged"
+  },
+  {
+    "Kind": "Phone",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "Phone",
+    "Permission": "Customer.Phone.Create"
+  },
+  {
+    "Kind": "Phone",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "Phone/{id}",
+    "Permission": "Customer.Phone.Update"
+  },
+  {
+    "Kind": "Phone",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "Phone/{id}",
+    "Permission": "Customer.Phone.Delete"
+  },
+  {
+    "Kind": "Address",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "Address/{id}",
+    "Permission": "Customer.Address.GetById"
+  },
+  {
+    "Kind": "Address",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "Address/Paged",
+    "Permission": "Customer.Address.GetPaged"
+  },
+  {
+    "Kind": "Address",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "Address",
+    "Permission": "Customer.Address.Create"
+  },
+  {
+    "Kind": "Address",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "Address/{id}",
+    "Permission": "Customer.Address.Update"
+  },
+  {
+    "Kind": "Address",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "Address/{id}",
+    "Permission": "Customer.Address.Delete"
+  },
+  {
+    "Kind": "LegalCustomer",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "LegalCustomer/{id}",
+    "Permission": "Customer.LegalCustomer.GetById"
+  },
+  {
+    "Kind": "LegalCustomer",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "LegalCustomer/Paged",
+    "Permission": "Customer.LegalCustomer.GetPaged"
+  },
+  {
+    "Kind": "LegalCustomer",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "LegalCustomer",
+    "Permission": "Customer.LegalCustomer.Create"
+  },
+  {
+    "Kind": "LegalCustomer",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "LegalCustomer/{id}",
+    "Permission": "Customer.LegalCustomer.Update"
+  },
+  {
+    "Kind": "LegalCustomer",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "LegalCustomer/{id}",
+    "Permission": "Customer.LegalCustomer.Delete"
+  },
+  {
+    "Kind": "RealCustomer",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "RealCustomer/{id}",
+    "Permission": "Customer.RealCustomer.GetById"
+  },
+  {
+    "Kind": "RealCustomer",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "RealCustomer/Paged",
+    "Permission": "Customer.RealCustomer.GetPaged"
+  },
+  {
+    "Kind": "RealCustomer",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "RealCustomer",
+    "Permission": "Customer.RealCustomer.Create"
+  },
+  {
+    "Kind": "RealCustomer",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "RealCustomer/{id}",
+    "Permission": "Customer.RealCustomer.Update"
+  },
+  {
+    "Kind": "RealCustomer",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "RealCustomer/{id}",
+    "Permission": "Customer.RealCustomer.Delete"
+  },
+  {
+    "Kind": "Customer",
+    "Action": "GetClaims",
+    "Method": "GET",
+    "Path": "Customer/Debug/Claims",
+    "Permission": "Authenticated"
+  },
+  {
+    "Kind": "Customer",
+    "Action": "Get",
+    "Method": "GET",
+    "Path": "Customer/{id}",
+    "Permission": "Customer.Customer.GetById"
+  },
+  {
+    "Kind": "Customer",
+    "Action": "Paged",
+    "Method": "GET",
+    "Path": "Customer/Paged",
+    "Permission": "Customer.Customer.GetPaged"
+  },
+  {
+    "Kind": "Customer",
+    "Action": "ByPhone",
+    "Method": "GET",
+    "Path": "Customer/ByPhone/{phoneNumber}",
+    "Permission": "Customer.Customer.GetByPhone"
+  },
+  {
+    "Kind": "Me",
+    "Action": "GetCustomer",
+    "Method": "GET",
+    "Path": "Me/Customer",
+    "Permission": "Customer.Me.GetCustomer"
+  },
+  {
+    "Kind": "Me",
+    "Action": "ProfileStatus",
+    "Method": "GET",
+    "Path": "Me/ProfileStatus",
+    "Permission": "Customer.Me.GetProfileStatus"
+  },
+  {
+    "Kind": "Me",
+    "Action": "Signup",
+    "Method": "POST",
+    "Path": "Me/Customer",
+    "Permission": "Customer.Me.Signup"
+  },
+  {
+    "Kind": "Me",
+    "Action": "UpdateCustomer",
+    "Method": "PUT",
+    "Path": "Me/Customer",
+    "Permission": "Customer.Me.UpdateCustomer"
+  },
+  {
+    "Kind": "Me",
+    "Action": "GetAddresses",
+    "Method": "GET",
+    "Path": "Me/Addresses",
+    "Permission": "Customer.Me.GetAddresses"
+  },
+  {
+    "Kind": "Me",
+    "Action": "Create",
+    "Method": "POST",
+    "Path": "Me/Addresses",
+    "Permission": "Customer.Me.CreateAddress"
+  },
+  {
+    "Kind": "Me",
+    "Action": "Update",
+    "Method": "PUT",
+    "Path": "Me/Addresses/{id:guid}",
+    "Permission": "Customer.Me.UpdateAddress"
+  },
+  {
+    "Kind": "Me",
+    "Action": "Delete",
+    "Method": "DELETE",
+    "Path": "Me/Addresses/{id:guid}",
+    "Permission": "Customer.Me.DeleteAddress"
+  }
+]

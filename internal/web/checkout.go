@@ -12,6 +12,7 @@ import (
 	"carvanak/internal/ratings"
 	"carvanak/internal/referral"
 	"carvanak/internal/ticketing"
+	"context"
 	"crypto/sha256"
 	"errors"
 	"github.com/google/uuid"
@@ -24,17 +25,21 @@ import (
 )
 
 type Checkout struct {
-	NeshanKey   string
-	Invoices    *invoice.Service
-	Referrals   *referral.Service
-	Inbox       notification.Inbox
-	Tickets     *ticketing.Service
-	Library     *media.Service
-	Ratings     *ratings.Service
-	Feedback    *Feedback
-	Auth        identity.Shopper
-	Shop        identity.Store
-	Customers   customer.Service
+	NeshanKey string
+	Invoices  *invoice.Service
+	Referrals *referral.Service
+	Inbox     notification.Inbox
+	Tickets   *ticketing.Service
+	Library   *media.Service
+	Ratings   *ratings.Service
+	Feedback  *Feedback
+	Auth      identity.Shopper
+	Shop      identity.Store
+	Customers interface {
+		customerOperations
+		ReferralProfiles
+		DisplayNames(context.Context, []string) (map[string]string, error)
+	}
 	CustomerAPI customerOperations
 	Carts       basket.Service
 	Orders      order.Service

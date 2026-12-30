@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 )
 
@@ -112,6 +113,22 @@ func rolesHandler(db roleIAM, action string) http.Handler {
 			}
 			role.Name = body.Name
 			role.Scopes = body.Scopes
+		}
+		plan, planErr := planMutation(ctx, "accessmanager", accessmanager.Mutation{Operation: action, Name: role.Name, Scopes: role.Scopes, Available: keys}, accessmanager.Plan)
+		if planErr != nil {
+			fail(503)
+			return
+		}
+		if plan.Port != "role."+action {
+			fail(400)
+			return
+		}
+		if action != "delete" {
+			if !slices.Equal(plan.Scopes, role.Scopes) {
+				fail(403)
+				return
+			}
+			role.Name, role.Scopes = plan.Name, plan.Scopes
 		}
 		grants := map[string]bool{}
 		for _, k := range keys {

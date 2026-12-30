@@ -190,15 +190,21 @@ func exercise(ctx context.Context, tmp string, project plugindev.Project, raw []
 	if err != nil {
 		return err
 	}
-	if project.Package.Headless && project.Host != "" {
+	if project.Host != "" {
 		test := project.Execution
-		got, runErr := release.Exchange(ctx, map[string]any{"method": "execute", "request": test.Request}, func(string, json.RawMessage) (any, error) { return nil, plugins.ErrForbidden })
+		var got []byte
+		var runErr error
+		if !project.Package.Headless {
+			got, runErr = release.Run(ctx, test.Request)
+		} else {
+			got, runErr = release.Exchange(ctx, map[string]any{"method": "execute", "request": test.Request}, func(string, json.RawMessage) (any, error) { return nil, plugins.ErrForbidden })
+		}
 		if runErr != nil {
-			return fmt.Errorf("headless execution: %w", runErr)
+			return fmt.Errorf("guest execution: %w", runErr)
 		}
 		var actual, want any
 		if json.Unmarshal(got, &actual) != nil || json.Unmarshal(test.Expect, &want) != nil || !reflect.DeepEqual(actual, want) {
-			return errors.New("headless execution mismatch")
+			return errors.New("guest execution mismatch")
 		}
 	}
 	for _, c := range project.Checks {

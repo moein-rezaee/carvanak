@@ -1,6 +1,23 @@
 {
   "host": "customer",
-  "initial": {},
+  "initial": {
+    "collections": {
+      "customers": [
+        "normalized"
+      ],
+      "phones": [
+        "normalized",
+        "customerId"
+      ],
+      "addresses": [
+        "customerId"
+      ],
+      "countries": [],
+      "cities": [],
+      "provinces": [],
+      "categories": []
+    }
+  },
   "execution": {
     "request": {
       "Kind": "Customer",

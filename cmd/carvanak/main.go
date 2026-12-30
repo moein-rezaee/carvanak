@@ -251,9 +251,12 @@ func main() {
 		}
 	}
 	web.MountContributions(mux, db, adapters)
+	if engine != nil {
+		web.MountDormant(mux, db, func(k string) http.Handler { return moduleHandlers[k](db) })
+	}
 	web.MountPlugins(mux, engine, db)
 	withCustomers := func(next http.Handler) http.Handler {
-		if engine == nil || !web.Enabled("customer") {
+		if engine == nil {
 			return next
 		}
 		return web.WithCustomerAPI(next, web.ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, web.LocalCustomer(db))
@@ -333,7 +336,17 @@ func main() {
 	}
 	basketJWT := jwt("basket", "CARVANAK_BASKET")
 	orderJWT := jwt("order", "CARVANAK_ORDER")
-	profiles := customer.Service{Store: db}
+	var profiles interface {
+		basket.Profiles
+		order.Customers
+		invoice.Customers
+		DisplayNames(context.Context, []string) (map[string]string, error)
+		TicketPhone(context.Context, string) (string, error)
+		Execute(context.Context, customer.Request) (any, error)
+	} = customer.Service{Store: db}
+	if engine != nil {
+		profiles = web.ManagedCustomers{Store: db, Engine: engine}
+	}
 	orders := order.Service{Store: db, Products: products.Store, Customers: profiles}
 	verify := web.LocalCustomer(db)
 	coupons := discount.Service{Store: db}
@@ -469,8 +482,10 @@ func serve(ctx context.Context, addr string, handler http.Handler, config runtim
 }
 
 type ticketAlerts struct {
-	profiles customer.Service
-	alerts   notification.Service
+	profiles interface {
+		TicketPhone(context.Context, string) (string, error)
+	}
+	alerts notification.Service
 }
 
 func (a ticketAlerts) TicketReply(ctx context.Context, id string, number int64) {

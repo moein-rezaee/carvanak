@@ -249,7 +249,22 @@ func RegistrationKeys() (handlers, migrations []string) {
 	return handlers, migrations
 }
 func MountContributions(mux *http.ServeMux, store identity.Store, handlers map[string]http.Handler) {
-	routes, _ := registered.plan()
+	mountBindings(mux, store, handlers, registered)
+}
+
+// MountDormant binds transport only. Each request still requires an active,
+// signed release and the same session and permission checks as local routes.
+func MountDormant(mux *http.ServeMux, store identity.Store, resolve func(string) http.Handler) {
+	r := registry{modules: registered.dormant}
+	routes, _ := r.plan()
+	handlers := map[string]http.Handler{}
+	for _, rt := range routes {
+		handlers[rt.Key] = resolve(rt.Key)
+	}
+	mountBindings(mux, store, handlers, r)
+}
+func mountBindings(mux *http.ServeMux, store identity.Store, handlers map[string]http.Handler, r registry) {
+	routes, _ := r.plan()
 	for _, route := range routes {
 		handler := handlers[route.Key]
 		if handler == nil {

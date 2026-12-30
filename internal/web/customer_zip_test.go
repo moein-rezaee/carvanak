@@ -4,6 +4,7 @@ import (
 	"bytes"
 
 	"carvanak/internal/identity"
+	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/shared/plugins"
 	"encoding/json"
 	"errors"
@@ -31,13 +32,20 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	}
 	old := registered
 	t.Cleanup(func() { registered = old })
-	_, _, err := ConfigureInstallation(DefaultPluginModules(), "", false)
+	_, _, err := ConfigureInstallation("identity", "", false)
 	check(err)
 	raw, err := os.ReadFile(filepath.Join(dir, "customer.zip"))
 	check(err)
 	pub, err := os.ReadFile(filepath.Join(dir, "customer.pub"))
 	check(err)
-	db := customerDB(t)
+	db, err := sqlite.OpenEnabled(filepath.Join(t.TempDir(), "shop.db"), Enabled)
+	check(err)
+	defer db.Close()
+	var count int
+	check(db.QueryRow("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name GLOB 'customer_*'").Scan(&count))
+	if count != 0 || Enabled("customer") {
+		t.Fatal("preinstalled customer")
+	}
 	owner, err := (identity.Service{Store: db}).SetupAndLogin(ctx, identity.Shop{Name: "test", Lang: "fa", Unit: "IRT"}, "owner@example.org", "owner-password")
 	check(err)
 	_, err = db.ManagePlugins(ctx, true)
@@ -91,7 +99,7 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 		return string(data)
 	}
 	call("GET", "CustomerCategory", "", 404, 0)
-	if _, err = e.Change(ctx, true, plugins.Command{ID: "customer", Version: "1.0.0", Action: "install"}); !errors.Is(err, plugins.ErrInvalid) {
+	if _, err = e.Change(ctx, true, plugins.Command{ID: "customer", Version: "1.0.0", Action: "install"}); !errors.Is(err, plugins.ErrUnknown) {
 		t.Fatalf("unsigned activation: %v", err)
 	}
 	bad := append([]byte(nil), raw...)
@@ -102,6 +110,32 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	state := install(0)
 	call("GET", "CustomerCategory", "", 200, 38)
 	call("POST", "RealCustomer", `{"firstName":"سارا","phoneNumber":"09121234567"}`, 201, 38)
+	profiles := ManagedCustomers{Store: db, Engine: e}
+	id, _, err := profiles.BasketProfile(ctx, "09121234567")
+	check(err)
+	if id == "" {
+		t.Fatal("missing basket profile")
+	}
+	exists, err := profiles.CustomerExists(ctx, id)
+	check(err)
+	if !exists {
+		t.Fatal("missing customer")
+	}
+	phone, err := profiles.TicketPhone(ctx, id)
+	check(err)
+	if phone == "" {
+		t.Fatal("ticket phone")
+	}
+	names, err := profiles.DisplayNames(ctx, []string{phone})
+	check(err)
+	if len(names) == 0 {
+		t.Fatal("display names")
+	}
+	found, err := profiles.ResolveOrderCustomer(ctx, map[string]string{"phoneNumber": "09121234567"}, nil)
+	check(err)
+	if found != id {
+		t.Fatal("order did not find customer")
+	}
 	before := call("GET", "Customer/Paged", "", 200, 38)
 	if !strings.Contains(before, "سارا") {
 		t.Fatal("missing fixture")
@@ -128,6 +162,9 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 		if action == "enable" {
 			call("GET", "Customer/Paged", "", 200, 38)
 		} else {
+			if _, err := profiles.CustomerExists(ctx, id); !errors.Is(err, plugins.ErrForbidden) {
+				t.Fatal("inactive profile", err)
+			}
 			call("GET", "Customer/Paged", "", 404, 0)
 			call("GET", "CustomerCategory", "", 404, 0)
 		}
@@ -147,5 +184,23 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	}
 	if call("GET", "Customer/Paged", "", 200, 38) != before {
 		t.Fatal("customer changed on reinstall")
+	}
+	if os.Getenv("CARVANAK_REQUIRE_HOT_SWAP") != "" {
+		newer, err := os.ReadFile(filepath.Join(dir, "customer-schema.zip"))
+		check(err)
+		state, err = e.List(ctx, true)
+		check(err)
+		state, err = e.UpdateZIP(ctx, true, "customer", state.Revision, newer)
+		check(err)
+		check(db.QueryRow("SELECT count(*) FROM sqlite_schema WHERE name='idx_customer_customers_firstName'").Scan(&count))
+		if count != 1 {
+			t.Fatal("new index missing")
+		}
+		if _, err = e.UpdateZIP(ctx, true, "customer", state.Revision, raw); !errors.Is(err, plugins.ErrConflict) {
+			t.Fatal("destructive downgrade", err)
+		}
+		if !strings.Contains(call("GET", "Customer/Paged", "", 200, 38), "سارا") {
+			t.Fatal("data lost during schema upgrade")
+		}
 	}
 }

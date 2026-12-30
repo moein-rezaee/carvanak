@@ -34,9 +34,11 @@ type module struct {
 	Requires                                        []string
 }
 type registry struct {
-	panelV1 bool
-	modules []module
-	specs   map[string][]byte
+	dormant  []module
+	excluded map[string]bool
+	panelV1  bool
+	modules  []module
+	specs    map[string][]byte
 }
 
 func readRegistry(files fs.FS) (registry, error) {

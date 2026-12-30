@@ -17,12 +17,15 @@ import (
 )
 
 type Runtime struct {
+	routes    map[string][]byte
+	adapters  map[string]Package
 	engine    *Engine
 	store     ArchiveStore
 	public    ed25519.PublicKey
 	legacy    map[string]string
 	previous  map[string]string
 	contracts map[string][]byte
+	ports     map[string][]string
 	mu        sync.Mutex
 	cache     map[string]*Release
 	slots     chan struct{}
@@ -112,7 +115,31 @@ func (e *Engine) Release(ctx context.Context, item Entry) (*Release, error) {
 	}
 	return v, nil
 }
+
+// BindAdapter reserves an approved transport ABI without publishing it as
+// an installed package or granting access to an inactive release.
+func (e *Engine) BindAdapter(p Package, required []string, routes []byte) error {
+	if e.runtime == nil || len(e.runtime.contracts[p.ID]) == 0 || !identifier.MatchString(p.ID) || e.base[p.ID] {
+		return ErrInvalid
+	}
+	if e.runtime.adapters == nil {
+		e.runtime.routes = map[string][]byte{}
+		e.runtime.adapters = map[string]Package{}
+		e.runtime.ports = map[string][]string{}
+	}
+	e.runtime.adapters[p.ID] = p
+	if len(required) > 0 {
+		var buf bytes.Buffer
+		if json.Compact(&buf, routes) != nil {
+			return ErrInvalid
+		}
+		e.runtime.routes[p.ID] = buf.Bytes()
+		e.runtime.ports[p.ID] = slices.Clone(required)
+	}
+	return nil
+}
 func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, error) {
+	stored := raw == nil
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if v := r.cache[id]; v != nil {
@@ -133,6 +160,30 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		return nil, ErrForbidden
 	}
 	base, bundled := r.engine.packages[m.ID]
+	if !bundled {
+		base, bundled = r.adapters[m.ID]
+		if bundled && m.ABI != ABI {
+			return nil, ErrConflict
+		}
+	}
+	if required := r.ports[m.ID]; required != nil && m.Headless {
+		plan, err := ParseCollections(files[Plan])
+		if err != nil {
+			// Read pre-plan releases already stored in the shop, never new installs.
+			if !stored || string(bytes.TrimSpace(files[Plan])) != "{}" {
+				return nil, ErrInvalid
+			}
+		} else {
+			if !bytes.Equal(plan.Routes, r.routes[m.ID]) {
+				return nil, ErrConflict
+			}
+			for _, name := range required {
+				if _, ok := plan.Collections[name]; !ok {
+					return nil, ErrInvalid
+				}
+			}
+		}
+	}
 	if bundled && (m.Headless != base.Headless || m.Headless && (m.ABI != ABI || !bytes.Equal(files[Spec], r.contracts[m.ID]))) {
 		return nil, ErrConflict
 	}
@@ -291,7 +342,7 @@ func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision 
 	if err != nil {
 		return Listing{}, err
 	}
-	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(old.Manifest.Package, next.Manifest.Package) || !e.runtime.compatibleSpec(id, old.Asset(Spec), next.Asset(Spec)) || !bytes.Equal(old.Asset(Plan), next.Asset(Plan)) {
+	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(old.Manifest.Package, next.Manifest.Package) || !e.runtime.compatibleSpec(id, old.Asset(Spec), next.Asset(Spec)) || !compatiblePlan(old, next) {
 		return Listing{}, ErrConflict
 	}
 	return e.change(ctx, true, Command{ID: id, Version: item.Version, Revision: revision, Action: "update"}, raw, &next.Manifest.Package)

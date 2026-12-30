@@ -2,5 +2,18 @@
   "designSystem": "1",
   "host": "accessmanager",
   "vue": "modules/accessmanager/pages/accessmanager.vue",
-  "initial": {}
+  "initial": {},
+  "execution": {
+    "request": {
+      "method": "plan",
+      "mutation": {
+        "Operation": "delete"
+      }
+    },
+    "expect": {
+      "Port": "role.delete",
+      "Name": "",
+      "Scopes": null
+    }
+  }
 }

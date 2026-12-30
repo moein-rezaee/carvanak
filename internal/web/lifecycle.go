@@ -1,6 +1,7 @@
 package web
 
 import (
+	"carvanak/internal/shared/plugins"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -17,6 +18,7 @@ func ConfigureModules(disabled string, legacyRatings bool) ([]string, error) {
 // Explicit selections include their prerequisites; exclusions always win by
 // rejecting a conflicting plan, never silently enabling an excluded module.
 func ConfigureInstallation(selection, disabled string, legacyRatings bool) ([]string, []string, error) {
+	explicit := strings.Split(disabled, ",")
 	r, err := readRegistry(builtins)
 	if err != nil {
 		return nil, nil, err
@@ -71,6 +73,24 @@ func ConfigureInstallation(selection, disabled string, legacyRatings bool) ([]st
 	}
 	// Preserve the original invocation for installations created before -panel.
 	active.panelV1 = strings.TrimSpace(selection) == "identity"
+	active.excluded = map[string]bool{}
+	for _, id := range explicit {
+		active.excluded[strings.TrimSpace(id)] = true
+	}
+	var packages []plugins.Package
+	if err := json.Unmarshal(packageManifest, &packages); err != nil {
+		return nil, nil, err
+	}
+	for _, p := range packages {
+		if active.has(p.ID) || active.excluded[p.ID] {
+			continue
+		}
+		for _, m := range r.modules {
+			if m.ID == p.ID {
+				active.dormant = append(active.dormant, m)
+			}
+		}
+	}
 	registered = active
 	return ids, off, nil
 }

@@ -20,7 +20,7 @@ func (rt customerRoute) grant() string {
 // CustomerAPI exposes the installed data API without registering admin pages,
 // login, theme rendering or team-management endpoints. Bind one shop per handler.
 func CustomerAPI(service customerOperations, sessions identity.Store, staff staffSessionPorts, policy identity.StaffPolicy, verify CustomerVerifier) http.Handler {
-	if !Enabled("customer") {
+	if _, managed := service.(ManagedCustomers); !managed && !Enabled("customer") {
 		return http.NotFoundHandler()
 	}
 	mux := http.NewServeMux()

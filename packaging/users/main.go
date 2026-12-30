@@ -15,11 +15,16 @@ func (directory) ListMembers(_ context.Context, q users.Query) (users.Page, erro
 }
 func main() {
 	var q struct {
+		Mutation users.Mutation
 		users.Query
 		Method string
 	}
 	if json.NewDecoder(os.Stdin).Decode(&q) != nil {
 		os.Exit(1)
+	}
+	if q.Method == "plan" {
+		json.NewEncoder(os.Stdout).Encode(users.Plan(q.Mutation))
+		return
 	}
 	if q.Method == "probe" {
 		os.Stdout.WriteString(`{"ok":true}`)

@@ -41,6 +41,7 @@ type Store interface {
 }
 type Service struct{ Store Store }
 type Request struct {
+	Values                        []string `json:",omitempty"`
 	SinglePrimary                 bool
 	AllowCreateOnUpdate           bool
 	Kind, Action, ID, Phone, Sort string

@@ -2,5 +2,22 @@
   "designSystem": "1",
   "host": "users",
   "vue": "modules/users/pages/users.vue",
-  "initial": {}
+  "initial": {},
+  "execution": {
+    "request": {
+      "method": "plan",
+      "mutation": {
+        "Operation": "suspend",
+        "Status": "active"
+      }
+    },
+    "expect": {
+      "Port": "member.suspend",
+      "Name": "",
+      "FirstName": "",
+      "LastName": "",
+      "Phone": "",
+      "Email": ""
+    }
+  }
 }

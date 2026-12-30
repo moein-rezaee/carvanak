@@ -10,7 +10,10 @@ import (
 
 // ManagedCustomers supplies only the transaction port, never a native
 // implementation of the operation. Missing or inactive guests fail closed.
-type ManagedCustomers struct{ Store customer.Store }
+type ManagedCustomers struct {
+	Store  customer.Store
+	Engine *plugins.Engine
+}
 
 func (m ManagedCustomers) Execute(ctx context.Context, q customer.Request) (any, error) {
 	release := PluginRelease(ctx, "customer")
@@ -18,7 +21,7 @@ func (m ManagedCustomers) Execute(ctx context.Context, q customer.Request) (any,
 		return nil, plugins.ErrForbidden
 	}
 	write := false
-	for _, rt := range customerRoutes {
+	for _, rt := range activeCustomerRoutes(ctx) {
 		if rt.Kind == q.Kind && rt.Action == q.Action && rt.Method != "GET" {
 			write = true
 			break
@@ -86,6 +89,10 @@ func runCustomer(ctx context.Context, store customer.Store, v *plugins.Release, 
 			}
 			return *answer.Fault
 		}
+		if q.Kind == "$port" {
+			result = answer.Data
+			return nil
+		}
 		if answer.Data[0] == '{' {
 			row, e := customer.Decode(string(answer.Data))
 			if e != nil {
@@ -103,4 +110,60 @@ func runCustomer(ctx context.Context, store customer.Store, v *plugins.Release, 
 		return nil
 	})
 	return result, err
+}
+
+// Cross-module calls resolve the active archive even outside an HTTP request.
+func (m ManagedCustomers) call(ctx context.Context, q customer.Request, out any) error {
+	v := PluginRelease(ctx, "customer")
+	if v == nil && m.Engine != nil && !ManagedRequest(ctx) {
+		_, state, err := m.Engine.View(ctx)
+		if err != nil {
+			return err
+		}
+		v, err = m.Engine.Release(ctx, state.Installed["customer"])
+		if err != nil {
+			return err
+		}
+	}
+	if v == nil || v.Manifest.ID != "customer" || !v.Manifest.Headless {
+		return plugins.ErrForbidden
+	}
+	q.Kind = "$port"
+	r, err := runCustomer(ctx, m.Store, v, q, q.Action == "order")
+	if err != nil {
+		return err
+	}
+	raw, ok := r.(json.RawMessage)
+	if !ok {
+		return plugins.ErrInvalid
+	}
+	return json.Unmarshal(raw, out)
+}
+func (m ManagedCustomers) BasketProfile(ctx context.Context, phone string) (string, []string, error) {
+	var r struct {
+		ID  string
+		IDs []string
+	}
+	err := m.call(ctx, customer.Request{Action: "basket", Phone: phone}, &r)
+	return r.ID, r.IDs, err
+}
+func (m ManagedCustomers) DisplayNames(ctx context.Context, phones []string) (map[string]string, error) {
+	var r map[string]string
+	err := m.call(ctx, customer.Request{Action: "names", Values: phones}, &r)
+	return r, err
+}
+func (m ManagedCustomers) CustomerExists(ctx context.Context, id string) (bool, error) {
+	var r bool
+	err := m.call(ctx, customer.Request{Action: "exists", ID: id}, &r)
+	return r, err
+}
+func (m ManagedCustomers) TicketPhone(ctx context.Context, id string) (string, error) {
+	var r string
+	err := m.call(ctx, customer.Request{Action: "ticket", ID: id}, &r)
+	return r, err
+}
+func (m ManagedCustomers) ResolveOrderCustomer(ctx context.Context, in map[string]string, fields []string) (string, error) {
+	var r string
+	err := m.call(ctx, customer.Request{Action: "order", Filters: in, Values: fields}, &r)
+	return r, err
 }

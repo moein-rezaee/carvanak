@@ -207,19 +207,38 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 			remote(w, r)
 			return
 		}
+		m := users.Mutation{Operation: action, Owner: a.ID == "owner", RemoveOnly: removeOnly, Status: a.Status, NextStatus: a.NextStatus, Name: a.Name, Phone: a.Phone, FirstName: newUser.FirstName, LastName: newUser.LastName, Email: newUser.Email}
+		if action == "create" {
+			m.Phone = newUser.Phone
+		}
+		plan, planErr := planMutation(r.Context(), "users", m, users.Plan)
+		if planErr != nil {
+			web.ModuleProblem(w, r, 503)
+			return
+		}
+		// Bind each port to the authenticated operation. A guest cannot switch
+		// authority, target, status, role, credentials or portrait.
 		switch {
-		case removeOnly:
+		case plan.Port == "portrait.remove" && action == "profile" && removeOnly:
 			err = store.RemovePanelPortrait(r.Context(), a)
-		case action == "create":
+		case plan.Port == "register" && action == "create":
+			newUser.FirstName, newUser.LastName, newUser.Phone, newUser.Email = plan.FirstName, plan.LastName, plan.Phone, plan.Email
 			err = identity.AddPanelMember(r.Context(), store, newUser)
-		case action == "profile" && a.ID == "owner":
+		case plan.Port == "owner.profile" && action == "profile" && !removeOnly && a.ID == "owner":
+			a.Name, a.Phone = plan.Name, plan.Phone
 			if !identity.ValidatePanelCard(&a) {
 				web.ModuleProblem(w, r, 400)
 				return
 			}
 			err = store.SaveStaffCard(r.Context(), "owner", identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait})
-		default:
+		case plan.Port == "member."+action && action != "create" && !removeOnly && a.ID != "owner":
+			if action == "profile" {
+				a.Name, a.Phone = plan.Name, plan.Phone
+			}
 			err = identity.ActOnStaff(r.Context(), store, a)
+		default:
+			web.ModuleProblem(w, r, 400)
+			return
 		}
 		if err == identity.ErrDelegation {
 			web.ModuleProblem(w, r, 403)
