@@ -61,6 +61,10 @@ module.exports=async({browser,base,credentials,dir})=>{
  await p.locator(".role-keys").waitFor();const tops=await p.locator(".role-keys [role=checkbox]").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top))
  assert.ok(tops.length>=3 && Math.abs(tops[0]-tops[2])<1 && tops[1]>tops[0])
  const search=p.locator(".role-form .ck-search")
+ const nameField=p.locator(".role-form .ck-field input").first()
+ await nameField.focus()
+ await p.waitForTimeout(300)
+ const active=await nameField.evaluate(el=>getComputedStyle(el).backgroundColor)
  await search.locator("input").focus()
  await p.waitForTimeout(200)
  assert.equal(await search.locator(":scope > svg").count(),1)
@@ -68,6 +72,10 @@ module.exports=async({browser,base,credentials,dir})=>{
   const field=getComputedStyle(el.querySelector("input"))
   return [getComputedStyle(el).outlineStyle,field.outlineStyle,field.backgroundColor,field.boxShadow]
  }),["none","none","rgba(0, 0, 0, 0)","none"])
+ assert.deepEqual(await search.evaluate(el=>{
+   const style=getComputedStyle(el)
+   return [style.backgroundColor,style.boxShadow,style.borderTopWidth]
+ }),[active,"none","0px"])
  await shot("matrix-"+theme)
  const aligned=await p.locator(".role-keys").evaluate(grid=>{
   grid.dir="ltr"
@@ -76,7 +84,7 @@ module.exports=async({browser,base,credentials,dir})=>{
   return Math.abs(a.top-c.top)<1 && a.left<c.left && b.top>a.top
  })
  assert.ok(aligned)
- await button("انصراف").click()
+ await button("بستن").click()
  const doc=await call(p,"/admin/docs/accessmanager/openapi.json?reference="+theme,200)
  assert.equal(Object.keys(doc.paths).length,2)
  assert.deepEqual(doc.tags.map(t=>t.name),["Roles"])

@@ -529,7 +529,7 @@ const sortKey = ref("");
               </div>
             </TransitionGroup>
             <p v-if="!saved">ذخیرهٔ محلی در دسترس نیست.</p>
-            <div class="layout-actions"><Button variant="ghost" @click="resetLayout">بازنشانی نمایش</Button><Button @click="settings=false">پایان</Button></div>
+            <div class="layout-actions"><Button variant="soft" tone="neutral" @click="resetLayout">بازنشانی نمایش</Button></div>
           </div>
         </Overlay>
     </slot>

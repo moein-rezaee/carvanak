@@ -81,9 +81,9 @@ function apply() {
         <Field v-else :label="c.label" v-model="draft[c.key]" />
       </template>
       <div class="row">
-        <Button type="submit">اعمال فیلتر</Button
+        <Button type="submit" variant="soft" tone="primary">اعمال فیلتر</Button
         ><Button
-          variant="ghost"
+          variant="soft" tone="neutral"
           @click="
             emit('apply', {});
             open = false;

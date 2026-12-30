@@ -514,7 +514,7 @@ async function run() {
         },
         { times: 1 },
       );
-      await create.getByRole("button", { name: /افزودن کاربر/ }).click();
+      await create.getByRole("button", { name: "ذخیره" }).click();
       const toast = p.locator(".lab-toast:visible");
       await toast.getByText("این کاربر در فروشگاه فعلی پیدا نشد.").waitFor();
       await p.screenshot({ path: dir + "/toast-" + mode + ".png" });
@@ -608,7 +608,7 @@ async function run() {
       await layout.getByText("بازنشانی نمایش").click();
       await p.waitForTimeout(300);
       await p.screenshot({ path: dir + "/display-" + mode + ".png" });
-      await layout.getByText("پایان").click();
+      await layout.getByRole("button", { name: "بستن", exact: true }).click();
       await layout.waitFor({ state: "hidden" });
       await table.getByText("owner@example.org").first().waitFor();
       assert.equal(await p.locator("main h1").innerText(), "ماژول کاربران");
@@ -1009,7 +1009,7 @@ async function run() {
       assert.equal(await dialog.locator(".profile-summary img").count(), 1);
       if (mode === "dark") {
         await dialog.getByRole("button", { name: "حذف تصویر" }).click();
-        await p.getByText("تأیید حذف").click();
+        await p.locator(".remove-actions button").click();
         await p.locator(".remove-photo").waitFor({ state: "hidden" });
         assert.ok(!(await list()).rows[0].thumbnail);
       }

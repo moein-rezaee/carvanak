@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref, computed } from "vue";
+import PopupAction from "./ui/PopupAction.vue";
 import Button from "./ui/Button.vue";
 import Glyph from "./ui/Glyph.vue";
 import Overlay from "./ui/lab/Overlay.vue";
@@ -252,19 +253,7 @@ onMounted(() => request());
       >
     </template>
     <template #footer v-if="choice">
-      <Button
-        variant="ghost"
-        tone="neutral"
-        :disabled="busy"
-        @click="opened = false"
-        >{{ t("انصراف", "Cancel") }}</Button
-      >
-      <Button
-        :tone="commands[choice.action][1]"
-        :busy="busy"
-        @click="request(choice)"
-        >{{ t("تأیید", "Confirm") }}</Button
-      >
+      <PopupAction :tone="commands[choice.action][1]" :busy="busy" @click="request(choice)">{{ t("تأیید", "Confirm") }}</PopupAction>
     </template>
   </Overlay>
 </template>

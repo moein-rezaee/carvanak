@@ -17,6 +17,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "reka-ui";
+import PopupAction from "../PopupAction.vue";
 import Button from "../Button.vue";
 import Glyph from "../Glyph.vue";
 import SelectBox from "../SelectBox.vue";
@@ -263,7 +264,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
       </div>
       <template v-if="picker" #footer>
         <Button
-          tone="success"
+          variant="soft" tone="success"
           @click="
             selection = [...pending];
             dialog = false;
@@ -291,7 +292,7 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         ><Button
           type="submit"
           :form="formId"
-          tone="success"
+          variant="soft" tone="success"
           :disabled="!folderName.trim() || duplicate"
           >ساخت پوشه</Button
         ></template
@@ -338,10 +339,8 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
             }}</AlertDialogDescription
           >
           <div class="dialog-actions">
-            <AlertDialogCancel as-child
-              ><Button variant="ghost">انصراف</Button></AlertDialogCancel
-            ><AlertDialogAction as-child
-              ><Button tone="danger" @click="remove"
+            <AlertDialogAction as-child
+              ><Button variant="soft" tone="danger" @click="remove"
                 >حذف</Button
               ></AlertDialogAction
             >
@@ -381,8 +380,8 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
         > </template
       ><template #footer v-if="management"
         ><div class="media-actions">
-          <Button
-            tone="success"
+          <PopupAction
+            intent="save"
             :disabled="!draft.name?.trim()"
             @click="
               Object.assign(
@@ -391,9 +390,9 @@ onUnmounted(() => urls.forEach((url) => URL.revokeObjectURL(url)));
               );
               detail = false;
             "
-            ><template #icon><Glyph name="save" /></template>ذخیره</Button
+            ><template #icon><Glyph name="save" /></template></PopupAction
           >
-          <Button tone="danger" icon-label="حذف فایل" @click="ask(draft)"
+          <Button variant="soft" tone="danger" icon-label="حذف فایل" @click="ask(draft)"
             ><template #icon><Glyph name="trash" /></template
           ></Button></div
       ></template>

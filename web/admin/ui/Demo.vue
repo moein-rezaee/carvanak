@@ -257,7 +257,7 @@ const settings = computed(() => ({
       :drawer="drawer"
       :header="head" :close="closeOn" :footer="foot" label="سفارش" :title="titleOn?(drawer ? 'جزئیات سفارش' : 'تأیید سفارش'):''"
       ><p>یک کوله‌پشتی سفر · ارسال با پست</p>
-      <template #footer><template v-if="actions"><Button variant="ghost" @click="open=false">انصراف</Button><Button :tone="operations.approve.tone"
+      <template #footer><template v-if="actions"><Button v-if="!head || !closeOn" variant="soft" tone="neutral" @click="open=false">انصراف</Button><Button variant="soft" :tone="operations.approve.tone"
         @click="
           open = false;
           emit('result', 'تأیید شد');

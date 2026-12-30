@@ -3,6 +3,7 @@ import { AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, Accord
 import { computed, ref, onMounted, watch } from "vue";
 import ui from "catalog:accessmanager";
 import DataTable from "../../../ui/DataTable.vue";
+import PopupAction from "../../../ui/PopupAction.vue";
 import Button from "../../../ui/Button.vue";
 import Glyph from "../../../ui/Glyph.vue";
 import Overlay from "../../../ui/lab/Overlay.vue";
@@ -241,21 +242,9 @@ async function save() {
       </AccordionRoot>
       <p v-if="!groups.length">{{ ui.empty }}</p>
     </form>
-    <template v-if="mode !== 'view'" #footer
-      ><Button
-        variant="soft"
-        tone="neutral"
-        :disabled="saving"
-        @click="open = false"
-        >انصراف</Button
-      ><Button
-        :busy="saving"
-        variant="soft"
-        :tone="editable ? 'success' : 'danger'"
-        @click="save"
-        >{{ editable ? "ذخیره" : "حذف" }}</Button
-      ></template
-    >
+    <template v-if="mode !== 'view'" #footer>
+      <PopupAction :busy="saving" :intent="editable ? 'save' : 'delete'" @click="save" />
+    </template>
   </Overlay>
 </template>
 <style scoped>

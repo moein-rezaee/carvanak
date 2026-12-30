@@ -7,6 +7,7 @@ import Upload from "../../../ui/lab/UploadDemo.vue";
 import Glyph from "../../../ui/Glyph.vue";
 import ComboBox from "../../../ui/lab/ComboBox.vue";
 import PasswordField from "../../../ui/lab/PasswordField.vue";
+import PopupAction from "../../../ui/PopupAction.vue";
 import Button from "../../../ui/Button.vue";
 import Field from "../../../ui/lab/Field.vue";
 import Overlay from "../../../ui/lab/Overlay.vue";
@@ -665,23 +666,14 @@ async function load({ page, size, search, sort, filters }, signal) {
       </template>
 
       <div v-if="action !== 'details'" class="profile-actions">
-        <Button
-          type="submit"
+        <PopupAction
+          v-if="['create','profile'].includes(action)"
+          intent="save" type="submit" :busy="saving"
           :disabled="photoBusy || (needsRole && !profile.nextRole)"
-          :tone="action === 'profile' ? 'success' : operations[action][2]"
-          :variant="action === 'profile' ? 'ghost' : 'solid'"
-          :busy="saving"
-          >{{
-            action === "profile" ? t("ذخیره", "Save") : operations[action][0]
-          }}</Button
-        >
-        <Button
-          variant="ghost"
-          :tone="action === 'profile' ? 'neutral' : 'primary'"
-          :disabled="saving"
-          @click="opened = false"
-          >{{ t("انصراف", "Cancel") }}</Button
-        >
+        ><template v-if="!fa">Save</template></PopupAction>
+        <PopupAction v-else type="submit" :busy="saving"
+          :disabled="photoBusy || (needsRole && !profile.nextRole)"
+          :tone="operations[action][2]">{{ operations[action][0] }}</PopupAction>
       </div>
     </form>
     <Overlay
@@ -689,14 +681,7 @@ async function load({ page, size, search, sort, filters }, signal) {
       :title="t('تصویر نمایه حذف شود؟', 'Remove profile photo?')"
     >
       <div class="remove-actions">
-        <Button variant="ghost" @click="confirmRemoval = false">{{
-          t("انصراف", "Cancel")
-        }}</Button><Button
-          :tone="intents.delete.tone"
-          :busy="saving"
-          @click="removePhoto"
-          >{{ t("تأیید حذف", "Confirm removal") }}</Button
-        >
+        <PopupAction intent="delete" :busy="saving" @click="removePhoto">{{ t("حذف", "Delete") }}</PopupAction>
       </div>
     </Overlay></Overlay
   >

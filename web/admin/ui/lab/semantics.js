@@ -1,7 +1,7 @@
 // Stable operation keys. Labels can change without changing intent.
 export const operations = {
   create: { label: "ایجاد", tone: "success", icon: "plus" },
-  save: { label: "ثبت", tone: "success", icon: "check" },
+  save: { label: "ذخیره", tone: "success", icon: "check" },
   approve: { label: "تأیید", tone: "success", icon: "check" },
   view: { label: "مشاهده", tone: "info", icon: "eye" },
   edit: { label: "ویرایش", tone: "warning", icon: "pencil" },

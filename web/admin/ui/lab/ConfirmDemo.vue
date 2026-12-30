@@ -57,18 +57,10 @@ const result = ref("");
             >
           </div>
           <AlertDialogDescription>{{ detail }}</AlertDialogDescription>
-          <div class="dialog-actions">
-            <AlertDialogCancel as-child
-              ><Button
-                :variant="tone === 'info' ? 'solid' : 'ghost'"
-                :tone="tone === 'info' ? 'info' : 'secondary'"
-                >{{ tone === "info" ? "متوجه شدم" : "انصراف" }}</Button
-              ></AlertDialogCancel
-            ><AlertDialogAction v-if="tone !== 'info'" as-child
-              ><Button :tone="tone" @click="result = action + ' تأیید شد'">{{
-                action
-              }}</Button></AlertDialogAction
-            >
+          <div v-if="tone !== 'info'" class="dialog-actions">
+            <AlertDialogAction as-child>
+              <Button variant="soft" :tone="tone" @click="result = action + ' تأیید شد'">{{ action }}</Button>
+            </AlertDialogAction>
           </div>
         </AlertDialogContent></AlertDialogPortal
       ></AlertDialogRoot

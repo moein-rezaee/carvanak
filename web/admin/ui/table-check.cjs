@@ -93,7 +93,7 @@ module.exports = async function check(p, shot) {
   await button("ثابت کردن تاریخ");
   await button("پایین customer");
   await pickChoice(l(".inline-config select"),"compact");
-  await button("پایان");
+  await click(".lab-dialog .dialog-head button");
   assert.equal(await l(".dt th.dt-pin").count(), 1);
   await p.reload();
   await waitRows(5);
@@ -102,7 +102,7 @@ module.exports = async function check(p, shot) {
   if(!await l(".dt-extra").first().isVisible())await button("ابزارهای بیشتر");
   await button("نمایش");
   await button("بازنشانی نمایش");
-  await button("پایان");
+  await click(".lab-dialog .dialog-head button");
   await click(".dt-options summary");
   await button("انتخاب ساده");
   assert.equal(await l(".dt tbody [type=radio]").count(), 5);
