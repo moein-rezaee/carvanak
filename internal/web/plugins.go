@@ -143,6 +143,11 @@ func RolePermissions(r *http.Request) []string {
 func activePermissions(r *http.Request) map[string]bool {
 	loaded, _ := r.Context().Value(packageKey{}).(releases)
 	result := map[string]bool{}
+	if currentRegistry(r).has("customer") && loaded["customer"] == nil {
+		for _, key := range customerGrantKeys {
+			result[key] = true
+		}
+	}
 	for _, v := range loaded {
 		for _, key := range v.Permissions() {
 			result[key] = true

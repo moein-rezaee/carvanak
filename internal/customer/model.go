@@ -42,7 +42,7 @@ type Store interface {
 type Service struct{ Store Store }
 type Request struct {
 	SinglePrimary                 bool
-	Validate                      func(string, Row) error
+	AllowCreateOnUpdate           bool
 	Kind, Action, ID, Phone, Sort string
 	Desc, Exact                   bool
 	Page, Size                    int
@@ -60,6 +60,20 @@ func missing(k, id string) error {
 	return Fault{404, "not_found", fmt.Sprintf("%s '%s' not found.", k, id)}
 }
 func (s Service) Execute(ctx context.Context, q Request) (out any, err error) {
+	if q.Action == "Create" || q.Action == "Update" || q.Action == "Signup" {
+		if q.Kind != "Me" {
+			if err = validate(q.Kind, q.Input, q.Action == "Create"); err != nil {
+				return nil, err
+			}
+		} else if q.Action == "Signup" && q.Phone != "" {
+			if err = validate("MeSignup", q.Input, true); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if q.Action == "Paged" && (q.Page < 1 || q.Page > 2147483647 || q.Size < 1 || q.Size > 100) {
+		return nil, bad("validation_error", "Invalid page range.")
+	}
 	err = s.Store.CustomerTransaction(ctx, func(repo Repository) error { var e error; out, e = execute(repo, q); return e })
 	return
 }

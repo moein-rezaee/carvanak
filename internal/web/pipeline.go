@@ -424,3 +424,17 @@ func queryDecimal(raw string) (catalog.Number, bool) {
 	}
 	return catalog.Number{}, false
 }
+
+func legacyBinding(w http.ResponseWriter, r *http.Request, fields map[string][]string) {
+	bindingProblem(w, r, fields, "")
+}
+func bindingProblem(w http.ResponseWriter, r *http.Request, fields map[string][]string, text string) {
+	w.Header().Set("Content-Type", "application/problem+json")
+
+	w.WriteHeader(400)
+	data := map[string]any{"type": "https://httpstatuses.io/400", "title": "Validation failed.", "status": 400, "detail": "Refer to the errors collection for additional details.", "instance": r.URL.Path, "errors": fields, "errorCode": "validation_error", "traceId": uuid.NewString()}
+	if text != "" {
+		data["messageFa"] = text
+	}
+	json.NewEncoder(w).Encode(data)
+}

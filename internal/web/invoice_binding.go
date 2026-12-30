@@ -27,7 +27,7 @@ func invoiceTypes(w http.ResponseWriter, r *http.Request, raw []byte, _ any) boo
 	invalid := func(path, typ string) bool {
 		f := map[string][]string{path: {"The JSON value could not be converted to " + typ + ". Path: " + path + " | " + position(raw[:d.InputOffset()])}}
 		requireField(f, "request")
-		customerBinding(w, r, f)
+		legacyBinding(w, r, f)
 		return false
 	}
 	fields := map[string][]string{}
@@ -130,7 +130,7 @@ func invoiceTypes(w http.ResponseWriter, r *http.Request, raw []byte, _ any) boo
 		return false
 	}
 	if len(fields) != 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return false
 	}
 	return true

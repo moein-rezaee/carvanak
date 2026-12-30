@@ -18,6 +18,11 @@ if echo "$imports" | grep -E '^(carvanak/|database/|modernc.org/|net/http)'; the
   echo 'Plugin engine and IAM must communicate through ports without importing each other, storage or HTTP'
   exit 1
 fi
+imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/customer)
+if echo "$imports" | grep -E '^(database/sql|net/http|modernc.org/|carvanak/internal/(identity|users|platform|web|order|basket|payment)(/|$))'; then
+  echo 'Customer owns profiles and consumes ports, never IAM, Users, HTTP or storage adapters'
+  exit 1
+fi
 deps=$(go list -deps ./cmd/carvanak)
 for pkg in modernc.org/sqlite carvanak/internal/basket carvanak/internal/order carvanak/internal/payment carvanak/internal/invoice carvanak/internal/referral carvanak/internal/ticketing carvanak/internal/licensing carvanak/internal/integration carvanak/internal/discount carvanak/internal/notification carvanak/internal/platform/notify carvanak/internal/platform/bank carvanak/internal/catalog carvanak/internal/customer carvanak/internal/identity carvanak/internal/users; do
   echo "$deps" | grep -Fxq "$pkg" || { echo "Missing runtime dependency $pkg"; exit 1; }

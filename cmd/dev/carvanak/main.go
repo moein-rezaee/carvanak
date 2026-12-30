@@ -25,6 +25,7 @@ carvanak plugin test DIR
 carvanak plugin pack DIR KEY.seed OUT.zip
 carvanak plugin update DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
+carvanak docs audit MODULE
 carvanak docs validate DIR
 carvanak docs generate DIR > api.json
 carvanak doctor`
@@ -66,6 +67,13 @@ func run(ctx context.Context, args []string) error {
 		return errors.New(usage)
 	}
 	action := args[0] + " " + args[1]
+	if action == "docs audit" && len(args) == 3 {
+		count, err := web.AuditModule(os.DirFS("internal/web"), args[2])
+		if err == nil {
+			fmt.Printf("%s: %d operations verified\n", args[2], count)
+		}
+		return err
+	}
 	arity := map[string]int{"plugin create": 3, "plugin validate": 3, "plugin test": 3, "plugin build": 4, "plugin pack": 5, "plugin update": 5, "docs validate": 3, "docs generate": 3}
 	if len(args) != arity[action] {
 		return errors.New(usage)

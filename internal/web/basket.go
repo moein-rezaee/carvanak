@@ -225,7 +225,7 @@ func basketPage(w http.ResponseWriter, r *http.Request, s basket.Service, direct
 	}
 	page, size := read("pageNumber", 1), read("pageSize", 20)
 	if len(fields) > 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return
 	}
 	if size < 0 || (page-1)*size < 0 {

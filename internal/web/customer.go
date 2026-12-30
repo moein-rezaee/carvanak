@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"carvanak/internal/customer"
+	"context"
 	"encoding/json"
 	"github.com/google/uuid"
 	"io"
@@ -16,46 +17,20 @@ import (
 )
 
 type CustomerIdentity struct {
+	localOwner                                        bool
 	VerifiedPhone, Role, Subject, Tenant, DisplayName string
 	Scopes, Permissions                               []string
 }
 type CustomerVerifier func(*http.Request) (CustomerIdentity, bool)
 
-func (p CustomerIdentity) allows(key string) bool {
-	if key == "Authenticated" || key == "Anonymous" || p.Role == "operator" || p.Role == "SuperAdmin" {
-		return true
-	}
-	for _, k := range p.Permissions {
-		if k == key {
-			return true
-		}
-	}
-	for _, claim := range p.Scopes {
-		for _, scope := range strings.Fields(strings.ToLower(claim)) {
-			switch scope {
-			case "customer.read":
-				if key == "Customer.Customer.GetPaged" || key == "Customer.Customer.GetByPhone" || key == "Customer.RealCustomer.Create" {
-					return true
-				}
-			case "customer.write":
-				if key == "Customer.RealCustomer.Create" {
-					return true
-				}
-			case "customer.self":
-				for _, s := range []string{"Me", "Country", "City", "Province"} {
-					if strings.HasPrefix(key, "Customer."+s+".") {
-						return true
-					}
-				}
-			}
-		}
-	}
-	return false
+type customerOperations interface {
+	Execute(context.Context, customer.Request) (any, error)
 }
-func customerHTTP(s customer.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc) http.HandlerFunc {
+
+func customerHTTP(s customerOperations, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc) http.HandlerFunc {
 	return customerRoutesHandler(s, verify, owner, next, false)
 }
-func customerRoutesHandler(s customer.Service, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc, singlePrimary bool) http.HandlerFunc {
+func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner catalogAuthenticator, next http.HandlerFunc, singlePrimary bool) http.HandlerFunc {
 	return catalogRecovery(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/api/"), "/")
 		parts := strings.Split(path, "/")
@@ -115,25 +90,11 @@ func customerRoutesHandler(s customer.Service, verify CustomerVerifier, owner ca
 			}
 			return
 		}
-		var p CustomerIdentity
-		var ok bool
-		if route.Permission != "Anonymous" {
-			if verify != nil {
-				p, ok = verify(r)
-			}
-			if !ok && owner != nil && r.Header.Get("Authorization") == "" {
-				a, valid := owner(r)
-				ok = valid
-				p = CustomerIdentity{Role: a.Role, Scopes: a.Scopes}
-			}
-			if !ok {
-				w.WriteHeader(401)
-				return
-			}
-			if !p.allows(route.Permission) {
-				w.WriteHeader(403)
-				return
-			}
+		w.Header().Set("Cache-Control", "private, no-store")
+		p, denied := route.authorize(r, verify, owner)
+		if denied != 0 {
+			customerProblem(w, r, denied)
+			return
 		}
 		if route.Action == "GetClaims" {
 			claims := []map[string]string{}
@@ -154,6 +115,15 @@ func customerRoutesHandler(s customer.Service, verify CustomerVerifier, owner ca
 			return
 		}
 		q := customer.Request{SinglePrimary: singlePrimary, Kind: route.Kind, Action: route.Action, ID: id, Phone: strings.TrimSpace(p.VerifiedPhone)}
+		// Legacy PUT is an upsert only for callers authorized to create too.
+		if route.Action == "Update" && (route.Kind == "Address" || route.Kind == "CustomerCategory") {
+			create := customerPatterns["POST /v1/api/"+route.Kind]
+			if staffAuthorized(r) {
+				q.AllowCreateOnUpdate = create.staffAllowed(staffScopes(r))
+			} else {
+				q.AllowCreateOnUpdate = p.allows(create) || p.localOwner
+			}
+		}
 		if !customerQuery(w, r, &q) {
 			return
 		}
@@ -177,44 +147,35 @@ func customerRoutesHandler(s customer.Service, verify CustomerVerifier, owner ca
 					y, ey := strconv.ParseFloat(lat, 64)
 					x, ex := strconv.ParseFloat(lon, 64)
 					if ey != nil || ex != nil || !(y >= -90 && y <= 90 && x >= -180 && x <= 180) {
-						bad(w, "InvalidLocation")
+						customerProblem(w, r, 400)
 						return
 					}
 				}
 			}
 			q.Input = in
-			if name == "MeCustomer" || name == "MeAddress" {
-				q.Validate = func(k string, in customer.Row) error {
-					v := customerRules(k, in, false)
-					if len(v) > 0 {
-						return customer.Fault{Status: 400, Code: "validation_error", Detail: strings.Join(v, " | ")}
-					}
-					return nil
-				}
-			} else if !(q.Kind == "Me" && q.Phone == "") && customerRules(strings.TrimPrefix(strings.TrimPrefix(name, "Create"), "Update"), in, method == "POST").reject(w, r) {
-				return
-			}
 		}
 		data, e := s.Execute(r.Context(), q)
 		if e != nil {
 			f, ok := e.(customer.Fault)
 			if !ok {
-				unexpected(w, r)
+				customerProblem(w, r, 500)
 				return
 			}
 			if f.Code == "" {
-				problem(w, nil)
+				customerMissing(w, r)
 				return
 			}
-			if f.Code == "message" {
-				reply(w, f.Status, customer.Row{"message": f.Detail})
+			if f.Code == "profile_missing" || f.Code == "phone_missing" {
+				_, message := localizedProblem(registered.messagesFor("customer"), r.Header.Get("Accept-Language"), "error.", f.Code)
+				languageHeaders(w, coreCatalog.Resolve(r.Header.Get("Accept-Language"), pilotLanguages.Base, pilotLanguages.Enabled).Tag.String())
+				reply(w, f.Status, customer.Row{"message": message, "messageFa": message, "status": f.Status, "traceId": uuid.NewString(), "errorCode": f.Code})
 				return
 			}
 			title := f.Detail
 			if f.Code == "validation_error" {
 				title = "Validation failed."
 			}
-			serviceProblem(w, r, f.Status, f.Code, title, f.Detail)
+			writeProblem(w, r, f.Status, f.Code, title, f.Detail, customerMessage(w, r, f.Status))
 			return
 		}
 		switch method {
@@ -229,7 +190,7 @@ func customerRoutesHandler(s customer.Service, verify CustomerVerifier, owner ca
 			reply(w, 201, data)
 		default:
 			if data == nil {
-				problem(w, nil)
+				customerMissing(w, r)
 				return
 			}
 			reply(w, 200, data)
@@ -336,22 +297,40 @@ func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) 
 			}
 		}
 	}
-	return !v.reject(w, r)
+	if len(v) > 0 {
+		writeProblem(w, r, 400, "validation_error", "Validation failed.", strings.Join(v, " | "), customerMessage(w, r, 400))
+		return false
+	}
+	return true
+}
+func customerMessage(w http.ResponseWriter, r *http.Request, status int) string {
+	code := "validation_error"
+	if status == 404 {
+		code = "not_found"
+	}
+	locale := coreCatalog.Resolve(r.Header.Get("Accept-Language"), pilotLanguages.Base, pilotLanguages.Enabled)
+	_, text := localizedProblem(registered.messagesFor("customer"), "fa", "error.", code)
+	languageHeaders(w, locale.Tag.String())
+	return text
+}
+func customerMissing(w http.ResponseWriter, r *http.Request) {
+	text := customerMessage(w, r, 404)
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	json.NewEncoder(w).Encode(customer.Row{"status": 404, "title": "Not Found", "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5", "traceId": uuid.NewString(), "errorCode": "not_found", "messageFa": text})
 }
 func customerBinding(w http.ResponseWriter, r *http.Request, fields map[string][]string) {
-	w.Header().Set("Content-Type", "application/problem+json")
-	w.WriteHeader(400)
-	json.NewEncoder(w).Encode(customer.Row{"type": "https://httpstatuses.io/400", "title": "Validation failed.", "status": 400, "detail": "Refer to the errors collection for additional details.", "instance": r.URL.Path, "errors": fields, "errorCode": "validation_error", "traceId": uuid.NewString()})
+	bindingProblem(w, r, fields, customerMessage(w, r, 400))
 }
 func customerInput(w http.ResponseWriter, r *http.Request, name string) (customer.Row, bool) {
 	media, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if media != "application/json" && media != "text/json" && !strings.HasSuffix(media, "+json") {
-		w.WriteHeader(415)
+		customerProblem(w, r, 415)
 		return nil, false
 	}
 	raw, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 	if e != nil {
-		w.WriteHeader(413)
+		customerProblem(w, r, 413)
 		return nil, false
 	}
 	fail := func(key, msg string) (customer.Row, bool) {
@@ -378,9 +357,15 @@ func customerInput(w http.ResponseWriter, r *http.Request, name string) (custome
 	}
 	out := customer.Row{}
 	fields := map[string][]string{}
+	seen := map[string]bool{}
 	for dec.More() {
 		token, _ := dec.Token()
 		key := token.(string)
+		folded := strings.ToLower(key)
+		if seen[folded] {
+			return fail("$", "Duplicate field.")
+		}
+		seen[folded] = true
 		var x any
 		if dec.Decode(&x) != nil {
 			return fail("$", "Invalid JSON value.")
@@ -458,109 +443,4 @@ func customerInput(w http.ResponseWriter, r *http.Request, name string) (custome
 		return nil, false
 	}
 	return out, true
-}
-func customerRules(k string, in customer.Row, create bool) violations {
-	var v violations
-	key := func(f string) string { return strings.ToLower(f[:1]) + f[1:] }
-	value := func(f string) string { return in.Text(key(f)) }
-	required := func(f, label string) {
-		x := value(f)
-		if strings.HasSuffix(f, "Id") && x == uuid.Nil.String() {
-			x = ""
-		}
-		v.required(f, label, x)
-	}
-	limit := func(f string, n int) { v.limit(f, value(f), n) }
-	check := func(f, pattern, msg string, optional bool) {
-		x := value(f)
-		if optional && strings.TrimSpace(x) == "" {
-			return
-		}
-		if !regexp.MustCompile(pattern).MatchString(x) {
-			v.add(f, msg)
-		}
-	}
-	switch k {
-	case "RealCustomer", "MeSignup":
-		required("FirstName", "First Name")
-		for _, f := range []string{"FirstName", "LastName"} {
-			if f == "LastName" && strings.TrimSpace(value(f)) == "" {
-				continue
-			}
-			limit(f, 200)
-			check(f, "^[آ-ی ء‌]+$", "Name must contain Persian letters and spaces only.", false)
-		}
-		if create && k == "RealCustomer" {
-			limit("PhoneNumber", 20)
-		}
-		check("NationalId", "^[0-9]{10}$", "National ID must contain exactly 10 digits.", true)
-	case "LegalCustomer":
-		required("CompanyName", "Company Name")
-		if strings.TrimSpace(value("CompanyName")) == "" {
-			v.add("CompanyName", "Company name cannot be blank.")
-		}
-		limit("CompanyName", 200)
-		check("EconomicCode", "^[0-9A-Za-z-]{5,20}$", "Economic code format is invalid.", true)
-	case "City", "Province", "Country":
-		required("Name", "Name")
-		limit("Name", 200)
-		if k == "City" {
-			required("ProvinceId", "Province Id")
-		}
-		if k != "Country" {
-			required("CountryId", "Country Id")
-		}
-		if k == "Province" {
-			limit("Code", 10)
-		}
-		if k == "Country" {
-			check("IsoCode", "^[A-Za-z]{2,3}$", "ISO code must contain 2 or 3 letters.", true)
-		}
-	case "CustomerCategory":
-		required("Title", "Title")
-		limit("Title", 200)
-		v.negative("Code", "Code", strings.HasPrefix(value("Code"), "-"))
-	case "Phone":
-		if create {
-			required("CustomerId", "Customer Id")
-		}
-		required("Number", "Number")
-		limit("Number", 32)
-		check("Number", `^\+?[0-9]{6,15}$`, "Phone number format is invalid.", false)
-		limit("Description", 256)
-	}
-	if k == "RealCustomer" || k == "LegalCustomer" || k == "MeSignup" {
-		check("Email", "^[^@]+@[^@]+$", "'Email' is not a valid email address.", true)
-	}
-	if k == "Address" || k == "MeAddress" || k == "MeSignup" {
-		if k == "Address" {
-			required("CustomerId", "Customer Id")
-		}
-		if k == "MeSignup" {
-			required("ProvinceId", "Province Id")
-			required("CityId", "City Id")
-			required("AddressTitle", "Address Title")
-			limit("AddressTitle", 128)
-		} else {
-			required("Title", "Title")
-			limit("Title", 128)
-		}
-		required("Address", "Address")
-		limit("Address", 512)
-		if k != "MeSignup" {
-			required("CityId", "City Id")
-		}
-		check("PostalCode", "^[0-9]{5,10}$", "Postal code must contain 5 to 10 digits.", true)
-		limit("Description", 512)
-	}
-	var grouped violations
-	for _, msg := range v {
-		key, detail, _ := strings.Cut(msg, ": ")
-		if len(grouped) > 0 && strings.HasPrefix(grouped[len(grouped)-1], key+": ") {
-			grouped[len(grouped)-1] += ", " + detail
-		} else {
-			grouped = append(grouped, msg)
-		}
-	}
-	return grouped
 }

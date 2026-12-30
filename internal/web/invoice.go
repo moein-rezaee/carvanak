@@ -323,7 +323,7 @@ func invoiceFilter(w http.ResponseWriter, r *http.Request, me, analysis bool) (i
 		}
 	}
 	if len(fields) != 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return f, months, false
 	}
 	return f, months, true

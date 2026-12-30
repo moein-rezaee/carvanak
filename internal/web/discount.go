@@ -77,18 +77,18 @@ func WithDiscounts(next http.Handler, s discount.Service, sessions identity.Stor
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
 		dec.DisallowUnknownFields()
 		if dec.Decode(&c) != nil || dec.Decode(new(any)) != io.EOF {
-			customerBinding(w, r, map[string][]string{"$": {"Invalid coupon document."}})
+			legacyBinding(w, r, map[string][]string{"$": {"Invalid coupon document."}})
 			return
 		}
 		if code != "" {
 			if c.Code != "" && discount.Normalize(c.Code) != code {
-				customerBinding(w, r, map[string][]string{"code": {"Coupon code cannot be changed."}})
+				legacyBinding(w, r, map[string][]string{"code": {"Coupon code cannot be changed."}})
 				return
 			}
 			c.Code = code
 		}
 		if e := c.Validate(); e != nil {
-			customerBinding(w, r, map[string][]string{"coupon": {e.Error()}})
+			legacyBinding(w, r, map[string][]string{"coupon": {e.Error()}})
 			return
 		}
 		e := s.Store.SaveCoupon(ctx, c, code != "")

@@ -24,14 +24,21 @@ func ServiceProblem(w http.ResponseWriter, r *http.Request, status int) {
 }
 
 func moduleProblemResponse(w http.ResponseWriter, r *http.Request, status int, scope, code string) {
-	w.Header().Set("Cache-Control", "private, no-store")
-	locale := coreCatalog.Resolve(r.Header.Get("Accept-Language"), pilotLanguages.Base, pilotLanguages.Enabled)
-	tag := locale.Tag.String()
-	languageHeaders(w, tag)
 	id := "users"
 	if path, ok := strings.CutPrefix(r.URL.Path, "/admin/api/modules/"); ok {
 		id, _, _ = strings.Cut(path, "/")
 	}
+	writeModuleProblem(w, r, id, status, scope, code)
+}
+func customerProblem(w http.ResponseWriter, r *http.Request, status int) {
+	code := map[int]string{400: "validation_error", 401: "unauthorized", 403: "forbidden", 404: "not_found", 413: "too_large", 415: "unsupported_media", 500: "internal_error"}[status]
+	writeModuleProblem(w, r, "customer", status, "error.", code)
+}
+func writeModuleProblem(w http.ResponseWriter, r *http.Request, id string, status int, scope, code string) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	locale := coreCatalog.Resolve(r.Header.Get("Accept-Language"), pilotLanguages.Base, pilotLanguages.Enabled)
+	tag := locale.Tag.String()
+	languageHeaders(w, tag)
 	catalog := registered.messagesFor(id)
 	title, detail := localizedProblem(catalog, tag, scope, code)
 	persian := detail

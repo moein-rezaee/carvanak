@@ -342,7 +342,7 @@ func paymentFilter(w http.ResponseWriter, r *http.Request) (payment.Filter, bool
 		}
 	}
 	if len(fields) > 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return f, false
 	}
 	return f, true
@@ -422,7 +422,7 @@ func (a PaymentAPI) sep(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if len(fields) > 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return
 	}
 	id, e := uuid.Parse(read("ResNum"))

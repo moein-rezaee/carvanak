@@ -184,7 +184,7 @@ func WithReferrals(next http.Handler, s ref.Service, sessions identity.Store, pr
 			dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
 			dec.DisallowUnknownFields()
 			if dec.Decode(v) != nil || dec.Decode(new(any)) != io.EOF {
-				customerBinding(w, r, map[string][]string{"$": {"Invalid referral document."}})
+				legacyBinding(w, r, map[string][]string{"$": {"Invalid referral document."}})
 				return false
 			}
 			return true

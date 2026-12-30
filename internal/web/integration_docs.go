@@ -145,6 +145,14 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 				return
 			}
 		}
+		if id == "customer" && known && staffAuthorized(r) {
+			var err error
+			spec, err = customerStaffSpec(spec, staffScopes(r))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+		}
 		if id == "plugins" && staffAuthorized(r) {
 			http.NotFound(w, r)
 			return
@@ -287,7 +295,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 				if !staffAuthorized(r) && currentRegistry(r).has("identity") {
 					resources = append(resources, "[Identity · Authentication](/admin/docs/identity?panel=1&guide=auth&mode="+mode+")")
 				}
-				if id == "plugins" || PluginRelease(r.Context(), id) != nil || currentRegistry(r).serviceProfile(id) != nil {
+				if id == "customer" || id == "plugins" || PluginRelease(r.Context(), id) != nil || currentRegistry(r).serviceProfile(id) != nil {
 					if scalarPresentation(doc) != nil {
 						w.WriteHeader(500)
 						return

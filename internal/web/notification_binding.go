@@ -78,7 +78,7 @@ func notificationFields(w http.ResponseWriter, r *http.Request, raw []byte, v an
 				path := "$." + name
 				errs[path] = []string{"The JSON value could not be converted to " + typ + ". Path: " + path + " | " + position(raw[:dec.InputOffset()])}
 				requireField(errs, param)
-				customerBinding(w, r, errs)
+				legacyBinding(w, r, errs)
 				return false
 			}
 		}
@@ -161,7 +161,7 @@ func notificationFields(w http.ResponseWriter, r *http.Request, raw []byte, v an
 	if m, ok := v.(*n.Message); ok && json.Unmarshal(raw, m) == nil {
 		smsErrors(*m, errs)
 	}
-	customerBinding(w, r, errs)
+	legacyBinding(w, r, errs)
 	return false
 }
 
@@ -173,7 +173,7 @@ func validSMS(w http.ResponseWriter, r *http.Request, m n.Message) bool {
 	if len(errs) == 0 {
 		return true
 	}
-	customerBinding(w, r, errs)
+	legacyBinding(w, r, errs)
 	return false
 }
 func smsErrors(m n.Message, errs map[string][]string) {

@@ -3,14 +3,14 @@
   "info": {
     "title": "Carvanak Customer",
     "version": "1.0.0",
-    "description": "Carvanak · customer. Local owner authentication uses the signed-in session. Bearer access depends on deployment and granted scopes. Requests can affect real store data."
+    "description": "Public lookups require no credentials. Personal operations use the current shop’s verified shopper bearer token. Staff use a shop session with the exact grant and X-Carvanak: 1 on writes. A role name alone never grants access."
   },
   "paths": {
     "/v1/api/CustomerCategory": {
       "get": {
-        "summary": "Read Customer Category",
+        "summary": "AllCustomerCategory",
         "tags": [
-          "CustomerCategory"
+          "Customers"
         ],
         "security": [],
         "responses": {
@@ -38,11 +38,11 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          "500": {
+            "$ref": "#/components/responses/Problem500"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "fresh",
@@ -53,16 +53,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_CustomerCategory"
+        "operationId": "customer_get_v1_api_CustomerCategory",
+        "x-permission": "public"
       },
       "post": {
-        "summary": "Create Customer Category",
+        "summary": "CreateCustomerCategory",
         "tags": [
-          "CustomerCategory"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -84,20 +85,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Category.Create",
+        "description": "Grant: plugin.customer.category-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -118,14 +125,30 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_CustomerCategory"
+        "operationId": "customer_post_v1_api_CustomerCategory",
+        "x-permission": "plugin.customer.category-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/CustomerCategory/{id}": {
       "get": {
-        "summary": "Read Customer Category",
+        "summary": "GetCustomerCategory",
         "tags": [
-          "CustomerCategory"
+          "Customers"
         ],
         "security": [],
         "responses": {
@@ -150,14 +173,17 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "id",
@@ -176,16 +202,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_CustomerCategory_id"
+        "operationId": "customer_get_v1_api_CustomerCategory_id",
+        "x-permission": "public"
       },
       "put": {
-        "summary": "Update Customer Category",
+        "summary": "UpdateCustomerCategory",
         "tags": [
-          "CustomerCategory"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -193,25 +220,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Category.Update",
+        "description": "Grant: plugin.customer.category-update. Owner allowed by default. Updating a missing ID also requires the create grant. Without it the response is 404.",
         "parameters": [
           {
             "name": "id",
@@ -220,6 +253,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -242,16 +288,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_CustomerCategory_id"
+        "operationId": "customer_put_v1_api_CustomerCategory_id",
+        "x-permission": "plugin.customer.category-update"
       },
       "delete": {
-        "summary": "Delete Customer Category",
+        "summary": "DeleteCustomerCategory",
         "tags": [
-          "CustomerCategory"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -259,22 +306,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Category.Delete",
+        "description": "Grant: plugin.customer.category-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -283,16 +333,30 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_CustomerCategory_id"
+        "operationId": "customer_delete_v1_api_CustomerCategory_id",
+        "x-permission": "plugin.customer.category-delete"
       }
     },
     "/v1/api/CustomerCategory/Paged": {
       "get": {
-        "summary": "List Customer Category",
+        "summary": "ListCustomerCategory",
         "tags": [
-          "CustomerCategory"
+          "Customers"
         ],
         "security": [],
         "responses": {
@@ -334,11 +398,14 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -389,14 +456,15 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_CustomerCategory_Paged"
+        "operationId": "customer_get_v1_api_CustomerCategory_Paged",
+        "x-permission": "public"
       }
     },
     "/v1/api/City/{id}": {
       "get": {
-        "summary": "Read City",
+        "summary": "GetCity",
         "tags": [
-          "City"
+          "Locations"
         ],
         "security": [],
         "responses": {
@@ -446,14 +514,17 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "id",
@@ -472,16 +543,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_City_id"
+        "operationId": "customer_get_v1_api_City_id",
+        "x-permission": "public"
       },
       "put": {
-        "summary": "Update City",
+        "summary": "UpdateCity",
         "tags": [
-          "City"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -489,25 +561,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.City.Update",
+        "description": "Grant: plugin.customer.city-update. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -516,6 +594,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -544,16 +635,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_City_id"
+        "operationId": "customer_put_v1_api_City_id",
+        "x-permission": "plugin.customer.city-update"
       },
       "delete": {
-        "summary": "Delete City",
+        "summary": "DeleteCity",
         "tags": [
-          "City"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -561,22 +653,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.City.Delete",
+        "description": "Grant: plugin.customer.city-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -585,16 +680,30 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_City_id"
+        "operationId": "customer_delete_v1_api_City_id",
+        "x-permission": "plugin.customer.city-delete"
       }
     },
     "/v1/api/City/Paged": {
       "get": {
-        "summary": "List City",
+        "summary": "ListCity",
         "tags": [
-          "City"
+          "Locations"
         ],
         "security": [],
         "responses": {
@@ -661,11 +770,14 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -716,14 +828,15 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_City_Paged"
+        "operationId": "customer_get_v1_api_City_Paged",
+        "x-permission": "public"
       }
     },
     "/v1/api/City/ByProvince/{provinceId}": {
       "get": {
-        "summary": "Read By Province",
+        "summary": "ByProvinceCity",
         "tags": [
-          "City"
+          "Locations"
         ],
         "security": [],
         "responses": {
@@ -738,11 +851,17 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "provinceId",
@@ -761,18 +880,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_City_ByProvince_provinceId"
+        "operationId": "customer_get_v1_api_City_ByProvince_provinceId",
+        "x-permission": "public"
       }
     },
     "/v1/api/City": {
       "post": {
-        "summary": "Create City",
+        "summary": "CreateCity",
         "tags": [
-          "City"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -794,20 +914,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.City.Create",
+        "description": "Grant: plugin.customer.city-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -834,18 +960,34 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_City"
+        "operationId": "customer_post_v1_api_City",
+        "x-permission": "plugin.customer.city-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/Country": {
       "get": {
-        "summary": "Read Country",
+        "summary": "AllCountry",
         "tags": [
-          "Country"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -876,17 +1018,17 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
           }
         },
-        "description": "Customer.Country.GetAll",
+        "description": "Grant: plugin.customer.country-getall. Owner allowed by default.",
         "parameters": [
           {
             "name": "fresh",
@@ -897,16 +1039,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Country"
+        "operationId": "customer_get_v1_api_Country",
+        "x-permission": "plugin.customer.country-getall"
       },
       "post": {
-        "summary": "Create Country",
+        "summary": "CreateCountry",
         "tags": [
-          "Country"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -928,20 +1071,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Country.Create",
+        "description": "Grant: plugin.customer.country-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -962,18 +1111,34 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_Country"
+        "operationId": "customer_post_v1_api_Country",
+        "x-permission": "plugin.customer.country-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/Country/{id}": {
       "get": {
-        "summary": "Read Country",
+        "summary": "GetCountry",
         "tags": [
-          "Country"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1001,20 +1166,23 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Country.GetById",
+        "description": "Grant: plugin.customer.country-getbyid. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1033,16 +1201,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Country_id"
+        "operationId": "customer_get_v1_api_Country_id",
+        "x-permission": "plugin.customer.country-getbyid"
       },
       "put": {
-        "summary": "Update Country",
+        "summary": "UpdateCountry",
         "tags": [
-          "Country"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1050,25 +1219,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Country.Update",
+        "description": "Grant: plugin.customer.country-update. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1077,6 +1252,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -1099,16 +1287,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_Country_id"
+        "operationId": "customer_put_v1_api_Country_id",
+        "x-permission": "plugin.customer.country-update"
       },
       "delete": {
-        "summary": "Delete Country",
+        "summary": "DeleteCountry",
         "tags": [
-          "Country"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1116,22 +1305,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Country.Delete",
+        "description": "Grant: plugin.customer.country-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1140,20 +1332,34 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_Country_id"
+        "operationId": "customer_delete_v1_api_Country_id",
+        "x-permission": "plugin.customer.country-delete"
       }
     },
     "/v1/api/Country/Paged": {
       "get": {
-        "summary": "List Country",
+        "summary": "ListCountry",
         "tags": [
-          "Country"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1198,17 +1404,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Country.GetPaged",
+        "description": "Grant: plugin.customer.country-getpaged. Owner allowed by default.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -1259,14 +1468,15 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Country_Paged"
+        "operationId": "customer_get_v1_api_Country_Paged",
+        "x-permission": "plugin.customer.country-getpaged"
       }
     },
     "/v1/api/Province/{id}": {
       "get": {
-        "summary": "Read Province",
+        "summary": "GetProvince",
         "tags": [
-          "Province"
+          "Locations"
         ],
         "security": [],
         "responses": {
@@ -1305,14 +1515,17 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "id",
@@ -1331,16 +1544,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Province_id"
+        "operationId": "customer_get_v1_api_Province_id",
+        "x-permission": "public"
       },
       "put": {
-        "summary": "Update Province",
+        "summary": "UpdateProvince",
         "tags": [
-          "Province"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1348,25 +1562,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Province.Update",
+        "description": "Grant: plugin.customer.province-update. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1375,6 +1595,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -1402,16 +1635,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_Province_id"
+        "operationId": "customer_put_v1_api_Province_id",
+        "x-permission": "plugin.customer.province-update"
       },
       "delete": {
-        "summary": "Delete Province",
+        "summary": "DeleteProvince",
         "tags": [
-          "Province"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1419,22 +1653,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Province.Delete",
+        "description": "Grant: plugin.customer.province-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1443,16 +1680,30 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_Province_id"
+        "operationId": "customer_delete_v1_api_Province_id",
+        "x-permission": "plugin.customer.province-delete"
       }
     },
     "/v1/api/Province/Paged": {
       "get": {
-        "summary": "List Province",
+        "summary": "ListProvince",
         "tags": [
-          "Province"
+          "Locations"
         ],
         "security": [],
         "responses": {
@@ -1508,11 +1759,14 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -1563,14 +1817,15 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Province_Paged"
+        "operationId": "customer_get_v1_api_Province_Paged",
+        "x-permission": "public"
       }
     },
     "/v1/api/Province/ByCountry/{countryId}": {
       "get": {
-        "summary": "Read By Country",
+        "summary": "ByCountryProvince",
         "tags": [
-          "Province"
+          "Locations"
         ],
         "security": [],
         "responses": {
@@ -1601,11 +1856,17 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Anonymous",
+        "description": "Public reference data.",
         "parameters": [
           {
             "name": "countryId",
@@ -1624,18 +1885,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Province_ByCountry_countryId"
+        "operationId": "customer_get_v1_api_Province_ByCountry_countryId",
+        "x-permission": "public"
       }
     },
     "/v1/api/Province": {
       "post": {
-        "summary": "Create Province",
+        "summary": "CreateProvince",
         "tags": [
-          "Province"
+          "Locations"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1657,20 +1919,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Province.Create",
+        "description": "Grant: plugin.customer.province-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1696,18 +1964,34 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_Province"
+        "operationId": "customer_post_v1_api_Province",
+        "x-permission": "plugin.customer.province-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/Phone/{id}": {
       "get": {
-        "summary": "Read Phone",
+        "summary": "GetPhone",
         "tags": [
-          "Phone"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1744,20 +2028,23 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Phone.GetById",
+        "description": "Grant: plugin.customer.phone-getbyid. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1776,16 +2063,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Phone_id"
+        "operationId": "customer_get_v1_api_Phone_id",
+        "x-permission": "plugin.customer.phone-getbyid"
       },
       "put": {
-        "summary": "Update Phone",
+        "summary": "UpdatePhone",
         "tags": [
-          "Phone"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1793,25 +2081,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Phone.Update",
+        "description": "Grant: plugin.customer.phone-update. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1820,6 +2114,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -1855,16 +2162,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_Phone_id"
+        "operationId": "customer_put_v1_api_Phone_id",
+        "x-permission": "plugin.customer.phone-update"
       },
       "delete": {
-        "summary": "Delete Phone",
+        "summary": "DeletePhone",
         "tags": [
-          "Phone"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1872,22 +2180,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Phone.Delete",
+        "description": "Grant: plugin.customer.phone-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -1896,20 +2207,34 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_Phone_id"
+        "operationId": "customer_delete_v1_api_Phone_id",
+        "x-permission": "plugin.customer.phone-delete"
       }
     },
     "/v1/api/Phone/Paged": {
       "get": {
-        "summary": "List Phone",
+        "summary": "ListPhone",
         "tags": [
-          "Phone"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -1963,17 +2288,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Phone.GetPaged",
+        "description": "Grant: plugin.customer.phone-getpaged. Owner allowed by default.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -2024,18 +2352,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Phone_Paged"
+        "operationId": "customer_get_v1_api_Phone_Paged",
+        "x-permission": "plugin.customer.phone-getpaged"
       }
     },
     "/v1/api/Phone": {
       "post": {
-        "summary": "Create Phone",
+        "summary": "CreatePhone",
         "tags": [
-          "Phone"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2057,20 +2386,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Phone.Create",
+        "description": "Grant: plugin.customer.phone-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2104,18 +2439,34 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_Phone"
+        "operationId": "customer_post_v1_api_Phone",
+        "x-permission": "plugin.customer.phone-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/Address/{id}": {
       "get": {
-        "summary": "Read Address",
+        "summary": "GetAddress",
         "tags": [
-          "Address"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2175,20 +2526,23 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Address.GetById",
+        "description": "Grant: plugin.customer.address-getbyid. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -2207,16 +2561,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Address_id"
+        "operationId": "customer_get_v1_api_Address_id",
+        "x-permission": "plugin.customer.address-getbyid"
       },
       "put": {
-        "summary": "Update Address",
+        "summary": "UpdateAddress",
         "tags": [
-          "Address"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2224,25 +2579,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Address.Update",
+        "description": "Grant: plugin.customer.address-update. Owner allowed by default. Updating a missing ID also requires the create grant. Without it the response is 404.",
         "parameters": [
           {
             "name": "id",
@@ -2251,6 +2612,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -2303,16 +2677,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_Address_id"
+        "operationId": "customer_put_v1_api_Address_id",
+        "x-permission": "plugin.customer.address-update"
       },
       "delete": {
-        "summary": "Delete Address",
+        "summary": "DeleteAddress",
         "tags": [
-          "Address"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2320,22 +2695,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Address.Delete",
+        "description": "Grant: plugin.customer.address-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -2344,20 +2722,34 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_Address_id"
+        "operationId": "customer_delete_v1_api_Address_id",
+        "x-permission": "plugin.customer.address-delete"
       }
     },
     "/v1/api/Address/Paged": {
       "get": {
-        "summary": "List Address",
+        "summary": "ListAddress",
         "tags": [
-          "Address"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2434,17 +2826,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Address.GetPaged",
+        "description": "Grant: plugin.customer.address-getpaged. Owner allowed by default.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -2495,18 +2890,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Address_Paged"
+        "operationId": "customer_get_v1_api_Address_Paged",
+        "x-permission": "plugin.customer.address-getpaged"
       }
     },
     "/v1/api/Address": {
       "post": {
-        "summary": "Create Address",
+        "summary": "CreateAddress",
         "tags": [
-          "Address"
+          "Contacts"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2528,20 +2924,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Address.Create",
+        "description": "Grant: plugin.customer.address-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2592,18 +2994,34 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_Address"
+        "operationId": "customer_post_v1_api_Address",
+        "x-permission": "plugin.customer.address-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/LegalCustomer/{id}": {
       "get": {
-        "summary": "Read Legal Customer",
+        "summary": "GetLegalCustomer",
         "tags": [
-          "LegalCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2669,20 +3087,23 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.LegalCustomer.GetById",
+        "description": "Grant: plugin.customer.legalcustomer-getbyid. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -2701,16 +3122,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_LegalCustomer_id"
+        "operationId": "customer_get_v1_api_LegalCustomer_id",
+        "x-permission": "plugin.customer.legalcustomer-getbyid"
       },
       "put": {
-        "summary": "Update Legal Customer",
+        "summary": "UpdateLegalCustomer",
         "tags": [
-          "LegalCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2718,25 +3140,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.LegalCustomer.Update",
+        "description": "Grant: plugin.customer.legalcustomer-update. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -2745,6 +3173,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -2776,16 +3217,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_LegalCustomer_id"
+        "operationId": "customer_put_v1_api_LegalCustomer_id",
+        "x-permission": "plugin.customer.legalcustomer-update"
       },
       "delete": {
-        "summary": "Delete Legal Customer",
+        "summary": "DeleteLegalCustomer",
         "tags": [
-          "LegalCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2793,22 +3235,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.LegalCustomer.Delete",
+        "description": "Grant: plugin.customer.legalcustomer-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -2817,20 +3262,34 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_LegalCustomer_id"
+        "operationId": "customer_delete_v1_api_LegalCustomer_id",
+        "x-permission": "plugin.customer.legalcustomer-delete"
       }
     },
     "/v1/api/LegalCustomer/Paged": {
       "get": {
-        "summary": "List Legal Customer",
+        "summary": "ListLegalCustomer",
         "tags": [
-          "LegalCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -2913,17 +3372,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.LegalCustomer.GetPaged",
+        "description": "Grant: plugin.customer.legalcustomer-getpaged. Owner allowed by default.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -3014,18 +3476,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_LegalCustomer_Paged"
+        "operationId": "customer_get_v1_api_LegalCustomer_Paged",
+        "x-permission": "plugin.customer.legalcustomer-getpaged"
       }
     },
     "/v1/api/LegalCustomer": {
       "post": {
-        "summary": "Create Legal Customer",
+        "summary": "CreateLegalCustomer",
         "tags": [
-          "LegalCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3047,20 +3510,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.LegalCustomer.Create",
+        "description": "Grant: plugin.customer.legalcustomer-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3090,18 +3559,34 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_LegalCustomer"
+        "operationId": "customer_post_v1_api_LegalCustomer",
+        "x-permission": "plugin.customer.legalcustomer-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/RealCustomer/{id}": {
       "get": {
-        "summary": "Read Real Customer",
+        "summary": "GetRealCustomer",
         "tags": [
-          "RealCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3173,20 +3658,23 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.RealCustomer.GetById",
+        "description": "Grant: plugin.customer.realcustomer-getbyid. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -3205,16 +3693,17 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_RealCustomer_id"
+        "operationId": "customer_get_v1_api_RealCustomer_id",
+        "x-permission": "plugin.customer.realcustomer-getbyid"
       },
       "put": {
-        "summary": "Update Real Customer",
+        "summary": "UpdateRealCustomer",
         "tags": [
-          "RealCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3222,25 +3711,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.RealCustomer.Update",
+        "description": "Grant: plugin.customer.realcustomer-update. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -3249,6 +3744,19 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
         "requestBody": {
@@ -3289,16 +3797,17 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_RealCustomer_id"
+        "operationId": "customer_put_v1_api_RealCustomer_id",
+        "x-permission": "plugin.customer.realcustomer-update"
       },
       "delete": {
-        "summary": "Delete Real Customer",
+        "summary": "DeleteRealCustomer",
         "tags": [
-          "RealCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3306,22 +3815,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.RealCustomer.Delete",
+        "description": "Grant: plugin.customer.realcustomer-delete. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -3330,20 +3842,34 @@
               "type": "string"
             },
             "in": "path"
+          },
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
           }
         ],
-        "operationId": "customer_delete_v1_api_RealCustomer_id"
+        "operationId": "customer_delete_v1_api_RealCustomer_id",
+        "x-permission": "plugin.customer.realcustomer-delete"
       }
     },
     "/v1/api/RealCustomer/Paged": {
       "get": {
-        "summary": "List Real Customer",
+        "summary": "ListRealCustomer",
         "tags": [
-          "RealCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3432,17 +3958,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.RealCustomer.GetPaged",
+        "description": "Grant: plugin.customer.realcustomer-getpaged. Owner allowed by default.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -3533,18 +4062,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_RealCustomer_Paged"
+        "operationId": "customer_get_v1_api_RealCustomer_Paged",
+        "x-permission": "plugin.customer.realcustomer-getpaged"
       }
     },
     "/v1/api/RealCustomer": {
       "post": {
-        "summary": "Create Real Customer",
+        "summary": "CreateRealCustomer",
         "tags": [
-          "RealCustomer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3566,20 +4096,26 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.RealCustomer.Create",
+        "description": "Grant: plugin.customer.realcustomer-create. Owner allowed by default.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3638,18 +4174,34 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_RealCustomer"
+        "operationId": "customer_post_v1_api_RealCustomer",
+        "x-permission": "plugin.customer.realcustomer-create",
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "in": "header",
+            "required": false,
+            "description": "Required for cookie-authenticated writes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ]
       }
     },
     "/v1/api/Customer/Debug/Claims": {
       "get": {
-        "summary": "Read Claims",
+        "summary": "GetClaimsCustomer",
         "tags": [
-          "Customer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3691,17 +4243,17 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
           }
         },
-        "description": "Authenticated",
+        "description": "Authenticated identity claims.",
         "parameters": [
           {
             "name": "fresh",
@@ -3712,18 +4264,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Customer_Debug_Claims"
+        "operationId": "customer_get_v1_api_Customer_Debug_Claims",
+        "x-permission": "authenticated"
       }
     },
     "/v1/api/Customer/{id}": {
       "get": {
-        "summary": "Read Customer",
+        "summary": "GetCustomer",
         "tags": [
-          "Customer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3804,20 +4357,23 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Customer.GetById",
+        "description": "Grant: plugin.customer.customer-getbyid. Owner allowed by default.",
         "parameters": [
           {
             "name": "id",
@@ -3836,18 +4392,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Customer_id"
+        "operationId": "customer_get_v1_api_Customer_id",
+        "x-permission": "plugin.customer.customer-getbyid"
       }
     },
     "/v1/api/Customer/Paged": {
       "get": {
-        "summary": "List Customer",
+        "summary": "ListCustomer",
         "tags": [
-          "Customer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -3945,17 +4502,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Customer.GetPaged",
+        "description": "Grant: plugin.customer.customer-getpaged. Owner allowed by default.",
         "parameters": [
           {
             "name": "pageNumber",
@@ -4070,18 +4630,19 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Customer_Paged"
+        "operationId": "customer_get_v1_api_Customer_Paged",
+        "x-permission": "plugin.customer.customer-getpaged"
       }
     },
     "/v1/api/Customer/ByPhone/{phoneNumber}": {
       "get": {
-        "summary": "Read By Phone",
+        "summary": "ByPhoneCustomer",
         "tags": [
-          "Customer"
+          "Customers"
         ],
         "security": [
           {
-            "owner": []
+            "session": []
           },
           {
             "bearer": []
@@ -4162,17 +4723,23 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Customer.Customer.GetByPhone",
+        "description": "Grant: plugin.customer.customer-getbyphone. Owner allowed by default.",
         "parameters": [
           {
             "name": "phoneNumber",
@@ -4191,14 +4758,15 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Customer_ByPhone_phoneNumber"
+        "operationId": "customer_get_v1_api_Customer_ByPhone_phoneNumber",
+        "x-permission": "plugin.customer.customer-getbyphone"
       }
     },
     "/v1/api/Me/Customer": {
       "get": {
-        "summary": "Read Customer",
+        "summary": "MyGetCustomer",
         "tags": [
-          "Customer"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4280,17 +4848,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Customer.Me.GetCustomer",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "parameters": [
           {
             "name": "fresh",
@@ -4301,12 +4872,13 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Me_Customer"
+        "operationId": "customer_get_v1_api_Me_Customer",
+        "x-permission": "customer.self"
       },
       "post": {
-        "summary": "Create Customer",
+        "summary": "MySignup",
         "tags": [
-          "Customer"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4484,20 +5056,29 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Customer.Me.Signup",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4574,12 +5155,13 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_Me_Customer"
+        "operationId": "customer_post_v1_api_Me_Customer",
+        "x-permission": "customer.self"
       },
       "put": {
-        "summary": "Update Customer",
+        "summary": "MyUpdateCustomer",
         "tags": [
-          "Customer"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4588,22 +5170,55 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "404": {
+            "description": "No profile for the authenticated phone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "messageFa": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
-        "description": "Customer.Me.UpdateCustomer",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4649,14 +5264,15 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_Me_Customer"
+        "operationId": "customer_put_v1_api_Me_Customer",
+        "x-permission": "customer.self"
       }
     },
     "/v1/api/Me/ProfileStatus": {
       "get": {
-        "summary": "Read Profile Status",
+        "summary": "MyProfileStatus",
         "tags": [
-          "ProfileStatus"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4694,17 +5310,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Customer.Me.GetProfileStatus",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "parameters": [
           {
             "name": "fresh",
@@ -4715,14 +5334,15 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Me_ProfileStatus"
+        "operationId": "customer_get_v1_api_Me_ProfileStatus",
+        "x-permission": "customer.self"
       }
     },
     "/v1/api/Me/Addresses": {
       "get": {
-        "summary": "Read Addresses",
+        "summary": "MyGetAddresses",
         "tags": [
-          "Addresses"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4741,17 +5361,20 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Customer.Me.GetAddresses",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "parameters": [
           {
             "name": "fresh",
@@ -4762,12 +5385,13 @@
             "in": "query"
           }
         ],
-        "operationId": "customer_get_v1_api_Me_Addresses"
+        "operationId": "customer_get_v1_api_Me_Addresses",
+        "x-permission": "customer.self"
       },
       "post": {
-        "summary": "Create Addresses",
+        "summary": "MyCreateAddress",
         "tags": [
-          "Addresses"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4790,20 +5414,29 @@
               }
             }
           },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
-          },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
           }
         },
-        "description": "Customer.Me.CreateAddress",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4849,14 +5482,15 @@
             }
           }
         },
-        "operationId": "customer_post_v1_api_Me_Addresses"
+        "operationId": "customer_post_v1_api_Me_Addresses",
+        "x-permission": "customer.self"
       }
     },
     "/v1/api/Me/Addresses/{id}": {
       "put": {
-        "summary": "Update Addresses",
+        "summary": "MyUpdateAddress",
         "tags": [
-          "Addresses"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4865,25 +5499,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "400": {
-            "description": "Invalid request or validation failure"
+            "$ref": "#/components/responses/Problem400"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
           }
         },
-        "description": "Customer.Me.UpdateAddress",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "parameters": [
           {
             "name": "id",
@@ -4939,12 +5579,13 @@
             }
           }
         },
-        "operationId": "customer_put_v1_api_Me_Addresses_id"
+        "operationId": "customer_put_v1_api_Me_Addresses_id",
+        "x-permission": "customer.self"
       },
       "delete": {
-        "summary": "Delete Addresses",
+        "summary": "MyDeleteAddress",
         "tags": [
-          "Addresses"
+          "MyProfile"
         ],
         "security": [
           {
@@ -4953,22 +5594,25 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "Change applied. HTTP 204 has no response body."
           },
           "401": {
-            "description": "Authentication required"
+            "$ref": "#/components/responses/Problem401"
           },
           "403": {
-            "description": "Insufficient access"
+            "$ref": "#/components/responses/Problem403"
           },
           "404": {
-            "description": "Resource not found"
+            "$ref": "#/components/responses/Problem404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         },
-        "description": "Customer.Me.DeleteAddress",
+        "description": "Verified shopper only. Ownership comes from the current session.",
         "parameters": [
           {
             "name": "id",
@@ -4979,27 +5623,208 @@
             "in": "path"
           }
         ],
-        "operationId": "customer_delete_v1_api_Me_Addresses_id"
+        "operationId": "customer_delete_v1_api_Me_Addresses_id",
+        "x-permission": "customer.self"
       }
     }
   },
   "components": {
     "securitySchemes": {
-      "owner": {
+      "session": {
         "type": "apiKey",
         "name": "carvanak",
-        "in": "cookie"
+        "in": "cookie",
+        "description": "Current shop owner or authorized staff session."
       },
       "bearer": {
         "type": "http",
-        "scheme": "bearer"
-      },
-      "smsKey": {
-        "type": "apiKey",
-        "name": "X-Carvanak-Notification-Key",
-        "in": "header"
+        "scheme": "bearer",
+        "description": "Shopper session for Me. Administrative bearer grants require an explicitly configured verifier."
       }
     },
-    "schemas": {}
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "status",
+          "title",
+          "messageFa",
+          "errorCode",
+          "traceId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "messageFa": {
+            "type": "string",
+            "description": "Safe Persian message for display. Branch on errorCode."
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Problem400": {
+        "description": "Validation error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/400",
+              "title": "Validation error",
+              "status": 400,
+              "detail": "Validation error",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "validation_error",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem401": {
+        "description": "Unauthorized",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/401",
+              "title": "Unauthorized",
+              "status": 401,
+              "detail": "Unauthorized",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "unauthorized",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem403": {
+        "description": "Forbidden",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/403",
+              "title": "Forbidden",
+              "status": 403,
+              "detail": "Forbidden",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "forbidden",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem404": {
+        "description": "Not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/404",
+              "title": "Not found",
+              "status": 404,
+              "detail": "Not found",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "not_found",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem413": {
+        "description": "Too large",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/413",
+              "title": "Too large",
+              "status": 413,
+              "detail": "Too large",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "too_large",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem415": {
+        "description": "Unsupported media",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/415",
+              "title": "Unsupported media",
+              "status": 415,
+              "detail": "Unsupported media",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "unsupported_media",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem500": {
+        "description": "Internal error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/500",
+              "title": "Internal error",
+              "status": 500,
+              "detail": "Internal error",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "internal_error",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      }
+    }
   }
 }

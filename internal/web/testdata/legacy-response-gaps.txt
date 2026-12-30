@@ -74,62 +74,6 @@ content delete /api/v1/content/{id} 400 401 404 409 415 503
 content get /api/v1/content 400 401 404 409 415 503
 content post /api/v1/content 400 401 404 409 415 503
 content put /api/v1/content/{id} 400 401 404 409 415 503
-customer delete /v1/api/Address/{id} 401 403 404 default
-customer delete /v1/api/City/{id} 401 403 404 default
-customer delete /v1/api/Country/{id} 401 403 404 default
-customer delete /v1/api/CustomerCategory/{id} 401 403 404 default
-customer delete /v1/api/LegalCustomer/{id} 401 403 404 default
-customer delete /v1/api/Me/Addresses/{id} 401 403 404 default
-customer delete /v1/api/Phone/{id} 401 403 404 default
-customer delete /v1/api/Province/{id} 401 403 404 default
-customer delete /v1/api/RealCustomer/{id} 401 403 404 default
-customer get /v1/api/Address/Paged 401 403 default
-customer get /v1/api/Address/{id} 401 403 404 default
-customer get /v1/api/City/ByProvince/{provinceId} default
-customer get /v1/api/City/Paged default
-customer get /v1/api/City/{id} 404 default
-customer get /v1/api/Country 401 403 default
-customer get /v1/api/Country/Paged 401 403 default
-customer get /v1/api/Country/{id} 401 403 404 default
-customer get /v1/api/Customer/ByPhone/{phoneNumber} 401 403 default
-customer get /v1/api/Customer/Debug/Claims 401 403 default
-customer get /v1/api/Customer/Paged 401 403 default
-customer get /v1/api/Customer/{id} 401 403 404 default
-customer get /v1/api/CustomerCategory default
-customer get /v1/api/CustomerCategory/Paged default
-customer get /v1/api/CustomerCategory/{id} 404 default
-customer get /v1/api/LegalCustomer/Paged 401 403 default
-customer get /v1/api/LegalCustomer/{id} 401 403 404 default
-customer get /v1/api/Me/Addresses 401 403 default
-customer get /v1/api/Me/Customer 401 403 default
-customer get /v1/api/Me/ProfileStatus 401 403 default
-customer get /v1/api/Phone/Paged 401 403 default
-customer get /v1/api/Phone/{id} 401 403 404 default
-customer get /v1/api/Province/ByCountry/{countryId} default
-customer get /v1/api/Province/Paged default
-customer get /v1/api/Province/{id} 404 default
-customer get /v1/api/RealCustomer/Paged 401 403 default
-customer get /v1/api/RealCustomer/{id} 401 403 404 default
-customer post /v1/api/Address 400 401 403 default
-customer post /v1/api/City 400 401 403 default
-customer post /v1/api/Country 400 401 403 default
-customer post /v1/api/CustomerCategory 400 401 403 default
-customer post /v1/api/LegalCustomer 400 401 403 default
-customer post /v1/api/Me/Addresses 400 401 403 default
-customer post /v1/api/Me/Customer 400 401 403 default
-customer post /v1/api/Phone 400 401 403 default
-customer post /v1/api/Province 400 401 403 default
-customer post /v1/api/RealCustomer 400 401 403 default
-customer put /v1/api/Address/{id} 400 401 403 404 default
-customer put /v1/api/City/{id} 400 401 403 404 default
-customer put /v1/api/Country/{id} 400 401 403 404 default
-customer put /v1/api/CustomerCategory/{id} 400 401 403 404 default
-customer put /v1/api/LegalCustomer/{id} 400 401 403 404 default
-customer put /v1/api/Me/Addresses/{id} 400 401 403 404 default
-customer put /v1/api/Me/Customer 400 401 403 default
-customer put /v1/api/Phone/{id} 400 401 403 404 default
-customer put /v1/api/Province/{id} 400 401 403 404 default
-customer put /v1/api/RealCustomer/{id} 400 401 403 404 default
 discount get /v1/api/Coupons 401 403 default
 discount get /v1/api/Coupons/{code} 401 403 default
 discount get /v1/api/Coupons/{code}/Redemptions 401 403 default

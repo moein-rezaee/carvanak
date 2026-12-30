@@ -23,7 +23,7 @@ func orderTypes(w http.ResponseWriter, r *http.Request, raw []byte, out any) boo
 		clear(fields)
 		fields[path] = []string{"The JSON value could not be converted to " + typ + ". Path: " + path + " | " + position(raw[:d.InputOffset()])}
 		requireField(fields, "request")
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return false
 	}
 	types := map[string]string{}
@@ -164,7 +164,7 @@ func orderTypes(w http.ResponseWriter, r *http.Request, raw []byte, out any) boo
 		return false
 	}
 	if len(fields) != 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return false
 	}
 	return true

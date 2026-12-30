@@ -280,8 +280,17 @@ func (a PanelAuth) TeamAccessWith(m *http.ServeMux, team identity.Team, policy i
 			method, _, _ := strings.Cut(pattern, " ")
 			rules.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 				write := method != "GET"
-				if !granted(staffScopes(r), id, write) || write && r.Header.Get("X-Carvanak") != "1" {
-					w.WriteHeader(403)
+				allowed := granted(staffScopes(r), id, write)
+				if id == "customer" {
+					rt, found := customerPatterns[pattern]
+					allowed = found && currentRegistry(r).has(id) && rt.staffAllowed(staffScopes(r))
+				}
+				if !allowed || write && r.Header.Get("X-Carvanak") != "1" {
+					if id == "customer" {
+						customerProblem(w, r, 403)
+					} else {
+						w.WriteHeader(403)
+					}
 					return
 				}
 				if write {
@@ -299,7 +308,13 @@ func (a PanelAuth) TeamAccessWith(m *http.ServeMux, team identity.Team, policy i
 func PluginAPIAccess(m *http.ServeMux, team identity.Team, policy identity.StaffPolicy) http.Handler {
 	return sessionAccess(m, team, policy, nil)
 }
-func sessionAccess(m *http.ServeMux, team identity.Team, policy identity.StaffPolicy, rules *http.ServeMux) http.Handler {
+
+type staffSessionPorts interface {
+	identity.StaffSessions
+	identity.AccessLog
+}
+
+func sessionAccess(m *http.ServeMux, team staffSessionPorts, policy identity.StaffPolicy, rules *http.ServeMux) http.Handler {
 	access := identity.StaffAccessService{Membership: team, Policy: policy}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if rules == nil && !pluginRequest(r.URL.Path) && !strings.HasPrefix(r.URL.Path, "/admin/api/modules/") {
@@ -337,7 +352,7 @@ func sessionAccess(m *http.ServeMux, team identity.Team, policy identity.StaffPo
 		}
 		if strings.HasPrefix(p, "/admin/docs/") {
 			id, _, _ := strings.Cut(strings.TrimPrefix(p, "/admin/docs/"), "/")
-			if v := PluginRelease(r.Context(), id); granted(scopes, id, false) || v != nil && v.VisibleTo(scopes) {
+			if v := PluginRelease(r.Context(), id); granted(scopes, id, false) || id == "customer" && currentRegistry(r).has(id) && customerDocsAllowed(scopes) || v != nil && v.VisibleTo(scopes) {
 				m.ServeHTTP(w, restricted)
 				return
 			}

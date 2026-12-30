@@ -1,0 +1,174 @@
+package web
+
+import (
+	"carvanak/internal/customer"
+	"carvanak/internal/identity"
+	"carvanak/internal/platform/sqlite"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestCustomerHeadlessIsolation(t *testing.T) {
+	ctx := t.Context()
+	type shop struct {
+		db                   sqlite.DB
+		api                  http.Handler
+		owner, staff, bearer string
+	}
+	const list = "plugin.customer.customer-getpaged"
+	const add = "plugin.customer.realcustomer-create"
+	const roleID = "d4f1b1b8-da48-4c79-88ba-4d798b0d07be"
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	assign := func(db sqlite.DB, key string) {
+		r := httptest.NewRequest("GET", "/", nil)
+		check(identity.ManageRoleWithPermissions(ctx, db, identity.Role{ID: roleID, Name: "operator", Scopes: []string{key}}, false, Enabled, activePermissions(r)))
+	}
+	open := func(name, key string) shop {
+		db := customerDB(t)
+		auth := identity.Service{Store: db}
+		owner, e := auth.SetupAndLogin(ctx, identity.Shop{Name: name, Lang: "fa", Unit: "IRT"}, "owner@example.org", "owner-password")
+		check(e)
+		assign(db, key)
+		member := identity.Member{ID: "ab3765ed-5db4-4530-a55d-089185be9536", Email: "operator@example.org", Role: roleID, Active: true}
+		check(identity.ManageMember(ctx, db, member, "operator-password"))
+		session, e := auth.Login(ctx, member.Email, "operator-password")
+		check(e)
+		bearer, e := identity.IssueVerified(ctx, db, "09121234567")
+		check(e)
+		mux := http.NewServeMux()
+		mux.Handle("/", WithIntegrationDocs(http.NotFoundHandler(), db, Scalar{}))
+		api := http.NewServeMux()
+		api.Handle("/admin/docs/", TeamAccess(mux, db, db))
+		api.Handle("/", CustomerAPI(customer.Service{Store: db}, db, db, identity.LocalPolicy{}, LocalCustomer(db)))
+		return shop{db, api, owner, session, bearer}
+	}
+	a, b := open("first", list), open("second", add)
+	call := func(s shop, cookie, bearer, method, path, body string, want int) string {
+		t.Helper()
+		r := httptest.NewRequest(method, path, strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("X-Carvanak", "1")
+		if cookie != "" {
+			r.AddCookie(&http.Cookie{Name: "carvanak", Value: cookie})
+		}
+		if bearer != "" {
+			r.Header.Set("Authorization", "Bearer "+bearer)
+		}
+		w := httptest.NewRecorder()
+		s.api.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s %s got %d want %d %.150s", method, path, w.Code, want, w.Body.String())
+		}
+		return w.Body.String()
+	}
+	const page = "/v1/api/Customer/Paged"
+	const create = "/v1/api/RealCustomer"
+	const body = `{"firstName":"سارا","phoneNumber":"09121234567"}`
+	const me = "/v1/api/Me/Customer"
+	const spec = "/admin/docs/customer/openapi.json"
+	call(a, a.owner, "", "GET", "/admin", "", 404)
+	call(a, a.staff, "", "GET", page, "", 200)
+	call(a, a.staff, "", "POST", create, body, 403)
+	call(b, b.staff, "", "GET", page, "", 403)
+	call(b, b.staff, "", "POST", create, body, 201)
+	call(b, a.staff, "", "GET", page, "", 401)
+	call(b, a.owner, "", "GET", page, "", 401)
+	call(b, b.owner, a.bearer, "GET", me, "", 401)
+	call(b, "", b.bearer, "GET", me, "", 200)
+	call(a, "", a.bearer, "GET", me, "", 404)
+	call(b, "", b.bearer, "GET", page, "", 403)
+	call(b, b.owner, "", "GET", me, "", 403)
+	call(a, a.owner, "", "POST", create, `{"firstName":"سارا","FirstName":"رضا"}`, 400)
+	if strings.Contains(call(a, a.owner, "", "GET", page, "", 200), "سارا") || !strings.Contains(call(b, b.owner, "", "GET", page, "", 200), "سارا") {
+		t.Fatal("cross-shop customer data")
+	}
+	for _, mode := range []string{"light", "dark"} {
+		for _, s := range []shop{a, b} {
+			doc := call(s, s.staff, "", "GET", spec+"?reference="+mode, "", 200)
+			var view struct{ Paths map[string]map[string]any }
+			check(json.Unmarshal([]byte(doc), &view))
+			if len(view.Paths) != 1 || (view.Paths[page] != nil) != (s.staff == a.staff) || (view.Paths[create] != nil) != (s.staff == b.staff) {
+				t.Fatal("Scalar leaked another grant")
+			}
+			if !strings.Contains(doc, "messageFa") || !strings.Contains(doc, "اجازهٔ انجام") {
+				t.Fatal("missing translated problem")
+			}
+		}
+	}
+	assign(a.db, add)
+	call(a, a.staff, "", "GET", page, "", 403)
+	call(a, a.staff, "", "POST", create, body, 201)
+	call(b, b.staff, "", "GET", page, "", 403)
+	call(a, a.staff, "", "POST", "/v1/api/LegalCustomer", `{}`, 403)
+	const missingCategory = "/v1/api/CustomerCategory/11111111-2222-3333-4444-555555555555"
+	assign(a.db, "plugin.customer.category-update")
+	call(a, a.staff, "", "PUT", missingCategory, `{"title":"آزمایشی","code":10}`, 404)
+	call(a, a.owner, "", "GET", missingCategory, "", 404)
+	assign(a.db, add)
+	req := httptest.NewRequest("POST", create, strings.NewReader(body))
+	req.AddCookie(&http.Cookie{Name: "carvanak", Value: a.staff})
+	rec := httptest.NewRecorder()
+	a.api.ServeHTTP(rec, req)
+	if rec.Code != 403 {
+		t.Fatal("missing write header accepted")
+	}
+}
+func TestCustomerGuardedContract(t *testing.T) {
+	if _, err := AuditModule(builtins, "no-such-module"); err == nil {
+		t.Fatal("missing module accepted")
+	}
+	raw := registered.specs["customer"]
+	for _, change := range [][2]string{{"plugin.customer.customer-getpaged", "plugin.customer.phone-create"}, {"#/components/responses/Problem401", "#/components/responses/BrokenReference"}, {`"bearer":[]`, `"untrusted":[]`}} {
+		changed := strings.ReplaceAll(string(raw), change[0], change[1])
+		if _, err := auditContract("customer", []byte(changed)); err == nil {
+			t.Fatal("accepted invalid contract", change)
+		}
+	}
+}
+
+func TestCustomerGrantMatrix(t *testing.T) {
+	count, err := AuditModule(builtins, "customer")
+	if err != nil || count != 56 {
+		t.Fatal(count, err)
+	}
+	r := httptest.NewRequest("GET", "/", nil)
+	grants := activePermissions(r)
+	off := r.WithContext(context.WithValue(r.Context(), pluginView{}, registered.without("customer")))
+	disabled := activePermissions(off)
+	seen := map[string]bool{}
+	for _, rt := range customerRoutes {
+		key := rt.grant()
+		if key == "" {
+			continue
+		}
+		if seen[key] || !grants[key] || disabled[key] {
+			t.Fatal("grant registration", key)
+		}
+		seen[key] = true
+		for _, other := range customerRoutes {
+			if other.staffAllowed([]string{key}) != (other == rt) {
+				t.Fatal("grant overlap", key, other)
+			}
+		}
+		for _, role := range []string{"operator", "SuperAdmin"} {
+			if (CustomerIdentity{Role: role}).allows(rt) {
+				t.Fatal("ambient role", rt)
+			}
+		}
+		if rt.Method != "GET" && (CustomerIdentity{Scopes: []string{"customer.self", "customer.read"}}).allows(rt) {
+			t.Fatal("read scope changed data", rt)
+		}
+	}
+	if len(seen) != 38 {
+		t.Fatal(len(seen))
+	}
+}

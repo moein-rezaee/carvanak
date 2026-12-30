@@ -41,6 +41,13 @@ func requestCustomer(h http.HandlerFunc, m, path, body string) (int, any) {
 	}
 	return w.Code, v
 }
+func customerFixturePermissions() []string {
+	var grants []string
+	for _, rt := range customerRoutes {
+		grants = append(grants, rt.Permission)
+	}
+	return grants
+}
 func TestCustomerOracle(t *testing.T) {
 	raw, err := os.ReadFile("testdata/customer.json")
 	if err != nil {
@@ -54,7 +61,7 @@ func TestCustomerOracle(t *testing.T) {
 	if err = json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
 	}
-	h := customerHandler(customerDB(t), CustomerIdentity{Role: "SuperAdmin", VerifiedPhone: "09120000000", Subject: "svc-test", Tenant: "club", Scopes: []string{"customer.self"}})
+	h := customerHandler(customerDB(t), CustomerIdentity{Role: "SuperAdmin", Permissions: customerFixturePermissions(), VerifiedPhone: "09120000000", Subject: "svc-test", Tenant: "club", Scopes: []string{"customer.self"}})
 	ids := map[string]string{}
 	refs := map[string]string{}
 	for i, c := range cases {
@@ -64,6 +71,22 @@ func TestCustomerOracle(t *testing.T) {
 		code, body := requestCustomer(h, c.Method, c.Path, c.Input)
 		if d, ok := body.(map[string]any); ok {
 			delete(d, "traceId")
+			if d["message"] != nil && c.Status == 404 {
+				if d["messageFa"] != d["message"] || d["status"] != float64(404) || d["errorCode"] == nil {
+					t.Error("missing profile error details")
+				}
+				delete(d, "messageFa")
+				delete(d, "status")
+				delete(d, "errorCode")
+			} else if c.Status >= 400 {
+				if d["messageFa"] == nil || d["messageFa"] == "" {
+					t.Errorf("sample %d missing local message", i)
+				}
+				delete(d, "messageFa")
+				if c.Status == 404 && d["detail"] == nil && d["errorCode"] == "not_found" {
+					delete(d, "errorCode")
+				}
+			}
 			if code == 201 && c.Status == 201 {
 				if c.Path == "Me/Customer" {
 					expected := c.Body.(map[string]any)
@@ -90,7 +113,7 @@ func TestCustomerOracle(t *testing.T) {
 
 func TestCustomerFlow(t *testing.T) {
 	db := customerDB(t)
-	admin := customerHandler(db, CustomerIdentity{Role: "operator"})
+	admin := customerHandler(db, CustomerIdentity{Permissions: customerFixturePermissions()})
 	call := func(h http.HandlerFunc, m, path, input string, want int) map[string]any {
 		t.Helper()
 		code, v := requestCustomer(h, m, path, input)
@@ -189,7 +212,7 @@ func TestCustomerPolicies(t *testing.T) {
 		scope, method, path string
 		want                int
 	}{
-		{"customer.read", "GET", "Customer/Paged", 200}, {"customer.read", "POST", "RealCustomer", 400}, {"customer.write", "GET", "Customer/Paged", 403}, {"customer.self", "GET", "Country", 200}, {"customer.self", "GET", "Phone/Paged", 403}, {"customer.self", "GET", "Me/ProfileStatus", 200}, {"none", "GET", "Customer/Debug/Claims", 200},
+		{"customer.read", "GET", "Customer/Paged", 200}, {"customer.read", "POST", "RealCustomer", 403}, {"customer.write", "GET", "Customer/Paged", 403}, {"customer.self", "GET", "Country", 200}, {"customer.self", "GET", "Phone/Paged", 403}, {"customer.self", "GET", "Me/ProfileStatus", 200}, {"none", "GET", "Customer/Debug/Claims", 200},
 	} {
 		h := customerHandler(db, CustomerIdentity{Scopes: []string{tc.scope}})
 		code, _ := requestCustomer(h, tc.method, tc.path, "{}")

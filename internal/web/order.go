@@ -289,7 +289,7 @@ func contractBody(w http.ResponseWriter, r *http.Request, out any, check func(ht
 	}
 	if len(fields) > 0 {
 		requireField(fields, "request")
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return false
 	}
 	return true
@@ -344,7 +344,7 @@ func orderFilter(w http.ResponseWriter, r *http.Request) (order.Filter, bool) {
 		}
 	}
 	if len(fields) > 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return f, false
 	}
 	if f.Page < 1 || f.Size < 0 {

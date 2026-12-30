@@ -36,7 +36,7 @@ func bindBasket(w http.ResponseWriter, r *http.Request, q *basket.Command) bool 
 	fail := func(key, msg string) bool {
 		fields[key] = []string{msg}
 		requireField(fields, "request")
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return false
 	}
 	b := bytes.TrimSpace(raw)
@@ -197,7 +197,7 @@ func bindBasket(w http.ResponseWriter, r *http.Request, q *basket.Command) bool 
 		}
 	}
 	if len(fields) > 0 {
-		customerBinding(w, r, fields)
+		legacyBinding(w, r, fields)
 		return false
 	}
 	return true
