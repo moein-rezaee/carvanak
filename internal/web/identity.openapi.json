@@ -94,7 +94,7 @@
         "security": [],
         "responses": {
           "204": {
-            "description": "Session created. HttpOnly cookie sent automatically.",
+            "description": "Session created. HttpOnly cookie sent automatically. HTTP 204 returns no body.",
             "headers": {
               "Set-Cookie": {
                 "schema": {
@@ -103,9 +103,6 @@
                 "description": "carvanak session cookie. Never copy or paste this value."
               }
             }
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
           },
           "400": {
             "description": "Invalid request or validation failure"
@@ -120,7 +117,7 @@
             "description": "Wait before retrying."
           }
         },
-        "description": "Send X-Carvanak: 1 and Content-Type: application/json. Session cookie is managed by the server.\n\nSet BASE to the trusted shop origin (HTTPS outside localhost). Prepare a private LOGIN_JSON file containing Email and Password. Use a protected cookie jar. A successful login returns 204 and Set-Cookie, not a bearer token.\n\n```bash\n(\n  set -eu\n  umask 077\n  jar=$(mktemp)\n  trap 'rm -f \"$jar\"' EXIT\n  curl -fsS -c \"$jar\" -H 'X-Carvanak: 1' -H 'Content-Type: application/json' --data-binary \"@${LOGIN_JSON:?}\" \"${BASE:?}/login\"\n  curl -fsS -b \"$jar\" \"$BASE/admin/api/sessions\"\n)\n```",
+        "description": "Send X-Carvanak: 1 and Content-Type: application/json. Session cookie is managed by the server.\n\nSet BASE to the trusted HTTPS shop origin. Use a private LOGIN_JSON file (0600) with email and password. A successful login returns 204 and an HttpOnly session cookie. No access token is issued. This example calls the Users directory as an authorized operator and revokes the session on exit.\n\n```bash\n(\n  set -eu\n  umask 077\n  : \"${BASE:?}\"\n  jar=$(mktemp)\n  cleanup() {\n    curl -q -fsS --proto '=https' -b \"$jar\" \\\n      -H 'X-Carvanak: 1' \\\n      -H 'Content-Type: application/json' \\\n      -d '{}' \"$BASE/logout\" >/dev/null || echo 'Check session revocation' >&2\n    rm -f \"$jar\"\n  }\n  trap cleanup EXIT\n  curl -q -fsS --proto '=https' -c \"$jar\" \\\n      -H 'X-Carvanak: 1' \\\n      -H 'Content-Type: application/json' \\\n      --data-binary \"@${LOGIN_JSON:?}\" \\\n      \"${BASE:?}/login\"\n  curl -q -fsS --proto '=https' -b \"$jar\" \\\n      \"$BASE/admin/api/modules/users/members\"\n)\n```",
         "parameters": [
           {
             "in": "header",
@@ -176,10 +173,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
-          },
-          "default": {
-            "description": "Validation, authorization, unavailable resource or service error. Inspect HTTP status and response body."
+            "description": "No content HTTP 204 returns no body."
           },
           "401": {
             "description": "Authentication required"
@@ -1786,7 +1780,26 @@
         ],
         "responses": {
           "200": {
-            "description": "Active owner sessions"
+            "description": "Active owner sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "activeSessions"
+                  ],
+                  "properties": {
+                    "activeSessions": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "example": {
+                  "activeSessions": 2
+                }
+              }
+            }
           },
           "401": {
             "description": "Owner session required"
@@ -1810,7 +1823,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Sign out other owner sessions"
+            "description": "Sign out other owner sessions HTTP 204 returns no body."
           },
           "401": {
             "description": "Owner session required"
@@ -2858,7 +2871,7 @@
         },
         "responses": {
           "204": {
-            "description": "Processed"
+            "description": "Processed HTTP 204 returns no body."
           },
           "400": {
             "description": "Invalid fields"

@@ -598,6 +598,7 @@ async function run() {
       const identityLink = docs
         .getByRole("link", { name: /Identity · Authentication/ })
         .first();
+      await docs.getByText(/H2M · Session with curl/).filter({visible:true}).first().waitFor();
       await identityLink.click();
       const authPage = docs;
       await authPage
@@ -616,6 +617,8 @@ async function run() {
         .getByText("Service authentication", { exact: true })
         .first()
         .waitFor();
+      await authPage.getByText(/M2M · OAuth 2.0 Client Credentials/).filter({visible:true}).first().waitFor();
+      await authPage.locator("pre:visible,code:visible").filter({hasText:"grant_type=client_credentials"}).first().waitFor();
       await p.screenshot({ path: dir + "/identity-" + mode + ".png" });
       await docs
         .getByRole("link", { name: "Users API", exact: true })

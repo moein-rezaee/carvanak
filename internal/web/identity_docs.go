@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"net/http"
+	"strings"
 )
 
 //go:embed identity_services.md
@@ -13,6 +14,25 @@ var serviceGuide string
 // The adapter selected at startup determines capabilities, never a query flag.
 func (a PanelAuth) IntegrationDocs(next http.Handler, sessions identity.Store, renderer DocumentationRenderer) http.Handler {
 	return integrationDocs(next, sessions, renderer, a.redirect != nil)
+}
+
+func authInstructions(view string, external bool) string {
+	switch view {
+	case "iam":
+		return serviceGuide
+	case "service":
+		return "### H2M · Delegated request\nUse the Panel API sign-in flow. The panel generates a new JWT per call. No reusable token is available to curl."
+	}
+	if external {
+		return "### H2M · OIDC\nSign in interactively through /admin. The callback establishes the session. No password grant or public bearer endpoint is available."
+	}
+	var source struct {
+		Paths map[string]map[string]struct{ Description string }
+	}
+	if json.Unmarshal(registered.specs["identity"], &source) != nil {
+		return ""
+	}
+	return "### H2M · Session with curl\n" + source.Paths["/login"]["post"].Description
 }
 
 func identityReference(raw []byte, external, guide, owner bool) ([]byte, error) {
@@ -54,7 +74,7 @@ func identityReference(raw []byte, external, guide, owner bool) ([]byte, error) 
 			}
 		}
 		if owner && registered.serviceProfile("users") != nil {
-			intro += "\n\n" + serviceGuide
+			intro += "\n\n" + authInstructions("panel", external) + "\n\n" + serviceGuide
 		}
 	}
 	d["info"].(map[string]any)["description"] = intro
@@ -72,11 +92,33 @@ func scalarPresentation(doc map[string]json.RawMessage) error {
 	if err := json.Unmarshal(doc["paths"], &paths); err != nil {
 		return err
 	}
+	var responses map[string]any
+	if raw := components["responses"]; raw != nil {
+		if err := json.Unmarshal(raw, &responses); err != nil {
+			return err
+		}
+	}
 	delete(components, "securitySchemes")
 	delete(doc, "security")
 	for _, methods := range paths {
 		for _, op := range methods {
 			delete(op, "security")
+			// Resolve shared responses only in the display copy, after localization.
+			statuses, _ := op["responses"].(map[string]any)
+			for status, value := range statuses {
+				item, _ := value.(map[string]any)
+				ref, _ := item["$ref"].(string)
+				if name, ok := strings.CutPrefix(ref, "#/components/responses/"); ok && responses[name] != nil {
+					statuses[status] = responses[name]
+				}
+			}
+			if _, empty := statuses["204"]; empty {
+				description, _ := op["description"].(string)
+				if !strings.Contains(description, "HTTP 204") {
+					description += "\n\nHTTP 204 returns no body."
+				}
+				op["description"] = description + "\n\n```http\nHTTP/1.1 204 No Content\n```"
+			}
 		}
 	}
 	doc["components"], _ = json.Marshal(components)

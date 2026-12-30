@@ -53,6 +53,33 @@ func TestScalarServiceViews(t *testing.T) {
 		if strings.Count(rendered, "✓") != 1 || !strings.Contains(rendered, "✓ "+label) {
 			t.Fatal(view)
 		}
+		if strings.Contains(rendered, "LOGIN_JSON") != (view == "panel") || strings.Contains(rendered, "grant_type=client_credentials") != (view == "iam") {
+			t.Fatal("incorrect curl guidance", view)
+		}
+		var display struct {
+			Paths map[string]map[string]struct {
+				Responses   map[string]struct{ Content map[string]json.RawMessage }
+				Description string
+			}
+		}
+		if err := json.Unmarshal([]byte(rendered), &display); err != nil {
+			t.Fatal(err)
+		}
+		for path, methods := range display.Paths {
+			for _, op := range methods {
+				for code, response := range op.Responses {
+					if code == "204" {
+						if !strings.Contains(op.Description, "204 No Content") || len(response.Content) > 0 {
+							t.Fatal(path, code)
+						}
+						continue
+					}
+					if len(response.Content) == 0 {
+						t.Fatal(view, path, code)
+					}
+				}
+			}
+		}
 		for _, entry := range userReferenceLabels {
 			if !strings.Contains(rendered, `"summary":"`+entry.name+`"`) || !strings.Contains(rendered, `"tags":["`+entry.group+`"]`) {
 				t.Fatal(entry)

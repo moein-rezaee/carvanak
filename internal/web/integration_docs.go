@@ -266,6 +266,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					description, _ := info["description"].(string)
 					links := "[OpenAPI JSON](" + url + ")"
 					if !staffAuthorized(r) && registered.has("identity") {
+						links += "\n\n" + authInstructions(view, external)
 						links = "[Identity · Authentication](/admin/docs/identity?panel=1&guide=auth&mode=" + mode + ") · " + links
 					}
 					info["description"] = description + "\n\n" + links
