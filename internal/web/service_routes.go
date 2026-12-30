@@ -14,7 +14,7 @@ func MountService(mux *http.ServeMux, module string, bind func(string, string) h
 	routes, _ := registered.plan()
 	for _, route := range routes {
 		if strings.HasPrefix(route.Key, module+".") {
-			mux.Handle(route.Pattern, bind(route.Key, route.Permission))
+			mux.Handle(route.Pattern, bind(route.Key, "owner")) // service delegation remains owner-only
 		}
 	}
 }

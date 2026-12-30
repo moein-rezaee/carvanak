@@ -1,0 +1,558 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AccessManager",
+    "description": "Authentication uses the current panel session. The browser sends the HttpOnly cookie automatically. Writes require X-Carvanak: 1.",
+    "version": "1.0.0"
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "carvanak",
+        "description": "Panel session cookie (HttpOnly). Sent automatically by the browser for same-origin requests."
+      }
+    },
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "messageFa",
+          "errorCode",
+          "traceId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "messageFa": {
+            "type": "string",
+            "description": "Safe Persian message for display. Branch on errorCode."
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RoleInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "scopes"
+        ]
+      },
+      "Role": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "members": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scopes",
+          "members"
+        ]
+      },
+      "Directory": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            }
+          },
+          "available": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "roles",
+          "available"
+        ]
+      },
+      "RoleId": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "responses": {
+      "Problem400": {
+        "description": "Invalid request. Check the request fields and query parameters.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/400",
+              "title": "Invalid request",
+              "status": 400,
+              "detail": "Check the request fields and query parameters.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "validation_error",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem401": {
+        "description": "Authentication required. Sign in with a valid panel session.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/401",
+              "title": "Authentication required",
+              "status": 401,
+              "detail": "Sign in with a valid panel session.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "unauthorized",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem403": {
+        "description": "Access denied. Check permissions, request origin and the X-Carvanak header on writes.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/403",
+              "title": "Access denied",
+              "status": 403,
+              "detail": "Check permissions, request origin and the X-Carvanak header on writes.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "forbidden",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem404": {
+        "description": "Member not found. No member matches this identifier in the current shop.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/404",
+              "title": "Member not found",
+              "status": 404,
+              "detail": "No member matches this identifier in the current shop.",
+              "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+              "errorCode": "not_found",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem409": {
+        "description": "Update conflict. Refresh the member and check the current status and role before retrying.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/409",
+              "title": "Update conflict",
+              "status": 409,
+              "detail": "Refresh the member and check the current status and role before retrying.",
+              "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
+              "errorCode": "conflict",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem500": {
+        "description": "Internal server error. The request could not be completed. Use the trace ID when contacting support.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/500",
+              "title": "Internal server error",
+              "status": 500,
+              "detail": "The request could not be completed. Use the trace ID when contacting support.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "internal_error",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem503": {
+        "description": "Service unavailable. A required service is unavailable.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/503",
+              "title": "Service unavailable",
+              "status": 503,
+              "detail": "A required service is unavailable.",
+              "instance": "/admin/api/modules/users/members",
+              "errorCode": "unavailable",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/admin/api/modules/accessmanager/roles": {
+      "get": {
+        "operationId": "list-roles",
+        "summary": "ListRoles",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "Directory"
+        ],
+        "x-permission": "owner",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
+          "200": {
+            "description": "Roles and active permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Directory"
+                },
+                "example": {
+                  "roles": [
+                    {
+                      "name": "اپراتور",
+                      "scopes": [
+                        "plugin.users.read"
+                      ],
+                      "id": "ea64b36e-b048-4732-9529-045979ed0811",
+                      "members": 1
+                    }
+                  ],
+                  "available": [
+                    "plugin.users.read"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": []
+      },
+      "post": {
+        "operationId": "create-roles",
+        "summary": "CreateRoles",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "RoleInput"
+        ],
+        "x-permission": "owner",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
+          "204": {
+            "description": "Saved without response body",
+            "x-status-only": true
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleInput"
+              },
+              "example": {
+                "name": "اپراتور",
+                "scopes": [
+                  "plugin.users.read"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/api/modules/accessmanager/roles/{id}": {
+      "put": {
+        "operationId": "update-roles",
+        "summary": "UpdateRoles",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "RoleInput"
+        ],
+        "x-permission": "owner",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
+          "204": {
+            "description": "Saved without response body",
+            "x-status-only": true
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleInput"
+              },
+              "example": {
+                "name": "اپراتور",
+                "scopes": [
+                  "plugin.users.read"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete-roles",
+        "summary": "DeleteRoles",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "RoleId"
+        ],
+        "x-permission": "owner",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
+          "204": {
+            "description": "Saved without response body",
+            "x-status-only": true
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RoleId"
+            },
+            "example": "ea64b36e-b048-4732-9529-045979ed0811"
+          },
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

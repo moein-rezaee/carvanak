@@ -18,6 +18,7 @@ type Runtime struct {
 	engine    *Engine
 	store     ArchiveStore
 	public    ed25519.PublicKey
+	legacy    map[string]string
 	contracts map[string][]byte
 	mu        sync.Mutex
 	cache     map[string]*Release
@@ -41,6 +42,14 @@ func (e *Engine) Trust(key []byte, spec map[string][]byte) error {
 	}
 	e.runtime = &Runtime{engine: e, store: store, public: key, contracts: spec, cache: map[string]*Release{}, slots: make(chan struct{}, 4)}
 	return nil
+}
+
+// AllowLegacyOwner pins the exact previous owner-only document during migration.
+func (e *Engine) AllowLegacyOwner(id, digest string) {
+	if e.runtime.legacy == nil {
+		e.runtime.legacy = map[string]string{}
+	}
+	e.runtime.legacy[id] = digest
 }
 func (e *Engine) Close() {
 	if e.runtime != nil {
@@ -108,7 +117,8 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 	}
 	base, bundled := r.engine.packages[m.ID]
 	if bundled {
-		if m.Access == "delegated" || base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) || !bytes.Equal(files[Spec], r.contracts[m.ID]) {
+		legacy := m.Access == "owner" && r.legacy[m.ID] == Digest(files[Spec])
+		if (!legacy && (m.Access != base.Access && m.ABI == ABI || !bytes.Equal(files[Spec], r.contracts[m.ID]))) || base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) {
 			return nil, ErrConflict
 		}
 		if m.ABI != ABI {
@@ -120,8 +130,8 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		}
 	}
 	var index operations
-	if !bundled {
-		index, err = operationIndex(m.Package, files[Spec])
+	if !bundled || m.Access == "delegated" {
+		index, err = indexOperations(m.Package, files[Spec], bundled)
 		if err != nil {
 			return nil, err
 		}

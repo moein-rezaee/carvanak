@@ -582,7 +582,7 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.read",
         "responses": {
           "200": {
             "description": "Members",
@@ -830,7 +830,7 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.read",
         "operationId": "panel-member-details",
         "summary": "View member or owner",
         "tags": [
@@ -894,7 +894,7 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.profile",
         "operationId": "profile-panel-member",
         "summary": "Edit profile and portrait",
         "description": "Use owner as id for the owner and omit status and roleId. Email is read-only. To remove only the portrait send an empty portrait string without name or phone. For staff include current roleId and status.\n\nProfile changes saved. HTTP 204 returns no body.",
@@ -1098,7 +1098,7 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.suspend",
         "operationId": "suspend-panel-member",
         "summary": "Suspend member and revoke sessions",
         "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember deactivated and sessions revoked. HTTP 204 returns no body.",

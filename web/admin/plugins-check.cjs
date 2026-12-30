@@ -31,7 +31,7 @@ async function run() {
     base = "http://" + addr;
     server = spawn(
       binary,
-      ["-addr", addr, "-data", site, "-plugin-key", "bin/users.pub", ...args],
+      ["-addr", addr, "-data", site, "-plugin-key", process.env.CARVANAK_TEST_PUBLIC_KEY || "bin/users.pub", ...args],
       {
         env: { PATH: process.env.PATH, HOME: process.env.HOME },
         stdio: ["ignore", "ignore", "inherit"],
@@ -73,6 +73,13 @@ async function run() {
   }
   try {
     console.log(dir);
+    if(process.argv.includes("--access")){
+      await start("-plugins","-panel","v1","-modules","identity,users,accessmanager")
+      await request("/setup",204,{...credentials,Name:"نمونه",Kind:"physical",Lang:"fa",Unit:"IRT",Code:fs.readFileSync(dir+"/setup.key","utf8").trim()})
+      browser=await require("playwright-core").chromium.launch({executablePath:process.env.CARVANAK_TEST_CHROME})
+      await require("./modules/accessmanager/check.cjs")({browser,base,credentials,dir})
+      return
+    }
     await start("-plugin-api");
     await request("/admin", 404);
     await request("/assets/frame.js", 404);

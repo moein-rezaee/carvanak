@@ -196,6 +196,10 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 				return
 			}
 		}
+		if web.StaffActor(r) != "owner" && (a.ID == "owner" || a.ID == web.StaffActor(r) || a.NextStatus != "") {
+			web.ModuleProblem(w, r, 403)
+			return
+		}
 		if remote != nil {
 			remote(w, r)
 			return

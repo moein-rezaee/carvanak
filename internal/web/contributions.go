@@ -2,6 +2,7 @@ package web
 
 import (
 	"carvanak/internal/identity"
+	"carvanak/internal/shared/plugins"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -124,7 +125,7 @@ func validateContribution(m *module, spec []byte, ids map[string]bool) (err erro
 var allowedMethods = map[string]bool{"get": true, "post": true, "put": true, "patch": true, "delete": true}
 
 func validPermission(id, p string, read bool) bool {
-	return p == "owner" || p == id+".write" || read && p == id+".read"
+	return plugins.ValidGrant(id, p) || p == "owner" || p == id+".write" || read && p == id+".read"
 }
 
 func (r registry) checkVersions() error {
@@ -177,6 +178,16 @@ func (r registry) plan() (routes []operationBinding, migrations []string) {
 	return
 }
 
+func permitted(r *http.Request, id, key string) bool {
+	if !staffAuthorized(r) {
+		return true
+	}
+	if plugins.ValidGrant(id, key) {
+		v := PluginRelease(r.Context(), id)
+		return v != nil && slices.Contains(v.Permissions(), key) && slices.Contains(staffScopes(r), key)
+	}
+	return key != "owner" && granted(staffScopes(r), id, key == id+".write")
+}
 func (r registry) pages(req *http.Request) []adminPage {
 	var result []adminPage
 	for _, m := range r.modules {
@@ -184,11 +195,17 @@ func (r registry) pages(req *http.Request) []adminPage {
 			continue
 		}
 		for _, p := range m.Admin {
-			if staffAuthorized(req) && (p.Permission == "owner" || !granted(staffScopes(req), m.ID, p.Permission == m.ID+".write")) {
+			if !permitted(req, m.ID, p.Permission) {
 				continue
 			}
+			p.Actor = workerID(req)
 			p.Module = m.ID
 			if v := PluginRelease(req.Context(), m.ID); v != nil {
+				if staffAuthorized(req) {
+					p.Grants = strings.Join(slices.DeleteFunc(v.Permissions(), func(k string) bool { return !slices.Contains(staffScopes(req), k) }), " ")
+				} else {
+					p.Grants = "owner"
+				}
 				p.Bundle = v.Digest
 				p.Export = v.Manifest.Export
 			}
@@ -252,7 +269,7 @@ func MountContributions(mux *http.ServeMux, store identity.Store, handlers map[s
 				return
 			}
 
-			if staffAuthorized(r) && (route.Permission == "owner" || !granted(staffScopes(r), id, route.Permission == id+".write")) {
+			if !permitted(r, id, route.Permission) {
 				ModuleProblem(w, r, 403)
 				return
 			}

@@ -49,7 +49,11 @@ func TrustPublisher(e *plugins.Engine, key []byte) error {
 			contracts[m.ID] = spec
 		}
 	}
-	return e.Trust(key, contracts)
+	if err := e.Trust(key, contracts); err != nil {
+		return err
+	}
+	e.AllowLegacyOwner("users", "70e5971467f258dcc06101d1f11d9dde63584b28b6c4bf12ed405eb2609ce36c")
+	return nil
 }
 func DefaultPluginModules() string {
 	var packages []plugins.Package
@@ -125,6 +129,15 @@ func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 }
 func pluginRequest(path string) bool {
 	return strings.HasPrefix(path, "/api/v1/extensions/") || strings.HasPrefix(path, "/api/v1/plugins/assets/")
+}
+func RolePermissions(r *http.Request) []string {
+	keys := slices.Sorted(maps.Keys(activePermissions(r)))
+	for _, m := range currentRegistry(r).modules {
+		if m.Contribution == nil && identity.Delegable(m.ID) {
+			keys = append(keys, m.ID+".read", m.ID+".write")
+		}
+	}
+	return keys
 }
 func activePermissions(r *http.Request) map[string]bool {
 	loaded, _ := r.Context().Value(packageKey{}).(releases)

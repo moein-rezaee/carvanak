@@ -11,10 +11,10 @@ import (
 	"image/jpeg"
 	"io"
 	"log"
-	"maps"
+
 	"net"
 	"net/http"
-	"slices"
+
 	"strings"
 	"sync"
 	"time"
@@ -23,6 +23,7 @@ import (
 type staffKey struct{}
 type workerKey struct{}
 
+func StaffActor(r *http.Request) string { return workerID(r) }
 func workerID(r *http.Request) string {
 	if id, ok := r.Context().Value(workerKey{}).(string); ok {
 		return id
@@ -161,13 +162,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, loca
 				w.WriteHeader(503)
 				return
 			}
-			var scopes []string
-			for _, mod := range currentRegistry(r).modules {
-				if identity.Delegable(mod.ID) {
-					scopes = append(scopes, mod.ID+".read", mod.ID+".write")
-				}
-			}
-			scopes = append(scopes, slices.Sorted(maps.Keys(activePermissions(r)))...)
+			scopes := RolePermissions(r)
 			reply(w, 200, map[string]any{"roles": d.Roles, "members": d.Members, "available": scopes, "events": d.Events})
 			return
 		}
@@ -303,7 +298,7 @@ func PluginAPIAccess(m *http.ServeMux, team identity.Team, policy identity.Staff
 func sessionAccess(m *http.ServeMux, team identity.Team, policy identity.StaffPolicy, rules *http.ServeMux) http.Handler {
 	access := identity.StaffAccessService{Membership: team, Policy: policy}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if rules == nil && !pluginRequest(r.URL.Path) {
+		if rules == nil && !pluginRequest(r.URL.Path) && !strings.HasPrefix(r.URL.Path, "/admin/api/modules/") {
 			m.ServeHTTP(w, r)
 			return
 		}

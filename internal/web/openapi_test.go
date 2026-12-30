@@ -76,6 +76,12 @@ func TestModuleOpenAPICoverage(t *testing.T) {
 	add("users", "GET", "/admin/api/modules/users/members/{id}")
 	add("users", "GET", "/admin/api/modules/users/assignable-roles")
 	add("users", "GET", "/admin/api/modules/users/members")
+	for _, method := range []string{"GET", "POST"} {
+		add("accessmanager", method, "/admin/api/modules/accessmanager/roles")
+	}
+	for _, method := range []string{"PUT", "DELETE"} {
+		add("accessmanager", method, "/admin/api/modules/accessmanager/roles/{id}")
+	}
 	n := 0
 	for _, m := range registered.modules {
 		var doc struct {

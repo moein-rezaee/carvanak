@@ -1,0 +1,47 @@
+{
+  "id": "accessmanager",
+  "format": 2,
+  "fa": "مدیریت دسترسی",
+  "en": "Access Manager",
+  "guideFa": "مدیریت نقش‌ها و مجوزهای فروشگاه",
+  "guideEn": "Manage roles and permissions",
+  "document": "docs/modules/accessmanager.md",
+  "openapi": "accessmanager.openapi.json",
+  "admin": [
+    {
+      "anchor": "accessmanager",
+      "fa": "نقش‌ها و دسترسی‌ها",
+      "en": "Roles and permissions",
+      "groupFa": "مدیریت دسترسی",
+      "groupEn": "Access management",
+      "icon": "shield-check",
+      "order": 2,
+      "permission": "owner"
+    }
+  ],
+  "contribution": {
+    "version": "1.0.0",
+    "migrations": [],
+    "optional": [],
+    "entities": [
+      {
+        "tag": "Directory",
+        "schema": "Directory",
+        "guide": "roles"
+      },
+      {
+        "tag": "RoleId",
+        "schema": "RoleId",
+        "guide": "roles"
+      },
+      {
+        "tag": "RoleInput",
+        "schema": "RoleInput",
+        "guide": "roles"
+      }
+    ]
+  },
+  "requires": [
+    "identity"
+  ]
+}

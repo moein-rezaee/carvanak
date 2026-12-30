@@ -104,7 +104,7 @@ func TestModuleFreshThenEnable(t *testing.T) {
 			defer d.Close()
 			for _, id := range off {
 				var count int
-				if e = d.QueryRow("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name GLOB ?", id+"_*").Scan(&count); e != nil || (count == 0) != (id == "users") { // users reads IAM and must not create parallel tables.
+				if e = d.QueryRow("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name GLOB ?", id+"_*").Scan(&count); e != nil || (count == 0) != (id == "users" || id == "accessmanager") { // IAM consumers read IAM and must not create parallel tables.
 					t.Fatal(id, count, e)
 				}
 			}

@@ -3,8 +3,8 @@
   "format": 2,
   "fa": "کاربران",
   "en": "Users",
-  "guideFa": "فهرست اعضای پنل برای مالک",
-  "guideEn": "Owner-only panel directory",
+  "guideFa": "فهرست اعضای پنل براساس مجوز نقش",
+  "guideEn": "Panel directory by permission",
   "document": "docs/modules/users.md",
   "openapi": "users.openapi.json",
   "admin": [
@@ -16,12 +16,14 @@
       "groupEn": "Access management",
       "icon": "users",
       "order": 1,
-      "permission": "owner"
+      "permission": "plugin.users.read"
     }
   ],
   "contribution": {
     "version": "1.0.0",
-    "serviceDocs": { "directoryOperation": "list-members" },
+    "serviceDocs": {
+      "directoryOperation": "list-members"
+    },
     "migrations": [],
     "optional": [],
     "entities": [

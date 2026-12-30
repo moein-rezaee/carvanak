@@ -12,12 +12,15 @@ export function checkManifests(
 ) {
   const web = root + "internal/web/",
     admin = root + "web/admin/";
+  const anchors = new Set();
   const pages = new Set(),
     ids = new Set();
   const sprite = fs.readFileSync(web + "assets/navigation.svg", "utf8");
   for (const file of fs.readdirSync(web + "modules")) {
     const m = JSON.parse(fs.readFileSync(web + "modules/" + file));
     for (const page of m.admin) {
+      assert.ok(!anchors.has(page.anchor), "duplicate page "+page.anchor);
+      anchors.add(page.anchor);
       const entry = entryPath(m, page.anchor);
       assert.ok(fs.existsSync(admin + entry), entry);
       assert.ok(!pages.has(entry), entry);

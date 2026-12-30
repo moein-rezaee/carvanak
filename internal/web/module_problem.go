@@ -1,6 +1,9 @@
 package web
 
-import "net/http"
+import (
+	"net/http"
+	"strings"
+)
 
 // ModuleProblem renders the Users boundary without reflecting submitted values.
 func ModuleProblem(w http.ResponseWriter, r *http.Request, status int) {
@@ -25,7 +28,11 @@ func moduleProblemResponse(w http.ResponseWriter, r *http.Request, status int, s
 	locale := coreCatalog.Resolve(r.Header.Get("Accept-Language"), pilotLanguages.Base, pilotLanguages.Enabled)
 	tag := locale.Tag.String()
 	languageHeaders(w, tag)
-	catalog := registered.messagesFor("users")
+	id := "users"
+	if path, ok := strings.CutPrefix(r.URL.Path, "/admin/api/modules/"); ok {
+		id, _, _ = strings.Cut(path, "/")
+	}
+	catalog := registered.messagesFor(id)
 	title, detail := localizedProblem(catalog, tag, scope, code)
 	persian := detail
 	if tag != "fa" {

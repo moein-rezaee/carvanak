@@ -9,8 +9,8 @@ done
 grep -q '^FROM scratch$' Dockerfile
 grep -q '^ENTRYPOINT .*"/carvanak"' Dockerfile
 if grep -Ei '^(FROM .*node|RUN .*npm|CMD )' Dockerfile; then exit 1; fi
-if go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/users | grep -E '^(carvanak/|database/|net/|modernc.org/|github.com/)'; then
-  echo 'Users must consume IAM through its own port'
+if go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/users ./internal/accessmanager | grep -E '^(carvanak/|database/|net/|modernc.org/|github.com/)'; then
+  echo 'Users and AccessManager must consume IAM through its own port'
   exit 1
 fi
 imports=$(go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/shared/plugins ./internal/identity)

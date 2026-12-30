@@ -70,7 +70,16 @@ const operations = {
   role: [t("تغییر نقش", "Change role"), "shield-check", "primary"],
   password: [t("تغییر رمز", "Change password"), "rotate-ccw", "warning"],
 };
+const meta = document.querySelector('template[data-module="users"]')?.dataset;
+const delegated = Boolean(meta?.bundle && meta.actor && meta.actor !== "owner");
+const permissions = meta?.permissions?.split(" ") || [];
 function actions(row) {
+  if (delegated) {
+    if (row.id === "owner" || row.id === meta.actor) return [];
+    return ["profile", ...(row.status === "active" ? ["suspend"] : [])].filter(
+      (op) => permissions.includes("plugin.users." + op),
+    );
+  }
   const items = ["profile"];
   if (row.id === "owner") return items;
   if (row.status !== "pending") items.push("password");
@@ -153,6 +162,7 @@ const needsRole = computed(() =>
 );
 const canToggle = computed(
   () =>
+    !delegated &&
     !owner.value &&
     (profile.value.status === "active" ||
       (profile.value.status === "disabled" &&
@@ -372,7 +382,11 @@ async function load({ page, size, search, sort, filters }, signal) {
     storage-key="users-directory"
     :features="{
       filters: true,
-      actions: true,
+      actions:
+        !delegated ||
+        permissions.some((p) =>
+          ['plugin.users.profile', 'plugin.users.suspend'].includes(p),
+        ),
       hide: true,
       pin: true,
       reorder: true,
@@ -383,7 +397,7 @@ async function load({ page, size, search, sort, filters }, signal) {
     :load-page="loader"
     @open="show($event)"
   >
-    <template #toolbar>
+    <template v-if="!delegated" #toolbar>
       <Button
         variant="soft"
         :tone="intents.create.tone"

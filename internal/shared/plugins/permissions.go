@@ -14,7 +14,17 @@ type operation struct {
 }
 type operations map[string]map[string]operation
 
+func ValidGrant(id, key string) bool {
+	action, ok := strings.CutPrefix(key, "plugin."+id+".")
+	return ok && idPattern.MatchString(action) && len(action) <= 64
+}
+
 func operationIndex(p Package, raw []byte) (operations, error) {
+	return indexOperations(p, raw, false)
+}
+
+// Only contracts pinned by the host can use legacy operation identifiers.
+func indexOperations(p Package, raw []byte, bundled bool) (operations, error) {
 	var doc struct{ Paths operations }
 	if json.Unmarshal(raw, &doc) != nil || len(doc.Paths) == 0 {
 		return nil, ErrInvalid
@@ -28,15 +38,14 @@ func operationIndex(p Package, raw []byte) (operations, error) {
 				methods[method] = op
 				continue
 			}
-			if p.Access != "delegated" || !symbol.MatchString(op.ID) || seen[op.ID] {
+			if p.Access != "delegated" || (!symbol.MatchString(op.ID) && !(bundled && idPattern.MatchString(op.ID))) || seen[op.ID] {
 				return nil, ErrInvalid
 			}
 			seen[op.ID] = true
 			if op.Permission == "owner" {
 				continue
 			}
-			action, ok := strings.CutPrefix(op.Permission, "plugin."+p.ID+".")
-			if !ok || !idPattern.MatchString(action) || len(action) > 64 {
+			if !ValidGrant(p.ID, op.Permission) {
 				return nil, ErrInvalid
 			}
 			delegated = true

@@ -6,9 +6,12 @@ trap 'rm -r "$work"' EXIT
 cli="$work/carvanak"
 go build -o "$cli" ./cmd/dev/carvanak
 "$cli" doctor
+node --input-type=module -e 'import {checkManifests} from "./web/admin/manifest.mjs"; checkManifests()'
+if "$cli" plugin create "$work/users"; then exit 1; fi
+test ! -e "$work/users"
 "$cli" keygen "$work/test.seed"
 "$cli" plugin create "$work/third-example"
-for src in packaging/users packaging/counter "$work/third-example"; do
+for src in packaging/users packaging/accessmanager packaging/counter "$work/third-example"; do
   name=$(basename "$src")
   "$cli" plugin validate "$src"
   "$cli" docs validate "$src"

@@ -5,13 +5,14 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/google/uuid"
 )
 
 // Delegable excludes owner-only modules. The caller supplies the installation's active module set.
 func Delegable(id string) bool {
-	return id != "" && id != "identity" && id != "integration" && id != "theme" && id != "users"
+	return id != "" && id != "identity" && id != "integration" && id != "theme" && id != "users" && id != "accessmanager"
 }
 
 // Allows evaluates a staff grant for an already enabled module. Write implies read.
@@ -51,13 +52,18 @@ func prepareRole(v *Role, remove bool) bool {
 	if v.ID == "" && !remove {
 		v.ID = uuid.NewString()
 	}
-	return v.ID != UnassignedRole && uuid.Validate(v.ID) == nil && !strings.EqualFold(v.Name, "SuperAdmin") && !strings.EqualFold(v.Name, "owner") && v.Name != "" && len(v.Name) <= 150 && len(v.Scopes) > 0 && len(v.Scopes) <= 64
+	return v.ID != UnassignedRole && uuid.Validate(v.ID) == nil && !strings.EqualFold(v.Name, "SuperAdmin") && !strings.EqualFold(v.Name, "owner") && v.Name != "" && (remove || (v.Name != "بدون دسترسی" && strings.IndexFunc(v.Name, unicode.IsControl) < 0)) && len(v.Name) <= 150 && len(v.Scopes) > 0 && len(v.Scopes) <= 64
 }
 
 // validGrants preserves an existing grant while a module is disabled but
 // never allows a new grant to be assigned to that module.
 func validGrants(requested, existing []string, enabled func(string) bool, permissions map[string]bool) bool {
+	seen := map[string]bool{}
 	for _, scope := range requested {
+		if seen[scope] {
+			return false
+		}
+		seen[scope] = true
 		if strings.HasPrefix(scope, "plugin.") && strings.Count(scope, ".") == 2 && (permissions[scope] || slices.Contains(existing, scope)) {
 			continue
 		}
@@ -82,6 +88,14 @@ func ManageRoleWithPermissions(ctx context.Context, store RoleStore, role Role, 
 	prior, err := store.RoleByID(ctx, role.ID)
 	if err != nil {
 		return ErrDirectoryUnavailable
+	}
+	return SaveRoleSnapshot(ctx, store, role, remove, prior, enabled, permissions)
+}
+
+// SaveRoleSnapshot validates edits against the same snapshot used for the write.
+func SaveRoleSnapshot(ctx context.Context, store RoleStore, role Role, remove bool, prior *Role, enabled func(string) bool, permissions map[string]bool) error {
+	if !prepareRole(&role, remove) {
+		return Invalid
 	}
 	var previous []string
 	if prior != nil {

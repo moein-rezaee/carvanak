@@ -33,3 +33,13 @@ src="$work/hello-shop"
 ## پذیرش
 
 `sh packaging/check-cli.sh` سه بسته را با یک مسیر می‌سازد، سند داخل هر ZIP را با خروجی ابزار مقایسه می‌کند و برای وابستگی غایب نبود ZIP را می‌سنجد. آزمون دو فروشگاه با شمارندهٔ امضاشده نیز در همین فرمان اجرا می‌شود. به پایلوت دست نمی‌زند. `bin/go.mod` مرز خروجی‌های محلی است تا فایل‌های کش و ساخت وارد آزمون ماژول اصلی نشوند. هنگام پاک‌سازی bin آن را نگه دارید.
+
+### کنترل پیش از تولید
+
+از درون مخزن اجرا کنید. قبل از plugin create، [قاعدهٔ استفادهٔ مجدد](module-manifest.md) را اجرا کنید. برخورد با شناسه یا صفحهٔ موجود باید پیش از نوشتن فایل متوقف شود. آزمون منفی در packaging/check-cli.sh اجرا می‌شود. تشخیص هم‌پوشانی مسئولیت‌ها با نام متفاوت نیازمند بررسی قراردادهاست. برای بسته‌های موجود از plugin pack استفاده کنید.
+
+```sh
+make cli
+bin/dev/carvanak plugin pack packaging/users "$SIGNING_SEED_PATH" "$OUT/users.zip"
+bin/dev/carvanak plugin pack packaging/accessmanager "$SIGNING_SEED_PATH" "$OUT/accessmanager.zip"
+```

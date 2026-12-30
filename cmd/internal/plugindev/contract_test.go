@@ -77,3 +77,15 @@ func TestOfflineSigning(t *testing.T) {
 		t.Fatal("accepted malformed seed")
 	}
 }
+
+func TestReuseExistingSources(t *testing.T) {
+	for _, id := range []string{"users", "team", "catalog", "counter", "accessmanager"} {
+		dest := filepath.Join(t.TempDir(), id)
+		if Create(dest) == nil {
+			t.Fatalf("generated duplicate %s", id)
+		}
+		if _, err := os.Stat(dest); !os.IsNotExist(err) {
+			t.Fatal("created output before validation")
+		}
+	}
+}
