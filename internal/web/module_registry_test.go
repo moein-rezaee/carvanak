@@ -128,6 +128,17 @@ func TestModuleRoutes(t *testing.T) {
 		if get(base+"/openapi.json", true, 200) != string(registered.specs[m.ID]) {
 			t.Fatal(m.ID)
 		}
+		for _, mode := range []string{"light", "dark"} {
+			rendered := get(base+"/openapi.json?reference="+mode, true, 200)
+			for _, sample := range []string{"LOGIN_JSON", "grant_type=client_credentials", "--netrc-file", "curl -q"} {
+				if strings.Contains(rendered, sample) {
+					t.Fatalf("%s leaked authentication sample %s", m.ID, sample)
+				}
+			}
+			if m.ID != "identity" && registered.has("identity") && !strings.Contains(rendered, "Identity · Authentication") {
+				t.Fatalf("%s missing Identity link", m.ID)
+			}
+		}
 		if !strings.Contains(get(base, true, 200), base+"/reference.js") {
 			t.Fatal(m.ID)
 		}

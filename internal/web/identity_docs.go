@@ -16,24 +16,8 @@ func (a PanelAuth) IntegrationDocs(next http.Handler, sessions identity.Store, r
 	return integrationDocs(next, sessions, renderer, a.redirect != nil)
 }
 
-func authInstructions(view string, external bool) string {
-	switch view {
-	case "iam":
-		return serviceGuide
-	case "service":
-		return "### H2M · Delegated request\nUse the Panel API sign-in flow. The panel generates a new JWT per call. No reusable token is available to curl."
-	}
-	if external {
-		return "### H2M · OIDC\nSign in interactively through /admin. The callback establishes the session. No password grant or public bearer endpoint is available."
-	}
-	var source struct {
-		Paths map[string]map[string]struct{ Description string }
-	}
-	if json.Unmarshal(registered.specs["identity"], &source) != nil {
-		return ""
-	}
-	return "### H2M · Session with curl\n" + source.Paths["/login"]["post"].Description
-}
+//go:embed identity_session.md
+var sessionGuide string
 
 func identityReference(raw []byte, external, guide, owner bool) ([]byte, error) {
 	var d map[string]any
@@ -73,8 +57,11 @@ func identityReference(raw []byte, external, guide, owner bool) ([]byte, error) 
 				delete(schemes, key)
 			}
 		}
+		if owner && !external {
+			intro += "\n\n" + sessionGuide
+		}
 		if owner && registered.serviceProfile("users") != nil {
-			intro += "\n\n" + authInstructions("panel", external) + "\n\n" + serviceGuide
+			intro += "\n\n" + serviceGuide
 		}
 	}
 	d["info"].(map[string]any)["description"] = intro

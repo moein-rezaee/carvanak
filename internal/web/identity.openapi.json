@@ -121,7 +121,7 @@
             "x-status-only": true
           }
         },
-        "description": "Send X-Carvanak: 1 and Content-Type: application/json. Session cookie is managed by the server.\n\nSet BASE to the trusted HTTPS shop origin. Use a private LOGIN_JSON file (0600) with email and password. A successful login returns 204 and an HttpOnly session cookie. No access token is issued. This example calls the Users directory as an authorized operator and revokes the session on exit.\n\n```bash\n(\n  set -eu\n  umask 077\n  : \"${BASE:?}\"\n  jar=$(mktemp)\n  cleanup() {\n    curl -q -fsS --proto '=https' -b \"$jar\" \\\n      -H 'X-Carvanak: 1' \\\n      -H 'Content-Type: application/json' \\\n      -d '{}' \"$BASE/logout\" >/dev/null || echo 'Check session revocation' >&2\n    rm -f \"$jar\"\n  }\n  trap cleanup EXIT\n  curl -q -fsS --proto '=https' -c \"$jar\" \\\n      -H 'X-Carvanak: 1' \\\n      -H 'Content-Type: application/json' \\\n      --data-binary \"@${LOGIN_JSON:?}\" \\\n      \"${BASE:?}/login\"\n  curl -q -fsS --proto '=https' -b \"$jar\" \\\n      \"$BASE/admin/api/modules/users/members\"\n)\n```",
+        "description": "Send X-Carvanak: 1 and Content-Type: application/json. Session cookie is managed by the server.",
         "parameters": [
           {
             "in": "header",

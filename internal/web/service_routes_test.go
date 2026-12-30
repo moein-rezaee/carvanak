@@ -53,7 +53,7 @@ func TestScalarServiceViews(t *testing.T) {
 		if strings.Count(rendered, "✓") != 1 || !strings.Contains(rendered, "✓ "+label) {
 			t.Fatal(view)
 		}
-		if strings.Contains(rendered, "LOGIN_JSON") != (view == "panel") || strings.Contains(rendered, "grant_type=client_credentials") != (view == "iam") {
+		if strings.Contains(rendered, "curl -") || strings.Contains(rendered, "LOGIN_JSON") || strings.Contains(rendered, "grant_type=client_credentials") || !strings.Contains(rendered, "Identity · Authentication") {
 			t.Fatal("incorrect curl guidance", view)
 		}
 		var display struct {

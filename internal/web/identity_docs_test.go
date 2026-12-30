@@ -31,7 +31,7 @@ func TestIdentityDocumentationModes(t *testing.T) {
 			if strings.Contains(spec.Info.Description, "client_credentials") != owner {
 				t.Fatal("service instructions visibility")
 			}
-			if strings.Contains(string(raw), "LOGIN_JSON") == external {
+			if strings.Contains(string(raw), "LOGIN_JSON") != (owner && !external) {
 				t.Fatal("local curl visibility")
 			}
 			if external && strings.Contains(string(raw), "/login") {

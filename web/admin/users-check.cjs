@@ -598,7 +598,11 @@ async function run() {
       const identityLink = docs
         .getByRole("link", { name: /Identity · Authentication/ })
         .first();
-      await docs.getByText(/H2M · Session with curl/).filter({visible:true}).first().waitFor();
+      async function checkGuideLink() {
+        await identityLink.waitFor();
+        assert.equal(await docs.getByText(/LOGIN_JSON|grant_type=client_credentials|H2M · Session with curl/).count(), 0);
+      }
+      await checkGuideLink();
       async function checkStatus(label, status, expected) {
         await docs.getByText(label,{exact:true}).first().evaluate(n=>n.click());
         const op = docs.locator(".section").filter({has: docs.getByText(label,{exact:true})}).filter({has: docs.locator(".response-card")}).first();
@@ -627,6 +631,7 @@ async function run() {
         .getByText("Service authentication", { exact: true })
         .first()
         .waitFor();
+      await authPage.locator("pre:visible,code:visible").filter({hasText:"LOGIN_JSON"}).first().waitFor();
       await authPage.getByText(/M2M · OAuth 2.0 Client Credentials/).filter({visible:true}).first().waitFor();
       await authPage.locator("pre:visible,code:visible").filter({hasText:"grant_type=client_credentials"}).first().waitFor();
       await p.screenshot({ path: dir + "/identity-" + mode + ".png" });
@@ -701,6 +706,7 @@ async function run() {
           )
           .first()
           .waitFor({ state: "attached", timeout: 5000 });
+        await checkGuideLink();
         if (view !== "panel") {
           const response = await p.request.get(
             "/admin/docs/users/openapi.json?view=" + view,

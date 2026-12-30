@@ -99,7 +99,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			styles = ""
 			mode = "true"
 		}
-		if staffAuthorized(r) && id == "users" {
+		if id != "identity" && (staffAuthorized(r) || registered.serviceProfile(id) == nil) {
 			url += "?reference=" + theme
 		}
 		if r.URL.Query().Get("panel") == "1" {
@@ -213,7 +213,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 				languageHeaders(w, pilotLanguages.Base)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			if mode := r.URL.Query().Get("reference"); (mode == "dark" || mode == "light") && registered.serviceProfile(id) != nil {
+			if mode := r.URL.Query().Get("reference"); (mode == "dark" || mode == "light") && id != "identity" {
 				var doc map[string]json.RawMessage
 				var info map[string]any
 				if json.Unmarshal(spec, &doc) != nil || json.Unmarshal(doc["info"], &info) != nil {
@@ -238,7 +238,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					doc["paths"], _ = json.Marshal(paths)
 					doc["tags"] = json.RawMessage(`[{"name":"Members"},{"name":"AccountStatus"},{"name":"Access"}]`)
 				}
-				if !staffAuthorized(r) {
+				if !staffAuthorized(r) && registered.serviceProfile(id) != nil {
 					base := "/admin/docs/" + id + "?panel=1&mode=" + mode + "&view="
 					active := r.URL.Query().Get("view")
 					if active == "" {
@@ -255,23 +255,24 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					description, _ := info["description"].(string)
 					info["description"] = "### Authenticate  \n" + strings.Join(links, "　·　") + "\n\n" + description
 				}
-				if id == "users" {
+				var resources []string
+				if !staffAuthorized(r) && registered.has("identity") {
+					resources = append(resources, "[Identity · Authentication](/admin/docs/identity?panel=1&guide=auth&mode="+mode+")")
+				}
+				if registered.serviceProfile(id) != nil {
 					if scalarPresentation(doc) != nil {
 						w.WriteHeader(500)
 						return
 					}
-					view := r.URL.Query().Get("view")
 					url := "/admin/docs/" + id + "/openapi.json"
-					if view == "service" || view == "iam" {
+					if view := r.URL.Query().Get("view"); view == "service" || view == "iam" {
 						url += "?view=" + view
 					}
+					resources = append(resources, "[OpenAPI JSON]("+url+")")
+				}
+				if len(resources) > 0 {
 					description, _ := info["description"].(string)
-					links := "[OpenAPI JSON](" + url + ")"
-					if !staffAuthorized(r) && registered.has("identity") {
-						links += "\n\n" + authInstructions(view, external)
-						links = "[Identity · Authentication](/admin/docs/identity?panel=1&guide=auth&mode=" + mode + ") · " + links
-					}
-					info["description"] = description + "\n\n" + links
+					info["description"] = strings.TrimSpace(description + "\n\n" + strings.Join(resources, " · "))
 				}
 				doc["info"], _ = json.Marshal(info)
 				spec, _ = json.Marshal(doc)
