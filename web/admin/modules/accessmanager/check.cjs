@@ -165,8 +165,29 @@ module.exports=async({browser,base,credentials,dir})=>{
  const patch={roleId:row.id,status:"active",name:"مریم رضایی",phone:"09122223345"}
  await call(staff,users+"/"+operator.id,403,"PATCH",patch)
  await call(staff,users+"/"+target.id,204,"PATCH",patch)
+ // All delegable scopes together still exclude account lifecycle and credentials.
+ await call(p,rolePath,204,"PUT",{name:"اپراتور",scopes:[read,profile,"plugin.users.suspend"]})
+ const member=users+"/"+target.id
+ const state={roleId:row.id,status:"active"}
+ const delegatedDoc=await call(staff,"/admin/docs/users/openapi.json",200)
+ assert.deepEqual(Object.keys(delegatedDoc.paths).sort(),[users,users+"/{id}",users+"/{id}/suspend"])
+ assert.equal(delegatedDoc.paths[users].post,undefined)
+ await call(staff,users.replace("/members","/assignable-roles"),403)
+ await call(staff,users,403,"POST",{})
+ for(const action of ["approve","activate","role","password"])
+   await call(staff,member+"/"+action,403,"POST",{...state,nextRole:row.id})
+ await call(staff,member,403,"PATCH",{...patch,nextStatus:"disabled"})
+ await call(staff,member,400,"PATCH",{...patch,actor:"owner"})
+ for(const id of ["owner",operator.id]) await call(staff,users+"/"+id+"/suspend",403,"POST",state)
+ await call(staff,member+"/suspend",204,"POST",state)
+ const events=(await call(p,"/admin/api/team",200)).events
+ for(const action of ["profile","suspend"])
+   assert.equal(events.find(e=>e.operation==="users."+action+" "+target.id)?.actor,operator.id)
+ await call(staff,member,403,"PATCH",{...patch,status:"disabled",nextStatus:"active"})
+ await call(p,member+"/activate",204,"POST",{roleId:row.id,status:"disabled",nextRole:row.id})
  await call(p,rolePath,204,"PUT",{name:"اپراتور",scopes:[read]})
  await call(staff,users+"/"+target.id,403,"PATCH",patch)
+ await call(staff,member+"/suspend",403,"POST",state)
  await p.goto("/admin#plugins")
  for(const action of ["disable","uninstall"]){
  await p.locator('[data-package="accessmanager"] [data-command="'+action+'"]').click()

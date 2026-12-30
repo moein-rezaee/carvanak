@@ -12,6 +12,7 @@ import (
 )
 
 type StaffAction struct {
+	Actor                          string `json:"-"` // Authenticated principal, never a request field.
 	Portrait                       *[]byte
 	ID, Action, Status, NextStatus string
 	RoleID, NextRole               string

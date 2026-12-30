@@ -126,7 +126,7 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 }
 func parseAction(store panelWriter, action string, remote http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		a := identity.StaffAction{Action: action, ID: r.PathValue("id")}
+		a := identity.StaffAction{Actor: web.StaffActor(r), Action: action, ID: r.PathValue("id")}
 		fields := map[string]*string{"status": &a.Status, "roleId": &a.RoleID}
 		var newUser identity.NewPanelMember
 		switch action {
@@ -196,7 +196,10 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 				return
 			}
 		}
-		if web.StaffActor(r) != "owner" && (a.ID == "owner" || a.ID == web.StaffActor(r) || a.NextStatus != "") {
+		// Even a widened route grant must not delegate account provisioning,
+		// credential resets, role assignment or embedded status changes.
+		if a.Actor != "owner" && (a.Actor == "" || (action != "profile" && action != "suspend") ||
+			a.ID == "owner" || a.ID == a.Actor || a.NextStatus != "") {
 			web.ModuleProblem(w, r, 403)
 			return
 		}

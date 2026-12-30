@@ -367,7 +367,7 @@ func (d DB) ApplyStaffAction(ctx context.Context, a identity.StaffAction, secret
 				if a.NextStatus == "active" {
 					event = "activate"
 				}
-				_, e = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users."+event+" "+a.ID)
+				_, e = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", a.Actor, "users."+event+" "+a.ID)
 			}
 		}
 	case "password":
@@ -389,7 +389,7 @@ func (d DB) ApplyStaffAction(ctx context.Context, a identity.StaffAction, secret
 	if e != nil {
 		return e
 	}
-	if _, e = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users."+a.Action+" "+a.ID); e != nil {
+	if _, e = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", a.Actor, "users."+a.Action+" "+a.ID); e != nil {
 		return e
 	}
 	if a.Action == "profile" && a.NextStatus == "" {
@@ -437,7 +437,7 @@ func (d DB) RemovePanelPortrait(ctx context.Context, a identity.StaffAction) err
 	if _, err = tx.ExecContext(ctx, "DELETE FROM identity_portraits WHERE actor=?", a.ID); err != nil {
 		return err
 	}
-	if _, err = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users.remove-portrait "+a.ID); err != nil {
+	if _, err = tx.ExecContext(ctx, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", a.Actor, "users.remove-portrait "+a.ID); err != nil {
 		return err
 	}
 	return tx.Commit()
