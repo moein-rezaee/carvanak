@@ -38,6 +38,19 @@ func indexOperations(p Package, raw []byte, bundled bool) (operations, error) {
 				methods[method] = op
 				continue
 			}
+			if bundled && p.Headless && op.ID != "" && !seen[op.ID] {
+				seen[op.ID] = true
+				if op.Permission == "public" || op.Permission == "authenticated" || op.Permission == p.ID+".self" {
+					op.Permission = ""
+					methods[method] = op
+					continue
+				}
+				if !ValidGrant(p.ID, op.Permission) {
+					return nil, ErrInvalid
+				}
+				delegated = true
+				continue
+			}
 			if p.Access != "delegated" || (!symbol.MatchString(op.ID) && !(bundled && idPattern.MatchString(op.ID))) || seen[op.ID] {
 				return nil, ErrInvalid
 			}

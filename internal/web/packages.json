@@ -28,5 +28,20 @@
     "license": "free",
     "access": "owner",
     "export": "CarvanakAccessManager"
+  },
+  {
+    "id": "customer",
+    "version": "1.0.0",
+    "modules": [
+      "customer"
+    ],
+    "requires": [
+      "identity"
+    ],
+    "title": "مشتریان",
+    "english": "Customers",
+    "license": "free",
+    "access": "delegated",
+    "headless": true
   }
 ]

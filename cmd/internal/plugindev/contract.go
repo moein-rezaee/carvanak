@@ -101,6 +101,12 @@ func Load(dir string) (Project, error) {
 	if err = checkSpec(m, p.API, p.Host != "", p.Checks); err != nil {
 		return p, err
 	}
+	if m.Headless {
+		if p.Host == "" || p.Vue != "" || len(p.Checks) > 0 || len(p.Initial) > 0 {
+			return p, fmt.Errorf("headless requires a pinned host only")
+		}
+		return p, nil
+	}
 	inputs := []string{filepath.Join(dir, "main.go")}
 	if p.Vue != "" {
 		inputs = append(inputs, filepath.Join("web/admin", p.Vue))
@@ -142,6 +148,9 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 	if !strings.HasPrefix(d.OpenAPI, "3.") || d.Info.Version != m.Version || d.Info.Title == "" || len(d.Paths) == 0 {
 		return fmt.Errorf("invalid OpenAPI metadata or version mismatch")
 	}
+	if m.Headless && !host {
+		return fmt.Errorf("unbound headless package")
+	}
 	if !host && !plugins.ValidOperations(m, raw) {
 		return fmt.Errorf("invalid extension routes, summary or response")
 	}
@@ -152,6 +161,13 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 		}
 		for method, op := range ops {
 			id := op.OperationID
+			if m.Headless {
+				if id == "" || ids[id] || op.Summary == "" || op.Permission == "" {
+					return fmt.Errorf("invalid headless operation")
+				}
+				ids[id] = true
+				continue
+			}
 			if strings.TrimSpace(id) == "" || ids[id] || op.Summary == "" || m.Access == "owner" && op.Permission != "" && op.Permission != m.Access || m.Access == "delegated" && op.Permission != "owner" && !plugins.ValidGrant(m.ID, op.Permission) {
 				return fmt.Errorf("%s %s: invalid operation or permission %q", method, path, id)
 			}

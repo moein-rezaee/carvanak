@@ -67,7 +67,9 @@ func (e *Engine) AllowLegacyOwner(id, digest string) {
 func (e *Engine) Close() {
 	if e.runtime != nil {
 		for _, v := range e.runtime.cache {
-			v.runtime.Close(context.Background())
+			if v.runtime != nil {
+				v.runtime.Close(context.Background())
+			}
 		}
 	}
 }
@@ -129,6 +131,9 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		return nil, ErrForbidden
 	}
 	base, bundled := r.engine.packages[m.ID]
+	if m.Headless != base.Headless || m.Headless && (!bundled || m.ABI != ABI || !bytes.Equal(files[Spec], r.contracts[m.ID])) {
+		return nil, ErrConflict
+	}
 	if bundled {
 		legacy := m.Access == "owner" && r.legacy[m.ID] == Digest(files[Spec])
 		if (!legacy && (m.Access != base.Access && m.ABI == ABI || !r.compatibleSpec(m.ID, files[Spec], r.contracts[m.ID]))) || base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) {
@@ -155,6 +160,11 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		if json.Unmarshal(files[Locale], &labels) != nil || labels["title"] != m.Title || json.Unmarshal(files[Plan], &initial) != nil || initial == nil {
 			return nil, ErrInvalid
 		}
+	}
+	if m.Headless {
+		v := &Release{operations: index, Manifest: m, Digest: id, files: files}
+		r.cache[id] = v
+		return v, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, compileBudget())
 	defer cancel()
@@ -190,6 +200,9 @@ func (o *output) Write(p []byte) (int, error) {
 	return o.Buffer.Write(p)
 }
 func (v *Release) Run(ctx context.Context, in []byte) ([]byte, error) {
+	if v.Manifest.Headless {
+		return nil, ErrInvalid
+	}
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	select {

@@ -13,6 +13,7 @@ import (
 )
 
 type Package struct {
+	Headless bool     `json:"headless,omitempty"`
 	Bundled  bool     `json:"bundled,omitempty"`
 	ID       string   `json:"id"`
 	Version  string   `json:"version"`
@@ -179,6 +180,10 @@ func (e *Engine) List(ctx context.Context, owner bool) (Listing, error) {
 		}
 	}
 	for _, p := range catalog {
+		// A host API has no local install action. It appears after verified ZIP upload.
+		if _, installed := s.Installed[p.ID]; p.Headless && !installed {
+			continue
+		}
 		_, p.Bundled = e.packages[p.ID]
 		l.Packages = append(l.Packages, p)
 	}
@@ -230,6 +235,9 @@ func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []by
 	item, installed := l.Installed[c.ID]
 	switch c.Action {
 	case "install":
+		if p.Headless && archive == nil {
+			return Listing{}, ErrInvalid
+		}
 		if installed && (archive == nil || item.Digest == Digest(archive) || item.Definition != nil) {
 			return Listing{}, ErrConflict
 		}

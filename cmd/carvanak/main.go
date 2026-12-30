@@ -252,11 +252,17 @@ func main() {
 	}
 	web.MountContributions(mux, db, adapters)
 	web.MountPlugins(mux, engine, db)
+	withCustomers := func(next http.Handler) http.Handler {
+		if engine == nil || !web.Enabled("customer") {
+			return next
+		}
+		return web.WithCustomerAPI(next, customer.Service{Store: db}, db, db, identity.LocalPolicy{}, web.LocalCustomer(db))
+	}
 	if *onlyAPI {
 		auth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, StaffCredentials: db, keyPath: path}})
 		auth.MountSessions(mux, code, *secure)
 		mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
-		serve(ctx, *addr, isolateLogin(config.Login, web.WithPlugins(web.PluginAPIAccess(mux, db, identity.LocalPolicy{}), engine)), config)
+		serve(ctx, *addr, isolateLogin(config.Login, web.WithPlugins(withCustomers(web.PluginAPIAccess(mux, db, identity.LocalPolicy{})), engine)), config)
 		return
 	}
 	products := catalog.Service{Store: db}
@@ -429,7 +435,7 @@ func main() {
 	}
 	mux.Handle("/", panelAuth.IntegrationDocs(handler, db, web.Scalar{}))
 	panelHandler := panelAuth.TeamAccessWith(mux, db, identity.LocalPolicy{})
-	serve(ctx, *addr, isolateLogin(config.Login, web.WithPlugins(web.PanelErrors(panelHandler, db), engine)), config)
+	serve(ctx, *addr, isolateLogin(config.Login, web.WithPlugins(withCustomers(web.PanelErrors(panelHandler, db)), engine)), config)
 }
 func serve(ctx context.Context, addr string, handler http.Handler, config runtimeConfig) {
 	srv := http.Server{Addr: addr, Handler: handler, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}

@@ -75,6 +75,10 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 				}
 			}
 		}
+		if known && !currentRegistry(r).has("customer") {
+			http.NotFound(w, r)
+			return
+		}
 		if !known {
 			next(w, r)
 			return

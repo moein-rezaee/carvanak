@@ -87,6 +87,9 @@ func Verify(raw []byte, pub ed25519.PublicKey) (Manifest, map[string][]byte, err
 			return bad()
 		}
 		for k := range resources {
+			if m.Headless && (k == Backend || k == Script || k == Style) {
+				continue
+			}
 			layout[k] = k
 		}
 	} else if m.ABI == m.ID+"-wasi-v1" {
@@ -113,5 +116,5 @@ func Verify(raw []byte, pub ed25519.PublicKey) (Manifest, map[string][]byte, err
 
 // ValidMetadata is the shared publisher and runtime check for the current ABI.
 func ValidMetadata(m Package) bool {
-	return !(m.Bundled || (m.Access != "owner" && m.Access != "delegated") || !symbol.MatchString(m.Export) || strings.TrimSpace(m.Title) == "" || strings.TrimSpace(m.English) == "" || m.License == "")
+	return !(m.Bundled || (m.Access != "owner" && m.Access != "delegated") || (m.Headless && m.Export != "" || !m.Headless && !symbol.MatchString(m.Export)) || strings.TrimSpace(m.Title) == "" || strings.TrimSpace(m.English) == "" || m.License == "")
 }

@@ -173,3 +173,21 @@ func (rt customerRoute) authorize(r *http.Request, verify CustomerVerifier, owne
 	}
 	return CustomerIdentity{Role: "SuperAdmin", localOwner: true}, 0
 }
+
+// WithCustomerAPI preserves unrelated APIs sharing the legacy prefix.
+func WithCustomerAPI(next http.Handler, service customerOperations, sessions identity.Store, staff staffSessionPorts, policy identity.StaffPolicy, verify CustomerVerifier) http.Handler {
+	api := CustomerAPI(service, sessions, staff, policy, verify)
+	kinds := map[string]bool{}
+	for _, rt := range customerRoutes {
+		kinds[strings.ToLower(rt.Kind)] = true
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path, ok := strings.CutPrefix(r.URL.Path, "/v1/api/")
+		kind, _, _ := strings.Cut(path, "/")
+		if ok && kinds[strings.ToLower(kind)] {
+			api.ServeHTTP(w, r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}

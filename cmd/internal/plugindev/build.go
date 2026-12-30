@@ -25,6 +25,9 @@ func run(ctx context.Context, dir string, env []string, name string, args ...str
 
 // ValidateDesign runs the same policy for source checks, builds and signed updates.
 func (p Project) ValidateDesign(ctx context.Context) error {
+	if p.Package.Headless {
+		return nil
+	}
 	dir, err := filepath.Abs(p.Dir)
 	if err != nil {
 		return err
@@ -55,35 +58,37 @@ func (p Project) Build(ctx context.Context, dir string) error {
 			return err
 		}
 	}
-	if err = run(ctx, p.Dir, []string{"GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0"}, "go", "build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w", "-o", filepath.Join(dir, plugins.Backend), "."); err != nil {
-		return err
-	}
-	front := filepath.Join(dir, "frontend")
-	if p.Vue != "" {
-		err = run(ctx, "web/admin", []string{"CARVANAK_ENTRY=" + p.Vue, "CARVANAK_EXPORT=" + p.Package.Export, "CARVANAK_OUT=" + front}, "node", "node_modules/vite/bin/vite.js", "build", "--config", "plugin.config.js")
-		if err != nil {
+	if !p.Package.Headless {
+		if err = run(ctx, p.Dir, []string{"GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0"}, "go", "build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w", "-o", filepath.Join(dir, plugins.Backend), "."); err != nil {
 			return err
 		}
-	} else {
-		for _, file := range []string{"page.js", "page.css"} {
-			b, e := os.ReadFile(filepath.Join(p.Dir, file))
-			if e != nil {
-				return e
+		front := filepath.Join(dir, "frontend")
+		if p.Vue != "" {
+			err = run(ctx, "web/admin", []string{"CARVANAK_ENTRY=" + p.Vue, "CARVANAK_EXPORT=" + p.Package.Export, "CARVANAK_OUT=" + front}, "node", "node_modules/vite/bin/vite.js", "build", "--config", "plugin.config.js")
+			if err != nil {
+				return err
 			}
-			if e = os.WriteFile(filepath.Join(front, file), b, 0644); e != nil {
-				return e
+		} else {
+			for _, file := range []string{"page.js", "page.css"} {
+				b, e := os.ReadFile(filepath.Join(p.Dir, file))
+				if e != nil {
+					return e
+				}
+				if e = os.WriteFile(filepath.Join(front, file), b, 0644); e != nil {
+					return e
+				}
 			}
 		}
-	}
-	script, e := os.ReadFile(filepath.Join(dir, plugins.Script))
-	if e != nil {
-		return e
-	}
-	if !bytes.Contains(script, []byte(p.Package.Export)) {
-		return fmt.Errorf("missing frontend export %s", p.Package.Export)
-	}
-	if e = run(ctx, dir, nil, "node", "--check", plugins.Script); e != nil {
-		return e
+		script, e := os.ReadFile(filepath.Join(dir, plugins.Script))
+		if e != nil {
+			return e
+		}
+		if !bytes.Contains(script, []byte(p.Package.Export)) {
+			return fmt.Errorf("missing frontend export %s", p.Package.Export)
+		}
+		if e = run(ctx, dir, nil, "node", "--check", plugins.Script); e != nil {
+			return e
+		}
 	}
 	if p.Labels == nil {
 		p.Labels = map[string]string{}

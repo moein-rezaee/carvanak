@@ -14,7 +14,7 @@ if "$cli" plugin create "$work/users"; then exit 1; fi
 test ! -e "$work/users"
 "$cli" keygen "$work/test.seed"
 "$cli" plugin create "$work/third-example"
-for src in packaging/users packaging/accessmanager packaging/counter "$work/third-example"; do
+for src in packaging/customer packaging/users packaging/accessmanager packaging/counter "$work/third-example"; do
   name=$(basename "$src")
   "$cli" plugin validate "$src"
   "$cli" docs validate "$src"
@@ -35,7 +35,7 @@ mv "$work/original.css" "$work/third-example/page.css"
 node -e 'const fs=require("fs"),f=process.argv[1],m=JSON.parse(fs.readFileSync(f));m.requires.push("missing-provider");fs.writeFileSync(f,JSON.stringify(m))' "$work/third-example/manifest.json"
 if "$cli" plugin pack "$work/third-example" "$work/test.seed" "$work/invalid.zip"; then exit 1; fi
 test ! -e "$work/invalid.zip"
-CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSignedPluginPermissions$'
+CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSigned(PluginPermissions|CustomerLifecycle)$'
 echo "CLI acceptance passed"
 if [ "${CARVANAK_UI_CHECK:-0}" = 1 ]; then
   go build -o "$work/server" ./cmd/carvanak

@@ -19,6 +19,11 @@ func TestSignedPluginPermissions(t *testing.T) {
 	if dir == "" {
 		t.Skip("run sh packaging/check-cli.sh for signed ZIP integration")
 	}
+	before := registered
+	t.Cleanup(func() { registered = before })
+	if _, _, err := ConfigureInstallation(DefaultPluginModules()+",catalog", "", false); err != nil {
+		t.Fatal(err)
+	}
 	ctx := t.Context()
 	check := func(err error) {
 		t.Helper()
@@ -144,7 +149,7 @@ func TestSignedPluginPermissions(t *testing.T) {
 	change("rollback")
 	menu(a, true)
 	request(a.headless, a.staff, "GET", api, "", 200)
-	assign(a, 204, "discount.read")
+	assign(a, 204, "catalog.read")
 	menu(a, false)
 	request(a.panel, a.staff, "GET", api, "", 403)
 	request(a.panel, a.staff, "GET", docs, "", 403)

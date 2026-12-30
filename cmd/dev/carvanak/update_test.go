@@ -26,6 +26,10 @@ func TestUpdateSite(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if _, _, err := web.ConfigureInstallation(web.DefaultPluginModules(), "", false); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { web.ConfigureInstallation("all", "", false) })
 	site := t.TempDir()
 	key, err := plugindev.Seed(filepath.Join(dir, "test.seed"), false)
 	must(err)

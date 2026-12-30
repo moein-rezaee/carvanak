@@ -92,7 +92,11 @@ func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 				if m.ID != id {
 					continue
 				}
-				if m.Contribution == nil || len(m.Contribution.Migrations) != 0 || m.Contribution.Version != p.Version || len(m.Contribution.Optional) > 0 {
+				if p.Headless {
+					if _, err := auditContract(m.ID, registered.specs[m.ID]); err != nil {
+						return nil, err
+					}
+				} else if m.Contribution == nil || len(m.Contribution.Migrations) != 0 || m.Contribution.Version != p.Version || len(m.Contribution.Optional) > 0 {
 					return nil, plugins.ErrConflict
 				}
 				for _, dep := range m.Requires {
@@ -164,7 +168,7 @@ func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 	active.specs["plugins"] = pluginSpec
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasPrefix(r.URL.Path, "/admin") && !pluginRequest(r.URL.Path) {
+		if !strings.HasPrefix(r.URL.Path, "/checkout/api/") && !strings.HasPrefix(r.URL.Path, "/v1/api/") && !strings.HasPrefix(r.URL.Path, "/admin") && !pluginRequest(r.URL.Path) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -197,6 +201,10 @@ func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 			if v.External {
 				view.specs[id] = v.Asset(plugins.Spec)
 			}
+		}
+		if path, ok := strings.CutPrefix(r.URL.Path, "/checkout/api/"); ok && !view.checkoutPath(path) {
+			http.NotFound(w, r)
+			return
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), pluginView{}, view)))
 	})
@@ -268,7 +276,7 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 				return
 			}
 			v, err := e.Release(r.Context(), item)
-			if err != nil || v == nil || (name != "page.js" && name != "page.css") {
+			if err != nil || v == nil || v.Manifest.Headless || (name != "page.js" && name != "page.css") {
 				pluginProblem(w, r, 404)
 				return
 			}

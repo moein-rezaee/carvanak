@@ -89,3 +89,18 @@ CARVANAK_UI_CHECK=1 sh packaging/check-cli.sh
 ### ارتقای قرارداد بازبینی‌شده
 
 برای بستهٔ همراه، میزبان می‌تواند با AllowPreviousContract فقط اثرانگشت دقیق قرارداد قبلی را به قرارداد جاری ارتقا دهد. استثنا برای Users از 845d3cc ثبت شده است. ابتدا میزبان جدید و بعد plugin update اجرا شود. مجوزهای قبلی تا ارتقا از همان ZIP امضاشده خوانده می‌شوند. برگشت قرارداد، ناشر متفاوت یا تغییر طرح داده در این مسیر مجاز نیست.
+
+## ساخت بستهٔ API موجود بدون پنل
+
+از ریشهٔ مخزن، پس از make cli و تعیین مسیر کلید خصوصی ناشر در بیرون مخزن و پوشهٔ خروجی موجود، اجرا کنید.
+
+```sh
+bin/dev/carvanak doctor
+bin/dev/carvanak docs audit customer
+bin/dev/carvanak plugin validate packaging/customer
+bin/dev/carvanak plugin test packaging/customer
+bin/dev/carvanak plugin pack packaging/customer "$SIGNING_SEED_PATH" "$OUT/customer.zip"
+sh packaging/check-cli.sh
+```
+
+برای پروژهٔ headless فقط host و initial خالی در plugin.json لازم‌اند. ابزار نسخه و مشخصات را از packages.json و قرارداد را از OpenAPI همان میزبان می‌خواند. درخواست ورودی Vue و عملیات WASI در این حالت رد می‌شود. آزمون پذیرش با کلید موقت، نصب بدون ZIP و بستهٔ دستکاری‌شده را نیز رد می‌کند. روی پایلوت از «مدیریت پلاگین‌ها ← نصب از فایل ZIP» استفاده کنید.

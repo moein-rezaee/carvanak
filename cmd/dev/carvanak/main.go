@@ -82,9 +82,17 @@ func run(ctx context.Context, args []string) error {
 	if action == "plugin create" {
 		return plugindev.Create(dir)
 	}
+	if _, _, err := web.ConfigureInstallation(web.DefaultPluginModules(), "", false); err != nil {
+		return err
+	}
 	p, err := plugindev.Load(dir)
 	if err != nil {
 		return err
+	}
+	if p.Package.Headless {
+		if _, err = web.AuditModule(os.DirFS("internal/web"), p.Host); err != nil {
+			return err
+		}
 	}
 	switch action {
 	case "docs generate":
@@ -110,6 +118,9 @@ func run(ctx context.Context, args []string) error {
 	{
 		cmd := exec.CommandContext(ctx, "go", "test", ".")
 		cmd.Dir = dir
+		if p.Package.Headless {
+			cmd.Dir = filepath.Join("internal", p.Host)
+		}
 		cmd.Stdout = os.Stderr
 		cmd.Stderr = os.Stderr
 		if err = cmd.Run(); err != nil {
