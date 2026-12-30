@@ -1,5 +1,15 @@
 <script setup>
-import { ref } from "vue";
+import { ref, computed, nextTick, watch } from "vue";
+import ui from "catalog:customer";
+import Button from "../../../ui/Button.vue";
+import PopupAction from "../../../ui/PopupAction.vue";
+import Glyph from "../../../ui/Glyph.vue";
+import { operations } from "../../../ui/lab/semantics.js";
+import Field from "../../../ui/lab/Field.vue";
+import Overlay from "../../../ui/lab/Overlay.vue";
+import ComboBox from "../../../ui/lab/ComboBox.vue";
+import DatePicker from "../../../ui/DatePicker.vue";
+import { iso, today } from "../../../ui/calendar.js";
 import DataTable from "../../../ui/DataTable.vue";
 import { Badge } from "../../../ui/parts.js";
 import { checkResponse, PanelProblem, usePanelError } from "../../../ui/panelErrors.js";
@@ -17,7 +27,7 @@ const columns = [
   { key: "category", label: "دسته‌بندی", width: 110, sortable: false, filterable: false },
 ];
 function failed(e) {
-  error.value = e instanceof PanelProblem ? e.message : "دریافت فهرست مشتریان ممکن نشد.";
+  error.value = e instanceof PanelProblem ? e.message : ui.loadError;
   notify(error.value);
 }
 async function load({ page, size, search, sort, filters }, signal) {
@@ -33,7 +43,7 @@ async function load({ page, size, search, sort, filters }, signal) {
   await checkResponse(response);
   const data = await response.json();
   const rows = data.items.map(item => ({
-    id: item.id,
+    id: item.id, source: item,
     name: (item.customerType == 2 ? item.companyName : [item.firstName, item.lastName].filter(Boolean).join(" ")) || item.title || "-",
     customerType: String(item.customerType),
     code: item.code || "-",
@@ -43,19 +53,143 @@ async function load({ page, size, search, sort, filters }, signal) {
   }));
   return { rows, total: data.totalCount };
 }
+
+const loader = ref(load);
+const grants = new Set(document.querySelector('template[data-module="customer"]')?.dataset.permissions?.split(" ") || []);
+const resource = { "1": "RealCustomer", "2": "LegalCustomer" };
+function can(type, action) {
+  return !!resource[type] && (grants.has("owner") ||
+    grants.has("plugin.customer." + resource[type].toLowerCase() + "-" + action));
+}
+const available = types.filter(t => can(t.value, "create"));
+const canEdit = types.some(t => can(t.value, "update"));
+const opened = ref(false), saving = ref(false), loading = ref(false);
+const draft = ref({}), errors = ref({}), categories = ref([]), form = ref();
+const real = computed(() => draft.value.type === "1");
+const digits = s => s.replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) & 15));
+watch(() => ({ ...draft.value }), (next, previous) => {
+  for (const key of Object.keys(errors.value))
+    if (next[key] !== previous[key]) delete errors.value[key];
+});
+let request = 0;
+async function show(row) {
+  if (saving.value) return;
+  const type = row?.customerType || available[0]?.value;
+  if (!can(type, row ? "update" : "create")) return;
+  const item = row?.source || {};
+  draft.value = { type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
+    companyName: item.companyName || "", economicCode: item.economicCode || "",
+    nationalId: item.nationalId || "", phoneNumber: "", email: item.email || "",
+    birthDate: item.birthDate?.slice(0,10) || "", originalBirth: item.birthDate,
+    categoryId: item.category?.id || "" };
+  errors.value = {};
+  categories.value = [];
+  opened.value = true;
+  loading.value = true;
+  const ticket = ++request;
+  try {
+    const response = await fetch("/v1/api/CustomerCategory");
+    await checkResponse(response);
+    const list = await response.json();
+    if (ticket === request) categories.value = list.map(c => ({ label: c.title, value: c.id }));
+  } catch (e) {
+    if (ticket === request && opened.value) notify(e instanceof PanelProblem ? e.message : ui.categoryError);
+  } finally {
+    if (ticket === request) loading.value = false;
+  }
+}
+async function save() {
+  const d = draft.value;
+  if (saving.value || !can(d.type, d.id ? "update" : "create")) return;
+  const issues = {};
+  const data = { email: d.email.trim() || null, categoryId: d.categoryId || null };
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) issues.email = ui.emailError;
+  if (real.value) {
+    data.firstName = d.firstName.trim();
+    data.lastName = d.lastName.trim() || null;
+    for (const key of ["firstName","lastName"])
+      if (data[key] && !/^[آ-ی ء‌]+$/.test(data[key])) issues[key] = ui.nameError;
+    if (!data.firstName) issues.firstName = ui.required;
+    data.nationalId = digits(d.nationalId.trim()) || null;
+    if (data.nationalId && !/^\d{10}$/.test(data.nationalId)) issues.nationalId = ui.nationalError;
+    data.birthDate = !d.birthDate ? null : d.birthDate === d.originalBirth?.slice(0,10)
+      ? d.originalBirth : d.birthDate + "T00:00:00Z";
+    if (!d.id) {
+      data.phoneNumber = digits(d.phoneNumber.trim()) || null;
+      if (data.phoneNumber && !/^\+?\d{6,15}$/.test(data.phoneNumber)) issues.phoneNumber = ui.phoneError;
+    }
+  } else {
+    data.companyName = d.companyName.trim();
+    if (!data.companyName) issues.companyName = ui.required;
+    data.economicCode = digits(d.economicCode.trim()) || null;
+    if (data.economicCode && !/^[0-9A-Za-z-]{5,20}$/.test(data.economicCode)) issues.economicCode = ui.economicError;
+  }
+  errors.value = issues;
+  await nextTick();
+  if (Object.keys(issues).length || !form.value?.checkValidity()) {
+    form.value?.querySelector('[aria-invalid="true"],:invalid')?.focus();
+    return;
+  }
+  saving.value = true;
+  try {
+    const response = await fetch("/v1/api/" + resource[d.type] + (d.id ? "/" + encodeURIComponent(d.id) : ""), {
+      method: d.id ? "PUT" : "POST", headers: { "Content-Type":"application/json", "X-Carvanak":"1" },
+      body: JSON.stringify(data),
+    });
+    await checkResponse(response);
+    opened.value = false;
+    loader.value = (...args) => load(...args);
+  } catch (e) {
+    notify(e instanceof PanelProblem ? e.message : ui.saveError);
+  } finally {
+    saving.value = false;
+  }
+}
 </script>
 <template>
   <DataTable class="customer-directory" title="فهرست مشتریان" locale="fa" storage-key="customer-directory"
-    :columns="columns" :load-page="load" :error="error"
-    :features="{ filters: true, hide: true, pin: true, reorder: true, density: true, persist: true, multiSort: false }"
+    :columns="columns" :load-page="loader" :action-width="76" :error="error"
+    :features="{ actions: canEdit, filters: true, hide: true, pin: true, reorder: true, density: true, persist: true, multiSort: false }"
     @loaded="error = ''" @load-error="failed">
+    <template v-if="available.length" #toolbar>
+      <Button variant="soft" :tone="operations.create.tone" @click="show()">{{ ui.add }}<Glyph name="plus" /></Button>
+    </template>
+    <template #actions="{ row }">
+      <Button v-if="can(row.customerType, 'update')" variant="soft" size="sm" :tone="operations.edit.tone"
+        :icon-label="ui.edit + ' ' + row.name" :title="ui.edit" @click.stop="show(row)">
+        <template #icon><Glyph :name="operations.edit.icon" :size="16" /></template>
+      </Button>
+    </template>
     <template #cell-customerType="{ value }">
       <Badge :tone="value === '2' ? 'info' : 'primary'">{{ types.find(t => t.value === value)?.label || "-" }}</Badge>
     </template>
     <template #cell-phone="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
     <template #cell-email="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
   </DataTable>
+  <Overlay :model-value="opened" @update:model-value="v => { if (!saving) opened = v }"
+    :title="draft.id ? ui.edit + ' ' + (real ? 'حقیقی' : 'حقوقی') : ui.add" drawer>
+    <form id="customer-editor" ref="form" novalidate class="customer-fields" @submit.prevent="save">
+      <div v-if="!draft.id && available.length > 1"><ComboBox v-model="draft.type" :options="available"
+        :label="ui.type" show-label :clearable="false" :searchable="false" :grouped="false" @update:model-value="errors = {}" /></div>
+      <template v-if="real">
+        <Field v-model="draft.firstName" :label="ui.first" required maxlength="200" :error="errors.firstName" />
+        <Field v-model="draft.lastName" :label="ui.last" maxlength="200" :error="errors.lastName" />
+        <Field v-model="draft.nationalId" :label="ui.national" inputmode="numeric" dir="ltr" maxlength="10" :error="errors.nationalId" />
+        <DatePicker v-model="draft.birthDate" :label="ui.birth" :max="iso(today())" />
+        <Field v-if="!draft.id" v-model="draft.phoneNumber" :label="ui.phone" type="tel" dir="ltr" maxlength="16" :error="errors.phoneNumber" />
+      </template>
+      <template v-else>
+        <Field v-model="draft.companyName" :label="ui.company" required maxlength="200" :error="errors.companyName" />
+        <Field v-model="draft.economicCode" :label="ui.economic" dir="ltr" maxlength="20" :error="errors.economicCode" />
+      </template>
+      <Field v-model="draft.email" :label="ui.email" dir="ltr" type="email" maxlength="254" :error="errors.email" />
+      <div v-if="categories.length || loading"><ComboBox v-model="draft.categoryId" :options="categories"
+        :label="ui.category" show-label :grouped="false" :loading="loading" clearable /></div>
+    </form>
+    <template #footer><PopupAction intent="save" type="submit" form="customer-editor" :busy="saving" /></template>
+  </Overlay>
 </template>
 <style scoped>
 .customer-directory { margin-block-start: 16px; }
+.customer-fields { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 </style>

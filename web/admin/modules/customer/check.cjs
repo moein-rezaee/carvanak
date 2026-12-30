@@ -48,6 +48,8 @@ module.exports = async ({browser,base,credentials,dir}) => {
  await p.getByText("رضا رضایی",{exact:true}).first().waitFor({state:"hidden"})
  await p.getByLabel("جست‌وجو در فهرست مشتریان").first().fill("شرکت")
  await p.getByText("شرکت نمونه",{exact:true}).first().waitFor()
+ await post("/v1/api/CustomerCategory",{title:"همکاران",code:10},201)
+ await require("./forms-check.cjs")(p,dir)
  const roles="/admin/api/modules/accessmanager/roles", path="/v1/api/Customer/Paged"
  const email="staff@example.org", password=require("node:crypto").randomUUID()
  const name="مشاهده مشتریان"
@@ -63,6 +65,32 @@ module.exports = async ({browser,base,credentials,dir}) => {
  assert.equal((await staff.request.post("/v1/api/RealCustomer",{headers,data:{firstName:"تست"}})).status(),403)
  await staff.goto("/admin#customer")
  await staff.getByText("آرزو رضایی").first().waitFor()
+ assert.equal(await staff.getByRole("button",{name:/افزودن مشتری|ویرایش مشتری/}).count(),0)
+ const grant=async scopes=>{
+  assert.equal((await p.request.put(roles+"/"+role.id,{headers,data:{name,scopes:["plugin.customer.customer-getpaged",...scopes]}})).status(),204)
+  await login()
+  await staff.reload()
+  await staff.getByText("آرزو رضایی").first().waitFor()
+ }
+ const sample=async term=>(await (await staff.request.get(path+"?search="+encodeURIComponent(term))).json()).items[0]
+ const individual=await sample("آرزو")
+ const company=await sample("شرکت نمونه")
+ for(const [allow,deny,record,blocked] of [["RealCustomer","LegalCustomer",individual,company],["LegalCustomer","RealCustomer",company,individual]]){
+  await grant(["plugin.customer."+allow.toLowerCase()+"-create","plugin.customer."+allow.toLowerCase()+"-update"])
+  const person=allow==="RealCustomer"
+  await staff.getByRole("button",{name:"افزودن مشتری"}).click()
+  const modal=staff.locator(".lab-dialog")
+  await modal.getByLabel(person?"نام":"نام شرکت",{exact:true}).waitFor()
+  assert.equal(await modal.getByLabel("نوع مشتری").count(),0)
+  await modal.getByRole("button",{name:"بستن"}).click()
+  const form=person?{firstName:"شبنم"}:{companyName:"شرکت تست مجوز"}
+  const other=person?{companyName:"ممنوع"}:{firstName:"ممنوع"}
+  const write=(method,kind,suffix,data)=>staff.request.fetch("/v1/api/"+kind+suffix,{method,headers,data})
+  assert.equal((await write("POST",allow,"",form)).status(),201)
+  assert.equal((await write("POST",deny,"",other)).status(),403)
+  assert.equal((await write("PUT",allow,"/"+record.id,person?{firstName:"آرزو",lastName:"رضایی"}:{companyName:"شرکت نمونه"})).status(),204)
+  assert.equal((await write("PUT",deny,"/"+blocked.id,other)).status(),403)
+ }
  assert.equal((await p.request.put(roles+"/"+role.id,{headers,data:{name,scopes:["plugin.customer.customer-getbyid"]}})).status(),204)
  assert([401,403].includes((await staff.request.get(path)).status()))
  await login()
