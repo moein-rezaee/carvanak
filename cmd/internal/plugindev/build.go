@@ -58,10 +58,10 @@ func (p Project) Build(ctx context.Context, dir string) error {
 			return err
 		}
 	}
+	if err = run(ctx, p.Dir, []string{"GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0"}, "go", "build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w", "-o", filepath.Join(dir, plugins.Backend), "."); err != nil {
+		return err
+	}
 	if !p.Package.Headless {
-		if err = run(ctx, p.Dir, []string{"GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0"}, "go", "build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w", "-o", filepath.Join(dir, plugins.Backend), "."); err != nil {
-			return err
-		}
 		front := filepath.Join(dir, "frontend")
 		if p.Vue != "" {
 			err = run(ctx, "web/admin", []string{"CARVANAK_ENTRY=" + p.Vue, "CARVANAK_EXPORT=" + p.Package.Export, "CARVANAK_OUT=" + front}, "node", "node_modules/vite/bin/vite.js", "build", "--config", "plugin.config.js")

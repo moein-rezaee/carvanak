@@ -158,6 +158,12 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 			}
 			q.Input = in
 		}
+		if _, managed := r.Context().Value(packageKey{}).(releases); managed {
+			if _, ok := s.(ManagedCustomers); !ok {
+				customerProblem(w, r, 503)
+				return
+			}
+		}
 		data, e := s.Execute(r.Context(), q)
 		if e != nil {
 			f, ok := e.(customer.Fault)

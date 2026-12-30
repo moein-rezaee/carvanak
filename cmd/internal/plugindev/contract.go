@@ -22,7 +22,12 @@ type Check struct {
 	Route     string          `json:"-"`
 	Method    string          `json:"-"`
 }
+type ExecutionCheck struct {
+	Request json.RawMessage `json:"request"`
+	Expect  json.RawMessage `json:"expect"`
+}
 type Project struct {
+	Execution    *ExecutionCheck   `json:"execution,omitempty"`
 	DesignSystem string            `json:"designSystem"`
 	Checks       []Check           `json:"checks,omitempty"`
 	Host         string            `json:"host,omitempty"`
@@ -102,8 +107,15 @@ func Load(dir string) (Project, error) {
 		return p, err
 	}
 	if m.Headless {
-		if p.Host == "" || p.Vue != "" || len(p.Checks) > 0 || len(p.Initial) > 0 {
-			return p, fmt.Errorf("headless requires a pinned host only")
+		if p.Host != "" && (p.Execution == nil || len(p.Execution.Request) == 0 || len(p.Execution.Expect) == 0 || string(p.Execution.Expect) == "null") {
+			return p, fmt.Errorf("headless requires a domain execution check")
+		}
+		if p.Vue != "" || (p.Host != "" && (len(p.Checks) > 0 || len(p.Initial) > 0)) || (p.Host == "" && (len(p.Checks) == 0 || p.Execution != nil)) {
+			return p, fmt.Errorf("headless requires checks matching the selected runtime and no Vue entry")
+		}
+		info, err := os.Lstat(filepath.Join(dir, "main.go"))
+		if err != nil || !info.Mode().IsRegular() {
+			return p, fmt.Errorf("headless plugin requires executable main.go")
 		}
 		return p, nil
 	}
@@ -148,9 +160,7 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 	if !strings.HasPrefix(d.OpenAPI, "3.") || d.Info.Version != m.Version || d.Info.Title == "" || len(d.Paths) == 0 {
 		return fmt.Errorf("invalid OpenAPI metadata or version mismatch")
 	}
-	if m.Headless && !host {
-		return fmt.Errorf("unbound headless package")
-	}
+
 	if !host && !plugins.ValidOperations(m, raw) {
 		return fmt.Errorf("invalid extension routes, summary or response")
 	}
@@ -161,7 +171,7 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 		}
 		for method, op := range ops {
 			id := op.OperationID
-			if m.Headless {
+			if host && m.Headless {
 				if id == "" || ids[id] || op.Summary == "" || op.Permission == "" {
 					return fmt.Errorf("invalid headless operation")
 				}

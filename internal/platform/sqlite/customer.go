@@ -84,3 +84,18 @@ func (c customers) Delete(k, id string) error {
 	_, e := c.tx.ExecContext(c.ctx, "DELETE FROM "+tables[k]+" WHERE id=?", id)
 	return e
 }
+
+// CheckRelease pins the operation to the current shop's installation inside
+// the same transaction as the domain writes.
+func (c customers) CheckRelease(id, digest string) error {
+	var active bool
+	var current string
+	err := c.tx.QueryRowContext(c.ctx, "SELECT json_extract(installed,?),json_extract(installed,?) FROM core_plugin_log ORDER BY revision DESC LIMIT 1", "$."+id+".active", "$."+id+".digest").Scan(&active, &current)
+	if err != nil {
+		return err
+	}
+	if !active || current != digest {
+		return errors.New("inactive customer release")
+	}
+	return nil
+}

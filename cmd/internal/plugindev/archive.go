@@ -59,7 +59,7 @@ func Archive(dir string, key ed25519.PrivateKey) ([]byte, error) {
 		return e
 	}
 	for _, name := range []string{plugins.Backend, plugins.Script, plugins.Style, plugins.Spec, plugins.Locale, plugins.Plan} {
-		if m.Headless && (name == plugins.Backend || name == plugins.Script || name == plugins.Style) {
+		if m.Headless && (name == plugins.Script || name == plugins.Style) {
 			continue
 		}
 		b, e := os.ReadFile(filepath.Join(dir, name))

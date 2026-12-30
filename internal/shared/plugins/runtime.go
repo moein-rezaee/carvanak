@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
+	"crypto/rand"
 	"encoding/json"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
+	"io"
 	"reflect"
 	"slices"
 	"strings"
@@ -131,7 +133,7 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		return nil, ErrForbidden
 	}
 	base, bundled := r.engine.packages[m.ID]
-	if m.Headless != base.Headless || m.Headless && (!bundled || m.ABI != ABI || !bytes.Equal(files[Spec], r.contracts[m.ID])) {
+	if bundled && (m.Headless != base.Headless || m.Headless && (m.ABI != ABI || !bytes.Equal(files[Spec], r.contracts[m.ID]))) {
 		return nil, ErrConflict
 	}
 	if bundled {
@@ -160,11 +162,6 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		if json.Unmarshal(files[Locale], &labels) != nil || labels["title"] != m.Title || json.Unmarshal(files[Plan], &initial) != nil || initial == nil {
 			return nil, ErrInvalid
 		}
-	}
-	if m.Headless {
-		v := &Release{operations: index, Manifest: m, Digest: id, files: files}
-		r.cache[id] = v
-		return v, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, compileBudget())
 	defer cancel()
@@ -200,23 +197,24 @@ func (o *output) Write(p []byte) (int, error) {
 	return o.Buffer.Write(p)
 }
 func (v *Release) Run(ctx context.Context, in []byte) ([]byte, error) {
-	if v.Manifest.Headless {
-		return nil, ErrInvalid
-	}
+	var out output
+	err := v.runIO(ctx, bytes.NewReader(in), &out)
+	return out.Bytes(), err
+}
+func (v *Release) runIO(ctx context.Context, in io.Reader, out io.Writer) error {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	select {
 	case v.slots <- struct{}{}:
 		defer func() { <-v.slots }()
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return ctx.Err()
 	}
-	var out output
-	m, err := v.runtime.InstantiateModule(ctx, v.module, wazero.NewModuleConfig().WithName("").WithStdin(bytes.NewReader(in)).WithStdout(&out))
+	m, err := v.runtime.InstantiateModule(ctx, v.module, wazero.NewModuleConfig().WithName("").WithStdin(in).WithStdout(out).WithRandSource(rand.Reader))
 	if m != nil {
 		m.Close(ctx)
 	}
-	return out.Bytes(), err
+	return err
 }
 
 func ValidExtensionSpec(id string, raw []byte) bool {
@@ -272,7 +270,19 @@ func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision 
 	}
 	old, err := e.Release(ctx, item)
 	if err != nil {
-		return Listing{}, err
+		// A signed pre-executable manifest may only be read as an upgrade source.
+		if !item.Definition.Headless || !e.packages[id].Headless {
+			return Listing{}, err
+		}
+		prior, readErr := e.runtime.store.Archive(ctx, item.Digest)
+		if readErr != nil || Digest(prior) != item.Digest {
+			return Listing{}, ErrInvalid
+		}
+		manifest, files, readErr := verify(prior, e.runtime.public, true)
+		if readErr != nil || !manifest.Headless || manifest.ID != id {
+			return Listing{}, ErrInvalid
+		}
+		old = &Release{Manifest: manifest, files: files}
 	}
 	if item.Digest == Digest(raw) {
 		return state, nil

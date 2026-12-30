@@ -256,7 +256,7 @@ func main() {
 		if engine == nil || !web.Enabled("customer") {
 			return next
 		}
-		return web.WithCustomerAPI(next, customer.Service{Store: db}, db, db, identity.LocalPolicy{}, web.LocalCustomer(db))
+		return web.WithCustomerAPI(next, web.ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, web.LocalCustomer(db))
 	}
 	if *onlyAPI {
 		auth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, StaffCredentials: db, keyPath: path}})
@@ -410,7 +410,11 @@ func main() {
 		support = &ticketing.Service{Store: db, Orders: orders, Alerts: ticketAlerts{profiles, alerts}}
 	}
 	referrals := referral.Service{Store: db, Purchases: purchase.Invoices{Service: invoices}}
-	checkout := web.Checkout{NeshanKey: os.Getenv("CARVANAK_NESHAN_WEB_KEY"), Invoices: &invoices, Referrals: &referrals, Inbox: db, Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}.Handler()
+	checkoutConfig := web.Checkout{NeshanKey: os.Getenv("CARVANAK_NESHAN_WEB_KEY"), Invoices: &invoices, Referrals: &referrals, Inbox: db, Tickets: support, Library: library, Ratings: web.NewRatings(db, products.Store, db), Feedback: &web.Feedback{Wishes: db, Reviews: db, Products: products.Store}, Auth: shopper, Shop: db, Customers: profiles, Carts: carts, Orders: orders, Payments: payments, Secure: *secure, PublicURL: os.Getenv("CARVANAK_SHOP_URL")}
+	if engine != nil {
+		checkoutConfig.CustomerAPI = web.ManagedCustomers{Store: db}
+	}
+	checkout := checkoutConfig.Handler()
 	web.OwnerOperations(mux, db, db, db, db, products.Store)
 	mux.Handle("/checkout", checkout)
 	mux.Handle("/checkout/", checkout)

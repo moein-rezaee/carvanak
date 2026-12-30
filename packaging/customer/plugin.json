@@ -1,4 +1,20 @@
 {
   "host": "customer",
-  "initial": {}
+  "initial": {},
+  "execution": {
+    "request": {
+      "Kind": "Customer",
+      "Action": "Paged",
+      "Page": 0,
+      "Size": 10
+    },
+    "expect": {
+      "data": null,
+      "fault": {
+        "Status": 400,
+        "Code": "validation_error",
+        "Detail": "Invalid page range."
+      }
+    }
+  }
 }

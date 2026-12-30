@@ -24,22 +24,23 @@ import (
 )
 
 type Checkout struct {
-	NeshanKey string
-	Invoices  *invoice.Service
-	Referrals *referral.Service
-	Inbox     notification.Inbox
-	Tickets   *ticketing.Service
-	Library   *media.Service
-	Ratings   *ratings.Service
-	Feedback  *Feedback
-	Auth      identity.Shopper
-	Shop      identity.Store
-	Customers customer.Service
-	Carts     basket.Service
-	Orders    order.Service
-	Payments  *payment.Service
-	Secure    bool
-	PublicURL string
+	NeshanKey   string
+	Invoices    *invoice.Service
+	Referrals   *referral.Service
+	Inbox       notification.Inbox
+	Tickets     *ticketing.Service
+	Library     *media.Service
+	Ratings     *ratings.Service
+	Feedback    *Feedback
+	Auth        identity.Shopper
+	Shop        identity.Store
+	Customers   customer.Service
+	CustomerAPI customerOperations
+	Carts       basket.Service
+	Orders      order.Service
+	Payments    *payment.Service
+	Secure      bool
+	PublicURL   string
 }
 
 const customerCookie = "carvanak_customer"
@@ -69,7 +70,11 @@ func (s Checkout) Handler() http.Handler {
 	if s.Feedback != nil {
 		s.feedbackRoutes(mux, verify)
 	}
-	mine := customerRoutesHandler(s.Customers, verify, nil, http.NotFound, true)
+	operations := s.CustomerAPI
+	if operations == nil {
+		operations = s.Customers
+	}
+	mine := customerRoutesHandler(operations, verify, nil, http.NotFound, true)
 	var self http.Handler = basketHTTP(s.Carts, verify, nil, mine, nil, s.Shop)
 	support := Enabled("ticketing") && s.Tickets != nil && s.Library != nil
 	if support {

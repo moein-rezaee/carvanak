@@ -23,6 +23,21 @@ for src in packaging/customer packaging/users packaging/accessmanager packaging/
   test -s "$work/$name.pub"
   unzip -p "$work/$name.zip" openapi/api.json | cmp - "$work/$name.json"
 done
+# Only the guest is changed. The host test below runs both signed versions.
+fixture=$(mktemp -d "$PWD/packaging/.guest-XXXXXXXX")
+trap 'rm -r "$work" "$fixture"' EXIT
+cp packaging/customer/plugin.json "$fixture/"
+if "$cli" plugin validate "$fixture"; then exit 1; fi
+sed '/var fault \*customer.Fault/i\
+ if page,ok:=data.(customer.Row); ok \&\& in.Request.Action=="Paged" { page["guestRevision"]=2 }
+' packaging/customer/main.go > "$fixture/main.go"
+"$cli" plugin pack "$fixture" "$work/test.seed" "$work/customer-next.zip"
+# External headless guests use their own signed routes and scoped document.
+mkdir "$work/no-ui"
+printf "module example.local/no-ui\ngo 1.24\n" > "$work/no-ui/go.mod"
+cp packaging/counter/main.go packaging/counter/*.json "$work/no-ui/"
+node -e 'const fs=require("fs"),f=process.argv[1],m=JSON.parse(fs.readFileSync(f));delete m.export;m.headless=true;fs.writeFileSync(f,JSON.stringify(m))' "$work/no-ui/manifest.json"
+"$cli" plugin test "$work/no-ui"
 "$cli" plugin build "$work/third-example" "$work/out"
 CARVANAK_TEST_ZIPS="$work" go test -count=1 ./cmd/dev/carvanak -run "^TestUpdateSite$"
 "$cli" plugin test "$work/third-example"
@@ -35,7 +50,7 @@ mv "$work/original.css" "$work/third-example/page.css"
 node -e 'const fs=require("fs"),f=process.argv[1],m=JSON.parse(fs.readFileSync(f));m.requires.push("missing-provider");fs.writeFileSync(f,JSON.stringify(m))' "$work/third-example/manifest.json"
 if "$cli" plugin pack "$work/third-example" "$work/test.seed" "$work/invalid.zip"; then exit 1; fi
 test ! -e "$work/invalid.zip"
-CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSigned(PluginPermissions|CustomerLifecycle)$'
+CARVANAK_REQUIRE_HOT_SWAP=1 CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSigned(PluginPermissions|CustomerLifecycle)$'
 echo "CLI acceptance passed"
 if [ "${CARVANAK_UI_CHECK:-0}" = 1 ]; then
   go build -o "$work/server" ./cmd/carvanak

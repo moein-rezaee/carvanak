@@ -89,7 +89,7 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	if p.Package.Headless {
+	if p.Package.Headless && p.Host != "" {
 		if _, err = web.AuditModule(os.DirFS("internal/web"), p.Host); err != nil {
 			return err
 		}
@@ -118,9 +118,7 @@ func run(ctx context.Context, args []string) error {
 	{
 		cmd := exec.CommandContext(ctx, "go", "test", ".")
 		cmd.Dir = dir
-		if p.Package.Headless {
-			cmd.Dir = filepath.Join("internal", p.Host)
-		}
+
 		cmd.Stdout = os.Stderr
 		cmd.Stderr = os.Stderr
 		if err = cmd.Run(); err != nil {
@@ -191,6 +189,17 @@ func exercise(ctx context.Context, tmp string, project plugindev.Project, raw []
 	release, err := engine.Release(ctx, item)
 	if err != nil {
 		return err
+	}
+	if project.Package.Headless && project.Host != "" {
+		test := project.Execution
+		got, runErr := release.Exchange(ctx, map[string]any{"method": "execute", "request": test.Request}, func(string, json.RawMessage) (any, error) { return nil, plugins.ErrForbidden })
+		if runErr != nil {
+			return fmt.Errorf("headless execution: %w", runErr)
+		}
+		var actual, want any
+		if json.Unmarshal(got, &actual) != nil || json.Unmarshal(test.Expect, &want) != nil || !reflect.DeepEqual(actual, want) {
+			return errors.New("headless execution mismatch")
+		}
 	}
 	for _, c := range project.Checks {
 		if _, err := engine.InvokeStaff(ctx, nil, id, c.Route, c.Method, c.Body); !errors.Is(err, plugins.ErrForbidden) {

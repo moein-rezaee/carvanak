@@ -50,6 +50,9 @@ func readEntry(f *zip.File, n int) ([]byte, error) {
 var symbol = regexp.MustCompile("^[A-Z][A-Za-z0-9]{0,47}$")
 
 func Verify(raw []byte, pub ed25519.PublicKey) (Manifest, map[string][]byte, error) {
+	return verify(raw, pub, false)
+}
+func verify(raw []byte, pub ed25519.PublicKey, legacy bool) (Manifest, map[string][]byte, error) {
 	var m Manifest
 	bad := func() (Manifest, map[string][]byte, error) { return Manifest{}, nil, ErrInvalid }
 	if len(raw) > MaxArchive || len(pub) != ed25519.PublicKeySize {
@@ -87,7 +90,7 @@ func Verify(raw []byte, pub ed25519.PublicKey) (Manifest, map[string][]byte, err
 			return bad()
 		}
 		for k := range resources {
-			if m.Headless && (k == Backend || k == Script || k == Style) {
+			if m.Headless && (legacy && k == Backend || k == Script || k == Style) {
 				continue
 			}
 			layout[k] = k

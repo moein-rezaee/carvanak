@@ -1,14 +1,18 @@
 package web
 
 import (
-	"carvanak/internal/customer"
+	"bytes"
+
 	"carvanak/internal/identity"
 	"carvanak/internal/shared/plugins"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -42,23 +46,49 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	check(err)
 	defer e.Close()
 	check(TrustPublisher(e, pub))
-	var count int
-	handler := WithPlugins(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		count = len(activePermissions(r))
-		WithCustomerAPI(http.NotFoundHandler(), customer.Service{Store: db}, db, db, identity.LocalPolicy{}, LocalCustomer(db)).ServeHTTP(w, r)
-	}), e)
-	call := func(method, path, body string, status int, grants int) string {
+	mux := http.NewServeMux()
+	MountPlugins(mux, e, db)
+	api := WithCustomerAPI(mux, ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, LocalCustomer(db))
+	server := httptest.NewServer(WithPlugins(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Test-Grants", strconv.Itoa(len(activePermissions(r))))
+		api.ServeHTTP(w, r)
+	}), e))
+	defer server.Close()
+	send := func(r *http.Request, status int) ([]byte, http.Header) {
 		t.Helper()
-		r := httptest.NewRequest(method, "/v1/api/"+path, strings.NewReader(body))
 		r.AddCookie(&http.Cookie{Name: "carvanak", Value: owner})
 		r.Header.Set("X-Carvanak", "1")
-		r.Header.Set("Content-Type", "application/json")
-		w := httptest.NewRecorder()
-		handler.ServeHTTP(w, r)
-		if w.Code != status || count != grants {
-			t.Fatalf("%s: %d / %d grants, expected %d / %d", path, w.Code, count, status, grants)
+		resp, err := server.Client().Do(r)
+		check(err)
+		defer resp.Body.Close()
+		b, err := io.ReadAll(resp.Body)
+		check(err)
+		if resp.StatusCode != status {
+			t.Fatalf("%s: got %d expected %d: %.160s", r.URL.Path, resp.StatusCode, status, b)
 		}
-		return w.Body.String()
+		return b, resp.Header
+	}
+	install := func(revision int64) plugins.Listing {
+		t.Helper()
+		req, err := http.NewRequestWithContext(ctx, "POST", server.URL+"/api/v1/plugins/zip", bytes.NewReader(raw))
+		check(err)
+		req.Header.Set("Content-Type", "application/zip")
+		req.Header.Set("X-Plugin-Revision", strconv.FormatInt(revision, 10))
+		data, _ := send(req, 200)
+		var state plugins.Listing
+		check(json.Unmarshal(data, &state))
+		return state
+	}
+	call := func(method, path, body string, status int, grants int) string {
+		t.Helper()
+		r, err := http.NewRequestWithContext(ctx, method, server.URL+"/v1/api/"+path, strings.NewReader(body))
+		check(err)
+		r.Header.Set("Content-Type", "application/json")
+		data, headers := send(r, status)
+		if headers.Get("Test-Grants") != strconv.Itoa(grants) {
+			t.Fatalf("%s: expected %d grants", path, grants)
+		}
+		return string(data)
 	}
 	call("GET", "CustomerCategory", "", 404, 0)
 	if _, err = e.Change(ctx, true, plugins.Command{ID: "customer", Version: "1.0.0", Action: "install"}); !errors.Is(err, plugins.ErrInvalid) {
@@ -69,13 +99,28 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	if _, err = e.InstallZIP(ctx, true, 0, bad); err == nil {
 		t.Fatal("modified archive accepted")
 	}
-	state, err := e.InstallZIP(ctx, true, 0, raw)
-	check(err)
+	state := install(0)
 	call("GET", "CustomerCategory", "", 200, 38)
 	call("POST", "RealCustomer", `{"firstName":"سارا","phoneNumber":"09121234567"}`, 201, 38)
 	before := call("GET", "Customer/Paged", "", 200, 38)
 	if !strings.Contains(before, "سارا") {
 		t.Fatal("missing fixture")
+	}
+	// Both guests are built before this test process starts. No handler,
+	// service or server instance changes during upgrade and rollback.
+	if second, readErr := os.ReadFile(filepath.Join(dir, "customer-next.zip")); readErr == nil {
+		state, err = e.UpdateZIP(ctx, true, "customer", state.Revision, second)
+		check(err)
+		if !strings.Contains(call("GET", "Customer/Paged", "", 200, 38), "guestRevision") {
+			t.Fatal("new guest did not execute")
+		}
+		state, err = e.UpdateZIP(ctx, true, "customer", state.Revision, raw)
+		check(err)
+		if call("GET", "Customer/Paged", "", 200, 38) != before {
+			t.Fatal("original guest or data not restored")
+		}
+	} else if os.Getenv("CARVANAK_REQUIRE_HOT_SWAP") != "" {
+		t.Fatal(readErr)
 	}
 	for _, action := range []string{"disable", "enable", "disable", "uninstall"} {
 		state, err = e.Change(ctx, true, plugins.Command{ID: "customer", Version: "1.0.0", Action: action, Revision: state.Revision})
@@ -87,13 +132,12 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 			call("GET", "CustomerCategory", "", 404, 0)
 		}
 	}
-	_, err = e.InstallZIP(ctx, true, state.Revision, raw)
-	check(err)
+	install(state.Revision)
 	reopened, err := LocalPlugins(db)
 	check(err)
 	defer reopened.Close()
 	check(TrustPublisher(reopened, pub))
-	restored := WithPlugins(CustomerAPI(customer.Service{Store: db}, db, db, identity.LocalPolicy{}, LocalCustomer(db)), reopened)
+	restored := WithPlugins(CustomerAPI(ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, LocalCustomer(db)), reopened)
 	req := httptest.NewRequest("GET", "/v1/api/Customer/Paged", nil)
 	req.AddCookie(&http.Cookie{Name: "carvanak", Value: owner})
 	result := httptest.NewRecorder()
