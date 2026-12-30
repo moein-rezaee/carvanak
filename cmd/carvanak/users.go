@@ -63,7 +63,7 @@ func directoryView(d users.Directory, raw bool) http.Handler {
 			q = users.Query{ID: q.ID, Page: 1, Size: 10}
 		}
 		var result users.Page
-		if release := web.UsersRelease(r.Context()); release != nil {
+		if release := web.PluginRelease(r.Context(), "users"); release != nil {
 			input, _ := json.Marshal(q)
 			out, runErr := release.Run(r.Context(), input)
 			var approved *users.Query

@@ -34,8 +34,7 @@ function chooseZip(event) {
   choice.value = {
     action: "zip",
     file,
-    id: "users",
-    version: data.value.packages.find((p) => p.id === "users").version,
+
     revision: data.value.revision,
   };
 }
@@ -45,8 +44,8 @@ const commands = {
     "success",
     "upload",
     t(
-      "پس از بررسی امضا، بستهٔ کاربران فعال می‌شود. حساب‌ها و نقش‌ها حفظ می‌شوند.",
-      "Verify the signature and activate Users. Accounts and roles are preserved.",
+      "فقط بستهٔ ناشر مورد اعتماد را نصب کنید. پس از بررسی امضا و وابستگی‌ها، پلاگین فعال می‌شود.",
+      "Install only trusted code. The signature and dependencies are checked before activation.",
     ),
   ],
   install: [
@@ -54,8 +53,8 @@ const commands = {
     "success",
     "download",
     t(
-      "با نصب، صفحه و API کاربران برای مالک در دسترس قرار می‌گیرند.",
-      "Expose the Users page and API to the owner.",
+      "صفحه و API پلاگین برای مالک فعال می‌شوند.",
+      "Expose the plugin page and API to the owner.",
     ),
   ],
   enable: [
@@ -105,7 +104,9 @@ function status(item) {
 function actions(p) {
   const item = data.value.installed[p.id];
   const list = !item
-    ? ["install"]
+    ? data.value.previous?.installed[p.id]?.definition && !p.bundled
+      ? []
+      : ["install"]
     : item.active
       ? ["disable"]
       : ["enable", "uninstall"];
@@ -160,27 +161,43 @@ onMounted(() => request());
 <template>
   <section class="packages" :aria-busy="busy">
     <div class="package-row">
-      <h2>{{ t("بسته‌های محلی", "Local packages") }}</h2>
-      <Button
-        variant="ghost"
-        tone="neutral"
-        size="sm"
-        :disabled="busy"
-        @click="request()"
-        >{{ t("به‌روزرسانی فهرست", "Refresh")
-        }}<Glyph name="rotate-ccw" :size="16"
-      /></Button>
+      <h2>{{ t("بسته‌های پلاگین", "Plugin packages") }}</h2>
+      <div class="package-actions">
+        <input
+          hidden
+          type="file"
+          accept=".zip,application/zip"
+          :ref="(el) => (picker = el)"
+          @change="chooseZip"
+        />
+        <Button
+          tone="info"
+          variant="soft"
+          :disabled="busy || !data"
+          @click="picker.click()"
+          >{{ commands.zip[0] }}<Glyph name="upload" :size="16"
+        /></Button>
+        <Button
+          variant="ghost"
+          tone="neutral"
+          size="sm"
+          :disabled="busy"
+          @click="request()"
+          >{{ t("به‌روزرسانی فهرست", "Refresh")
+          }}<Glyph name="rotate-ccw" :size="16"
+        /></Button>
+      </div>
     </div>
     <Notice v-if="!data" :tone="busy ? 'info' : 'warning'">{{
       busy
         ? t("در حال دریافت فهرست…", "Loading…")
         : t("فهرست را دوباره دریافت کنید.", "Refresh to get the latest list.")
     }}</Notice>
-    <article v-for="p in data?.packages" :key="p.id">
+    <article :data-package="p.id" v-for="p in data?.packages" :key="p.id">
       <div class="package-row">
         <div class="package-title">
           <Glyph name="package" :size="22" />
-          <h3>{{ p.id === "users" ? t("کاربران", "Users") : p.id }}</h3>
+          <h3>{{ t(p.title, p.english) || p.id }}</h3>
           <bdi dir="ltr">v{{ p.version }}</bdi>
           <Badge v-if="data.installed[p.id]?.digest" tone="info">ZIP</Badge>
         </div>
@@ -188,14 +205,6 @@ onMounted(() => request());
           status(data.installed[p.id])[0]
         }}</Badge>
       </div>
-      <p v-if="p.id === 'users'">
-        {{
-          t(
-            "مدیریت نمایه، عضویت و وضعیت کاربران پنل",
-            "Manage panel profiles, membership and account status",
-          )
-        }}
-      </p>
       <div class="package-row">
         <div class="package-meta">
           <span
@@ -207,22 +216,6 @@ onMounted(() => request());
           >
         </div>
         <div class="package-actions">
-          <template v-if="p.id === 'users' && !data.installed[p.id]?.digest">
-            <input
-              hidden
-              type="file"
-              accept=".zip,application/zip"
-              :ref="(el) => (picker = el)"
-              @change="chooseZip"
-            />
-            <Button
-              tone="info"
-              variant="soft"
-              :disabled="busy"
-              @click="picker.click()"
-              >{{ commands.zip[0] }}<Glyph name="upload" :size="16"
-            /></Button>
-          </template>
           <Button
             v-for="key in actions(p)"
             :key="key"
@@ -246,7 +239,7 @@ onMounted(() => request());
   </section>
   <Overlay v-model="opened" :title="choice ? commands[choice.action][0] : ''">
     <template v-if="choice">
-      <strong
+      <strong v-if="!choice.file"
         ><bdi dir="ltr">{{ choice.id }} · v{{ choice.version }}</bdi></strong
       >
       <p v-if="choice.file">

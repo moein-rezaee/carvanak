@@ -69,7 +69,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			url += "?guide=auth&reference=display&mode=" + themeName(r)
 			sources = `"hideTestRequestButton":true,"documentDownloadType":"none",`
 		}
-		if id == "users" || id == "plugins" {
+		if id == "users" || id == "plugins" || PluginRelease(r.Context(), id) != nil {
 			sources = `"documentDownloadType":"none",`
 		}
 		if currentRegistry(r).serviceProfile(id) != nil && !staffAuthorized(r) {
@@ -137,7 +137,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 			id, part = "integration", "openapi.json"
 		}
 		spec, known := currentRegistry(r).specs[id]
-		if id == "plugins" && staffAuthorized(r) {
+		if (id == "plugins" || PluginRelease(r.Context(), id) != nil) && staffAuthorized(r) {
 			http.NotFound(w, r)
 			return
 		}
@@ -274,7 +274,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 				if !staffAuthorized(r) && currentRegistry(r).has("identity") {
 					resources = append(resources, "[Identity · Authentication](/admin/docs/identity?panel=1&guide=auth&mode="+mode+")")
 				}
-				if id == "plugins" || currentRegistry(r).serviceProfile(id) != nil {
+				if id == "plugins" || PluginRelease(r.Context(), id) != nil || currentRegistry(r).serviceProfile(id) != nil {
 					if scalarPresentation(doc) != nil {
 						w.WriteHeader(500)
 						return

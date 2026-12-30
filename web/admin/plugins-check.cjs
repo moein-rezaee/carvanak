@@ -7,6 +7,7 @@ const { randomUUID } = require("node:crypto");
 async function run() {
   const binary = process.argv[2],
     { dir, dispose } = require("./test-shop.cjs")();
+  let site = dir;
   let server,
     browser,
     base,
@@ -30,7 +31,7 @@ async function run() {
     base = "http://" + addr;
     server = spawn(
       binary,
-      ["-addr", addr, "-data", dir, "-plugin-key", "bin/users.pub", ...args],
+      ["-addr", addr, "-data", site, "-plugin-key", "bin/users.pub", ...args],
       {
         env: { PATH: process.env.PATH, HOME: process.env.HOME },
         stdio: ["ignore", "ignore", "inherit"],
@@ -65,7 +66,7 @@ async function run() {
     return request(path, status, {
       action,
       id: "users",
-      version: state.packages[0].version,
+      version: state.packages.find((p) => p.id === "users").version,
       revision: state.revision,
       ...override,
     });
@@ -167,7 +168,8 @@ async function run() {
     const menu = p.locator('aside a[href="#plugins"]');
     await menu.click();
     const installed = p.locator('a[href="#users"]');
-    const cmd = (key) => p.locator('[data-command="' + key + '"]');
+    const cmd = (key) =>
+      p.locator('[data-package="users"] [data-command="' + key + '"]');
     async function shoot(id) {
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(200);
@@ -209,6 +211,86 @@ async function run() {
       assert.equal(response.headers()["x-users-runtime"], "wasm");
       await request(users + "?size=5", 400);
     }
+    const pid = server.pid;
+    const hash = () =>
+      [
+        binary,
+        "internal/web/assets/frame.js",
+        "internal/web/assets/frame.css",
+      ].map((file) =>
+        require("node:crypto")
+          .createHash("sha256")
+          .update(fs.readFileSync(file))
+          .digest("hex"),
+      );
+    const baseline = hash();
+    const ext = "/api/v1/extensions/counter";
+    const card = p.locator('[data-package="counter"]');
+    const counterLink = p.locator('aside a[href="#counter"]');
+    async function confirmAction() {
+      const dialog = p.getByRole("dialog");
+      await dialog.waitFor();
+      await Promise.all([
+        p.waitForEvent("load", { timeout: 25000 }),
+        dialog.getByRole("button", { name: "تأیید", exact: true }).click(),
+      ]);
+    }
+    async function addCounter() {
+      await p.locator("input[type=file]").setInputFiles("bin/counter.zip");
+      await confirmAction();
+      await counterLink.waitFor();
+      assert.equal(server.pid, pid);
+      assert.deepEqual(hash(), baseline);
+    }
+    async function alterCounter(action) {
+      await card.locator('[data-command="' + action + '"]').click();
+      await confirmAction();
+      await cmd("disable").waitFor();
+    }
+    async function testCounter(theme) {
+      await request(ext, 404);
+      await addCounter();
+      const state = await request(path);
+      assert.ok(state.installed.counter.digest && state.installed.users.digest);
+      const original = await request(ext);
+      await shoot("packages-" + theme);
+      await counterLink.click();
+      await p
+        .locator(".demo-counter output")
+        .getByText(original.count.toLocaleString("fa"), { exact: true })
+        .waitFor();
+      await p.locator(".demo-counter button").click();
+      await p
+        .locator(".demo-counter output")
+        .getByText((original.count + 1).toLocaleString("fa"), { exact: true })
+        .waitFor();
+      await shoot("counter-" + theme);
+      await p.getByRole("button", { name: "مستندات توسعه" }).click();
+      await p
+        .frameLocator("iframe")
+        .getByText("IncrementCounter", { exact: true })
+        .first()
+        .waitFor();
+      await shoot("counter-docs-" + theme);
+      await menu.click();
+      await alterCounter("disable");
+      await request(ext, 404);
+      await request("/admin/docs/counter/openapi.json", 404);
+      await request(
+        path + "/assets/counter/" + state.installed.counter.digest + "/page.js",
+        404,
+      );
+      await alterCounter("uninstall");
+      await request(ext, 404);
+      await addCounter();
+      assert.equal((await request(ext)).count, original.count + 1);
+      await alterCounter("disable");
+      await alterCounter("uninstall");
+      await request(users);
+      assert.equal(server.pid, pid);
+      assert.deepEqual(hash(), baseline);
+      console.log("PASS dual ZIP", theme, pid, baseline[0]);
+    }
     let member;
     for (const theme of ["light", "dark"]) {
       await p.evaluate((m) => localStorage.setItem("admin-theme", m), theme);
@@ -217,6 +299,7 @@ async function run() {
       await shoot("available-" + theme);
       await installZip("install-" + theme);
       await shoot("active-" + theme);
+      await testCounter(theme);
       if (!member) {
         await request("/admin/api/team", 204, {
           role: { name: "اپراتور", scopes: ["notification.read"] },
@@ -260,6 +343,22 @@ async function run() {
           (await staff.request.get("/admin/docs/plugins")).status(),
           403,
         );
+        await addCounter();
+        await staff.reload();
+        await staff.locator("main h1").waitFor();
+        assert.equal(
+          await staff.locator('aside a[href="#counter"]').count(),
+          0,
+        );
+        for (const target of [ext, "/admin/docs/counter/openapi.json"]) {
+          const res = await staff.request.get(target);
+          assert.ok(
+            [401, 403, 404].includes(res.status()),
+            String(res.status()),
+          );
+        }
+        await alterCounter("disable");
+        await alterCounter("uninstall");
         await staff.close();
       }
       await installed.click();
@@ -316,6 +415,39 @@ async function run() {
       await change("uninstall", "install");
     }
     assert.deepEqual(errors, []);
+    // This host has no bundled packages. Discovery and restart rely on the
+    // stored ZIP alone. Only restart after proving hot registration above.
+    site = dir + "/isolated";
+    cookie = "";
+    await start("-plugin-api", "-modules", "identity");
+    await request("/setup", 204, {
+      ...credentials,
+      Name: "نمونه",
+      Kind: "physical",
+      Lang: "fa",
+      Unit: "IRT",
+      Code: fs.readFileSync(site + "/setup.key", "utf8").trim(),
+    });
+    const empty = await request(path);
+    assert.deepEqual(empty.packages, []);
+    assert.equal(
+      (await upload(fs.readFileSync("bin/counter.zip"), empty.revision)).status,
+      200,
+    );
+    assert.equal((await request(ext)).count, 0);
+    const saved = await request(ext, 200, {});
+    await start("-plugin-api", "-modules", "identity");
+    await request("/login", 204, credentials);
+    assert.deepEqual(await request(ext), saved);
+    assert.deepEqual(
+      (await request(path)).packages.map((p) => p.id),
+      ["counter"],
+    );
+    console.log(
+      "PASS runtime discovery without bundled packages, persisted document after restart",
+    );
+    site = dir;
+    cookie = "";
     await start("-plugin-api");
     await request("/login", 204, credentials);
     await request(users, 404);

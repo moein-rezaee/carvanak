@@ -14,24 +14,35 @@ const entries = import.meta.glob("./modules/*/pages/*.vue", {
   eager: true,
   import: "default",
 });
-function packagedPage(digest) {
-  return Vue.defineAsyncComponent(() => new Promise((resolve, reject) => {
-    window.CarvanakVue = Vue;
-    const script = document.createElement("script");
-    script.src = "/api/v1/plugins/assets/" + digest + "/users.js";
-    script.onload = () => resolve(window.CarvanakUsers);
-    script.onerror = reject;
-    document.head.append(script);
-  }));
+function packagedPage({ module, bundle, export: symbol }) {
+  return Vue.defineAsyncComponent(
+    () =>
+      new Promise((resolve, reject) => {
+        window.CarvanakVue = Vue;
+        window.CarvanakUI = { Button, Glyph };
+        const script = document.createElement("script");
+        script.src =
+          "/api/v1/plugins/assets/" + module + "/" + bundle + "/page.js";
+        script.onload = () =>
+          window[symbol]
+            ? resolve(window[symbol])
+            : reject(new Error("Missing package export"));
+        script.onerror = reject;
+        document.head.append(script);
+      }),
+  );
 }
 const pages = Array.from(
   document.querySelectorAll("template[data-page]"),
   ({ dataset }) => ({
     ...dataset,
-    component: dataset.bundle ? packagedPage(dataset.bundle) : dataset.module === "plugins" ? PluginManager :
-      entries[
-        "./modules/" + dataset.module + "/pages/" + dataset.page + ".vue"
-      ],
+    component: dataset.bundle
+      ? packagedPage(dataset)
+      : dataset.module === "plugins"
+        ? PluginManager
+        : entries[
+            "./modules/" + dataset.module + "/pages/" + dataset.page + ".vue"
+          ],
   }),
 ).filter((page) => page.component);
 const groups = [...new Set(pages.map((page) => page.group))];
@@ -48,8 +59,11 @@ function syncSection(event) {
   const doc = event.currentTarget.contentDocument;
   if (!doc) return;
   const url = new URL(doc.URL);
-  section.value = url.pathname === "/admin/docs/identity" && url.searchParams.get("guide") === "auth"
-    ? sections.identity : sections[doc.documentElement.dataset.source] || sections.panel;
+  section.value =
+    url.pathname === "/admin/docs/identity" &&
+    url.searchParams.get("guide") === "auth"
+      ? sections.identity
+      : sections[doc.documentElement.dataset.source] || sections.panel;
 }
 function resetDocs(event) {
   event.preventDefault();
@@ -165,7 +179,11 @@ function toggleDocs() {
           ...(current && docs
             ? [
                 { text: title, href: '#' + current.page },
-                { text: docsTitle, href: '#' + current.page + '/scalar', onClick: resetDocs },
+                {
+                  text: docsTitle,
+                  href: '#' + current.page + '/scalar',
+                  onClick: resetDocs,
+                },
                 { text: section || sections.panel },
               ]
             : [{ text: title }]),

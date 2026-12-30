@@ -6,20 +6,29 @@ import (
 	"context"
 	"errors"
 	"maps"
+	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 )
 
 type Package struct {
+	Bundled  bool     `json:"bundled,omitempty"`
 	ID       string   `json:"id"`
 	Version  string   `json:"version"`
 	Modules  []string `json:"modules"`
 	Requires []string `json:"requires"`
+	Title    string   `json:"title,omitempty"`
+	English  string   `json:"english,omitempty"`
+	Access   string   `json:"access,omitempty"`
+	License  string   `json:"license,omitempty"`
+	Export   string   `json:"export,omitempty"`
 }
 type Entry struct {
-	Digest  string `json:"digest,omitempty"`
-	Version string `json:"version"`
-	Active  bool   `json:"active"`
+	Definition *Package `json:"definition,omitempty"`
+	Digest     string   `json:"digest,omitempty"`
+	Version    string   `json:"version"`
+	Active     bool     `json:"active"`
 }
 type Snapshot struct {
 	Revision  int64            `json:"revision"`
@@ -84,9 +93,37 @@ func New(store Store, base []string, packages []Package) (*Engine, error) {
 	}
 	return e, nil
 }
-func (e *Engine) validate(s Snapshot) error {
+
+// Rebuild the graph from the same revision as the request. Never mutate the
+// process-wide catalog when installing a release for one tenant.
+func (e *Engine) graph(s Snapshot) (*Engine, error) {
+	defs := maps.Clone(e.packages)
 	for id, item := range s.Installed {
-		p, ok := e.packages[id]
+		if item.Definition != nil {
+			if item.Digest == "" || item.Definition.ID != id {
+				return nil, ErrConflict
+			}
+			defs[id] = *item.Definition
+		}
+	}
+	exports := map[string]bool{}
+	for _, p := range defs {
+		if p.Export != "" {
+			if exports[p.Export] || p.Export == "CarvanakVue" || p.Export == "CarvanakUI" {
+				return nil, ErrConflict
+			}
+			exports[p.Export] = true
+		}
+	}
+	return New(e.store, slices.Collect(maps.Keys(e.base)), slices.Collect(maps.Values(defs)))
+}
+func (e *Engine) validate(s Snapshot) error {
+	g, err := e.graph(s)
+	if err != nil {
+		return err
+	}
+	for id, item := range s.Installed {
+		p, ok := g.packages[id]
 		if !ok || p.Version != item.Version {
 			return ErrConflict
 		}
@@ -94,7 +131,7 @@ func (e *Engine) validate(s Snapshot) error {
 			if e.base[dep] {
 				continue
 			}
-			other, ok := s.Installed[e.owners[dep]]
+			other, ok := s.Installed[g.owners[dep]]
 			if !ok || item.Active && !other.Active {
 				return ErrConflict
 			}
@@ -120,7 +157,7 @@ func (e *Engine) List(ctx context.Context, owner bool) (Listing, error) {
 	if err = e.validate(s); err != nil {
 		return Listing{}, err
 	}
-	l := Listing{Snapshot: s}
+	l := Listing{Snapshot: s, Packages: []Package{}}
 	if s.Revision > 0 {
 		prev, err := e.store.PluginState(ctx, s.Revision-1)
 		if err != nil {
@@ -128,7 +165,21 @@ func (e *Engine) List(ctx context.Context, owner bool) (Listing, error) {
 		}
 		l.Previous = &prev
 	}
-	for _, p := range e.packages {
+	catalog := maps.Clone(e.packages)
+	for id, item := range s.Installed {
+		if item.Definition != nil {
+			catalog[id] = *item.Definition
+		}
+	}
+	if l.Previous != nil {
+		for id, item := range l.Previous.Installed {
+			if _, ok := catalog[id]; !ok && item.Definition != nil {
+				catalog[id] = *item.Definition
+			}
+		}
+	}
+	for _, p := range catalog {
+		_, p.Bundled = e.packages[p.ID]
 		l.Packages = append(l.Packages, p)
 	}
 	sort.Slice(l.Packages, func(i, j int) bool { return l.Packages[i].ID < l.Packages[j].ID })
@@ -145,37 +196,47 @@ type Command struct {
 // SetEntitlement binds the store-specific licensing policy at startup.
 func (e *Engine) SetEntitlement(f func(context.Context, Package) bool) { e.allow = f }
 func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, error) {
-	return e.change(ctx, owner, c, nil)
+	return e.change(ctx, owner, c, nil, nil)
 }
 
 type ArchiveStore interface {
-	SaveArchive(context.Context, Snapshot, string, []byte) error
+	SaveArchive(context.Context, Snapshot, string, []byte, []byte) error
 	Archive(context.Context, string) ([]byte, error)
 }
 
-func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []byte) (Listing, error) {
+func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []byte, incoming *Package) (Listing, error) {
 	l, err := e.List(ctx, owner)
 	if err != nil {
 		return Listing{}, err
 	}
 	p, ok := e.packages[c.ID]
+	if incoming != nil {
+		p, ok = *incoming, true
+	} else if c.Action != "install" {
+		for _, candidate := range l.Packages {
+			if candidate.ID == c.ID {
+				p, ok = candidate, true
+			}
+		}
+	}
 	if !ok {
 		return Listing{}, ErrUnknown
 	}
 	if c.Revision != l.Revision || c.Version != p.Version {
 		return Listing{}, ErrConflict
 	}
-	original := l.Snapshot
+
 	l.Installed = maps.Clone(l.Installed)
 	item, installed := l.Installed[c.ID]
 	switch c.Action {
 	case "install":
-		if installed && (archive == nil || item.Digest != "") {
+		if installed && (archive == nil || item.Digest == Digest(archive) || item.Definition != nil) {
 			return Listing{}, ErrConflict
 		}
 		item = Entry{Version: p.Version, Active: true}
 		if archive != nil {
 			item.Digest = Digest(archive)
+			item.Definition = incoming
 		}
 		l.Installed[c.ID] = item
 	case "enable", "disable":
@@ -198,8 +259,13 @@ func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []by
 			return Listing{}, err
 		}
 		before, exists := previous.Installed[c.ID]
-		if exists == installed && before == item {
+		if exists == installed && reflect.DeepEqual(before, item) {
 			return Listing{}, ErrConflict
+		}
+		if before.Definition != nil {
+			p = *before.Definition
+		} else if original, ok := e.packages[c.ID]; ok {
+			p = original
 		}
 		l.Installed = previous.Installed
 	default:
@@ -217,16 +283,18 @@ func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []by
 		}
 	}
 	if archive != nil {
-		err = e.store.(ArchiveStore).SaveArchive(ctx, l.Snapshot, c.ID, archive)
+		v, loadErr := e.Release(ctx, l.Installed[c.ID])
+		if loadErr != nil {
+			return Listing{}, loadErr
+		}
+		err = e.store.(ArchiveStore).SaveArchive(ctx, l.Snapshot, c.ID, archive, v.Asset(Plan))
 	} else {
 		err = e.store.SavePlugins(ctx, l.Snapshot, c.ID, c.Action)
 	}
 	if err != nil {
 		return Listing{}, err
 	}
-	l.Previous = &original
-	l.Revision++
-	return l, nil
+	return e.List(ctx, true)
 }
 func (e *Engine) Inactive(ctx context.Context) ([]string, error) {
 	off, _, err := e.View(ctx)

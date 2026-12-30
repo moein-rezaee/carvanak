@@ -40,13 +40,16 @@ func (d DB) Archive(ctx context.Context, digest string) ([]byte, error) {
 	err := d.QueryRowContext(ctx, "SELECT payload FROM core_plugin_archives WHERE digest=?", digest).Scan(&raw)
 	return raw, err
 }
-func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id string, raw []byte) error {
+func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id string, raw, initial []byte) error {
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 	if _, err = tx.ExecContext(ctx, "INSERT INTO core_plugin_archives VALUES(?,?) ON CONFLICT(digest) DO NOTHING", plugins.Digest(raw), raw); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, "INSERT INTO core_plugin_data(package_id,document) VALUES(?,?) ON CONFLICT(package_id) DO NOTHING", id, initial); err != nil {
 		return err
 	}
 	if err = saveRevision(ctx, tx, s, id, "install-zip"); err != nil {
@@ -68,4 +71,25 @@ func saveRevision(ctx context.Context, d interface {
 		return plugins.ErrConflict
 	}
 	return err
+}
+
+func (d DB) PluginDocument(ctx context.Context, id string) (json.RawMessage, int64, error) {
+	var data []byte
+	var rev int64
+	err := d.QueryRowContext(ctx, "SELECT document,version FROM core_plugin_data WHERE package_id=?", id).Scan(&data, &rev)
+	return data, rev, err
+}
+func (d DB) ReplacePluginDocument(ctx context.Context, id string, revision, version int64, data json.RawMessage) error {
+	res, err := d.ExecContext(ctx, "UPDATE core_plugin_data SET document=?,version=version+1 WHERE package_id=? AND version=? AND (SELECT max(revision) FROM core_plugin_log)=?", []byte(data), id, version, revision)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return plugins.ErrConflict
+	}
+	return nil
 }

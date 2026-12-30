@@ -2,7 +2,16 @@
   {
     "id": "users",
     "version": "1.0.0",
-    "modules": ["users"],
-    "requires": ["identity"]
+    "modules": [
+      "users"
+    ],
+    "requires": [
+      "identity"
+    ],
+    "title": "کاربران",
+    "english": "Users",
+    "license": "free",
+    "access": "owner",
+    "export": "CarvanakUsers"
   }
 ]

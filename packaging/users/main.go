@@ -14,11 +14,18 @@ func (directory) ListMembers(_ context.Context, q users.Query) (users.Page, erro
 	return users.Page{}, json.NewEncoder(os.Stdout).Encode(q)
 }
 func main() {
-	var q users.Query
+	var q struct {
+		users.Query
+		Method string
+	}
 	if json.NewDecoder(os.Stdin).Decode(&q) != nil {
 		os.Exit(1)
 	}
-	if _, err := users.List(context.Background(), directory{}, q); err != nil {
+	if q.Method == "probe" {
+		os.Stdout.WriteString(`{"ok":true}`)
+		return
+	}
+	if _, err := users.List(context.Background(), directory{}, q.Query); err != nil {
 		os.Stdout.WriteString("null")
 	}
 }

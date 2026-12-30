@@ -9,7 +9,7 @@
 </head>
 <body data-mode="{{.Mode}}" class="ds-v1" data-unit="{{.Unit}}">
   <div id="lab"></div>
-  {{range .Pages}}{{if .Bundle}}<link rel="stylesheet" href="/api/v1/plugins/assets/{{.Bundle}}/users.css">{{end}}<template data-bundle="{{.Bundle}}" data-page="{{.Anchor}}" data-module="{{.Module}}" data-module-title="{{if eq $.Lang "fa"}}{{.ModuleFa}}{{else}}{{.ModuleEn}}{{end}}" data-icon="{{.Icon}}" data-title="{{if eq $.Lang "fa"}}{{.Fa}}{{else}}{{.En}}{{end}}" data-group="{{if eq $.Lang "fa"}}{{.GroupFa}}{{else}}{{.GroupEn}}{{end}}"></template>{{end}}
+  {{range .Pages}}{{if .Bundle}}<link rel="stylesheet" href="/api/v1/plugins/assets/{{.Module}}/{{.Bundle}}/page.css">{{end}}<template data-export="{{.Export}}" data-bundle="{{.Bundle}}" data-page="{{.Anchor}}" data-module="{{.Module}}" data-module-title="{{if eq $.Lang "fa"}}{{.ModuleFa}}{{else}}{{.ModuleEn}}{{end}}" data-icon="{{.Icon}}" data-title="{{if eq $.Lang "fa"}}{{.Fa}}{{else}}{{.En}}{{end}}" data-group="{{if eq $.Lang "fa"}}{{.GroupFa}}{{else}}{{.GroupEn}}{{end}}"></template>{{end}}
   <script type="module" src="/assets/{{if eq .Mode "admin"}}frame{{else}}access{{end}}.js"></script>
 </body>
 </html>

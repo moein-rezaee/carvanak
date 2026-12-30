@@ -1,0 +1,11 @@
+{
+  "id": "counter",
+  "version": "1.0.0",
+  "modules": ["counter"],
+  "requires": ["identity"],
+  "title": "شمارندهٔ آزمایشی",
+  "english": "Demo counter",
+  "license": "free",
+  "access": "owner",
+  "export": "CarvanakDemoCounter"
+}

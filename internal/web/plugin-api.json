@@ -186,7 +186,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "description": "Upload a signed Users ZIP. Requires a configured publisher key. Replaces the bundled installation atomically and preserves IAM data."
+        "description": "Install a signed plugin ZIP using its manifest. Requires a trusted publisher key and the current revision. Existing application data is retained."
       }
     }
   },

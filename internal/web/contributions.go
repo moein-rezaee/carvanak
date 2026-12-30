@@ -188,17 +188,30 @@ func (r registry) pages(req *http.Request) []adminPage {
 				continue
 			}
 			p.Module = m.ID
-			if v := UsersRelease(req.Context()); v != nil && m.ID == "users" {
+			if v := PluginRelease(req.Context(), m.ID); v != nil {
 				p.Bundle = v.Digest
+				p.Export = v.Manifest.Export
 			}
 			p.ModuleFa, p.ModuleEn = m.Fa, m.En
 			result = append(result, p)
 		}
 	}
 	if _, managed := req.Context().Value(pluginView{}).(registry); managed && !staffAuthorized(req) {
+		loaded, _ := req.Context().Value(packageKey{}).(releases)
+		for id, v := range loaded {
+			if v.External {
+				m := v.Manifest
+				result = append(result, adminPage{Anchor: id, Module: id, Export: m.Export, Bundle: v.Digest, ModuleFa: m.Title, ModuleEn: m.English, Fa: m.Title, En: m.English, GroupFa: "پلاگین‌ها", GroupEn: "Plugins", Icon: "package", Order: 90})
+			}
+		}
 		result = append(result, adminPage{Anchor: "plugins", Module: "plugins", ModuleFa: "پلاگین‌ها", ModuleEn: "Plugins", Fa: "مدیریت پلاگین‌ها", En: "Manage plugins", GroupFa: "سیستم", GroupEn: "System", Icon: "layers", Order: 100})
 	}
-	sort.SliceStable(result, func(i, j int) bool { return result[i].Order < result[j].Order })
+	sort.SliceStable(result, func(i, j int) bool {
+		if result[i].Order == result[j].Order {
+			return result[i].Anchor < result[j].Anchor
+		}
+		return result[i].Order < result[j].Order
+	})
 	return result
 }
 

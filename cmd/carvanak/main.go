@@ -74,20 +74,17 @@ func main() {
 	configPath := flag.String("auth-config", "", "installation-specific HTTPS and authentication configuration")
 	service := flag.String("service", "", "run only the specified stateless module")
 	spec := flag.Bool("service-openapi", false, "print private users service contract and exit")
-	trust := flag.String("plugin-key", "", "trusted Ed25519 public key file for Users ZIP")
-	manage := flag.Bool("plugins", false, "initialize local package management (Users starts uninstalled)")
+	trust := flag.String("plugin-key", "", "trusted Ed25519 public key file for signed ZIPs")
+	manage := flag.Bool("plugins", false, "initialize local package management (packages start uninstalled)")
 	onlyAPI := flag.Bool("plugin-api", false, "serve only the plugin, module and local session APIs")
-	command := flag.String("plugin", "", "local operator: list or install|disable|enable|uninstall|rollback:users")
+	command := flag.String("plugin", "", "local operator: list or install|disable|enable|uninstall|rollback:<id>")
 	flag.Parse()
 	if *onlyAPI || *manage || *command != "" {
 		if *service != "" || *issue || *spec || *plan || *panel == "legacy" {
 			log.Fatal("incompatible plugin command")
 		}
 		if *modules == "all" {
-			*modules = "users"
-		}
-		if *modules == "identity" {
-			*modules = "identity,users"
+			*modules = web.DefaultPluginModules()
 		}
 		*panel = "v1"
 	}
@@ -126,8 +123,8 @@ func main() {
 	if err := web.ConfigurePanel(*panel); err != nil {
 		log.Fatal(err)
 	}
-	if (*manage || *onlyAPI || *command != "") && (!web.Enabled("users") || config.Remote != nil || (*onlyAPI && config.Login != nil)) {
-		log.Fatal("local Users package and compatible authentication required")
+	if (*manage || *onlyAPI || *command != "") && (!web.Enabled("identity") || config.Remote != nil || (*onlyAPI && config.Login != nil)) {
+		log.Fatal("local identity and compatible authentication required")
 	}
 	keys, steps, err := compiledPlan()
 	if err != nil {
@@ -173,8 +170,8 @@ func main() {
 		log.Fatal(e)
 	}
 	if managed || *manage || *onlyAPI {
-		if !web.Enabled("users") || config.Remote != nil || *panel != "v1" {
-			log.Fatal("managed installation requires -panel v1 -modules identity,users and local handlers")
+		if !web.Enabled("identity") || config.Remote != nil || *panel != "v1" {
+			log.Fatal("managed installation requires -panel v1 -modules identity and local handlers")
 		}
 		engine, e = web.LocalPlugins(db)
 		if e != nil {
@@ -183,7 +180,7 @@ func main() {
 		defer engine.Close()
 		if *trust != "" {
 			pub, err := os.ReadFile(*trust)
-			if err != nil || web.TrustUsers(engine, pub) != nil {
+			if err != nil || web.TrustPublisher(engine, pub) != nil {
 				log.Fatal("invalid plugin key")
 			}
 		}
@@ -196,8 +193,10 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		if _, err = engine.Release(ctx, state.Installed["users"]); err != nil && *command == "" {
-			log.Fatal("cannot verify active Users ZIP; supply the original -plugin-key")
+		for _, item := range state.Installed {
+			if _, err = engine.Release(ctx, item); err != nil && *command == "" {
+				log.Fatal("cannot verify active ZIP; supply the original -plugin-key")
+			}
 		}
 	}
 	if *command != "" {

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"encoding/json"
+	"slices"
 	"testing"
 )
 
@@ -28,7 +29,7 @@ func TestSignedArchive(t *testing.T) {
 			for _, name := range []string{"users.wasm", "users.css", "users.js", "openapi.json"} {
 				v := []byte(name)
 				if name == "users.js" && tc == "limit" {
-					v = make([]byte, files[name]+1)
+					v = make([]byte, resources[Script]+1)
 				}
 				m.Hashes[name] = Digest(v)
 				if name == "users.js" {
@@ -56,7 +57,10 @@ func TestSignedArchive(t *testing.T) {
 			if err := z.Close(); err != nil {
 				t.Fatal(err)
 			}
-			_, err := Verify(b.Bytes(), pub, p)
+			m2, _, err := Verify(b.Bytes(), pub)
+			if !slices.Equal(m2.Requires, p.Requires) {
+				err = ErrInvalid
+			}
 			if (err == nil) != (tc == "valid") {
 				t.Fatal(tc, err)
 			}

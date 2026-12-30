@@ -32,16 +32,35 @@ var pluginSpec = func() []byte {
 type pluginView struct{}
 type packageKey struct{}
 
-func UsersRelease(ctx context.Context) *plugins.Release {
-	v, _ := ctx.Value(packageKey{}).(*plugins.Release)
-	return v
+type releases map[string]*plugins.Release
+
+func PluginRelease(ctx context.Context, id string) *plugins.Release {
+	v, _ := ctx.Value(packageKey{}).(releases)
+	return v[id]
 }
-func TrustUsers(e *plugins.Engine, key []byte) error {
-	spec, err := builtins.ReadFile("users.openapi.json")
-	if err != nil {
-		return err
+func TrustPublisher(e *plugins.Engine, key []byte) error {
+	contracts := map[string][]byte{}
+	for _, m := range registered.modules {
+		if m.OpenAPI != "" {
+			spec, err := builtins.ReadFile(m.OpenAPI)
+			if err != nil {
+				return err
+			}
+			contracts[m.ID] = spec
+		}
 	}
-	return e.Trust(key, spec)
+	return e.Trust(key, contracts)
+}
+func DefaultPluginModules() string {
+	var packages []plugins.Package
+	if json.Unmarshal(packageManifest, &packages) != nil {
+		return ""
+	}
+	ids := []string{"identity"}
+	for _, p := range packages {
+		ids = append(ids, p.Modules...)
+	}
+	return strings.Join(ids, ",")
 }
 
 func currentRegistry(r *http.Request) registry {
@@ -51,8 +70,7 @@ func currentRegistry(r *http.Request) registry {
 	return registered
 }
 
-// Only audited v2 releases with no eager schema or background work are
-// admitted. Never interpret uploaded code, paths or client-supplied manifests.
+// Validate bundled host adapters separately from signed runtime contributions.
 func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 	var base []string
 	var packages []plugins.Package
@@ -60,6 +78,7 @@ func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 		return nil, err
 	}
 	owned := map[string]bool{}
+	packages = slices.DeleteFunc(packages, func(p plugins.Package) bool { return !registered.has(p.ID) })
 	for _, p := range packages {
 		var deps []string
 		for _, id := range p.Modules {
@@ -100,7 +119,7 @@ func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 	}
 	e, err := plugins.New(store, base, packages)
 	if err == nil {
-		e.SetEntitlement(func(_ context.Context, p plugins.Package) bool { return p.ID == "users" })
+		e.SetEntitlement(func(_ context.Context, p plugins.Package) bool { return p.License == "free" })
 	}
 	return e, err
 }
@@ -123,19 +142,29 @@ func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 			return
 		}
 		view := active
-		if item := state.Installed["users"]; item.Active && item.Digest != "" {
-			release, err := e.Release(r.Context(), item)
+		loaded := releases{}
+		for id, item := range state.Installed {
+			v, err := e.Release(r.Context(), item)
 			if err != nil {
-				off = append(off, "users")
-			} else {
-				r = r.WithContext(context.WithValue(r.Context(), packageKey{}, release))
+				pluginProblem(w, r, 503)
+				return
+			}
+			if v != nil {
+				loaded[id] = v
 			}
 		}
+		r = r.WithContext(context.WithValue(r.Context(), packageKey{}, loaded))
 		for _, module := range off {
 			view = view.without(module)
 		}
 		if len(off) > 0 {
 			view.specs["plugins"] = pluginSpec
+		}
+		view.specs = maps.Clone(view.specs)
+		for id, v := range loaded {
+			if v.External {
+				view.specs[id] = v.Asset(plugins.Spec)
+			}
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), pluginView{}, view)))
 	})
@@ -166,20 +195,48 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 			w.Write(pluginSpec)
 			return
 		}
+		if id := r.PathValue("extension"); id != "" {
+			var body json.RawMessage
+			if r.Method != "GET" && r.Method != "HEAD" {
+				if r.Header.Get("X-Carvanak") != "1" {
+					pluginProblem(w, r, 403)
+					return
+				}
+				typ, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+				b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
+				if err != nil || typ != "application/json" || !json.Valid(b) {
+					pluginProblem(w, r, 400)
+					return
+				}
+				body = b
+			}
+			out, err := e.Invoke(r.Context(), true, id, r.URL.Path, strings.ToLower(r.Method), body)
+			if err != nil {
+				pluginFailure(w, r, err)
+				return
+			}
+			reply(w, 200, out)
+			return
+		}
 		if name := r.PathValue("asset"); name != "" {
 			l, err := e.List(r.Context(), true)
 			if err != nil {
 				pluginProblem(w, r, 503)
 				return
 			}
-			v, err := e.Release(r.Context(), l.Installed["users"])
-			if err != nil || v == nil || v.Digest != r.PathValue("digest") || (name != "users.js" && name != "users.css") {
+			item := l.Installed[r.PathValue("package")]
+			if !item.Active || item.Digest == "" || item.Digest != r.PathValue("digest") {
+				pluginProblem(w, r, 404)
+				return
+			}
+			v, err := e.Release(r.Context(), item)
+			if err != nil || v == nil || (name != "page.js" && name != "page.css") {
 				pluginProblem(w, r, 404)
 				return
 			}
 			w.Header().Set("X-Content-Type-Options", "nosniff")
-			w.Header().Set("Content-Type", map[string]string{"users.js": "text/javascript", "users.css": "text/css"}[name])
-			w.Write(v.Asset(name))
+			w.Header().Set("Content-Type", map[string]string{"page.js": "text/javascript", "page.css": "text/css"}[name])
+			w.Write(v.Asset("frontend/" + name))
 			return
 		}
 		var out plugins.Listing
@@ -216,24 +273,36 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 		} else {
 			out, err = e.List(r.Context(), true)
 		}
-		switch {
-		case err == nil:
-			reply(w, 200, out)
-		case errors.Is(err, plugins.ErrForbidden):
-			pluginProblem(w, r, 403)
-		case errors.Is(err, plugins.ErrInvalid):
-			pluginProblem(w, r, 400)
-		case errors.Is(err, plugins.ErrConflict):
-			pluginProblem(w, r, 409)
-		case errors.Is(err, plugins.ErrUnknown):
-			pluginProblem(w, r, 404)
-		default:
-			pluginProblem(w, r, 503)
+		if err != nil {
+			pluginFailure(w, r, err)
+			return
 		}
+		reply(w, 200, out)
 	})
 	guard := http.NewCrossOriginProtection()
 	guard.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { pluginProblem(w, r, 403) }))
-	for _, path := range []string{"POST /api/v1/plugins/zip", "GET /api/v1/plugins/assets/{digest}/{asset}", "GET /api/v1/plugins", "POST /api/v1/plugins", "GET /api/v1/plugins/openapi.json"} {
+	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
+		for _, suffix := range []string{"", "/{rest...}"} {
+			mux.Handle(method+" /api/v1/extensions/{extension}"+suffix, guard.Handler(handler))
+		}
+	}
+	for _, path := range []string{"POST /api/v1/plugins/zip", "GET /api/v1/plugins/assets/{package}/{digest}/{asset}", "GET /api/v1/plugins", "POST /api/v1/plugins", "GET /api/v1/plugins/openapi.json"} {
 		mux.Handle(path, guard.Handler(handler))
+	}
+}
+
+func pluginFailure(w http.ResponseWriter, r *http.Request, err error) {
+	switch {
+
+	case errors.Is(err, plugins.ErrForbidden):
+		pluginProblem(w, r, 403)
+	case errors.Is(err, plugins.ErrInvalid):
+		pluginProblem(w, r, 400)
+	case errors.Is(err, plugins.ErrConflict):
+		pluginProblem(w, r, 409)
+	case errors.Is(err, plugins.ErrUnknown):
+		pluginProblem(w, r, 404)
+	default:
+		pluginProblem(w, r, 503)
 	}
 }

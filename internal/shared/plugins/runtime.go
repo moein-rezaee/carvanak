@@ -4,35 +4,41 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
+	"encoding/json"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
+	"reflect"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 )
 
 type Runtime struct {
-	engine   *Engine
-	store    ArchiveStore
-	public   ed25519.PublicKey
-	contract []byte
-	mu       sync.Mutex
-	cache    map[string]*Release
-	slots    chan struct{}
+	engine    *Engine
+	store     ArchiveStore
+	public    ed25519.PublicKey
+	contracts map[string][]byte
+	mu        sync.Mutex
+	cache     map[string]*Release
+	slots     chan struct{}
 }
 type Release struct {
-	Digest  string
-	files   map[string][]byte
-	runtime wazero.Runtime
-	module  wazero.CompiledModule
-	slots   chan struct{}
+	Manifest Manifest
+	External bool
+	Digest   string
+	files    map[string][]byte
+	runtime  wazero.Runtime
+	module   wazero.CompiledModule
+	slots    chan struct{}
 }
 
-func (e *Engine) Trust(key []byte, spec []byte) error {
+func (e *Engine) Trust(key []byte, spec map[string][]byte) error {
 	store, ok := e.store.(ArchiveStore)
 	if !ok || len(key) != ed25519.PublicKeySize {
 		return ErrInvalid
 	}
-	e.runtime = &Runtime{engine: e, store: store, public: key, contract: spec, cache: map[string]*Release{}, slots: make(chan struct{}, 4)}
+	e.runtime = &Runtime{engine: e, store: store, public: key, contracts: spec, cache: map[string]*Release{}, slots: make(chan struct{}, 4)}
 	return nil
 }
 func (e *Engine) Close() {
@@ -50,14 +56,18 @@ func (e *Engine) InstallZIP(ctx context.Context, owner bool, revision int64, raw
 	if err != nil {
 		return Listing{}, err
 	}
-	if state.Revision != revision || state.Installed["users"].Digest != "" {
+	if state.Revision != revision {
 		return Listing{}, ErrConflict
 	}
-	p := e.packages["users"]
-	if _, err := e.runtime.load(ctx, Digest(raw), raw); err != nil {
+	v, err := e.runtime.load(ctx, Digest(raw), raw)
+	if err != nil {
 		return Listing{}, err
 	}
-	return e.change(ctx, true, Command{ID: p.ID, Version: p.Version, Revision: revision, Action: "install"}, raw)
+	if v.Manifest.ABI != ABI {
+		return Listing{}, ErrInvalid
+	}
+	p := v.Manifest.Package
+	return e.change(ctx, true, Command{ID: p.ID, Version: p.Version, Revision: revision, Action: "install"}, raw, &p)
 }
 func (e *Engine) Release(ctx context.Context, item Entry) (*Release, error) {
 	if !item.Active || item.Digest == "" {
@@ -66,7 +76,14 @@ func (e *Engine) Release(ctx context.Context, item Entry) (*Release, error) {
 	if e.runtime == nil {
 		return nil, ErrForbidden
 	}
-	return e.runtime.load(ctx, item.Digest, nil)
+	v, err := e.runtime.load(ctx, item.Digest, nil)
+	if err != nil {
+		return nil, err
+	}
+	if item.Definition != nil && !reflect.DeepEqual(*item.Definition, v.Manifest.Package) {
+		return nil, ErrConflict
+	}
+	return v, nil
 }
 func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, error) {
 	r.mu.Lock()
@@ -81,14 +98,32 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 			return nil, ErrInvalid
 		}
 	}
-	files, err := Verify(raw, r.public, r.engine.packages["users"])
-	if err != nil || !bytes.Equal(files["openapi.json"], r.contract) {
-		return nil, ErrInvalid
+	m, files, err := Verify(raw, r.public)
+	if err != nil {
+		return nil, err
 	}
-	// Cache only one signed payload per release. Different ZIP encodings
-	// must not allocate additional runtimes.
-	if len(r.cache) > 0 {
-		return nil, ErrConflict
+	if m.ABI == ABI && r.engine.allow != nil && !r.engine.allow(ctx, m.Package) {
+		return nil, ErrForbidden
+	}
+	base, bundled := r.engine.packages[m.ID]
+	if bundled {
+		if base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) || !bytes.Equal(files[Spec], r.contracts[m.ID]) {
+			return nil, ErrConflict
+		}
+		if m.ABI != ABI {
+			m.Export = base.Export
+		}
+	} else {
+		if m.ABI != ABI || r.engine.base[m.ID] || m.ID == "plugins" || !validSpec(m.ID, files[Spec]) {
+			return nil, ErrInvalid
+		}
+	}
+	if m.ABI == ABI {
+		var labels map[string]string
+		var initial map[string]any
+		if json.Unmarshal(files[Locale], &labels) != nil || labels["title"] != m.Title || json.Unmarshal(files[Plan], &initial) != nil || initial == nil {
+			return nil, ErrInvalid
+		}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
@@ -97,15 +132,18 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		vm.Close(ctx)
 		return nil, err
 	}
-	mod, err := vm.CompileModule(ctx, files["users.wasm"])
+	mod, err := vm.CompileModule(ctx, files[Backend])
 	if err != nil {
 		vm.Close(ctx)
 		return nil, ErrInvalid
 	}
-	v := &Release{id, files, vm, mod, r.slots}
-	if out, err := v.Run(ctx, []byte(`{"Page":1,"Size":10}`)); err != nil || !bytes.Contains(out, []byte(`"Page":1`)) {
-		vm.Close(ctx)
-		return nil, ErrInvalid
+	v := &Release{Manifest: m, External: !bundled, Digest: id, files: files, runtime: vm, module: mod, slots: r.slots}
+	if m.ABI == ABI {
+		out, err := v.Run(ctx, []byte(`{"method":"probe"}`))
+		if err != nil || !bytes.Equal(bytes.TrimSpace(out), []byte(`{"ok":true}`)) {
+			vm.Close(ctx)
+			return nil, ErrInvalid
+		}
 	}
 	r.cache[id] = v
 	return v, nil
@@ -135,4 +173,41 @@ func (v *Release) Run(ctx context.Context, in []byte) ([]byte, error) {
 		m.Close(ctx)
 	}
 	return out.Bytes(), err
+}
+
+func validSpec(id string, raw []byte) bool {
+	var spec struct {
+		OpenAPI string
+		Info    struct{ Title string }
+		Paths   map[string]map[string]struct {
+			Summary   string
+			Responses map[string]json.RawMessage
+		}
+	}
+	if json.Unmarshal(raw, &spec) != nil || spec.OpenAPI == "" || !symbol.MatchString(spec.Info.Title) || len(spec.Paths) == 0 || len(spec.Paths) > 64 {
+		return false
+	}
+	prefix := "/api/v1/extensions/" + id
+	for route, ops := range spec.Paths {
+		if route != prefix {
+			suffix, ok := strings.CutPrefix(route, prefix+"/")
+			if !ok {
+				return false
+			}
+			for _, part := range strings.Split(suffix, "/") {
+				if !idPattern.MatchString(part) {
+					return false
+				}
+			}
+		}
+		if len(ops) == 0 {
+			return false
+		}
+		for method, op := range ops {
+			if !slices.Contains([]string{"get", "post", "put", "patch", "delete"}, method) || !symbol.MatchString(op.Summary) || len(op.Responses["200"]) == 0 {
+				return false
+			}
+		}
+	}
+	return true
 }

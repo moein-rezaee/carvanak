@@ -18,7 +18,7 @@ import (
 var builtins embed.FS
 
 type adminPage struct {
-	Bundle                                                    string `json:"-"`
+	Export, Bundle                                            string `json:"-"`
 	ModuleFa, ModuleEn                                        string `json:"-"`
 	Anchor, Fa, En, GroupFa, GroupEn, Icon, Permission, Needs string
 	Order                                                     int
