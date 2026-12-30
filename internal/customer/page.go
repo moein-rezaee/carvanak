@@ -34,6 +34,18 @@ func pageResult(repo Repository, reader PageReader, q Request) (any, error) {
 			p.index[k] = append(p.index[k], row)
 		}
 	}
-	items, err := project(p, q.Kind, page.Rows)
+	items, err := projectPage(p, q, page.Rows)
 	return Row{"items": items, "totalCount": page.Total, "pageNumber": q.Page, "pageSize": q.Size}, err
+}
+
+func projectPage(repo Repository, q Request, rows []Row) ([]Row, error) {
+	items, err := project(repo, q.Kind, rows)
+	if err == nil && q.IncludePhone && q.Kind == "Customer" {
+		for i, r := range rows {
+			if phone := r.Text("phoneNumber"); phone != "" {
+				items[i]["phoneNumber"] = phone
+			}
+		}
+	}
+	return items, err
 }

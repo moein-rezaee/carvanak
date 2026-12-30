@@ -1,5 +1,8 @@
 {
   "host": "customer",
+  "designSystem": "1",
+  "panelExport": "CarvanakCustomers",
+  "vue": "modules/customer/pages/customers.vue",
   "initial": {
     "collections": {
       "customers": [

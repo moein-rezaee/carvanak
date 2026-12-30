@@ -81,6 +81,16 @@ export function checkManifests(
   if (fs.existsSync(admin + "modules"))
     for (const id of fs.readdirSync(admin + "modules")) {
       const dir = "modules/" + id + "/pages/";
+      // A signed guest can own an optional Vue page outside the static admin.
+      const contract = root + "packaging/" + id + "/plugin.json";
+      if (fs.existsSync(contract)) {
+        const plugin = JSON.parse(fs.readFileSync(contract, "utf8"));
+        if (plugin.vue && !pages.has(plugin.vue)) {
+          assert.ok(plugin.panelExport && plugin.vue.startsWith(dir) && !plugin.vue.includes(".."), plugin.vue);
+          assert.ok(fs.existsSync(admin + plugin.vue), plugin.vue);
+          pages.add(plugin.vue);
+        }
+      }
       if (fs.existsSync(admin + dir))
         for (const name of fs.readdirSync(admin + dir))
           if (name.endsWith(".vue"))

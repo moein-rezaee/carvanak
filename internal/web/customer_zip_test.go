@@ -34,7 +34,7 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	t.Cleanup(func() { registered = old })
 	_, _, err := ConfigureInstallation("identity", "", false)
 	check(err)
-	raw, err := os.ReadFile(filepath.Join(dir, "customer.zip"))
+	raw, err := os.ReadFile(filepath.Join(dir, "customer-api.zip"))
 	check(err)
 	pub, err := os.ReadFile(filepath.Join(dir, "customer.pub"))
 	check(err)
@@ -148,12 +148,15 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	if !strings.Contains(filtered, "سارا") || strings.Count(filtered, `"isPrimary":true`) != 1 || strings.Count(filtered, `"isPrimary":false`) != 1 {
 		t.Fatalf("guest contact filter: %.600s", filtered)
 	}
+	if !strings.Contains(call("GET", "Customer/Paged?search=02166600000&customerType=1", "", 200, 38), "سارا") || strings.Contains(call("GET", "Customer/Paged?search=02166600000&customerType=2", "", 200, 38), "سارا") {
+		t.Fatal("cross-field search and type filter")
+	}
 	before := call("GET", "Customer/Paged", "", 200, 38)
 	if !strings.Contains(before, "سارا") {
 		t.Fatal("missing fixture")
 	}
 	if os.Getenv("CARVANAK_REQUIRE_HOT_SWAP") != "" {
-		panel, err := os.ReadFile(filepath.Join(dir, "customer-panel.zip"))
+		panel, err := os.ReadFile(filepath.Join(dir, "customer.zip"))
 		check(err)
 		verifyPanel := func(export string) {
 			t.Helper()
@@ -167,12 +170,17 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 		verifyPanel("")
 		state, err = e.UpdateZIP(ctx, true, "customer", state.Revision, panel)
 		check(err)
-		verifyPanel("CarvanakPanelProbe")
+		verifyPanel("CarvanakCustomers")
+		release, err := e.Release(ctx, state.Installed["customer"])
+		check(err)
+		if !release.PanelVisibleTo([]string{"plugin.customer.customer-getpaged"}) || release.PanelVisibleTo([]string{"plugin.customer.realcustomer-create"}) || release.PanelVisibleTo(nil) {
+			t.Fatal("panel must require customer list permission")
+		}
 		asset := server.URL + "/api/v1/plugins/assets/customer/" + state.Installed["customer"].Digest + "/page.js"
 		req, err := http.NewRequestWithContext(ctx, "GET", asset, nil)
 		check(err)
 		js, _ := send(req, 200)
-		if !bytes.Contains(js, []byte("CarvanakPanelProbe")) {
+		if !bytes.Contains(js, []byte("CarvanakCustomers")) {
 			t.Fatal("missing export")
 		}
 		state, err = e.UpdateZIP(ctx, true, "customer", state.Revision, raw)

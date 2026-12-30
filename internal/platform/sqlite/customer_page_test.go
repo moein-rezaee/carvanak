@@ -58,6 +58,8 @@ func TestCustomerPageParityAndQueryBudget(t *testing.T) {
 		return nil
 	}))
 	for _, q := range []customer.Request{
+		{Kind: "Customer", Page: 1, Size: 10, IncludePhone: true, Filters: map[string]string{"search": "09120000011", "customerType": "2"}},
+		{Kind: "Customer", Page: 1, Size: 10, Filters: map[string]string{"search": "%_"}},
 		{Kind: "Customer", Page: 2, Size: 100, Sort: "firstName", Desc: true, Filters: map[string]string{"phone": "0912"}},
 		{Kind: "Customer", Page: 1, Size: 20, Exact: true, Filters: map[string]string{"phone": "09120000011"}},
 		{Kind: "LegalCustomer", Page: 1, Size: 10, Filters: map[string]string{"firstName": "%_"}},

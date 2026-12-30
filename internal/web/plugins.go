@@ -78,6 +78,7 @@ func TrustPublisher(e *plugins.Engine, key []byte) error {
 			return err
 		}
 	}
+	e.AllowPreviousContract("customer", "d7bee9b6bb2556f88d5c47b7d55c218eee37eec37cd1dce2a1a15419abaa8012")
 	e.AllowPreviousContract("users", "2805894496c398fb1ccaac829e570a7ed2c47e18e4cb880e535e3ac258d9708e")
 	e.AllowLegacyOwner("users", "70e5971467f258dcc06101d1f11d9dde63584b28b6c4bf12ed405eb2609ce36c")
 	return nil
@@ -314,7 +315,7 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 				pluginProblem(w, r, 404)
 				return
 			}
-			if staffAuthorized(r) && !v.VisibleTo(staffScopes(r)) {
+			if staffAuthorized(r) && !v.PanelVisibleTo(staffScopes(r)) {
 				pluginProblem(w, r, 403)
 				return
 			}

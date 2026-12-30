@@ -9,6 +9,7 @@ import (
 // The signed operation is the only source of delegable permissions.
 // A legacy archive never opts in by merely documenting an x-permission.
 type operation struct {
+	PanelEntry bool   `json:"x-panel-entry,omitempty"`
 	ID         string `json:"operationId"`
 	Permission string `json:"x-permission"`
 }
@@ -89,6 +90,22 @@ func (v *Release) Permissions() []string {
 	}
 	slices.Sort(result)
 	return slices.Compact(result)
+}
+
+// Panel access can be narrower than the set of documented operations.
+func (v *Release) PanelVisibleTo(grants []string) bool {
+	restricted := false
+	for _, methods := range v.operations {
+		for _, op := range methods {
+			if op.PanelEntry {
+				restricted = true
+				if ValidGrant(v.Manifest.ID, op.Permission) && slices.Contains(grants, op.Permission) {
+					return true
+				}
+			}
+		}
+	}
+	return !restricted && v.VisibleTo(grants)
 }
 func (v *Release) VisibleTo(grants []string) bool {
 	for _, key := range v.Permissions() {

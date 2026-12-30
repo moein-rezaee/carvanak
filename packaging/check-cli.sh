@@ -23,22 +23,13 @@ for src in packaging/customer packaging/users packaging/accessmanager packaging/
   test -s "$work/$name.pub"
   unzip -p "$work/$name.zip" openapi/api.json | cmp - "$work/$name.json"
 done
-# A throwaway presentation exercises the same API with and without assets.
-mkdir "$work/panel-src"
-cp packaging/customer/plugin.json "$work/panel-src/"
-node -e 'const fs=require("fs"),f=process.argv[1],p=JSON.parse(fs.readFileSync(f));p.panelExport="CarvanakPanelProbe";p.designSystem="1";fs.writeFileSync(f,JSON.stringify(p))' "$work/panel-src/plugin.json"
-panel=$(mktemp -d "$PWD/packaging/.panel-XXXXXXXX")
-trap 'rm -r "$work" "$panel"' EXIT
-cp "$work/panel-src/plugin.json" packaging/customer/main.go "$panel/"
-if "$cli" plugin validate "$panel"; then exit 1; fi
-sed 's/CarvanakDemoCounter/CarvanakPanelProbe/g' packaging/counter/page.js > "$panel/page.js"
-cp packaging/counter/page.css "$panel/"
-"$cli" plugin pack "$panel" "$work/test.seed" "$work/customer-panel.zip"
-# Only the guest is changed. The host test below runs both signed versions.
+# Exercise the same signed API with and without its production panel.
 fixture=$(mktemp -d "$PWD/packaging/.guest-XXXXXXXX")
-trap 'rm -r "$work" "$fixture" "$panel"' EXIT
-cp packaging/customer/plugin.json "$fixture/"
+trap 'rm -r "$work" "$fixture"' EXIT
+node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("packaging/customer/plugin.json"));delete p.panelExport;delete p.vue;delete p.designSystem;fs.writeFileSync(process.argv[1],JSON.stringify(p))' "$fixture/plugin.json"
 if "$cli" plugin validate "$fixture"; then exit 1; fi
+cp packaging/customer/main.go "$fixture/"
+"$cli" plugin pack "$fixture" "$work/test.seed" "$work/customer-api.zip"
 sed '/var fault \*customer.Fault/i\
  if page,ok:=data.(customer.Row); ok \&\& in.Request.Action=="Paged" { page["guestRevision"]=2 }
 ' packaging/customer/main.go > "$fixture/main.go"
@@ -76,4 +67,6 @@ if [ "${CARVANAK_UI_CHECK:-0}" = 1 ]; then
   go build -o "$work/server" ./cmd/carvanak
   CARVANAK_TEST_PACKAGES="$work" CARVANAK_TEST_PUBLIC_KEY="$work/users.pub" \
     node web/admin/plugins-check.cjs "$work/server" --access --multi
+  CARVANAK_TEST_PACKAGES="$work" CARVANAK_TEST_PUBLIC_KEY="$work/customer.pub" \
+    node web/admin/plugins-check.cjs "$work/server" --customer
 fi

@@ -184,7 +184,7 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 			}
 		}
 	}
-	if bundled && (m.Headless != base.Headless || m.Headless && (m.ABI != ABI || !bytes.Equal(files[Spec], r.contracts[m.ID]))) {
+	if bundled && (m.Headless != base.Headless || m.Headless && (m.ABI != ABI || !r.compatibleSpec(m.ID, files[Spec], r.contracts[m.ID]))) {
 		return nil, ErrConflict
 	}
 	if bundled {

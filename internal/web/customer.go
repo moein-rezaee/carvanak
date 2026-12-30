@@ -209,7 +209,7 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 }
 
 var customerSorts = map[string]string{"Customer": "firstName lastName companyName code nationalId economicCode title", "RealCustomer": "firstName lastName code nationalId title", "LegalCustomer": "companyName title code economicCode"}
-var customerFilters = map[string]string{"Customer": "phone code nationalId economicCode firstName lastName companyName email", "RealCustomer": "phone code nationalId firstName lastName", "LegalCustomer": "phone code economicCode companyName title"}
+var customerFilters = map[string]string{"Customer": "search customerType phone code nationalId economicCode firstName lastName companyName email", "RealCustomer": "phone code nationalId firstName lastName", "LegalCustomer": "phone code economicCode companyName title"}
 
 func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) bool {
 	var v violations
@@ -248,17 +248,19 @@ func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) 
 			}
 		}
 	}
-	for _, k := range []string{"fresh", "exact"} {
-		if k == "fresh" && q.Action != "ByPhone" && q.Action != "GetCustomer" || k == "exact" && (q.Kind != "Customer" || q.Action != "Paged") {
+	for _, k := range []string{"fresh", "exact", "includePhone"} {
+		if k == "fresh" && q.Action != "ByPhone" && q.Action != "GetCustomer" || k != "fresh" && (q.Kind != "Customer" || q.Action != "Paged") {
 			continue
 		}
-		if params.Has(k) {
+		if params.Has(strings.ToLower(k)) {
 			x := strings.ToLower(get(k))
 			if x != "true" && x != "false" {
 				return invalid(k, get(k))
 			}
 			if k == "exact" {
 				q.Exact = x == "true"
+			} else if k == "includePhone" {
+				q.IncludePhone = x == "true"
 			}
 		}
 	}
@@ -296,9 +298,12 @@ func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) 
 				if x == "" {
 					continue
 				}
+				if k == "customerType" && x != "1" && x != "2" {
+					return invalid(k, x)
+				}
 				q.Filters[k] = x
 				n := 64
-				if strings.HasSuffix(k, "Name") || k == "title" {
+				if strings.HasSuffix(k, "Name") || k == "title" || k == "search" {
 					n = 200
 				}
 				if k != "email" {

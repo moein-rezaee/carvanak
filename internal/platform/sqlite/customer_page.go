@@ -78,7 +78,7 @@ func (c pageReader) ReadPage(q customer.Request) (p customer.PageData, err error
 			continue
 		}
 		switch k {
-		case "phone", "code", "nationalId", "economicCode", "firstName", "lastName", "companyName", "email", "title":
+		case "search", "customerType", "phone", "code", "nationalId", "economicCode", "firstName", "lastName", "companyName", "email", "title":
 		default:
 			return p, errors.New("invalid customer filter")
 		}
@@ -92,7 +92,17 @@ func (c pageReader) ReadPage(q customer.Request) (p customer.PageData, err error
 			}
 			return "instr(cv_fold(" + field + "),?)>0"
 		}
-		if k == "phone" {
+		if k == "customerType" {
+			from += " AND CAST(json_extract(c.data,'$.customerType') AS TEXT)=?"
+			args = append(args, v)
+		} else if k == "search" {
+			var anyField []string
+			for _, field := range customer.SearchFields {
+				anyField = append(anyField, match("json_extract(c.data,'$."+field+"')"))
+			}
+			anyField = append(anyField, match("trim(coalesce(json_extract(c.data,'$.firstName'),'')||' '||coalesce(json_extract(c.data,'$.lastName'),''))"), "EXISTS(SELECT 1 FROM customer_phones ph WHERE json_extract(ph.data,'$.customerId')=c.id AND "+match("json_extract(ph.data,'$.number')")+")")
+			from += " AND (" + strings.Join(anyField, " OR ") + ")"
+		} else if k == "phone" {
 			from += " AND (" + match("json_extract(c.data,'$.phoneNumber')") + " OR EXISTS(SELECT 1 FROM customer_phones ph WHERE json_extract(ph.data,'$.customerId')=c.id AND " + match("json_extract(ph.data,'$.number')") + "))"
 		} else {
 			from += " AND " + match("json_extract(c.data,'$."+k+"')")

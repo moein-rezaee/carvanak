@@ -73,10 +73,11 @@ async function run() {
   }
   try {
     console.log(dir);
-    if(process.argv.includes("--access")){
-      await start("-plugins","-panel","v1","-modules","identity,users,accessmanager")
+    if(process.argv.includes("--access") || process.argv.includes("--customer")){
+      await start("-plugins","-panel","v1","-modules","identity,users,accessmanager,customer")
       await request("/setup",204,{...credentials,Name:"نمونه",Kind:"physical",Lang:"fa",Unit:"IRT",Code:fs.readFileSync(dir+"/setup.key","utf8").trim()})
       browser=await require("playwright-core").chromium.launch({executablePath:process.env.CARVANAK_TEST_CHROME})
+      if(process.argv.includes("--customer")) return await require("./modules/customer/check.cjs")({browser,base,credentials,dir})
       await require("./modules/accessmanager/check.cjs")({browser,base,credentials,dir})
       return
     }

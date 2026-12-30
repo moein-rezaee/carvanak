@@ -46,7 +46,7 @@ type Request struct {
 	SinglePrimary                 bool
 	AllowCreateOnUpdate           bool
 	Kind, Action, ID, Phone, Sort string
-	Desc, Exact                   bool
+	Desc, Exact, IncludePhone     bool
 	Page, Size                    int
 	Filters                       map[string]string
 	Input                         Row

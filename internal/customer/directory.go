@@ -5,6 +5,8 @@ import (
 	"strings"
 )
 
+var SearchFields = [...]string{"firstName", "lastName", "companyName", "email", "phoneNumber", "code", "economicCode", "nationalId"}
+
 func list(repo Repository, q Request) (any, error) {
 	if reader, ok := repo.(PageReader); ok && q.Action == "Paged" {
 		return pageResult(repo, reader, q)
@@ -31,7 +33,16 @@ outer:
 				}
 				return strings.Contains(s, v)
 			}
-			if k == "phone" {
+			if k == "search" {
+				found := match(strings.TrimSpace(r.Text("firstName") + " " + r.Text("lastName")))
+				for _, field := range SearchFields {
+					found = found || match(r.Text(field))
+				}
+				if found {
+					continue
+				}
+			}
+			if k == "phone" || k == "search" {
 				if match(r.Text("phoneNumber")) {
 					continue
 				}
@@ -68,6 +79,6 @@ outer:
 		return project(repo, q.Kind, filtered)
 	}
 	start := min(len(filtered), (q.Page-1)*q.Size)
-	items, e := project(repo, q.Kind, filtered[start:min(len(filtered), start+q.Size)])
+	items, e := projectPage(repo, q, filtered[start:min(len(filtered), start+q.Size)])
 	return Row{"items": items, "totalCount": len(filtered), "pageNumber": q.Page, "pageSize": q.Size}, e
 }
