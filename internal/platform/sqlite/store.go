@@ -281,7 +281,7 @@ func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigrat
 		return e
 	}
 	// Additive core migration. No module table or schema revision is rebuilt.
-	if _, e = tx.Exec(`CREATE TABLE IF NOT EXISTS core_plugin_log(
+	if _, e = tx.Exec(`CREATE TABLE IF NOT EXISTS core_plugin_archives(digest TEXT PRIMARY KEY, payload BLOB NOT NULL); CREATE TABLE IF NOT EXISTS core_plugin_log(
  revision INTEGER PRIMARY KEY CHECK(revision>=0), installed TEXT NOT NULL,
  package_id TEXT NOT NULL, action TEXT NOT NULL, created INTEGER NOT NULL DEFAULT (unixepoch()))`); e != nil {
 		return e

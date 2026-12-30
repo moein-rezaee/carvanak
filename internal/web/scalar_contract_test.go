@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -16,6 +17,8 @@ func TestScalarResponseContracts(t *testing.T) {
 	if err != nil || len(files) == 0 {
 		t.Fatal("missing OpenAPI contracts", err)
 	}
+	files = append(files, "plugin-api.json")
+	namePattern := regexp.MustCompile("^[A-Z][A-Za-z0-9]{0,30}$")
 	var gaps []string
 	type response struct {
 		Ref         string `json:"$ref"`
@@ -43,10 +46,16 @@ func TestScalarResponseContracts(t *testing.T) {
 					continue
 				}
 				key := strings.TrimSuffix(file, ".openapi.json") + " " + method + " " + path
-				var op struct{ Responses map[string]response }
+				var op struct {
+					Summary, OperationID string
+					Responses            map[string]response
+				}
 				if json.Unmarshal(data, &op) != nil || len(op.Responses) == 0 {
 					t.Error(key, "missing responses")
 					continue
+				}
+				if file == "plugin-api.json" && (!namePattern.MatchString(op.Summary) || op.Summary != op.OperationID) {
+					t.Error(key, "expected a short PascalCase summary")
 				}
 				var missing []string
 				for code, r := range op.Responses {

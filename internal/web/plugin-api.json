@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Local Plugins",
+    "title": "Plugins",
     "version": "1.0.0",
     "description": "Authenticate with the current owner session. The browser sends the HttpOnly cookie automatically. Read the current revision before each change. Disable before uninstalling. Data is retained."
   },
@@ -17,7 +17,7 @@
         "tags": [
           "Plugins"
         ],
-        "summary": "List packages and installation state",
+        "summary": "ListPlugins",
         "responses": {
           "200": {
             "$ref": "#/components/responses/Listing"
@@ -34,14 +34,15 @@
           "503": {
             "$ref": "#/components/responses/Error503"
           }
-        }
+        },
+        "description": "List packages and installation state"
       },
       "post": {
         "operationId": "ChangePlugin",
         "tags": [
           "Plugins"
         ],
-        "summary": "Apply a revision-checked lifecycle command",
+        "summary": "ChangePlugin",
         "parameters": [
           {
             "in": "header",
@@ -118,7 +119,74 @@
           "503": {
             "$ref": "#/components/responses/Error503"
           }
-        }
+        },
+        "description": "Apply a revision-checked lifecycle command"
+      }
+    },
+    "/api/v1/plugins/zip": {
+      "post": {
+        "operationId": "InstallZip",
+        "tags": [
+          "Plugins"
+        ],
+        "summary": "InstallZip",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "X-Plugin-Revision",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/zip": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Listing"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "description": "Upload a signed Users ZIP. Requires a configured publisher key. Replaces the bundled installation atomically and preserves IAM data."
       }
     }
   },
@@ -151,6 +219,10 @@
                       },
                       "active": {
                         "type": "boolean"
+                      },
+                      "digest": {
+                        "type": "string",
+                        "description": "SHA-256 of installed ZIP, absent for bundled code"
                       }
                     }
                   }
@@ -335,6 +407,10 @@
                 },
                 "active": {
                   "type": "boolean"
+                },
+                "digest": {
+                  "type": "string",
+                  "description": "SHA-256 of installed ZIP, absent for bundled code"
                 }
               }
             }

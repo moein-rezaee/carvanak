@@ -188,6 +188,9 @@ func (r registry) pages(req *http.Request) []adminPage {
 				continue
 			}
 			p.Module = m.ID
+			if v := UsersRelease(req.Context()); v != nil && m.ID == "users" {
+				p.Bundle = v.Digest
+			}
 			p.ModuleFa, p.ModuleEn = m.Fa, m.En
 			result = append(result, p)
 		}

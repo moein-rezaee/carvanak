@@ -74,6 +74,7 @@ func main() {
 	configPath := flag.String("auth-config", "", "installation-specific HTTPS and authentication configuration")
 	service := flag.String("service", "", "run only the specified stateless module")
 	spec := flag.Bool("service-openapi", false, "print private users service contract and exit")
+	trust := flag.String("plugin-key", "", "trusted Ed25519 public key file for Users ZIP")
 	manage := flag.Bool("plugins", false, "initialize local package management (Users starts uninstalled)")
 	onlyAPI := flag.Bool("plugin-api", false, "serve only the plugin, module and local session APIs")
 	command := flag.String("plugin", "", "local operator: list or install|disable|enable|uninstall|rollback:users")
@@ -179,13 +180,24 @@ func main() {
 		if e != nil {
 			log.Fatal(e)
 		}
+		defer engine.Close()
+		if *trust != "" {
+			pub, err := os.ReadFile(*trust)
+			if err != nil || web.TrustUsers(engine, pub) != nil {
+				log.Fatal("invalid plugin key")
+			}
+		}
 		if !managed {
 			if _, e = db.ManagePlugins(ctx, true); e != nil {
 				log.Fatal(e)
 			}
 		}
-		if _, e = engine.List(ctx, true); e != nil {
-			log.Fatal(e)
+		state, err := engine.List(ctx, true)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if _, err = engine.Release(ctx, state.Installed["users"]); err != nil && *command == "" {
+			log.Fatal("cannot verify active Users ZIP; supply the original -plugin-key")
 		}
 	}
 	if *command != "" {

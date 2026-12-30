@@ -33,6 +33,30 @@ func (d DB) PluginState(ctx context.Context, revision int64) (plugins.Snapshot, 
 	return s, nil
 }
 func (d DB) SavePlugins(ctx context.Context, s plugins.Snapshot, id, action string) error {
+	return saveRevision(ctx, d.DB, s, id, action)
+}
+func (d DB) Archive(ctx context.Context, digest string) ([]byte, error) {
+	var raw []byte
+	err := d.QueryRowContext(ctx, "SELECT payload FROM core_plugin_archives WHERE digest=?", digest).Scan(&raw)
+	return raw, err
+}
+func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id string, raw []byte) error {
+	tx, err := d.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err = tx.ExecContext(ctx, "INSERT INTO core_plugin_archives VALUES(?,?) ON CONFLICT(digest) DO NOTHING", plugins.Digest(raw), raw); err != nil {
+		return err
+	}
+	if err = saveRevision(ctx, tx, s, id, "install-zip"); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+func saveRevision(ctx context.Context, d interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}, s plugins.Snapshot, id, action string) error {
 	b, err := json.Marshal(s.Installed)
 	if err != nil {
 		return err

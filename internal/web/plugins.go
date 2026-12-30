@@ -12,6 +12,7 @@ import (
 	"mime"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -29,6 +30,19 @@ var pluginSpec = func() []byte {
 }()
 
 type pluginView struct{}
+type packageKey struct{}
+
+func UsersRelease(ctx context.Context) *plugins.Release {
+	v, _ := ctx.Value(packageKey{}).(*plugins.Release)
+	return v
+}
+func TrustUsers(e *plugins.Engine, key []byte) error {
+	spec, err := builtins.ReadFile("users.openapi.json")
+	if err != nil {
+		return err
+	}
+	return e.Trust(key, spec)
+}
 
 func currentRegistry(r *http.Request) registry {
 	if view, ok := r.Context().Value(pluginView{}).(registry); ok {
@@ -84,7 +98,11 @@ func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 			base = append(base, m.ID)
 		}
 	}
-	return plugins.New(store, base, packages)
+	e, err := plugins.New(store, base, packages)
+	if err == nil {
+		e.SetEntitlement(func(_ context.Context, p plugins.Package) bool { return p.ID == "users" })
+	}
+	return e, err
 }
 func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 	if e == nil {
@@ -99,12 +117,20 @@ func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		off, err := e.Inactive(r.Context())
+		off, state, err := e.View(r.Context())
 		if err != nil {
 			pluginProblem(w, r, 503)
 			return
 		}
 		view := active
+		if item := state.Installed["users"]; item.Active && item.Digest != "" {
+			release, err := e.Release(r.Context(), item)
+			if err != nil {
+				off = append(off, "users")
+			} else {
+				r = r.WithContext(context.WithValue(r.Context(), packageKey{}, release))
+			}
+		}
 		for _, module := range off {
 			view = view.without(module)
 		}
@@ -140,6 +166,22 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 			w.Write(pluginSpec)
 			return
 		}
+		if name := r.PathValue("asset"); name != "" {
+			l, err := e.List(r.Context(), true)
+			if err != nil {
+				pluginProblem(w, r, 503)
+				return
+			}
+			v, err := e.Release(r.Context(), l.Installed["users"])
+			if err != nil || v == nil || v.Digest != r.PathValue("digest") || (name != "users.js" && name != "users.css") {
+				pluginProblem(w, r, 404)
+				return
+			}
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("Content-Type", map[string]string{"users.js": "text/javascript", "users.css": "text/css"}[name])
+			w.Write(v.Asset(name))
+			return
+		}
 		var out plugins.Listing
 		var err error
 		if r.Method == "POST" {
@@ -148,21 +190,37 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 				return
 			}
 			typ, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
-			d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
-			d.DisallowUnknownFields()
-			var in plugins.Command
-			in.Revision = -1
-			if typ != "application/json" || d.Decode(&in) != nil || d.Decode(new(any)) != io.EOF || in.Revision < 0 || in.Version == "" || in.ID == "" {
-				pluginProblem(w, r, 400)
-				return
+			if r.URL.Path == "/api/v1/plugins/zip" {
+				revision, parseErr := strconv.ParseInt(r.Header.Get("X-Plugin-Revision"), 10, 64)
+				if typ != "application/zip" || parseErr != nil || revision < 0 {
+					pluginProblem(w, r, 400)
+					return
+				}
+				raw, readErr := io.ReadAll(http.MaxBytesReader(w, r.Body, plugins.MaxArchive))
+				if readErr != nil {
+					pluginProblem(w, r, 400)
+					return
+				}
+				out, err = e.InstallZIP(r.Context(), true, revision, raw)
+			} else {
+				d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
+				d.DisallowUnknownFields()
+				var in plugins.Command
+				in.Revision = -1
+				if typ != "application/json" || d.Decode(&in) != nil || d.Decode(new(any)) != io.EOF || in.Revision < 0 || in.Version == "" || in.ID == "" {
+					pluginProblem(w, r, 400)
+					return
+				}
+				out, err = e.Change(r.Context(), true, in)
 			}
-			out, err = e.Change(r.Context(), true, in)
 		} else {
 			out, err = e.List(r.Context(), true)
 		}
 		switch {
 		case err == nil:
 			reply(w, 200, out)
+		case errors.Is(err, plugins.ErrForbidden):
+			pluginProblem(w, r, 403)
 		case errors.Is(err, plugins.ErrInvalid):
 			pluginProblem(w, r, 400)
 		case errors.Is(err, plugins.ErrConflict):
@@ -175,7 +233,7 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 	})
 	guard := http.NewCrossOriginProtection()
 	guard.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { pluginProblem(w, r, 403) }))
-	for _, path := range []string{"GET /api/v1/plugins", "POST /api/v1/plugins", "GET /api/v1/plugins/openapi.json"} {
+	for _, path := range []string{"POST /api/v1/plugins/zip", "GET /api/v1/plugins/assets/{digest}/{asset}", "GET /api/v1/plugins", "POST /api/v1/plugins", "GET /api/v1/plugins/openapi.json"} {
 		mux.Handle(path, guard.Handler(handler))
 	}
 }

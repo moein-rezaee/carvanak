@@ -1,7 +1,7 @@
 import { inject } from "vue";
 import ui from "catalog:core";
 
-export const feedbackKey = Symbol("panel-feedback");
+export const feedbackKey = Symbol.for("carvanak.panel-feedback");
 export function usePanelError() {
   return inject(feedbackKey);
 }

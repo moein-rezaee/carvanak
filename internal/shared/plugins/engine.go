@@ -17,6 +17,7 @@ type Package struct {
 	Requires []string `json:"requires"`
 }
 type Entry struct {
+	Digest  string `json:"digest,omitempty"`
 	Version string `json:"version"`
 	Active  bool   `json:"active"`
 }
@@ -29,8 +30,10 @@ type Store interface {
 	SavePlugins(context.Context, Snapshot, string, string) error // CAS on revision
 }
 type Engine struct {
+	runtime  *Runtime
 	store    Store
 	packages map[string]Package
+	allow    func(context.Context, Package) bool
 	base     map[string]bool
 	owners   map[string]string
 }
@@ -139,7 +142,18 @@ type Command struct {
 	Revision int64  `json:"revision"`
 }
 
+// SetEntitlement binds the store-specific licensing policy at startup.
+func (e *Engine) SetEntitlement(f func(context.Context, Package) bool) { e.allow = f }
 func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, error) {
+	return e.change(ctx, owner, c, nil)
+}
+
+type ArchiveStore interface {
+	SaveArchive(context.Context, Snapshot, string, []byte) error
+	Archive(context.Context, string) ([]byte, error)
+}
+
+func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []byte) (Listing, error) {
 	l, err := e.List(ctx, owner)
 	if err != nil {
 		return Listing{}, err
@@ -156,10 +170,14 @@ func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, er
 	item, installed := l.Installed[c.ID]
 	switch c.Action {
 	case "install":
-		if installed {
+		if installed && (archive == nil || item.Digest != "") {
 			return Listing{}, ErrConflict
 		}
-		l.Installed[c.ID] = Entry{p.Version, true}
+		item = Entry{Version: p.Version, Active: true}
+		if archive != nil {
+			item.Digest = Digest(archive)
+		}
+		l.Installed[c.ID] = item
 	case "enable", "disable":
 		if !installed || item.Active == (c.Action == "enable") {
 			return Listing{}, ErrConflict
@@ -190,7 +208,20 @@ func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, er
 	if err = e.validate(l.Snapshot); err != nil {
 		return Listing{}, err
 	}
-	if err = e.store.SavePlugins(ctx, l.Snapshot, c.ID, c.Action); err != nil {
+	if l.Installed[c.ID].Active && e.allow != nil && !e.allow(ctx, p) {
+		return Listing{}, ErrForbidden
+	}
+	if entry := l.Installed[c.ID]; archive == nil && entry.Active && entry.Digest != "" {
+		if _, err = e.Release(ctx, entry); err != nil {
+			return Listing{}, err
+		}
+	}
+	if archive != nil {
+		err = e.store.(ArchiveStore).SaveArchive(ctx, l.Snapshot, c.ID, archive)
+	} else {
+		err = e.store.SavePlugins(ctx, l.Snapshot, c.ID, c.Action)
+	}
+	if err != nil {
 		return Listing{}, err
 	}
 	l.Previous = &original
@@ -198,12 +229,16 @@ func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, er
 	return l, nil
 }
 func (e *Engine) Inactive(ctx context.Context) ([]string, error) {
+	off, _, err := e.View(ctx)
+	return off, err
+}
+func (e *Engine) View(ctx context.Context) ([]string, Snapshot, error) {
 	s, err := e.store.PluginState(ctx, -1)
 	if err != nil {
-		return nil, err
+		return nil, Snapshot{}, err
 	}
 	if err = e.validate(s); err != nil {
-		return nil, err
+		return nil, Snapshot{}, err
 	}
 	var off []string
 	for module, id := range e.owners {
@@ -212,5 +247,5 @@ func (e *Engine) Inactive(ctx context.Context) ([]string, error) {
 		}
 	}
 	sort.Strings(off)
-	return off, nil
+	return off, s, nil
 }

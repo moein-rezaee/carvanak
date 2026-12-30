@@ -22,7 +22,33 @@ const opened = computed({
     if (!v && !busy.value) choice.value = null;
   },
 });
+const picker = ref();
+function chooseZip(event) {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file) return;
+  if (!/\.zip$/i.test(file.name) || !file.size || file.size > 8388608)
+    return feedback(
+      t("یک فایل ZIP تا ۸ مگابایت انتخاب کنید.", "Choose a ZIP up to 8 MB."),
+    );
+  choice.value = {
+    action: "zip",
+    file,
+    id: "users",
+    version: data.value.packages.find((p) => p.id === "users").version,
+    revision: data.value.revision,
+  };
+}
 const commands = {
+  zip: [
+    t("نصب از فایل ZIP", "Install ZIP"),
+    "success",
+    "upload",
+    t(
+      "پس از بررسی امضا، بستهٔ کاربران فعال می‌شود. حساب‌ها و نقش‌ها حفظ می‌شوند.",
+      "Verify the signature and activate Users. Accounts and roles are preserved.",
+    ),
+  ],
   install: [
     t("نصب و فعال‌سازی", "Install and enable"),
     "success",
@@ -85,7 +111,8 @@ function actions(p) {
       : ["enable", "uninstall"];
   if (
     data.value.previous &&
-    item?.active !== data.value.previous.installed[p.id]?.active
+    (item?.active !== data.value.previous.installed[p.id]?.active ||
+      item?.digest !== data.value.previous.installed[p.id]?.digest)
   )
     list.push("rollback");
   return list;
@@ -95,14 +122,27 @@ async function request(command) {
   busy.value = true;
   try {
     const res = await fetch(
-      api,
-      command
+      command?.file ? api + "/zip" : api,
+      command?.file
         ? {
             method: "POST",
-            headers: { "X-Carvanak": "1", "Content-Type": "application/json" },
-            body: JSON.stringify(command),
+            headers: {
+              "X-Carvanak": "1",
+              "Content-Type": "application/zip",
+              "X-Plugin-Revision": String(command.revision),
+            },
+            body: command.file,
           }
-        : { cache: "no-store" },
+        : command
+          ? {
+              method: "POST",
+              headers: {
+                "X-Carvanak": "1",
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(command),
+            }
+          : { cache: "no-store" },
     );
     await checkResponse(res);
     data.value = await res.json();
@@ -110,7 +150,7 @@ async function request(command) {
   } catch (e) {
     choice.value = null;
     feedback(e instanceof PanelProblem ? e.message : ui.connection);
-    if (command) data.value = null;
+    if (command && !command.file) data.value = null;
   } finally {
     busy.value = false;
   }
@@ -142,6 +182,7 @@ onMounted(() => request());
           <Glyph name="package" :size="22" />
           <h3>{{ p.id === "users" ? t("کاربران", "Users") : p.id }}</h3>
           <bdi dir="ltr">v{{ p.version }}</bdi>
+          <Badge v-if="data.installed[p.id]?.digest" tone="info">ZIP</Badge>
         </div>
         <Badge :tone="status(data.installed[p.id])[1]">{{
           status(data.installed[p.id])[0]
@@ -166,6 +207,22 @@ onMounted(() => request());
           >
         </div>
         <div class="package-actions">
+          <template v-if="p.id === 'users' && !data.installed[p.id]?.digest">
+            <input
+              hidden
+              type="file"
+              accept=".zip,application/zip"
+              :ref="(el) => (picker = el)"
+              @change="chooseZip"
+            />
+            <Button
+              tone="info"
+              variant="soft"
+              :disabled="busy"
+              @click="picker.click()"
+              >{{ commands.zip[0] }}<Glyph name="upload" :size="16"
+            /></Button>
+          </template>
           <Button
             v-for="key in actions(p)"
             :key="key"
@@ -192,6 +249,9 @@ onMounted(() => request());
       <strong
         ><bdi dir="ltr">{{ choice.id }} · v{{ choice.version }}</bdi></strong
       >
+      <p v-if="choice.file">
+        <bdi>{{ choice.file.name }}</bdi>
+      </p>
       <p>{{ commands[choice.action][3] }}</p>
       <Notice v-if="choice.action === 'rollback'"
         >{{ t("وضعیت پس از بازگشت", "Restored state") }} ·

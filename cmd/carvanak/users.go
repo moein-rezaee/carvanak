@@ -62,7 +62,24 @@ func directoryView(d users.Directory, raw bool) http.Handler {
 			}
 			q = users.Query{ID: q.ID, Page: 1, Size: 10}
 		}
-		result, err := users.List(r.Context(), d, q)
+		var result users.Page
+		if release := web.UsersRelease(r.Context()); release != nil {
+			input, _ := json.Marshal(q)
+			out, runErr := release.Run(r.Context(), input)
+			var approved *users.Query
+			if runErr != nil || json.Unmarshal(out, &approved) != nil {
+				web.ModuleProblem(w, r, 503)
+				return
+			}
+			if approved == nil {
+				web.ModuleProblem(w, r, 400)
+				return
+			}
+			w.Header().Set("X-Users-Runtime", "wasm")
+			result, err = d.ListMembers(r.Context(), *approved)
+		} else {
+			result, err = users.List(r.Context(), d, q)
+		}
 		if err == errIAMUnavailable {
 			web.ModuleProblem(w, r, 503)
 			return

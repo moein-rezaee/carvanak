@@ -28,10 +28,14 @@ async function run() {
     socket.close();
     await once(socket, "close");
     base = "http://" + addr;
-    server = spawn(binary, ["-addr", addr, "-data", dir, ...args], {
-      env: { PATH: process.env.PATH, HOME: process.env.HOME },
-      stdio: ["ignore", "ignore", "inherit"],
-    });
+    server = spawn(
+      binary,
+      ["-addr", addr, "-data", dir, "-plugin-key", "bin/users.pub", ...args],
+      {
+        env: { PATH: process.env.PATH, HOME: process.env.HOME },
+        stdio: ["ignore", "ignore", "inherit"],
+      },
+    );
     for (let i = 0; i < 100; i++) {
       if ((await fetch(base + "/healthz").catch(() => null))?.ok) return;
       if (server.exitCode !== null) throw Error("startup");
@@ -81,7 +85,34 @@ async function run() {
       Code: fs.readFileSync(dir + "/setup.key", "utf8").trim(),
     });
     await request(users, 404);
-    await request(path + "/openapi.json");
+    const spec = await request(path + "/openapi.json");
+    for (const entry of Object.values(spec.paths))
+      for (const op of Object.values(entry)) {
+        assert.match(op.summary, /^[A-Z][a-zA-Z0-9]+$/);
+        assert.equal(op.operationId, op.summary);
+      }
+    const zip = fs.readFileSync("bin/users.zip");
+    const upload = async (raw, revision) =>
+      fetch(base + path + "/zip", {
+        method: "POST",
+        headers: {
+          Cookie: cookie,
+          "Content-Type": "application/zip",
+          "X-Carvanak": "1",
+          "X-Plugin-Revision": String(revision),
+        },
+        body: raw,
+      });
+    const corrupt = Buffer.from(zip);
+    corrupt[500] ^= 1;
+    assert.equal((await upload(corrupt, 0)).status, 400);
+    assert.equal((await upload(zip, 0)).status, 200);
+    assert.equal((await upload(zip, 0)).status, 409);
+    await start("-plugin-api");
+    await request("/login", 204, credentials);
+    assert.equal((await request(users)).rows[0].id, "owner");
+    await apply("disable");
+    await apply("uninstall");
     await request(path, 403, {}, { "X-Carvanak": "0" });
     await request(path, 403, {}, { "Sec-Fetch-Site": "cross-site" });
     await request(path, 400, { extra: true });
@@ -163,13 +194,28 @@ async function run() {
       await request("/admin/docs/users/openapi.json", active ? 200 : 404);
       await request("/admin/docs/users", active ? 200 : 404);
     }
+    async function installZip(photo) {
+      await p.locator("input[type=file]").setInputFiles("bin/users.zip");
+      const dialog = p.getByRole("dialog");
+      await dialog.waitFor();
+      if (photo) await shoot(photo);
+      await Promise.all([
+        p.waitForEvent("load", { timeout: 25000 }),
+        dialog.getByRole("button", { name: "تأیید", exact: true }).click(),
+      ]);
+      await cmd("disable").waitFor();
+      assert.ok((await request(path)).installed.users.digest);
+      const response = await p.request.get(users);
+      assert.equal(response.headers()["x-users-runtime"], "wasm");
+      await request(users + "?size=5", 400);
+    }
     let member;
     for (const theme of ["light", "dark"]) {
       await p.evaluate((m) => localStorage.setItem("admin-theme", m), theme);
       await p.reload();
       await cmd("install").waitFor();
       await shoot("available-" + theme);
-      await change("install", "disable", "install-" + theme);
+      await installZip("install-" + theme);
       await shoot("active-" + theme);
       if (!member) {
         await request("/admin/api/team", 204, {
@@ -203,7 +249,10 @@ async function run() {
         );
         await staff.goto("/admin");
         await staff.locator("main h1").waitFor();
-        assert.equal(await staff.locator('aside a[href="#plugins"]').count(), 0);
+        assert.equal(
+          await staff.locator('aside a[href="#plugins"]').count(),
+          0,
+        );
         assert.ok(
           [401, 403].includes((await staff.request.get(path)).status()),
         );
@@ -214,6 +263,7 @@ async function run() {
         await staff.close();
       }
       await installed.click();
+      await p.waitForFunction(() => !!window.CarvanakUsers);
       await p
         .getByText("operator@example.org", { exact: true })
         .first()
@@ -223,10 +273,16 @@ async function run() {
       await p.getByRole("button", { name: "مستندات توسعه" }).click();
       await p
         .frameLocator("iframe")
-        .getByText("Local Plugins", { exact: true })
+        .getByText("InstallZip", { exact: true })
         .first()
         .waitFor();
       await shoot("docs-" + theme);
+      await p
+        .frameLocator("iframe")
+        .getByText("InstallZip", { exact: true })
+        .first()
+        .click();
+      await shoot("endpoint-" + theme);
       await menu.click();
       await change("disable", "enable");
       await shoot("disabled-" + theme);
@@ -235,7 +291,18 @@ async function run() {
       await change("uninstall", "install", "remove-" + theme);
       await change("rollback", "enable");
       await change("uninstall", "install");
+      await installZip();
+      assert.deepEqual(
+        (await request(users + "?search=operator")).rows[0],
+        member,
+      );
+      await change("disable", "enable");
+      await change("uninstall", "install");
       await change("install", "disable");
+      await installZip();
+      await change("rollback", "disable");
+      assert.equal((await request(path)).installed.users.digest, undefined);
+      await installZip();
       assert.deepEqual(
         (await request(users + "?search=operator")).rows[0],
         member,
