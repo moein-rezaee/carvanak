@@ -15,7 +15,7 @@ func (s Service) DisplayNames(ctx context.Context, phones []string) (map[string]
 			if _, ok := names[phone]; ok || phone == "" {
 				continue
 			}
-			r, e := byPhone(repo, phone)
+			r, e := personalProfile(repo, phone, s.SeparateContacts)
 			if e != nil {
 				return e
 			}
@@ -28,13 +28,43 @@ func (s Service) DisplayNames(ctx context.Context, phones []string) (map[string]
 	return names, err
 }
 
-// BasketProfile resolves ownership using the same verified phone as Me.
+// Only self-enrollment establishes a local login. No lookup through secondary
+// contacts. Historical rows without provenance need explicit reconciliation.
+func personalProfile(repo Repository, phone string, separate bool) (Row, error) {
+	if !separate {
+		return byPhone(repo, phone)
+	}
+	key := Phone(phone)
+	if key == "" {
+		return nil, nil
+	}
+	rows, err := repo.Find("Customer", "normalized", key)
+	if err != nil {
+		return nil, err
+	}
+	var profile Row
+	for _, row := range rows {
+		switch row.Text("profileOrigin") {
+		case "directory", "guest":
+			continue
+		case "self":
+			if profile == nil {
+				profile = row
+				continue
+			}
+		}
+		return nil, bad("validation_error", "Profile requires explicit reconciliation.")
+	}
+	return profile, nil
+}
+
+// BasketProfile uses the same ownership boundary as Me.
 func (s Service) BasketProfile(ctx context.Context, phone string) (id string, ids []string, err error) {
 	if phone == "" {
 		return
 	}
 	err = s.Store.CustomerTransaction(ctx, func(repo Repository) error {
-		r, e := byPhone(repo, phone)
+		r, e := personalProfile(repo, phone, s.SeparateContacts)
 		if e != nil || r == nil {
 			return e
 		}

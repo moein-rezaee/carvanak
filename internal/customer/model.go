@@ -39,8 +39,13 @@ type Repository interface {
 type Store interface {
 	CustomerTransaction(context.Context, func(Repository) error) error
 }
-type Service struct{ Store Store }
+type Service struct {
+	Store Store
+	// Set at composition, never from a caller's JSON.
+	SeparateContacts bool
+}
 type Request struct {
+	separateContacts              bool
 	LegacyOrphanContact           bool     `json:",omitempty"`
 	Values                        []string `json:",omitempty"`
 	SinglePrimary                 bool
@@ -62,6 +67,7 @@ func missing(k, id string) error {
 	return Fault{404, "not_found", fmt.Sprintf("%s '%s' not found.", k, id)}
 }
 func (s Service) Execute(ctx context.Context, q Request) (out any, err error) {
+	q.separateContacts = s.SeparateContacts
 	if q.Action == "Create" || q.Action == "Update" || q.Action == "Signup" {
 		if q.Kind != "Me" {
 			if err = validate(q.Kind, q.Input, q.Action == "Create"); err != nil {
@@ -193,4 +199,30 @@ func Decode(b string) (Row, error) {
 	dec.UseNumber()
 	e := dec.Decode(&r)
 	return r, e
+}
+
+// Directory lookup is only meaningful for one distinct customer.
+func uniqueContact(repo Repository, phone string) (Row, error) {
+	key := Phone(phone)
+	if key == "" {
+		return nil, nil
+	}
+	var id string
+	for _, source := range []struct{ kind, field string }{{"Customer", "id"}, {"Phone", "customerId"}} {
+		rows, err := repo.Find(source.kind, "normalized", key)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			next := row.Text(source.field)
+			if next == "" || id != "" && id != next {
+				return nil, bad("validation_error", "Ambiguous contact. Search the directory instead.")
+			}
+			id = next
+		}
+	}
+	if id == "" {
+		return nil, nil
+	}
+	return one(repo, "Customer", "id", id)
 }

@@ -54,7 +54,7 @@ func main() {
 	if in.Method != "execute" {
 		os.Exit(1)
 	}
-	data, err := dispatch(context.Background(), customer.Service{Store: r}, in.Request)
+	data, err := dispatch(context.Background(), customer.Service{Store: r, SeparateContacts: true}, in.Request)
 	var fault *customer.Fault
 	if err != nil {
 		f, ok := err.(customer.Fault)

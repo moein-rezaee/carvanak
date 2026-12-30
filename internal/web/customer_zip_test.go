@@ -117,13 +117,29 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	}
 	state := install(0)
 	call("GET", "CustomerCategory", "", 200, 38)
-	call("POST", "RealCustomer", `{"firstName":"سارا","phoneNumber":"09121234567"}`, 201, 38)
-	profiles := ManagedCustomers{Store: db, Engine: e}
-	id, _, err := profiles.BasketProfile(ctx, "09121234567")
-	check(err)
-	if id == "" {
-		t.Fatal("missing basket profile")
+	create := func(body string) string {
+		var result struct{ ID string }
+		check(json.Unmarshal([]byte(call("POST", "RealCustomer", body, 201, 38)), &result))
+		if result.ID == "" {
+			t.Fatal("missing directory id")
+		}
+		return result.ID
 	}
+	id := create(`{"firstName":"سارا","phoneNumber":"09121234567","email":"a@example.org","nationalId":"1234567890"}`)
+	other := create(`{"firstName":"سارا","phoneNumber":"+989121234567","email":"a@example.org"}`)
+	if id == other {
+		t.Fatal("merged by contact")
+	}
+	call("POST", "RealCustomer", `{"firstName":"مینا","nationalId":"1234567890"}`, 400, 38)
+	profiles := ManagedCustomers{Store: db, Engine: e}
+	noProfile := func(phone string) {
+		found, ids, err := profiles.BasketProfile(ctx, phone)
+		check(err)
+		if found != "" || len(ids) != 0 {
+			t.Fatal("contact granted access")
+		}
+	}
+	noProfile("09121234567")
 	exists, err := profiles.CustomerExists(ctx, id)
 	check(err)
 	if !exists {
@@ -136,17 +152,19 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	}
 	names, err := profiles.DisplayNames(ctx, []string{phone})
 	check(err)
-	if len(names) == 0 {
-		t.Fatal("display names")
+	if len(names) != 0 {
+		t.Fatal("contact leaked display name")
 	}
 	found, err := profiles.ResolveOrderCustomer(ctx, map[string]string{"phoneNumber": "09121234567"}, nil)
 	check(err)
-	if found != id {
-		t.Fatal("order did not find customer")
+	if found == "" || found == id || found == other {
+		t.Fatal("guest order linked by phone")
 	}
 	for _, number := range []string{"02166600000", "02166600001"} {
 		call("POST", "Phone", `{"customerId":"`+id+`","number":"`+number+`","isPrimary":true}`, 201, 38)
 	}
+	noProfile("02166600000")
+	noProfile("02166600001")
 	filtered := call("GET", "Customer/Paged?phone=02166600000&exact=true", "", 200, 38)
 	if !strings.Contains(filtered, "سارا") || strings.Count(filtered, `"isPrimary":true`) != 1 || strings.Count(filtered, `"isPrimary":false`) != 1 {
 		t.Fatalf("guest contact filter: %.600s", filtered)

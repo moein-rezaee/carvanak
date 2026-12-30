@@ -5,7 +5,7 @@ import (
 )
 
 func me(repo Repository, q Request) (any, error) {
-	r, e := byPhone(repo, q.Phone)
+	r, e := personalProfile(repo, q.Phone, q.separateContacts)
 	if e != nil {
 		return nil, e
 	}
@@ -35,6 +35,9 @@ func me(repo Repository, q Request) (any, error) {
 		}
 		q.Kind = "RealCustomer"
 		in["phoneNumber"] = Phone(q.Phone)
+		if q.separateContacts {
+			delete(in, "categoryId")
+		}
 		return saveCustomer(repo, q, nil, true)
 	}
 	if q.Action == "EditProfile" {
@@ -74,6 +77,9 @@ func me(repo Repository, q Request) (any, error) {
 				return nil, bad("invalid_city_province", "Selected city does not belong to the selected province.")
 			}
 			in["phoneNumber"] = Phone(q.Phone)
+			if q.separateContacts {
+				delete(in, "categoryId")
+			}
 			q.Kind = "RealCustomer"
 			r, e = saveCustomer(repo, q, nil, true)
 			if e != nil {
@@ -121,6 +127,9 @@ func me(repo Repository, q Request) (any, error) {
 		}
 		return project(repo, "Address", addresses)
 	case "UpdateCustomer":
+		if q.separateContacts {
+			in["categoryId"] = r["categoryId"]
+		}
 		if in["customerType"] != nil && in.Text("customerType") != r.Text("customerType") {
 			return nil, bad("customer_type_immutable", "Customer type cannot be changed from profile edit.")
 		}

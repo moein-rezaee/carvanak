@@ -41,7 +41,7 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 	if e != nil {
 		return nil, e
 	}
-	if real && create && !signup {
+	if real && create && !signup && !q.separateContacts {
 	search:
 		for _, key := range []string{"nationalId", "normalized", "email", "firstName"} {
 			if in.Text(key) == "" {
@@ -73,7 +73,7 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 		if x.Text("id") == r.Text("id") || x.Text("customerType") != types[q.Kind] {
 			continue
 		}
-		if real && (!create || signup) && in.Text("nationalId") != "" && in.Text("nationalId") == x.Text("nationalId") {
+		if real && (q.separateContacts || !create || signup) && in.Text("nationalId") != "" && in.Text("nationalId") == x.Text("nationalId") {
 			return nil, bad("duplicate_real_customer_national_id", fmt.Sprintf("A real customer with NationalId '%s' already exists.", in.Text("nationalId")))
 		}
 		if !real && in.Text("economicCode") != "" && strings.EqualFold(x.Text("economicCode"), in.Text("economicCode")) {
@@ -88,6 +88,14 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 	}
 	for k, v := range in.pick(keys) {
 		r[k] = v
+	}
+	if create && q.separateContacts {
+		// This provenance is internal and must survive edits. A staff-entered
+		// contact must never turn into a shopper login by phone matching.
+		r["profileOrigin"] = "directory"
+		if signup {
+			r["profileOrigin"] = "self"
+		}
 	}
 	if e = repo.Save("Customer", r); e != nil {
 		return nil, e

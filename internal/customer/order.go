@@ -10,11 +10,17 @@ import (
 // ResolveOrderCustomer runs the ordered lookup and insertion under one lock.
 func (s Service) ResolveOrderCustomer(ctx context.Context, in map[string]string, fields []string) (string, error) {
 	var id string
-	if len(fields) == 0 {
+	if s.SeparateContacts {
+		fields = nil
+	} else if len(fields) == 0 {
 		fields = []string{"Email", "Phone"}
 	}
 	err := s.Store.CustomerTransaction(ctx, func(repo Repository) error {
-		rows, e := repo.Find("Customer", "", "")
+		var rows []Row
+		var e error
+		if len(fields) > 0 {
+			rows, e = repo.Find("Customer", "", "")
+		}
 		if e != nil {
 			return e
 		}
@@ -52,6 +58,9 @@ func (s Service) ResolveOrderCustomer(ctx context.Context, in map[string]string,
 		}
 		id = uuid.NewString()
 		row := Row{"id": id, "customerType": 1, "normalized": Phone(in["phoneNumber"])}
+		if s.SeparateContacts {
+			row["profileOrigin"] = "guest"
+		}
 		for _, k := range []string{"firstName", "lastName", "phoneNumber", "nationalId", "code", "email"} {
 			row[k] = strings.TrimSpace(in[k])
 		}
