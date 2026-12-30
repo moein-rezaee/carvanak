@@ -6,6 +6,9 @@ import (
 )
 
 func list(repo Repository, q Request) (any, error) {
+	if reader, ok := repo.(PageReader); ok && q.Action == "Paged" {
+		return pageResult(repo, reader, q)
+	}
 	rows, e := directoryRows(repo, q)
 	if e != nil {
 		return nil, e

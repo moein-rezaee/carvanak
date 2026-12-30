@@ -310,7 +310,7 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 				return
 			}
 			v, err := e.Release(r.Context(), item)
-			if err != nil || v == nil || v.Manifest.Headless || (name != "page.js" && name != "page.css") {
+			if err != nil || v == nil || !v.Manifest.HasPanel() || (name != "page.js" && name != "page.css") {
 				pluginProblem(w, r, 404)
 				return
 			}

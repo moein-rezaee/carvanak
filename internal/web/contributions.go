@@ -216,7 +216,7 @@ func (r registry) pages(req *http.Request) []adminPage {
 	if _, managed := req.Context().Value(pluginView{}).(registry); managed {
 		loaded, _ := req.Context().Value(packageKey{}).(releases)
 		for id, v := range loaded {
-			if v.External && !v.Manifest.Headless && (!staffAuthorized(req) || v.VisibleTo(staffScopes(req))) {
+			if (v.External || v.Manifest.Headless) && v.Manifest.HasPanel() && (!staffAuthorized(req) || v.VisibleTo(staffScopes(req))) {
 				keys := v.Permissions()
 				if staffAuthorized(req) {
 					keys = slices.DeleteFunc(keys, func(k string) bool { return !slices.Contains(staffScopes(req), k) })

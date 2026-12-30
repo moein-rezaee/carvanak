@@ -34,5 +34,43 @@ func saveChild(repo Repository, q Request, old Row) (Row, error) {
 	case "City", "Province":
 		locationParents(r, in, old)
 	}
+	if k == "Address" || k == "Phone" {
+		owner := r.Text("customerId")
+		if owner == "" || old.Text("customerId") != "" && old.Text("customerId") != owner {
+			return nil, bad("validation_error", "Invalid contact owner.")
+		}
+		parent, err := one(repo, "Customer", "id", owner)
+		if err != nil {
+			return nil, err
+		}
+		if parent == nil && q.LegacyOrphanContact {
+			return Row{"id": id}, repo.Save(k, r)
+		}
+		if parent == nil {
+			return nil, missing("Customer", owner)
+		}
+		if err = repo.Save(k, r); err != nil {
+			return nil, err
+		}
+		selected := ""
+		if r[primaryFlag(k)] == true {
+			selected = id
+		}
+		return Row{"id": id}, normalizeContacts(repo, k, owner, selected)
+	}
 	return Row{"id": id}, repo.Save(k, r)
+}
+
+func primaryFlag(kind string) string {
+	if kind == "Phone" {
+		return "isPrimary"
+	}
+	return "isMain"
+}
+func normalizeContacts(repo Repository, kind, owner, selected string) error {
+	rows, err := repo.Find(kind, "customerId", owner)
+	if err != nil {
+		return err
+	}
+	return saveContactDefaults(repo, kind, rows, selected)
 }

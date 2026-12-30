@@ -23,6 +23,10 @@ func (r repository) call(port string, args any, target any) error {
 	}
 	return r.in.Decode(target)
 }
+func (r repository) ReadPage(q customer.Request) (page customer.PageData, err error) {
+	err = r.call("page", map[string]any{"query": q}, &page)
+	return
+}
 func (r repository) Find(kind, key, value string) (rows []customer.Row, err error) {
 	err = r.call("find", map[string]string{"kind": kind, "key": key, "value": value}, &rows)
 	return

@@ -252,6 +252,7 @@ func (e *Engine) change(ctx context.Context, owner bool, c Command, archive []by
 			return Listing{}, ErrConflict
 		}
 		item.Digest = Digest(archive)
+		item.Definition = incoming
 		l.Installed[c.ID] = item
 	case "enable", "disable":
 		if !installed || item.Active == (c.Action == "enable") {

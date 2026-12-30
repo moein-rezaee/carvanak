@@ -41,6 +41,7 @@ type Store interface {
 }
 type Service struct{ Store Store }
 type Request struct {
+	LegacyOrphanContact           bool     `json:",omitempty"`
 	Values                        []string `json:",omitempty"`
 	SinglePrimary                 bool
 	AllowCreateOnUpdate           bool
@@ -166,6 +167,7 @@ func dto(repo Repository, k string, r Row) (Row, error) {
 			if err != nil {
 				return nil, err
 			}
+			chooseContact(rows, "", primaryFlag(kind))
 			d[key], err = project(repo, kind, rows)
 			if err != nil {
 				return nil, err

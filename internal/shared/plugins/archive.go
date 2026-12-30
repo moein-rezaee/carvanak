@@ -90,7 +90,7 @@ func verify(raw []byte, pub ed25519.PublicKey, legacy bool) (Manifest, map[strin
 			return bad()
 		}
 		for k := range resources {
-			if m.Headless && (legacy && k == Backend || k == Script || k == Style) {
+			if (legacy && m.Headless && k == Backend) || (!m.HasPanel() && (k == Script || k == Style)) {
 				continue
 			}
 			layout[k] = k
@@ -117,7 +117,10 @@ func verify(raw []byte, pub ed25519.PublicKey, legacy bool) (Manifest, map[strin
 	return m, data, nil
 }
 
+// HasPanel is independent of the API execution mode.
+func (m Package) HasPanel() bool { return m.Export != "" }
+
 // ValidMetadata is the shared publisher and runtime check for the current ABI.
 func ValidMetadata(m Package) bool {
-	return !(m.Bundled || (m.Access != "owner" && m.Access != "delegated") || (m.Headless && m.Export != "" || !m.Headless && !symbol.MatchString(m.Export)) || strings.TrimSpace(m.Title) == "" || strings.TrimSpace(m.English) == "" || m.License == "")
+	return !(m.Bundled || (m.Access != "owner" && m.Access != "delegated") || (!m.Headless && !m.HasPanel() || m.HasPanel() && !symbol.MatchString(m.Export)) || strings.TrimSpace(m.Title) == "" || strings.TrimSpace(m.English) == "" || m.License == "")
 }

@@ -162,51 +162,41 @@ func me(repo Repository, q Request) (any, error) {
 			return nil, e
 		}
 	}
-	if !q.SinglePrimary {
-		return execute(repo, q)
-	}
-	out, err := execute(repo, q)
-	if err != nil {
-		return nil, err
-	}
-	rows, err := repo.Find("Address", "customerId", r.Text("id"))
-	if err != nil {
-		return nil, err
-	}
-	selected := ""
-	if q.Action != "Delete" && in["isMain"] == true {
-		selected = out.(Row).Text("id")
-	}
-	return out, savePrimary(repo, rows, selected)
+	return execute(repo, q)
 }
 
 // Prefer the explicit selection, then a previous main address, then the first remaining row.
-func choosePrimary(rows []Row, id string) {
+func choosePrimary(rows []Row, id string) { chooseContact(rows, id, "isMain") }
+func chooseContact(rows []Row, id, flag string) {
 	if len(rows) == 0 {
 		return
 	}
 	if id == "" {
 		id = rows[0].Text("id")
 		for _, row := range rows {
-			if row["isMain"] == true {
+			if row[flag] == true {
 				id = row.Text("id")
 				break
 			}
 		}
 	}
 	for _, row := range rows {
-		row["isMain"] = row.Text("id") == id
+		row[flag] = row.Text("id") == id
 	}
 }
 func savePrimary(repo Repository, rows []Row, id string) error {
+	return saveContactDefaults(repo, "Address", rows, id)
+}
+func saveContactDefaults(repo Repository, kind string, rows []Row, id string) error {
+	flag := primaryFlag(kind)
 	old := make([]any, len(rows))
 	for i, a := range rows {
-		old[i] = a["isMain"]
+		old[i] = a[flag]
 	}
-	choosePrimary(rows, id)
+	chooseContact(rows, id, flag)
 	for i, a := range rows {
-		if old[i] != a["isMain"] {
-			if e := repo.Save("Address", a); e != nil {
+		if old[i] != a[flag] {
+			if e := repo.Save(kind, a); e != nil {
 				return e
 			}
 		}

@@ -1,0 +1,168 @@
+package sqlite
+
+import (
+	"carvanak/internal/customer"
+	"context"
+	"database/sql"
+	"database/sql/driver"
+	"encoding/json"
+	"errors"
+	"fmt"
+	driverdb "modernc.org/sqlite"
+	"strings"
+)
+
+// SQLite upper() alone is ASCII-only. Preserve the existing Unicode contract.
+func init() {
+	err := driverdb.RegisterDeterministicScalarFunction("cv_fold", 1, func(_ *driverdb.FunctionContext, args []driver.Value) (driver.Value, error) {
+		if args[0] == nil {
+			return "", nil
+		}
+		return strings.ToUpper(strings.TrimSpace(fmt.Sprint(args[0]))), nil
+	})
+	if err != nil {
+		panic(err)
+	}
+}
+
+type pageSQL interface {
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+type pageReader struct {
+	ctx context.Context
+	tx  pageSQL
+}
+
+func (c customers) ReadPage(q customer.Request) (customer.PageData, error) {
+	return (pageReader{c.ctx, c.tx}).ReadPage(q)
+}
+func (c pageReader) readRows(query string, args ...any) ([]customer.Row, error) {
+	rows, err := c.tx.QueryContext(c.ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []customer.Row
+	for rows.Next() {
+		var data string
+		if err = rows.Scan(&data); err != nil {
+			return nil, err
+		}
+		row, err := customer.Decode(data)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, row)
+	}
+	return out, rows.Err()
+}
+func (c pageReader) ReadPage(q customer.Request) (p customer.PageData, err error) {
+	kind := q.Kind
+	if kind == "RealCustomer" || kind == "LegalCustomer" {
+		kind = "Customer"
+	}
+	table, ok := tables[kind]
+	if !ok || q.Page < 1 || q.Page > 2147483647 || q.Size < 1 || q.Size > 100 {
+		return p, errors.New("invalid customer page")
+	}
+	from := " FROM " + table + " c WHERE 1=1"
+	var args []any
+	if kind != q.Kind {
+		from += " AND CAST(json_extract(c.data,'$.customerType') AS TEXT)=?"
+		args = append(args, map[string]string{"RealCustomer": "1", "LegalCustomer": "2"}[q.Kind])
+	}
+	for k, v := range q.Filters {
+		v = strings.ToUpper(strings.TrimSpace(v))
+		if v == "" {
+			continue
+		}
+		switch k {
+		case "phone", "code", "nationalId", "economicCode", "firstName", "lastName", "companyName", "email", "title":
+		default:
+			return p, errors.New("invalid customer filter")
+		}
+		if kind != "Customer" {
+			return p, errors.New("invalid customer filter")
+		}
+		match := func(field string) string {
+			args = append(args, v)
+			if q.Exact && (k == "phone" || k == "nationalId" || k == "firstName" || k == "lastName") {
+				return "cv_fold(" + field + ")=?"
+			}
+			return "instr(cv_fold(" + field + "),?)>0"
+		}
+		if k == "phone" {
+			from += " AND (" + match("json_extract(c.data,'$.phoneNumber')") + " OR EXISTS(SELECT 1 FROM customer_phones ph WHERE json_extract(ph.data,'$.customerId')=c.id AND " + match("json_extract(ph.data,'$.number')") + "))"
+		} else {
+			from += " AND " + match("json_extract(c.data,'$."+k+"')")
+		}
+	}
+	order := " ORDER BY "
+	if q.Sort != "" {
+		switch q.Sort {
+		case "firstName", "lastName", "companyName", "code", "nationalId", "economicCode", "title":
+		default:
+			return p, errors.New("invalid customer sort")
+		}
+		order += "cv_fold(json_extract(c.data,'$." + q.Sort + "'))"
+		if q.Desc {
+			order += " DESC"
+		}
+		order += ","
+	}
+	if err = c.tx.QueryRowContext(c.ctx, "SELECT count(*)"+from, args...).Scan(&p.Total); err != nil {
+		return
+	}
+	p.Rows, err = c.readRows("SELECT c.data"+from+order+"c.rowid LIMIT ? OFFSET ?", append(args, q.Size, int64(q.Page-1)*int64(q.Size))...)
+	if err != nil || len(p.Rows) == 0 {
+		return
+	}
+	p.Related = map[string][]customer.Row{}
+	load := func(target, key string, src []customer.Row, field string) error {
+		ids := make([]string, 0, len(src))
+		for _, row := range src {
+			if id := row.Text(field); id != "" {
+				ids = append(ids, id)
+			}
+		}
+		if len(ids) == 0 {
+			return nil
+		}
+		encoded, e := json.Marshal(ids)
+		if e != nil {
+			return e
+		}
+		col := "id"
+		if key == "customerId" {
+			col = "json_extract(data,'$.customerId')"
+		}
+		rows, e := c.readRows("SELECT data FROM "+tables[target]+" WHERE "+col+" IN (SELECT value FROM json_each(?)) ORDER BY rowid", string(encoded))
+		p.Related[target] = rows
+		return e
+	}
+	src := p.Rows
+	if kind == "Customer" {
+		if err = load("CustomerCategory", "id", src, "categoryId"); err != nil {
+			return
+		}
+		for _, child := range []string{"Phone", "Address"} {
+			if err = load(child, "customerId", src, "id"); err != nil {
+				return
+			}
+		}
+		src = p.Related["Address"]
+		kind = "Address"
+	}
+	for _, edge := range [][3]string{{"Address", "City", "cityId"}, {"City", "Province", "provinceId"}, {"Province", "Country", "countryId"}} {
+		if kind != edge[0] {
+			continue
+		}
+		if err = load(edge[1], "id", src, edge[2]); err != nil {
+			return
+		}
+		kind = edge[1]
+		src = p.Related[kind]
+	}
+	return
+}

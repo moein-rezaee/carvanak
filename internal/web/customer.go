@@ -118,7 +118,7 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 			reply(w, 200, customer.Row{"isAuthenticated": true, "claims": claims, "hasRoleClaim": p.Role == "SuperAdmin", "hasScopeClaim": strings.Contains(strings.Join(p.Scopes, " "), "customer.read")})
 			return
 		}
-		q := customer.Request{SinglePrimary: singlePrimary, Kind: route.Kind, Action: route.Action, ID: id, Phone: strings.TrimSpace(p.VerifiedPhone)}
+		q := customer.Request{LegacyOrphanContact: !singlePrimary, SinglePrimary: singlePrimary, Kind: route.Kind, Action: route.Action, ID: id, Phone: strings.TrimSpace(p.VerifiedPhone)}
 		// Legacy PUT is an upsert only for callers authorized to create too.
 		if route.Action == "Update" && (route.Kind == "Address" || route.Kind == "CustomerCategory") {
 			create := customerPatterns["POST /v1/api/"+route.Kind]

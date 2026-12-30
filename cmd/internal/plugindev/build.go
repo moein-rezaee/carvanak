@@ -25,7 +25,7 @@ func run(ctx context.Context, dir string, env []string, name string, args ...str
 
 // ValidateDesign runs the same policy for source checks, builds and signed updates.
 func (p Project) ValidateDesign(ctx context.Context) error {
-	if p.Package.Headless {
+	if !p.Package.HasPanel() {
 		return nil
 	}
 	dir, err := filepath.Abs(p.Dir)
@@ -61,7 +61,7 @@ func (p Project) Build(ctx context.Context, dir string) error {
 	if err = run(ctx, p.Dir, []string{"GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0"}, "go", "build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w", "-o", filepath.Join(dir, plugins.Backend), "."); err != nil {
 		return err
 	}
-	if !p.Package.Headless {
+	if p.Package.HasPanel() {
 		front := filepath.Join(dir, "frontend")
 		if p.Vue != "" {
 			err = run(ctx, "web/admin", []string{"CARVANAK_ENTRY=" + p.Vue, "CARVANAK_EXPORT=" + p.Package.Export, "CARVANAK_OUT=" + front}, "node", "node_modules/vite/bin/vite.js", "build", "--config", "plugin.config.js")

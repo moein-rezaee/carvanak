@@ -72,7 +72,13 @@ func execute(repo Repository, q Request) (any, error) {
 				}
 			}
 		}
-		return nil, repo.Delete(k, q.ID)
+		if err := repo.Delete(k, q.ID); err != nil {
+			return nil, err
+		}
+		if k == "Address" || k == "Phone" {
+			return nil, normalizeContacts(repo, k, r.Text("customerId"), "")
+		}
+		return nil, nil
 	case "Update":
 		if k == "Customer" {
 			return saveCustomer(repo, q, r, false)

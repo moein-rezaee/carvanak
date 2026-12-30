@@ -27,6 +27,7 @@ type ExecutionCheck struct {
 	Expect  json.RawMessage `json:"expect"`
 }
 type Project struct {
+	PanelExport  string            `json:"panelExport,omitempty"`
 	Execution    *ExecutionCheck   `json:"execution,omitempty"`
 	DesignSystem string            `json:"designSystem"`
 	Checks       []Check           `json:"checks,omitempty"`
@@ -81,6 +82,12 @@ func Load(dir string) (Project, error) {
 	} else if e := readJSON(filepath.Join(dir, "manifest.json"), &p.Package); e != nil {
 		return p, e
 	}
+	if p.PanelExport != "" {
+		if p.Host == "" || !p.Package.Headless {
+			return p, fmt.Errorf("panelExport requires a headless host contract")
+		}
+		p.Package.Export = p.PanelExport
+	}
 	m := p.Package
 	if p.Initial == nil || m.ID == "plugins" || !idPattern.MatchString(m.ID) || !slices.Contains(m.Modules, m.ID) || !plugins.ValidMetadata(m) || m.License != "free" {
 		return p, fmt.Errorf("invalid package metadata or initial document")
@@ -121,14 +128,16 @@ func Load(dir string) (Project, error) {
 				return p, fmt.Errorf("invalid signed collections: %w", err)
 			}
 		}
-		if p.Vue != "" || (p.Host != "" && len(p.Checks) > 0) || (p.Host == "" && (len(p.Checks) == 0 || p.Execution != nil)) {
-			return p, fmt.Errorf("headless requires checks matching the selected runtime and no Vue entry")
+		if (!m.HasPanel() && p.Vue != "") || (p.Host != "" && len(p.Checks) > 0) || (p.Host == "" && (len(p.Checks) == 0 || p.Execution != nil)) {
+			return p, fmt.Errorf("headless requires matching runtime checks and a declared export for a panel")
 		}
 		info, err := os.Lstat(filepath.Join(dir, "main.go"))
 		if err != nil || !info.Mode().IsRegular() {
 			return p, fmt.Errorf("headless plugin requires executable main.go")
 		}
-		return p, nil
+		if !m.HasPanel() {
+			return p, nil
+		}
 	}
 	inputs := []string{filepath.Join(dir, "main.go")}
 	if p.Vue != "" {

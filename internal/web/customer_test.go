@@ -173,7 +173,7 @@ func TestCustomerFlow(t *testing.T) {
 	}
 	current := call(a, "GET", "Me/Customer", "", 200)
 	address := current["addresses"].([]any)[0].(map[string]any)
-	if address["isMain"] != false || address["title"] != "خانه" || address["city"].(map[string]any)["name"] != "شیراز" {
+	if address["isMain"] != true || address["title"] != "خانه" || address["city"].(map[string]any)["name"] != "شیراز" {
 		t.Fatal(address)
 	}
 	if call(b, "POST", "Me/Customer", full, 400)["errorCode"] != "duplicate_real_customer_national_id" {

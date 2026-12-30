@@ -58,6 +58,11 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	MountPlugins(mux, e, db)
 	api := WithCustomerAPI(mux, ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, LocalCustomer(db))
 	server := httptest.NewServer(WithPlugins(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, p := range currentRegistry(r).pages(r) {
+			if p.Module == "customer" {
+				w.Header().Set("Test-Panel", p.Export)
+			}
+		}
 		w.Header().Set("Test-Grants", strconv.Itoa(len(activePermissions(r))))
 		api.ServeHTTP(w, r)
 	}), e))
@@ -136,9 +141,44 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	if found != id {
 		t.Fatal("order did not find customer")
 	}
+	for _, number := range []string{"02166600000", "02166600001"} {
+		call("POST", "Phone", `{"customerId":"`+id+`","number":"`+number+`","isPrimary":true}`, 201, 38)
+	}
+	filtered := call("GET", "Customer/Paged?phone=02166600000&exact=true", "", 200, 38)
+	if !strings.Contains(filtered, "سارا") || strings.Count(filtered, `"isPrimary":true`) != 1 || strings.Count(filtered, `"isPrimary":false`) != 1 {
+		t.Fatalf("guest contact filter: %.600s", filtered)
+	}
 	before := call("GET", "Customer/Paged", "", 200, 38)
 	if !strings.Contains(before, "سارا") {
 		t.Fatal("missing fixture")
+	}
+	if os.Getenv("CARVANAK_REQUIRE_HOT_SWAP") != "" {
+		panel, err := os.ReadFile(filepath.Join(dir, "customer-panel.zip"))
+		check(err)
+		verifyPanel := func(export string) {
+			t.Helper()
+			req, err := http.NewRequestWithContext(ctx, "GET", server.URL+"/v1/api/Customer/Paged", nil)
+			check(err)
+			data, h := send(req, 200)
+			if string(data) != before || h.Get("Test-Panel") != export || h.Get("Test-Grants") != "38" {
+				t.Fatal("panel/API mismatch", h.Get("Test-Panel"), export)
+			}
+		}
+		verifyPanel("")
+		state, err = e.UpdateZIP(ctx, true, "customer", state.Revision, panel)
+		check(err)
+		verifyPanel("CarvanakPanelProbe")
+		asset := server.URL + "/api/v1/plugins/assets/customer/" + state.Installed["customer"].Digest + "/page.js"
+		req, err := http.NewRequestWithContext(ctx, "GET", asset, nil)
+		check(err)
+		js, _ := send(req, 200)
+		if !bytes.Contains(js, []byte("CarvanakPanelProbe")) {
+			t.Fatal("missing export")
+		}
+		state, err = e.UpdateZIP(ctx, true, "customer", state.Revision, raw)
+		check(err)
+		verifyPanel("")
+		send(req, 404)
 	}
 	// Both guests are built before this test process starts. No handler,
 	// service or server instance changes during upgrade and rollback.

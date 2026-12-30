@@ -342,7 +342,12 @@ func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision 
 	if err != nil {
 		return Listing{}, err
 	}
-	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(old.Manifest.Package, next.Manifest.Package) || !e.runtime.compatibleSpec(id, old.Asset(Spec), next.Asset(Spec)) || !compatiblePlan(old, next) {
+	previous := old.Manifest.Package
+	// Changing only the optional presentation cannot alter API authority.
+	if previous.Headless && next.Manifest.Headless {
+		previous.Export = next.Manifest.Export
+	}
+	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(previous, next.Manifest.Package) || !e.runtime.compatibleSpec(id, old.Asset(Spec), next.Asset(Spec)) || !compatiblePlan(old, next) {
 		return Listing{}, ErrConflict
 	}
 	return e.change(ctx, true, Command{ID: id, Version: item.Version, Revision: revision, Action: "update"}, raw, &next.Manifest.Package)

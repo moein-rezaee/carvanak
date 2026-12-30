@@ -16,6 +16,7 @@ type ManagedCustomers struct {
 }
 
 func (m ManagedCustomers) Execute(ctx context.Context, q customer.Request) (any, error) {
+	q.LegacyOrphanContact = false
 	release := PluginRelease(ctx, "customer")
 	if release == nil || release.Manifest.ID != "customer" || !release.Manifest.Headless || m.Store == nil {
 		return nil, plugins.ErrForbidden
@@ -41,6 +42,7 @@ func runCustomer(ctx context.Context, store customer.Store, v *plugins.Release, 
 		}
 		raw, err := v.Exchange(ctx, map[string]any{"method": "execute", "request": q}, func(port string, args json.RawMessage) (any, error) {
 			var a struct {
+				Query            customer.Request
 				Kind, Key, Value string
 				Row              customer.Row
 			}
@@ -49,6 +51,13 @@ func runCustomer(ctx context.Context, store customer.Store, v *plugins.Release, 
 			dec.DisallowUnknownFields()
 			if dec.Decode(&a) != nil {
 				return nil, plugins.ErrInvalid
+			}
+			if port == "page" {
+				reader, ok := repo.(customer.PageReader)
+				if !ok || q.Action != "Paged" || a.Query.Kind != q.Kind || a.Query.Action != q.Action {
+					return nil, plugins.ErrForbidden
+				}
+				return reader.ReadPage(q)
 			}
 			switch a.Kind {
 			case "Customer", "Phone", "Address", "Country", "City", "Province", "CustomerCategory":

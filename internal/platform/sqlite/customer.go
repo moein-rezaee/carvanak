@@ -53,24 +53,7 @@ func (c customers) Find(k, key, value string) ([]customer.Row, error) {
 	default:
 		return nil, errors.New("invalid customer filter")
 	}
-	rows, e := c.tx.QueryContext(c.ctx, q+" ORDER BY rowid", args...)
-	if e != nil {
-		return nil, e
-	}
-	defer rows.Close()
-	var out []customer.Row
-	for rows.Next() {
-		var data string
-		if e = rows.Scan(&data); e != nil {
-			return nil, e
-		}
-		r, e := customer.Decode(data)
-		if e != nil {
-			return nil, e
-		}
-		out = append(out, r)
-	}
-	return out, rows.Err()
+	return (pageReader{c.ctx, c.tx}).readRows(q+" ORDER BY rowid", args...)
 }
 func (c customers) Save(k string, r customer.Row) error {
 	b, e := json.Marshal(r)
