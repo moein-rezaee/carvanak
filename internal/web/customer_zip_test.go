@@ -60,6 +60,9 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	server := httptest.NewServer(WithPlugins(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for _, p := range currentRegistry(r).pages(r) {
 			if p.Module == "customer" {
+				if p.GroupFa != "مدیریت مشتریان" || p.Icon != "user-round" {
+					t.Error("missing signed menu metadata")
+				}
 				w.Header().Set("Test-Panel", p.Export)
 			}
 		}

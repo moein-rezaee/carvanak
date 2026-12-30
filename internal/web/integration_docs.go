@@ -251,6 +251,10 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					w.WriteHeader(500)
 					return
 				}
+				if id == "customer" && customerReference(doc) != nil {
+					w.WriteHeader(500)
+					return
+				}
 				if id == "users" || id == "accessmanager" {
 					labels := userReferenceLabels
 					doc["tags"] = json.RawMessage(`[{"name":"Members"},{"name":"AccountStatus"},{"name":"Access"}]`)

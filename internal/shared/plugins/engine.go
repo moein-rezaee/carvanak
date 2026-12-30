@@ -12,18 +12,24 @@ import (
 	"sort"
 )
 
+type PanelMenu struct {
+	GroupFa string `json:"groupFa"`
+	GroupEn string `json:"groupEn"`
+	Icon    string `json:"icon"`
+}
 type Package struct {
-	Headless bool     `json:"headless,omitempty"`
-	Bundled  bool     `json:"bundled,omitempty"`
-	ID       string   `json:"id"`
-	Version  string   `json:"version"`
-	Modules  []string `json:"modules"`
-	Requires []string `json:"requires"`
-	Title    string   `json:"title,omitempty"`
-	English  string   `json:"english,omitempty"`
-	Access   string   `json:"access,omitempty"`
-	License  string   `json:"license,omitempty"`
-	Export   string   `json:"export,omitempty"`
+	Menu     *PanelMenu `json:"menu,omitempty"`
+	Headless bool       `json:"headless,omitempty"`
+	Bundled  bool       `json:"bundled,omitempty"`
+	ID       string     `json:"id"`
+	Version  string     `json:"version"`
+	Modules  []string   `json:"modules"`
+	Requires []string   `json:"requires"`
+	Title    string     `json:"title,omitempty"`
+	English  string     `json:"english,omitempty"`
+	Access   string     `json:"access,omitempty"`
+	License  string     `json:"license,omitempty"`
+	Export   string     `json:"export,omitempty"`
 }
 type Entry struct {
 	Definition *Package `json:"definition,omitempty"`

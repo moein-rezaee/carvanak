@@ -70,6 +70,18 @@ module.exports = async ({browser,base,credentials,dir}) => {
  await staff.goto("/admin")
  await staff.locator("aside").waitFor()
  assert.equal(await staff.locator('aside a[href="#customer"]').count(),0)
+ await p.locator("aside").getByText("مدیریت مشتریان",{exact:true}).waitFor()
+ await p.setViewportSize({width:1600,height:1000})
+ for(const theme of ["light","dark"]){
+ await p.evaluate(m=>localStorage.setItem("admin-theme",m),theme)
+ await p.goto("/admin#customer")
+ await p.reload()
+ await click("مستندات توسعه")
+ const docs=p.frameLocator('iframe[title="مستندات توسعه"]')
+ await docs.getByText("Individuals",{exact:true}).first().waitFor({state:"attached",timeout:15000})
+ await p.waitForTimeout(600)
+ await p.screenshot({path:dir+"/customer-docs-"+theme+".png"})
+ }
  assert.deepEqual(errors,[])
  console.log("Customer panel acceptance passed")
  }catch(e){console.error((await p.locator("body").innerText()).slice(0,800));throw e}

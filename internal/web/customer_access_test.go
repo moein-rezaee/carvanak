@@ -94,10 +94,20 @@ func TestCustomerHeadlessIsolation(t *testing.T) {
 	for _, mode := range []string{"light", "dark"} {
 		for _, s := range []shop{a, b} {
 			doc := call(s, s.staff, "", "GET", spec+"?reference="+mode, "", 200)
-			var view struct{ Paths map[string]map[string]any }
+			var view struct {
+				Paths map[string]map[string]any
+				Tags  []struct{ Name string }
+			}
 			check(json.Unmarshal([]byte(doc), &view))
 			if len(view.Paths) != 1 || (view.Paths[page] != nil) != (s.staff == a.staff) || (view.Paths[create] != nil) != (s.staff == b.staff) {
 				t.Fatal("Scalar leaked another grant")
+			}
+			group := "Customers"
+			if s.staff == b.staff {
+				group = "Individuals"
+			}
+			if len(view.Tags) != 1 || view.Tags[0].Name != group {
+				t.Fatalf("unexpected staff groups %+v", view.Tags)
 			}
 			if !strings.Contains(doc, "messageFa") || !strings.Contains(doc, "اجازهٔ انجام") {
 				t.Fatal("missing translated problem")

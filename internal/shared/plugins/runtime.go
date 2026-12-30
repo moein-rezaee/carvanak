@@ -343,6 +343,7 @@ func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision 
 		return Listing{}, err
 	}
 	previous := old.Manifest.Package
+	previous.Menu = next.Manifest.Menu
 	// Changing only the optional presentation cannot alter API authority.
 	if previous.Headless && next.Manifest.Headless {
 		previous.Export = next.Manifest.Export

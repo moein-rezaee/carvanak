@@ -27,17 +27,18 @@ type ExecutionCheck struct {
 	Expect  json.RawMessage `json:"expect"`
 }
 type Project struct {
-	PanelExport  string            `json:"panelExport,omitempty"`
-	Execution    *ExecutionCheck   `json:"execution,omitempty"`
-	DesignSystem string            `json:"designSystem"`
-	Checks       []Check           `json:"checks,omitempty"`
-	Host         string            `json:"host,omitempty"`
-	Vue          string            `json:"vue,omitempty"`
-	Initial      map[string]any    `json:"initial"`
-	Labels       map[string]string `json:"labels,omitempty"`
-	Dir          string            `json:"-"`
-	Package      plugins.Package   `json:"-"`
-	API          []byte            `json:"-"`
+	Menu         *plugins.PanelMenu `json:"menu,omitempty"`
+	PanelExport  string             `json:"panelExport,omitempty"`
+	Execution    *ExecutionCheck    `json:"execution,omitempty"`
+	DesignSystem string             `json:"designSystem"`
+	Checks       []Check            `json:"checks,omitempty"`
+	Host         string             `json:"host,omitempty"`
+	Vue          string             `json:"vue,omitempty"`
+	Initial      map[string]any     `json:"initial"`
+	Labels       map[string]string  `json:"labels,omitempty"`
+	Dir          string             `json:"-"`
+	Package      plugins.Package    `json:"-"`
+	API          []byte             `json:"-"`
 }
 
 func readJSON(path string, v any) error {
@@ -87,6 +88,9 @@ func Load(dir string) (Project, error) {
 			return p, fmt.Errorf("panelExport requires a headless host contract")
 		}
 		p.Package.Export = p.PanelExport
+	}
+	if p.Menu != nil {
+		p.Package.Menu = p.Menu
 	}
 	m := p.Package
 	if p.Initial == nil || m.ID == "plugins" || !idPattern.MatchString(m.ID) || !slices.Contains(m.Modules, m.ID) || !plugins.ValidMetadata(m) || m.License != "free" {

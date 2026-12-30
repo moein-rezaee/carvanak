@@ -122,5 +122,15 @@ func (m Package) HasPanel() bool { return m.Export != "" }
 
 // ValidMetadata is the shared publisher and runtime check for the current ABI.
 func ValidMetadata(m Package) bool {
+	if menu := m.Menu; menu != nil {
+		if !m.HasPanel() || !idPattern.MatchString(menu.Icon) {
+			return false
+		}
+		for _, label := range []string{menu.GroupFa, menu.GroupEn} {
+			if label == "" || strings.TrimSpace(label) != label || len(label) > 120 || strings.ContainsAny(label, "<>\r\n\t") {
+				return false
+			}
+		}
+	}
 	return !(m.Bundled || (m.Access != "owner" && m.Access != "delegated") || (!m.Headless && !m.HasPanel() || m.HasPanel() && !symbol.MatchString(m.Export)) || strings.TrimSpace(m.Title) == "" || strings.TrimSpace(m.English) == "" || m.License == "")
 }

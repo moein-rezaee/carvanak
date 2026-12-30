@@ -1,6 +1,7 @@
 {
   "host": "customer",
   "designSystem": "1",
+  "menu": { "groupFa": "مدیریت مشتریان", "groupEn": "Customer management", "icon": "user-round" },
   "panelExport": "CarvanakCustomers",
   "vue": "modules/customer/pages/customers.vue",
   "initial": {

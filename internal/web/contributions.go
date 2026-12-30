@@ -224,7 +224,11 @@ func (r registry) pages(req *http.Request) []adminPage {
 					keys = append(keys, "owner")
 				}
 				m := v.Manifest
-				result = append(result, adminPage{Grants: strings.Join(keys, " "), Anchor: id, Module: id, Export: m.Export, Bundle: v.Digest, ModuleFa: m.Title, ModuleEn: m.English, Fa: m.Title, En: m.English, GroupFa: "پلاگین‌ها", GroupEn: "Plugins", Icon: "package", Order: 90})
+				groupFa, groupEn, icon := "پلاگین‌ها", "Plugins", "package"
+				if m.Menu != nil {
+					groupFa, groupEn, icon = m.Menu.GroupFa, m.Menu.GroupEn, m.Menu.Icon
+				}
+				result = append(result, adminPage{Grants: strings.Join(keys, " "), Anchor: id, Module: id, Export: m.Export, Bundle: v.Digest, ModuleFa: m.Title, ModuleEn: m.English, Fa: m.Title, En: m.English, GroupFa: groupFa, GroupEn: groupEn, Icon: icon, Order: 90})
 			}
 		}
 		if !staffAuthorized(req) {

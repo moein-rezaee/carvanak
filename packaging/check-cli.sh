@@ -26,7 +26,7 @@ done
 # Exercise the same signed API with and without its production panel.
 fixture=$(mktemp -d "$PWD/packaging/.guest-XXXXXXXX")
 trap 'rm -r "$work" "$fixture"' EXIT
-node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("packaging/customer/plugin.json"));delete p.panelExport;delete p.vue;delete p.designSystem;fs.writeFileSync(process.argv[1],JSON.stringify(p))' "$fixture/plugin.json"
+node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("packaging/customer/plugin.json"));delete p.menu;delete p.panelExport;delete p.vue;delete p.designSystem;fs.writeFileSync(process.argv[1],JSON.stringify(p))' "$fixture/plugin.json"
 if "$cli" plugin validate "$fixture"; then exit 1; fi
 cp packaging/customer/main.go "$fixture/"
 "$cli" plugin pack "$fixture" "$work/test.seed" "$work/customer-api.zip"
