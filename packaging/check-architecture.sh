@@ -113,3 +113,11 @@ for domain in wishlist reviews ratings; do
     exit 1
   fi
 done
+
+# Installing panel tooling must not introduce third-party Go packages into ./...
+test -f web/admin/go.mod
+packages=$(go list ./...)
+if printf '%s\n' "$packages" | grep -q '/node_modules/'; then
+  echo 'Unexpected Go package from frontend tooling' >&2
+  exit 1
+fi

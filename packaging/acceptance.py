@@ -99,9 +99,10 @@ def flow(consumed=None):
     subscription["keys"]["auth"]="c"
     assert call(api+"Push/subscribe",subscription,token=user)["subscriptionId"]==first["subscriptionId"]
     call(api+"push/vapid-public-key")
-    call(api+"Invoice/BasedOnOrder",dict(orderId=order),501)
-    call(api+"Invoice/BasedOnOrder",dict(orderId=order),501)
+    invoice_id = call(api+"Invoice/BasedOnOrder",dict(orderId=order),201)["id"]
+    assert call(api+"Invoice/BasedOnOrder",dict(orderId=order),201)["id"] == invoice_id
     inv, = call(api+"Invoice/Paged?orderId="+order)["items"]
+    assert inv["id"] == invoice_id
     assert inv["netPrice"]==250000, inv
     receipt = dict(invoiceId=inv["id"],date="2026-01-02",drafts=[dict(number="1",bankAccountId="bank",
         amount=250000,date="2026-01-02")])
