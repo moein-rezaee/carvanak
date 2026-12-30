@@ -6,6 +6,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 type RoleOption struct {
@@ -42,16 +43,30 @@ var ErrQuery = errors.New("invalid directory query")
 
 func List(ctx context.Context, d Directory, q Query) (Page, error) {
 	q.Search = strings.TrimSpace(q.Search)
-	if len(q.Search) > 512 || q.Page < 1 || q.Page > 1000000 || !slices.Contains([]int{10, 25, 50}, q.Size) || len(q.Sort) > 5 || len(q.Roles) > 100 || len(q.Statuses) > 3 {
+	if !utf8.ValidString(q.Search) || len(q.Search) > 512 || q.Page < 1 || q.Page > 1000000 || !slices.Contains([]int{10, 25, 50}, q.Size) || len(q.Sort) > 5 || len(q.Roles) > 100 || len(q.Statuses) > 3 {
 		return Page{}, ErrQuery
 	}
-	for _, s := range q.Statuses {
+	for _, role := range q.Roles {
+		if strings.TrimSpace(role) == "" || len(role) > 150 || !utf8.ValidString(role) {
+			return Page{}, ErrQuery
+		}
+	}
+	for i, s := range q.Statuses {
+		if slices.Contains(q.Statuses[:i], s) {
+			return Page{}, ErrQuery
+		}
 		if s != "pending" && s != "active" && s != "disabled" {
 			return Page{}, ErrQuery
 		}
 	}
+	seen := map[string]bool{}
 	for _, s := range q.Sort {
-		if !slices.Contains([]string{"name", "email", "phone", "role", "status"}, strings.TrimPrefix(s, "-")) {
+		field := strings.TrimPrefix(s, "-")
+		if seen[field] {
+			return Page{}, ErrQuery
+		}
+		seen[field] = true
+		if !slices.Contains([]string{"name", "email", "phone", "role", "status"}, field) {
 			return Page{}, ErrQuery
 		}
 	}

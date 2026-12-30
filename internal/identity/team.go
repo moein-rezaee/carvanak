@@ -178,7 +178,7 @@ func registerMember(ctx context.Context, store Registration, first, last, phone,
 		return Invalid
 	}
 	if strings.IndexFunc(first, unicode.IsLetter) < 0 || strings.IndexFunc(last, unicode.IsLetter) < 0 ||
-		strings.IndexFunc(name, unicode.IsControl) >= 0 || len(name) > 150 || password != confirmation || utf8.RuneCountInString(password) < 12 {
+		strings.IndexFunc(name, unicode.IsControl) >= 0 || len(name) > 150 || utf8.RuneCountInString(name) > 90 || password != confirmation || utf8.RuneCountInString(password) < 12 {
 		return Invalid
 	}
 	return writeMember(ctx, func(c context.Context, m Member, o Owner) error {

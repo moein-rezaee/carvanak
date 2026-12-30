@@ -6,7 +6,9 @@
     "version": "1.0.0"
   },
   "security": [
-    { "session": [] }
+    {
+      "session": []
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -120,7 +122,8 @@
           "nextRole",
           "password",
           "confirmation"
-        ]
+        ],
+        "description": "Each name must contain a letter. Combined trimmed name including the space must fit 90 characters and 150 UTF-8 bytes. Email must fit 254 UTF-8 bytes."
       },
       "ProfileMember": {
         "oneOf": [
@@ -416,7 +419,10 @@
           "instance": {
             "type": "string"
           },
-          "messageFa": { "type": "string", "description": "Safe Persian message for display. Branch on errorCode." },
+          "messageFa": {
+            "type": "string",
+            "description": "Safe Persian message for display. Branch on errorCode."
+          },
           "errorCode": {
             "type": "string"
           },
@@ -679,14 +685,17 @@
                 10,
                 25,
                 50
-              ]
+              ],
+              "default": 10
             }
           },
           {
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 512,
+              "description": "Up to 512 UTF-8 bytes after trimming."
             }
           },
           {
@@ -696,7 +705,9 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "maxItems": 100,
+              "description": "Non-empty role names, up to 150 UTF-8 bytes each."
             }
           },
           {
@@ -705,8 +716,15 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "active",
+                  "disabled"
+                ]
+              },
+              "maxItems": 3,
+              "uniqueItems": true
             }
           },
           {
@@ -715,11 +733,27 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": [
+                  "name",
+                  "-name",
+                  "email",
+                  "-email",
+                  "phone",
+                  "-phone",
+                  "role",
+                  "-role",
+                  "status",
+                  "-status"
+                ]
+              },
+              "maxItems": 5,
+              "uniqueItems": true,
+              "description": "Each field once. Prefix with - for descending order."
             }
           }
-        ]
+        ],
+        "description": "Only the declared parameters are accepted. Repeat role, status and sort for multiple values. Use page, size and search at most once."
       },
       "post": {
         "security": [
@@ -848,6 +882,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         }
       },
@@ -971,6 +1008,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Problem500"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
           }
         }
       }
@@ -1007,8 +1047,9 @@
             "name": "id",
             "required": true,
             "schema": {
-              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
-              "type": "string"
+              "type": "string",
+              "format": "uuid",
+              "description": "Staff UUID only. Owner membership cannot be changed."
             },
             "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
           }
@@ -1082,8 +1123,9 @@
             "name": "id",
             "required": true,
             "schema": {
-              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
-              "type": "string"
+              "type": "string",
+              "format": "uuid",
+              "description": "Staff UUID only. Owner membership cannot be changed."
             },
             "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
           }
@@ -1156,8 +1198,9 @@
             "name": "id",
             "required": true,
             "schema": {
-              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
-              "type": "string"
+              "type": "string",
+              "format": "uuid",
+              "description": "Staff UUID only. Owner membership cannot be changed."
             },
             "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
           }
@@ -1231,8 +1274,9 @@
             "name": "id",
             "required": true,
             "schema": {
-              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
-              "type": "string"
+              "type": "string",
+              "format": "uuid",
+              "description": "Staff UUID only. Owner membership cannot be changed."
             },
             "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
           }
@@ -1306,8 +1350,9 @@
             "name": "id",
             "required": true,
             "schema": {
-              "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
-              "type": "string"
+              "type": "string",
+              "format": "uuid",
+              "description": "Staff UUID only. Owner membership cannot be changed."
             },
             "example": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12"
           }

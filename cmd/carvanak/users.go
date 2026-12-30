@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 )
 
@@ -24,7 +25,24 @@ func directoryHandler(d users.Directory) http.Handler { return directoryView(d, 
 func directoryView(d users.Directory, raw bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
-		v := r.URL.Query()
+		v, err := url.ParseQuery(r.URL.RawQuery)
+		if err != nil {
+			web.ModuleProblem(w, r, 400)
+			return
+		}
+		for key, vals := range v {
+			switch key {
+			case "search", "page", "size":
+				if len(vals) != 1 {
+					web.ModuleProblem(w, r, 400)
+					return
+				}
+			case "role", "status", "sort":
+			default:
+				web.ModuleProblem(w, r, 400)
+				return
+			}
+		}
 		q := users.Query{Page: 1, Size: 10, Search: v.Get("search"), Roles: v["role"], Statuses: v["status"], Sort: v["sort"]}
 		if v.Has("page") {
 			q.Page, _ = strconv.Atoi(v.Get("page"))
@@ -38,6 +56,10 @@ func directoryView(d users.Directory, raw bool) http.Handler {
 			q.ID = "roles-only"
 		}
 		if q.ID != "" {
+			if len(v) != 0 {
+				web.ModuleProblem(w, r, 400)
+				return
+			}
 			q = users.Query{ID: q.ID, Page: 1, Size: 10}
 		}
 		result, err := users.List(r.Context(), d, q)
@@ -105,9 +127,24 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 		case "role", "activate", "approve":
 			fields["nextRole"] = &a.NextRole
 		}
-		var body map[string]json.RawMessage
+		body := make(map[string]json.RawMessage)
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 180000))
-		if dec.Decode(&body) != nil || dec.Decode(new(any)) != io.EOF {
+		start, err := dec.Token()
+		if err != nil || start != json.Delim('{') {
+			web.ModuleProblem(w, r, 400)
+			return
+		}
+		for dec.More() {
+			key, err := dec.Token()
+			name, ok := key.(string)
+			var value json.RawMessage
+			if err != nil || !ok || body[name] != nil || dec.Decode(&value) != nil {
+				web.ModuleProblem(w, r, 400)
+				return
+			}
+			body[name] = value
+		}
+		if end, err := dec.Token(); err != nil || end != json.Delim('}') || dec.Decode(new(any)) != io.EOF {
 			web.ModuleProblem(w, r, 400)
 			return
 		}
@@ -146,7 +183,6 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 			remote(w, r)
 			return
 		}
-		var err error
 		switch {
 		case removeOnly:
 			err = store.RemovePanelPortrait(r.Context(), a)

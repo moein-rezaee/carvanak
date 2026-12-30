@@ -88,6 +88,29 @@ async function run() {
       "not_found",
     );
     const headers = { "X-Carvanak": "1" };
+    const spec = await (
+      await p.request.get("/admin/docs/users/openapi.json")
+    ).json();
+    async function checkDenied(status, code) {
+      let count = 0;
+      for (const [url, operations] of Object.entries(spec.paths)) {
+        for (const [method, operation] of Object.entries(operations)) {
+          assert.equal(operation["x-permission"], "owner");
+          const response = await guest.request.fetch(
+            url.replace("{id}", "owner"),
+            {
+              method: method.toUpperCase(),
+              headers,
+              ...(method === "get" ? {} : { data: {} }),
+            },
+          );
+          await checkProblem(response, status, code);
+          count++;
+        }
+      }
+      assert.equal(count, 10);
+    }
+    await checkDenied(401, "unauthorized");
     const password = require("node:crypto").randomUUID();
     await p.goto("/admin#users");
     await p.locator(".dt tbody .member-name").first().waitFor();
@@ -196,6 +219,30 @@ async function run() {
       assert.equal(r.status(), 200);
       return r.json();
     };
+    await checkDenied(403, "forbidden");
+    for (const query of [
+      "page=1&page=2",
+      "size=10&size=25",
+      "sort=name&sort=-name",
+      "status=active&status=active",
+      "role=",
+      "search=" + "آ".repeat(257),
+      "unknown=1",
+    ]) {
+      await checkProblem(
+        await p.request.get(api + "?" + query),
+        400,
+        "validation_error",
+      );
+    }
+    await checkProblem(
+      await p.request.patch(api + "/owner", {
+        headers: { ...headers, "Content-Type": "application/json" },
+        data: '{"name":"A","name":"B","phone":""}',
+      }),
+      400,
+      "validation_error",
+    );
     const initial = await list();
     assert.equal(initial.rows[0].id, "owner");
     assert.equal((await list("?role=مالک")).rows[0].id, "owner");
@@ -384,6 +431,9 @@ async function run() {
     for (const bad of [
       { phone: "091" },
       { firstName: "123" },
+      { firstName: "a".repeat(90), lastName: "b" },
+      { password: "a".repeat(11), confirmation: "a".repeat(11) },
+      { password: "آ".repeat(129), confirmation: "آ".repeat(129) },
       { lastName: "" },
       { email: "bad" },
       { confirmation: "a" },
@@ -443,6 +493,16 @@ async function run() {
       await p.getByRole("option").first().click();
       await create.getByLabel("رمز جدید", { exact: true }).fill(password);
       await create.getByLabel("تکرار رمز", { exact: true }).fill(password);
+      await create
+        .getByLabel("تکرار رمز", { exact: true })
+        .fill(password + "x");
+      await create.locator("button[type=submit]").click();
+      await p
+        .locator(".lab-toast:visible")
+        .getByText("رمز و تکرار آن یکسان نیستند.")
+        .waitFor();
+      await p.locator(".lab-toast:visible button").click();
+      await create.getByLabel("تکرار رمز", { exact: true }).fill(password);
       await p.screenshot({ path: dir + "/create-" + mode + ".png" });
       await p.route(
         "**/admin/api/modules/users/members",
@@ -488,6 +548,11 @@ async function run() {
       await nameLink.click();
       await create.getByText("نمایه کاربر", { exact: true }).waitFor();
       await create.getByText("staff10@example.org").waitFor();
+      await create
+        .getByText(members.find((r) => r.email === "staff10@example.org").id, {
+          exact: true,
+        })
+        .waitFor();
       assert.equal(await create.locator("form button").count(), 0);
       const close = create.getByRole("button", { name: "بستن" });
       await close.waitFor();
@@ -595,24 +660,47 @@ async function run() {
         .getByRole("link", { name: /Service to service · OAuth 2.0/ })
         .first()
         .waitFor();
-      const checkCrumb = (text) => p.locator('.page-path [aria-current="page"]').filter({hasText:text}).waitFor();
+      const checkCrumb = (text) =>
+        p
+          .locator('.page-path [aria-current="page"]')
+          .filter({ hasText: text })
+          .waitFor();
       await checkCrumb("رابط پنل");
       const identityLink = docs
         .getByRole("link", { name: /Identity · Authentication/ })
         .first();
       async function checkGuideLink() {
         await identityLink.waitFor();
-        assert.equal(await docs.getByText(/LOGIN_JSON|grant_type=client_credentials|H2M · Session with curl/).count(), 0);
+        assert.equal(
+          await docs
+            .getByText(
+              /LOGIN_JSON|grant_type=client_credentials|H2M · Session with curl/,
+            )
+            .count(),
+          0,
+        );
       }
       await checkGuideLink();
       async function checkStatus(label, status, expected) {
-        await docs.getByText(label,{exact:true}).first().evaluate(n=>n.click());
-        const op = docs.locator(".section").filter({has: docs.getByText(label,{exact:true})}).filter({has: docs.locator(".response-card")}).first();
+        await docs
+          .getByText(label, { exact: true })
+          .first()
+          .evaluate((n) => n.click());
+        const op = docs
+          .locator(".section")
+          .filter({ has: docs.getByText(label, { exact: true }) })
+          .filter({ has: docs.locator(".response-card") })
+          .first();
         const card = op.locator(".response-card").first();
         await card.scrollIntoViewIfNeeded();
-        await card.locator(".tab").filter({hasText:status}).first().click();
-        await card.locator(".http-status-summary").filter({hasText:expected}).waitFor();
-        await card.screenshot({path:dir+"/"+label+"-"+mode+".png"});
+        await card.locator(".tab").filter({ hasText: status }).first().click();
+        await card
+          .locator(".http-status-summary")
+          .filter({ hasText: expected })
+          .waitFor();
+        await card.screenshot({
+          path: dir + "/" + label + "-" + mode + ".png",
+        });
       }
       await checkStatus("EditProfile", "204", "HTTP 204 No Content");
       await identityLink.click();
@@ -634,9 +722,21 @@ async function run() {
         .getByText("Service authentication", { exact: true })
         .first()
         .waitFor();
-      await authPage.locator("pre:visible,code:visible").filter({hasText:"LOGIN_JSON"}).first().waitFor();
-      await authPage.getByText(/M2M · OAuth 2.0 Client Credentials/).filter({visible:true}).first().waitFor();
-      await authPage.locator("pre:visible,code:visible").filter({hasText:"grant_type=client_credentials"}).first().waitFor();
+      await authPage
+        .locator("pre:visible,code:visible")
+        .filter({ hasText: "LOGIN_JSON" })
+        .first()
+        .waitFor();
+      await authPage
+        .getByText(/M2M · OAuth 2.0 Client Credentials/)
+        .filter({ visible: true })
+        .first()
+        .waitFor();
+      await authPage
+        .locator("pre:visible,code:visible")
+        .filter({ hasText: "grant_type=client_credentials" })
+        .first()
+        .waitFor();
       await p.screenshot({ path: dir + "/identity-" + mode + ".png" });
       await checkStatus("Login", "401", "HTTP 401");
       await docs
@@ -646,7 +746,10 @@ async function run() {
       await checkCrumb("رابط پنل");
       await identityLink.click();
       await checkCrumb("راهنمای احراز هویت");
-      await p.locator(".page-path").getByRole("link", {name:"مستندات توسعه"}).click();
+      await p
+        .locator(".page-path")
+        .getByRole("link", { name: "مستندات توسعه" })
+        .click();
       await checkCrumb("رابط پنل");
       for (const [name, proof] of [
         [/Standalone · JWT Bearer/, /JWT Bearer [+]/i],
@@ -714,7 +817,13 @@ async function run() {
           )
           .first()
           .waitFor({ state: "attached", timeout: 5000 });
-        await checkCrumb({panel:"رابط پنل",service:"سرویس مستقل",iam:"ارتباط بین سرویس‌ها"}[view]);
+        await checkCrumb(
+          {
+            panel: "رابط پنل",
+            service: "سرویس مستقل",
+            iam: "ارتباط بین سرویس‌ها",
+          }[view],
+        );
         await checkGuideLink();
         if (view !== "panel") {
           const response = await p.request.get(
@@ -1042,99 +1151,107 @@ async function run() {
     assert.ok(
       !(await (await p.request.get(api + "/" + pending.id)).json()).thumbnail,
     );
-    await p.goto("/admin#users");
-    const directory = p.locator(".dt");
-    const drawer = p.getByRole("dialog");
-    const submit = async (method) => {
-      const [r] = await Promise.all([
-        p.waitForResponse(
-          (r) => r.request().method() === method && r.url().includes(api),
-        ),
-        drawer.locator("button[type=submit]").click(),
-      ]);
-      assert.equal(r.status(), 204, r.url());
-      await drawer.waitFor({ state: "hidden" });
-    };
-    await p
-      .locator(".users-directory .dt-head button[data-tone=success]")
-      .click();
-    await drawer.getByLabel("نام", { exact: true }).fill("کاوه");
-    await drawer.getByLabel("نام خانوادگی", { exact: true }).fill("طالبی");
-    await drawer
-      .getByLabel("ایمیل", { exact: true })
-      .fill("ui-new@example.org");
-    await drawer.getByLabel("شماره همراه", { exact: true }).fill(input.phone);
-    await drawer.getByRole("combobox").click();
-    await p.getByRole("option").first().click();
-    await drawer.getByLabel("رمز جدید", { exact: true }).fill(password);
-    await drawer.getByLabel("تکرار رمز", { exact: true }).fill(password);
-    await submit("POST");
-    const search = directory.locator("input").first();
-    const applicant = (await list("?status=pending")).rows[0];
-    await search.fill(applicant.email);
-    const row = directory
-      .locator("tbody tr")
-      .filter({ hasText: applicant.email });
-    const open = async (name) => {
-      await row.getByRole("button", { name, exact: true }).click();
-      await drawer.waitFor();
-    };
-    for (const action of [
-      "تأیید عضویت",
-      "تغییر نقش",
-      "غیرفعال‌سازی",
-      "فعال‌سازی",
-      "تغییر رمز",
-      "ویرایش نمایه",
-    ]) {
-      await open(action);
-      if (await drawer.getByRole("combobox").count()) {
-        await drawer.getByRole("combobox").click();
-        await p.getByRole("option").first().click();
-      }
-      if (action === "تغییر رمز") {
-        await drawer.getByLabel("رمز جدید", { exact: true }).fill(password);
-        await drawer.getByLabel("تکرار رمز", { exact: true }).fill(password);
-      }
-      if (action === "ویرایش نمایه") {
-        await drawer.locator("input[type=file]").setInputFiles({
-          name: "test.jpg",
-          mimeType: "image/jpeg",
-          buffer: photo,
+    for (const mode of ["light", "dark"]) {
+      await p.evaluate((m) => localStorage.setItem("admin-theme", m), mode);
+      await p.goto("/admin");
+      await p.goto("/admin#users");
+      const directory = p.locator(".dt");
+      const drawer = p.getByRole("dialog");
+      const submit = async (method) => {
+        const [r] = await Promise.all([
+          p.waitForResponse(
+            (r) => r.request().method() === method && r.url().includes(api),
+          ),
+          drawer.locator("button[type=submit]").click(),
+        ]);
+        assert.equal(r.status(), 204, r.url());
+        await drawer.waitFor({ state: "hidden" });
+      };
+      await p
+        .locator(".users-directory .dt-head button[data-tone=success]")
+        .click();
+      await drawer.getByLabel("نام", { exact: true }).fill("کاوه");
+      await drawer.getByLabel("نام خانوادگی", { exact: true }).fill("طالبی");
+      await drawer
+        .getByLabel("ایمیل", { exact: true })
+        .fill("ui-new-" + mode + "@example.org");
+      await drawer.getByLabel("شماره همراه", { exact: true }).fill(input.phone);
+      await drawer.getByRole("combobox").click();
+      await p.getByRole("option").first().click();
+      await drawer.getByLabel("رمز جدید", { exact: true }).fill(password);
+      await drawer.getByLabel("تکرار رمز", { exact: true }).fill(password);
+      await submit("POST");
+      const search = directory.locator("input").first();
+      const applicant = (await list("?status=pending")).rows[0];
+      await search.fill(applicant.email);
+      const row = directory
+        .locator("tbody tr")
+        .filter({ hasText: applicant.email });
+      const open = async (name) => {
+        await row.getByRole("button", { name, exact: true }).click();
+        await drawer.waitFor();
+      };
+      for (const action of [
+        "تأیید عضویت",
+        "تغییر نقش",
+        "غیرفعال‌سازی",
+        "فعال‌سازی",
+        "تغییر رمز",
+        "ویرایش نمایه",
+      ]) {
+        await open(action);
+        if (await drawer.getByRole("combobox").count()) {
+          await drawer.getByRole("combobox").click();
+          await p.getByRole("option").first().click();
+        }
+        if (action === "تغییر رمز") {
+          await drawer.getByLabel("رمز جدید", { exact: true }).fill(password);
+          await drawer.getByLabel("تکرار رمز", { exact: true }).fill(password);
+        }
+        if (action === "ویرایش نمایه") {
+          await drawer.locator("input[type=file]").setInputFiles({
+            name: "test.jpg",
+            mimeType: "image/jpeg",
+            buffer: photo,
+          });
+          await drawer.getByRole("button", { name: "حذف تصویر" }).waitFor();
+        }
+        await p.screenshot({
+          path: dir + "/action-" + action + "-" + mode + ".png",
         });
-        await drawer.getByRole("button", { name: "حذف تصویر" }).waitFor();
+        await submit(action === "ویرایش نمایه" ? "PATCH" : "POST");
+        await row.waitFor();
       }
-      await submit(action === "ویرایش نمایه" ? "PATCH" : "POST");
-      await row.waitFor();
+      await row.locator("img").evaluate((img) => img.decode());
+      for (const status of ["disabled", "active"]) {
+        await open("ویرایش نمایه");
+        const toggle = drawer.getByRole("switch");
+        await toggle.click();
+        await submit("PATCH");
+        await row
+          .getByText(status === "active" ? "فعال" : "غیرفعال", { exact: true })
+          .waitFor();
+        assert.equal(
+          (await (await p.request.get(api + "/" + applicant.id)).json()).status,
+          status,
+        );
+      }
+      if (mode === "light") continue;
+      await guest.goto("/admin");
+      await guest.locator("[name=email]").fill(applicant.email);
+      await guest.locator("[name=password]").fill(password);
+      await guest.locator("button[type=submit]").click();
+      await guest.locator(".ck-path").waitFor();
+      assert.equal((await guest.request.get(api)).status(), 403);
+      const current = await p.request.get(api + "/" + applicant.id);
+      const member = await current.json();
+      await change(applicant.id, "profile", {
+        name: member.name,
+        phone: member.phone,
+        nextStatus: "disabled",
+      });
+      assert.equal((await guest.request.get(api)).status(), 401);
     }
-    await row.locator("img").evaluate((img) => img.decode());
-    for (const status of ["disabled", "active"]) {
-      await open("ویرایش نمایه");
-      const toggle = drawer.getByRole("switch");
-      await toggle.click();
-      await submit("PATCH");
-      await row
-        .getByText(status === "active" ? "فعال" : "غیرفعال", { exact: true })
-        .waitFor();
-      assert.equal(
-        (await (await p.request.get(api + "/" + applicant.id)).json()).status,
-        status,
-      );
-    }
-    await guest.goto("/admin");
-    await guest.locator("[name=email]").fill(applicant.email);
-    await guest.locator("[name=password]").fill(password);
-    await guest.locator("button[type=submit]").click();
-    await guest.locator(".ck-path").waitFor();
-    assert.equal((await guest.request.get(api)).status(), 403);
-    const current = await p.request.get(api + "/" + applicant.id);
-    const member = await current.json();
-    await change(applicant.id, "profile", {
-      name: member.name,
-      phone: member.phone,
-      nextStatus: "disabled",
-    });
-    assert.equal((await guest.request.get(api)).status(), 401);
     console.log("Registration lifecycle passed", path.basename(dir));
   } finally {
     await dispose(app, browser);

@@ -2834,7 +2834,7 @@
           "login"
         ],
         "security": [],
-        "description": "V1 panel with local registration. Send X-Carvanak: 1. No login or grants. Existing emails are unchanged.",
+        "description": "V1 panel with local registration. Combined trimmed name including the space must fit 90 characters and 150 UTF-8 bytes. Send X-Carvanak: 1. No login or grants. Existing emails are unchanged.",
         "requestBody": {
           "required": true,
           "content": {

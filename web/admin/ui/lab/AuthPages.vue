@@ -35,7 +35,8 @@ const errors = computed(() => {
           ? t("نام را وارد کنید.", "Enter a first name.")
           : t("نام خانوادگی را وارد کنید.", "Enter a last name.");
   }
-  if (bytes(firstName.value.trim() + " " + lastName.value.trim()) > 150)
+  const fullName = firstName.value.trim() + " " + lastName.value.trim();
+  if (bytes(fullName) > 150 || Array.from(fullName).length > 90)
     result.lastName = t(
       "نام و نام خانوادگی بیش از حد طولانی است.",
       "Full name is too long.",

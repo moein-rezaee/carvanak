@@ -86,13 +86,33 @@ function actions(row) {
   if (row.status === "active") items.push("suspend");
   return items;
 }
+const loadingAction = ref(false);
 async function show(row, op = "details") {
+  if (loadingAction.value) return;
   if (
     saving.value ||
     (!["create", "details"].includes(op) && !actions(row).includes(op))
   )
     return;
+  if (["create", "role", "approve", "activate"].includes(op)) {
+    loadingAction.value = true;
+    try {
+      const response = await fetch("/admin/api/modules/users/assignable-roles");
+      await checkResponse(response);
+      assignable.value = await response.json();
+    } catch (reason) {
+      notifyError(
+        reason instanceof PanelProblem
+          ? reason.message
+          : t(ui.roleError, "Could not load roles."),
+      );
+      return;
+    } finally {
+      loadingAction.value = false;
+    }
+  }
   if (op === "details") {
+    loadingAction.value = true;
     try {
       const res = await fetch(api + "/" + encodeURIComponent(row.id));
       await checkResponse(res);
@@ -104,6 +124,8 @@ async function show(row, op = "details") {
           : t(ui.profileError, "Could not load profile."),
       );
       return;
+    } finally {
+      loadingAction.value = false;
     }
   }
   showRoleHelp.value = true;
@@ -222,14 +244,23 @@ async function save() {
   };
   if (create || action.value === "profile") {
     const parts = create ? [firstName, lastName] : [name];
+    if (parts.some((x) => !/[\p{L}]/u.test(x) || /[\p{Cc}]/u.test(x)))
+      return fail(ui.nameError, "Enter a valid name.");
     if (
-      parts.some((x) => !/[\p{L}]/u.test(x) || /[\p{Cc}]/u.test(x)) ||
-      (create && new TextEncoder().encode(parts.join(" ")).length > 150)
+      create &&
+      ([...parts.join(" ")].length > 90 ||
+        new TextEncoder().encode(parts.join(" ")).length > 150)
     )
+      return fail(ui.longName, "Full name exceeds 90 characters or 150 bytes.");
+    if (!create && [...name].length > 90)
       return fail(ui.nameError, "Enter a valid name.");
     if ((create || phone) && !/^09[0-9]{9}$/.test(phone))
       return fail(ui.phoneError, "Enter 11 digits starting with 09.");
-    if (create && (!/^[^@\s]+@[^@\s]+$/.test(email) || email.length > 254))
+    if (
+      create &&
+      (!/^[^@\s]+@[^@\s]+$/.test(email) ||
+        new TextEncoder().encode(email).length > 254)
+    )
       return fail(ui.emailError, "Enter a valid email.");
   }
   if (create || action.value === "password") {
@@ -426,7 +457,7 @@ async function load({ page, size, search, sort, filters }, signal) {
     "
     drawer
   >
-    <form class="owner-profile" @submit.prevent="save">
+    <form novalidate class="owner-profile" @submit.prevent="save">
       <Notice
         v-if="action === 'create' && !assignable.length && showRoleHelp"
         dismissible
@@ -482,10 +513,20 @@ async function load({ page, size, search, sort, filters }, signal) {
           >
         </div>
 
-        <template v-if="action === 'details'"
-          ><bdi dir="ltr">{{ profile.email || "—" }}</bdi
-          ><bdi dir="ltr">{{ profile.phone || "—" }}</bdi></template
-        >
+        <dl v-if="action === 'details'" class="profile-facts">
+          <dt>{{ t("ایمیل ورود", "Sign-in email") }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ profile.email || "—" }}</bdi>
+          </dd>
+          <dt>{{ t("شماره همراه", "Mobile") }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ profile.phone || "—" }}</bdi>
+          </dd>
+          <dt>{{ t("شناسه کاربر", "User ID") }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ profile.id }}</bdi>
+          </dd>
+        </dl>
       </template>
       <template v-else-if="action === 'create'">
         <Field
@@ -676,6 +717,21 @@ async function load({ page, size, search, sort, filters }, signal) {
   position: absolute;
   top: 8px;
   left: 8px;
+}
+.profile-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px 16px;
+  margin: 0;
+  align-items: baseline;
+}
+.profile-facts dt {
+  color: var(--muted);
+}
+.profile-facts dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 .owner-profile {
   display: grid;
