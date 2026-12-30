@@ -441,7 +441,6 @@
               "status": 400,
               "detail": "Check the request fields and query parameters.",
               "instance": "/admin/api/modules/users/members",
-              "messageFa": "اطلاعات واردشده معتبر نیست. فیلدها و گزینه‌های جست‌وجو را بررسی کنید.",
               "errorCode": "validation_error",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -461,7 +460,6 @@
               "status": 401,
               "detail": "Sign in with a valid panel session.",
               "instance": "/admin/api/modules/users/members",
-              "messageFa": "برای ادامه دوباره وارد حساب کاربری شوید.",
               "errorCode": "unauthorized",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -481,7 +479,6 @@
               "status": 403,
               "detail": "Check permissions, request origin and the X-Carvanak header on writes.",
               "instance": "/admin/api/modules/users/members",
-              "messageFa": "اجازهٔ انجام این عملیات را ندارید. دسترسی و مشخصات درخواست را بررسی کنید.",
               "errorCode": "forbidden",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -501,7 +498,6 @@
               "status": 404,
               "detail": "No member matches this identifier in the current shop.",
               "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
-              "messageFa": "این کاربر در فروشگاه فعلی پیدا نشد.",
               "errorCode": "not_found",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -521,7 +517,6 @@
               "status": 409,
               "detail": "Refresh the member and check the current status and role before retrying.",
               "instance": "/admin/api/modules/users/members/4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
-              "messageFa": "اطلاعات کاربر با این تغییر سازگار نیست. صفحه را تازه کنید و وضعیت و نقش او را بررسی کنید.",
               "errorCode": "conflict",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -541,7 +536,6 @@
               "status": 500,
               "detail": "The request could not be completed. Use the trace ID when contacting support.",
               "instance": "/admin/api/modules/users/members",
-              "messageFa": "درخواست انجام نشد. اگر مشکل ادامه داشت، کد پیگیری را به پشتیبانی بدهید.",
               "errorCode": "internal_error",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
@@ -561,7 +555,6 @@
               "status": 503,
               "detail": "A required service is unavailable.",
               "instance": "/admin/api/modules/users/members",
-              "messageFa": "سرویس موقتاً در دسترس نیست. کمی بعد دوباره تلاش کنید.",
               "errorCode": "unavailable",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }

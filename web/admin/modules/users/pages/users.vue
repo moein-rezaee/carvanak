@@ -1,4 +1,5 @@
 <script setup>
+import ui from "catalog:users";
 import { operations as intents } from "../../../ui/lab/semantics.js";
 import { computed, ref, watch } from "vue";
 import Choice from "../../../ui/lab/Choice.vue";
@@ -14,10 +15,22 @@ import { Badge, Notice } from "../../../ui/parts.js";
 import "../../../ui/table.css";
 const fa = document.documentElement.lang === "fa";
 const t = (a, b) => (fa ? a : b);
+class UserProblem extends Error {}
+async function checkResponse(response) {
+  if (response.ok) return;
+  if (
+    response.headers.get("content-type")?.startsWith("application/problem+json")
+  ) {
+    const problem = await response.json();
+    if (typeof problem.detail === "string" && problem.detail)
+      throw new UserProblem(problem.detail);
+  }
+  throw Error();
+}
 const states = {
-  pending: { label: t("در انتظار تأیید", "Pending"), tone: "warning" },
-  active: { label: t("فعال", "Active"), tone: "success" },
-  disabled: { label: t("غیرفعال", "Disabled"), tone: "danger" },
+  pending: { label: t(ui.pending, "Pending"), tone: "warning" },
+  active: { label: t(ui.active, "Active"), tone: "success" },
+  disabled: { label: t(ui.disabled, "Disabled"), tone: "danger" },
 };
 const showRoleHelp = ref(true);
 const roles = ref([]),
@@ -35,6 +48,7 @@ watch(opened, (value) => {
     delete profile.value.portrait;
   }
 });
+const listProblem = ref("");
 const loader = ref(load);
 const assignable = ref([]),
   action = ref("profile");
@@ -82,10 +96,13 @@ async function show(row, op = "details") {
   if (op === "details") {
     try {
       const res = await fetch(api + "/" + encodeURIComponent(row.id));
-      if (!res.ok) throw Error();
+      await checkResponse(res);
       row = await res.json();
-    } catch {
-      error.value = t("خواندن نمایه ممکن نشد.", "Could not load profile.");
+    } catch (reason) {
+      error.value =
+        reason instanceof UserProblem
+          ? reason.message
+          : t(ui.profileError, "Could not load profile.");
       action.value = "details";
       profile.value = {};
       opened.value = true;
@@ -154,7 +171,7 @@ async function portrait(file) {
       img.close();
     }
   } catch {
-    error.value = t("تصویر قابل خواندن نیست.", "Cannot decode image.");
+    error.value = t(ui.decodeError, "Cannot decode image.");
     throw Error();
   } finally {
     photoBusy.value = false;
@@ -177,14 +194,17 @@ async function removePhoto() {
             : { portrait: "", roleId: target.roleId, status: target.status },
         ),
       });
-      if (!res.ok) throw Error();
+      await checkResponse(res);
       loader.value = (...args) => load(...args);
     }
     target.thumbnail = "";
     delete target.portrait;
     uploadKey.value++;
-  } catch {
-    error.value = t("حذف تصویر انجام نشد.", "Could not remove photo.");
+  } catch (reason) {
+    error.value =
+      reason instanceof UserProblem
+        ? reason.message
+        : t(ui.removeError, "Could not remove photo.");
   } finally {
     saving.value = false;
     confirmRemoval.value = false;
@@ -211,14 +231,11 @@ async function save() {
       parts.some((x) => !/[\p{L}]/u.test(x) || /[\p{Cc}]/u.test(x)) ||
       (create && new TextEncoder().encode(parts.join(" ")).length > 150)
     )
-      return fail("نام معتبر وارد کنید.", "Enter a valid name.");
+      return fail(ui.nameError, "Enter a valid name.");
     if ((create || phone) && !/^09[0-9]{9}$/.test(phone))
-      return fail(
-        "شماره همراه ۱۱ رقمی با ۰۹ شروع می‌شود.",
-        "Enter 11 digits starting with 09.",
-      );
+      return fail(ui.phoneError, "Enter 11 digits starting with 09.");
     if (create && (!/^[^@\s]+@[^@\s]+$/.test(email) || email.length > 254))
-      return fail("ایمیل معتبر وارد کنید.", "Enter a valid email.");
+      return fail(ui.emailError, "Enter a valid email.");
   }
   if (create || action.value === "password") {
     if (
@@ -226,11 +243,11 @@ async function save() {
       new TextEncoder().encode(password).length > 256
     )
       return fail(
-        "رمز باید حداقل ۱۲ نویسه و حداکثر ۲۵۶ بایت باشد.",
+        ui.passwordError,
         "Use at least 12 characters and at most 256 bytes.",
       );
     if (password !== confirmation)
-      return fail("رمز و تکرار آن یکسان نیستند.", "Passwords must match.");
+      return fail(ui.confirmationError, "Passwords must match.");
   }
   if (needsRole.value && !nextRole) return;
   const edit = action.value === "profile";
@@ -267,24 +284,14 @@ async function save() {
         body: JSON.stringify(data),
       },
     );
-    if (res.status === 409)
-      return fail(
-        "اطلاعات تغییر کرده است. فهرست را بازخوانی کنید.",
-        "Refresh the directory and retry.",
-      );
-    if (res.status === 400)
-      return fail(
-        "اطلاعات، ایمیل و نقش را بررسی کنید.",
-        "Check profile, email and role.",
-      );
-    if (!res.ok) throw Error();
+    await checkResponse(res);
     loader.value = (...args) => load(...args);
     opened.value = false;
-  } catch {
-    error.value = t(
-      "ذخیره انجام نشد. دوباره تلاش کنید.",
-      "Could not save. Try again.",
-    );
+  } catch (reason) {
+    error.value =
+      reason instanceof UserProblem
+        ? reason.message
+        : t(ui.saveError, "Could not save. Try again.");
   } finally {
     saving.value = false;
   }
@@ -318,7 +325,7 @@ async function load({ page, size, search, sort, filters }, signal) {
   const response = await fetch("/admin/api/modules/users/members?" + query, {
     signal,
   });
-  if (!response.ok) throw Error(String(response.status));
+  await checkResponse(response);
   const data = await response.json();
   if (!signal.aborted) {
     roles.value = data.roles;
@@ -329,6 +336,11 @@ async function load({ page, size, search, sort, filters }, signal) {
 </script>
 <template>
   <DataTable
+    :error="listProblem"
+    @loaded="listProblem = ''"
+    @load-error="
+      (e) => (listProblem = e instanceof UserProblem ? e.message : '')
+    "
     class="users-directory"
     :title="t('فهرست کاربران', 'User list')"
     :locale="fa ? 'fa' : 'en'"
@@ -723,7 +735,9 @@ async function load({ page, size, search, sort, filters }, signal) {
   gap: 12px;
 }
 .profile-summary :deep(.lab-choice) {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex-direction: row-reverse;
 }
 .profile-summary img,

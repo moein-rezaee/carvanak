@@ -129,6 +129,9 @@ func send(client *http.Client, r *http.Request, origin string, b []byte, token, 
 	if r.Method == "HEAD" {
 		out.Method = "GET"
 	}
+	if lang := r.Header.Get("Accept-Language"); lang != "" {
+		out.Header.Set("Accept-Language", lang)
+	}
 	out.Header.Set("Authorization", "Bearer "+token)
 	out.Header.Set(grantHeader, grant)
 	out.Header.Set("Content-Type", "application/json")
@@ -145,6 +148,10 @@ func relay(w http.ResponseWriter, r *http.Request, res *http.Response, e error) 
 		return
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
+	if lang := res.Header.Get("Content-Language"); lang != "" {
+		w.Header().Set("Content-Language", lang)
+		w.Header().Add("Vary", "Accept-Language")
+	}
 	if typ := res.Header.Get("Content-Type"); typ != "" {
 		w.Header().Set("Content-Type", typ)
 	}

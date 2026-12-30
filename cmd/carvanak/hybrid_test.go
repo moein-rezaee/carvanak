@@ -252,3 +252,22 @@ func TestOperationBoundDelegation(t *testing.T) {
 	claims.Subject = "staff"
 	check(signedTest(t, key, claims, "at+jwt"), dest, 403)
 }
+
+func TestLanguageRelay(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Cookie") != "" || r.Header.Get("Accept-Language") != "fa-IR" {
+			t.Error("wrong language or leaked cookie")
+		}
+		web.ServiceProblem(w, r, 401)
+	}))
+	defer upstream.Close()
+	r := httptest.NewRequest("GET", "/members", nil)
+	r.Header.Set("Cookie", "carvanak=test")
+	r.Header.Set("Accept-Language", "fa-IR")
+	res, err := send(upstream.Client(), r, upstream.URL, nil, "test", "test")
+	w := httptest.NewRecorder()
+	relay(w, r, res, err)
+	if w.Code != 401 || w.Header().Get("Content-Language") != "fa" || w.Header().Get("Vary") != "Accept-Language" {
+		t.Fatal(w.Code, w.Header())
+	}
+}

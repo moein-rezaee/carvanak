@@ -76,7 +76,8 @@ func TestScalarServiceViews(t *testing.T) {
 			t.Fatal(view)
 		}
 		raw := get(url, "owner", 200)
-		for _, msg := range privateMessagesFa {
+		for _, code := range []string{"unauthorized", "forbidden"} {
+			_, msg := localizedProblem(nil, "", "service.", code)
 			if !strings.Contains(raw, msg) {
 				t.Fatal("missing private message", view)
 			}

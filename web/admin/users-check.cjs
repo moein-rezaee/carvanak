@@ -75,6 +75,9 @@ async function run() {
       assert.equal(body.status, status);
       assert.equal(body.errorCode, code);
       assert.match(body.messageFa, /[آ-ی]/);
+      assert.equal(body.detail, body.messageFa);
+      assert.equal(response.headers()["content-language"], "fa");
+      assert.match(response.headers().vary, /accept-language/i);
       assert.equal(body.instance, new URL(response.url()).pathname);
       assert.ok(body.title && body.detail && body.type && body.traceId);
     }

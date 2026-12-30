@@ -170,6 +170,9 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 				http.Redirect(w, r, "/admin/modules", 302)
 			}
 		case part == "openapi.json":
+			if registered.messagesFor(id) != nil {
+				languageHeaders(w, pilotLanguages.Base)
+			}
 			w.Header().Set("Content-Type", "application/json")
 			if mode := r.URL.Query().Get("reference"); (mode == "dark" || mode == "light") && registered.serviceProfile(id) != nil {
 				var doc map[string]json.RawMessage
@@ -179,24 +182,6 @@ func WithIntegrationDocs(next http.Handler, sessions identity.Store, renderer Do
 					return
 				}
 				if id == "users" {
-					var components map[string]json.RawMessage
-					var responses map[string]map[string]json.RawMessage
-					if json.Unmarshal(doc["components"], &components) != nil || json.Unmarshal(components["responses"], &responses) != nil {
-						w.WriteHeader(500)
-						return
-					}
-					for _, response := range responses {
-						var content map[string]struct{ Example struct{ MessageFa string } }
-						var description string
-						if json.Unmarshal(response["content"], &content) != nil || json.Unmarshal(response["description"], &description) != nil {
-							continue
-						}
-						if msg := content["application/problem+json"].Example.MessageFa; msg != "" {
-							response["description"], _ = json.Marshal(msg + " — " + description)
-						}
-					}
-					components["responses"], _ = json.Marshal(responses)
-					doc["components"], _ = json.Marshal(components)
 					var paths map[string]map[string]map[string]any
 					if json.Unmarshal(doc["paths"], &paths) != nil {
 						w.WriteHeader(500)

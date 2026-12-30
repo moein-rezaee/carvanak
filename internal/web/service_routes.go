@@ -56,7 +56,8 @@ func privateSpec(module string, profile *serviceDocs, iam bool) ([]byte, error) 
 		"delegation":   map[string]string{"type": "apiKey", "in": "header", "name": "Carvanak-Delegation", "description": "Separate grant for IAM, bound to the same request."},
 	}
 	responses, _ := spec["components"].(map[string]any)["responses"].(map[string]any)
-	for name, detail := range map[string]string{"Problem401": serviceAuthDetail, "Problem403": serviceScopeDetail} {
+	for name, code := range map[string]string{"Problem401": "unauthorized", "Problem403": "forbidden"} {
+		title, detail := localizedProblem(registered.messagesFor(module), "", "service.", code)
 		obj, ok := responses[name].(map[string]any)
 		if !ok {
 			continue
@@ -68,8 +69,7 @@ func privateSpec(module string, profile *serviceDocs, iam bool) ([]byte, error) 
 		if example != nil {
 			example["detail"] = detail
 			if _, ok := example["messageFa"]; ok {
-				code, _ := example["errorCode"].(string)
-				example["messageFa"] = privateMessagesFa[code]
+				example["title"], example["messageFa"] = title, detail
 			}
 			if iam {
 				if path, ok := example["instance"].(string); ok {

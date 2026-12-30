@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"carvanak/internal/platform/i18n"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -13,7 +14,7 @@ import (
 
 // Only trusted, compiled-in contributions can register management surfaces.
 //
-//go:embed modules/*.json *.openapi.json
+//go:embed modules/*.json *.openapi.json locales/*/*.json locales/policy.json
 var builtins embed.FS
 
 type adminPage struct {
@@ -23,6 +24,7 @@ type adminPage struct {
 	Module                                                    string `json:",omitempty"`
 }
 type module struct {
+	messages                                        *i18n.Catalog
 	Format                                          int
 	Contribution                                    *contribution
 	bindings                                        []operationBinding
@@ -69,6 +71,15 @@ func readRegistry(files fs.FS) (registry, error) {
 			}
 			anchors[p.Anchor] = true
 		}
+		dir := "locales/" + m.ID
+		if filesFound, err := fs.Glob(files, dir+"/*.json"); err != nil {
+			return out, err
+		} else if len(filesFound) > 0 {
+			m.messages, e = i18n.Load(files, dir, pilotLanguages.Base)
+			if e != nil {
+				return out, e
+			}
+		}
 		if m.OpenAPI != "" {
 			if m.OpenAPI != m.ID+".openapi.json" {
 				return out, fmt.Errorf("invalid spec path for %s", m.ID)
@@ -84,6 +95,12 @@ func readRegistry(files fs.FS) (registry, error) {
 			}
 			if json.Unmarshal(spec, &doc) != nil || !strings.HasPrefix(doc.OpenAPI, "3.") || doc.Info.Title == "" || doc.Info.Version == "" || len(doc.Paths) == 0 {
 				return out, fmt.Errorf("invalid OpenAPI for %s", m.ID)
+			}
+			if m.messages != nil {
+				spec, e = localizeExamples(spec, m.messages)
+				if e != nil {
+					return out, e
+				}
 			}
 			out.specs[m.ID] = spec
 		}
