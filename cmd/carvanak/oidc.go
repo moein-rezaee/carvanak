@@ -1,7 +1,7 @@
 package main
 
 import (
-	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/identity"
 	"carvanak/internal/web"
 	"context"
 	"crypto/rand"
@@ -26,8 +26,19 @@ type providerLogin struct {
 	verifier *oidc.IDTokenVerifier
 	client   *http.Client
 }
+
+// The protocol adapter needs no SQL access. StartLinkedStaff checks active
+// membership and issues the session in a single storage operation.
+type linkedSessions interface {
+	PutSession(context.Context, [32]byte, int64) error
+	StartLinkedStaff(context.Context, string, [32]byte, int64) error
+}
+type loginStore interface {
+	identity.Store
+	linkedSessions
+}
 type linkedAccounts struct {
-	db             sqlite.DB
+	db             linkedSessions
 	issuer, prefix string
 	links          map[string]string
 }
@@ -36,7 +47,7 @@ func httpsURL(raw string) bool {
 	u, e := url.Parse(raw)
 	return e == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && u.Fragment == "" && u.RawQuery == ""
 }
-func externalLogin(ctx context.Context, db sqlite.DB, c loginConfig, secret string, client *http.Client) (web.PanelAuth, error) {
+func externalLogin(ctx context.Context, db loginStore, c loginConfig, secret string, client *http.Client) (web.PanelAuth, error) {
 	if !httpsURL(c.Issuer) || !httpsURL(c.Callback) || !strings.HasSuffix(c.Callback, "/admin/auth/callback") || c.ClientID == "" || secret == "" || len(c.Links) == 0 {
 		return web.PanelAuth{}, errors.New("invalid OIDC configuration")
 	}

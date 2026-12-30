@@ -146,3 +146,40 @@ func TestPanelExternalLogin(t *testing.T) {
 	call("POST", "/logout", cookies[0], 204)
 	call("GET", "/admin", cookies[0], 303)
 }
+
+type emptyPasswordProvider struct{}
+
+func (emptyPasswordProvider) Login(context.Context, string, string) (string, error) { return "", nil }
+
+func TestPasswordProviderIndependentOfSetup(t *testing.T) {
+	db, err := sqlite.Open(filepath.Join(t.TempDir(), "auth.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	base := LocalPanelAuth(db, identity.Service{Store: db})
+	auth, err := base.WithPasswordLogin(emptyPasswordProvider{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := base.WithPasswordLogin(nil); err == nil {
+		t.Fatal("accepted missing provider")
+	}
+	call := func(a PanelAuth, path, body string, want int) {
+		t.Helper()
+		mux := http.NewServeMux()
+		a.MountSessions(mux, "install", false)
+		r := httptest.NewRequest("POST", path, strings.NewReader(body))
+		r.Header.Set("X-Carvanak", "1")
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		if w.Code != want || (w.Header().Get("Set-Cookie") != "") != (want == 204) {
+			t.Fatalf("%s: %d", path, w.Code)
+		}
+	}
+	const credentials = `"email":"owner@example.test","password":"owner-password"}`
+	call(auth, "/setup", `{"name":"shop","kind":"physical","code":"install","unit":"IRT","lang":"fa",`+credentials, 204)
+	call(auth, "/login", "{"+credentials, 401)
+	call(base, "/login", "{"+credentials, 204)
+}

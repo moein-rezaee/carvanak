@@ -186,7 +186,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, loca
 		}
 		var e error
 		if v := in.Role; v != nil {
-			e = identity.ManageRole(r.Context(), team, *v, in.Remove, Enabled)
+			e = identity.ManageRole(r.Context(), team, *v, in.Remove, currentRegistry(r).has)
 			if e == identity.ErrDirectoryUnavailable {
 				w.WriteHeader(503)
 				return
@@ -224,6 +224,13 @@ func TeamAccess(m *http.ServeMux, store identity.Store, team identity.Team) http
 }
 
 func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler {
+	return a.TeamAccessWith(m, team, identity.LocalPolicy{})
+}
+
+// TeamAccessWith uses the same installation-bound authorization path for
+// password and redirect login. Never select providers from request headers.
+func (a PanelAuth) TeamAccessWith(m *http.ServeMux, team identity.Team, policy identity.StaffPolicy) http.Handler {
+	access := identity.StaffAccessService{Membership: team, Policy: policy}
 	store := a.store
 	if Enabled("ticketing") {
 		m.HandleFunc("GET /admin/api/ticket-assignees", func(w http.ResponseWriter, r *http.Request) {
@@ -290,15 +297,16 @@ func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler
 			m.ServeHTTP(w, r)
 			return
 		}
-		actor, scopes, e := team.StaffAccess(r.Context(), sha256.Sum256([]byte(token)))
+		principal, e := access.Resolve(r.Context(), token, currentRegistry(r).has)
 		if e != nil {
 			w.WriteHeader(503)
 			return
 		}
-		if scopes == nil {
+		if principal == nil {
 			m.ServeHTTP(w, r)
 			return
 		}
+		actor, scopes := principal.Actor, principal.Grants
 		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
 		if strings.HasPrefix(p, "/admin/api/modules/") {
 			if r.Method != "GET" && r.Method != "HEAD" {

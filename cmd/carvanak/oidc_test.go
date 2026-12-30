@@ -101,3 +101,32 @@ func TestOIDCDiscoveryAndSession(t *testing.T) {
 	call("/admin", session, 200)
 	call(callback+"known", tx, 401)
 }
+
+func TestSessionProviderSwitch(t *testing.T) {
+	a := &loginConfig{Issuer: "https://example.test", Links: map[string]string{"subject": "owner"}}
+	b := &loginConfig{Issuer: a.Issuer, Links: map[string]string{"subject": "staff"}}
+	external := loginPrefix(a) + "opaque"
+	for _, tc := range []struct {
+		cfg    *loginConfig
+		tokens []string
+		want   bool
+	}{
+		{nil, []string{"local"}, true}, {a, []string{"local"}, false}, {a, []string{external}, true},
+		{b, []string{external}, false}, {nil, []string{external}, false}, {nil, []string{"local", external}, false},
+	} {
+		r := httptest.NewRequest("GET", "/admin", nil)
+		r.AddCookie(&http.Cookie{Name: "other", Value: "keep"})
+		for _, token := range tc.tokens {
+			r.AddCookie(&http.Cookie{Name: "carvanak", Value: token})
+		}
+		isolateLogin(tc.cfg, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, err := r.Cookie("carvanak")
+			if (err == nil) != tc.want {
+				t.Fatal("unexpected session after provider switch")
+			}
+			if _, err := r.Cookie("other"); err != nil {
+				t.Fatal("removed unrelated cookie")
+			}
+		})).ServeHTTP(httptest.NewRecorder(), r)
+	}
+}

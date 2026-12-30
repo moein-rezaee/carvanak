@@ -13,9 +13,13 @@ type PasswordLogin interface {
 	Login(context.Context, string, string) (string, error)
 }
 
+type Installer interface {
+	SetupAndLogin(context.Context, identity.Shop, string, string) (string, error)
+}
+
 type LocalLogin interface {
 	PasswordLogin
-	SetupAndLogin(context.Context, identity.Shop, string, string) (string, error)
+	Installer
 }
 
 // ExternalSubject is a verified identity, never an authorization decision.
@@ -38,15 +42,26 @@ type ExternalSessions interface {
 
 // PanelAuth is selected once, before the shop and team routes are mounted.
 type PanelAuth struct {
-	store    identity.Store
-	local    LocalLogin
-	redirect RedirectLogin
-	sessions ExternalSessions
-	issuer   string
+	store     identity.Store
+	local     PasswordLogin
+	installer Installer
+	redirect  RedirectLogin
+	sessions  ExternalSessions
+	issuer    string
 }
 
 func LocalPanelAuth(store identity.Store, service LocalLogin) PanelAuth {
-	return PanelAuth{store: store, local: service}
+	return PanelAuth{store: store, local: service, installer: service}
+}
+
+// WithPasswordLogin replaces only credential exchange, never bootstrap or
+// redirect authentication. An invalid replacement cannot enable fallback.
+func (a PanelAuth) WithPasswordLogin(login PasswordLogin) (PanelAuth, error) {
+	if a.local == nil || login == nil || a.redirect != nil {
+		return PanelAuth{}, errors.New("invalid password provider")
+	}
+	a.local = login
+	return a, nil
 }
 
 // ExternalPanelAuth requires a provisioned installation. No password fallback.

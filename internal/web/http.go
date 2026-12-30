@@ -488,7 +488,7 @@ func (auth PanelAuth) MountSessions(mux *http.ServeMux, code string, secure bool
 					w.WriteHeader(400)
 					return
 				}
-				token, err = auth.local.SetupAndLogin(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password)
+				token, err = auth.installer.SetupAndLogin(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password)
 				if err != nil {
 					w.WriteHeader(400)
 					return
@@ -497,7 +497,7 @@ func (auth PanelAuth) MountSessions(mux *http.ServeMux, code string, secure bool
 			} else {
 				token, err = auth.local.Login(c, input.Email, input.Password)
 			}
-			if err != nil {
+			if err != nil || token == "" {
 				next = time.Now().Add(time.Second)
 				w.WriteHeader(401)
 				return

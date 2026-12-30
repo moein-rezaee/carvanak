@@ -1,5 +1,9 @@
 # ممیزی مرزهای IAM و ۲۰ ماژول کاروانک
 
+## نتیجهٔ اصلاح مرزهای پایلوت
+
+مرجع اجرایی [پورت‌های IAM](ports.md#iam-runtime) است. نمونهٔ Users تأیید شد. آزمون دو فروشگاه با نشست واقعی، سیاست محلی، جایگزین محدودکننده و خرابی آن گسترش یافت. بدهی‌های IAM-ROLE-01، IAM-IDP-01 و IAM-SCOPE-01 در [دفتر بدهی](technical-debt.md) بازند. بخش‌های بعدی گزارش تاریخی‌اند.
+
 این گزارش شواهد ممیزی قبلی را حفظ می‌کند. برای تصمیم تفکیک و ترتیب اجرا به [نقشهٔ ماژول‌ها](module-roadmap.md) مراجعه کنید. پیشنهاد N01 در نقشه جایگزین پیشنهاد قبلی نگهداری رابط در IAM است و هنوز تأیید اجرایی ندارد.
 
 ۲۹ دسامبر ۲۰۲۶ · پایلوت تک‌فروشگاهی · مبنای بررسی d1273ac
@@ -115,3 +119,13 @@ node web/admin/coverage.mjs
 ### تصمیم مصوب اجرای مستقل
 
 [قرارداد نسخهٔ ۱](stateless-modules.md) مرجع نشست پنل، تفویض اختیار و اعتبارسنجی سرویس است. [اجرای ترکیبی و حدود آزمون](hybrid-runtime.md) ثبت شد.
+
+## شواهد آزمون اصلاح پورت‌های IAM
+
+روی خروجی تمیز git checkout-index از فایل‌های مرحله‌بندی‌شده، go test ./...، go vet ./...، sh packaging/check-architecture.sh و go test -race -p 3 ./... موفق شدند. اجرای مستقیم ./... در پوشهٔ توسعه به علت فایل‌های خارج از مخزن در bin شکست خورد (QA-GO-01). آزمون هدفمند زیر در پوشهٔ توسعه نیز مستقل از کش پاس شد.
+
+```sh
+go test -count=1 -v -run 'Test(IAMShopIsolation|StaffProviderBoundary|PasswordProviderIndependentOfSetup|PanelExternalLogin|SessionProviderSwitch|OIDCDiscoveryAndSession|RoleBoundary|ExactPermissionTransitions|IAMWriteBoundaries|ContributionAccess)$' ./cmd/carvanak ./internal/identity ./internal/web ./internal/platform/sqlite
+```
+
+با شناسهٔ عضو یکسان در دو SQLite موقت، کوکی بیگانه رد شد. سیاست جایگزین روی مسیر آزمایشی کوپن و مستندات دسترسی را بست. خطای سیاست پاسخ 503 داد و فروشگاه دوم همچنان پاسخ 204 داشت. بازگشت به سیاست داخلی دسترسی مجاز را بازیابی کرد. نصب، دیتابیس و پردازش پایلوت زنده تغییر نکردند. آزمون OIDC از صادرکنندهٔ آزمایشی استفاده کرد.

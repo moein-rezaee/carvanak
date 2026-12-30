@@ -4,12 +4,28 @@ import (
 	"bytes"
 	"carvanak/internal/identity"
 	"carvanak/internal/platform/sqlite"
+	"context"
 	"crypto/sha256"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
 )
+
+type testStaffPolicy struct {
+	actor string
+	fail  bool
+	calls int
+}
+
+func (p *testStaffPolicy) EffectiveGrants(_ context.Context, actor string, assigned []string) ([]string, error) {
+	p.calls++
+	if p.fail || actor != p.actor {
+		return nil, errors.New("policy unavailable")
+	}
+	return nil, nil
+}
 
 func TestIAMShopIsolation(t *testing.T) {
 	ctx := t.Context()
@@ -62,6 +78,38 @@ func TestIAMShopIsolation(t *testing.T) {
 		expect(home, other.staff, me, 401)
 		expect(home, home.staff, team, 401)
 	}
+	// Both databases deliberately have the same member ID. Swapping the
+	// decision provider for one installation must not affect the other.
+	bind := func(site shop, policy identity.StaffPolicy) shop {
+		mux := http.NewServeMux()
+		mux.HandleFunc("GET /v1/api/Coupons", func(w http.ResponseWriter, r *http.Request) {
+			if !staffAuthorized(r) {
+				w.WriteHeader(401)
+				return
+			}
+			w.WriteHeader(204)
+		})
+		site.handler = LocalPanelAuth(site.db, identity.Service{Store: site.db}).TeamAccessWith(mux, site.db, policy)
+		return site
+	}
+	const coupons = "/v1/api/Coupons"
+	local := bind(b, identity.LocalPolicy{})
+	policy := &testStaffPolicy{actor: member.ID}
+	limited := bind(a, policy)
+	expect(local, b.staff, coupons, 204)
+	expect(limited, b.staff, coupons, 401)
+	expect(limited, a.owner, team, 200)
+	if policy.calls != 0 {
+		t.Fatal("foreign or owner session passed to staff policy")
+	}
+	expect(limited, a.staff, coupons, 403)
+	expect(limited, a.staff, me, 200)
+	expect(limited, a.staff, team, 401)
+	expect(limited, a.staff, "/admin/docs/discount", 403)
+	policy.fail = true
+	expect(limited, a.staff, coupons, 503)
+	expect(local, b.staff, coupons, 204)
+	expect(bind(a, identity.LocalPolicy{}), a.staff, coupons, 204)
 	d := a.db
 	login := func(pass string) string {
 		t.Helper()

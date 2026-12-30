@@ -109,7 +109,6 @@ type Team interface {
 	MemberChanges
 	Registration
 	RoleStore
-	StaffCredentials
 	StaffSessions
 	AccessLog
 }
