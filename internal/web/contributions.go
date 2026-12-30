@@ -196,15 +196,23 @@ func (r registry) pages(req *http.Request) []adminPage {
 			result = append(result, p)
 		}
 	}
-	if _, managed := req.Context().Value(pluginView{}).(registry); managed && !staffAuthorized(req) {
+	if _, managed := req.Context().Value(pluginView{}).(registry); managed {
 		loaded, _ := req.Context().Value(packageKey{}).(releases)
 		for id, v := range loaded {
-			if v.External {
+			if v.External && (!staffAuthorized(req) || v.VisibleTo(staffScopes(req))) {
+				keys := v.Permissions()
+				if staffAuthorized(req) {
+					keys = slices.DeleteFunc(keys, func(k string) bool { return !slices.Contains(staffScopes(req), k) })
+				} else {
+					keys = append(keys, "owner")
+				}
 				m := v.Manifest
-				result = append(result, adminPage{Anchor: id, Module: id, Export: m.Export, Bundle: v.Digest, ModuleFa: m.Title, ModuleEn: m.English, Fa: m.Title, En: m.English, GroupFa: "پلاگین‌ها", GroupEn: "Plugins", Icon: "package", Order: 90})
+				result = append(result, adminPage{Grants: strings.Join(keys, " "), Anchor: id, Module: id, Export: m.Export, Bundle: v.Digest, ModuleFa: m.Title, ModuleEn: m.English, Fa: m.Title, En: m.English, GroupFa: "پلاگین‌ها", GroupEn: "Plugins", Icon: "package", Order: 90})
 			}
 		}
-		result = append(result, adminPage{Anchor: "plugins", Module: "plugins", ModuleFa: "پلاگین‌ها", ModuleEn: "Plugins", Fa: "مدیریت پلاگین‌ها", En: "Manage plugins", GroupFa: "سیستم", GroupEn: "System", Icon: "layers", Order: 100})
+		if !staffAuthorized(req) {
+			result = append(result, adminPage{Anchor: "plugins", Module: "plugins", ModuleFa: "پلاگین‌ها", ModuleEn: "Plugins", Fa: "مدیریت پلاگین‌ها", En: "Manage plugins", GroupFa: "سیستم", GroupEn: "System", Icon: "layers", Order: 100})
+		}
 	}
 	sort.SliceStable(result, func(i, j int) bool {
 		if result[i].Order == result[j].Order {

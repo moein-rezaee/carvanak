@@ -56,8 +56,11 @@ func prepareRole(v *Role, remove bool) bool {
 
 // validGrants preserves an existing grant while a module is disabled but
 // never allows a new grant to be assigned to that module.
-func validGrants(requested, existing []string, enabled func(string) bool) bool {
+func validGrants(requested, existing []string, enabled func(string) bool, permissions map[string]bool) bool {
 	for _, scope := range requested {
+		if strings.HasPrefix(scope, "plugin.") && strings.Count(scope, ".") == 2 && (permissions[scope] || slices.Contains(existing, scope)) {
+			continue
+		}
 		id, op, _ := strings.Cut(scope, ".")
 		if !Delegable(id) || (op != "read" && op != "write") || (!enabled(id) && !slices.Contains(existing, scope)) {
 			return false
@@ -70,6 +73,9 @@ var ErrDirectoryUnavailable = errors.New("role directory unavailable")
 
 // ManageRole keeps reserved roles and previous grants under one policy.
 func ManageRole(ctx context.Context, store RoleStore, role Role, remove bool, enabled func(string) bool) error {
+	return ManageRoleWithPermissions(ctx, store, role, remove, enabled, nil)
+}
+func ManageRoleWithPermissions(ctx context.Context, store RoleStore, role Role, remove bool, enabled func(string) bool, permissions map[string]bool) error {
 	if !prepareRole(&role, remove) {
 		return Invalid
 	}
@@ -84,7 +90,7 @@ func ManageRole(ctx context.Context, store RoleStore, role Role, remove bool, en
 		}
 		previous = prior.Scopes
 	}
-	if !validGrants(role.Scopes, previous, enabled) {
+	if !validGrants(role.Scopes, previous, enabled, permissions) {
 		return Invalid
 	}
 	return store.SaveRole(ctx, role, remove, prior)

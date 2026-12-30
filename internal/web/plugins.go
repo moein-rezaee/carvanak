@@ -123,6 +123,19 @@ func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 	}
 	return e, err
 }
+func pluginRequest(path string) bool {
+	return strings.HasPrefix(path, "/api/v1/extensions/") || strings.HasPrefix(path, "/api/v1/plugins/assets/")
+}
+func activePermissions(r *http.Request) map[string]bool {
+	loaded, _ := r.Context().Value(packageKey{}).(releases)
+	result := map[string]bool{}
+	for _, v := range loaded {
+		for _, key := range v.Permissions() {
+			result[key] = true
+		}
+	}
+	return result
+}
 func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 	if e == nil {
 		return next
@@ -132,7 +145,7 @@ func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 	active.specs["plugins"] = pluginSpec
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasPrefix(r.URL.Path, "/admin") {
+		if !strings.HasPrefix(r.URL.Path, "/admin") && !pluginRequest(r.URL.Path) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -182,7 +195,7 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 	}
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
-		if staffAuthorized(r) {
+		if staffAuthorized(r) && r.PathValue("extension") == "" && r.PathValue("asset") == "" {
 			pluginProblem(w, r, 403)
 			return
 		}
@@ -210,7 +223,13 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 				}
 				body = b
 			}
-			out, err := e.Invoke(r.Context(), true, id, r.URL.Path, strings.ToLower(r.Method), body)
+			var out json.RawMessage
+			var err error
+			if staffAuthorized(r) {
+				out, err = e.InvokeStaff(r.Context(), staffScopes(r), id, r.URL.Path, strings.ToLower(r.Method), body)
+			} else {
+				out, err = e.Invoke(r.Context(), true, id, r.URL.Path, strings.ToLower(r.Method), body)
+			}
 			if err != nil {
 				pluginFailure(w, r, err)
 				return
@@ -232,6 +251,10 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 			v, err := e.Release(r.Context(), item)
 			if err != nil || v == nil || (name != "page.js" && name != "page.css") {
 				pluginProblem(w, r, 404)
+				return
+			}
+			if staffAuthorized(r) && !v.VisibleTo(staffScopes(r)) {
+				pluginProblem(w, r, 403)
 				return
 			}
 			w.Header().Set("X-Content-Type-Options", "nosniff")

@@ -141,7 +141,7 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 	if !strings.HasPrefix(d.OpenAPI, "3.") || d.Info.Version != m.Version || d.Info.Title == "" || len(d.Paths) == 0 {
 		return fmt.Errorf("invalid OpenAPI metadata or version mismatch")
 	}
-	if !host && !plugins.ValidExtensionSpec(m.ID, raw) {
+	if host && m.Access != "owner" || !host && !plugins.ValidOperations(m, raw) {
 		return fmt.Errorf("invalid extension routes, summary or response")
 	}
 	ids := map[string]bool{}
@@ -151,7 +151,7 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 		}
 		for method, op := range ops {
 			id := op.OperationID
-			if strings.TrimSpace(id) == "" || ids[id] || op.Summary == "" || op.Permission != "" && op.Permission != m.Access {
+			if strings.TrimSpace(id) == "" || ids[id] || op.Summary == "" || m.Access == "owner" && op.Permission != "" && op.Permission != m.Access {
 				return fmt.Errorf("%s %s: invalid operation or permission %q", method, path, id)
 			}
 			ids[id] = true

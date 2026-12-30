@@ -137,7 +137,15 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 			id, part = "integration", "openapi.json"
 		}
 		spec, known := currentRegistry(r).specs[id]
-		if (id == "plugins" || PluginRelease(r.Context(), id) != nil) && staffAuthorized(r) {
+		if v := PluginRelease(r.Context(), id); v != nil && staffAuthorized(r) {
+			var err error
+			spec, err = v.StaffSpec(staffScopes(r))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+		}
+		if id == "plugins" && staffAuthorized(r) {
 			http.NotFound(w, r)
 			return
 		}

@@ -6,6 +6,6 @@
   "title": "شمارندهٔ آزمایشی",
   "english": "Demo counter",
   "license": "free",
-  "access": "owner",
+  "access": "delegated",
   "export": "CarvanakDemoCounter"
 }

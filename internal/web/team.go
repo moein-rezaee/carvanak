@@ -11,8 +11,10 @@ import (
 	"image/jpeg"
 	"io"
 	"log"
+	"maps"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -165,6 +167,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, loca
 					scopes = append(scopes, mod.ID+".read", mod.ID+".write")
 				}
 			}
+			scopes = append(scopes, slices.Sorted(maps.Keys(activePermissions(r)))...)
 			reply(w, 200, map[string]any{"roles": d.Roles, "members": d.Members, "available": scopes, "events": d.Events})
 			return
 		}
@@ -186,7 +189,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, loca
 		}
 		var e error
 		if v := in.Role; v != nil {
-			e = identity.ManageRole(r.Context(), team, *v, in.Remove, currentRegistry(r).has)
+			e = identity.ManageRoleWithPermissions(r.Context(), team, *v, in.Remove, currentRegistry(r).has, activePermissions(r))
 			if e == identity.ErrDirectoryUnavailable {
 				w.WriteHeader(503)
 				return
@@ -230,7 +233,7 @@ func (a PanelAuth) TeamAccess(m *http.ServeMux, team identity.Team) http.Handler
 // TeamAccessWith uses the same installation-bound authorization path for
 // password and redirect login. Never select providers from request headers.
 func (a PanelAuth) TeamAccessWith(m *http.ServeMux, team identity.Team, policy identity.StaffPolicy) http.Handler {
-	access := identity.StaffAccessService{Membership: team, Policy: policy}
+
 	store := a.store
 	if Enabled("ticketing") {
 		m.HandleFunc("GET /admin/api/ticket-assignees", func(w http.ResponseWriter, r *http.Request) {
@@ -290,14 +293,27 @@ func (a PanelAuth) TeamAccessWith(m *http.ServeMux, team identity.Team, policy i
 			})
 		}
 	}
+	return sessionAccess(m, team, policy, rules)
+}
+
+// PluginAPIAccess resolves the same grants without mounting team management routes.
+func PluginAPIAccess(m *http.ServeMux, team identity.Team, policy identity.StaffPolicy) http.Handler {
+	return sessionAccess(m, team, policy, nil)
+}
+func sessionAccess(m *http.ServeMux, team identity.Team, policy identity.StaffPolicy, rules *http.ServeMux) http.Handler {
+	access := identity.StaffAccessService{Membership: team, Policy: policy}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if rules == nil && !pluginRequest(r.URL.Path) {
+			m.ServeHTTP(w, r)
+			return
+		}
 		token := cookieValue(r, "carvanak")
 		p := r.URL.Path
 		if token == "" || p == "/logout" || p == "/login" || strings.HasPrefix(p, "/assets/") || p == "/" {
 			m.ServeHTTP(w, r)
 			return
 		}
-		principal, e := access.Resolve(r.Context(), token, currentRegistry(r).has)
+		principal, e := access.ResolveWithPermissions(r.Context(), token, currentRegistry(r).has, activePermissions(r))
 		if e != nil {
 			w.WriteHeader(503)
 			return
@@ -308,7 +324,7 @@ func (a PanelAuth) TeamAccessWith(m *http.ServeMux, team identity.Team, policy i
 		}
 		actor, scopes := principal.Actor, principal.Grants
 		restricted := r.WithContext(context.WithValue(context.WithValue(r.Context(), workerKey{}, actor), staffKey{}, scopes))
-		if strings.HasPrefix(p, "/admin/api/modules/") {
+		if pluginRequest(p) || strings.HasPrefix(p, "/admin/api/modules/") {
 			if r.Method != "GET" && r.Method != "HEAD" {
 				audit(team, w, restricted, p, m.ServeHTTP)
 			} else {
@@ -322,7 +338,7 @@ func (a PanelAuth) TeamAccessWith(m *http.ServeMux, team identity.Team, policy i
 		}
 		if strings.HasPrefix(p, "/admin/docs/") {
 			id, _, _ := strings.Cut(strings.TrimPrefix(p, "/admin/docs/"), "/")
-			if granted(scopes, id, false) {
+			if v := PluginRelease(r.Context(), id); granted(scopes, id, false) || v != nil && v.VisibleTo(scopes) {
 				m.ServeHTTP(w, restricted)
 				return
 			}

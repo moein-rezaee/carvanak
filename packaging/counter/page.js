@@ -32,7 +32,9 @@ window.CarvanakDemoCounter = {
         busy.value = false;
       }
     }
-    onMounted(() => update(false));
+    const permissions = document.querySelector('template[data-module="counter"]')?.dataset.permissions?.split(" ") ?? [];
+    const can = (action) => permissions.includes("owner") || permissions.includes("plugin.counter." + action);
+    if (can("read")) onMounted(() => update(false));
     return () =>
       h("section", { class: "demo-counter" }, [
         h("div", [
@@ -49,13 +51,13 @@ window.CarvanakDemoCounter = {
             { role: "alert" },
             fa ? "دریافت مقدار ممکن نشد." : "Read failed.",
           ),
-        h(
+        (can("increment") || error.value) && h(
           Button,
           {
             tone: "success",
             variant: "soft",
             busy: busy.value,
-            onClick: () => update(!error.value && count.value !== null),
+            onClick: () => update(can("increment") && (!error.value || !can("read"))),
           },
           () => [
             error.value

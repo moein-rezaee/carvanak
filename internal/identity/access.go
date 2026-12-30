@@ -37,6 +37,9 @@ var errInvalidAccess = errors.New("invalid staff access provider result")
 // Resolve reads session validity, membership and role atomically on every
 // request. Only an absent staff session can continue to owner verification.
 func (s StaffAccessService) Resolve(ctx context.Context, token string, enabled func(string) bool) (*StaffPrincipal, error) {
+	return s.ResolveWithPermissions(ctx, token, enabled, nil)
+}
+func (s StaffAccessService) ResolveWithPermissions(ctx context.Context, token string, enabled func(string) bool, permissions map[string]bool) (*StaffPrincipal, error) {
 	if s.Membership == nil || s.Policy == nil || token == "" || enabled == nil {
 		return nil, errInvalidAccess
 	}
@@ -60,6 +63,15 @@ func (s StaffAccessService) Resolve(ctx context.Context, token string, enabled f
 	// A nil decision means no permissions, never a transition to owner.
 	p := &StaffPrincipal{Actor: actor, Grants: []string{}}
 	for _, grant := range effective {
+		if strings.HasPrefix(grant, "plugin.") && strings.Count(grant, ".") == 2 {
+			if permissions[grant] {
+				if !slices.Contains(assigned, grant) {
+					return nil, errInvalidAccess
+				}
+				p.Grants = append(p.Grants, grant)
+			}
+			continue
+		}
 		id, op, _ := strings.Cut(grant, ".")
 		if !Delegable(id) || !enabled(id) || (op != "read" && op != "write") {
 			continue

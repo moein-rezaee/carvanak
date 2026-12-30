@@ -159,8 +159,20 @@ func exercise(ctx context.Context, tmp string, project plugindev.Project, raw []
 	if !item.Active || item.Digest != plugins.Digest(raw) {
 		return errors.New("inactive release or digest mismatch")
 	}
+	release, err := engine.Release(ctx, item)
+	if err != nil {
+		return err
+	}
 	for _, c := range project.Checks {
-		got, err := engine.Invoke(ctx, true, id, c.Route, c.Method, c.Body)
+		if _, err := engine.InvokeStaff(ctx, nil, id, c.Route, c.Method, c.Body); !errors.Is(err, plugins.ErrForbidden) {
+			return fmt.Errorf("%s: expected denial without grants", c.Operation)
+		}
+		var got json.RawMessage
+		if key := release.Permission(c.Route, c.Method); key != "" && key != "owner" {
+			got, err = engine.InvokeStaff(ctx, []string{key}, id, c.Route, c.Method, c.Body)
+		} else {
+			got, err = engine.Invoke(ctx, true, id, c.Route, c.Method, c.Body)
+		}
 		if err != nil {
 			return fmt.Errorf("%s: %w", c.Operation, err)
 		}

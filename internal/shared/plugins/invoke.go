@@ -3,6 +3,7 @@ package plugins
 import (
 	"context"
 	"encoding/json"
+	"slices"
 )
 
 // Each guest gets a private JSON document. The host checks both revisions
@@ -16,6 +17,12 @@ func (e *Engine) Invoke(ctx context.Context, owner bool, id, route, method strin
 	if !owner {
 		return nil, ErrForbidden
 	}
+	return e.invoke(ctx, true, nil, id, route, method, body)
+}
+func (e *Engine) InvokeStaff(ctx context.Context, grants []string, id, route, method string, body json.RawMessage) (json.RawMessage, error) {
+	return e.invoke(ctx, false, grants, id, route, method, body)
+}
+func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, route, method string, body json.RawMessage) (json.RawMessage, error) {
 	l, err := e.List(ctx, true)
 	if err != nil {
 		return nil, err
@@ -28,11 +35,12 @@ func (e *Engine) Invoke(ctx context.Context, owner bool, id, route, method strin
 	if v == nil || !v.External || v.Manifest.ID != id {
 		return nil, ErrUnknown
 	}
-	var spec struct {
-		Paths map[string]map[string]json.RawMessage
-	}
-	if json.Unmarshal(v.files[Spec], &spec) != nil || spec.Paths[route][method] == nil {
+	key := v.Permission(route, method)
+	if key == "" {
 		return nil, ErrUnknown
+	}
+	if !owner && (key == "owner" || !slices.Contains(grants, key)) {
+		return nil, ErrForbidden
 	}
 	db, ok := e.store.(DataStore)
 	if !ok {

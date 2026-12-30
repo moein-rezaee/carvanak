@@ -67,3 +67,19 @@ func TestStaffProviderBoundary(t *testing.T) {
 		t.Fatal("foreign session accepted")
 	}
 }
+
+func TestPluginPolicyCeiling(t *testing.T) {
+	const read = "plugin.inventory.read"
+	const approve = "plugin.inventory.approve"
+	member := membershipStub{"staff", []string{read}, nil}
+	access := StaffAccessService{member, LocalPolicy{}}
+	enabled := func(string) bool { return true }
+	p, err := access.ResolveWithPermissions(t.Context(), "session", enabled, nil)
+	if err != nil || p == nil || p.Grants == nil || len(p.Grants) != 0 {
+		t.Fatal("disabled grant escaped")
+	}
+	access.Policy = policyFunc(func(context.Context, string, []string) ([]string, error) { return []string{approve}, nil })
+	if p, err = access.ResolveWithPermissions(t.Context(), "session", enabled, map[string]bool{read: true, approve: true}); err == nil || p != nil {
+		t.Fatal("provider exceeded local role")
+	}
+}

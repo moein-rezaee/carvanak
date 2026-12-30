@@ -256,7 +256,7 @@ func main() {
 		auth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, StaffCredentials: db, keyPath: path}})
 		auth.MountSessions(mux, code, *secure)
 		mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
-		serve(ctx, *addr, isolateLogin(config.Login, web.WithPlugins(mux, engine)), config)
+		serve(ctx, *addr, isolateLogin(config.Login, web.WithPlugins(web.PluginAPIAccess(mux, db, identity.LocalPolicy{}), engine)), config)
 		return
 	}
 	products := catalog.Service{Store: db}

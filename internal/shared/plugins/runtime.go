@@ -24,13 +24,14 @@ type Runtime struct {
 	slots     chan struct{}
 }
 type Release struct {
-	Manifest Manifest
-	External bool
-	Digest   string
-	files    map[string][]byte
-	runtime  wazero.Runtime
-	module   wazero.CompiledModule
-	slots    chan struct{}
+	operations operations
+	Manifest   Manifest
+	External   bool
+	Digest     string
+	files      map[string][]byte
+	runtime    wazero.Runtime
+	module     wazero.CompiledModule
+	slots      chan struct{}
 }
 
 func (e *Engine) Trust(key []byte, spec map[string][]byte) error {
@@ -107,7 +108,7 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 	}
 	base, bundled := r.engine.packages[m.ID]
 	if bundled {
-		if base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) || !bytes.Equal(files[Spec], r.contracts[m.ID]) {
+		if m.Access == "delegated" || base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) || !bytes.Equal(files[Spec], r.contracts[m.ID]) {
 			return nil, ErrConflict
 		}
 		if m.ABI != ABI {
@@ -118,6 +119,13 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 			return nil, ErrInvalid
 		}
 	}
+	var index operations
+	if !bundled {
+		index, err = operationIndex(m.Package, files[Spec])
+		if err != nil {
+			return nil, err
+		}
+	}
 	if m.ABI == ABI {
 		var labels map[string]string
 		var initial map[string]any
@@ -125,7 +133,7 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 			return nil, ErrInvalid
 		}
 	}
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, compileBudget())
 	defer cancel()
 	vm := wazero.NewRuntimeWithConfig(ctx, wazero.NewRuntimeConfig().WithMemoryLimitPages(1024).WithCloseOnContextDone(true))
 	if _, err = wasi_snapshot_preview1.Instantiate(ctx, vm); err != nil {
@@ -137,7 +145,7 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		vm.Close(ctx)
 		return nil, ErrInvalid
 	}
-	v := &Release{Manifest: m, External: !bundled, Digest: id, files: files, runtime: vm, module: mod, slots: r.slots}
+	v := &Release{operations: index, Manifest: m, External: !bundled, Digest: id, files: files, runtime: vm, module: mod, slots: r.slots}
 	if m.ABI == ABI {
 		out, err := v.Run(ctx, []byte(`{"method":"probe"}`))
 		if err != nil || !bytes.Equal(bytes.TrimSpace(out), []byte(`{"ok":true}`)) {

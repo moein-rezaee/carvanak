@@ -23,4 +23,5 @@ done
 node -e 'const fs=require("fs"),f=process.argv[1],m=JSON.parse(fs.readFileSync(f));m.requires.push("missing-provider");fs.writeFileSync(f,JSON.stringify(m))' "$work/third-example/manifest.json"
 if "$cli" plugin pack "$work/third-example" "$work/test.seed" "$work/invalid.zip"; then exit 1; fi
 test ! -e "$work/invalid.zip"
+CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSignedPluginPermissions$'
 echo "CLI acceptance passed"
