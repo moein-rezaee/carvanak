@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref, watchEffect } from "vue";
 import { Breadcrumb } from "./ui/parts.js";
 import Button from "./ui/Button.vue";
+import PluginManager from "./PluginManager.vue";
 import Frame from "./ui/Frame.vue";
 import Glyph from "./ui/Glyph.vue";
 const fa = document.documentElement.lang === "fa";
@@ -16,7 +17,7 @@ const pages = Array.from(
   document.querySelectorAll("template[data-page]"),
   ({ dataset }) => ({
     ...dataset,
-    component:
+    component: dataset.module === "plugins" ? PluginManager :
       entries[
         "./modules/" + dataset.module + "/pages/" + dataset.page + ".vue"
       ],
@@ -55,6 +56,7 @@ const current = computed(() =>
   pages.find((page) => page.page === anchor.value.replace(/\/scalar$/, "")),
 );
 const moduleTitle = computed(() => {
+  if (current.value?.module === "plugins") return current.value.title;
   const name = current.value?.moduleTitle;
   return name ? t("ماژول " + name, name + " module") : homeTitle;
 });

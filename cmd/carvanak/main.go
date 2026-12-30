@@ -22,6 +22,7 @@ import (
 	"carvanak/internal/platform/purchase"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/referral"
+	"carvanak/internal/shared/plugins"
 	"carvanak/internal/theme"
 	"carvanak/internal/ticketing"
 	"carvanak/internal/web"
@@ -73,7 +74,22 @@ func main() {
 	configPath := flag.String("auth-config", "", "installation-specific HTTPS and authentication configuration")
 	service := flag.String("service", "", "run only the specified stateless module")
 	spec := flag.Bool("service-openapi", false, "print private users service contract and exit")
+	manage := flag.Bool("plugins", false, "initialize local package management (Users starts uninstalled)")
+	onlyAPI := flag.Bool("plugin-api", false, "serve only the plugin, module and local session APIs")
+	command := flag.String("plugin", "", "local operator: list or install|disable|enable|uninstall|rollback:users")
 	flag.Parse()
+	if *onlyAPI || *manage || *command != "" {
+		if *service != "" || *issue || *spec || *plan || *panel == "legacy" {
+			log.Fatal("incompatible plugin command")
+		}
+		if *modules == "all" {
+			*modules = "users"
+		}
+		if *modules == "identity" {
+			*modules = "identity,users"
+		}
+		*panel = "v1"
+	}
 	if *spec {
 		if *service != "users" {
 			log.Fatal("specify -service users")
@@ -108,6 +124,9 @@ func main() {
 	}
 	if err := web.ConfigurePanel(*panel); err != nil {
 		log.Fatal(err)
+	}
+	if (*manage || *onlyAPI || *command != "") && (!web.Enabled("users") || config.Remote != nil || (*onlyAPI && config.Login != nil)) {
+		log.Fatal("local Users package and compatible authentication required")
 	}
 	keys, steps, err := compiledPlan()
 	if err != nil {
@@ -146,6 +165,37 @@ func main() {
 	shop, e := db.Shop(ctx)
 	if e != nil {
 		log.Fatal(e)
+	}
+	var engine *plugins.Engine
+	managed, e := db.ManagePlugins(ctx, false)
+	if e != nil {
+		log.Fatal(e)
+	}
+	if managed || *manage || *onlyAPI {
+		if !web.Enabled("users") || config.Remote != nil || *panel != "v1" {
+			log.Fatal("managed installation requires -panel v1 -modules identity,users and local handlers")
+		}
+		engine, e = web.LocalPlugins(db)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if !managed {
+			if _, e = db.ManagePlugins(ctx, true); e != nil {
+				log.Fatal(e)
+			}
+		}
+		if _, e = engine.List(ctx, true); e != nil {
+			log.Fatal(e)
+		}
+	}
+	if *command != "" {
+		if engine == nil {
+			log.Fatal("initialize with -plugins first")
+		}
+		if e = pluginCLI(ctx, engine, *command); e != nil {
+			log.Fatal(e)
+		}
+		return
 	}
 	if config.Login != nil && shop.Name == "" {
 		log.Fatal("install locally before enabling OIDC")
@@ -190,6 +240,14 @@ func main() {
 		}
 	}
 	web.MountContributions(mux, db, adapters)
+	web.MountPlugins(mux, engine, db)
+	if *onlyAPI {
+		auth := web.LocalPanelAuth(db, identity.Service{Store: installationStore{Store: db, StaffCredentials: db, keyPath: path}})
+		auth.MountSessions(mux, code, *secure)
+		mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
+		serve(ctx, *addr, web.WithPlugins(mux, engine), config)
+		return
+	}
 	products := catalog.Service{Store: db}
 	var library *media.Service
 	if web.Enabled("media") {
@@ -359,7 +417,7 @@ func main() {
 		handler = web.WithIntegration(handler, integration.Service{Keys: db, Feed: db, Catalog: db}, db)
 	}
 	mux.Handle("/", panelAuth.IntegrationDocs(handler, db, web.Scalar{}))
-	serve(ctx, *addr, isolateLogin(config.Login, web.PanelErrors(panelAuth.TeamAccess(mux, db), db)), config)
+	serve(ctx, *addr, isolateLogin(config.Login, web.WithPlugins(web.PanelErrors(panelAuth.TeamAccess(mux, db), db), engine)), config)
 }
 func serve(ctx context.Context, addr string, handler http.Handler, config runtimeConfig) {
 	srv := http.Server{Addr: addr, Handler: handler, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}

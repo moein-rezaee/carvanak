@@ -47,7 +47,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := strings.TrimPrefix(r.URL.Path, "/admin/docs/")
-	if _, ok := registered.specs[id]; ok {
+	if _, ok := currentRegistry(r).specs[id]; ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		ancestor := "'none'"
 		if r.URL.Query().Get("panel") == "1" {
@@ -69,10 +69,10 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			url += "?guide=auth&reference=display&mode=" + themeName(r)
 			sources = `"hideTestRequestButton":true,"documentDownloadType":"none",`
 		}
-		if id == "users" {
+		if id == "users" || id == "plugins" {
 			sources = `"documentDownloadType":"none",`
 		}
-		if registered.serviceProfile(id) != nil && !staffAuthorized(r) {
+		if currentRegistry(r).serviceProfile(id) != nil && !staffAuthorized(r) {
 			list := []map[string]any{}
 			base := "/admin/docs/" + id + "/openapi.json"
 			mode := "light"
@@ -99,7 +99,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			styles = ""
 			mode = "true"
 		}
-		if id != "identity" && (staffAuthorized(r) || registered.serviceProfile(id) == nil) {
+		if id != "identity" && (staffAuthorized(r) || currentRegistry(r).serviceProfile(id) == nil) {
 			url += "?reference=" + theme
 		}
 		if r.URL.Query().Get("panel") == "1" {
@@ -107,7 +107,7 @@ func (Scalar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		container := `<script id="api-reference" data-url="` + url + `"`
 		end := `</script>`
-		if r.URL.Query().Get("panel") == "1" && registered.serviceProfile(id) != nil && !staffAuthorized(r) {
+		if r.URL.Query().Get("panel") == "1" && currentRegistry(r).serviceProfile(id) != nil && !staffAuthorized(r) {
 			container = `<div id="panel-reference"`
 			end = `</div>`
 			samples = `<script src="/assets/scalar-panel.js"></script>` + samples
@@ -136,7 +136,15 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 			}
 			id, part = "integration", "openapi.json"
 		}
-		spec, known := registered.specs[id]
+		spec, known := currentRegistry(r).specs[id]
+		if id == "plugins" && staffAuthorized(r) {
+			http.NotFound(w, r)
+			return
+		}
+		if id == "users" && !known && strings.HasPrefix(path, "/admin/docs/") {
+			http.NotFound(w, r)
+			return
+		}
 		if path != "/admin/docs" && path != "/admin/modules" && path != "/api/v1/openapi.json" && (!strings.HasPrefix(path, "/admin/docs/") || !known || part != "" && part != "reference.js" && part != "openapi.json") {
 			next.ServeHTTP(w, r)
 			return
@@ -156,7 +164,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 				w.WriteHeader(http.StatusForbidden)
 				return
 			}
-			profile := registered.serviceProfile(id)
+			profile := currentRegistry(r).serviceProfile(id)
 			if profile == nil || (view != "service" && view != "iam") || (part != "" && part != "openapi.json") {
 				http.NotFound(w, r)
 				return
@@ -193,7 +201,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 			guide := r.URL.Query().Get("guide") == "auth"
 			if id == "identity" && (external || guide) {
 				var err error
-				spec, err = identityReference(spec, external, guide, !staffAuthorized(r))
+				spec, err = identityReference(spec, external, guide, !staffAuthorized(r), currentRegistry(r).has("users"))
 				if err != nil {
 					w.WriteHeader(500)
 					return
@@ -204,7 +212,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 						w.WriteHeader(500)
 						return
 					}
-					if !staffAuthorized(r) && registered.serviceProfile("users") != nil {
+					if !staffAuthorized(r) && currentRegistry(r).serviceProfile("users") != nil {
 						var info map[string]any
 						if json.Unmarshal(d["info"], &info) != nil {
 							w.WriteHeader(500)
@@ -216,7 +224,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					spec, _ = json.Marshal(d)
 				}
 			}
-			if registered.messagesFor(id) != nil {
+			if currentRegistry(r).messagesFor(id) != nil {
 				languageHeaders(w, pilotLanguages.Base)
 			}
 			w.Header().Set("Content-Type", "application/json")
@@ -245,7 +253,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					doc["paths"], _ = json.Marshal(paths)
 					doc["tags"] = json.RawMessage(`[{"name":"Members"},{"name":"AccountStatus"},{"name":"Access"}]`)
 				}
-				if !staffAuthorized(r) && registered.serviceProfile(id) != nil {
+				if !staffAuthorized(r) && currentRegistry(r).serviceProfile(id) != nil {
 					base := "/admin/docs/" + id + "?panel=1&mode=" + mode + "&view="
 					active := r.URL.Query().Get("view")
 					if active == "" {
@@ -263,10 +271,10 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					info["description"] = "### Authenticate  \n" + strings.Join(links, "　·　") + "\n\n" + description
 				}
 				var resources []string
-				if !staffAuthorized(r) && registered.has("identity") {
+				if !staffAuthorized(r) && currentRegistry(r).has("identity") {
 					resources = append(resources, "[Identity · Authentication](/admin/docs/identity?panel=1&guide=auth&mode="+mode+")")
 				}
-				if registered.serviceProfile(id) != nil {
+				if id == "plugins" || currentRegistry(r).serviceProfile(id) != nil {
 					if scalarPresentation(doc) != nil {
 						w.WriteHeader(500)
 						return

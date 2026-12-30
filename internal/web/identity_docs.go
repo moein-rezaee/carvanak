@@ -19,7 +19,7 @@ func (a PanelAuth) IntegrationDocs(next http.Handler, sessions identity.Store, r
 //go:embed identity_session.md
 var sessionGuide string
 
-func identityReference(raw []byte, external, guide, owner bool) ([]byte, error) {
+func identityReference(raw []byte, external, guide, owner bool, users ...bool) ([]byte, error) {
 	var d map[string]any
 	if err := json.Unmarshal(raw, &d); err != nil {
 		return nil, err
@@ -60,7 +60,7 @@ func identityReference(raw []byte, external, guide, owner bool) ([]byte, error) 
 		if owner && !external {
 			intro += "\n\n" + sessionGuide
 		}
-		if owner && registered.serviceProfile("users") != nil {
+		if owner && (len(users) == 0 || users[0]) && registered.serviceProfile("users") != nil {
 			intro += "\n\n" + serviceGuide
 		}
 	}

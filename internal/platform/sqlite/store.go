@@ -280,6 +280,12 @@ func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigrat
 	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_pending_members(member TEXT PRIMARY KEY REFERENCES identity_members(id) ON DELETE CASCADE); PRAGMA user_version=27;"); e != nil {
 		return e
 	}
+	// Additive core migration. No module table or schema revision is rebuilt.
+	if _, e = tx.Exec(`CREATE TABLE IF NOT EXISTS core_plugin_log(
+ revision INTEGER PRIMARY KEY CHECK(revision>=0), installed TEXT NOT NULL,
+ package_id TEXT NOT NULL, action TEXT NOT NULL, created INTEGER NOT NULL DEFAULT (unixepoch()))`); e != nil {
+		return e
+	}
 	if len(steps) > 0 {
 		if _, err = tx.Exec("CREATE TABLE IF NOT EXISTS module_migrations(id TEXT PRIMARY KEY)"); err != nil {
 			return err

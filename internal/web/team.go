@@ -67,10 +67,10 @@ func staffGrants(r *http.Request) string {
 }
 func visibleModules(r *http.Request) []module {
 	if !staffAuthorized(r) {
-		return registered.modules
+		return currentRegistry(r).modules
 	}
 	var out []module
-	for _, m := range registered.modules {
+	for _, m := range currentRegistry(r).modules {
 		if granted(staffScopes(r), m.ID, false) {
 			if m.Contribution != nil {
 				pages := []adminPage{}
@@ -160,7 +160,7 @@ func teamRoutes(m *http.ServeMux, store identity.Store, team identity.Team, loca
 				return
 			}
 			var scopes []string
-			for _, mod := range registered.modules {
+			for _, mod := range currentRegistry(r).modules {
 				if identity.Delegable(mod.ID) {
 					scopes = append(scopes, mod.ID+".read", mod.ID+".write")
 				}

@@ -1,0 +1,216 @@
+// Package plugins manages trusted, locally supplied releases. It has no UI,
+// transport, session or storage dependencies.
+package plugins
+
+import (
+	"context"
+	"errors"
+	"maps"
+	"regexp"
+	"sort"
+)
+
+type Package struct {
+	ID       string   `json:"id"`
+	Version  string   `json:"version"`
+	Modules  []string `json:"modules"`
+	Requires []string `json:"requires"`
+}
+type Entry struct {
+	Version string `json:"version"`
+	Active  bool   `json:"active"`
+}
+type Snapshot struct {
+	Revision  int64            `json:"revision"`
+	Installed map[string]Entry `json:"installed"`
+}
+type Store interface {
+	PluginState(context.Context, int64) (Snapshot, error)        // -1 reads latest
+	SavePlugins(context.Context, Snapshot, string, string) error // CAS on revision
+}
+type Engine struct {
+	store    Store
+	packages map[string]Package
+	base     map[string]bool
+	owners   map[string]string
+}
+
+var ErrConflict = errors.New("incompatible plugin state or revision")
+var ErrForbidden = errors.New("plugin administration requires owner")
+var ErrUnknown = errors.New("unknown package")
+var ErrInvalid = errors.New("invalid plugin operation")
+var idPattern = regexp.MustCompile("^[a-z][a-z0-9-]*$")
+var versionPattern = regexp.MustCompile("^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
+
+func New(store Store, base []string, packages []Package) (*Engine, error) {
+	e := &Engine{store: store, packages: map[string]Package{}, base: map[string]bool{}, owners: map[string]string{}}
+	for _, m := range base {
+		e.base[m] = true
+	}
+	for _, p := range packages {
+		if !idPattern.MatchString(p.ID) || !versionPattern.MatchString(p.Version) || len(p.Modules) == 0 || e.packages[p.ID].ID != "" {
+			return nil, ErrConflict
+		}
+		for _, m := range p.Modules {
+			if !idPattern.MatchString(m) || e.base[m] || e.owners[m] != "" {
+				return nil, ErrConflict
+			}
+			e.owners[m] = p.ID
+		}
+		e.packages[p.ID] = p
+	}
+	seen := map[string]int{}
+	var visit func(string) bool
+	visit = func(id string) bool {
+		if seen[id] != 0 {
+			return seen[id] == 2
+		}
+		seen[id] = 1
+		for _, dep := range e.packages[id].Requires {
+			if !e.base[dep] && (e.owners[dep] == "" || !visit(e.owners[dep])) {
+				return false
+			}
+		}
+		seen[id] = 2
+		return true
+	}
+	for id := range e.packages {
+		if !visit(id) {
+			return nil, ErrConflict
+		}
+	}
+	return e, nil
+}
+func (e *Engine) validate(s Snapshot) error {
+	for id, item := range s.Installed {
+		p, ok := e.packages[id]
+		if !ok || p.Version != item.Version {
+			return ErrConflict
+		}
+		for _, dep := range p.Requires {
+			if e.base[dep] {
+				continue
+			}
+			other, ok := s.Installed[e.owners[dep]]
+			if !ok || item.Active && !other.Active {
+				return ErrConflict
+			}
+		}
+	}
+	return nil
+}
+
+type Listing struct {
+	Snapshot
+	Previous *Snapshot `json:"previous,omitempty"`
+	Packages []Package `json:"packages"`
+}
+
+func (e *Engine) List(ctx context.Context, owner bool) (Listing, error) {
+	if !owner {
+		return Listing{}, ErrForbidden
+	}
+	s, err := e.store.PluginState(ctx, -1)
+	if err != nil {
+		return Listing{}, err
+	}
+	if err = e.validate(s); err != nil {
+		return Listing{}, err
+	}
+	l := Listing{Snapshot: s}
+	if s.Revision > 0 {
+		prev, err := e.store.PluginState(ctx, s.Revision-1)
+		if err != nil {
+			return Listing{}, err
+		}
+		l.Previous = &prev
+	}
+	for _, p := range e.packages {
+		l.Packages = append(l.Packages, p)
+	}
+	sort.Slice(l.Packages, func(i, j int) bool { return l.Packages[i].ID < l.Packages[j].ID })
+	return l, nil
+}
+
+type Command struct {
+	ID       string `json:"id"`
+	Action   string `json:"action"`
+	Version  string `json:"version"`
+	Revision int64  `json:"revision"`
+}
+
+func (e *Engine) Change(ctx context.Context, owner bool, c Command) (Listing, error) {
+	l, err := e.List(ctx, owner)
+	if err != nil {
+		return Listing{}, err
+	}
+	p, ok := e.packages[c.ID]
+	if !ok {
+		return Listing{}, ErrUnknown
+	}
+	if c.Revision != l.Revision || c.Version != p.Version {
+		return Listing{}, ErrConflict
+	}
+	original := l.Snapshot
+	l.Installed = maps.Clone(l.Installed)
+	item, installed := l.Installed[c.ID]
+	switch c.Action {
+	case "install":
+		if installed {
+			return Listing{}, ErrConflict
+		}
+		l.Installed[c.ID] = Entry{p.Version, true}
+	case "enable", "disable":
+		if !installed || item.Active == (c.Action == "enable") {
+			return Listing{}, ErrConflict
+		}
+		item.Active = !item.Active
+		l.Installed[c.ID] = item
+	case "uninstall":
+		if !installed || item.Active {
+			return Listing{}, ErrConflict
+		}
+		delete(l.Installed, c.ID)
+	case "rollback":
+		if l.Revision < 1 {
+			return Listing{}, ErrConflict
+		}
+		previous, err := e.store.PluginState(ctx, l.Revision-1)
+		if err != nil {
+			return Listing{}, err
+		}
+		before, exists := previous.Installed[c.ID]
+		if exists == installed && before == item {
+			return Listing{}, ErrConflict
+		}
+		l.Installed = previous.Installed
+	default:
+		return Listing{}, ErrInvalid
+	}
+	if err = e.validate(l.Snapshot); err != nil {
+		return Listing{}, err
+	}
+	if err = e.store.SavePlugins(ctx, l.Snapshot, c.ID, c.Action); err != nil {
+		return Listing{}, err
+	}
+	l.Previous = &original
+	l.Revision++
+	return l, nil
+}
+func (e *Engine) Inactive(ctx context.Context) ([]string, error) {
+	s, err := e.store.PluginState(ctx, -1)
+	if err != nil {
+		return nil, err
+	}
+	if err = e.validate(s); err != nil {
+		return nil, err
+	}
+	var off []string
+	for module, id := range e.owners {
+		if !s.Installed[id].Active {
+			off = append(off, module)
+		}
+	}
+	sort.Strings(off)
+	return off, nil
+}

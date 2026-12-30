@@ -192,6 +192,9 @@ func (r registry) pages(req *http.Request) []adminPage {
 			result = append(result, p)
 		}
 	}
+	if _, managed := req.Context().Value(pluginView{}).(registry); managed && !staffAuthorized(req) {
+		result = append(result, adminPage{Anchor: "plugins", Module: "plugins", ModuleFa: "پلاگین‌ها", ModuleEn: "Plugins", Fa: "مدیریت پلاگین‌ها", En: "Manage plugins", GroupFa: "سیستم", GroupEn: "System", Icon: "layers", Order: 100})
+	}
 	sort.SliceStable(result, func(i, j int) bool { return result[i].Order < result[j].Order })
 	return result
 }
@@ -215,11 +218,16 @@ func MountContributions(mux *http.ServeMux, store identity.Store, handlers map[s
 		protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ModuleProblem(w, r, 403) }))
 		mux.Handle(route.Pattern, protection.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "private, no-store")
+			id, _, _ := strings.Cut(route.Key, ".")
+			if !currentRegistry(r).has(id) {
+				http.NotFound(w, r)
+				return
+			}
 			if _, ok := ownerSession(store)(r); !ok {
 				ModuleProblem(w, r, 401)
 				return
 			}
-			id, _, _ := strings.Cut(route.Key, ".")
+
 			if staffAuthorized(r) && (route.Permission == "owner" || !granted(staffScopes(r), id, route.Permission == id+".write")) {
 				ModuleProblem(w, r, 403)
 				return

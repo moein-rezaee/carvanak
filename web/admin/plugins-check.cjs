@@ -1,0 +1,270 @@
+const assert = require("node:assert/strict"),
+  net = require("node:net"),
+  fs = require("node:fs"),
+  { once } = require("node:events"),
+  { spawn, execFileSync } = require("node:child_process");
+const { randomUUID } = require("node:crypto");
+async function run() {
+  const binary = process.argv[2],
+    { dir, dispose } = require("./test-shop.cjs")();
+  let server,
+    browser,
+    base,
+    cookie = "";
+  const credentials = { Email: "owner@example.org", Password: randomUUID() };
+  const path = "/api/v1/plugins",
+    users = "/admin/api/modules/users/members";
+  async function stop() {
+    if (server?.exitCode === null) {
+      server.kill("SIGTERM");
+      await once(server, "exit");
+    }
+  }
+  async function start(...args) {
+    await stop();
+    const socket = net.createServer().listen(0, "127.0.0.1");
+    await once(socket, "listening");
+    const addr = "127.0.0.1:" + socket.address().port;
+    socket.close();
+    await once(socket, "close");
+    base = "http://" + addr;
+    server = spawn(binary, ["-addr", addr, "-data", dir, ...args], {
+      env: { PATH: process.env.PATH, HOME: process.env.HOME },
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    for (let i = 0; i < 100; i++) {
+      if ((await fetch(base + "/healthz").catch(() => null))?.ok) return;
+      if (server.exitCode !== null) throw Error("startup");
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    throw Error("timeout");
+  }
+  async function request(url, status = 200, body, extra = {}) {
+    const res = await fetch(base + url, {
+      method: body ? "POST" : "GET",
+      headers: {
+        Cookie: cookie,
+        "Content-Type": "application/json",
+        "X-Carvanak": "1",
+        ...extra,
+      },
+      body: body && JSON.stringify(body),
+      redirect: "manual",
+    });
+    assert.equal(res.status, status, url);
+    if (res.headers.has("set-cookie"))
+      cookie = res.headers.get("set-cookie").split(";")[0];
+    if (res.headers.get("content-type")?.includes("json")) return res.json();
+  }
+  async function apply(action, status = 200, override = {}) {
+    const state = await request(path);
+    return request(path, status, {
+      action,
+      id: "users",
+      version: state.packages[0].version,
+      revision: state.revision,
+      ...override,
+    });
+  }
+  try {
+    console.log(dir);
+    await start("-plugin-api");
+    await request("/admin", 404);
+    await request("/assets/frame.js", 404);
+    await request(path, 401);
+    await request("/setup", 204, {
+      ...credentials,
+      Name: "نمونه",
+      Kind: "physical",
+      Lang: "fa",
+      Unit: "IRT",
+      Code: fs.readFileSync(dir + "/setup.key", "utf8").trim(),
+    });
+    await request(users, 404);
+    await request(path + "/openapi.json");
+    await request(path, 403, {}, { "X-Carvanak": "0" });
+    await request(path, 403, {}, { "Sec-Fetch-Site": "cross-site" });
+    await request(path, 400, { extra: true });
+    await apply("install", 409, { version: "0.0.1" });
+    await apply("install", 404, { id: "identity" });
+    await apply("install");
+    await apply("install", 409, { revision: 0 });
+    await apply("uninstall", 409);
+    const original = await request(users);
+    assert.equal(original.rows[0].id, "owner");
+    await apply("disable");
+    await request(users, 404);
+    await apply("enable");
+    await request(users);
+    await apply("disable");
+    await apply("uninstall");
+    await apply("rollback");
+    assert.equal((await request(path)).installed.users.active, false);
+    await apply("uninstall");
+    await start("-plugin-api");
+    await request("/login", 204, credentials);
+    await request(users, 404);
+    await apply("install");
+    assert.deepEqual((await request(users)).rows, original.rows);
+    await stop();
+    const cli = (op) =>
+      JSON.parse(
+        execFileSync(binary, ["-plugin", op, "-data", dir], {
+          encoding: "utf8",
+        }),
+      );
+    assert.equal(cli("disable:users").installed.users.active, false);
+    assert.deepEqual(cli("uninstall:users").installed, {});
+    console.log("PASS API without panel, CAS, rollback, CLI, restart");
+    if (process.argv.includes("--headless-only")) return;
+    await start("-panel", "v1", "-modules", "identity,users,notification");
+    await request("/login", 204, credentials);
+    browser = await require("playwright-core").chromium.launch({
+      executablePath: process.env.CARVANAK_TEST_CHROME,
+    });
+    const p = await browser.newPage({
+      baseURL: base,
+      viewport: { width: 1440, height: 900 },
+    });
+    p.setDefaultTimeout(7500);
+    const errors = [];
+    p.on("pageerror", (error) => errors.push(error.message));
+    await p.goto("/admin");
+    await p.locator("[name=email]").fill(credentials.Email);
+    await p.locator("[name=password]").fill(credentials.Password);
+    await p.locator("button[type=submit]").click();
+    const menu = p.locator('aside a[href="#plugins"]');
+    await menu.click();
+    const installed = p.locator('a[href="#users"]');
+    const cmd = (key) => p.locator('[data-command="' + key + '"]');
+    async function shoot(id) {
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(200);
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await p.screenshot({ path: dir + "/" + id + ".png" });
+    }
+    async function change(action, next, photo) {
+      await cmd(action).click();
+      const dialog = p.getByRole("dialog");
+      await dialog.waitFor();
+      if (photo) await shoot(photo);
+      await Promise.all([
+        p.waitForEvent("load"),
+        dialog.getByRole("button", { name: "تأیید", exact: true }).click(),
+      ]);
+      await cmd(next).waitFor();
+      const active = next === "disable";
+      assert.equal(await installed.count(), Number(active));
+      await request(users, active ? 200 : 404);
+      await request("/admin/docs/users/openapi.json", active ? 200 : 404);
+      await request("/admin/docs/users", active ? 200 : 404);
+    }
+    let member;
+    for (const theme of ["light", "dark"]) {
+      await p.evaluate((m) => localStorage.setItem("admin-theme", m), theme);
+      await p.reload();
+      await cmd("install").waitFor();
+      await shoot("available-" + theme);
+      await change("install", "disable", "install-" + theme);
+      await shoot("active-" + theme);
+      if (!member) {
+        await request("/admin/api/team", 204, {
+          role: { name: "اپراتور", scopes: ["notification.read"] },
+        });
+        const options = await request(
+          "/admin/api/modules/users/assignable-roles",
+        );
+        const email = "operator@example.org",
+          password = randomUUID();
+        await request(users, 204, {
+          firstName: "مینا",
+          lastName: "کریمی",
+          phone: "09122223344",
+          email,
+          nextRole: options[0].value,
+          password,
+          confirmation: password,
+        });
+        member = (await request(users + "?search=operator")).rows[0];
+        assert.equal(member.name, "مینا کریمی");
+        const staff = await browser.newPage({ baseURL: base });
+        assert.equal(
+          (
+            await staff.request.post("/login", {
+              headers: { "X-Carvanak": "1" },
+              data: { email, password },
+            })
+          ).status(),
+          204,
+        );
+        await staff.goto("/admin");
+        await staff.locator("main h1").waitFor();
+        assert.equal(await staff.locator('aside a[href="#plugins"]').count(), 0);
+        assert.ok(
+          [401, 403].includes((await staff.request.get(path)).status()),
+        );
+        assert.equal(
+          (await staff.request.get("/admin/docs/plugins")).status(),
+          403,
+        );
+        await staff.close();
+      }
+      await installed.click();
+      await p
+        .getByText("operator@example.org", { exact: true })
+        .first()
+        .waitFor();
+      await shoot("users-" + theme);
+      await menu.click();
+      await p.getByRole("button", { name: "مستندات توسعه" }).click();
+      await p
+        .frameLocator("iframe")
+        .getByText("Local Plugins", { exact: true })
+        .first()
+        .waitFor();
+      await shoot("docs-" + theme);
+      await menu.click();
+      await change("disable", "enable");
+      await shoot("disabled-" + theme);
+      await change("enable", "disable");
+      await change("disable", "enable");
+      await change("uninstall", "install", "remove-" + theme);
+      await change("rollback", "enable");
+      await change("uninstall", "install");
+      await change("install", "disable");
+      assert.deepEqual(
+        (await request(users + "?search=operator")).rows[0],
+        member,
+      );
+      await p.setViewportSize({ width: 390, height: 844 });
+      await shoot("mobile-" + theme);
+      await p.setViewportSize({ width: 768, height: 1024 });
+      await shoot("tablet-" + theme);
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await change("disable", "enable");
+      await change("uninstall", "install");
+    }
+    assert.deepEqual(errors, []);
+    await start("-plugin-api");
+    await request("/login", 204, credentials);
+    await request(users, 404);
+    await apply("install");
+    assert.deepEqual(
+      (await request(users + "?search=operator")).rows[0],
+      member,
+    );
+    console.log(
+      "PASS owner UI, staff denial, Scalar, both themes, retained operator after restart",
+    );
+  } finally {
+    await dispose(server, browser);
+  }
+}
+run().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

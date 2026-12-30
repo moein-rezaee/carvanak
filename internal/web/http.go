@@ -77,8 +77,7 @@ func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, 
 		}
 		fmt.Fprint(w, "ok")
 	})
-	var lock sync.Mutex
-	var next time.Time
+	auth.MountSessions(mux, code, secure)
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		c := r.Context()
 		s, e := auth.store.Shop(c)
@@ -124,50 +123,6 @@ func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, 
 			dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
 			dec.DisallowUnknownFields()
 			switch r.URL.Path {
-			case "/setup", "/login":
-				lock.Lock()
-				defer lock.Unlock()
-				if time.Now().Before(next) {
-					w.WriteHeader(429)
-					return
-				}
-				var input struct{ Name, Lang, Unit, Email, Password, Code, Kind string }
-				if dec.Decode(&input) != nil || dec.Decode(new(any)) != io.EOF {
-					w.WriteHeader(400)
-					return
-				}
-				var token string
-				var err error
-				if r.URL.Path == "/setup" {
-					if s.Name != "" || code == "" || subtle.ConstantTimeCompare([]byte(code), []byte(input.Code)) != 1 {
-						w.WriteHeader(403)
-						return
-					}
-					if input.Kind != "physical" {
-						w.WriteHeader(400)
-						return
-					}
-					token, err = auth.local.SetupAndLogin(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password)
-					if err != nil {
-						w.WriteHeader(400)
-						return
-					}
-					code = ""
-				} else {
-					token, err = auth.local.Login(c, input.Email, input.Password)
-				}
-				if err != nil {
-					next = time.Now().Add(time.Second)
-					w.WriteHeader(401)
-					return
-				}
-				panelCookie(w, r, secure, token, 43200)
-			case "/logout":
-				if auth.store.Revoke(c, key) != nil {
-					w.WriteHeader(500)
-					return
-				}
-				panelCookie(w, r, secure, "", -1)
 			case "/api/v1/products":
 				if !staffAuthorized(r) && !auth.store.Valid(c, key, time.Now().Unix()) {
 					w.WriteHeader(401)
@@ -422,7 +377,7 @@ func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, 
 			}
 			var pages []adminPage
 			if mode == "admin" {
-				pages = registered.pages(r)
+				pages = currentRegistry(r).pages(r)
 			}
 			renderFrame(w, s, mode, 200, pages...)
 			return
@@ -466,7 +421,7 @@ func (auth PanelAuth) NewShop(publishing *Publishing, products catalog.Service, 
 			renderFrame(w, s, mode, status)
 		})
 	}
-	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /setup", "POST /login", "POST /logout", "POST /api/v1/products"} {
+	for _, route := range []string{"GET /{$}", "GET /admin", "GET /setup", "GET /api/v1/products", "POST /api/v1/products"} {
 		if Enabled("catalog") || !strings.HasSuffix(route, "/api/v1/products") {
 			mux.HandleFunc(route, handler)
 		}
@@ -484,4 +439,81 @@ func documentPolicy(admin bool) string {
 		policy += "; img-src 'self' data:"
 	}
 	return policy
+}
+
+// MountSessions is also used by the API-only plugin host, without templates.
+func (auth PanelAuth) MountSessions(mux *http.ServeMux, code string, secure bool) {
+	var lock sync.Mutex
+	var next time.Time
+	handler := http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		if auth.redirect != nil && r.URL.Path != "/logout" {
+			http.NotFound(w, r)
+			return
+		}
+		if r.Header.Get("X-Carvanak") != "1" || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+			w.WriteHeader(403)
+			return
+		}
+		c := r.Context()
+		s, err := auth.store.Shop(c)
+		if err != nil {
+			w.WriteHeader(503)
+			return
+		}
+		key := sha256.Sum256([]byte(cookieValue(r, "carvanak")))
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
+		dec.DisallowUnknownFields()
+		switch r.URL.Path {
+		case "/setup", "/login":
+			lock.Lock()
+			defer lock.Unlock()
+			if time.Now().Before(next) {
+				w.WriteHeader(429)
+				return
+			}
+			var input struct{ Name, Lang, Unit, Email, Password, Code, Kind string }
+			if dec.Decode(&input) != nil || dec.Decode(new(any)) != io.EOF {
+				w.WriteHeader(400)
+				return
+			}
+			var token string
+			var err error
+			if r.URL.Path == "/setup" {
+				if s.Name != "" || code == "" || subtle.ConstantTimeCompare([]byte(code), []byte(input.Code)) != 1 {
+					w.WriteHeader(403)
+					return
+				}
+				if input.Kind != "physical" {
+					w.WriteHeader(400)
+					return
+				}
+				token, err = auth.local.SetupAndLogin(c, identity.Shop{Name: input.Name, Lang: input.Lang, Unit: input.Unit}, input.Email, input.Password)
+				if err != nil {
+					w.WriteHeader(400)
+					return
+				}
+				code = ""
+			} else {
+				token, err = auth.local.Login(c, input.Email, input.Password)
+			}
+			if err != nil {
+				next = time.Now().Add(time.Second)
+				w.WriteHeader(401)
+				return
+			}
+			panelCookie(w, r, secure, token, 43200)
+		case "/logout":
+			if auth.store.Revoke(c, key) != nil {
+				w.WriteHeader(500)
+				return
+			}
+			panelCookie(w, r, secure, "", -1)
+
+		}
+		w.WriteHeader(204)
+	}))
+	for _, route := range []string{"POST /setup", "POST /login", "POST /logout"} {
+		mux.Handle(route, handler)
+	}
 }
