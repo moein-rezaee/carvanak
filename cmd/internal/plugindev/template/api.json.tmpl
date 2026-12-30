@@ -1,0 +1,205 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "{{NAME}}",
+    "version": "1.0.0"
+  },
+  "security": [
+    {
+      "Owner": []
+    }
+  ],
+  "paths": {
+    "/api/v1/extensions/{{ID}}": {
+      "get": {
+        "operationId": "ReadState",
+        "summary": "ReadState",
+        "tags": [
+          "{{NAME}}"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "آماده است"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Owner": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "carvanak"
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "validation_error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 400,
+              "errorCode": "validation_error",
+              "instance": "/api/v1/extensions/{{ID}}",
+              "type": "https://httpstatuses.io/400",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "unauthorized",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 401,
+              "errorCode": "unauthorized",
+              "instance": "/api/v1/extensions/{{ID}}",
+              "type": "https://httpstatuses.io/401",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "forbidden",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 403,
+              "errorCode": "forbidden",
+              "instance": "/api/v1/extensions/{{ID}}",
+              "type": "https://httpstatuses.io/403",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "not_found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 404,
+              "errorCode": "not_found",
+              "instance": "/api/v1/extensions/{{ID}}",
+              "type": "https://httpstatuses.io/404",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "conflict",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 409,
+              "errorCode": "conflict",
+              "instance": "/api/v1/extensions/{{ID}}",
+              "type": "https://httpstatuses.io/409",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "unavailable",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "status": 503,
+              "errorCode": "unavailable",
+              "instance": "/api/v1/extensions/{{ID}}",
+              "type": "https://httpstatuses.io/503",
+              "traceId": "00000000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "messageFa": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -36,7 +36,7 @@ func TestDynamicGraph(t *testing.T) {
 func TestGuestRouteNamespace(t *testing.T) {
 	for route, ok := range map[string]bool{"/api/v1/extensions/demo": true, "/api/v1/extensions/demo/list": true, "/api/v1/extensions/demo/../other": false, "/api/v1/extensions/demo-extra": false, "/admin": false} {
 		spec := []byte(`{"openapi":"3.0.3","info":{"title":"Demo"},"paths":{"` + route + `":{"get":{"summary":"GetDemo","responses":{"200":{}}}}}}`)
-		if validSpec("demo", spec) != ok {
+		if ValidExtensionSpec("demo", spec) != ok {
 			t.Fatal(route)
 		}
 	}

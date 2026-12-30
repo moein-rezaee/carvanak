@@ -1,0 +1,8 @@
+{
+  "initial": { "count": 0 },
+  "checks": [
+    { "operation": "ReadCounter", "expect": { "count": 0 } },
+    { "operation": "IncrementCounter", "body": {}, "expect": { "count": 1 } },
+    { "operation": "ReadCounter", "expect": { "count": 1 } }
+  ]
+}

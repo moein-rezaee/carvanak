@@ -1,0 +1,215 @@
+// The development CLI is built separately from the production server.
+package main
+
+import (
+	"bytes"
+	"carvanak/cmd/internal/plugindev"
+	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/shared/plugins"
+	"carvanak/internal/web"
+	"context"
+	"crypto/ed25519"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+)
+
+const usage = `carvanak plugin create DIR
+carvanak plugin validate DIR
+carvanak plugin build DIR NEW_DIRECTORY
+carvanak plugin test DIR
+carvanak plugin pack DIR KEY.seed OUT.zip
+carvanak keygen NEW_KEY.seed
+carvanak docs validate DIR
+carvanak docs generate DIR > api.json
+carvanak doctor`
+
+func main() {
+	if err := run(context.Background(), os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, args []string) error {
+	if len(args) == 1 {
+		switch args[0] {
+		case "--help", "help":
+			fmt.Println(usage)
+			return nil
+		case "doctor":
+			for _, name := range []string{"go", "node"} {
+				if _, e := exec.LookPath(name); e != nil {
+					return e
+				}
+			}
+			for _, path := range []string{"go.mod", "internal/web/packages.json", "web/admin/node_modules/vite/bin/vite.js"} {
+				if _, e := os.Stat(path); e != nil {
+					return e
+				}
+			}
+			fmt.Println("Go, Node, Vite and CMS sources found")
+			return nil
+		}
+	}
+	if len(args) == 2 && args[0] == "keygen" {
+		_, e := plugindev.Seed(args[1], true)
+		return e
+	}
+	if len(args) < 3 {
+		return errors.New(usage)
+	}
+	action := args[0] + " " + args[1]
+	arity := map[string]int{"plugin create": 3, "plugin validate": 3, "plugin test": 3, "plugin build": 4, "plugin pack": 5, "docs validate": 3, "docs generate": 3}
+	if len(args) != arity[action] {
+		return errors.New(usage)
+	}
+	dir := args[2]
+	if action == "plugin create" {
+		return plugindev.Create(dir)
+	}
+	p, err := plugindev.Load(dir)
+	if err != nil {
+		return err
+	}
+	switch action {
+	case "docs generate":
+		_, err = os.Stdout.Write(p.API)
+		return err
+	case "docs validate", "plugin validate":
+		fmt.Println(p.Package.ID, p.Package.Version, "OK")
+		return nil
+	case "plugin build":
+		return p.Build(ctx, args[3])
+	}
+	tmp, err := os.MkdirTemp("", "carvanak-cli-*")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	build := filepath.Join(tmp, "release")
+	{
+		cmd := exec.CommandContext(ctx, "go", "test", ".")
+		cmd.Dir = dir
+		cmd.Stdout = os.Stderr
+		cmd.Stderr = os.Stderr
+		if err = cmd.Run(); err != nil {
+			return err
+		}
+	}
+	if err = p.Build(ctx, build); err != nil {
+		return err
+	}
+	var key ed25519.PrivateKey
+	if action == "plugin pack" {
+		key, err = plugindev.Seed(args[3], false)
+	} else {
+		_, key, err = ed25519.GenerateKey(nil)
+	}
+	if err != nil {
+		return err
+	}
+	raw, err := plugindev.Archive(build, key)
+	if err != nil {
+		return err
+	}
+	if err = exercise(ctx, tmp, p, raw, key.Public().(ed25519.PublicKey)); err != nil {
+		return fmt.Errorf("runtime check: %w", err)
+	}
+	if action == "plugin pack" {
+		if err = plugindev.Publish(args[4], raw, key); err != nil {
+			return err
+		}
+	}
+	fmt.Println(p.Package.ID, p.Package.Version, "verified")
+	return nil
+}
+
+// Exercise the production loader with a throwaway installation, never a site DB.
+func exercise(ctx context.Context, tmp string, project plugindev.Project, raw []byte, pub ed25519.PublicKey) error {
+	id := project.Package.ID
+	db, err := sqlite.Open(filepath.Join(tmp, "scratch.db"))
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	if _, err = db.ManagePlugins(ctx, true); err != nil {
+		return err
+	}
+	engine, err := web.LocalPlugins(db)
+	if err != nil {
+		return err
+	}
+	defer engine.Close()
+	if err = web.TrustPublisher(engine, pub); err != nil {
+		return err
+	}
+	if _, err = engine.InstallZIP(ctx, false, 0, raw); !errors.Is(err, plugins.ErrForbidden) {
+		return errors.New("owner check failed")
+	}
+	state, err := engine.InstallZIP(ctx, true, 0, raw)
+	if err != nil {
+		return err
+	}
+	item := state.Installed[id]
+	if !item.Active || item.Digest != plugins.Digest(raw) {
+		return errors.New("inactive release or digest mismatch")
+	}
+	for _, c := range project.Checks {
+		got, err := engine.Invoke(ctx, true, id, c.Route, c.Method, c.Body)
+		if err != nil {
+			return fmt.Errorf("%s: %w", c.Operation, err)
+		}
+		var actual, expected any
+		decode := func(b []byte, to *any) error {
+			d := json.NewDecoder(bytes.NewReader(b))
+			d.UseNumber()
+			return d.Decode(to)
+		}
+		if decode(got, &actual) != nil || decode(c.Expect, &expected) != nil || !reflect.DeepEqual(actual, expected) {
+			return fmt.Errorf("unexpected result for %s", c.Operation)
+		}
+	}
+	// Exercise preservation with distinct data. A reset to the initial document
+	// on reinstall would pass a comparison of untouched values.
+	_, version, err := db.PluginDocument(ctx, id)
+	if err != nil {
+		return err
+	}
+	before := []byte(`{"cli_preservation_check":true}`)
+	if err = db.ReplacePluginDocument(ctx, id, state.Revision, version, before); err != nil {
+		return err
+	}
+	before, version, err = db.PluginDocument(ctx, id)
+	if err != nil {
+		return err
+	}
+	for _, action := range []string{"disable", "enable", "disable", "uninstall"} {
+		state, err = engine.Change(ctx, true, plugins.Command{ID: id, Version: item.Version, Action: action, Revision: state.Revision})
+		if err != nil {
+			return fmt.Errorf("%s: %w", action, err)
+		}
+		if state.Installed[id].Active != (action == "enable") {
+			return fmt.Errorf("incorrect active state after %s", action)
+		}
+	}
+	if _, exists := state.Installed[id]; exists {
+		return errors.New("uninstall failed")
+	}
+	state, err = engine.InstallZIP(ctx, true, state.Revision, raw)
+	if err != nil {
+		return err
+	}
+	after, newVersion, err := db.PluginDocument(ctx, id)
+	if err != nil {
+		return err
+	}
+	if !state.Installed[id].Active || version != newVersion || !bytes.Equal(before, after) {
+		return errors.New("reinstall lost state")
+	}
+	return nil
+}

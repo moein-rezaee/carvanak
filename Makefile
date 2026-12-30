@@ -1,7 +1,9 @@
 ARCH ?= $(shell go env GOARCH)
-.PHONY: build admin test image
+.PHONY: build admin test image cli
 build:
 	go build -trimpath -ldflags="-s -w" -o bin/carvanak ./cmd/carvanak
+cli:
+	go build -trimpath -o bin/dev/carvanak ./cmd/dev/carvanak
 admin:
 	cd web/admin && npm ci && npm run build
 test:

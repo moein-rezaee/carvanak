@@ -83,7 +83,7 @@ func Verify(raw []byte, pub ed25519.PublicKey) (Manifest, map[string][]byte, err
 	}
 	layout := map[string]string{}
 	if m.ABI == ABI {
-		if m.Bundled || m.Access != "owner" || !symbol.MatchString(m.Export) || strings.TrimSpace(m.Title) == "" || strings.TrimSpace(m.English) == "" || m.License == "" {
+		if !ValidMetadata(m.Package) {
 			return bad()
 		}
 		for k := range resources {
@@ -109,4 +109,9 @@ func Verify(raw []byte, pub ed25519.PublicKey) (Manifest, map[string][]byte, err
 		data[k] = b
 	}
 	return m, data, nil
+}
+
+// ValidMetadata is the shared publisher and runtime check for the current ABI.
+func ValidMetadata(m Package) bool {
+	return !(m.Bundled || m.Access != "owner" || !symbol.MatchString(m.Export) || strings.TrimSpace(m.Title) == "" || strings.TrimSpace(m.English) == "" || m.License == "")
 }

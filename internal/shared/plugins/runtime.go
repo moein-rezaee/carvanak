@@ -114,7 +114,7 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 			m.Export = base.Export
 		}
 	} else {
-		if m.ABI != ABI || r.engine.base[m.ID] || m.ID == "plugins" || !validSpec(m.ID, files[Spec]) {
+		if m.ABI != ABI || r.engine.base[m.ID] || m.ID == "plugins" || !ValidExtensionSpec(m.ID, files[Spec]) {
 			return nil, ErrInvalid
 		}
 	}
@@ -175,7 +175,7 @@ func (v *Release) Run(ctx context.Context, in []byte) ([]byte, error) {
 	return out.Bytes(), err
 }
 
-func validSpec(id string, raw []byte) bool {
+func ValidExtensionSpec(id string, raw []byte) bool {
 	var spec struct {
 		OpenAPI string
 		Info    struct{ Title string }

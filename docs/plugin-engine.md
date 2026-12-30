@@ -17,15 +17,13 @@ go build -o bin/setup-v1 ./cmd/carvanak
 
 ## ساخت بسته توسط ناشر
 
-نمونه‌های زیر با همان کلید ناشر ساخته می‌شوند. کلید خصوصی را خارج از سایت، مخزن و خروجی توزیع نگه دارید. اگر مسیر کلید وجود نداشته باشد، ابزار آن را با دسترسی محدود می‌سازد. مسیر را دوباره بررسی کنید تا کلید جدید به اشتباه جای ناشر قبلی را نگیرد.
+از [راهنمای CLI](carvanak-cli.md) استفاده کنید. کلید خصوصی باید از قبل خارج از مخزن موجود باشد. اسکریپت‌های قدیمی برای سازگاری در صورت نبود کلید آن را می‌سازند.
 
 ```sh
-sh packaging/users/build.sh /secure/offline/publisher.seed
-sh packaging/counter/build.sh /secure/offline/publisher.seed
-go run ./cmd/pack-plugin /secure/offline/publisher.seed path/to/package bin/example.zip
+make cli
+bin/dev/carvanak plugin pack packaging/users /secure/offline/publisher.seed bin/users.zip
+bin/dev/carvanak plugin pack packaging/counter /secure/offline/publisher.seed bin/counter.zip
 ```
-
-ساخت Users به وابستگی‌های نصب‌شدهٔ web/admin نیاز دارد. ابزار از پوشهٔ ورودی و شناسنامهٔ JSON، ZIP و کلید عمومی هم‌نام با پسوند pub تولید می‌کند. بیلد ناشر فایل‌های پنل میزبان را تغییر نمی‌دهد.
 
 | مسیر ZIP | مسئولیت |
 |---|---|

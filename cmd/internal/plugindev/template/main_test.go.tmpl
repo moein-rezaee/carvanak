@@ -1,0 +1,15 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestInitialMessage(t *testing.T) {
+	raw, err := os.ReadFile("plugin.json")
+	var config struct{ Initial struct{ Message string } }
+	if err != nil || json.Unmarshal(raw, &config) != nil || config.Initial.Message == "" {
+		t.Fatal("missing initial message")
+	}
+}
