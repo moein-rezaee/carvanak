@@ -24,7 +24,28 @@ const pages = Array.from(
 ).filter((page) => page.component);
 const groups = [...new Set(pages.map((page) => page.group))];
 const anchor = ref(location.hash.slice(1));
+const section = ref("");
+const docsFrame = ref(null);
+const sections = {
+  panel: t("رابط پنل", "Panel API"),
+  service: t("سرویس مستقل", "Standalone API"),
+  iam: t("ارتباط بین سرویس‌ها", "Service to service"),
+  identity: t("راهنمای احراز هویت", "Authentication guide"),
+};
+function syncSection(event) {
+  const doc = event.currentTarget.contentDocument;
+  if (!doc) return;
+  const url = new URL(doc.URL);
+  section.value = url.pathname === "/admin/docs/identity" && url.searchParams.get("guide") === "auth"
+    ? sections.identity : sections[doc.documentElement.dataset.source] || sections.panel;
+}
+function resetDocs(event) {
+  event.preventDefault();
+  const iframe = docsFrame.value;
+  if (iframe) iframe.contentWindow.location.replace(iframe.src);
+}
 const navigate = () => {
+  section.value = "";
   anchor.value = location.hash.slice(1);
 };
 window.addEventListener("hashchange", navigate);
@@ -129,7 +150,11 @@ function toggleDocs() {
         :items="[
           { text: t('پنل مدیریت', 'Administration'), href: '/admin' },
           ...(current && docs
-            ? [{ text: title, href: '#' + current.page }, { text: docsTitle }]
+            ? [
+                { text: title, href: '#' + current.page },
+                { text: docsTitle, href: '#' + current.page + '/scalar', onClick: resetDocs },
+                { text: section || sections.panel },
+              ]
             : [{ text: title }]),
         ]"
       />
@@ -147,6 +172,9 @@ function toggleDocs() {
     <template v-if="current">
       <iframe
         v-if="docs"
+        ref="docsFrame"
+        @load="syncSection"
+        @scalar-source="syncSection"
         :title="docsTitle"
         :src="
           '/admin/docs/' +

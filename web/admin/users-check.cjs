@@ -595,6 +595,8 @@ async function run() {
         .getByRole("link", { name: /Service to service · OAuth 2.0/ })
         .first()
         .waitFor();
+      const checkCrumb = (text) => p.locator('.page-path [aria-current="page"]').filter({hasText:text}).waitFor();
+      await checkCrumb("رابط پنل");
       const identityLink = docs
         .getByRole("link", { name: /Identity · Authentication/ })
         .first();
@@ -614,6 +616,7 @@ async function run() {
       }
       await checkStatus("EditProfile", "204", "HTTP 204 No Content");
       await identityLink.click();
+      await checkCrumb("راهنمای احراز هویت");
       const authPage = docs;
       await authPage
         .getByText("Login", { exact: true })
@@ -640,6 +643,11 @@ async function run() {
         .getByRole("link", { name: "Users API", exact: true })
         .first()
         .click();
+      await checkCrumb("رابط پنل");
+      await identityLink.click();
+      await checkCrumb("راهنمای احراز هویت");
+      await p.locator(".page-path").getByRole("link", {name:"مستندات توسعه"}).click();
+      await checkCrumb("رابط پنل");
       for (const [name, proof] of [
         [/Standalone · JWT Bearer/, /JWT Bearer [+]/i],
         [/Service to service · OAuth 2.0/, /OAuth 2.0 Client Credentials [+]/i],
@@ -706,6 +714,7 @@ async function run() {
           )
           .first()
           .waitFor({ state: "attached", timeout: 5000 });
+        await checkCrumb({panel:"رابط پنل",service:"سرویس مستقل",iam:"ارتباط بین سرویس‌ها"}[view]);
         await checkGuideLink();
         if (view !== "panel") {
           const response = await p.request.get(

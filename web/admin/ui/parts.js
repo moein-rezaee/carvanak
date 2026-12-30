@@ -59,10 +59,10 @@ export const Breadcrumb = ({ items, label = "مسیر صفحه" }) =>
   h(
     "nav",
     { "aria-label": label, class: "ck-path" },
-    items.map(({ text, href }, i) =>
+    items.map(({ text, href, onClick }, i) =>
       i === items.length - 1
         ? h("span", { "aria-current": "page" }, text)
-        : h("a", { href }, text),
+        : h("a", { href, onClick }, text),
     ),
   );
 Breadcrumb.props = ["items", "label"];
