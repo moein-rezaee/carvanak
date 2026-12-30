@@ -74,13 +74,9 @@ const operations = {
 const meta = document.querySelector('template[data-module="users"]')?.dataset;
 const delegated = Boolean(meta?.bundle && meta.actor && meta.actor !== "owner");
 const permissions = meta?.permissions?.split(" ") || [];
+const can = (op) => !delegated || permissions.includes("plugin.users." + ({role:"assign-role",password:"reset-password"}[op] || op));
 function actions(row) {
-  if (delegated) {
-    if (row.id === "owner" || row.id === meta.actor) return [];
-    return ["profile", ...(row.status === "active" ? ["suspend"] : [])].filter(
-      (op) => permissions.includes("plugin.users." + op),
-    );
-  }
+  if (delegated && (row.restricted || row.id === "owner" || row.id === meta.actor)) return [];
   const items = ["profile"];
   if (row.id === "owner") return items;
   if (row.status !== "pending") items.push("password");
@@ -94,7 +90,7 @@ function actions(row) {
       items.push("role");
   }
   if (row.status === "active") items.push("suspend");
-  return items;
+  return items.filter(can);
 }
 const loadingAction = ref(false);
 async function show(row, op = "details") {
@@ -107,9 +103,10 @@ async function show(row, op = "details") {
   if (["create", "role", "approve", "activate"].includes(op)) {
     loadingAction.value = true;
     try {
-      const response = await fetch("/admin/api/modules/users/assignable-roles");
+      const response = await fetch(delegated ? "/admin/api/modules/users/members" : "/admin/api/modules/users/assignable-roles");
       await checkResponse(response);
-      assignable.value = await response.json();
+      const data = await response.json();
+      assignable.value = delegated ? data.assignable : data;
     } catch (reason) {
       notifyError(
         reason instanceof PanelProblem
@@ -384,10 +381,7 @@ async function load({ page, size, search, sort, filters }, signal) {
     :features="{
       filters: true,
       actions:
-        !delegated ||
-        permissions.some((p) =>
-          ['plugin.users.profile', 'plugin.users.suspend'].includes(p),
-        ),
+        ['profile','suspend','approve','activate','role','password'].some(can),
       hide: true,
       pin: true,
       reorder: true,
@@ -398,7 +392,7 @@ async function load({ page, size, search, sort, filters }, signal) {
     :load-page="loader"
     @open="show($event)"
   >
-    <template v-if="!delegated" #toolbar>
+    <template v-if="can('create')" #toolbar>
       <Button
         variant="soft"
         :tone="intents.create.tone"
@@ -596,7 +590,7 @@ async function load({ page, size, search, sort, filters }, signal) {
         v-model="profile.nextRole"
         :options="
           assignable.filter(
-            (x) => action !== 'role' || x.value !== profile.roleId,
+            (x) => action === 'activate' && !can('role') ? x.value === profile.roleId : action !== 'role' || x.value !== profile.roleId,
           )
         "
         show-label

@@ -23,6 +23,10 @@ import (
 type staffKey struct{}
 type workerKey struct{}
 
+func StaffContext(r *http.Request) context.Context {
+	return identity.WithStaffPrincipal(r.Context(), identity.StaffPrincipal{Actor: workerID(r), Grants: staffScopes(r)})
+}
+
 func StaffActor(r *http.Request) string { return workerID(r) }
 func workerID(r *http.Request) string {
 	if id, ok := r.Context().Value(workerKey{}).(string); ok {

@@ -163,6 +163,11 @@ func relay(w http.ResponseWriter, r *http.Request, res *http.Response, e error) 
 // No request-supplied identity headers, cookies or credentials cross this boundary.
 func (c remoteConfig) forward(key string, s delegation, client *http.Client) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The remote signer represents only the owner. Never upgrade a staff session.
+		if web.StaffActor(r) != "owner" {
+			web.ModuleProblem(w, r, 403)
+			return
+		}
 		b, hash, e := readPayload(r)
 		if e != nil {
 			web.ModuleProblem(w, r, 400)

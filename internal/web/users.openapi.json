@@ -23,6 +23,10 @@
       "Member": {
         "type": "object",
         "properties": {
+          "restricted": {
+            "type": "boolean",
+            "description": "Actions unavailable for this actor. The server independently checks both roles on every write."
+          },
           "id": {
             "description": "Reserved owner for the shop owner, otherwise a staff UUID. Never infer ownership from a role label.",
             "type": "string"
@@ -761,10 +765,10 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.create",
         "operationId": "create-panel-member",
         "summary": "Create active panel member",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember created. HTTP 204 returns no body.",
+        "description": "Owner by default. Delegates cannot manage themselves, the owner or roles outside their effective grants. Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember created. HTTP 204 returns no body.",
         "tags": [
           "CreateMember"
         ],
@@ -1022,10 +1026,10 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.approve",
         "operationId": "approve-panel-member",
         "summary": "Approve pending registration",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMembership approved. HTTP 204 returns no body.",
+        "description": "Owner by default. Delegates cannot manage themselves, the owner or roles outside their effective grants. Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMembership approved. HTTP 204 returns no body.",
         "tags": [
           "ApproveMember"
         ],
@@ -1173,10 +1177,10 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.activate",
         "operationId": "activate-panel-member",
         "summary": "Reactivate disabled member",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember reactivated. HTTP 204 returns no body.",
+        "description": "Delegated activation with a different role also requires plugin.users.assign-role. Owner by default. Delegates cannot manage themselves, the owner or roles outside their effective grants. Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nMember reactivated. HTTP 204 returns no body.",
         "tags": [
           "ActivateMember"
         ],
@@ -1249,10 +1253,10 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.assign-role",
         "operationId": "role-panel-member",
         "summary": "Change role and revoke sessions",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nRole changed and sessions revoked. HTTP 204 returns no body.",
+        "description": "Owner by default. Delegates cannot manage themselves, the owner or roles outside their effective grants. Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nRole changed and sessions revoked. HTTP 204 returns no body.",
         "tags": [
           "RoleMember"
         ],
@@ -1325,10 +1329,10 @@
             "session": []
           }
         ],
-        "x-permission": "owner",
+        "x-permission": "plugin.users.reset-password",
         "operationId": "password-panel-member",
         "summary": "Reset local password and revoke sessions",
-        "description": "Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nPassword changed and sessions revoked. HTTP 204 returns no body.",
+        "description": "Owner by default. Delegates cannot manage themselves, the owner or roles outside their effective grants. Use actual IDs from the directory and assignable roles. Owner membership cannot be changed.\n\nPassword changed and sessions revoked. HTTP 204 returns no body.",
         "tags": [
           "PasswordMember"
         ],

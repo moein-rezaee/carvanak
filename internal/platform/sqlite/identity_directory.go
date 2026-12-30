@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/identity"
 	"carvanak/internal/users"
 	"context"
+	"encoding/json"
 	"image"
 	"image/jpeg"
 	"strings"
@@ -20,17 +21,31 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 		return out, err
 	}
 	defer tx.Rollback()
-	roles, err := tx.QueryContext(ctx, "SELECT name,id FROM identity_roles UNION ALL SELECT 'مالک','owner' FROM identity_owner ORDER BY name")
+	actor := identity.StaffPrincipalID(ctx)
+	var held []string
+	if actor != "owner" {
+		held, err = staffGrants(ctx, tx, actor)
+		if err != nil {
+			return out, err
+		}
+	}
+	allowed := map[string]bool{}
+	roles, err := tx.QueryContext(ctx, "SELECT name,id,scopes FROM identity_roles UNION ALL SELECT 'مالک','owner','[]'  FROM identity_owner ORDER BY name")
 	if err != nil {
 		return out, err
 	}
 	defer roles.Close()
 	for roles.Next() {
-		var name, id string
-		if err = roles.Scan(&name, &id); err != nil {
+		var name, id, raw string
+		if err = roles.Scan(&name, &id, &raw); err != nil {
 			return out, err
 		}
-		if id != "owner" && id != identity.UnassignedRole {
+		var required []string
+		if err = json.Unmarshal([]byte(raw), &required); err != nil {
+			return out, err
+		}
+		allowed[id] = actor == "owner" || identity.Covers(held, required)
+		if allowed[id] && id != "owner" && id != identity.UnassignedRole {
 			out.Assignable = append(out.Assignable, users.RoleOption{Value: id, Label: name})
 		}
 		if len(out.Roles) == 0 || out.Roles[len(out.Roles)-1] != name {
@@ -106,6 +121,7 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 			return out, err
 		}
 		m.Thumbnail = directoryThumbnail(raw)
+		m.Restricted = actor != "owner" && (m.ID == actor || !allowed[m.RoleID])
 		out.Rows = append(out.Rows, m)
 	}
 	if err = rows.Err(); err != nil {

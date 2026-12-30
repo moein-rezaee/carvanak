@@ -25,6 +25,7 @@ func directoryHandler(d users.Directory) http.Handler { return directoryView(d, 
 func directoryView(d users.Directory, raw bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
+		r = r.WithContext(web.StaffContext(r))
 		v, err := url.ParseQuery(r.URL.RawQuery)
 		if err != nil {
 			web.ModuleProblem(w, r, 400)
@@ -126,6 +127,7 @@ func staffActionHandler(store panelWriter, action string) http.Handler {
 }
 func parseAction(store panelWriter, action string, remote http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r = r.WithContext(web.StaffContext(r))
 		a := identity.StaffAction{Actor: web.StaffActor(r), Action: action, ID: r.PathValue("id")}
 		fields := map[string]*string{"status": &a.Status, "roleId": &a.RoleID}
 		var newUser identity.NewPanelMember
@@ -196,9 +198,7 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 				return
 			}
 		}
-		// Even a widened route grant must not delegate account provisioning,
-		// credential resets, role assignment or embedded status changes.
-		if a.Actor != "owner" && (a.Actor == "" || (action != "profile" && action != "suspend") ||
+		if a.Actor != "owner" && (a.Actor == "" ||
 			a.ID == "owner" || a.ID == a.Actor || a.NextStatus != "") {
 			web.ModuleProblem(w, r, 403)
 			return
@@ -220,6 +220,10 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 			err = store.SaveStaffCard(r.Context(), "owner", identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait})
 		default:
 			err = identity.ActOnStaff(r.Context(), store, a)
+		}
+		if err == identity.ErrDelegation {
+			web.ModuleProblem(w, r, 403)
+			return
 		}
 		if err == identity.Invalid {
 			web.ModuleProblem(w, r, 400)

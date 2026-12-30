@@ -14,14 +14,15 @@ type RoleOption struct {
 	Label string `json:"label"`
 }
 type Member struct {
-	Thumbnail []byte `json:"thumbnail,omitempty"`
-	RoleID    string `json:"roleId,omitempty"`
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Email     string `json:"email"`
-	Phone     string `json:"phone"`
-	Role      string `json:"role"`
-	Status    string `json:"status"`
+	Restricted bool   `json:"restricted,omitempty"`
+	Thumbnail  []byte `json:"thumbnail,omitempty"`
+	RoleID     string `json:"roleId,omitempty"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Email      string `json:"email"`
+	Phone      string `json:"phone"`
+	Role       string `json:"role"`
+	Status     string `json:"status"`
 }
 type Page struct {
 	Assignable []RoleOption `json:"assignable"`

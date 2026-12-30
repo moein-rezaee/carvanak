@@ -62,7 +62,7 @@ module.exports=async({browser,base,credentials,dir})=>{
  await shot("roles-"+theme)
  await button("ویرایش نقش اپراتور").click()
  await p.locator(".role-keys").waitFor();const tops=await p.locator(".role-keys [role=checkbox]").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top))
- assert.ok(tops.length>=3 && Math.abs(tops[0]-tops[2])<1 && tops[1]>tops[0])
+ assert.ok(tops.length>=3 && Math.abs(tops[0]-tops[Math.ceil(tops.length/2)])<1 && tops[1]>tops[0])
  const search=p.locator(".role-form .ck-search")
  const nameField=p.locator(".role-form .ck-field input").first()
  await nameField.focus()
@@ -83,7 +83,8 @@ module.exports=async({browser,base,credentials,dir})=>{
  await shot("matrix-"+theme)
  const aligned=await p.locator(".role-keys").evaluate(grid=>{
   grid.dir="ltr"
-  const [a,b,c]=Array.from(grid.querySelectorAll('[role=checkbox]'),el=>el.getBoundingClientRect())
+  const boxes=Array.from(grid.querySelectorAll('[role=checkbox]'),el=>el.getBoundingClientRect())
+  const [a,b]=boxes,c=boxes[Math.ceil(boxes.length/2)]
   grid.removeAttribute("dir")
   return Math.abs(a.top-c.top)<1 && a.left<c.left && b.top>a.top
  })
@@ -165,7 +166,7 @@ module.exports=async({browser,base,credentials,dir})=>{
  const patch={roleId:row.id,status:"active",name:"مریم رضایی",phone:"09122223345"}
  await call(staff,users+"/"+operator.id,403,"PATCH",patch)
  await call(staff,users+"/"+target.id,204,"PATCH",patch)
- // All delegable scopes together still exclude account lifecycle and credentials.
+ // Legacy grants together still exclude account lifecycle and credentials.
  await call(p,rolePath,204,"PUT",{name:"اپراتور",scopes:[read,profile,"plugin.users.suspend"]})
  const member=users+"/"+target.id
  const state={roleId:row.id,status:"active"}
@@ -188,6 +189,71 @@ module.exports=async({browser,base,credentials,dir})=>{
  await call(p,rolePath,204,"PUT",{name:"اپراتور",scopes:[read]})
  await call(staff,users+"/"+target.id,403,"PATCH",patch)
  await call(staff,member+"/suspend",403,"POST",state)
+ // Exercise each grant alone with the same live operator session.
+ const grants={"create":"create","approve":"approve","activate":"activate","role":"assign-role","password":"reset-password"}
+ const allow=async operation=>{
+   const grant="plugin.users."+grants[operation]
+   await call(p,rolePath,204,"PUT",{name:"اپراتور",scopes:[read,grant]})
+   const doc=await call(staff,"/admin/docs/users/openapi.json",200)
+   for(const [op,key] of Object.entries(grants)){
+     const route=op==="create"?users:users+"/{id}/"+op
+     const item=doc.paths[route]?.post
+     if(op!==operation){assert.equal(item,undefined);continue}
+     assert.equal(item["x-permission"],"plugin.users."+key)
+     for(const status of [204,403]){const res=item.responses[status];assert.ok((res.$ref?doc.components.responses[res.$ref.split("/").pop()]:res).description)}
+   }
+ }
+ for(const [name,scope] of [["کارآموز",read],["ناظر",read],["ویژه",profile]])
+   await call(p,roles,204,"POST",{name,scopes:[scope]})
+ const choices=(await call(p,roles,200)).roles
+ const [low,peer,high]=["کارآموز","ناظر","ویژه"].map(n=>choices.find(r=>r.name===n).id)
+ const account={email:"limited@example.org",firstName:"رضا",lastName:"رضایی",phone:"09122223455",password,confirmation:password,nextRole:low}
+ await allow("create")
+ await staff.reload()
+ await staff.getByRole("button",{name:"افزودن کاربر"}).click()
+ await staff.getByRole("dialog").waitFor()
+ await staff.keyboard.press("Escape")
+ await call(staff,users,403,"POST",{...account,nextRole:high})
+ await call(staff,users,204,"POST",account)
+ const directory=await call(staff,users,200)
+ assert.ok(!directory.assignable.some(r=>r.value===high))
+ const created=directory.rows.find(r=>r.email===account.email)
+ const path=users+"/"+created.id
+ const active={status:"active",roleId:low}
+ await call(staff,path+"/role",403,"POST",{...active,nextRole:peer})
+ await call(p,users,204,"POST",{...account,email:"higher@example.org",nextRole:high,phone:"09123456787"})
+ const higher=(await call(p,users,200)).rows.find(r=>r.email==="higher@example.org")
+ await call(p,"/admin/signup",204,"POST",{email:"pending@example.org",firstName:"علی",lastName:"کاظمی",phone:"09122223456",password,confirmPassword:password})
+ const pending=(await call(p,users,200)).rows.find(r=>r.email==="pending@example.org")
+ await allow("approve")
+ await call(staff,users,403,"POST",account)
+ for(const nextRole of [high,low])await call(staff,users+"/"+pending.id+"/approve",nextRole===low?204:403,"POST",{roleId:pending.roleId,status:"pending",nextRole})
+ await call(p,path+"/suspend",204,"POST",active)
+ await allow("activate")
+ for(const nextRole of [peer,low])await call(staff,path+"/activate",nextRole===low?204:403,"POST",{roleId:low,status:"disabled",nextRole})
+ await allow("role")
+ await call(staff,users+"/"+operator.id+"/role",403,"POST",{...state,nextRole:low})
+ await call(staff,users+"/"+higher.id+"/role",403,"POST",{...active,roleId:high,nextRole:low})
+ for(const nextRole of [high,peer])await call(staff,path+"/role",nextRole===peer?204:403,"POST",{...active,nextRole})
+ const session=await browser.newPage({baseURL:base})
+ await call(session,"/login",204,"POST",{email:account.email,password})
+ await allow("password")
+ const secret=randomUUID()
+ const reset={password:secret,confirmation:secret,status:"active",roleId:peer}
+ for(const [id,roleId] of [["owner","owner"],[operator.id,row.id],[higher.id,high]])
+   await call(staff,users+"/"+id+"/password",403,"POST",{...reset,roleId})
+ await call(staff,path+"/password",204,"POST",reset)
+ await call(session,users,401)
+ await call(session,"/login",204,"POST",{email:account.email,password:secret})
+ await session.close()
+ const history=(await call(p,"/admin/api/team",200)).events
+ for(const op of Object.keys(grants)){
+   const id=op==="approve"?pending.id:created.id
+   assert.equal(history.find(e=>e.operation==="users."+op+" "+id)?.actor,operator.id)
+ }
+ await call(p,rolePath,204,"PUT",{name:"اپراتور",scopes:[read]})
+ await call(staff,path+"/password",403,"POST",reset)
+ console.log("PASS isolated Users grants, filtered Scalar, ceiling, revocation and audit")
  await p.goto("/admin#plugins")
  for(const action of ["disable","uninstall"]){
  await p.locator('[data-package="accessmanager"] [data-command="'+action+'"]').click()

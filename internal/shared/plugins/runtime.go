@@ -19,6 +19,7 @@ type Runtime struct {
 	store     ArchiveStore
 	public    ed25519.PublicKey
 	legacy    map[string]string
+	previous  map[string]string
 	contracts map[string][]byte
 	mu        sync.Mutex
 	cache     map[string]*Release
@@ -42,6 +43,18 @@ func (e *Engine) Trust(key []byte, spec map[string][]byte) error {
 	}
 	e.runtime = &Runtime{engine: e, store: store, public: key, contracts: spec, cache: map[string]*Release{}, slots: make(chan struct{}, 4)}
 	return nil
+}
+
+// AllowPreviousContract permits only the explicitly reviewed predecessor of
+// a bundled contract. Its own signed operations still bound all permissions.
+func (e *Engine) AllowPreviousContract(id, digest string) {
+	if e.runtime.previous == nil {
+		e.runtime.previous = map[string]string{}
+	}
+	e.runtime.previous[id] = digest
+}
+func (r *Runtime) compatibleSpec(id string, old, next []byte) bool {
+	return bytes.Equal(old, next) || (r.previous[id] == Digest(old) && bytes.Equal(next, r.contracts[id]))
 }
 
 // AllowLegacyOwner pins the exact previous owner-only document during migration.
@@ -118,7 +131,7 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 	base, bundled := r.engine.packages[m.ID]
 	if bundled {
 		legacy := m.Access == "owner" && r.legacy[m.ID] == Digest(files[Spec])
-		if (!legacy && (m.Access != base.Access && m.ABI == ABI || !bytes.Equal(files[Spec], r.contracts[m.ID]))) || base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) {
+		if (!legacy && (m.Access != base.Access && m.ABI == ABI || !r.compatibleSpec(m.ID, files[Spec], r.contracts[m.ID]))) || base.Version != m.Version || !slices.Equal(base.Requires, m.Requires) || !slices.Equal(base.Modules, m.Modules) {
 			return nil, ErrConflict
 		}
 		if m.ABI != ABI {
@@ -255,7 +268,7 @@ func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision 
 	if err != nil {
 		return Listing{}, err
 	}
-	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(old.Manifest.Package, next.Manifest.Package) || !bytes.Equal(old.Asset(Spec), next.Asset(Spec)) || !bytes.Equal(old.Asset(Plan), next.Asset(Plan)) {
+	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(old.Manifest.Package, next.Manifest.Package) || !e.runtime.compatibleSpec(id, old.Asset(Spec), next.Asset(Spec)) || !bytes.Equal(old.Asset(Plan), next.Asset(Plan)) {
 		return Listing{}, ErrConflict
 	}
 	return e.change(ctx, true, Command{ID: id, Version: item.Version, Revision: revision, Action: "update"}, raw, &next.Manifest.Package)

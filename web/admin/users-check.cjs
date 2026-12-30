@@ -91,11 +91,27 @@ async function run() {
     const spec = await (
       await p.request.get("/admin/docs/users/openapi.json")
     ).json();
+    const policy = {
+      "list-members": "plugin.users.read",
+      "panel-member-details": "plugin.users.read",
+      "profile-panel-member": "plugin.users.profile",
+      "suspend-panel-member": "plugin.users.suspend",
+      "create-panel-member": "plugin.users.create",
+      "approve-panel-member": "plugin.users.approve",
+      "activate-panel-member": "plugin.users.activate",
+      "role-panel-member": "plugin.users.assign-role",
+      "password-panel-member": "plugin.users.reset-password",
+      "assignable-roles": "owner",
+    };
+    function checkPermission(op) {
+      assert.ok(Object.hasOwn(policy, op.operationId), op.operationId);
+      assert.equal(op["x-permission"], policy[op.operationId]);
+    }
     async function checkDenied(status, code) {
       let count = 0;
       for (const [url, operations] of Object.entries(spec.paths)) {
         for (const [method, operation] of Object.entries(operations)) {
-          assert.equal(operation["x-permission"], "owner");
+          checkPermission(operation);
           const response = await guest.request.fetch(
             url.replace("{id}", "owner"),
             {
@@ -870,7 +886,7 @@ async function run() {
       assert.equal(new Set(labels.flatMap((o) => o.tags)).size, 3);
       for (const op of labels) {
         assert.match(op.summary, /^[A-Z][a-z]+[A-Z][a-z]+$/);
-        assert.equal(op["x-permission"], "owner");
+        checkPermission(op);
         await docs
           .getByText(op.summary, { exact: true })
           .first()

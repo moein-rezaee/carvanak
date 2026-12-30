@@ -143,6 +143,12 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 		return e
 	}
 	defer tx.Rollback()
+	actor := identity.StaffPrincipalID(c)
+	if name != "" && m.Active {
+		if e = checkDelegation(c, tx, identity.StaffAction{Actor: actor, ID: m.ID, Action: "create", NextRole: m.Role}); e != nil {
+			return e
+		}
+	}
 	if name != "" {
 		// Do not reveal registered addresses or replace an existing account.
 		var taken bool
@@ -207,7 +213,7 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 		return e
 	}
 	if name != "" && m.Active {
-		if _, e = tx.ExecContext(c, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", "owner", "users.create "+m.ID); e != nil {
+		if _, e = tx.ExecContext(c, "INSERT INTO identity_events(actor,operation,status,at) VALUES(?,?,204,unixepoch())", actor, "users.create "+m.ID); e != nil {
 			return e
 		}
 	}
@@ -349,6 +355,9 @@ func (d DB) ApplyStaffAction(ctx context.Context, a identity.StaffAction, secret
 		return e
 	}
 	defer tx.Rollback()
+	if e = checkDelegation(ctx, tx, a); e != nil {
+		return e
+	}
 	var current string
 	e = tx.QueryRowContext(ctx, "SELECT "+memberStatusSQL+" FROM identity_members m LEFT JOIN identity_pending_members p ON p.member=m.id WHERE m.id=? AND m.role=?", a.ID, a.RoleID).Scan(&current)
 	if e != nil {
@@ -424,6 +433,9 @@ func (d DB) RemovePanelPortrait(ctx context.Context, a identity.StaffAction) err
 		return err
 	}
 	defer tx.Rollback()
+	if err = checkDelegation(ctx, tx, a); err != nil {
+		return err
+	}
 	if a.ID != "owner" {
 		var status string
 		err = tx.QueryRowContext(ctx, "SELECT "+memberStatusSQL+" FROM identity_members m LEFT JOIN identity_pending_members p ON p.member=m.id WHERE m.id=? AND m.role=?", a.ID, a.RoleID).Scan(&status)
