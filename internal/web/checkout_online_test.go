@@ -8,12 +8,14 @@ import (
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/bridge"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCheckoutOnline(t *testing.T) {
@@ -30,6 +32,11 @@ func TestCheckoutOnline(t *testing.T) {
 			h := Checkout{Shop: d, Customers: customers, Auth: identity.Shopper{Store: d}, Carts: b, Orders: orders, Payments: payments, PublicURL: "https://shop.example"}.Handler()
 			ctx := context.Background()
 			token, e := identity.IssueVerified(ctx, d, testPhone)
+			actor, err := d.ShopperSession(ctx, sha256.Sum256([]byte(token)), time.Now().Unix())
+			if err != nil {
+				t.Fatal(err)
+			}
+			bindFixture(t, d, actor.Subject)
 			if e != nil {
 				t.Fatal(e)
 			}

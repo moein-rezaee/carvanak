@@ -283,7 +283,7 @@ func (s Service) Wallet(ctx context.Context, q TopUp) (string, error) {
 	if strings.TrimSpace(q.PhoneNumber) == "" {
 		return "", bad("PhoneNumberRequired", "PhoneNumber is required for wallet top-up order creation.")
 	}
-	id, _, e := s.Customers.BasketProfile(ctx, q.PhoneNumber)
+	id, _, e := s.Customers.BasketProfile(ctx, q.UserID)
 	if e != nil {
 		return "", e
 	}

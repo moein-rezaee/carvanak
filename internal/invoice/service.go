@@ -221,10 +221,10 @@ func (s Service) issue(ctx context.Context, id string, quotation bool, existingI
 	}
 	return rows[0], nil
 }
-func (s Service) CustomerID(ctx context.Context, phone string) (string, error) {
-	if strings.TrimSpace(phone) == "" {
+func (s Service) CustomerID(ctx context.Context, subject string) (string, error) {
+	if strings.TrimSpace(subject) == "" {
 		return "", nil
 	}
-	id, _, e := s.Customers.BasketProfile(ctx, phone)
+	id, _, e := s.Customers.BasketProfile(ctx, subject)
 	return id, e
 }

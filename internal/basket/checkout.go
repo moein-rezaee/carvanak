@@ -36,7 +36,7 @@ func (s Service) checkout(ctx context.Context, c *Cart, q Command) (any, error) 
 	if len(c.Items) == 0 {
 		return nil, invalid("EmptyBasket", "Basket is empty.")
 	}
-	customer, ids, e := s.Profiles.BasketProfile(ctx, q.Phone)
+	customer, ids, e := s.Profiles.BasketProfile(ctx, q.User)
 	if e != nil {
 		return nil, e
 	}

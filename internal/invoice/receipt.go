@@ -57,12 +57,6 @@ func (s Service) Receipt(ctx context.Context, r Receipt, based bool) (string, er
 			if !found {
 				return "", &Fault{400, "InvalidCustomerId", "Invalid customer business ID."}
 			}
-		} else {
-			id, e := s.CustomerID(ctx, r.PhoneNumber)
-			if e != nil {
-				return "", e
-			}
-			r.CustomerID = id
 		}
 		if strings.TrimSpace(r.CustomerID) == "" {
 			return "", &Fault{400, "InvalidCustomerId", "CustomerId could not be resolved for receipt."}

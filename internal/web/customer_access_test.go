@@ -83,7 +83,7 @@ func TestCustomerHeadlessIsolation(t *testing.T) {
 	call(b, a.staff, "", "GET", page, "", 401)
 	call(b, a.owner, "", "GET", page, "", 401)
 	call(b, b.owner, a.bearer, "GET", me, "", 401)
-	call(b, "", b.bearer, "GET", me, "", 200)
+	call(b, "", b.bearer, "GET", me, "", 404)
 	call(a, "", a.bearer, "GET", me, "", 404)
 	call(b, "", b.bearer, "GET", page, "", 403)
 	call(b, b.owner, "", "GET", me, "", 403)

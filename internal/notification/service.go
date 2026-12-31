@@ -2,6 +2,7 @@ package notification
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/google/uuid"
 	"strconv"
@@ -241,13 +242,23 @@ func format(v string, args []string) (string, bool) {
 	return b.String(), true
 }
 
-func (s Service) TicketReply(ctx context.Context, phone string, number int64) error {
-	if phone == "" {
+func (s Service) TicketReply(ctx context.Context, subject string, number int64) error {
+	if subject == "" {
 		return nil
 	}
-	if box, ok := s.Store.(Inbox); ok {
-		_ = box.Notify(ctx, phone, "ticket", "پشتیبانی به تیکت شما پاسخ داد.")
+	id, err := uuid.Parse(subject)
+	if err != nil || id == uuid.Nil {
+		return errors.New("ticket requires a stable recipient")
 	}
-	_, e := s.deliver(ctx, nil, phone, Payload{Title: "پشتیبانی", Body: "پشتیبانی به تیکت شما پاسخ داد.", Category: "ticket", Data: map[string]any{"number": number}})
-	return e
+	if box, ok := s.Store.(Inbox); ok {
+		if err = box.Notify(ctx, subject, "ticket", "پشتیبانی به تیکت شما پاسخ داد."); err != nil {
+			return err
+		}
+		pref, err := box.Channels(ctx, subject)
+		if err != nil || !pref.Push {
+			return err
+		}
+	}
+	_, err = s.deliver(ctx, &id, "", Payload{Title: "پشتیبانی", Body: "پشتیبانی به تیکت شما پاسخ داد.", Category: "ticket", Data: map[string]any{"number": number}})
+	return err
 }

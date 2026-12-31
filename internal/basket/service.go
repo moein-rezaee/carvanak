@@ -217,7 +217,7 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 		}
 		c = fresh(q.User)
 	} else if q.Operation == "get" {
-		return s.current(ctx, c, q.Phone)
+		return s.current(ctx, c, q.User)
 	}
 	if c.Status == Locked {
 		if time.Since(c.Updated) < 5*time.Minute {
@@ -242,7 +242,7 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 			return nil, invalid("InvalidCouponCode", "Coupon code cannot exceed 50 characters.")
 		}
 		if q.Operation == "quotecoupon" {
-			customer, _, err := s.Profiles.BasketProfile(ctx, q.Phone)
+			customer, _, err := s.Profiles.BasketProfile(ctx, q.User)
 			if err != nil {
 				return nil, err
 			}
@@ -295,7 +295,7 @@ func (s Service) apply(ctx context.Context, q Command) (any, error) {
 	default:
 		return nil, errors.New("unknown basket operation")
 	}
-	if e := s.refreshCoupon(ctx, c, q.Phone, q.Operation == "applycoupon"); e != nil {
+	if e := s.refreshCoupon(ctx, c, q.User, q.Operation == "applycoupon"); e != nil {
 		return nil, e
 	}
 	c.Updated = time.Now().UTC()

@@ -124,7 +124,7 @@ func TestNotificationBindingOwnership(t *testing.T) {
 			t.Fatal(e, w.Code, subs)
 		}
 		if verified {
-			if subs[0].User == nil || *subs[0].User != owner || subs[0].Phone != testPhone {
+			if subs[0].User == nil || *subs[0].User != owner || subs[0].Phone != "" {
 				t.Fatal(subs)
 			}
 		} else if subs[0].User != nil || subs[0].Phone != "" {

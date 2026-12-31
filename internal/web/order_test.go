@@ -28,11 +28,11 @@ func orderFixture(t *testing.T) (sqlite.DB, order.Service) {
 	}
 	marketFixtureIDs(t, d)
 	if e := d.CustomerTransaction(t.Context(), func(r customer.Repository) error {
-		return r.Save("Customer", customer.Row{"id": "customer", "normalized": customer.Phone(testPhone)})
+		return r.Save("Customer", customer.Row{"id": "customer", "subjectId": fixtureSubject, "profileOrigin": "self", "normalized": customer.Phone(testPhone)})
 	}); e != nil {
 		t.Fatal(e)
 	}
-	return d, order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
+	return d, order.Service{Store: d, Products: d, Customers: fixtureDirectory(d)}
 }
 func TestOrderMarketHTTP(t *testing.T) {
 	d, s := orderFixture(t)
@@ -69,7 +69,11 @@ func TestOrderMarketHTTP(t *testing.T) {
 		if c.Case == "emptyMe" || c.Case == "noCustomer" || c.Case == "nocontact" {
 			phone = ""
 		}
-		claims := jwt.MapClaims{"sub": "a", "iss": "market-test", "aud": "basket-test", "scope": c.Scope, "phone": phone, "exp": time.Now().Unix() + 3600}
+		subject := "a"
+		if phone == "" {
+			subject = "unlinked"
+		}
+		claims := jwt.MapClaims{"sub": subject, "iss": "market-test", "aud": "basket-test", "scope": c.Scope, "phone": phone, "exp": time.Now().Unix() + 3600}
 		if c.Case == "uriRole" {
 			claims["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] = "SuperAdmin"
 		}
@@ -196,7 +200,7 @@ func TestOrderMarketHTTP(t *testing.T) {
 }
 func TestOrderBasketIntegration(t *testing.T) {
 	d, b, form, addr := basketFixture(t)
-	s := order.Service{Store: d, Products: d, Customers: b.Profiles.(customer.Service)}
+	s := order.Service{Store: d, Products: d, Customers: b.Profiles.(order.Customers)}
 	b.Orders = bridge.Orders{Service: s}
 	h := basketHandler(b, "a", "basket.self")
 	cart := callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
@@ -213,7 +217,7 @@ func TestOrderBasketIntegration(t *testing.T) {
 		t.Fatal("old basket still active")
 	}
 	other := WithOrders(http.NotFoundHandler(), s, d, func(*http.Request) (CustomerIdentity, bool) {
-		return CustomerIdentity{VerifiedPhone: testPhone, Scopes: []string{"order.self"}}, true
+		return CustomerIdentity{Subject: "a", VerifiedPhone: testPhone, Scopes: []string{"order.self"}}, true
 	}, nil)
 	r := httptest.NewRequest("GET", "/v1/api/Me/Orders/"+o.ID, nil)
 	w := httptest.NewRecorder()
@@ -272,7 +276,7 @@ func TestOrderReserveAndRetry(t *testing.T) {
 
 func TestCheckoutOrderFailureRollsBack(t *testing.T) {
 	d, b, form, _ := basketFixture(t)
-	b.Orders = bridge.Orders{Service: order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}}
+	b.Orders = bridge.Orders{Service: order.Service{Store: d, Products: d, Customers: fixtureDirectory(d)}}
 	h := basketHandler(b, "a", "basket.self")
 	cart := callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "3"), 200)
 	if _, e := d.Exec("CREATE TRIGGER fail_event BEFORE INSERT ON order_events BEGIN SELECT RAISE(ABORT,'test failure'); END"); e != nil {
@@ -317,19 +321,18 @@ func TestOrderAnonymousAndCustomerLookup(t *testing.T) {
 		t.Fatal(e, o)
 	}
 	q.CustomerPhone = testPhone
-	for _, tc := range []struct {
-		fields []string
-		want   string
-	}{{nil, o.CustomerID}, {[]string{"Phone", "Email"}, "customer"}} {
-		q.CustomerLookupFields = tc.fields
+	seen := map[string]bool{o.CustomerID: true, "customer": true, "": true}
+	for _, fields := range [][]string{nil, {"Phone", "Email"}} {
+		q.CustomerLookupFields = fields
 		id, e = s.Create(t.Context(), q, "")
 		if e != nil {
 			t.Fatal(e)
 		}
 		got, e := d.FindOrder(t.Context(), id)
-		if e != nil || got.CustomerID != tc.want {
+		if e != nil || got == nil || seen[got.CustomerID] {
 			t.Fatal(e, got)
 		}
+		seen[got.CustomerID] = true
 	}
 }
 

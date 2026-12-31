@@ -61,14 +61,28 @@ func TestCustomerOracle(t *testing.T) {
 	if err = json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
 	}
-	h := customerHandler(customerDB(t), CustomerIdentity{Role: "SuperAdmin", Permissions: customerFixturePermissions(), VerifiedPhone: "09120000000", Subject: "svc-test", Tenant: "club", Scopes: []string{"customer.self"}})
+	db := customerDB(t)
+	h := customerHandler(db, CustomerIdentity{Role: "SuperAdmin", Permissions: customerFixturePermissions(), VerifiedPhone: "09120000000", Subject: "svc-test", Tenant: "club", Scopes: []string{"customer.self"}})
 	ids := map[string]string{}
 	refs := map[string]string{}
 	for i, c := range cases {
 		for key, val := range refs {
 			c.Path = strings.ReplaceAll(c.Path, "@"+key, val)
 		}
+		if i == 168 { // The historical transcript assumed an implicit phone link. Bind its declared fixture explicitly.
+			h = customerHandler(db, CustomerIdentity{Role: "SuperAdmin", Permissions: customerFixturePermissions(), VerifiedPhone: testPhone, Subject: fixtureSubject, Tenant: "club", Scopes: []string{"customer.self"}})
+			bindFixture(t, db, fixtureSubject)
+		}
+		if c.Path == "Customer/Debug/Claims" {
+			h = customerHandler(db, CustomerIdentity{Role: "SuperAdmin", Permissions: customerFixturePermissions(), VerifiedPhone: testPhone, Subject: "svc-test", Tenant: "club", Scopes: []string{"customer.self"}})
+		}
 		code, body := requestCustomer(h, c.Method, c.Path, c.Input)
+		if i == 47 { // Duplicate national ID no longer discloses an existing record.
+			if code != 400 || body.(map[string]any)["errorCode"] != "duplicate_real_customer_national_id" {
+				t.Fatal(code, body)
+			}
+			continue
+		}
 		if d, ok := body.(map[string]any); ok {
 			delete(d, "traceId")
 			if d["message"] != nil && c.Status == 404 {

@@ -48,6 +48,7 @@ type Checkout struct {
 	PublicURL   string
 }
 
+const deviceCookie = "carvanak_shopper_proof"
 const customerCookie = "carvanak_customer"
 const loginCookie = "carvanak_login"
 
@@ -194,8 +195,8 @@ func (s Checkout) login(w http.ResponseWriter, r *http.Request) {
 			s.cookie(w, r, loginCookie, challenge, 120)
 		}
 	} else {
-		var token string
-		token, e = s.Auth.Verify(c, phone, cookieValue(r, loginCookie), strings.TrimSpace(in.Code))
+		var token, proof string
+		token, proof, e = s.Auth.VerifyDevice(c, phone, cookieValue(r, loginCookie), strings.TrimSpace(in.Code), cookieValue(r, deviceCookie))
 		if e == nil {
 			if old := cookieValue(r, customerCookie); old != "" {
 				if err := s.Auth.Store.RevokeCustomer(c, sha256.Sum256([]byte(old))); err != nil {
@@ -204,6 +205,7 @@ func (s Checkout) login(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			s.cookie(w, r, loginCookie, "", -1)
+			s.cookie(w, r, deviceCookie, proof, 180*86400)
 			s.cookie(w, r, customerCookie, token, 3600)
 		}
 	}
@@ -258,7 +260,7 @@ func (s Checkout) place(w http.ResponseWriter, r *http.Request, p CustomerIdenti
 		}
 		return
 	}
-	s.notify(r, p.VerifiedPhone, "order", "سفارش شما ثبت شد.")
+	s.notify(r, p.Subject, "order", "سفارش شما ثبت شد.")
 	reply(w, 200, result)
 }
 

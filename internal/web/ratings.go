@@ -107,7 +107,7 @@ func ratingRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 			var e error
 			switch method {
 			case "GET":
-				v, err := s.Store.Score(c, t, p.VerifiedPhone)
+				v, err := s.Store.Score(c, t, p.Subject)
 				if err != nil {
 					w.WriteHeader(503)
 					return
@@ -123,9 +123,9 @@ func ratingRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 					w.WriteHeader(400)
 					return
 				}
-				e = s.Store.Rate(c, t, p.VerifiedPhone, v.Stars)
+				e = s.Store.Rate(c, t, p.Subject, v.Stars)
 			case "DELETE":
-				e = s.Store.Withdraw(c, t, p.VerifiedPhone)
+				e = s.Store.Withdraw(c, t, p.Subject)
 			}
 			if e != nil {
 				w.WriteHeader(503)

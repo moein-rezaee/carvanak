@@ -148,11 +148,11 @@ func WithReferrals(next http.Handler, s ref.Service, sessions identity.Store, pr
 			}
 			f.Owner = "jwt:" + p.Subject
 		} else if personal {
-			if p.VerifiedPhone == "" {
+			if p.Subject == "" {
 				w.WriteHeader(403)
 				return
 			}
-			id, _, e := profiles.BasketProfile(ctx, p.VerifiedPhone)
+			id, _, e := profiles.BasketProfile(ctx, p.Subject)
 			if e != nil {
 				unexpected(w, r)
 				return

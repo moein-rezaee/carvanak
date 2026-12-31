@@ -60,7 +60,11 @@ func TestAccountIsolation(t *testing.T) {
 	if !strings.Contains(call("a", "GET", "Me/Customer", "", 200), "لیلا") || strings.Contains(call("b", "GET", "Me/Customer", "", 200), "لیلا") {
 		t.Fatal("profile")
 	}
-	owner, _, err := s.Customers.BasketProfile(ctx, testPhone)
+	actor, err := d.ShopperSession(ctx, sha256.Sum256([]byte("a")), time.Now().Unix())
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner, _, err := s.Customers.BasketProfile(ctx, actor.Subject)
 	if err != nil || owner == "" {
 		t.Fatal(owner, err)
 	}
@@ -87,18 +91,21 @@ func TestAccountIsolation(t *testing.T) {
 	if !strings.Contains(call("b", "GET", "inbox", "", 200), `"sms":true`) || !strings.Contains(call("a", "GET", "inbox", "", 200), `"sms":false`) {
 		t.Fatal("preferences")
 	}
+	if err := d.SetChannels(ctx, testPhone, notification.Channels{}); err != nil {
+		t.Fatal(err)
+	}
 	alerts := notification.Service{Store: d, SMS: notifyFixture{}, Templates: map[string]notification.Template{"otp": {ID: "1"}, "promo": {ID: "2"}}}
 	if alerts.SendSMS(ctx, notification.Message{PhoneNumber: testPhone, TemplateKey: "promo"}).Success || !alerts.SendSMS(ctx, notification.Message{PhoneNumber: testPhone, TemplateKey: "otp"}).Success {
 		t.Fatal("login code must survive channel opt-out")
 	}
-	if e := alerts.TicketReply(ctx, testPhone, 2); e != nil || !strings.Contains(call("a", "GET", "inbox", "", 200), `"kind":"ticket"`) {
+	if e := alerts.TicketReply(ctx, actor.Subject, 2); e != nil || !strings.Contains(call("a", "GET", "inbox", "", 200), `"kind":"ticket"`) {
 		t.Fatal("ticket without push", e)
 	}
 	path := "inbox/" + box.Items[0].ID
 	call("b", "PUT", path, "{}", 404)
 	call("a", "PUT", path, "{}", 204)
 	call("a", "PUT", "inbox", `{"enabled":false}`, 204)
-	if e := d.Notify(ctx, testPhone, "order", "muted"); e != nil {
+	if e := d.Notify(ctx, actor.Subject, "order", "muted"); e != nil {
 		t.Fatal(e)
 	}
 	data := call("a", "GET", "inbox", "", 200)
@@ -122,7 +129,7 @@ func TestAccountIsolation(t *testing.T) {
 		t.Fatal(e)
 	}
 	call("a", "POST", "wallet", body, 409)
-	result, e := s.Payments.Verify(ctx, v.ID, testPhone, "ref", payment.Sep)
+	result, e := s.Payments.Verify(ctx, v.ID, actor.Subject, "ref", payment.Sep)
 	if e != nil {
 		t.Fatal(e)
 	}

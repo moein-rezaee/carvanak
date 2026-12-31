@@ -29,7 +29,7 @@ func TestCustomerUpgradeAndRestart(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	result, e := (customer.Service{Store: d}).Execute(ctx, customer.Request{Kind: "RealCustomer", Action: "Create", Input: customer.Row{"firstName": "سارا", "phoneNumber": "09120000000"}})
+	_, e = (customer.Service{Store: d}).Execute(ctx, customer.Request{Kind: "RealCustomer", Action: "Create", Input: customer.Row{"firstName": "سارا", "phoneNumber": "09120000000"}})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -53,8 +53,72 @@ func TestCustomerUpgradeAndRestart(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	profile, e := (customer.Service{Store: d}).Execute(ctx, customer.Request{Kind: "Me", Action: "GetCustomer", Phone: phone})
-	if e != nil || profile.(customer.Row)["id"] != result.(customer.Row)["id"] {
+	actor, e := d.ShopperSession(ctx, hash, now)
+	if e != nil || actor.Subject == "" || actor.Subject == phone {
+		t.Fatal(e)
+	}
+	profile, e := (customer.Service{Store: d}).Execute(ctx, customer.Request{Kind: "Me", Action: "GetCustomer", Subject: actor.Subject, Phone: phone})
+	if e == nil || profile != nil {
 		t.Fatal(profile, e)
+	}
+}
+
+// Prove that the additive upgrade quarantines phone-only data and can be
+// rolled back to an exact offline snapshot without guessing any ownership.
+func TestShopperLegacySnapshot(t *testing.T) {
+	ctx := t.Context()
+	file := filepath.Join(t.TempDir(), "legacy.db")
+	db, err := Open(file)
+	check := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	check(err)
+	const phone = "09120000000"
+	const old = `{"id":"legacy","normalized":"09120000000","profileOrigin":"self","firstName":"قدیمی"}`
+	digest := sha256.Sum256([]byte("previous"))
+	_, err = db.Exec("INSERT INTO identity_customer_sessions(hash,phone,expires) VALUES(?,?,unixepoch()+3600)", digest[:], phone)
+	check(err)
+	_, err = db.Exec("INSERT INTO customer_customers(id,data) VALUES('legacy',?)", old)
+	check(err)
+	_, err = db.Exec(`DROP TRIGGER shopper_logout; DROP INDEX customer_subject_link; DROP TABLE identity_party_events; DROP TABLE identity_shopper_sessions; DROP TABLE identity_shoppers`)
+	check(err)
+	backup := filepath.Join(t.TempDir(), "rollback.db")
+	_, err = db.Exec("VACUUM INTO ?", backup)
+	check(err)
+	check(db.Close())
+	db, err = Open(file)
+	check(err)
+	if _, err = db.ShopperSession(ctx, digest, time.Now().Unix()); err == nil {
+		t.Fatal("unbound session accepted")
+	}
+	token, err := identity.IssueVerified(ctx, db, phone)
+	check(err)
+	p, err := db.ShopperSession(ctx, sha256.Sum256([]byte(token)), time.Now().Unix())
+	check(err)
+	id, _, err := (customer.Service{Store: db}).BasketProfile(ctx, p.Subject)
+	check(err)
+	if id != "" {
+		t.Fatal("legacy profile adopted")
+	}
+	assertOld := func(d *sql.DB) {
+		var data string
+		check(d.QueryRow("SELECT data FROM customer_customers WHERE id='legacy'").Scan(&data))
+		if data != old {
+			t.Fatal("legacy data mutated")
+		}
+	}
+	assertOld(db.DB)
+	check(db.Close())
+	restored, err := sql.Open("sqlite", backup)
+	check(err)
+	defer restored.Close()
+	assertOld(restored)
+	var count int
+	check(restored.QueryRow("SELECT count(*) FROM sqlite_schema WHERE name='identity_shoppers'").Scan(&count))
+	if count != 0 {
+		t.Fatal("rollback schema")
 	}
 }

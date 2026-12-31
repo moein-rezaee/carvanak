@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"carvanak/internal/basket"
-	"carvanak/internal/customer"
+
 	"carvanak/internal/order"
 	"carvanak/internal/platform/sqlite"
 	"github.com/google/uuid"
@@ -40,7 +40,7 @@ func TestOrderCrashRecovery(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		profiles := customer.Service{Store: d}
+		profiles := fixtureDirectory(d)
 		orders := order.Service{Store: d, Products: d, Customers: profiles}
 		b := basket.Service{Store: d, Products: d, Profiles: profiles, Orders: crashOrders{orders, os.Getenv("CARVANAK_TEST_CRASH_POINT")}}
 		_, err = b.Execute(t.Context(), basket.Command{Operation: "checkout", User: "a", Phone: testPhone, DeliveryMethod: 1, PaymentMethod: 2})
@@ -75,7 +75,7 @@ func TestOrderCrashRecovery(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer db.Close()
-			profiles := customer.Service{Store: db}
+			profiles := fixtureDirectory(db)
 			orders := order.Service{Store: db, Products: db, Customers: profiles}
 			b = basket.Service{Store: db, Products: db, Profiles: profiles, Orders: bridge.Orders{Service: orders}}
 			h = basketHandler(b, "a", "basket.self")
@@ -126,7 +126,7 @@ func TestOrderCrashRecovery(t *testing.T) {
 func TestOrderStaleWriterFence(t *testing.T) {
 	d, b, form, _ := basketFixture(t)
 	ctx := t.Context()
-	s := order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
+	s := order.Service{Store: d, Products: d, Customers: fixtureDirectory(d)}
 	h := basketHandler(b, "a", "basket.self")
 	callBasket(t, h, "POST", selfPath+"/Items", fmt.Sprintf(form, "2"), 200)
 	c, err := d.CurrentBasket(ctx, "a")

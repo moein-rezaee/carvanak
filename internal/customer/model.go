@@ -41,11 +41,9 @@ type Store interface {
 }
 type Service struct {
 	Store Store
-	// Set at composition, never from a caller's JSON.
-	SeparateContacts bool
 }
 type Request struct {
-	separateContacts              bool
+	Subject                       string
 	LegacyOrphanContact           bool     `json:",omitempty"`
 	Values                        []string `json:",omitempty"`
 	SinglePrimary                 bool
@@ -67,7 +65,6 @@ func missing(k, id string) error {
 	return Fault{404, "not_found", fmt.Sprintf("%s '%s' not found.", k, id)}
 }
 func (s Service) Execute(ctx context.Context, q Request) (out any, err error) {
-	q.separateContacts = s.SeparateContacts
 	if q.Action == "Create" || q.Action == "Update" || q.Action == "Signup" {
 		if q.Kind != "Me" {
 			if err = validate(q.Kind, q.Input, q.Action == "Create"); err != nil {
@@ -110,18 +107,6 @@ func Phone(s string) string {
 		return "0" + s[2:]
 	}
 	return s
-}
-func byPhone(repo Repository, p string) (Row, error) {
-	p = Phone(p)
-	r, e := one(repo, "Customer", "normalized", p)
-	if e != nil || r != nil {
-		return r, e
-	}
-	n, e := one(repo, "Phone", "normalized", p)
-	if e != nil || n == nil {
-		return nil, e
-	}
-	return one(repo, "Customer", "id", n.Text("customerId"))
 }
 
 var fields = map[string]string{

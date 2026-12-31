@@ -41,39 +41,11 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 	if e != nil {
 		return nil, e
 	}
-	if real && create && !signup && !q.separateContacts {
-	search:
-		for _, key := range []string{"nationalId", "normalized", "email", "firstName"} {
-			if in.Text(key) == "" {
-				continue
-			}
-			for _, x := range all {
-				if strings.EqualFold(x.Text(key), in.Text(key)) && (key != "firstName" || strings.EqualFold(x.Text("lastName"), in.Text("lastName"))) {
-					if x.Text("customerType") == "1" {
-						return x.pick("id"), nil
-					}
-					break search
-				}
-			}
-			if key == "normalized" {
-				x, e := byPhone(repo, in.Text(key))
-				if e != nil {
-					return nil, e
-				}
-				if x != nil {
-					if x.Text("customerType") == "1" {
-						return x.pick("id"), nil
-					}
-					break
-				}
-			}
-		}
-	}
 	for _, x := range all {
 		if x.Text("id") == r.Text("id") || x.Text("customerType") != types[q.Kind] {
 			continue
 		}
-		if real && (q.separateContacts || !create || signup) && in.Text("nationalId") != "" && in.Text("nationalId") == x.Text("nationalId") {
+		if real && in.Text("nationalId") != "" && in.Text("nationalId") == x.Text("nationalId") {
 			return nil, bad("duplicate_real_customer_national_id", fmt.Sprintf("A real customer with NationalId '%s' already exists.", in.Text("nationalId")))
 		}
 		if !real && in.Text("economicCode") != "" && strings.EqualFold(x.Text("economicCode"), in.Text("economicCode")) {
@@ -89,11 +61,16 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 	for k, v := range in.pick(keys) {
 		r[k] = v
 	}
-	if create && q.separateContacts {
+	if create {
 		// This provenance is internal and must survive edits. A staff-entered
 		// contact must never turn into a shopper login by phone matching.
 		r["profileOrigin"] = "directory"
 		if signup {
+			subject, err := uuid.Parse(q.Subject)
+			if err != nil || subject.Version() != 4 || subject.Variant() != uuid.RFC4122 || subject.String() != q.Subject {
+				return nil, Fault{403, "forbidden", "Verified subject required."}
+			}
+			r["subjectId"] = q.Subject
 			r["profileOrigin"] = "self"
 		}
 	}

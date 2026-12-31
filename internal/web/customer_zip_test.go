@@ -145,12 +145,12 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	if !exists {
 		t.Fatal("missing customer")
 	}
-	phone, err := profiles.TicketPhone(ctx, id)
+	subject, err := profiles.TicketSubject(ctx, id)
 	check(err)
-	if phone == "" {
-		t.Fatal("ticket phone")
+	if subject != "" {
+		t.Fatal("directory has no ticket principal")
 	}
-	names, err := profiles.DisplayNames(ctx, []string{phone})
+	names, err := profiles.DisplayNames(ctx, []string{"09121234567"})
 	check(err)
 	if len(names) != 0 {
 		t.Fatal("contact leaked display name")

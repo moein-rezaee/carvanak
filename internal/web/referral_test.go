@@ -26,7 +26,7 @@ func TestReferralAPI(t *testing.T) {
 	billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 	s := ref.Service{Store: d, Purchases: purchase.Invoices{Service: billing}}
 	if e := d.CustomerTransaction(ctx, func(r customer.Repository) error {
-		return r.Save("Customer", customer.Row{"id": "partner", "normalized": customer.Phone("09121111111")})
+		return r.Save("Customer", customer.Row{"id": "partner", "subjectId": partnerSubject, "profileOrigin": "self", "normalized": customer.Phone("09121111111")})
 	}); e != nil {
 		t.Fatal(e)
 	}
@@ -35,7 +35,11 @@ func TestReferralAPI(t *testing.T) {
 	}
 	h := WithReferrals(http.NotFoundHandler(), s, d, b.Profiles, func(r *http.Request) (CustomerIdentity, bool) {
 		phone := r.Header.Get("Authorization")
-		return CustomerIdentity{VerifiedPhone: phone}, phone != ""
+		subject := "partner"
+		if phone == testPhone {
+			subject = "a"
+		}
+		return CustomerIdentity{Subject: subject, VerifiedPhone: phone}, phone != ""
 	}, nil)
 	seen := map[string]bool{}
 	call := func(who, path, body string, want int) map[string]any {

@@ -20,11 +20,7 @@ func execute(repo Repository, q Request) (any, error) {
 	k := table(q.Kind)
 	switch q.Action {
 	case "ByPhone":
-		lookup := byPhone
-		if q.separateContacts {
-			lookup = uniqueContact
-		}
-		r, e := lookup(repo, q.ID)
+		r, e := uniqueContact(repo, q.ID)
 		if e != nil || r == nil {
 			return nil, e
 		}

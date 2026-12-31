@@ -2,10 +2,12 @@ package web
 
 import (
 	"carvanak/internal/identity"
+	"carvanak/internal/platform/bridge"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/shared/plugins"
 	"encoding/json"
 	"errors"
+	"github.com/google/uuid"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -35,6 +37,7 @@ func TestSignedPartyLifecycle(t *testing.T) {
 	const root = "/api/v1/extensions/party/"
 	const id = "12345678-1234-4234-8234-0123456789ab"
 	const read = `{"id":"` + id + `"}`
+	var foreignOwner, foreignShopper string
 	for _, name := range []string{"مینا", "آوا"} {
 		db, err := sqlite.OpenEnabled(filepath.Join(t.TempDir(), "shop.db"), Enabled)
 		check(err)
@@ -83,6 +86,32 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		call("create", create, 200, true)
 		call("create", create, 200, true)
 		call("create", strings.Replace(create, name, "دیگر", 1), 409, true)
+		shopper, err := identity.IssueVerified(ctx, db, "09121234567")
+		check(err)
+		links := bridge.ShopperLinks(db, e)
+		change := identity.PartyChange{PartyID: id, RequestID: uuid.NewString()}
+		for _, pair := range [][2]string{{foreignOwner, shopper}, {owner, foreignShopper}, {shopper, shopper}} {
+			if _, err = links.Change(ctx, pair[0], pair[1], change); !errors.Is(err, identity.Invalid) {
+				t.Fatal("cross-shop or customer-only link", err)
+			}
+		}
+		foreignOwner, foreignShopper = owner, shopper
+		first, err := links.Change(ctx, owner, shopper, change)
+		check(err)
+		replay, err := links.Change(ctx, owner, shopper, change)
+		check(err)
+		if first != replay || first.Version != 1 || first.ID != id {
+			t.Fatal(first, replay)
+		}
+		change.RequestID = uuid.NewString()
+		if _, err = links.Change(ctx, owner, shopper, change); !errors.Is(err, identity.ErrLinkConflict) {
+			t.Fatal("stale link")
+		}
+		other, err := identity.IssueVerified(ctx, db, "09121234567")
+		check(err)
+		if ref, err := links.Resolve(ctx, other); err != nil || ref.ID != "" {
+			t.Fatal("shared contact transferred link")
+		}
 		edit := `{"id":"` + id + `","officialName":"` + name + ` جدید","expectedVersion":1}`
 		if _, err = e.InvokeStaff(ctx, []string{"plugin.party.read"}, "party", root+"update", "put", json.RawMessage(edit)); !errors.Is(err, plugins.ErrForbidden) {
 			t.Fatal(err)
@@ -107,12 +136,23 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		for _, a := range []string{"disable", "uninstall"} {
 			state, err = e.Change(ctx, true, plugins.Command{ID: "party", Version: "1.0.0", Action: a, Revision: state.Revision})
 			check(err)
+			if _, err = links.Resolve(ctx, shopper); !errors.Is(err, identity.ErrPartyUnavailable) {
+				t.Fatal("offline provider", err)
+			}
 			if _, err = e.Invoke(ctx, true, "party", root+"read", "post", json.RawMessage(read)); err == nil {
 				t.Fatal(a)
 			}
 		}
 		_, err = e.InstallZIP(ctx, true, state.Revision, raw)
 		check(err)
+		if ref, err := links.Resolve(ctx, shopper); err != nil || ref != first {
+			t.Fatal("lost reference", err)
+		}
+		ref, err := links.Change(ctx, owner, shopper, identity.PartyChange{RequestID: uuid.NewString(), Expected: 1})
+		check(err)
+		if ref.ID != "" || ref.Version != 2 {
+			t.Fatal("unlink", ref)
+		}
 		got, err := e.InvokeStaff(ctx, []string{"plugin.party.read"}, "party", root+"read", "post", json.RawMessage(read))
 		check(err)
 		if strings.TrimSpace(after) != string(got) {

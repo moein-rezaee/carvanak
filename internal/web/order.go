@@ -129,7 +129,7 @@ func WithOrders(next http.Handler, s order.Service, sessions identity.Store, ver
 		var customer string
 		if me {
 			var err error
-			customer, _, err = s.Customers.BasketProfile(ctx, p.VerifiedPhone)
+			customer, _, err = s.Customers.BasketProfile(ctx, p.Subject)
 			if err != nil {
 				fail(err)
 				return

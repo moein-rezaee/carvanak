@@ -4,6 +4,8 @@ import (
 	"carvanak/internal/catalog"
 	"carvanak/internal/identity"
 	"context"
+	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
 	"errors"
 	_ "modernc.org/sqlite"
@@ -306,6 +308,9 @@ func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigrat
 			}
 		}
 	}
+	if err = shopperSchema(tx); err != nil {
+		return err
+	}
 	return tx.Commit()
 }
 func (d DB) Shop(c context.Context) (s identity.Shop, e error) {
@@ -390,11 +395,7 @@ func (d DB) List(c context.Context) ([]catalog.Product, error) {
 }
 
 func (d DB) SaveCustomerSession(ctx context.Context, hash [32]byte, phone string, expires int64) error {
-	if _, e := d.ExecContext(ctx, "DELETE FROM identity_customer_sessions WHERE expires<=unixepoch()"); e != nil {
-		return e
-	}
-	_, e := d.ExecContext(ctx, "INSERT INTO identity_customer_sessions(hash,phone,expires) VALUES(?,?,?)", hash[:], phone, expires)
-	return e
+	return d.OpenShopperSession(ctx, hash, phone, [32]byte{}, sha256.Sum256([]byte(rand.Text())), expires)
 }
 func (d DB) CustomerPhone(ctx context.Context, hash [32]byte, now int64) (string, error) {
 	var p string

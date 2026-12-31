@@ -13,7 +13,6 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"carvanak/internal/customer"
 	"carvanak/internal/invoice"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
@@ -113,7 +112,7 @@ func TestPaymentCheckoutBothProviders(t *testing.T) {
 		t.Run(fmt.Sprint(provider), func(t *testing.T) {
 			d, b, form, _ := basketFixture(t)
 			ctx := t.Context()
-			orders := order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
+			orders := order.Service{Store: d, Products: d, Customers: fixtureDirectory(d)}
 			g := &recordingBank{}
 			billing := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 			s := &payment.Service{Billing: billing, Store: d, Documents: d, Orders: bridge.Orders{Service: orders}, Default: provider, Gateways: map[payment.Provider]payment.Gateway{provider: g}}
@@ -198,7 +197,7 @@ func (g *retryBank) Start(ctx context.Context, p payment.Payment, phone string) 
 }
 func TestOnlineCheckoutRetry(t *testing.T) {
 	d, b, form, _ := basketFixture(t)
-	orders := order.Service{Store: d, Products: d, Customers: customer.Service{Store: d}}
+	orders := order.Service{Store: d, Products: d, Customers: fixtureDirectory(d)}
 	g := &retryBank{}
 	s := &payment.Service{Store: d, Documents: d, Orders: bridge.Orders{Service: orders}, Default: payment.Sep, Gateways: map[payment.Provider]payment.Gateway{payment.Sep: g}}
 	b.Orders = bridge.Orders{Service: orders}

@@ -2,6 +2,7 @@ package web
 
 import (
 	"carvanak/internal/customer"
+	"github.com/google/uuid"
 	"testing"
 )
 
@@ -11,22 +12,23 @@ func TestDirectoryContactIsNotEnrollment(t *testing.T) {
 	var previous string
 	for range 2 {
 		db := customerDB(t)
-		s := customer.Service{Store: db, SeparateContacts: true}
+		subject := uuid.NewString()
+		s := customer.Service{Store: db}
 		directory, err := s.Execute(ctx, customer.Request{Kind: "RealCustomer", Action: "Create", Input: customer.Row{"firstName": "سارا", "phoneNumber": phone, "profileOrigin": "self"}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if id, _, err := s.BasketProfile(ctx, phone); id != "" || err != nil {
+		if id, _, err := s.BasketProfile(ctx, subject); id != "" || err != nil {
 			t.Fatalf("unowned profile %q: %v", id, err)
 		}
 		signup := func() (any, error) {
-			return s.Execute(ctx, customer.Request{Kind: "Me", Action: "RegisterProfile", Phone: phone, Input: customer.Row{"firstName": "مینا", "categoryId": "untrusted"}})
+			return s.Execute(ctx, customer.Request{Kind: "Me", Action: "RegisterProfile", Subject: subject, Phone: phone, Input: customer.Row{"firstName": "مینا", "categoryId": "untrusted"}})
 		}
 		self, err := signup()
 		if err != nil {
 			t.Fatal(err)
 		}
-		id, _, err := s.BasketProfile(ctx, phone)
+		id, _, err := s.BasketProfile(ctx, subject)
 		if err != nil || id == "" || id == previous || id == directory.(customer.Row).Text("id") || id != self.(customer.Row).Text("id") {
 			t.Fatalf("unexpected binding %q: %v", id, err)
 		}
@@ -50,7 +52,7 @@ func TestDirectoryContactIsNotEnrollment(t *testing.T) {
 		}); err != nil {
 			t.Fatal(err)
 		}
-		if id, _, err := s.BasketProfile(ctx, phone); err == nil || id != "" {
+		if id, _, err := s.BasketProfile(ctx, subject); err == nil || id != "" {
 			t.Fatal("unclassified profile resolved")
 		}
 	}

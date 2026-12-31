@@ -346,3 +346,8 @@ func (e *Engine) View(ctx context.Context) ([]string, Snapshot, error) {
 	sort.Strings(off)
 	return off, s, nil
 }
+
+// UsesStore guards adapters composed with two shop-scoped dependencies.
+func (e *Engine) UsesStore(s Store) bool {
+	return e != nil && s != nil && reflect.ValueOf(s).Comparable() && e.store == s
+}

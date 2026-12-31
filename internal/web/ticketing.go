@@ -117,8 +117,8 @@ func WithTickets(next http.Handler, s t.Service, sessions identity.Store, profil
 				}
 			}
 		} else if verify != nil {
-			if p, yes := verify(r); yes && p.VerifiedPhone != "" {
-				id, _, e := profiles.BasketProfile(ctx, p.VerifiedPhone)
+			if p, yes := verify(r); yes && p.Subject != "" {
+				id, _, e := profiles.BasketProfile(ctx, p.Subject)
 				if e != nil {
 					fail(e)
 					return

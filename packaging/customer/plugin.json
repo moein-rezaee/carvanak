@@ -30,6 +30,7 @@
       "Size": 10
     },
     "expect": {
+      "binding": "subject-v1",
       "data": null,
       "fault": {
         "Status": 400,

@@ -32,7 +32,7 @@ func (invoiceFixture) Snapshot(context.Context) (catalog.Snapshot, error) {
 	return catalog.Snapshot{Prices: []catalog.PriceDTO{{Item: &catalog.ItemDTO{Id: "product", Title: "sample"}, Fee: catalog.Num(3000)}}}, nil
 }
 func (invoiceFixture) BasketProfile(_ context.Context, phone string) (string, []string, error) {
-	if phone == "09120000000" {
+	if phone == "u" || phone == "09120000000" {
 		return "customer", nil, nil
 	}
 	return "", nil, nil
@@ -80,6 +80,12 @@ func TestInvoiceMarketHTTP(t *testing.T) {
 		return s
 	}
 	for i, c := range cases {
+		if i == 149 {
+			c.Body = strings.Replace(c.Body, `"phoneNumber": "09120000000"`, `"customerId": "customer"`, 1)
+		}
+		if c.Claims != nil && c.Claims["phone"] != testPhone && c.Claims["sub"] == "u" {
+			c.Claims["sub"] = "unlinked"
+		}
 		r := httptest.NewRequest(c.Method, replace(c.Path), strings.NewReader(replace(c.Body)))
 		r.Header.Set("Content-Type", c.Media)
 		if c.Origin != "" {

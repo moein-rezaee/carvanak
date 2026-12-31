@@ -152,7 +152,7 @@ func (l *Line) snapshot(p *catalog.ProductDTO, base *Amount) error {
 	return nil
 }
 
-func (s Service) current(ctx context.Context, c *Cart, phone string) (*Cart, error) {
+func (s Service) current(ctx context.Context, c *Cart, subject string) (*Cart, error) {
 	if c.Guest && c.Status == Active && time.Since(c.Created) > 7*24*time.Hour {
 		c.Status = Expired
 		c.Updated = time.Now().UTC()
@@ -199,7 +199,7 @@ func (s Service) current(ctx context.Context, c *Cart, phone string) (*Cart, err
 	}
 	if changed || c.Coupon != nil && s.Coupons != nil {
 		beforeTotal, beforeDiscount := c.Total, c.Discount
-		if e := s.refreshCoupon(ctx, c, phone, false); e != nil {
+		if e := s.refreshCoupon(ctx, c, subject, false); e != nil {
 			return nil, e
 		}
 		if !changed && c.Coupon != nil && beforeTotal.Equal(c.Total.Decimal) && beforeDiscount.Equal(c.Discount.Decimal) {

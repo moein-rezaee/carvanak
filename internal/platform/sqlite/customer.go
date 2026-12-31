@@ -47,7 +47,7 @@ func (c customers) Find(k, key, value string) ([]customer.Row, error) {
 	case "id":
 		q += " WHERE id=?"
 		args = []any{value}
-	case "normalized", "customerId", "provinceId", "countryId", "categoryId":
+	case "subjectId", "normalized", "customerId", "provinceId", "countryId", "categoryId":
 		q += " WHERE json_extract(data,'$." + key + "')=?"
 		args = []any{value}
 	default:

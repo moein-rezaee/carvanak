@@ -2,7 +2,7 @@ package web
 
 import (
 	"carvanak/internal/catalog"
-	"carvanak/internal/customer"
+
 	"carvanak/internal/invoice"
 	"carvanak/internal/payment"
 	"carvanak/internal/platform/bridge"
@@ -91,7 +91,7 @@ func TestWalletMarketFlow(t *testing.T) {
 				t.Fatal(e)
 			}
 			defer d.Close()
-			orders.Store, orders.Products, orders.Customers = d, d, customer.Service{Store: d}
+			orders.Store, orders.Products, orders.Customers = d, d, fixtureDirectory(d)
 			billing = invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 			resumed := payment.Service{Store: d, Documents: d, Orders: bridge.Orders{Service: orders}, TopUps: bridge.Orders{Service: orders}, Billing: billing}
 			for range 2 {

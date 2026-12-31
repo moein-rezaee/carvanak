@@ -8,12 +8,12 @@ import (
 
 // PaymentTarget resolves the order internally so invoice and order checkout
 // cannot start separate debits against the same source.
-func (s Service) PaymentTarget(ctx context.Context, id, phone string, total Amount) (string, bool, error) {
+func (s Service) PaymentTarget(ctx context.Context, id, subject string, total Amount) (string, bool, error) {
 	v, e := s.Store.FindInvoice(ctx, id)
 	if e != nil || v == nil || v.Paid || v.Net == nil || !v.Net.Equal(total.Decimal) {
 		return "", false, e
 	}
-	customer, e := s.CustomerID(ctx, phone)
+	customer, e := s.CustomerID(ctx, subject)
 	if e != nil || strings.TrimSpace(customer) == "" || !strings.EqualFold(customer, v.Customer) {
 		return "", false, e
 	}

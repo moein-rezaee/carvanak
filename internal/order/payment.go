@@ -4,12 +4,12 @@ import (
 	"context"
 )
 
-func (s Service) ValidatePayment(ctx context.Context, id, phone string, total Amount) error {
+func (s Service) ValidatePayment(ctx context.Context, id, subject string, total Amount) error {
 	o, e := s.Store.FindOrder(ctx, id)
 	if e != nil {
 		return e
 	}
-	customer, _, e := s.Customers.BasketProfile(ctx, phone)
+	customer, _, e := s.Customers.BasketProfile(ctx, subject)
 	if e != nil {
 		return e
 	}

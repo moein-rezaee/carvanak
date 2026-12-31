@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 )
 
-func (s Orders) CheckPayment(ctx context.Context, id, phone string, total order.Amount) error {
-	err := s.ValidatePayment(ctx, id, phone, total)
+func (s Orders) CheckPayment(ctx context.Context, id, subject string, total order.Amount) error {
+	err := s.ValidatePayment(ctx, id, subject, total)
 	var f *order.Fault
 	if errors.As(err, &f) {
 		return &payment.Fault{Status: f.Status, Code: f.Code, Detail: f.Detail}

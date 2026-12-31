@@ -12,7 +12,7 @@ func wishlistRoutes(m *http.ServeMux, verify CustomerVerifier, products variantR
 			w.WriteHeader(401)
 			return
 		}
-		ids, e := store.Favorites(r.Context(), p.VerifiedPhone)
+		ids, e := store.Favorites(r.Context(), p.Subject)
 		if e != nil {
 			w.WriteHeader(503)
 			return
@@ -35,7 +35,7 @@ func wishlistRoutes(m *http.ServeMux, verify CustomerVerifier, products variantR
 			if !products.valid(w, r, id) {
 				return
 			}
-			ok, e := store.Favorite(r.Context(), p.VerifiedPhone, id, method == "PUT")
+			ok, e := store.Favorite(r.Context(), p.Subject, id, method == "PUT")
 			if e != nil {
 				w.WriteHeader(503)
 			} else if !ok {

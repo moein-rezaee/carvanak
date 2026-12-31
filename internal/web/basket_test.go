@@ -40,7 +40,7 @@ func basketFixture(t *testing.T) (sqlite.DB, basket.Service, string, string) {
 	addr := uuid.NewString()
 	cid := uuid.NewString()
 	e = d.CustomerTransaction(ctx, func(r customer.Repository) error {
-		if e := r.Save("Customer", customer.Row{"id": cid, "normalized": customer.Phone(testPhone)}); e != nil {
+		if e := r.Save("Customer", customer.Row{"id": cid, "subjectId": fixtureSubject, "profileOrigin": "self", "normalized": customer.Phone(testPhone)}); e != nil {
 			return e
 		}
 		return r.Save("Address", customer.Row{"id": addr, "customerId": cid, "isMain": true})
@@ -48,7 +48,7 @@ func basketFixture(t *testing.T) (sqlite.DB, basket.Service, string, string) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	return d, basket.Service{Store: d, Products: d, Profiles: customer.Service{Store: d}}, fmt.Sprintf(`{"itemId":"%s","saleTypeId":"%s","quantity":%%s}`, data.Items[0].Id, data.SaleTypes[0].Id), addr
+	return d, basket.Service{Store: d, Products: d, Profiles: fixtureDirectory(d)}, fmt.Sprintf(`{"itemId":"%s","saleTypeId":"%s","quantity":%%s}`, data.Items[0].Id, data.SaleTypes[0].Id), addr
 }
 func basketHandler(s basket.Service, user, scope string) http.HandlerFunc {
 	return basketHTTP(s, func(*http.Request) (CustomerIdentity, bool) {
@@ -277,7 +277,7 @@ func TestBasketProductionRouter(t *testing.T) {
 	if e := d.SaveCustomerSession(ctx, sha256.Sum256([]byte("test-session")), testPhone, time.Now().Unix()+60); e != nil {
 		t.Fatal(e)
 	}
-	h := New(identity.Service{Store: d}, catalog.Service{Store: d}, "", false, customer.Service{Store: d}, LocalCustomer(d), s)
+	h := New(identity.Service{Store: d}, catalog.Service{Store: d}, "", false, fixtureDirectory(d), LocalCustomer(d), s)
 	for _, tc := range []struct {
 		path string
 		want int
@@ -293,7 +293,7 @@ func TestBasketProductionRouter(t *testing.T) {
 			if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || uuid.Validate(body.User) != nil {
 				t.Fatal(body, err)
 			}
-			if original, err := d.UserSubject(ctx, body.User); err != nil || original != testPhone {
+			if original, err := d.ShopperSession(ctx, sha256.Sum256([]byte("test-session")), time.Now().Unix()); err != nil || original.Subject != body.User {
 				t.Fatal(original, err)
 			}
 		}
@@ -505,5 +505,47 @@ func TestBasketNegativeQuantityRemovesLine(t *testing.T) {
 		if len(out["items"].([]any)) != 0 || out["totalPrice"] != 0.0 {
 			t.Fatal(method, out)
 		}
+	}
+}
+
+// Market transcripts use synthetic issuer subjects. This adapter exists only in
+// tests and maps the named buyers to the seeded test directory.
+type marketDirectory struct{ customer.Service }
+
+func fixtureDirectory(d sqlite.DB) marketDirectory {
+	return marketDirectory{customer.Service{Store: d}}
+}
+func (d marketDirectory) BasketProfile(ctx context.Context, key string) (string, []string, error) {
+	switch key {
+	case "a", "b", "u", "owner", "user", "test", "db", "conflict":
+		key = fixtureSubject
+	case "second":
+		key = secondSubject
+	case "partner":
+		key = partnerSubject
+	}
+	return d.Service.BasketProfile(ctx, key)
+}
+
+const secondSubject = "c1852839-2632-4e16-8543-f656073e110c"
+const partnerSubject = "e1879081-28c6-40b5-a8b8-52b4114aa01a"
+const fixtureSubject = "da152943-39a4-4a04-be30-71f4c27a07ec"
+
+func bindFixture(t *testing.T, db sqlite.DB, subject string) {
+	t.Helper()
+	err := db.CustomerTransaction(t.Context(), func(repo customer.Repository) error {
+		rows, err := repo.Find("Customer", "normalized", customer.Phone(testPhone))
+		if err != nil {
+			return err
+		}
+		if len(rows) != 1 {
+			t.Fatalf("fixture expected one record, found %d", len(rows))
+		}
+		rows[0]["subjectId"] = subject
+		rows[0]["profileOrigin"] = "self"
+		return repo.Save("Customer", rows[0])
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

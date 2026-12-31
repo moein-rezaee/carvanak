@@ -27,7 +27,7 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 	add := func(path string, h func(http.ResponseWriter, *http.Request, CustomerIdentity)) {
 		m.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
 			p, ok := verify(r)
-			if !ok || p.VerifiedPhone == "" {
+			if !ok || p.Subject == "" {
 				w.WriteHeader(401)
 				return
 			}
@@ -40,7 +40,7 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 			w.WriteHeader(404)
 			return
 		}
-		_, err := s.Customers.Execute(r.Context(), customer.Request{Kind: "Me", Action: "SetPrimary", Phone: p.VerifiedPhone, ID: id})
+		_, err := s.Customers.Execute(r.Context(), customer.Request{Kind: "Me", Subject: p.Subject, Action: "SetPrimary", Phone: p.VerifiedPhone, ID: id})
 		if err != nil {
 			var fault customer.Fault
 			if errors.As(err, &fault) {
@@ -99,7 +99,7 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 					fields[key] = v
 				}
 			}
-			_, e := s.Customers.Execute(r.Context(), customer.Request{Kind: "Me", Action: action, Phone: p.VerifiedPhone, Input: fields})
+			_, e := s.Customers.Execute(r.Context(), customer.Request{Kind: "Me", Subject: p.Subject, Action: action, Phone: p.VerifiedPhone, Input: fields})
 			if e != nil {
 				var f customer.Fault
 				if errors.As(e, &f) {
@@ -110,7 +110,7 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 				return
 			}
 			if verb == "POST" {
-				s.notify(r, p.VerifiedPhone, "profile", "حساب شما ایجاد شد.")
+				s.notify(r, p.Subject, "profile", "حساب شما ایجاد شد.")
 			}
 			w.WriteHeader(204)
 		})
@@ -125,12 +125,12 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 				w.WriteHeader(400)
 				return
 			}
-			list, on, e := s.Inbox.Notices(r.Context(), p.VerifiedPhone, page)
+			list, on, e := s.Inbox.Notices(r.Context(), p.Subject, page)
 			if e != nil {
 				w.WriteHeader(503)
 				return
 			}
-			channels, e := s.Inbox.Channels(r.Context(), p.VerifiedPhone)
+			channels, e := s.Inbox.Channels(r.Context(), p.Subject)
 			if e != nil {
 				w.WriteHeader(503)
 				return
@@ -146,7 +146,7 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 				w.WriteHeader(400)
 				return
 			}
-			if s.Inbox.SetInbox(r.Context(), p.VerifiedPhone, *in.Enabled) != nil {
+			if s.Inbox.SetInbox(r.Context(), p.Subject, *in.Enabled) != nil {
 				w.WriteHeader(503)
 				return
 			}
@@ -161,14 +161,14 @@ func (s Checkout) accountRoutes(m *http.ServeMux, verify CustomerVerifier) {
 				w.WriteHeader(400)
 				return
 			}
-			if s.Inbox.SetChannels(r.Context(), p.VerifiedPhone, notification.Channels{SMS: *in.SMS, Push: *in.Push}) != nil {
+			if s.Inbox.SetChannels(r.Context(), p.Subject, notification.Channels{SMS: *in.SMS, Push: *in.Push}) != nil {
 				w.WriteHeader(503)
 				return
 			}
 			w.WriteHeader(204)
 		})
 		add("PUT /checkout/api/inbox/{id}", func(w http.ResponseWriter, r *http.Request, p CustomerIdentity) {
-			ok, e := s.Inbox.ReadNotice(r.Context(), p.VerifiedPhone, r.PathValue("id"))
+			ok, e := s.Inbox.ReadNotice(r.Context(), p.Subject, r.PathValue("id"))
 			if e != nil {
 				w.WriteHeader(503)
 				return
@@ -224,7 +224,7 @@ func (s Checkout) topUp(w http.ResponseWriter, r *http.Request, p CustomerIdenti
 		w.WriteHeader(400)
 		return
 	}
-	id, _, e := s.Customers.BasketProfile(r.Context(), p.VerifiedPhone)
+	id, _, e := s.Customers.BasketProfile(r.Context(), p.Subject)
 	if e != nil {
 		w.WriteHeader(503)
 		return

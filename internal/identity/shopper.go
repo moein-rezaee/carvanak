@@ -12,6 +12,7 @@ import (
 )
 
 type ShopperStore interface {
+	ReplaceShopperPhone(context.Context, [32]byte, [32]byte, string, [32]byte) error
 	CustomerSessions
 	ReserveLogin(context.Context, string, string, [32]byte, int64) (bool, error)
 	FinishLogin(context.Context, string, [32]byte, bool) error
@@ -71,15 +72,44 @@ func (s Shopper) Request(c context.Context, phone, ip string) (string, error) {
 	return challenge, nil
 }
 func (s Shopper) Verify(c context.Context, phone, challenge, code string) (string, error) {
+	token, _, err := s.VerifyDevice(c, phone, challenge, code, "")
+	return token, err
+}
+func (s Shopper) VerifyDevice(c context.Context, phone, challenge, code, proof string) (string, string, error) {
 	if !mobile.MatchString(phone) || challenge == "" || len(code) != 6 {
-		return "", Invalid
+		return "", "", Invalid
 	}
 	ok, e := s.Store.ConsumeLogin(c, phone, sha256.Sum256([]byte(challenge+":"+code)), s.now())
 	if e != nil {
-		return "", e
+		return "", "", e
+	}
+	if !ok {
+		return "", "", Invalid
+	}
+	return issueShopper(c, s.Store, phone, proof)
+}
+
+// ChangePhone requires a live session, the current independent proof and
+// a fresh challenge for the new contact. It never adopts another account.
+func (s Shopper) ChangePhone(ctx context.Context, session, proof, phone, challenge, code string) (string, error) {
+	if session == "" || proof == "" || !mobile.MatchString(phone) || challenge == "" || len(code) != 6 {
+		return "", Invalid
+	}
+	hash := sha256.Sum256([]byte(session))
+	actor, err := s.Store.ShopperSession(ctx, hash, time.Now().Unix())
+	if err != nil || actor.Phone == phone {
+		return "", Invalid
+	}
+	ok, err := s.Store.ConsumeLogin(ctx, phone, sha256.Sum256([]byte(challenge+":"+code)), s.now())
+	if err != nil {
+		return "", err
 	}
 	if !ok {
 		return "", Invalid
 	}
-	return IssueVerified(c, s.Store, phone)
+	next := rand.Text()
+	if err = s.Store.ReplaceShopperPhone(ctx, hash, sha256.Sum256([]byte(proof)), phone, sha256.Sum256([]byte(next))); err != nil {
+		return "", err
+	}
+	return next, nil
 }

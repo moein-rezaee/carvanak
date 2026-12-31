@@ -86,11 +86,15 @@ func runCustomer(ctx context.Context, store customer.Store, v *plugins.Release, 
 			return err
 		}
 		var answer struct {
-			Data  json.RawMessage
-			Fault *customer.Fault
+			Binding string
+			Data    json.RawMessage
+			Fault   *customer.Fault
 		}
 		if json.Unmarshal(raw, &answer) != nil || answer.Data == nil {
 			return plugins.ErrInvalid
+		}
+		if (q.Kind == "Me" || q.Kind == "$port" && (q.Action == "basket" || q.Action == "names" || q.Action == "ticket" || q.Action == "order")) && answer.Binding != "subject-v1" {
+			return plugins.ErrForbidden
 		}
 		if answer.Fault != nil {
 			if answer.Fault.Status < 400 || answer.Fault.Status > 499 {
@@ -148,12 +152,12 @@ func (m ManagedCustomers) call(ctx context.Context, q customer.Request, out any)
 	}
 	return json.Unmarshal(raw, out)
 }
-func (m ManagedCustomers) BasketProfile(ctx context.Context, phone string) (string, []string, error) {
+func (m ManagedCustomers) BasketProfile(ctx context.Context, subject string) (string, []string, error) {
 	var r struct {
 		ID  string
 		IDs []string
 	}
-	err := m.call(ctx, customer.Request{Action: "basket", Phone: phone}, &r)
+	err := m.call(ctx, customer.Request{Action: "basket", Subject: subject}, &r)
 	return r.ID, r.IDs, err
 }
 func (m ManagedCustomers) DisplayNames(ctx context.Context, phones []string) (map[string]string, error) {
@@ -166,7 +170,7 @@ func (m ManagedCustomers) CustomerExists(ctx context.Context, id string) (bool, 
 	err := m.call(ctx, customer.Request{Action: "exists", ID: id}, &r)
 	return r, err
 }
-func (m ManagedCustomers) TicketPhone(ctx context.Context, id string) (string, error) {
+func (m ManagedCustomers) TicketSubject(ctx context.Context, id string) (string, error) {
 	var r string
 	err := m.call(ctx, customer.Request{Action: "ticket", ID: id}, &r)
 	return r, err

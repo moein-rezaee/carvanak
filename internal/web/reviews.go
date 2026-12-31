@@ -84,7 +84,7 @@ func reviewRoutes(m *http.ServeMux, verify CustomerVerifier, owner catalogAuthen
 				w.WriteHeader(401)
 				return
 			}
-			u := p.VerifiedPhone
+			u := p.Subject
 			id := r.PathValue("id")
 			if !products.valid(w, r, id) {
 				return

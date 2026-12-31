@@ -150,7 +150,7 @@ func TestExternalIntegration(t *testing.T) {
 		}
 		expected[order] = true
 	}
-	_, ids, e := b.Profiles.BasketProfile(ctx, testPhone)
+	_, ids, e := b.Profiles.BasketProfile(ctx, fixtureSubject)
 	if e != nil || len(ids) == 0 {
 		t.Fatal(e)
 	}

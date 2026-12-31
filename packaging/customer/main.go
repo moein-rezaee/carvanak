@@ -54,7 +54,7 @@ func main() {
 	if in.Method != "execute" {
 		os.Exit(1)
 	}
-	data, err := dispatch(context.Background(), customer.Service{Store: r, SeparateContacts: true}, in.Request)
+	data, err := dispatch(context.Background(), customer.Service{Store: r}, in.Request)
 	var fault *customer.Fault
 	if err != nil {
 		f, ok := err.(customer.Fault)
@@ -63,7 +63,7 @@ func main() {
 		}
 		fault = &f
 	}
-	if r.out.Encode(map[string]any{"result": map[string]any{"data": data, "fault": fault}}) != nil {
+	if r.out.Encode(map[string]any{"result": map[string]any{"data": data, "fault": fault, "binding": "subject-v1"}}) != nil {
 		os.Exit(1)
 	}
 }
@@ -74,14 +74,14 @@ func dispatch(ctx context.Context, s customer.Service, q customer.Request) (any,
 	}
 	switch q.Action {
 	case "basket":
-		id, ids, err := s.BasketProfile(ctx, q.Phone)
+		id, ids, err := s.BasketProfile(ctx, q.Subject)
 		return customer.Row{"id": id, "ids": ids}, err
 	case "names":
 		return s.DisplayNames(ctx, q.Values)
 	case "exists":
 		return s.CustomerExists(ctx, q.ID)
 	case "ticket":
-		return s.TicketPhone(ctx, q.ID)
+		return s.TicketSubject(ctx, q.ID)
 	case "order":
 		return s.ResolveOrderCustomer(ctx, q.Filters, q.Values)
 	}

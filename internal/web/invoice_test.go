@@ -24,7 +24,11 @@ func TestInvoiceRoutes(t *testing.T) {
 	s := invoice.Service{Store: d, Orders: bridge.Orders{Service: orders}, Customers: orders.Customers, Products: d}
 	scope, phone := "invoice.write", testPhone
 	h := WithInvoices(http.NotFoundHandler(), s, d, func(*http.Request) (CustomerIdentity, bool) {
-		return CustomerIdentity{VerifiedPhone: phone, Scopes: []string{scope}}, scope != ""
+		subject := ""
+		if phone != "" {
+			subject = "a"
+		}
+		return CustomerIdentity{Subject: subject, VerifiedPhone: phone, Scopes: []string{scope}}, scope != ""
 	}, nil)
 	call := func(method, path, body string, status int) map[string]any {
 		t.Helper()
@@ -199,6 +203,8 @@ func TestInvoiceReceipts(t *testing.T) {
 		t.Fatal("receipt mismatch")
 	}
 	standalone := r + `"phoneNumber":"` + testPhone + `","idempotencyKey":"same"}`
+	call("Receipt", standalone, "invoice.write", 400)
+	standalone = r + `"customerId":"customer","idempotencyKey":"same"}`
 	if call("Receipt", standalone, "invoice.write", 201) != call("Receipt", standalone, "invoice.write", 201) {
 		t.Fatal("duplicate standalone")
 	}

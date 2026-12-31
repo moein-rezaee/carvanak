@@ -33,12 +33,12 @@ func (s Service) priceCoupon(ctx context.Context, c *Cart, customer string, stri
 	c.Total = q.Net
 	return &discount.Use{Input: input, Quote: q}, nil
 }
-func (s Service) refreshCoupon(ctx context.Context, c *Cart, phone string, strict bool) error {
+func (s Service) refreshCoupon(ctx context.Context, c *Cart, subject string, strict bool) error {
 	if c.Coupon == nil || s.Coupons == nil {
 		c.totals()
 		return nil
 	}
-	customer, _, e := s.Profiles.BasketProfile(ctx, phone)
+	customer, _, e := s.Profiles.BasketProfile(ctx, subject)
 	if e != nil {
 		return e
 	}

@@ -93,7 +93,9 @@ func WithNotifications(next http.Handler, s n.Service, sessions identity.Store, 
 			if id, e := uuid.Parse(p.Subject); e == nil && id != uuid.Nil {
 				binding.User = &id
 			}
-			binding.Phone = p.VerifiedPhone
+			if auth != nil {
+				binding.Phone = p.VerifiedPhone
+			}
 			if binding.User == nil && binding.Phone == "" {
 				w.WriteHeader(403)
 				return

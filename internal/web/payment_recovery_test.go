@@ -10,7 +10,6 @@ import (
 	"strings"
 	"testing"
 
-	"carvanak/internal/customer"
 	"carvanak/internal/invoice"
 	"carvanak/internal/order"
 	"carvanak/internal/payment"
@@ -40,7 +39,7 @@ func (s interruptSettlement) Settle(ctx context.Context, o, i, p, r string, tota
 }
 
 func recoveryService(db sqlite.DB) *payment.Service {
-	customers := customer.Service{Store: db}
+	customers := fixtureDirectory(db)
 	orders := order.Service{Store: db, Products: db, Customers: customers}
 	billing := invoice.Service{Store: db, Orders: bridge.Orders{Service: orders}, Customers: customers, Products: db}
 	return &payment.Service{Store: db, Orders: bridge.Orders{Service: orders}, Billing: billing, Documents: db, Default: payment.Sep}

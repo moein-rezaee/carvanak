@@ -32,7 +32,7 @@ func TestTicketAPI(t *testing.T) {
 	alerts := new(ticketSpy)
 	s := ticketing.Service{Store: d, Orders: orders, Alerts: alerts}
 	h := WithTickets(http.NotFoundHandler(), s, d, b.Profiles, func(r *http.Request) (CustomerIdentity, bool) {
-		return CustomerIdentity{VerifiedPhone: testPhone}, r.Header.Get("Authorization") == "buyer"
+		return CustomerIdentity{Subject: "a", VerifiedPhone: testPhone}, r.Header.Get("Authorization") == "buyer"
 	}, nil)
 	seen := map[string]bool{}
 	call := func(who, path, body string, want int) map[string]any {

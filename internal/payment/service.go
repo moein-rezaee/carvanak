@@ -234,7 +234,7 @@ func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet
 				return empty, invalid
 			}
 			p.Invoice = ptr(id.String())
-			order, ok, err := s.Billing.PaymentTarget(ctx, *p.Invoice, phone, p.Amount)
+			order, ok, err := s.Billing.PaymentTarget(ctx, *p.Invoice, user, p.Amount)
 			if err != nil {
 				return empty, err
 			}
@@ -265,7 +265,7 @@ func (s *Service) Start(ctx context.Context, user, phone string, q Start, wallet
 			if !p.Amount.IsInteger() {
 				return empty, bad("InvalidAmount", "Amount must be in whole Rials.")
 			}
-			if e := s.Orders.CheckPayment(ctx, *p.Order, phone, p.Amount); e != nil {
+			if e := s.Orders.CheckPayment(ctx, *p.Order, user, p.Amount); e != nil {
 				return empty, e
 			}
 			if s.Billing != nil {
@@ -438,8 +438,8 @@ func (s *Service) complete(ctx context.Context, p *Record) error {
 	if e := s.Store.SavePayment(ctx, p); e != nil {
 		return e
 	}
-	if s.OnSettled != nil && p.Phone != "" {
-		s.OnSettled(ctx, p.Phone, p.Purpose == Wallet)
+	if s.OnSettled != nil && p.User != "" {
+		s.OnSettled(ctx, p.User, p.Purpose == Wallet)
 	}
 	return nil
 }

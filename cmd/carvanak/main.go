@@ -341,7 +341,7 @@ func main() {
 		order.Customers
 		invoice.Customers
 		DisplayNames(context.Context, []string) (map[string]string, error)
-		TicketPhone(context.Context, string) (string, error)
+		TicketSubject(context.Context, string) (string, error)
 		Execute(context.Context, customer.Request) (any, error)
 	} = customer.Service{Store: db}
 	if engine != nil {
@@ -483,7 +483,7 @@ func serve(ctx context.Context, addr string, handler http.Handler, config runtim
 
 type ticketAlerts struct {
 	profiles interface {
-		TicketPhone(context.Context, string) (string, error)
+		TicketSubject(context.Context, string) (string, error)
 	}
 	alerts notification.Service
 }
@@ -494,8 +494,8 @@ func (a ticketAlerts) TicketReply(ctx context.Context, id string, number int64) 
 	}
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	phone, e := a.profiles.TicketPhone(ctx, id)
-	if e != nil || a.alerts.TicketReply(ctx, phone, number) != nil {
+	subject, e := a.profiles.TicketSubject(ctx, id)
+	if e != nil || a.alerts.TicketReply(ctx, subject, number) != nil {
 		log.Print("ticket notification failed")
 	}
 }

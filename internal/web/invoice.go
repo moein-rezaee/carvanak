@@ -144,7 +144,7 @@ func WithInvoices(next http.Handler, s invoice.Service, sessions identity.Store,
 				}
 			}
 			if me {
-				customer, e := s.CustomerID(ctx, p.VerifiedPhone)
+				customer, e := s.CustomerID(ctx, p.Subject)
 				if e != nil {
 					fail(e)
 					return

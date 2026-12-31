@@ -23,7 +23,7 @@ func TestMediaLibrary(t *testing.T) {
 	d, b, _, orders := discountFixture(t)
 	ctx := t.Context()
 	if e := d.CustomerTransaction(ctx, func(r customer.Repository) error {
-		return r.Save("Customer", customer.Row{"id": "second", "normalized": customer.Phone("09122222222")})
+		return r.Save("Customer", customer.Row{"id": "second", "subjectId": secondSubject, "profileOrigin": "self", "normalized": customer.Phone("09122222222")})
 	}); e != nil {
 		t.Fatal(e)
 	}
@@ -41,9 +41,9 @@ func TestMediaLibrary(t *testing.T) {
 	MediaRoutes(mux, s, d, http.NotFoundHandler())
 	h := WithTickets(mux, ticketing.Service{Store: d, Orders: orders}, d, b.Profiles, func(r *http.Request) (CustomerIdentity, bool) {
 		if r.Header.Get("Authorization") == "second" {
-			return CustomerIdentity{VerifiedPhone: "09122222222"}, true
+			return CustomerIdentity{Subject: "second", VerifiedPhone: "09122222222"}, true
 		}
-		return CustomerIdentity{VerifiedPhone: testPhone}, r.Header.Get("Authorization") == "buyer"
+		return CustomerIdentity{Subject: "a", VerifiedPhone: testPhone}, r.Header.Get("Authorization") == "buyer"
 	}, nil, s)
 	call := func(who, method, path, body string, status int) *httptest.ResponseRecorder {
 		t.Helper()

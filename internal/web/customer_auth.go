@@ -16,11 +16,11 @@ func LocalCustomer(s identity.CustomerSessions) CustomerVerifier {
 		if !ok || !strings.EqualFold(scheme, "Bearer") || token == "" {
 			return CustomerIdentity{}, false
 		}
-		p, e := s.CustomerPhone(r.Context(), sha256.Sum256([]byte(token)), time.Now().Unix())
-		if e != nil || p == "" {
+		p, e := s.ShopperSession(r.Context(), sha256.Sum256([]byte(token)), time.Now().Unix())
+		if e != nil || p.Subject == "" || p.Phone == "" {
 			return CustomerIdentity{}, false
 		}
-		principal := CustomerIdentity{VerifiedPhone: p, Subject: p, Scopes: []string{"basket.self", "order.self", "payment.self", "invoice.self"}}
+		principal := CustomerIdentity{VerifiedPhone: p.Phone, Subject: p.Subject, Scopes: []string{"basket.self", "order.self", "payment.self", "invoice.self"}}
 		for _, route := range customerRoutes {
 			if route.Kind == "Me" {
 				principal.Permissions = append(principal.Permissions, route.Permission)
