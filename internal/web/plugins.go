@@ -189,6 +189,9 @@ func activePermissions(r *http.Request) map[string]bool {
 	return result
 }
 func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
+	return WithPluginProviders(next, e, partyref.Providers{Default: partyprovider.Local{Engine: e}})
+}
+func WithPluginProviders(next http.Handler, e *plugins.Engine, providers partyref.Providers) http.Handler {
 	if e == nil {
 		return next
 	}
@@ -218,7 +221,7 @@ func WithPlugins(next http.Handler, e *plugins.Engine) http.Handler {
 				loaded[id] = v
 			}
 		}
-		r = r.WithContext(context.WithValue(r.Context(), packageKey{}, loaded))
+		r = r.WithContext(context.WithValue(context.WithValue(r.Context(), createConfigKey{}, createConfig{state.Revision, providers}), packageKey{}, loaded))
 		for _, module := range off {
 			view = view.without(module)
 		}

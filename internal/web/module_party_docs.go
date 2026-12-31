@@ -36,5 +36,18 @@ func withReferenceAPI(raw []byte, module string) ([]byte, error) {
 	doc["paths"].(obj)[referenceRoot+module] = obj{
 		"post": op("ReadLinks", schema(obj{"profile": obj{"type": "boolean", "description": "برای دریافت مشخصات مؤثر فقط یک شناسه بفرستید. در قطعی، مشخصات محلی با degraded برمی‌گردد."}, "ids": obj{"type": "array", "maxItems": 200, "items": uuid}}, "ids"), schema(obj{"profile": profile, "provider": source, "available": obj{"type": "boolean"}, "references": obj{"type": "array", "items": ref}}, "provider", "available", "references")),
 		"put":  op("ChangeLink", schema(obj{"id": uuid, "partyId": party, "requestId": obj{"type": "string", "format": "uuid", "description": "برای هر تغییر شناسهٔ تازه بسازید و در تکرار همان درخواست آن را حفظ کنید."}, "expectedVersion": version}, "id", "partyId", "requestId", "expectedVersion"), ref)}
+	for _, entry := range doc["paths"].(obj) {
+		methods, _ := entry.(obj)
+		create, _ := methods["post"].(obj)
+		switch create["operationId"] {
+		case "create-panel-member", "customer_post_v1_api_LegalCustomer", "customer_post_v1_api_RealCustomer":
+			params, _ := create["parameters"].([]any)
+			create["parameters"] = append(params, obj{"name": "X-Carvanak-Party", "in": "header", "description": "فقط مالک. auto برای ایجاد خودکار با مرجع فعال یا ثبت محلی در نبود آن. برای پیوند موجود شناسهٔ شخص را بفرستید.", "schema": obj{"type": "string", "example": "auto"}}, obj{"name": "Idempotency-Key", "in": "header", "schema": uuid, "description": "همراه انتخاب مرجع الزامی است. برای تکرار همان درخواست در همان نشست، شناسه را ثابت نگه دارید."})
+			responses, _ := create["responses"].(obj)
+			if responses != nil && responses["204"] == nil {
+				responses["204"] = obj{"description": "تکرار موفق بدون بدنه. شناسه در X-Record-ID است."}
+			}
+		}
+	}
 	return json.Marshal(doc)
 }

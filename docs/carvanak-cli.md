@@ -149,3 +149,5 @@ Each x-record-mode operation must have a matching method and route in the runtim
 ### Optional Party profiles
 
 Run `carvanak refs audit` before signing. Every registered record adapter must match a capability in internal/web/packages.json and vice versa. A mandatory Party dependency, unsupported fallback, duplicate or unknown kinds fail validation. Run TestShopAndModuleSelection, TestSignedPartyReferences and the two-shop browser suite with CARVANAK_UI_CHECK=1. The signed integration tests require the ZIP fixtures produced by packaging/check-cli.sh.
+
+The --party browser suite also runs party-create-check.cjs. It checks owner creation with a single submit, an existing person, legal entities, local fallback, replay and conflicting changes. TestSignedPartyReferences injects a link failure and checks rollback before retry.

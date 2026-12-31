@@ -70,3 +70,10 @@ export function partyAdapter(module, record, version) {
     },
   };
 }
+
+export function creationHeaders(draft) {
+  return {
+    "Idempotency-Key": draft.requestId,
+    "X-Carvanak-Party": draft.partyId || "auto",
+  };
+}

@@ -1,7 +1,7 @@
 <script setup>
 import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
-import { loadReferences } from "../../../ui/partyReference.js";
+import { creationHeaders, loadReferences } from "../../../ui/partyReference.js";
 import { ref, computed, nextTick, watch } from "vue";
 import ui from "catalog:customer";
 import Button from "../../../ui/Button.vue";
@@ -81,7 +81,7 @@ async function show(row) {
   const type = row?.customerType || available[0]?.value;
   if (!can(type, row ? "update" : "create")) return;
   const item = row?.source || {};
-  draft.value = { reference: row?.reference, type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
+  draft.value = { requestId:crypto.randomUUID(), reference: row?.reference, type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
     companyName: item.companyName || "", economicCode: item.economicCode || "",
     nationalId: item.nationalId || "", phoneNumber: "", email: item.email || "",
     birthDate: item.birthDate?.slice(0,10) || "", originalBirth: item.birthDate,
@@ -137,7 +137,7 @@ async function save() {
   saving.value = true;
   try {
     const response = await fetch("/v1/api/" + resource[d.type] + (d.id ? "/" + encodeURIComponent(d.id) : ""), {
-      method: d.id ? "PUT" : "POST", headers: { "Content-Type":"application/json", "X-Carvanak":"1" },
+      method: d.id ? "PUT" : "POST", headers: { "Content-Type":"application/json", "X-Carvanak":"1", ...(!d.id && grants.has("owner") ? creationHeaders(d) : {}) },
       body: JSON.stringify(data),
     });
     await checkResponse(response);
@@ -190,7 +190,7 @@ async function save() {
       <Field v-model="draft.email" :label="ui.email" dir="ltr" type="email" maxlength="254" :error="errors.email" />
       <div v-if="categories.length || loading"><ComboBox v-model="draft.categoryId" :options="categories"
         :label="ui.category" show-label :grouped="false" :loading="loading" clearable /></div>
-      <PartyHint v-if="!draft.id && grants.has('owner')" />
+      <PartyHint module="customer" :kind="real?'person':'organization'" v-model="draft.partyId" v-if="!draft.id && grants.has('owner')" />
       <PartyField v-if="draft.id && (draft.reference?.available || draft.reference?.partyId)" :key="draft.id" module="customer" :record="draft.id" :current="draft.reference" :kind="real ? 'person' : 'organization'" @changed="loader = (...args) => load(...args)" />
     </form>
     <template #footer><PopupAction intent="save" type="submit" form="customer-editor" :busy="saving" /></template>

@@ -164,6 +164,22 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 				return
 			}
 		}
+		if method == "POST" && (q.Kind == "RealCustomer" || q.Kind == "LegalCustomer") && r.Header.Get("X-Carvanak-Party") != "" {
+			managed, ok := s.(ManagedCustomers)
+			if !ok {
+				customerProblem(w, r, 503)
+				return
+			}
+			kind, name := "person", strings.TrimSpace(q.Input.Text("firstName")+" "+q.Input.Text("lastName"))
+			if q.Kind == "LegalCustomer" {
+				kind, name = "organization", q.Input.Text("companyName")
+			}
+			ctx, proceed := PrepareCreation(w, r, managed.Store, "customer", kind, name, q.Input)
+			if !proceed {
+				return
+			}
+			r = r.WithContext(ctx)
+		}
 		data, e := s.Execute(r.Context(), q)
 		if e != nil {
 			f, ok := e.(customer.Fault)

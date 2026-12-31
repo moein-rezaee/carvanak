@@ -61,6 +61,9 @@ func (c customers) Save(k string, r customer.Row) error {
 		return e
 	}
 	_, e = c.tx.ExecContext(c.ctx, "INSERT INTO "+tables[k]+"(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", r.Text("id"), string(b))
+	if e == nil && k == "Customer" {
+		return finishCreation(c.ctx, c.tx, "customer", r.Text("id"))
+	}
 	return e
 }
 func (c customers) Delete(k, id string) error {

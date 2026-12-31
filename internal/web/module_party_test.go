@@ -97,6 +97,43 @@ func TestSignedPartyReferences(t *testing.T) {
 		check(err)
 		call(owner, "PUT", path, change, 404)
 		call(owner, "POST", "/api/v1/extensions/party/create", `{"id":"`+party+`","kind":"person","officialName":"`+shop+`"}`, 200)
+		// Fail after the domain row, receipt and Party document have all been staged.
+		key := uuid.NewString()
+		createCompany := func() int {
+			req := httptest.NewRequest("POST", "/v1/api/LegalCustomer", strings.NewReader(`{"companyName":"شرکت آزمایش"}`))
+			req.Header.Set("X-Carvanak", "1")
+			req.Header.Set("Idempotency-Key", key)
+			req.Header.Set("X-Carvanak-Party", "auto")
+			req.Header.Set("Content-Type", "application/json")
+			req.AddCookie(&http.Cookie{Name: "carvanak", Value: owner})
+			res := httptest.NewRecorder()
+			api.ServeHTTP(res, req)
+			return res.Code
+		}
+		counts := func() (v [4]int) {
+			check(db.QueryRow("SELECT (SELECT count(*) FROM customer_customers),(SELECT count(*) FROM core_plugin_data),(SELECT count(*) FROM module_party_events),(SELECT count(*) FROM module_create_receipts)").Scan(&v[0], &v[1], &v[2], &v[3]))
+			return
+		}
+		before := counts()
+		_, err = db.Exec("CREATE TRIGGER reject_test_link BEFORE INSERT ON module_party_events BEGIN SELECT RAISE(ABORT,'test failure'); END")
+		check(err)
+		if code := createCompany(); code < 400 || counts() != before {
+			t.Fatal("partial save", code, before, counts())
+		}
+		_, err = db.Exec("DROP TRIGGER reject_test_link")
+		check(err)
+		if code := createCompany(); code != 201 {
+			t.Fatal("retry failed", code)
+		}
+		after := counts()
+		for i, n := range before {
+			if after[i] != n+1 {
+				t.Fatal("incomplete save", before, after)
+			}
+		}
+		if code := createCompany(); code != 204 || counts() != after {
+			t.Fatal("duplicate save", code)
+		}
 		if otherOwner != "" {
 			call(otherOwner, "POST", path, lookup, 401)
 			call(owner, "PUT", path, strings.Replace(change, record.ID, otherID, 1), 409)

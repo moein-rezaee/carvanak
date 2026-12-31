@@ -57,6 +57,17 @@ module.exports = async ({browser,launch,credentials,dir}) => {
     await call(staff,"/login","POST",{email,password},204);
     for(const phase of ["absent","active","disabled","restored"]){
       console.log("shop",shop+1,phase);
+      const createCompany = page => page.request.post("/v1/api/LegalCustomer", {
+        headers:{...headers,"X-Carvanak-Party":"auto","Idempotency-Key":randomUUID()},
+        data:{companyName:"شرکت نمونه"}
+      });
+      assert.equal((await createCompany(staff)).status(),403);
+      if(phase==="absent"){
+        const res=await createCompany(owner);
+        assert.equal(res.status(),201);
+        const info=await post(refs+"customer",{ids:[(await res.json()).id],profile:true});
+        assert.equal(info.profile.source,"local");
+      }
       if(phase==="active"){
         await install("party");
         await post(party+"read",{id:shared},404);
@@ -159,6 +170,11 @@ module.exports = async ({browser,launch,credentials,dir}) => {
       await owner.unroute("**"+path);
       assert.equal((await post(path,{ids:[id]})).references[0].partyId,shared);
     }
+    for(const online of [true,false]){
+      if(!online)await toggle("disable");
+      await require("./party-create-check.cjs")({owner,post,users,customers,refs,shop,online,dir});
+    }
+    await toggle("enable");
     assert.deepEqual(errors,[]);
     await staff.close();
     if(foreign) await foreign.owner.close();

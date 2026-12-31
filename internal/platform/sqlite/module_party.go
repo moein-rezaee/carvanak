@@ -8,7 +8,7 @@ import (
 )
 
 func referenceSchema(tx *sql.Tx) error {
-	_, err := tx.Exec(` CREATE TABLE IF NOT EXISTS module_party_events(module TEXT NOT NULL,record TEXT NOT NULL,party TEXT NOT NULL,version INTEGER NOT NULL,request TEXT NOT NULL UNIQUE,actor TEXT NOT NULL,created INTEGER NOT NULL DEFAULT(unixepoch()),PRIMARY KEY(module,record,version));`)
+	_, err := tx.Exec(` CREATE TABLE IF NOT EXISTS module_create_receipts(request TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,record TEXT NOT NULL); CREATE TABLE IF NOT EXISTS module_party_events(module TEXT NOT NULL,record TEXT NOT NULL,party TEXT NOT NULL,version INTEGER NOT NULL,request TEXT NOT NULL UNIQUE,actor TEXT NOT NULL,created INTEGER NOT NULL DEFAULT(unixepoch()),PRIMARY KEY(module,record,version));`)
 	return err
 }
 

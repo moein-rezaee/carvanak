@@ -12,6 +12,7 @@ const props = defineProps({
   kind: { type: String, required: true },
   current: Object,
   readonly: Boolean,
+  draft: Boolean,
   size: { type: Number, default: 5 },
 });
 const emit = defineEmits(["changed", "failure"]);
@@ -183,7 +184,7 @@ function link(item) {
       >
     </div>
     <Notice
-      v-if="help"
+      v-if="help && !draft"
       :key="!!ready"
       dismissible
       :tone="ready ? 'info' : 'warning'"
@@ -242,7 +243,7 @@ function link(item) {
           >{{ selected ? "قطع پیوند" : "اتصال به شخص" }}</PopupAction
         >
         <PopupAction
-          v-if="candidate"
+          v-if="candidate && !draft"
           type="button"
           intent="cancel"
           :disabled="busy"
@@ -269,7 +270,7 @@ function link(item) {
       >
       <div v-for="item in rows" :key="item.id" class="party-line">
         <bdi>{{ item.officialName }}</bdi
-        ><PopupAction type="button" intent="view" @click="candidate = item"
+        ><PopupAction type="button" intent="view" @click="candidate = item; if (draft) emit('changed', item)"
           >انتخاب</PopupAction
         >
       </div>

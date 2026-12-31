@@ -223,7 +223,11 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 			err = store.RemovePanelPortrait(r.Context(), a)
 		case plan.Port == "register" && action == "create":
 			newUser.FirstName, newUser.LastName, newUser.Phone, newUser.Email = plan.FirstName, plan.LastName, plan.Phone, plan.Email
-			err = identity.AddPanelMember(r.Context(), store, newUser)
+			ctx, proceed := web.PrepareCreation(w, r, store, "users", "person", newUser.FirstName+" "+newUser.LastName, newUser)
+			if !proceed {
+				return
+			}
+			err = identity.AddPanelMember(ctx, store, newUser)
 		case plan.Port == "owner.profile" && action == "profile" && !removeOnly && a.ID == "owner":
 			a.Name, a.Phone = plan.Name, plan.Phone
 			if !identity.ValidatePanelCard(&a) {

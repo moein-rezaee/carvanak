@@ -217,6 +217,11 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 			return e
 		}
 	}
+	if name != "" && m.Active {
+		if err := finishCreation(c, tx, "users", m.ID); err != nil {
+			return err
+		}
+	}
 	return commitMemberChange(c, tx, m.ID)
 }
 

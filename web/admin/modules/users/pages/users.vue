@@ -1,7 +1,7 @@
 <script setup>
 import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
-import { loadReferences } from "../../../ui/partyReference.js";
+import { creationHeaders, loadReferences } from "../../../ui/partyReference.js";
 import ui from "catalog:users";
 import { operations as intents } from "../../../ui/lab/semantics.js";
 import { computed, ref, watch } from "vue";
@@ -141,6 +141,7 @@ async function show(row, op = "details") {
   showRoleHelp.value = true;
   action.value = op;
   profile.value = {
+    requestId: crypto.randomUUID(),
     name: "",
     phone: "",
     email: "",
@@ -316,7 +317,7 @@ async function save() {
         : api + "/" + encodeURIComponent(id) + (edit ? "" : "/" + action.value),
       {
         method: edit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json", "X-Carvanak": "1" },
+        headers: { "Content-Type": "application/json", "X-Carvanak": "1", ...(create && !delegated ? creationHeaders(profile.value) : {}) },
         body: JSON.stringify(data),
       },
     );
@@ -526,7 +527,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           >
         </div>
 
-        <PartyHint v-if="action === 'create' && !delegated" />
+
         <PartyField v-if="['details','profile'].includes(action) && (profile.reference?.available || profile.reference?.partyId)" :key="profile.id" module="users" :record="profile.id" :current="profile.reference" kind="person" :readonly="action === 'details'" @changed="loader = (...args) => load(...args)" />
         <dl v-if="action === 'details'" class="profile-facts">
           <dt>{{ t("ایمیل ورود", "Sign-in email") }}</dt>
@@ -576,6 +577,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           dir="ltr"
           autocomplete="tel"
         />
+        <PartyHint v-if="!delegated" module="users" kind="person" v-model="profile.partyId" />
       </template>
       <template v-else
         ><bdi>{{ profile.name || profile.email }}</bdi
