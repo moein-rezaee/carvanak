@@ -667,7 +667,7 @@ async function load({ page, size, search, sort, filters }, signal) {
         </div>
       </template>
 
-      <div v-if="action !== 'details'" class="profile-actions">
+      <div v-if="action !== 'details'" class="dialog-actions">
         <PopupAction
           v-if="['create','profile'].includes(action)"
           intent="save" type="submit" :busy="saving"
@@ -682,7 +682,7 @@ async function load({ page, size, search, sort, filters }, signal) {
       v-model="confirmRemoval"
       :title="t('تصویر نمایه حذف شود؟', 'Remove profile photo?')"
     >
-      <div class="remove-actions">
+      <div class="dialog-actions">
         <PopupAction intent="delete" :busy="saving" @click="removePhoto">{{ t("حذف", "Delete") }}</PopupAction>
       </div>
     </Overlay></Overlay
@@ -704,11 +704,6 @@ async function load({ page, size, search, sort, filters }, signal) {
   align-self: start;
   margin-inline-start: auto;
   cursor: pointer;
-}
-.remove-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
 }
 .portrait-upload {
   position: relative;
@@ -738,11 +733,6 @@ async function load({ page, size, search, sort, filters }, signal) {
   display: grid;
   gap: 16px;
   margin: 0;
-}
-.profile-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
 }
 .users-directory {
   margin-block-start: 16px;

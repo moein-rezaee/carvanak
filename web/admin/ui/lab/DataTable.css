@@ -20,5 +20,5 @@
 @media (prefers-reduced-motion:no-preference) {
   .lab-positions .position-move {transition:transform 180ms ease-out}
 }
-.lab-layout .layout-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.lab-layout .layout-actions {display:flex;align-items:center;justify-content:right;gap:8px}
 .lab-layout .lab-position > button {padding-inline:8px;font:inherit}

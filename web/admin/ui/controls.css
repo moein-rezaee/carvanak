@@ -486,7 +486,7 @@ body .ck-search > input[type="search"]:focus {
 .confirm-buttons,.place-actions,.place-path,.ck-overlay .between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ck-overlay .between{justify-content:space-between}
 .ck-overlay .between .icon{width:40px;height:40px;background:var(--soft);color:var(--ink)}
-.confirm-buttons{justify-content:flex-end}
+.confirm-buttons{justify-content:right}
 .confirm-buttons .ck-button,.place-actions .ck-button{width:auto}
 .confirm-action p{overflow-wrap:anywhere;line-height:1.9;margin-block:16px}
 .ck-button[data-tone=danger]{background:var(--danger);color:white}

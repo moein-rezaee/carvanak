@@ -1025,7 +1025,7 @@ async function run() {
       assert.equal(await dialog.locator(".profile-summary img").count(), 1);
       if (mode === "dark") {
         await dialog.getByRole("button", { name: "حذف تصویر" }).click();
-        await p.locator(".remove-actions button").click();
+        await p.getByRole("dialog", { name: "تصویر نمایه حذف شود؟" }).getByRole("button", { name: "حذف", exact: true }).click();
         await p.locator(".remove-photo").waitFor({ state: "hidden" });
         assert.ok(!(await list()).rows[0].thumbnail);
       }

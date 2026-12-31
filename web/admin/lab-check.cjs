@@ -1381,6 +1381,12 @@ async function run() {
                   await find(".lab-dialog .dialog-actions button").count(),
                   foot && (mask & 16) ? (head && (mask & 4) ? 1 : 2) : 0,
                 );
+                if (foot && (mask & 16)) {
+                  const gap = await find(".dialog-actions").evaluate(row =>
+                    row.getBoundingClientRect().right - Math.max(...Array.from(row.querySelectorAll("button"), b => b.getBoundingClientRect().right))
+                  );
+                  assert.ok(Math.abs(gap) <= 1, "dialog actions should align right");
+                }
                 await page.keyboard.press("Escape");
                 await find(".lab-dialog").waitFor({ state: "hidden" });
               }
