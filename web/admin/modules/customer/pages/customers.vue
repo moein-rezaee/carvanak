@@ -1,4 +1,5 @@
 <script setup>
+import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
 import { loadReferences } from "../../../ui/partyReference.js";
 import { ref, computed, nextTick, watch } from "vue";
@@ -189,7 +190,7 @@ async function save() {
       <Field v-model="draft.email" :label="ui.email" dir="ltr" type="email" maxlength="254" :error="errors.email" />
       <div v-if="categories.length || loading"><ComboBox v-model="draft.categoryId" :options="categories"
         :label="ui.category" show-label :grouped="false" :loading="loading" clearable /></div>
-      <small v-if="!draft.id && grants.has('owner')">اگر Party فعال باشد، پس از ایجاد مشتری می‌توانید در ویرایش او را به شخص موجود وصل کنید.</small>
+      <PartyHint v-if="!draft.id && grants.has('owner')" />
       <PartyField v-if="draft.id && (draft.reference?.available || draft.reference?.partyId)" :key="draft.id" module="customer" :record="draft.id" :current="draft.reference" :kind="real ? 'person' : 'organization'" @changed="loader = (...args) => load(...args)" />
     </form>
     <template #footer><PopupAction intent="save" type="submit" form="customer-editor" :busy="saving" /></template>

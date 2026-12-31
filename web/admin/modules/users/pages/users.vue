@@ -1,4 +1,5 @@
 <script setup>
+import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
 import { loadReferences } from "../../../ui/partyReference.js";
 import ui from "catalog:users";
@@ -525,7 +526,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           >
         </div>
 
-        <small v-if="action === 'create' && !delegated">اگر Party فعال باشد، پس از ایجاد کاربر می‌توانید در ویرایش او را به شخص موجود وصل کنید.</small>
+        <PartyHint v-if="action === 'create' && !delegated" />
         <PartyField v-if="['details','profile'].includes(action) && (profile.reference?.available || profile.reference?.partyId)" :key="profile.id" module="users" :record="profile.id" :current="profile.reference" kind="person" :readonly="action === 'details'" @changed="loader = (...args) => load(...args)" />
         <dl v-if="action === 'details'" class="profile-facts">
           <dt>{{ t("ایمیل ورود", "Sign-in email") }}</dt>

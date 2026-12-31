@@ -236,5 +236,6 @@
 - [x] PARTY-PORT-01 و PARTY-ROUTE-01 · جداسازی خواندن داده، ثبت مشترک مسیر و Scalar، آزمون ارائه‌دهندهٔ جایگزین TestSignedPartyReferences، آزمون مرورگر دو فروشگاه با --party
 - [x] Tools First · refs audit و TestReferenceAudit در check-cli.sh، کنترل هنگام اعتبارسنجی و ساخت و انتشار بسته
 - [x] قرارداد اشخاص، جست‌وجو، شمارش پیوندها، حذف محافظت‌شده و Scalar در دو فروشگاه آزمایشی
-- [ ] فرم مشترک و رفع PARTY-LOOKUP-01، PARTY-CLIENT-01 و PARTY-TIP-01 با تأیید جدا
+- [x] کنترل مشترک اشخاص در آزمایشگاه و رفع PARTY-LOOKUP-01، PARTY-CLIENT-01 و PARTY-TIP-01 در کد و آزمون
+- [ ] صفحه مدیریت اشخاص پس از تأیید مستقل
 - [ ] ادامهٔ مشتریان

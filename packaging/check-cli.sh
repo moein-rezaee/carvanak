@@ -71,6 +71,8 @@ test ! -e "$work/invalid.zip"
 CARVANAK_REQUIRE_HOT_SWAP=1 CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSigned(PluginPermissions|CustomerLifecycle)$'
 echo "CLI acceptance passed"
 if [ "${CARVANAK_UI_CHECK:-0}" = 1 ]; then
+  (cd web/admin && npm run lab)
+  node web/admin/party-control-check.cjs
   go build -o "$work/server" ./cmd/carvanak
   CARVANAK_TEST_PACKAGES="$work" CARVANAK_TEST_PUBLIC_KEY="$work/users.pub" \
     node web/admin/plugins-check.cjs "$work/server" --access --multi

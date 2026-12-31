@@ -59,13 +59,13 @@ async function run() {
       await find("aside nav h3 button[aria-expanded=true]").count(),
       1,
     );
-    assert.equal(new Set(ids).size, 39);
+    assert.equal(new Set(ids).size, 40);
     assert.deepEqual(byGroup.slice(-2), [
       ["login", "signup", "otp"],
       ["403", "404", "500", "503", "development"],
     ]);
     console.log(ids);
-    assert.ok(ids.length === 39);
+    assert.ok(ids.length === 40);
     for (const width of [1440, 1100]) {
       await page.setViewportSize({ width, height: 900 });
       for (const dark of [false, true]) {

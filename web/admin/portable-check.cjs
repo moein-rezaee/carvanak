@@ -23,12 +23,13 @@ async function run() {
     root + "/main.js",
     `
  import {createApp,h,ref} from "vue"
- import {ControlProvider,DataTable,Button,Pagination,ComboBox,Glyph} from "@carvanak/controls"
+ import {ControlProvider,PartyControl,DataTable,Button,Pagination,ComboBox,Glyph} from "@carvanak/controls"
  createApp({setup(){
  return ()=>[false,true].map(dark=>h(ControlProvider,{dark},()=>[
  h(Button,{tone:"info",variant:"soft"},{default:()=>"راهنما",icon:()=>h(Glyph,{name:"info"})}),
  h(ComboBox,{options:["یک","دو"],label:"گزینه‌ها"}),
  h(Pagination,{total:8,modelValue:1}),
+ h(PartyControl,{kind:"person",provider:{list:async()=>({total:1,items:[{id:"sample",kind:"person",officialName:"مرجع جایگزین"}]}),link:async()=>{}}}),
  h(DataTable,{sizes:dark?[5,10]:[10,25],columns:[{key:"name",label:"نام",width:160}],rows:Array.from({length:12},(_,i)=>({id:i+1,name:"رکورد "+(i+1)}))})
  ]))
  }}).mount("#consumer")
@@ -51,6 +52,7 @@ async function run() {
     p.setDefaultTimeout(4000);
     p.on("pageerror", (err) => console.error(err));
     await p.goto(server.resolvedUrls.local[0]);
+    await p.getByText("مرجع جایگزین").nth(1).waitFor();
     assert.notEqual(
       await p.locator("#outside").evaluate((e) => getComputedStyle(e).display),
       "inline-flex",

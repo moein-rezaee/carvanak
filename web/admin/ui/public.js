@@ -52,3 +52,4 @@ export {
   DropdownMenuPortal,
   TooltipPortal,
 } from "reka-ui";
+export { default as PartyControl } from "./lab/PartyControl.vue";

@@ -48,6 +48,7 @@ import Insights from "./lab/Insights.vue";
 import LocationDemo from "./lab/LocationDemo.vue";
 import Community from "./lab/Community.vue";
 import MediaDesk from "./lab/MediaDesk.vue";
+import PartyDemo from "./lab/PartyDemo.vue";
 import TicketChat from "./lab/TicketChat.vue";
 import OtpPreview from "./lab/OtpPreview.vue";
 import AuthPages from "./lab/AuthPages.vue";
@@ -275,6 +276,7 @@ async function copy() {
               :key="current.id + rev"
               :id="current.id"
             />
+            <PartyDemo v-else-if="current.id==='party'" :key="rev"/>
             <TicketChat preview v-model:clients="exampleData.clients"
               v-else-if="['ticket'].includes(current.id)"
               :key="current.id + rev"
