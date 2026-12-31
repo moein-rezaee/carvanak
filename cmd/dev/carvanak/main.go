@@ -26,6 +26,7 @@ carvanak plugin pack DIR KEY.seed OUT.zip
 carvanak plugin update DIR KEY.seed SITE_DIRECTORY
 carvanak plugin upgrade DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
+carvanak fields ownership
 carvanak fields scan|inventory|report|audit|strict DIR
 carvanak refs audit
 carvanak refs preview PORT MODULE [--status STATUS] [--kind KIND] [--party UUID] [--id UUID] [--compare] [AFTER_UUID]
@@ -77,6 +78,9 @@ func run(ctx context.Context, args []string) error {
 	if len(args) == 2 && args[0] == "keygen" {
 		_, e := plugindev.Seed(args[1], true)
 		return e
+	}
+	if len(args) == 2 && args[0] == "fields" && args[1] == "ownership" {
+		return auditOwnership(os.Stdout)
 	}
 	if len(args) < 3 {
 		return errors.New(usage)

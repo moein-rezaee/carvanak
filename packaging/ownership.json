@@ -1,0 +1,881 @@
+{
+  "Version": 1,
+  "Packages": [
+    "party",
+    "users",
+    "customer"
+  ],
+  "Rules": [
+    {
+      "Domain": "transport",
+      "Owner": "Platform",
+      "Mode": "protocol",
+      "Read": "protocol",
+      "Write": "none",
+      "Consumers": [
+        "party",
+        "users",
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "party",
+          "Current": "Platform",
+          "Fields": [
+            "Problem.detail",
+            "Problem.errorCode",
+            "Problem.instance",
+            "Problem.messageFa",
+            "Problem.status",
+            "Problem.title",
+            "Problem.traceId",
+            "Problem.type",
+            "Transport.X-Carvanak"
+          ]
+        },
+        {
+          "Package": "users",
+          "Current": "Platform",
+          "Fields": [
+            "Problem.detail",
+            "Problem.errorCode",
+            "Problem.instance",
+            "Problem.messageFa",
+            "Problem.status",
+            "Problem.title",
+            "Problem.traceId",
+            "Problem.type",
+            "Transport.Idempotency-Key",
+            "Transport.X-Carvanak",
+            "Transport.X-Carvanak-Party"
+          ]
+        },
+        {
+          "Package": "customer",
+          "Current": "Platform",
+          "Fields": [
+            "Problem.detail",
+            "Problem.errorCode",
+            "Problem.errors",
+            "Problem.instance",
+            "Problem.message",
+            "Problem.messageFa",
+            "Problem.status",
+            "Problem.title",
+            "Problem.traceId",
+            "Problem.type",
+            "Transport.Idempotency-Key",
+            "Transport.X-Carvanak",
+            "Transport.X-Carvanak-Party"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "party.record",
+      "Owner": "party",
+      "Mode": "local",
+      "Read": "party.record.read",
+      "Write": "party.record.write",
+      "Consumers": [
+        "party"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "party",
+          "Current": "party",
+          "Fields": [
+            "Party.count",
+            "Party.deleted",
+            "Party.direction",
+            "Party.expectedVersion",
+            "Party.id",
+            "Party.items",
+            "Party.page",
+            "Party.search",
+            "Party.size",
+            "Party.sort",
+            "Party.total",
+            "Party.version"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "party.identity",
+      "Owner": "party",
+      "Mode": "shared",
+      "Read": "party.identity.read",
+      "Write": "party.identity.write",
+      "Consumers": [
+        "party",
+        "users",
+        "customer"
+      ],
+      "Planned": [
+        "Party.firstName",
+        "Party.lastName",
+        "Party.birthDate",
+        "Party.companyName"
+      ],
+      "Bindings": [
+        {
+          "Package": "party",
+          "Current": "party",
+          "Fields": [
+            "Party.kind",
+            "Party.officialName"
+          ]
+        },
+        {
+          "Package": "users",
+          "Current": "partyref",
+          "Fields": [
+            "Link.kind",
+            "Link.officialName",
+            "Reconciliation.kind",
+            "Reconciliation.officialName",
+            "Reconciliation.partyKind"
+          ]
+        },
+        {
+          "Package": "users",
+          "Current": "IAM",
+          "Fields": [
+            "Member.firstName",
+            "Member.lastName"
+          ]
+        },
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Customer.birthDate",
+            "Customer.companyName",
+            "Customer.firstName",
+            "Customer.lastName",
+            "LegalCustomer.companyName",
+            "Me.birthDate",
+            "Me.companyName",
+            "Me.firstName",
+            "Me.lastName",
+            "RealCustomer.birthDate",
+            "RealCustomer.firstName",
+            "RealCustomer.lastName"
+          ]
+        },
+        {
+          "Package": "customer",
+          "Current": "partyref",
+          "Fields": [
+            "Link.kind",
+            "Link.officialName",
+            "Reconciliation.kind",
+            "Reconciliation.officialName",
+            "Reconciliation.partyKind"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "party.identifiers",
+      "Owner": "party",
+      "Mode": "shared",
+      "Read": "party.sensitive.read",
+      "Write": "party.sensitive.write",
+      "Consumers": [
+        "party",
+        "customer"
+      ],
+      "Planned": [
+        "Party.nationalId",
+        "Party.organizationId",
+        "Party.registrationNumber",
+        "Party.incorporationDate",
+        "Party.economicCode"
+      ],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Customer.economicCode",
+            "Customer.nationalId",
+            "LegalCustomer.economicCode",
+            "Me.economicCode",
+            "Me.nationalId",
+            "RealCustomer.nationalId"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "party.contacts",
+      "Owner": "party",
+      "Mode": "shared",
+      "Read": "party.contact.read",
+      "Write": "party.contact.write",
+      "Consumers": [
+        "party",
+        "users",
+        "customer"
+      ],
+      "Planned": [
+        "Party.contactEmail",
+        "Party.phones",
+        "Party.primaryPhoneId",
+        "Party.addresses",
+        "Party.primaryAddressId"
+      ],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Customer.email",
+            "LegalCustomer.email",
+            "Me.email",
+            "RealCustomer.email"
+          ]
+        },
+        {
+          "Package": "users",
+          "Current": "IAM",
+          "Fields": [
+            "Member.phone"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "party.image",
+      "Owner": "party",
+      "Mode": "shared",
+      "Read": "party.image.read",
+      "Write": "party.image.write",
+      "Consumers": [
+        "party",
+        "users",
+        "customer"
+      ],
+      "Planned": [
+        "Party.portrait"
+      ],
+      "Bindings": []
+    },
+    {
+      "Domain": "panel.profile",
+      "Owner": "users",
+      "Mode": "local",
+      "Read": "users.profile.read",
+      "Write": "users.profile.write",
+      "Consumers": [
+        "users"
+      ],
+      "Planned": [
+        "Users.jobTitle"
+      ],
+      "Bindings": [
+        {
+          "Package": "users",
+          "Current": "IAM",
+          "Fields": [
+            "Member.name",
+            "Member.portrait",
+            "Member.thumbnail"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "iam.credentials",
+      "Owner": "IAM",
+      "Mode": "authority",
+      "Read": "iam.credentials.read",
+      "Write": "iam.credentials.write",
+      "Consumers": [
+        "users"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "users",
+          "Current": "IAM",
+          "Fields": [
+            "Member.email"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "iam.access",
+      "Owner": "IAM",
+      "Mode": "authority",
+      "Read": "iam.membership.read",
+      "Write": "iam.membership.write",
+      "Consumers": [
+        "users"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "users",
+          "Current": "IAM",
+          "Fields": [
+            "Member.active",
+            "Member.assignable",
+            "Member.id",
+            "Member.label",
+            "Member.nextRole",
+            "Member.nextStatus",
+            "Member.page",
+            "Member.restricted",
+            "Member.role",
+            "Member.roleId",
+            "Member.roles",
+            "Member.rows",
+            "Member.search",
+            "Member.size",
+            "Member.sort",
+            "Member.status",
+            "Member.total",
+            "Member.value",
+            "RoleOption.label",
+            "RoleOption.value"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "iam.secret",
+      "Owner": "IAM",
+      "Mode": "authority",
+      "Read": "none",
+      "Write": "iam.secret.write",
+      "Consumers": [
+        "users"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "users",
+          "Current": "IAM",
+          "Fields": [
+            "Member.confirmation",
+            "Member.password"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "iam.claims",
+      "Owner": "IAM",
+      "Mode": "authority",
+      "Read": "iam.claims.read",
+      "Write": "none",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "IAM",
+          "Fields": [
+            "Claims.claims",
+            "Claims.fresh",
+            "Claims.hasRoleClaim",
+            "Claims.hasScopeClaim",
+            "Claims.isAuthenticated",
+            "Claims.type",
+            "Claims.value"
+          ]
+        },
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Me.phoneVerified"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.directory",
+      "Owner": "customer",
+      "Mode": "local",
+      "Read": "customer.directory.read",
+      "Write": "customer.directory.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Customer.category",
+            "Customer.code",
+            "Customer.customerType",
+            "Customer.exact",
+            "Customer.fresh",
+            "Customer.id",
+            "Customer.includePhone",
+            "Customer.items",
+            "Customer.pageNumber",
+            "Customer.pageSize",
+            "Customer.search",
+            "Customer.sortBy",
+            "Customer.sortDirection",
+            "Customer.title",
+            "Customer.totalCount",
+            "Customer.version",
+            "LegalCustomer.category",
+            "LegalCustomer.categoryId",
+            "LegalCustomer.code",
+            "LegalCustomer.exact",
+            "LegalCustomer.fresh",
+            "LegalCustomer.id",
+            "LegalCustomer.items",
+            "LegalCustomer.pageNumber",
+            "LegalCustomer.pageSize",
+            "LegalCustomer.sortBy",
+            "LegalCustomer.sortDirection",
+            "LegalCustomer.title",
+            "LegalCustomer.totalCount",
+            "LegalCustomer.version",
+            "RealCustomer.category",
+            "RealCustomer.categoryId",
+            "RealCustomer.code",
+            "RealCustomer.exact",
+            "RealCustomer.fresh",
+            "RealCustomer.id",
+            "RealCustomer.items",
+            "RealCustomer.pageNumber",
+            "RealCustomer.pageSize",
+            "RealCustomer.sortBy",
+            "RealCustomer.sortDirection",
+            "RealCustomer.title",
+            "RealCustomer.totalCount",
+            "RealCustomer.version"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.commercial",
+      "Owner": "customer",
+      "Mode": "local",
+      "Read": "customer.commercial.read",
+      "Write": "customer.commercial.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Customer.accountingRemainder",
+            "Customer.creditRemainder",
+            "Customer.discountRate",
+            "Customer.quantityCreditRemainder",
+            "Customer.remainderWithoutCheque",
+            "LegalCustomer.accountingRemainder",
+            "LegalCustomer.creditRemainder",
+            "LegalCustomer.discountRate",
+            "LegalCustomer.quantityCreditRemainder",
+            "LegalCustomer.remainderWithoutCheque",
+            "Me.accountingRemainder",
+            "Me.creditRemainder",
+            "Me.discountRate",
+            "Me.quantityCreditRemainder",
+            "Me.remainderWithoutCheque",
+            "RealCustomer.accountingRemainder",
+            "RealCustomer.creditRemainder",
+            "RealCustomer.discountRate",
+            "RealCustomer.quantityCreditRemainder",
+            "RealCustomer.remainderWithoutCheque"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.delivery",
+      "Owner": "customer",
+      "Mode": "local",
+      "Read": "customer.delivery.read",
+      "Write": "customer.delivery.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Address.address",
+            "Address.city",
+            "Address.cityId",
+            "Address.customerId",
+            "Address.description",
+            "Address.exact",
+            "Address.fresh",
+            "Address.id",
+            "Address.isMain",
+            "Address.items",
+            "Address.latitude",
+            "Address.longitude",
+            "Address.name",
+            "Address.pageNumber",
+            "Address.pageSize",
+            "Address.postalCode",
+            "Address.province",
+            "Address.sortBy",
+            "Address.sortDirection",
+            "Address.title",
+            "Address.totalCount",
+            "Customer.addresses",
+            "Customer.phone",
+            "Customer.phoneNumber",
+            "Customer.phones",
+            "LegalCustomer.addresses",
+            "LegalCustomer.phone",
+            "LegalCustomer.phones",
+            "Me.address",
+            "Me.addressTitle",
+            "Me.addresses",
+            "Me.city",
+            "Me.cityId",
+            "Me.isMain",
+            "Me.latitude",
+            "Me.longitude",
+            "Me.phones",
+            "Me.postalCode",
+            "Me.province",
+            "Me.provinceId",
+            "Phone.customerId",
+            "Phone.description",
+            "Phone.exact",
+            "Phone.fresh",
+            "Phone.id",
+            "Phone.isPrimary",
+            "Phone.items",
+            "Phone.number",
+            "Phone.pageNumber",
+            "Phone.pageSize",
+            "Phone.sortBy",
+            "Phone.sortDirection",
+            "Phone.totalCount",
+            "Phone.type",
+            "RealCustomer.address",
+            "RealCustomer.addresses",
+            "RealCustomer.city",
+            "RealCustomer.phone",
+            "RealCustomer.phoneNumber",
+            "RealCustomer.phones",
+            "RealCustomer.postalCode",
+            "RealCustomer.province"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.geography",
+      "Owner": "customer",
+      "Mode": "local",
+      "Read": "customer.geography.read",
+      "Write": "customer.geography.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "City.code",
+            "City.country",
+            "City.countryId",
+            "City.exact",
+            "City.fresh",
+            "City.id",
+            "City.isoCode",
+            "City.items",
+            "City.name",
+            "City.pageNumber",
+            "City.pageSize",
+            "City.province",
+            "City.provinceId",
+            "City.sortBy",
+            "City.sortDirection",
+            "City.totalCount",
+            "Country.exact",
+            "Country.fresh",
+            "Country.id",
+            "Country.isoCode",
+            "Country.items",
+            "Country.name",
+            "Country.pageNumber",
+            "Country.pageSize",
+            "Country.sortBy",
+            "Country.sortDirection",
+            "Country.totalCount",
+            "Province.code",
+            "Province.country",
+            "Province.countryId",
+            "Province.exact",
+            "Province.fresh",
+            "Province.id",
+            "Province.isoCode",
+            "Province.items",
+            "Province.name",
+            "Province.pageNumber",
+            "Province.pageSize",
+            "Province.sortBy",
+            "Province.sortDirection",
+            "Province.totalCount"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.self",
+      "Owner": "customer",
+      "Mode": "local",
+      "Read": "customer.self.read",
+      "Write": "customer.self.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Me.category",
+            "Me.categoryId",
+            "Me.code",
+            "Me.customer",
+            "Me.customerId",
+            "Me.customerType",
+            "Me.description",
+            "Me.fresh",
+            "Me.hasCustomer",
+            "Me.id",
+            "Me.isCustomerTypeEditable",
+            "Me.isProfileComplete",
+            "Me.name",
+            "Me.requiredAction",
+            "Me.title",
+            "Me.version"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.category",
+      "Owner": "customer",
+      "Mode": "local",
+      "Read": "customer.category.read",
+      "Write": "customer.category.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "CustomerCategory.code",
+            "CustomerCategory.exact",
+            "CustomerCategory.fresh",
+            "CustomerCategory.id",
+            "CustomerCategory.items",
+            "CustomerCategory.pageNumber",
+            "CustomerCategory.pageSize",
+            "CustomerCategory.sortBy",
+            "CustomerCategory.sortDirection",
+            "CustomerCategory.title",
+            "CustomerCategory.totalCount"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.private",
+      "Owner": "customer",
+      "Mode": "local",
+      "Read": "customer.private.read",
+      "Write": "customer.private.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "customer",
+          "Fields": [
+            "Customer.normalized",
+            "Customer.profileOrigin",
+            "Customer.subjectId",
+            "Phone.normalized"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "users.reference",
+      "Owner": "users",
+      "Mode": "authority",
+      "Read": "link.owner.read",
+      "Write": "link.owner.write",
+      "Consumers": [
+        "users"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "users",
+          "Current": "partyref",
+          "Fields": [
+            "Link.available",
+            "Link.degraded",
+            "Link.expectedVersion",
+            "Link.id",
+            "Link.ids",
+            "Link.partyId",
+            "Link.profile",
+            "Link.provider",
+            "Link.references",
+            "Link.requestId",
+            "Link.source",
+            "Link.version"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "users.review",
+      "Owner": "users",
+      "Mode": "authority",
+      "Read": "review.owner.read",
+      "Write": "review.owner.write",
+      "Consumers": [
+        "users"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "users",
+          "Current": "partyref",
+          "Fields": [
+            "Reconciliation.action",
+            "Reconciliation.after",
+            "Reconciliation.compare",
+            "Reconciliation.comparison",
+            "Reconciliation.generation",
+            "Reconciliation.id",
+            "Reconciliation.items",
+            "Reconciliation.linkVersion",
+            "Reconciliation.localChanged",
+            "Reconciliation.localName",
+            "Reconciliation.next",
+            "Reconciliation.partyChanged",
+            "Reconciliation.partyId",
+            "Reconciliation.partyVersion",
+            "Reconciliation.requestId",
+            "Reconciliation.revision",
+            "Reconciliation.status",
+            "Reconciliation.undoOf"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.reference",
+      "Owner": "customer",
+      "Mode": "authority",
+      "Read": "link.owner.read",
+      "Write": "link.owner.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "partyref",
+          "Fields": [
+            "Link.available",
+            "Link.degraded",
+            "Link.expectedVersion",
+            "Link.id",
+            "Link.ids",
+            "Link.partyId",
+            "Link.profile",
+            "Link.provider",
+            "Link.references",
+            "Link.requestId",
+            "Link.source",
+            "Link.version"
+          ]
+        }
+      ]
+    },
+    {
+      "Domain": "customer.review",
+      "Owner": "customer",
+      "Mode": "authority",
+      "Read": "review.owner.read",
+      "Write": "review.owner.write",
+      "Consumers": [
+        "customer"
+      ],
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "customer",
+          "Current": "partyref",
+          "Fields": [
+            "Reconciliation.action",
+            "Reconciliation.after",
+            "Reconciliation.compare",
+            "Reconciliation.comparison",
+            "Reconciliation.generation",
+            "Reconciliation.id",
+            "Reconciliation.items",
+            "Reconciliation.linkVersion",
+            "Reconciliation.localChanged",
+            "Reconciliation.localName",
+            "Reconciliation.next",
+            "Reconciliation.partyChanged",
+            "Reconciliation.partyId",
+            "Reconciliation.partyVersion",
+            "Reconciliation.requestId",
+            "Reconciliation.revision",
+            "Reconciliation.status",
+            "Reconciliation.undoOf"
+          ]
+        }
+      ]
+    }
+  ],
+  "Owners": [
+    "party",
+    "users",
+    "customer",
+    "IAM",
+    "Platform",
+    "partyref"
+  ]
+}

@@ -1,79 +1,83 @@
 # source	web/admin/modules/users/pages/users.vue	374bd1617a2e3b0df75bcaca750701e502acdb750f49d090f87388f6e69e502b
 # source	web/admin/ui/PartyField.vue	c52492092104a713a331eccb1e7a365a3c0bc9c25cc569d95dfe110ccc60966b
 # source	web/admin/ui/PartyHint.vue	9d7a38c470806dabd7b1d82ca94dad555514de35b699de5bfe5f0f08eaacbf61
-entity.field	owner	create/edit/detail/list/filter/sort/search	reason	evidence	contexts	contract
-Link.available	partyref	-------	Provider metadata and version controls	links	response	d8afa8cf9f0e0ea7549c6a2b018daaf098f8cfa54e2175c155cc45aefc4666ed
-Link.degraded	partyref	-------	Provider metadata and version controls	links	response	71970c4db49c16546bd03737b175df6b5cd5e90ef3e00a87fd49b55e167b5ed5
-Link.expectedVersion	partyref	-------	Provider metadata and version controls	links	model,request	43ef73d62f5bca07ca167913a4d1a5bca10beeafab64164a0d3beb353c56f789
-Link.id	partyref	-------	Provider metadata and version controls	links	model,request,response	c4fe5a037f269062e5bf8d50e8a64954d50bd318d9a37dcb08707d846fb266bd
-Link.ids	partyref	-------	Provider metadata and version controls	links	request	a6e1fce13135f6bf41d50b15032e9a9da8d1cdc614f6799032bd0f8bad7bbfdf
-Link.kind	partyref	-------	Provider metadata and version controls	links	response	0e7cd1e15bb809ff1328a52c7efc7f1bfe2cb2b5957445d0a094dacd11c0bdb5
-Link.officialName	partyref	-------	Provider metadata and version controls	links	response	5bc8bdcdd842d001f1513c38e7b127bf67267f280651df6fbdb0c7a11e6acca3
-Link.partyId	partyref	++-----	Optional shared reference	links	model,request,response	57b09ba96879c7b827c4ada41cde8a3dba397efdaf5437533eee82a3cafd81e3
-Link.profile	partyref	-------	Provider metadata and version controls	links	request,response	601b3d9e9ec48f962ebeb6f9f0505c36f031893a9b9c4e77b5d4fd49e9af8bc3
-Link.provider	partyref	-------	Provider metadata and version controls	links	response	9f0926ce6c789319a22e106361c14c815ab488b042576e02beccff85215391c4
-Link.references	partyref	-------	Provider metadata and version controls	links	response	1d0a7fd7f4ff86493112a92681e8f1d5b23e481710d851acf0d53d1f49d7db2e
-Link.requestId	partyref	-------	Provider metadata and version controls	links	model,request	570291e77d0aaf3c92fbf229fd8d289009cc254e3cf8fea926c9238011b6737a
-Link.source	partyref	-------	Provider metadata and version controls	links	response	e8757f7a16dec1124054673c50cef245ae9515c163b1cbaad2f476de3666ece4
-Link.version	partyref	-------	Provider metadata and version controls	links	model,response	4df4f8084c1a73f791d05048fb39b000735c58785adf065ae993a92aa4f00457
-Member.active	IAM	-------	Internal flag projected as status	api	model	b242a434b36f035de275dce17bc84e47ca5554dfb0f66f21867de450a0992b01
-Member.assignable	IAM	-------	Action, option or list metadata	api	model,response	96d5d9e715aa4265312612e2077cc6d1b1e102400a352d86654cd043b9e163ed
-Member.confirmation	IAM	++-----	Write only including separate reset	panel	request	6c9582c2be1a37e3ad697215fdad83f88165f5f7cca9faf9fa06d5e16e9b6f00
-Member.email	IAM	++++-++	Read only during edit	panel	model,request,response	a4865dec2c3061aed8993529dbdfbecdb49109b387f311a0a6486c1e3911a309
-Member.firstName	IAM	+------	Creation components	panel	request	4b893ac643e927dae420de76194e3eb831d678664c412ba84ee23387fe3b027f
-Member.id	IAM	-------	Action, option or list metadata	api	model,path,response	9e9335d585dad565ae596d91520ee7ee9aacf24dbd8bfab4954210d67ff8c1b1
-Member.label	IAM	-------	Action, option or list metadata	api	response	7e88e507024be5257e00ccf53c1fe2d82f41f548918673f02f0625906ad88d54
-Member.lastName	IAM	+------	Creation components	panel	request	30a7202d48a750d4afe85612fda654237b1506a3651311d7ee76210a8f4cc2a4
-Member.name	IAM	-+++-++	Combined display name	panel	model,request,response	19fa87f1c10df856ec045dfd1c5dec76ddcf2f3098b719fd15fbe07295622f9b
-Member.nextRole	IAM	++-----	Role assignment	panel	request	a2793d83649402398d7144b898fe654b1be7bc0b25d6cd6788274e7171f0d53c
-Member.nextStatus	IAM	-+-----	State transition	panel	request	9841d30c7678899c59017b64b4d9e5c5613317020f9fac0c82393dbe6cb61ba3
-Member.page	IAM	-------	Action, option or list metadata	api	query	35ab0dd6244fad80fc98db7f7a1471afcb0b1c04b6a1fb5090201b6da82f6872
-Member.password	IAM	++-----	Write only including separate reset	panel	request	af1fabd0c67f308c56ab0475c0f830b2de2eb0f984bb46c82e01f104edaeeea8
-Member.phone	IAM	++++-++	Account contacts	panel	model,request,response	1bd450f97fbf60f0932a800f51a3017399336045b7e53d194e7b63e787b448bf
-Member.portrait	IAM	-++----	Profile image	panel	model,request	c6b9df2e6c72069d64780b6e3e726dc3f41342775323b2e71a77abec92dc8158
-Member.restricted	IAM	-------	Action, option or list metadata	api	model,response	796afa26e101ad66b093071933d73f3e2052f293bef69eb349d057b4be86b1d6
-Member.role	IAM	--+?++-	Owner badge inconsistent with other roles	panel	model,query,response	1c5384b0853cd7a52bed233eda225c97720394ad9f48081fa3d3c9e83c9e5eae
-Member.roleId	IAM	-------	Current role guard	panel	model,request,response	a7664eb2556df11bee0e1c5bf21cb7f6ea608c4f728e14c463cca5dd4f041ddd
-Member.roles	IAM	-------	Action, option or list metadata	api	model,response	2418cf27865beb4e9fa296e85a752e43f5741e02f8a28e2b39f88dcb006a8a43
-Member.rows	IAM	-------	Action, option or list metadata	api	model,response	78010231b967074b7c2db550713bea99bae151f1dbf46a66c4e2877d0912ddf5
-Member.search	IAM	-------	Action, option or list metadata	api	query	c771b91bba47d9a4dd1436a5eb7cde3813109b9ae929f52d99fa4051497a7c5e
-Member.size	IAM	-------	Action, option or list metadata	api	query	6650c2324b4cbba7376bf2d661257af757d51a8884757d814452f90e0d738a18
-Member.sort	IAM	-------	Action, option or list metadata	api	query	46c2daf58d9b0ed62f2dac2943505cab95f3091d6ca8dcc213accbe79b00b271
-Member.status	IAM	-+++++-	Account state	panel	model,query,request,response	346e8dc3feadacea4f70262a40cb0ac03f60300f0f7024339dc17d2949dbb147
-Member.thumbnail	IAM	---+---	List avatar	panel	model,response	4547ef0c77a9e33e5da7cd58d75368498fc78b9635866bc4b9104d4374269fb7
-Member.total	IAM	-------	Action, option or list metadata	api	model,response	62857dc65cb4f783350b1fbe7393adad9bc7db643d960f0ffa4950ff6ecd2b48
-Member.value	IAM	-------	Action, option or list metadata	api	response	96f26dbe754c5472cbb701492f2c5df197d9f0c12f08ca6f77e04818e8ffc9db
-Problem.detail	Platform	-------	Error envelope outside record views	api	response	1f2de7c7c4b79d9145f0660871e689e6e2d0b5b6a7491fa885c2a0c1e31a2b5a
-Problem.errorCode	Platform	-------	Error envelope outside record views	api	response	83b49237e2dd9f0f69a1bd8cbbdc1335a251d5ef83bc47391b4de2d8ce922888
-Problem.instance	Platform	-------	Error envelope outside record views	api	response	1f65a830b8d7d953fadb44d8fceaef0b8e679e0170b256ff2175dbb87eda7913
-Problem.messageFa	Platform	-------	Error envelope outside record views	api	response	c49d372f33971d6a8a61af1428490828a9449f7518b6a42594d12cdba2238cf2
-Problem.status	Platform	-------	Error envelope outside record views	api	response	04f77d52b454735710c6a03af18260d5aeb917bdc32398162b0a03d373440f3c
-Problem.title	Platform	-------	Error envelope outside record views	api	response	adbe1374a9144570e02759cfcffc3920cb6643c73861541875f624276748f31c
-Problem.traceId	Platform	-------	Error envelope outside record views	api	response	3cf6f3aec182a3a4365008612781124af00b528a90f18c086d7e179372da2b92
-Problem.type	Platform	-------	Error envelope outside record views	api	response	a1c6c4a526958f718c8b0de5cdd52ae79e38d211d905a552b7efcac7f173272b
-Reconciliation.action	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	abf46b09232fe0979c622a1a3d67bf41c8e714d4e952903720f8101ac4ba70b5
-Reconciliation.after	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	306a207238a3c270863712fb4c67323b21e125b60f24e1a8dd6d3352da1f5037
-Reconciliation.compare	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	8deac284b52233bcedbf344eb0317393b6849ee32ecc8780518a8f96e915c0b9
-Reconciliation.comparison	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	b16f08cfc205dcf79b87bf3a8054b8ed06035f34b93c18c89efee55b8035ac8d
-Reconciliation.generation	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	952df2b6ba7394f100698053764ee65c4a52727f0459db0d3701ad7816d72e5c
-Reconciliation.id	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	e5dc062a92b770950fe6d948c25e326d2bac09a9b573b0bc73e86d138ff1ad61
-Reconciliation.items	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	595dbd5fdf85c0f63b10481c9bb4697a4b80e276f0ce6a9ef765f040d82b329c
-Reconciliation.kind	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	998a9909322e14e078aee6b2080f2ff662d94c7dc4640b0ec3f829b583737db1
-Reconciliation.linkVersion	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	cf29f5abe151fda66a4ad91faa4c2f43eccffa923e3c304c3ac7fe021079434b
-Reconciliation.localChanged	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	146e421be85990fd79c4504a1cd24bae4d0f03459e92e1bb7e6525e9700186ad
-Reconciliation.localName	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	4f7be5a8cec9a1b80d4b74a14fadfd89a2220571edb5afd33d393ba2b2f77a9b
-Reconciliation.next	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	c3eda744a7ed9fc6d7f927561e4126d49dea2f8eac9ba320e216de8cd215f821
-Reconciliation.officialName	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	7779419d12605befad936608e095490627469779ff47b4b109fcc041714eded9
-Reconciliation.partyChanged	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	badb8f61b751aeb91b539560faef6c0e8e64a086bd28b36b54f3ed968335d363
-Reconciliation.partyId	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	e98e09aa07dfc2290ceafb453811c865c184941616c2a89b788bf39c443bfdb4
-Reconciliation.partyKind	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	3dfab30046fef2da7405352b4972232fc16e622f9046108b4cfa465d7d5b8320
-Reconciliation.partyVersion	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	19b1149dc9e4e185f9b464621013c77e2335a3ad8574eb77fa3d096e6addb363
-Reconciliation.requestId	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	8f463675ac10e112d15ddda4c7e0c82fa6f0d276e17fce21a120dce5ad90dd9e
-Reconciliation.revision	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	89d5785401939ce8bb0636632a3fcb19c6d6e62ee9917d205ea1d5f3cd811f4f
-Reconciliation.status	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	686dc35f887fd089638f1703b6c12c6de97d92642e1d00b14dbc5a002fd8e82c
-Reconciliation.undoOf	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	5096b423566066a7f1bce060e270a4e95b4cd40c9b0270d864f76aeef51f9815
-RoleOption.label	IAM	-------	Role selector data	api	model,response	67fb173b4b1b4f0f62375a815eb3d2601db89a3d885007519f6855868c3c1045
-RoleOption.value	IAM	-------	Role selector data	api	model,response	5128688c54dfcf73b1f7dc571cca49cd698cec0edff59de8326a960f07df3d1c
-Transport.Idempotency-Key	Platform	-------	Protocol headers only	api	header	1ed9029df62bf15221a9ba6b98ab99c83dae5a47adee50719147fd18c53709e7
-Transport.X-Carvanak	Platform	-------	Protocol headers only	api	header	25ef8f3e2459c304c218a2303a2fc5ccf023cee08268a4556a5f84a3d37cb55b
-Transport.X-Carvanak-Party	Platform	-------	Protocol headers only	api	header	2db0c0040f299cc5090cb1f30d71e18a9f61b29cd73d25b09398356ec3a2cdb0
+# planned	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review	Party.firstName,Party.lastName,Party.birthDate,Party.companyName
+# planned	party.contacts	party	party,users,customer	shared	party.contact.read	party.contact.write	local-or-queue	three-way-review	Party.contactEmail,Party.phones,Party.primaryPhoneId,Party.addresses,Party.primaryAddressId
+# planned	party.image	party	party,users,customer	shared	party.image.read	party.image.write	local-or-queue	three-way-review	Party.portrait
+# planned	panel.profile	users	users	local	users.profile.read	users.profile.write	local	local-version	Users.jobTitle
+entity.field	owner	create/edit/detail/list/filter/sort/search	reason	evidence	contexts	contract	domain	target	consumers	mode	read-policy	write-policy	outage	conflict
+Link.available	partyref	-------	Provider metadata and version controls	links	response	d8afa8cf9f0e0ea7549c6a2b018daaf098f8cfa54e2175c155cc45aefc4666ed	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.degraded	partyref	-------	Provider metadata and version controls	links	response	71970c4db49c16546bd03737b175df6b5cd5e90ef3e00a87fd49b55e167b5ed5	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.expectedVersion	partyref	-------	Provider metadata and version controls	links	model,request	43ef73d62f5bca07ca167913a4d1a5bca10beeafab64164a0d3beb353c56f789	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.id	partyref	-------	Provider metadata and version controls	links	model,request,response	c4fe5a037f269062e5bf8d50e8a64954d50bd318d9a37dcb08707d846fb266bd	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.ids	partyref	-------	Provider metadata and version controls	links	request	a6e1fce13135f6bf41d50b15032e9a9da8d1cdc614f6799032bd0f8bad7bbfdf	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.kind	partyref	-------	Provider metadata and version controls	links	response	0e7cd1e15bb809ff1328a52c7efc7f1bfe2cb2b5957445d0a094dacd11c0bdb5	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review
+Link.officialName	partyref	-------	Provider metadata and version controls	links	response	5bc8bdcdd842d001f1513c38e7b127bf67267f280651df6fbdb0c7a11e6acca3	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review
+Link.partyId	partyref	++-----	Optional shared reference	links	model,request,response	57b09ba96879c7b827c4ada41cde8a3dba397efdaf5437533eee82a3cafd81e3	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.profile	partyref	-------	Provider metadata and version controls	links	request,response	601b3d9e9ec48f962ebeb6f9f0505c36f031893a9b9c4e77b5d4fd49e9af8bc3	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.provider	partyref	-------	Provider metadata and version controls	links	response	9f0926ce6c789319a22e106361c14c815ab488b042576e02beccff85215391c4	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.references	partyref	-------	Provider metadata and version controls	links	response	1d0a7fd7f4ff86493112a92681e8f1d5b23e481710d851acf0d53d1f49d7db2e	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.requestId	partyref	-------	Provider metadata and version controls	links	model,request	570291e77d0aaf3c92fbf229fd8d289009cc254e3cf8fea926c9238011b6737a	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.source	partyref	-------	Provider metadata and version controls	links	response	e8757f7a16dec1124054673c50cef245ae9515c163b1cbaad2f476de3666ece4	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Link.version	partyref	-------	Provider metadata and version controls	links	model,response	4df4f8084c1a73f791d05048fb39b000735c58785adf065ae993a92aa4f00457	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
+Member.active	IAM	-------	Internal flag projected as status	api	model	b242a434b36f035de275dce17bc84e47ca5554dfb0f66f21867de450a0992b01	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.assignable	IAM	-------	Action, option or list metadata	api	model,response	96d5d9e715aa4265312612e2077cc6d1b1e102400a352d86654cd043b9e163ed	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.confirmation	IAM	++-----	Write only including separate reset	panel	request	6c9582c2be1a37e3ad697215fdad83f88165f5f7cca9faf9fa06d5e16e9b6f00	iam.secret	IAM	users	authority	none	iam.secret.write	fail-closed	owner-only
+Member.email	IAM	++++-++	Read only during edit	panel	model,request,response	a4865dec2c3061aed8993529dbdfbecdb49109b387f311a0a6486c1e3911a309	iam.credentials	IAM	users	authority	iam.credentials.read	iam.credentials.write	fail-closed	owner-only
+Member.firstName	IAM	+------	Creation components	panel	request	4b893ac643e927dae420de76194e3eb831d678664c412ba84ee23387fe3b027f	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review
+Member.id	IAM	-------	Action, option or list metadata	api	model,path,response	9e9335d585dad565ae596d91520ee7ee9aacf24dbd8bfab4954210d67ff8c1b1	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.label	IAM	-------	Action, option or list metadata	api	response	7e88e507024be5257e00ccf53c1fe2d82f41f548918673f02f0625906ad88d54	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.lastName	IAM	+------	Creation components	panel	request	30a7202d48a750d4afe85612fda654237b1506a3651311d7ee76210a8f4cc2a4	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review
+Member.name	IAM	-+++-++	Combined display name	panel	model,request,response	19fa87f1c10df856ec045dfd1c5dec76ddcf2f3098b719fd15fbe07295622f9b	panel.profile	users	users	local	users.profile.read	users.profile.write	local	local-version
+Member.nextRole	IAM	++-----	Role assignment	panel	request	a2793d83649402398d7144b898fe654b1be7bc0b25d6cd6788274e7171f0d53c	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.nextStatus	IAM	-+-----	State transition	panel	request	9841d30c7678899c59017b64b4d9e5c5613317020f9fac0c82393dbe6cb61ba3	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.page	IAM	-------	Action, option or list metadata	api	query	35ab0dd6244fad80fc98db7f7a1471afcb0b1c04b6a1fb5090201b6da82f6872	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.password	IAM	++-----	Write only including separate reset	panel	request	af1fabd0c67f308c56ab0475c0f830b2de2eb0f984bb46c82e01f104edaeeea8	iam.secret	IAM	users	authority	none	iam.secret.write	fail-closed	owner-only
+Member.phone	IAM	++++-++	Account contacts	panel	model,request,response	1bd450f97fbf60f0932a800f51a3017399336045b7e53d194e7b63e787b448bf	party.contacts	party	party,users,customer	shared	party.contact.read	party.contact.write	local-or-queue	three-way-review
+Member.portrait	IAM	-++----	Profile image	panel	model,request	c6b9df2e6c72069d64780b6e3e726dc3f41342775323b2e71a77abec92dc8158	panel.profile	users	users	local	users.profile.read	users.profile.write	local	local-version
+Member.restricted	IAM	-------	Action, option or list metadata	api	model,response	796afa26e101ad66b093071933d73f3e2052f293bef69eb349d057b4be86b1d6	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.role	IAM	--+?++-	Owner badge inconsistent with other roles	panel	model,query,response	1c5384b0853cd7a52bed233eda225c97720394ad9f48081fa3d3c9e83c9e5eae	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.roleId	IAM	-------	Current role guard	panel	model,request,response	a7664eb2556df11bee0e1c5bf21cb7f6ea608c4f728e14c463cca5dd4f041ddd	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.roles	IAM	-------	Action, option or list metadata	api	model,response	2418cf27865beb4e9fa296e85a752e43f5741e02f8a28e2b39f88dcb006a8a43	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.rows	IAM	-------	Action, option or list metadata	api	model,response	78010231b967074b7c2db550713bea99bae151f1dbf46a66c4e2877d0912ddf5	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.search	IAM	-------	Action, option or list metadata	api	query	c771b91bba47d9a4dd1436a5eb7cde3813109b9ae929f52d99fa4051497a7c5e	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.size	IAM	-------	Action, option or list metadata	api	query	6650c2324b4cbba7376bf2d661257af757d51a8884757d814452f90e0d738a18	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.sort	IAM	-------	Action, option or list metadata	api	query	46c2daf58d9b0ed62f2dac2943505cab95f3091d6ca8dcc213accbe79b00b271	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.status	IAM	-+++++-	Account state	panel	model,query,request,response	346e8dc3feadacea4f70262a40cb0ac03f60300f0f7024339dc17d2949dbb147	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.thumbnail	IAM	---+---	List avatar	panel	model,response	4547ef0c77a9e33e5da7cd58d75368498fc78b9635866bc4b9104d4374269fb7	panel.profile	users	users	local	users.profile.read	users.profile.write	local	local-version
+Member.total	IAM	-------	Action, option or list metadata	api	model,response	62857dc65cb4f783350b1fbe7393adad9bc7db643d960f0ffa4950ff6ecd2b48	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Member.value	IAM	-------	Action, option or list metadata	api	response	96f26dbe754c5472cbb701492f2c5df197d9f0c12f08ca6f77e04818e8ffc9db	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Problem.detail	Platform	-------	Error envelope outside record views	api	response	1f2de7c7c4b79d9145f0660871e689e6e2d0b5b6a7491fa885c2a0c1e31a2b5a	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Problem.errorCode	Platform	-------	Error envelope outside record views	api	response	83b49237e2dd9f0f69a1bd8cbbdc1335a251d5ef83bc47391b4de2d8ce922888	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Problem.instance	Platform	-------	Error envelope outside record views	api	response	1f65a830b8d7d953fadb44d8fceaef0b8e679e0170b256ff2175dbb87eda7913	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Problem.messageFa	Platform	-------	Error envelope outside record views	api	response	c49d372f33971d6a8a61af1428490828a9449f7518b6a42594d12cdba2238cf2	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Problem.status	Platform	-------	Error envelope outside record views	api	response	04f77d52b454735710c6a03af18260d5aeb917bdc32398162b0a03d373440f3c	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Problem.title	Platform	-------	Error envelope outside record views	api	response	adbe1374a9144570e02759cfcffc3920cb6643c73861541875f624276748f31c	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Problem.traceId	Platform	-------	Error envelope outside record views	api	response	3cf6f3aec182a3a4365008612781124af00b528a90f18c086d7e179372da2b92	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Problem.type	Platform	-------	Error envelope outside record views	api	response	a1c6c4a526958f718c8b0de5cdd52ae79e38d211d905a552b7efcac7f173272b	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Reconciliation.action	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	abf46b09232fe0979c622a1a3d67bf41c8e714d4e952903720f8101ac4ba70b5	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.after	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	306a207238a3c270863712fb4c67323b21e125b60f24e1a8dd6d3352da1f5037	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.compare	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	8deac284b52233bcedbf344eb0317393b6849ee32ecc8780518a8f96e915c0b9	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.comparison	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	b16f08cfc205dcf79b87bf3a8054b8ed06035f34b93c18c89efee55b8035ac8d	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.generation	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	952df2b6ba7394f100698053764ee65c4a52727f0459db0d3701ad7816d72e5c	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.id	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	e5dc062a92b770950fe6d948c25e326d2bac09a9b573b0bc73e86d138ff1ad61	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.items	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	595dbd5fdf85c0f63b10481c9bb4697a4b80e276f0ce6a9ef765f040d82b329c	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.kind	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	998a9909322e14e078aee6b2080f2ff662d94c7dc4640b0ec3f829b583737db1	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review
+Reconciliation.linkVersion	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	cf29f5abe151fda66a4ad91faa4c2f43eccffa923e3c304c3ac7fe021079434b	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.localChanged	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	146e421be85990fd79c4504a1cd24bae4d0f03459e92e1bb7e6525e9700186ad	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.localName	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	4f7be5a8cec9a1b80d4b74a14fadfd89a2220571edb5afd33d393ba2b2f77a9b	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.next	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	c3eda744a7ed9fc6d7f927561e4126d49dea2f8eac9ba320e216de8cd215f821	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.officialName	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	7779419d12605befad936608e095490627469779ff47b4b109fcc041714eded9	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review
+Reconciliation.partyChanged	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	badb8f61b751aeb91b539560faef6c0e8e64a086bd28b36b54f3ed968335d363	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.partyId	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	e98e09aa07dfc2290ceafb453811c865c184941616c2a89b788bf39c443bfdb4	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.partyKind	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	3dfab30046fef2da7405352b4972232fc16e622f9046108b4cfa465d7d5b8320	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review
+Reconciliation.partyVersion	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	19b1149dc9e4e185f9b464621013c77e2335a3ad8574eb77fa3d096e6addb363	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.requestId	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	8f463675ac10e112d15ddda4c7e0c82fa6f0d276e17fce21a120dce5ad90dd9e	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.revision	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	89d5785401939ce8bb0636632a3fcb19c6d6e62ee9917d205ea1d5f3cd811f4f	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.status	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	686dc35f887fd089638f1703b6c12c6de97d92642e1d00b14dbc5a002fd8e82c	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+Reconciliation.undoOf	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	5096b423566066a7f1bce060e270a4e95b4cd40c9b0270d864f76aeef51f9815	users.review	users	users	authority	review.owner.read	review.owner.write	fail-closed	owner-only
+RoleOption.label	IAM	-------	Role selector data	api	model,response	67fb173b4b1b4f0f62375a815eb3d2601db89a3d885007519f6855868c3c1045	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+RoleOption.value	IAM	-------	Role selector data	api	model,response	5128688c54dfcf73b1f7dc571cca49cd698cec0edff59de8326a960f07df3d1c	iam.access	IAM	users	authority	iam.membership.read	iam.membership.write	fail-closed	owner-only
+Transport.Idempotency-Key	Platform	-------	Protocol headers only	api	header	1ed9029df62bf15221a9ba6b98ab99c83dae5a47adee50719147fd18c53709e7	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Transport.X-Carvanak	Platform	-------	Protocol headers only	api	header	25ef8f3e2459c304c218a2303a2fc5ccf023cee08268a4556a5f84a3d37cb55b	transport	Platform	party,users,customer	protocol	protocol	none	none	none
+Transport.X-Carvanak-Party	Platform	-------	Protocol headers only	api	header	2db0c0040f299cc5090cb1f30d71e18a9f61b29cd73d25b09398356ec3a2cdb0	transport	Platform	party,users,customer	protocol	protocol	none	none	none

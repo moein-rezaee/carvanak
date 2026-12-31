@@ -40,6 +40,9 @@ func key(u Use, entity string) string {
 	return entity + "." + u.Field
 }
 func Check(path string, uses []Use, w io.Writer, mode string) error {
+	return check(path, uses, w, mode, nil)
+}
+func check(path string, uses []Use, w io.Writer, mode string, owners map[string]ownership, plans ...string) error {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -135,7 +138,21 @@ func Check(path string, uses []Use, w io.Writer, mode string) error {
 		}
 		fmt.Fprintf(&buf, "# source\t%s\t%x\n", file, sha256.Sum256(content))
 	}
-	fmt.Fprintln(&buf, "entity.field\towner\tcreate/edit/detail/list/filter/sort/search\treason\tevidence\tcontexts\tcontract")
+	if owners != nil {
+		for _, plan := range plans {
+			fmt.Fprintln(&buf, plan)
+		}
+		for k := range owners {
+			if len(fields[k]) == 0 {
+				return fmt.Errorf("stale ownership binding %s", k)
+			}
+		}
+	}
+	fmt.Fprint(&buf, "entity.field\towner\tcreate/edit/detail/list/filter/sort/search\treason\tevidence\tcontexts\tcontract")
+	if owners != nil {
+		fmt.Fprint(&buf, "\tdomain\ttarget\tconsumers\tmode\tread-policy\twrite-policy\toutage\tconflict")
+	}
+	fmt.Fprintln(&buf)
 	gaps := 0
 	for _, k := range keys {
 		r, ok := reviews[k]
@@ -153,7 +170,15 @@ func Check(path string, uses []Use, w io.Writer, mode string) error {
 			contexts = append(contexts, strings.Fields(u.Location)[0])
 		}
 		sort.Strings(contexts)
-		fmt.Fprintf(&buf, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", k, r.Owner, r.UI, r.Reason, r.Test, strings.Join(slices.Compact(contexts), ","), Fingerprint(fields[k]))
+		fmt.Fprintf(&buf, "%s\t%s\t%s\t%s\t%s\t%s\t%s", k, r.Owner, r.UI, r.Reason, r.Test, strings.Join(slices.Compact(contexts), ","), Fingerprint(fields[k]))
+		if owners != nil {
+			o, ok := owners[k]
+			if !ok || o.current != r.Owner {
+				return fmt.Errorf("missing or inconsistent current ownership for %s", k)
+			}
+			fmt.Fprint(&buf, "\t", o.columns())
+		}
+		fmt.Fprintln(&buf)
 	}
 	if mode == "report" {
 		_, err = w.Write(buf.Bytes())

@@ -7,6 +7,8 @@ cli="$work/carvanak"
 go build -o "$cli" ./cmd/dev/carvanak
 "$cli" doctor
 "$cli" refs audit
+"$cli" fields ownership
+go test ./cmd/internal/fieldcoverage
 for policy in packaging/*/fields.json; do
   "$cli" fields audit "$(dirname "$policy")"
 done
