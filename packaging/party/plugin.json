@@ -48,6 +48,57 @@
         "officialName": "مینا احمدی",
         "version": 2
       }
+    },
+    {
+      "operation": "ListParties",
+      "body": {
+        "search": "احمد",
+        "kind": "person"
+      },
+      "expect": {
+        "items": [
+          {
+            "id": "12345678-1234-4234-8234-0123456789ab",
+            "kind": "person",
+            "officialName": "مینا احمدی",
+            "version": 2
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "size": 20
+      }
+    },
+    {
+      "operation": "CountLinks",
+      "body": {
+        "id": "12345678-1234-4234-8234-0123456789ab"
+      },
+      "expect": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "count": 0
+      }
+    },
+    {
+      "operation": "DeleteParty",
+      "body": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "expectedVersion": 2
+      },
+      "expect": {
+        "id": "12345678-1234-4234-8234-0123456789ab",
+        "deleted": true
+      }
+    },
+    {
+      "operation": "ListParties",
+      "body": {},
+      "expect": {
+        "items": [],
+        "total": 0,
+        "page": 1,
+        "size": 20
+      }
     }
   ]
 }

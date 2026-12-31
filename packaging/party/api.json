@@ -3,7 +3,7 @@
   "info": {
     "title": "Party",
     "version": "1.0.0",
-    "description": "شناسهٔ UUIDv4 را یک بار در فراخواننده تولید کنید. برای تکرار ایجاد همان شناسه را بفرستید. تغییر نام به آخرین نسخه نیاز دارد. نوع شخص ثابت است."
+    "description": "شناسهٔ UUIDv4 را یک بار در فراخواننده تولید کنید. برای تکرار ایجاد همان شناسه را بفرستید. تغییر نام به آخرین نسخه نیاز دارد. نوع شخص ثابت است. فهرست مجوز مستقل دارد. بررسی ارجاع و حذف فقط برای مالک فروشگاه است. پیوند به شخص مجوز ورود ایجاد نمی‌کند."
   },
   "security": [
     {
@@ -354,6 +354,395 @@
           }
         ],
         "description": "اصلاح نام رسمی. در تعارض نسخه با پاسخ 409 پرونده را دوباره بخوانید. مجوز لازم plugin.party.update"
+      }
+    },
+    "/api/v1/extensions/party/list": {
+      "post": {
+        "operationId": "ListParties",
+        "summary": "ListParties",
+        "tags": [
+          "Party"
+        ],
+        "responses": {
+          "200": {
+            "description": "ListParties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "person",
+                              "organization"
+                            ]
+                          },
+                          "officialName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "officialName",
+                          "version"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "page",
+                    "size"
+                  ]
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "12345678-1234-4234-8234-0123456789ab",
+                      "kind": "person",
+                      "officialName": "مینا رضایی",
+                      "version": 1
+                    }
+                  ],
+                  "total": 1,
+                  "page": 1,
+                  "size": 20
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-permission": "plugin.party.list",
+        "x-record-mode": "query",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "search": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "person",
+                      "organization"
+                    ]
+                  },
+                  "sort": {
+                    "type": "string",
+                    "enum": [
+                      "officialName",
+                      "id"
+                    ],
+                    "default": "officialName"
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "asc"
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "default": 1
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20
+                  }
+                }
+              },
+              "example": {
+                "search": "مینا",
+                "kind": "person",
+                "page": 1,
+                "size": 20
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1",
+            "in": "header"
+          }
+        ],
+        "description": "جست‌وجوی بخشی از نام رسمی در فروشگاه جاری. ترتیب پایدار با شناسه برای نام‌های یکسان. صفحه از یک شروع می‌شود."
+      }
+    },
+    "/api/v1/extensions/party/links": {
+      "post": {
+        "operationId": "CountLinks",
+        "summary": "CountLinks",
+        "tags": [
+          "Party"
+        ],
+        "responses": {
+          "200": {
+            "description": "CountLinks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "count"
+                  ]
+                },
+                "example": {
+                  "id": "12345678-1234-4234-8234-0123456789ab",
+                  "count": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-permission": "owner",
+        "x-record-mode": "links",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "example": {
+                "id": "12345678-1234-4234-8234-0123456789ab"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1",
+            "in": "header"
+          }
+        ],
+        "description": "فقط مالک. تعداد پیوندهای جاری از جمله پیوندهای ماژول غیرفعال، بدون افشای جزئیات حساب‌ها."
+      }
+    },
+    "/api/v1/extensions/party/delete": {
+      "delete": {
+        "operationId": "DeleteParty",
+        "summary": "DeleteParty",
+        "tags": [
+          "Party"
+        ],
+        "responses": {
+          "200": {
+            "description": "DeleteParty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "deleted"
+                  ]
+                },
+                "example": {
+                  "id": "12345678-1234-4234-8234-0123456789ab",
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-permission": "owner",
+        "x-record-mode": "remove",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "example": {
+                "id": "12345678-1234-4234-8234-0123456789ab",
+                "expectedVersion": 2
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Carvanak",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "example": "1",
+            "in": "header"
+          }
+        ],
+        "description": "فقط مالک. نسخهٔ قدیمی یا پیوند موجود خطای ۴۰۹ دارد. مشخصات حذف می‌شوند و شناسه برای جلوگیری از انتساب مجدد رزرو می‌ماند. تکرار حذف خطای ۴۰۴ دارد."
       }
     }
   },

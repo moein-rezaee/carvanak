@@ -63,6 +63,9 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		call := func(action, body string, status int, login bool) string {
 			t.Helper()
 			method := "POST"
+			if action == "delete" {
+				method = "DELETE"
+			}
 			if action == "update" {
 				method = "PUT"
 			}
@@ -86,6 +89,39 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		call("create", create, 200, true)
 		call("create", create, 200, true)
 		call("create", strings.Replace(create, name, "دیگر", 1), 409, true)
+		call("list", `{}`, 401, false)
+		for _, invalid := range []string{`{"size":51}`, `{"page":0}`, `{"page":null}`, `{"sort":"phone"}`, `{"kind":"other"}`, `{"tenant":"other"}`, `{"direction":"up"}`, `null`} {
+			call("list", invalid, 400, true)
+		}
+		if got := call("list", `{"page":1,"size":1,"search":"`+name+`","kind":"person"}`, 200, true); !strings.Contains(got, name) || !strings.Contains(got, `"total":1`) {
+			t.Fatal(got)
+		}
+		extra := "12345678-1234-4234-8234-0123456789ac"
+		extraBody := strings.Replace(strings.Replace(create, id, extra, 1), "person", "organization", 1)
+		call("create", extraBody, 200, true)
+		if got := call("list", `{"size":1,"page":2}`, 200, true); !strings.Contains(got, extra) || !strings.Contains(got, `"total":2`) {
+			t.Fatal(got)
+		}
+		if got := call("list", `{"kind":"organization"}`, 200, true); !strings.Contains(got, extra) || strings.Contains(got, id) {
+			t.Fatal(got)
+		}
+		if got := call("list", `{"sort":"id","direction":"desc","size":1}`, 200, true); !strings.Contains(got, extra) {
+			t.Fatal(got)
+		}
+		del := `{"id":"` + extra + `","expectedVersion":1}`
+		call("delete", strings.Replace(del, ":1}", ":2}", 1), 409, true)
+		call("delete", del, 200, true)
+		call("delete", del, 404, true)
+		call("create", extraBody, 404, true)
+		if got := call("list", `{}`, 200, true); strings.Contains(got, extra) || !strings.Contains(got, `"total":1`) {
+			t.Fatal(got)
+		}
+		if _, err = e.InvokeStaff(ctx, []string{"plugin.party.read"}, "party", root+"list", "post", json.RawMessage(`{}`)); !errors.Is(err, plugins.ErrForbidden) {
+			t.Fatal(err)
+		}
+		if _, err = e.InvokeStaff(ctx, []string{"plugin.party.list"}, "party", root+"list", "post", json.RawMessage(`{}`)); err != nil {
+			t.Fatal(err)
+		}
 		shopper, err := identity.IssueVerified(ctx, db, "09121234567")
 		check(err)
 		links := bridge.ShopperLinks(db, e)
@@ -98,6 +134,10 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		foreignOwner, foreignShopper = owner, shopper
 		first, err := links.Change(ctx, owner, shopper, change)
 		check(err)
+		if got := call("links", read, 200, true); !strings.Contains(got, `"count":1`) {
+			t.Fatal(got)
+		}
+		call("delete", strings.Replace(del, extra, id, 1), 409, true)
 		replay, err := links.Change(ctx, owner, shopper, change)
 		check(err)
 		if first != replay || first.Version != 1 || first.ID != id {

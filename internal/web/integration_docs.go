@@ -248,6 +248,12 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 					spec, _ = json.Marshal(d)
 				}
 			}
+			if v := PluginRelease(r.Context(), id); v != nil && v.External {
+				if translated, err := localizeExamples(spec, nil); err == nil {
+					spec = translated
+					languageHeaders(w, pilotLanguages.Base)
+				}
+			}
 			if currentRegistry(r).messagesFor(id) != nil {
 				languageHeaders(w, pilotLanguages.Base)
 			}

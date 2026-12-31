@@ -35,7 +35,21 @@ func indexOperations(p Package, raw []byte, bundled bool) (operations, error) {
 	delegated := false
 	for _, methods := range doc.Paths {
 		for method, op := range methods {
-			if op.RecordMode != "" && (bundled || method == "get" || (op.RecordMode != "read" && op.RecordMode != "write")) {
+			switch op.RecordMode {
+			case "":
+			case "read", "write":
+				if bundled || method == "get" {
+					return nil, ErrInvalid
+				}
+			case "query":
+				if bundled || method != "post" {
+					return nil, ErrInvalid
+				}
+			case "links", "remove":
+				if bundled || op.Permission != "owner" || op.RecordMode == "links" && method != "post" || op.RecordMode == "remove" && method != "delete" {
+					return nil, ErrInvalid
+				}
+			default:
 				return nil, ErrInvalid
 			}
 			if p.Access == "owner" {

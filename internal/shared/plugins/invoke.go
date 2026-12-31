@@ -55,18 +55,25 @@ func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, ro
 	var ref struct {
 		ID string `json:"id"`
 	}
-	if mode != "" {
+	if mode != "" && mode != "query" {
 		if json.Unmarshal(body, &ref) != nil || !recordID.MatchString(ref.ID) {
 			return nil, ErrInvalid
 		}
 		document += ":" + ref.ID
 	}
-	data, revision, err := db.PluginDocument(ctx, document)
+	var data json.RawMessage
+	var revision int64
+	if mode != "query" {
+		data, revision, err = db.PluginDocument(ctx, document)
+	}
+	if revision == RemovedVersion {
+		return nil, ErrUnknown
+	}
 	if err != nil {
 		return nil, err
 	}
 	request := map[string]any{"path": route, "method": method, "state": data, "body": body}
-	if mode != "" {
+	if mode != "" && mode != "query" {
 		request["recordId"] = ref.ID
 	}
 	input, err := json.Marshal(request)
@@ -79,6 +86,8 @@ func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, ro
 	}
 	var response struct {
 		Result, State     json.RawMessage
+		Query             *RecordQuery
+		Links, Remove     bool
 		Invalid           bool
 		Conflict, Missing bool
 	}
@@ -90,6 +99,29 @@ func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, ro
 	}
 	if response.Missing {
 		return nil, ErrUnknown
+	}
+	if mode == "query" {
+		port, ok := db.(RecordReader)
+		if !ok || response.Query == nil || response.State != nil || !response.Query.valid() {
+			return nil, ErrInvalid
+		}
+		return port.QueryRecords(ctx, id, *response.Query)
+	}
+	if mode == "links" || mode == "remove" {
+		port, ok := db.(RecordGuard)
+		if !ok || !owner || revision < 0 || response.State != nil {
+			return nil, ErrForbidden
+		}
+		if mode == "links" && response.Links {
+			return port.RecordLinks(ctx, id, ref.ID)
+		}
+		if mode != "remove" || !response.Remove || response.Result == nil {
+			return nil, ErrInvalid
+		}
+		if err = port.RemoveRecord(ctx, id, ref.ID, l.Revision, revision); err != nil {
+			return nil, err
+		}
+		return response.Result, nil
 	}
 	if response.Result == nil {
 		return nil, ErrInvalid

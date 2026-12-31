@@ -60,6 +60,18 @@ module.exports = async ({browser,launch,credentials,dir}) => {
       if(phase==="active"){
         await install("party");
         await post(party+"read",{id:shared},404);
+        for(const suffix of ["","?reference=dark","?reference=light"]){
+          const spec=await call(owner,"/admin/docs/party/openapi.json"+suffix);
+          for(const [operation,method] of Object.entries({list:"post",read:"post",create:"post",update:"put",links:"post",delete:"delete"})){
+            const op=spec.paths[party+operation][method];
+            assert(op.responses[200].content["application/json"].example);
+            for(const code of [400,401,403,404,409,503]){
+              const entry=op.responses[code];
+              const problem=entry.$ref?spec.components.responses[entry.$ref.split("/").pop()]:entry;
+              assert(problem.content["application/problem+json"].example.messageFa);
+            }
+          }
+        }
         await post(party+"create",{id:shared,kind:"person",officialName});
         for(const [module,id] of Object.entries(records)){
           if(foreign){
@@ -72,6 +84,15 @@ module.exports = async ({browser,launch,credentials,dir}) => {
       if(phase==="disabled") await toggle("disable");
       if(phase==="restored") await toggle("enable");
       const online=phase==="active"||phase==="restored";
+      if(online){
+        await call(staff,party+"list","POST",{},403);
+        await call(staff,party+"links","POST",{id:shared},403);
+        await call(staff,party+"delete","DELETE",{id:shared,expectedVersion:1},403);
+        const result=await post(party+"list",{search:"مرجع",kind:"person"});
+        assert.deepEqual(result.items.map(x=>x.officialName),[officialName]);
+        assert.equal((await post(party+"links",{id:shared})).count,2);
+        await call(owner,party+"delete","DELETE",{id:shared,expectedVersion:1},409);
+      }
       if(online) assert.equal((await post(party+"read",{id:shared})).officialName,officialName);
       const name=({absent:"مینا",active:"پگاه",disabled:"رها",restored:"نسترن"})[phase];
       await call(owner,users+"/"+member.id,"PATCH",{roleId:role.id,status:"active",name:name+" کریمی",phone},204);

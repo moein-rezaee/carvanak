@@ -105,7 +105,7 @@ func (d DB) ReplacePluginDocument(ctx context.Context, id string, revision, vers
 	if version == -1 && strings.Contains(id, ":") {
 		res, err = d.ExecContext(ctx, "INSERT INTO core_plugin_data(package_id,document) SELECT ?,? WHERE (SELECT max(revision) FROM core_plugin_log)=? ON CONFLICT(package_id) DO NOTHING", id, []byte(data), revision)
 	} else {
-		res, err = d.ExecContext(ctx, "UPDATE core_plugin_data SET document=?,version=version+1 WHERE package_id=? AND version=? AND (SELECT max(revision) FROM core_plugin_log)=?", []byte(data), id, version, revision)
+		res, err = d.ExecContext(ctx, "UPDATE core_plugin_data SET document=?,version=version+1 WHERE package_id=? AND version=? AND version>=0 AND (SELECT max(revision) FROM core_plugin_log)=?", []byte(data), id, version, revision)
 	}
 	if err != nil {
 		return err

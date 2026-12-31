@@ -96,3 +96,7 @@ Exchange یک درخواست JSON و سپس قاب‌های JSON جداشده ب
 ## دسترسی رکوردی اختیاری برای بسته‌های خارجی
 
 در عملیات سند امضاشده، `x-record-mode` با مقدار read یا write، درخواست غیر GET را به یک رکورد محدود می‌کند. پس از بررسی مجوز، موتور id از نوع UUIDv4 استاندارد کوچک را اعتبارسنجی می‌کند. کلید داخلی در فروشگاه جاری از شناسهٔ بسته، جداکنندهٔ غیرمجاز در نام بسته و UUID تشکیل می‌شود. مهمان recordId و state همان رکورد را می‌بیند. نبود رکورد با null مشخص می‌شود و خواندن، درج ضمنی ندارد. خروجی missing و conflict به ۴۰۴ و ۴۰۹ نگاشت می‌شوند. نوشتن در حالت read رد می‌شود. تغییر با کنترل هم‌زمان بازبینی نصب و نسخهٔ ذخیره‌سازی انجام می‌شود. سقف خروجی ۶۴ کیلوبایت برای هر فراخوانی باقی می‌ماند. بسته‌های قبلی بدون این گزینه سند عادی خود را دارند. مهمان رکوردی باید در نبود recordId درخواست را رد کند.
+
+### Signed record operations
+
+A signed POST query can return a bounded RecordQuery plan through RecordReader. The host supplies the namespace and shop. SQL paths and values are bound. Links (POST) and remove (DELETE) require explicit owner permission and a registered RecordGuard. Unknown namespaces cannot authorize removal. The SQLite adapter compares installation revision and document version and reserves deleted keys at version -2. See [Party](modules/party.md).

@@ -54,7 +54,7 @@ func TestRecordContract(t *testing.T) {
 	for _, c := range []struct {
 		method, mode string
 		ok           bool
-	}{{"post", "read", true}, {"put", "write", true}, {"get", "write", false}, {"post", "admin", false}} {
+	}{{"post", "read", true}, {"put", "write", true}, {"get", "write", false}, {"post", "admin", false}, {"post", "query", true}, {"put", "query", false}, {"post", "links", false}, {"delete", "remove", false}} {
 		raw := []byte(`{"paths":{"/sample":{"` + c.method + `":{"x-record-mode":"` + c.mode + `"}}}}`)
 		if _, err := operationIndex(p, raw); (err == nil) != c.ok {
 			t.Fatal(c, err)

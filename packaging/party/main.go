@@ -26,6 +26,9 @@ type request struct {
 	Body                   json.RawMessage
 }
 type response struct {
+	Query    any    `json:"query,omitempty"`
+	Links    bool   `json:"links,omitempty"`
+	Remove   bool   `json:"remove,omitempty"`
 	Result   any    `json:"result,omitempty"`
 	State    *party `json:"state,omitempty"`
 	Invalid  bool   `json:"invalid,omitempty"`
@@ -50,19 +53,65 @@ func name(s string) string {
 
 func execute(q request) response {
 	invalid := response{Invalid: true}
+	if q.Method == "post" && q.Path == "/api/v1/extensions/party/list" {
+		var b struct {
+			Search, Kind, Sort, Direction string
+			Page, Size                    int
+		}
+		b.Page = 1
+		b.Size = 20
+		b.Sort = "officialName"
+		b.Direction = "asc"
+		var fields map[string]json.RawMessage
+		if !decode(q.Body, &fields) || fields == nil {
+			return invalid
+		}
+		for k, v := range fields {
+			switch k {
+			case "page", "size", "sort", "direction", "kind", "search":
+			default:
+				return invalid
+			}
+			if string(v) == "null" {
+				return invalid
+			}
+		}
+		if !decode(q.Body, &b) || b.Page < 1 || b.Page > 1000000 || b.Size < 1 || b.Size > 50 || utf8.RuneCountInString(b.Search) > 160 || b.Kind != "" && b.Kind != "person" && b.Kind != "organization" || b.Sort != "officialName" && b.Sort != "id" || b.Direction != "asc" && b.Direction != "desc" {
+			return invalid
+		}
+		return response{Query: map[string]any{"searchField": "officialName", "search": strings.TrimSpace(b.Search), "filterField": "kind", "filter": b.Kind, "order": b.Sort, "desc": b.Direction == "desc", "page": b.Page, "size": b.Size}}
+	}
 	old := q.State
 	if q.RecordID == "" || old != nil && (old.ID != q.RecordID || old.Version == 0 || old.Kind != "person" && old.Kind != "organization") {
 		return invalid
 	}
 	var next party
 	switch q.Method + " " + q.Path {
-	case "post /api/v1/extensions/party/read":
+	case "delete /api/v1/extensions/party/delete":
+		var b struct {
+			ID              string
+			ExpectedVersion uint64
+		}
+		if !decode(q.Body, &b) || b.ID != q.RecordID || b.ExpectedVersion == 0 {
+			return invalid
+		}
+		if old == nil {
+			return response{Missing: true}
+		}
+		if b.ExpectedVersion != old.Version {
+			return response{Conflict: true}
+		}
+		return response{Remove: true, Result: map[string]any{"id": b.ID, "deleted": true}}
+	case "post /api/v1/extensions/party/links", "post /api/v1/extensions/party/read":
 		var b struct{ ID string }
 		if !decode(q.Body, &b) || b.ID != q.RecordID {
 			return invalid
 		}
 		if old == nil {
 			return response{Missing: true}
+		}
+		if q.Path == "/api/v1/extensions/party/links" {
+			return response{Links: true}
 		}
 		return response{Result: *old}
 	case "post /api/v1/extensions/party/create":

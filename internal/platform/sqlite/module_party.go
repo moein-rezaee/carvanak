@@ -85,6 +85,15 @@ func (d partyLinkStore) ChangeReference(ctx context.Context, owner [32]byte, c p
 	if !errors.Is(err, sql.ErrNoRows) {
 		return zero, err
 	}
+	if *c.Party != "" {
+		gone, err := removedParty(ctx, tx, *c.Party)
+		if err != nil {
+			return zero, err
+		}
+		if gone {
+			return zero, partyref.Conflict
+		}
+	}
 	res, err := tx.ExecContext(ctx, `INSERT INTO module_party_events(module,record,party,version,request,actor) SELECT ?,?,?,?,?,'owner' WHERE COALESCE((SELECT max(version) FROM module_party_events WHERE module=? AND record=?),0)=?`, module, c.ID, *c.Party, next.Version, c.Request, module, c.ID, *c.Expected)
 	if err != nil {
 		return zero, err
@@ -93,4 +102,10 @@ func (d partyLinkStore) ChangeReference(ctx context.Context, owner [32]byte, c p
 		return zero, partyref.Conflict
 	}
 	return next, tx.Commit()
+}
+
+func moduleReferences(ctx context.Context, tx *sql.Tx, id string) (int, error) {
+	var n int
+	err := tx.QueryRowContext(ctx, `SELECT count(*) FROM module_party_events e WHERE party=? AND version=(SELECT max(version) FROM module_party_events WHERE module=e.module AND record=e.record)`, id).Scan(&n)
+	return n, err
 }

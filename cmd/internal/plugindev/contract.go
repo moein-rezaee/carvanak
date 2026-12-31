@@ -173,6 +173,7 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 		}
 		Paths map[string]map[string]struct {
 			OperationID, Summary string
+			RecordMode           string `json:"x-record-mode"`
 			Permission           string `json:"x-permission"`
 			Security             security
 			Responses            map[string]json.RawMessage
@@ -206,11 +207,16 @@ func checkSpec(m plugins.Package, raw []byte, host bool, checks []Check) error {
 				return fmt.Errorf("%s %s: invalid operation or permission %q", method, path, id)
 			}
 			ids[id] = true
+			covered := false
 			for i := range checks {
 				if checks[i].Operation == id {
+					covered = true
 					checks[i].Method = method
 					checks[i].Route = path
 				}
+			}
+			if op.RecordMode != "" && !covered {
+				return fmt.Errorf("%s: record operation requires a runtime check", id)
 			}
 			schemes := op.Security
 			if schemes == nil {

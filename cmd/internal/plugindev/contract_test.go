@@ -89,3 +89,19 @@ func TestReuseExistingSources(t *testing.T) {
 		}
 	}
 }
+
+func TestRecordOperationNeedsRuntimeCheck(t *testing.T) {
+	p, err := Load("../../../packaging/party")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var checks []Check
+	for _, c := range p.Checks {
+		if c.Route != "/api/v1/extensions/party/list" {
+			checks = append(checks, c)
+		}
+	}
+	if err = checkSpec(p.Package, p.API, false, checks); err == nil || !bytes.Contains([]byte(err.Error()), []byte("requires a runtime check")) {
+		t.Fatalf("missing query coverage: %v", err)
+	}
+}

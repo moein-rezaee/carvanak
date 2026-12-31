@@ -93,6 +93,7 @@ func TestSignedPartyReferences(t *testing.T) {
 			}
 		}
 		call(owner, "PUT", path, change, 200)
+		call(owner, "DELETE", "/api/v1/extensions/party/delete", `{"id":"`+party+`","expectedVersion":1}`, 409)
 		state, err = e.Change(ctx, true, plugins.Command{ID: "party", Version: "1.0.0", Action: "disable", Revision: state.Revision})
 		check(err)
 		got := call(owner, "POST", path, lookup, 200)
