@@ -257,6 +257,11 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 	MountPluginsWithDirectory(mux, e, store, partyprovider.Local{Engine: e})
 }
 func MountPluginsWithDirectory(mux *http.ServeMux, e *plugins.Engine, store identity.Store, directory partyref.Directory) {
+	MountPluginsWithProviders(mux, e, store, partyref.Providers{Default: directory})
+}
+
+// Each composition owns its overrides. A nil override keeps that module local.
+func MountPluginsWithProviders(mux *http.ServeMux, e *plugins.Engine, store identity.Store, providers partyref.Providers) {
 	if e == nil {
 		return
 	}
@@ -371,7 +376,7 @@ func MountPluginsWithDirectory(mux *http.ServeMux, e *plugins.Engine, store iden
 	})
 	guard := http.NewCrossOriginProtection()
 	guard.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { pluginProblem(w, r, 403) }))
-	mountReferences(mux, e, store, guard, directory)
+	mountReferences(mux, e, store, guard, providers)
 	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
 		for _, suffix := range []string{"", "/{rest...}"} {
 			mux.Handle(method+" /api/v1/extensions/{extension}"+suffix, guard.Handler(handler))

@@ -103,7 +103,14 @@ module.exports = async ({browser,launch,credentials,dir}) => {
       await call(staff,"/v1/api/RealCustomer/"+customer.id,"PUT",{firstName:"غیرمجاز"},403);
       for(const [module,id] of Object.entries(records)){
         const url=refs+module;
-        const data=await post(url,{ids:[id]});
+        const data=await post(url,{ids:[id],profile:true});
+        assert.equal(data.provider,online?"party":"local");
+        assert.equal(data.profile.source,data.provider);
+        assert.equal(data.profile.degraded,phase==="disabled");
+        assert.equal(data.profile.id,online?shared:id);
+        assert.equal(data.profile.officialName,online?officialName:name+(module==="users"?" کریمی":" رضایی"));
+        await call(owner,url,"POST",{ids:[],profile:true},400);
+        await call(staff,url,"POST",{ids:[id],profile:true},403);
         assert.equal(data.available,online);
         assert.deepEqual(data.references,phase==="absent"?[]:[{id,partyId:shared,version:1}]);
         if(!online) await call(owner,url,"PUT",{...change(id),expectedVersion:data.references.length},503);

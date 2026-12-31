@@ -27,6 +27,11 @@ func auditRefs(root fs.FS, ids []string) error {
 	if len(ids) == 0 {
 		return fmt.Errorf("empty reference registry")
 	}
+	for _, p := range catalog {
+		if !p.ValidCapabilities() || (p.PartyPolicy() != nil) != slices.Contains(ids, p.ID) {
+			return fmt.Errorf("invalid Party declaration or missing owner adapter %q", p.ID)
+		}
+	}
 	for i, id := range ids {
 		matches := 0
 		for _, p := range catalog {

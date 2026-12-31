@@ -1,6 +1,7 @@
 [
   {
     "id": "users",
+    "capabilities": {"party": {"optional": true, "kinds": ["person"], "fallback": "local"}},
     "version": "1.0.0",
     "modules": [
       "users"
@@ -31,6 +32,7 @@
   },
   {
     "id": "customer",
+    "capabilities": {"party": {"optional": true, "kinds": ["person", "organization"], "fallback": "local"}},
     "version": "1.0.0",
     "modules": [
       "customer"

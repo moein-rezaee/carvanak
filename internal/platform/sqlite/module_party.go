@@ -109,3 +109,12 @@ func moduleReferences(ctx context.Context, tx *sql.Tx, id string) (int, error) {
 	err := tx.QueryRowContext(ctx, `SELECT count(*) FROM module_party_events e WHERE party=? AND version=(SELECT max(version) FROM module_party_events WHERE module=e.module AND record=e.record)`, id).Scan(&n)
 	return n, err
 }
+
+func (d partyLinkStore) Profile(ctx context.Context, id string) (partyref.Profile, error) {
+	tx, err := d.BeginTx(ctx, nil)
+	if err != nil {
+		return partyref.Profile{}, err
+	}
+	defer tx.Rollback()
+	return d.bind(tx).Profile(ctx, id)
+}

@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"io"
 	"net/http"
+	"slices"
 )
 
 const referenceRoot = "/api/v1/plugins/references/"
@@ -29,7 +30,7 @@ func supportsReferences(store identity.Store, module string) bool {
 	_, ok := referenceConsumer(store, module)
 	return ok
 }
-func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store, guard *http.CrossOriginProtection, directory partyref.Directory) {
+func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store, guard *http.CrossOriginProtection, providers partyref.Providers) {
 	db, ok := store.(interface {
 		partyref.Consumers
 		plugins.Store
@@ -56,19 +57,28 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 			return
 		}
 		links, ok := referenceConsumer(store, module)
-		if !ok || !state.Installed[module].Active || PluginRelease(ctx, module) == nil {
+		release := PluginRelease(ctx, module)
+		if !ok || !state.Installed[module].Active || release == nil || release.ReferencePolicy == nil {
 			fail(404)
 			return
 		}
 		send := func(x any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(x) }
-		available := directory != nil && directory.Available(ctx)
+		directory := providers.For(module)
+		if bound, ok := directory.(interface{ BoundTo(plugins.Store) bool }); ok && !bound.BoundTo(db) {
+			fail(503)
+			return
+		}
+		resolver := partyref.Resolver{Directory: directory, Kinds: release.ReferencePolicy.Kinds}
+		provider := resolver.Provider(ctx)
+		available := provider == partyref.Shared
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
 		dec.DisallowUnknownFields()
 		if r.Method == "POST" {
 			var q struct {
-				IDs []string `json:"ids"`
+				Profile bool     `json:"profile"`
+				IDs     []string `json:"ids"`
 			}
-			if dec.Decode(&q) != nil || dec.Decode(new(any)) != io.EOF || len(q.IDs) > 200 {
+			if dec.Decode(&q) != nil || dec.Decode(new(any)) != io.EOF || len(q.IDs) > 200 || q.Profile && len(q.IDs) != 1 {
 				fail(400)
 				return
 			}
@@ -83,7 +93,32 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 				fail(503)
 				return
 			}
-			send(map[string]any{"available": available, "references": refs})
+			out := map[string]any{"available": available, "references": refs, "provider": provider}
+			if q.Profile {
+				local, ok := links.(partyref.Profiles)
+				if !ok {
+					fail(503)
+					return
+				}
+				var linked string
+				if len(refs) == 1 {
+					linked = refs[0].Party
+				}
+				profile, err := resolver.Resolve(ctx, local, q.IDs[0], linked)
+				switch {
+				case errors.Is(err, partyref.Missing):
+					fail(404)
+					return
+				case errors.Is(err, partyref.Conflict):
+					fail(409)
+					return
+				case err != nil:
+					fail(503)
+					return
+				}
+				out["profile"] = profile
+			}
+			send(out)
 			return
 		}
 		var c partyref.Change
@@ -102,7 +137,11 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 				fail(404)
 				return
 			}
-			if err != nil || (kind != "person" && kind != "organization") {
+			if err == nil && !slices.Contains(resolver.Kinds, kind) {
+				fail(409)
+				return
+			}
+			if err != nil {
 				fail(503)
 				return
 			}

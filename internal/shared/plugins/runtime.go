@@ -31,14 +31,15 @@ type Runtime struct {
 	slots     chan struct{}
 }
 type Release struct {
-	operations operations
-	Manifest   Manifest
-	External   bool
-	Digest     string
-	files      map[string][]byte
-	runtime    wazero.Runtime
-	module     wazero.CompiledModule
-	slots      chan struct{}
+	ReferencePolicy *PartyCapability
+	operations      operations
+	Manifest        Manifest
+	External        bool
+	Digest          string
+	files           map[string][]byte
+	runtime         wazero.Runtime
+	module          wazero.CompiledModule
+	slots           chan struct{}
 }
 
 func (e *Engine) Trust(key []byte, spec map[string][]byte) error {
@@ -143,6 +144,9 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if v := r.cache[id]; v != nil {
+		if !stored && v.ReferencePolicy != nil && v.Manifest.PartyPolicy() == nil {
+			return nil, ErrConflict
+		}
 		return v, nil
 	}
 	if raw == nil {
@@ -165,6 +169,10 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		if bundled && m.ABI != ABI {
 			return nil, ErrConflict
 		}
+	}
+	// Only installed pre-capability archives inherit the approved host binding.
+	if bundled && !reflect.DeepEqual(m.Capabilities, base.Capabilities) && !(stored && m.Capabilities == nil) {
+		return nil, ErrConflict
 	}
 	if required := r.ports[m.ID]; required != nil && m.Headless {
 		plan, err := ParseCollections(files[Plan])
@@ -226,7 +234,11 @@ func (r *Runtime) load(ctx context.Context, id string, raw []byte) (*Release, er
 		vm.Close(ctx)
 		return nil, ErrInvalid
 	}
-	v := &Release{operations: index, Manifest: m, External: !bundled, Digest: id, files: files, runtime: vm, module: mod, slots: r.slots}
+	policy := m.PartyPolicy()
+	if bundled && stored && policy == nil {
+		policy = base.PartyPolicy()
+	}
+	v := &Release{ReferencePolicy: policy, operations: index, Manifest: m, External: !bundled, Digest: id, files: files, runtime: vm, module: mod, slots: r.slots}
 	if m.ABI == ABI {
 		out, err := v.Run(ctx, []byte(`{"method":"probe"}`))
 		if err != nil || !bytes.Equal(bytes.TrimSpace(out), []byte(`{"ok":true}`)) {
@@ -344,6 +356,9 @@ func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision 
 	}
 	previous := old.Manifest.Package
 	previous.Menu = next.Manifest.Menu
+	if previous.Capabilities == nil && !next.External {
+		previous.Capabilities = next.Manifest.Capabilities
+	}
 	// Changing only the optional presentation cannot alter API authority.
 	if previous.Headless && next.Manifest.Headless {
 		previous.Export = next.Manifest.Export

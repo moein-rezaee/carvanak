@@ -17,19 +17,54 @@ type PanelMenu struct {
 	GroupEn string `json:"groupEn"`
 	Icon    string `json:"icon"`
 }
+type Capabilities struct {
+	Party *PartyCapability `json:"party,omitempty"`
+}
+type PartyCapability struct {
+	Optional bool     `json:"optional"`
+	Kinds    []string `json:"kinds"`
+	Fallback string   `json:"fallback"`
+}
+
+func (m Package) PartyPolicy() *PartyCapability {
+	if m.Capabilities == nil {
+		return nil
+	}
+	return m.Capabilities.Party
+}
+func (m Package) ValidCapabilities() bool {
+	if slices.Contains(m.Requires, "party") {
+		return false
+	}
+	if m.Capabilities == nil {
+		return true
+	}
+	p := m.PartyPolicy()
+	if p == nil || m.ID == "party" || !p.Optional || p.Fallback != "local" || len(p.Kinds) == 0 {
+		return false
+	}
+	for i, k := range p.Kinds {
+		if (k != "person" && k != "organization") || slices.Contains(p.Kinds[:i], k) {
+			return false
+		}
+	}
+	return true
+}
+
 type Package struct {
-	Menu     *PanelMenu `json:"menu,omitempty"`
-	Headless bool       `json:"headless,omitempty"`
-	Bundled  bool       `json:"bundled,omitempty"`
-	ID       string     `json:"id"`
-	Version  string     `json:"version"`
-	Modules  []string   `json:"modules"`
-	Requires []string   `json:"requires"`
-	Title    string     `json:"title,omitempty"`
-	English  string     `json:"english,omitempty"`
-	Access   string     `json:"access,omitempty"`
-	License  string     `json:"license,omitempty"`
-	Export   string     `json:"export,omitempty"`
+	Capabilities *Capabilities `json:"capabilities,omitempty"`
+	Menu         *PanelMenu    `json:"menu,omitempty"`
+	Headless     bool          `json:"headless,omitempty"`
+	Bundled      bool          `json:"bundled,omitempty"`
+	ID           string        `json:"id"`
+	Version      string        `json:"version"`
+	Modules      []string      `json:"modules"`
+	Requires     []string      `json:"requires"`
+	Title        string        `json:"title,omitempty"`
+	English      string        `json:"english,omitempty"`
+	Access       string        `json:"access,omitempty"`
+	License      string        `json:"license,omitempty"`
+	Export       string        `json:"export,omitempty"`
 }
 type Entry struct {
 	Definition *Package `json:"definition,omitempty"`

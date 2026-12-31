@@ -3,6 +3,7 @@ package sqlite
 import (
 	"bytes"
 	"carvanak/internal/identity"
+	"carvanak/internal/shared/partyref"
 	"carvanak/internal/users"
 	"context"
 	"database/sql"
@@ -162,4 +163,8 @@ type memberRecords struct{ tx *sql.Tx }
 func (r memberRecords) Kinds(ctx context.Context, ids []string) (map[string]string, error) {
 	params, args := recordParams(ids)
 	return recordKinds(r.tx.QueryContext(ctx, "SELECT id,'person' FROM identity_members WHERE id IN ("+params+")", args...))
+}
+
+func (r memberRecords) Profile(ctx context.Context, id string) (partyref.Profile, error) {
+	return recordProfile(r.tx.QueryRowContext(ctx, `SELECT m.id,'person',coalesce(c.name,'') FROM identity_members m LEFT JOIN identity_staff_cards c ON c.actor=m.id WHERE m.id=?`, id))
 }

@@ -38,5 +38,6 @@ type Consumers interface {
 	ReferenceStore(string) (Store, bool)
 }
 type Records interface {
+	Profiles
 	Kinds(context.Context, []string) (map[string]string, error)
 }

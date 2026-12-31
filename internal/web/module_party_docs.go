@@ -17,11 +17,13 @@ func withReferenceAPI(raw []byte, module string) ([]byte, error) {
 	}
 	content := func(s obj) obj { return obj{"application/json": obj{"schema": s}} }
 	ref := schema(obj{"id": uuid, "partyId": party, "version": version}, "id", "partyId", "version")
+	source := obj{"type": "string", "enum": []string{"local", "party"}}
+	profile := schema(obj{"source": source, "degraded": obj{"type": "boolean"}, "id": uuid, "kind": obj{"type": "string", "enum": []string{"person", "organization"}}, "officialName": obj{"type": "string"}, "version": version}, "source", "degraded", "id", "kind", "officialName", "version")
 	op := func(name string, in, out obj) obj {
 		success := content(out)
 		var example any = obj{"id": uuid["example"], "partyId": party["example"], "version": 1}
 		if name == "ReadLinks" {
-			example = obj{"available": true, "references": []any{example}}
+			example = obj{"provider": "party", "available": true, "references": []any{example}}
 		}
 		success["application/json"].(obj)["example"] = example
 		responses := obj{"200": obj{"description": "OK", "content": success}}
@@ -32,7 +34,7 @@ func withReferenceAPI(raw []byte, module string) ([]byte, error) {
 		return obj{"operationId": module + name, "summary": name, "tags": []string{"Party"}, "description": "فقط مالک فروشگاه. پیوند اختیاری است و مجوز ورود ایجاد نمی‌کند.", "security": []obj{{"session": []string{}}}, "parameters": []obj{{"name": "X-Carvanak", "in": "header", "required": true, "schema": obj{"type": "string", "enum": []string{"1"}}}}, "requestBody": obj{"required": true, "content": content(in)}, "responses": responses}
 	}
 	doc["paths"].(obj)[referenceRoot+module] = obj{
-		"post": op("ReadLinks", schema(obj{"ids": obj{"type": "array", "maxItems": 200, "items": uuid}}, "ids"), schema(obj{"available": obj{"type": "boolean"}, "references": obj{"type": "array", "items": ref}}, "available", "references")),
+		"post": op("ReadLinks", schema(obj{"profile": obj{"type": "boolean", "description": "برای دریافت مشخصات مؤثر فقط یک شناسه بفرستید. در قطعی، مشخصات محلی با degraded برمی‌گردد."}, "ids": obj{"type": "array", "maxItems": 200, "items": uuid}}, "ids"), schema(obj{"profile": profile, "provider": source, "available": obj{"type": "boolean"}, "references": obj{"type": "array", "items": ref}}, "provider", "available", "references")),
 		"put":  op("ChangeLink", schema(obj{"id": uuid, "partyId": party, "requestId": obj{"type": "string", "format": "uuid", "description": "برای هر تغییر شناسهٔ تازه بسازید و در تکرار همان درخواست آن را حفظ کنید."}, "expectedVersion": version}, "id", "partyId", "requestId", "expectedVersion"), ref)}
 	return json.Marshal(doc)
 }

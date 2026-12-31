@@ -2,6 +2,7 @@ package web
 
 import (
 	"carvanak/internal/identity"
+	"carvanak/internal/platform/partyprovider"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/shared/partyref"
 	"carvanak/internal/shared/plugins"
@@ -46,6 +47,7 @@ func TestSignedPartyReferences(t *testing.T) {
 	const path = referenceRoot + "customer"
 	var otherOwner, otherID string
 	party := uuid.NewString()
+	var previous *plugins.Engine
 	for _, shop := range []string{"الف", "ب"} {
 		db, err := sqlite.OpenEnabled(filepath.Join(t.TempDir(), "site.db"), Enabled)
 		check(err)
@@ -80,6 +82,16 @@ func TestSignedPartyReferences(t *testing.T) {
 		check(json.Unmarshal([]byte(call(owner, "POST", "/v1/api/RealCustomer", `{"firstName":"سارا","phoneNumber":"09121234567"}`, 201)), &record))
 		change := `{"id":"` + record.ID + `","partyId":"` + party + `","requestId":"` + uuid.NewString() + `","expectedVersion":0}`
 		lookup := `{"ids":["` + record.ID + `"]}`
+		profile := strings.Replace(lookup, "{", `{"profile":true,`, 1)
+		verify := func(source, name string, degraded bool) {
+			t.Helper()
+			var reply struct{ Profile partyref.Result }
+			check(json.Unmarshal([]byte(call(owner, "POST", path, profile, 200)), &reply))
+			if reply.Profile.Source != source || reply.Profile.Name != name || reply.Profile.Degraded != degraded {
+				t.Fatalf("profile mismatch: %+v", reply)
+			}
+		}
+		verify("local", "سارا", false)
 		call(owner, "PUT", path, change, 503)
 		state, err = e.InstallZIP(ctx, true, state.Revision, file("party.zip"))
 		check(err)
@@ -92,10 +104,30 @@ func TestSignedPartyReferences(t *testing.T) {
 				t.Fatal("cross-shop reference")
 			}
 		}
+		verify("local", "سارا", false)
 		call(owner, "PUT", path, change, 200)
+		verify("party", shop, false)
+		forced := http.NewServeMux()
+		MountPluginsWithProviders(forced, e, db, partyref.Providers{Default: testDirectory{party}, Overrides: map[string]partyref.Directory{"customer": nil}})
+		normal := api
+		if previous != nil {
+			wrong := http.NewServeMux()
+			MountPluginsWithDirectory(wrong, e, db, partyprovider.Local{Engine: previous})
+			api = WithPlugins(wrong, e)
+			call(owner, "POST", path, profile, 503)
+		}
+		previous = e
+		api = WithPlugins(forced, e)
+		verify("local", "سارا", true)
+		api = normal
+		verify("party", shop, false)
+		if otherID != "" {
+			call(owner, "POST", path, strings.Replace(profile, record.ID, otherID, 1), 404)
+		}
 		call(owner, "DELETE", "/api/v1/extensions/party/delete", `{"id":"`+party+`","expectedVersion":1}`, 409)
 		state, err = e.Change(ctx, true, plugins.Command{ID: "party", Version: "1.0.0", Action: "disable", Revision: state.Revision})
 		check(err)
+		verify("local", "سارا", true)
 		got := call(owner, "POST", path, lookup, 200)
 		if !strings.Contains(got, party) || !strings.Contains(got, `"available":false`) {
 			t.Fatal(got)

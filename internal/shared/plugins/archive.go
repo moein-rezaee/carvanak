@@ -122,6 +122,9 @@ func (m Package) HasPanel() bool { return m.Export != "" }
 
 // ValidMetadata is the shared publisher and runtime check for the current ABI.
 func ValidMetadata(m Package) bool {
+	if !m.ValidCapabilities() {
+		return false
+	}
 	if menu := m.Menu; menu != nil {
 		if !m.HasPanel() || !idPattern.MatchString(menu.Icon) {
 			return false

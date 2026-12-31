@@ -45,7 +45,14 @@ export function partyAdapter(module, record, version) {
   let pending;
   return {
     list: operation("list"),
-    read: operation("read"),
+    async read({ id }) {
+      const { profile } = await partyRequest(references(module), {
+        ids: [record], profile: true,
+      });
+      if (profile.source !== "party" || profile.id !== id)
+        throw new Error("مرجع شخص تغییر کرده است. پرونده را دوباره باز کنید.");
+      return profile;
+    },
     create: operation("create"),
     update: operation("update", "PUT"),
     async link(partyId) {

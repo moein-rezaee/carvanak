@@ -56,3 +56,12 @@ func recordKinds(rows *sql.Rows, err error) (map[string]string, error) {
 	}
 	return kinds, rows.Err()
 }
+
+func recordProfile(row *sql.Row) (partyref.Profile, error) {
+	var p partyref.Profile
+	err := row.Scan(&p.ID, &p.Kind, &p.Name)
+	if err == sql.ErrNoRows {
+		return p, partyref.Missing
+	}
+	return p, err
+}

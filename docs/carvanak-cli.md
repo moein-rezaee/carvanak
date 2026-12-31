@@ -145,3 +145,7 @@ CARVANAK_TEST_BACKUP="$BACKUP_PATH" CARVANAK_TEST_ZIPS="$CANDIDATES" \
 بازرسی نحوی Go در سه فایل قرارداد مشترک، هندلر و ذخیره‌ساز پیوند، رشته‌های مستقیم نام مصرف‌کنندگان، جداول شناخته‌شده، مسیر محلی Party و واردکردن مستقیم پیاده‌سازی دامنه را رد می‌کند. این کنترل محدود به همین نقاط و الگوهای مستقیم است. برای رفتار زمان اجرا، sh packaging/check-cli.sh آزمون ثبت، بستهٔ امضاشده و تعویض ارائه‌دهنده را اجرا می‌کند. با CARVANAK_UI_CHECK=1 آزمون دو فروشگاه هم اجرا می‌شود.
 
 Each x-record-mode operation must have a matching method and route in the runtime checks. Run plugin validate, docs validate and plugin test against packaging/party. Run sh packaging/check-cli.sh for signed HTTP lifecycle tests and set CARVANAK_UI_CHECK=1 for the two-shop browser checks.
+
+### Optional Party profiles
+
+Run `carvanak refs audit` before signing. Every registered record adapter must match a capability in internal/web/packages.json and vice versa. A mandatory Party dependency, unsupported fallback, duplicate or unknown kinds fail validation. Run TestShopAndModuleSelection, TestSignedPartyReferences and the two-shop browser suite with CARVANAK_UI_CHECK=1. The signed integration tests require the ZIP fixtures produced by packaging/check-cli.sh.
