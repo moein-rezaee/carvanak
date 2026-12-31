@@ -347,7 +347,7 @@
         "sortDirection",
         "totalCount"
       ],
-      "Owner": "customer",
+      "Owner": "geography",
       "UI": "-------",
       "Reason": "Lookup, revision or paging",
       "Test": "api"
@@ -365,7 +365,7 @@
         "sortDirection",
         "totalCount"
       ],
-      "Owner": "customer",
+      "Owner": "geography",
       "UI": "-------",
       "Reason": "Lookup, revision or paging",
       "Test": "api"
@@ -438,7 +438,7 @@
         "sortDirection",
         "totalCount"
       ],
-      "Owner": "customer",
+      "Owner": "geography",
       "UI": "-------",
       "Reason": "Lookup, revision or paging",
       "Test": "api"
@@ -492,7 +492,7 @@
         "province",
         "provinceId"
       ],
-      "Owner": "customer",
+      "Owner": "geography",
       "UI": "??-?---",
       "Reason": "No dedicated management view yet",
       "Test": "api"
@@ -503,7 +503,7 @@
         "isoCode",
         "name"
       ],
-      "Owner": "customer",
+      "Owner": "geography",
       "UI": "??-?---",
       "Reason": "No dedicated management view yet",
       "Test": "api"
@@ -517,7 +517,7 @@
         "isoCode",
         "name"
       ],
-      "Owner": "customer",
+      "Owner": "geography",
       "UI": "??-?---",
       "Reason": "No dedicated management view yet",
       "Test": "api"

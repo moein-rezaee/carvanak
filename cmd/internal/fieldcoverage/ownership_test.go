@@ -135,7 +135,7 @@ func TestApprovedBoundaries(t *testing.T) {
 		entity, _, _ := strings.Cut(key, ".")
 		switch entity {
 		case "Country", "Province", "City":
-			check("customer", key, "customer", "geography", "reference")
+			check("customer", key, "geography", "geography", "authority")
 		case "Phone", "CustomerCategory":
 			check("customer", key, "customer", "customer", "local")
 		}

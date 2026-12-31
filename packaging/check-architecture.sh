@@ -126,3 +126,13 @@ if printf '%s\n' "$packages" | grep -q '/node_modules/'; then
   echo 'Unexpected Go package from frontend tooling' >&2
   exit 1
 fi
+
+# The geography engine is usable outside the CMS. Only adapters compose it.
+if go list -f '{{range .Imports}}{{println .}}{{end}}' ./internal/shared/geography | grep -E '^(carvanak/|database/|net/|modernc.org/)'; then
+  echo 'Geography must depend only on its own repository port'
+  exit 1
+fi
+if go list -deps ./internal/customer | grep -E '^carvanak/internal/(shared/geography|platform/geoadapter)$'; then
+  echo 'Customers must access geography through its consumer port'
+  exit 1
+fi

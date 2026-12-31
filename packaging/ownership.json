@@ -622,7 +622,7 @@
     {
       "Domain": "geography.directory",
       "Owner": "geography",
-      "Mode": "reference",
+      "Mode": "authority",
       "Read": "customer.geography.read",
       "Write": "customer.geography.write",
       "Consumers": [
@@ -632,7 +632,7 @@
       "Bindings": [
         {
           "Package": "customer",
-          "Current": "customer",
+          "Current": "geography",
           "Fields": [
             "City.code",
             "City.country",

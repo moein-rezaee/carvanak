@@ -16,6 +16,17 @@ func saveChild(repo Repository, q Request, old Row) (Row, error) {
 	switch k {
 	case "Address":
 		r["cityId"] = in["cityId"]
+		if _, provided := in["cityId"]; !provided && old != nil {
+			r["cityId"] = old["cityId"]
+		}
+		if r.Text("cityId") != "" {
+			if r.Text("cityId") == old.Text("cityId") {
+				r["city"] = old["city"]
+			}
+			if city, err := location(repo, "City", r.Text("cityId")); err == nil && city != nil {
+				r["city"] = city["name"]
+			}
+		}
 		r.trim("title address postalCode description")
 	case "Phone":
 		if r["customerId"] == nil {
@@ -31,8 +42,7 @@ func saveChild(repo Repository, q Request, old Row) (Row, error) {
 		if r["code"] == nil {
 			r["code"] = 0
 		}
-	case "City", "Province":
-		locationParents(r, in, old)
+
 	}
 	if k == "Address" || k == "Phone" {
 		owner := r.Text("customerId")

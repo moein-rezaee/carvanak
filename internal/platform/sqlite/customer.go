@@ -2,6 +2,8 @@ package sqlite
 
 import (
 	"carvanak/internal/customer"
+	"carvanak/internal/platform/geoadapter"
+	"carvanak/internal/platform/geostore"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -13,7 +15,7 @@ type customers struct {
 	tx  *sql.Tx
 }
 
-var tables = map[string]string{"Customer": "customer_customers", "Phone": "customer_phones", "Address": "customer_addresses", "Country": "customer_countries", "City": "customer_cities", "Province": "customer_provinces", "CustomerCategory": "customer_categories"}
+var tables = map[string]string{"Customer": "customer_customers", "Phone": "customer_phones", "Address": "customer_addresses", "Country": geostore.Country, "City": geostore.City, "Province": geostore.Province, "CustomerCategory": "customer_categories"}
 
 func migrateCustomer(tx *sql.Tx) error {
 	for _, t := range tables {
@@ -40,6 +42,9 @@ func (d DB) CustomerTransaction(ctx context.Context, fn func(customer.Repository
 	return tx.Commit()
 }
 func (c customers) Find(k, key, value string) ([]customer.Row, error) {
+	if geostore.Table(k) != "" {
+		return (geostore.Store[customer.Row]{Context: c.ctx, Tx: c.tx}).Find(k, key, value)
+	}
 	q := "SELECT data FROM " + tables[k]
 	var args []any
 	switch key {
@@ -47,7 +52,7 @@ func (c customers) Find(k, key, value string) ([]customer.Row, error) {
 	case "id":
 		q += " WHERE id=?"
 		args = []any{value}
-	case "subjectId", "normalized", "customerId", "provinceId", "countryId", "categoryId":
+	case "subjectId", "normalized", "customerId", "cityId", "provinceId", "countryId", "categoryId":
 		q += " WHERE json_extract(data,'$." + key + "')=?"
 		args = []any{value}
 	default:
@@ -56,6 +61,9 @@ func (c customers) Find(k, key, value string) ([]customer.Row, error) {
 	return (pageReader{c.ctx, c.tx}).readRows(q+" ORDER BY rowid", args...)
 }
 func (c customers) Save(k string, r customer.Row) error {
+	if geostore.Table(k) != "" {
+		return (geostore.Store[customer.Row]{Context: c.ctx, Tx: c.tx}).Save(k, r)
+	}
 	b, e := json.Marshal(r)
 	if e != nil {
 		return e
@@ -67,6 +75,9 @@ func (c customers) Save(k string, r customer.Row) error {
 	return e
 }
 func (c customers) Delete(k, id string) error {
+	if geostore.Table(k) != "" {
+		return (geostore.Store[customer.Row]{Context: c.ctx, Tx: c.tx}).Delete(k, id)
+	}
 	_, e := c.tx.ExecContext(c.ctx, "DELETE FROM "+tables[k]+" WHERE id=?", id)
 	return e
 }
@@ -85,3 +96,5 @@ func (c customers) CheckRelease(id, digest string) error {
 	}
 	return nil
 }
+
+func (customers) Geography() customer.Geography { return geoadapter.Local{} }

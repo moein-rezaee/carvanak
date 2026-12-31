@@ -18,6 +18,24 @@ func execute(repo Repository, q Request) (any, error) {
 		return me(repo, q)
 	}
 	k := table(q.Kind)
+	if geographic(k) {
+		g := repo.Geography()
+		if g == nil {
+			return nil, unavailable()
+		}
+		switch q.Action {
+		case "Get":
+			x, e := location(repo, k, q.ID)
+			if e != nil || x == nil {
+				return nil, e
+			}
+			return g.Project(repo, k, x)
+		case "Paged", "All", "ByCountry", "ByProvince":
+			return list(repo, q)
+		default:
+			return g.Change(repo, k, q.Action, q.ID, q.Input, q.LegacyOrphanContact)
+		}
+	}
 	switch q.Action {
 	case "ByPhone":
 		r, e := uniqueContact(repo, q.ID)

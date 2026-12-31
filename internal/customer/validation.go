@@ -28,6 +28,9 @@ func (v *violations) negative(field, label string, negative bool) {
 	}
 }
 func validate(k string, in Row, create bool) error {
+	return validateInput(k, in, create, false)
+}
+func validateInput(k string, in Row, create, freeAddress bool) error {
 	var v violations
 	key := func(f string) string { return strings.ToLower(f[:1]) + f[1:] }
 	value := func(f string) string { return in.Text(key(f)) }
@@ -122,7 +125,7 @@ func validate(k string, in Row, create bool) error {
 		}
 		required("Address", "Address")
 		limit("Address", 512)
-		if k != "MeSignup" {
+		if k != "MeSignup" && !freeAddress {
 			required("CityId", "City Id")
 		}
 		check("PostalCode", "^[0-9]{5,10}$", "Postal code must contain 5 to 10 digits.", true)

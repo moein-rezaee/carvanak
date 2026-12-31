@@ -4,6 +4,7 @@ package main
 
 import (
 	"carvanak/internal/customer"
+	"carvanak/internal/platform/geoadapter"
 	"context"
 	"encoding/json"
 	"os"
@@ -87,3 +88,5 @@ func dispatch(ctx context.Context, s customer.Service, q customer.Request) (any,
 	}
 	return nil, os.ErrInvalid
 }
+
+func (repository) Geography() customer.Geography { return geoadapter.Local{} }

@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/google/uuid"
+
 	"strings"
 )
 
@@ -32,6 +32,7 @@ func (r Row) trim(keys string) {
 }
 
 type Repository interface {
+	Geography() Geography
 	Find(kind, key, value string) ([]Row, error)
 	Save(kind string, row Row) error
 	Delete(kind, id string) error
@@ -67,7 +68,7 @@ func missing(k, id string) error {
 func (s Service) Execute(ctx context.Context, q Request) (out any, err error) {
 	if q.Action == "Create" || q.Action == "Update" || q.Action == "Signup" {
 		if q.Kind != "Me" {
-			if err = validate(q.Kind, q.Input, q.Action == "Create"); err != nil {
+			if err = validateInput(q.Kind, q.Input, q.Action == "Create", q.Kind == "Address" && !q.LegacyOrphanContact && q.Input.Text("cityId") == ""); err != nil {
 				return nil, err
 			}
 		} else if q.Action == "Signup" && q.Phone != "" {
@@ -110,8 +111,8 @@ func Phone(s string) string {
 }
 
 var fields = map[string]string{
-	"Country": "id name isoCode", "Province": "id name code", "City": "id name", "CustomerCategory": "id title code",
-	"Phone": "id customerId number isPrimary description type", "Address": "id customerId title isMain address postalCode description latitude longitude",
+	"CustomerCategory": "id title code",
+	"Phone":            "id customerId number isPrimary description type", "Address": "id customerId title isMain address postalCode description latitude longitude",
 	"Customer":      "id firstName lastName companyName organizationId registrationNumber incorporationDate customerType title code birthDate nationalId economicCode email",
 	"RealCustomer":  "id firstName lastName title code birthDate nationalId email",
 	"LegalCustomer": "id title companyName organizationId registrationNumber incorporationDate code economicCode email"}
@@ -119,6 +120,9 @@ var fields = map[string]string{
 func dto(repo Repository, k string, r Row) (Row, error) {
 	if r == nil {
 		return nil, nil
+	}
+	if geographic(k) {
+		return repo.Geography().Project(repo, k, r)
 	}
 	d := r.pick(fields[k])
 	// Keep legacy JSON unchanged for rows predating company identifiers.
@@ -129,21 +133,21 @@ func dto(repo Repository, k string, r Row) (Row, error) {
 	}
 	var e error
 	switch k {
-	case "Address", "City", "Province":
-		child := map[string]string{"Address": "city", "City": "province", "Province": "country"}[k]
-		name := strings.ToUpper(child[:1]) + child[1:]
-		x, err := one(repo, name, "id", r.Text(child+"Id"))
-		if err != nil {
-			return nil, err
-		}
-		if x == nil && k == "Address" && r.Text("cityId") != "" {
+	case "Address":
+		id := r.Text("cityId")
+		if id != "" || r.Text("city") != "" {
 			d["city"] = Row{"id": r["cityId"], "name": r.Text("city"), "province": nil}
-			return d, nil
+		} else {
+			d["city"] = nil
 		}
-		if x == nil && k != "Address" {
-			x = Row{"id": uuid.Nil.String(), "name": ""}
+		if id != "" && repo.Geography() != nil {
+			x, err := location(repo, "City", id)
+			if err == nil && x != nil {
+				if city, err := dto(repo, "City", x); err == nil {
+					d["city"] = city
+				}
+			}
 		}
-		d[child], e = dto(repo, name, x)
 	case "Customer", "RealCustomer", "LegalCustomer":
 		if k == "LegalCustomer" {
 			d["title"] = r.Text("title")

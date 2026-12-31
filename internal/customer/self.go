@@ -64,7 +64,7 @@ func me(repo Repository, q Request) (any, error) {
 			return nil, bad("customer_profile_already_exists", "A customer profile already exists for the verified phone.")
 		}
 		if r == nil {
-			city, e := one(repo, "City", "id", in.Text("cityId"))
+			city, e := location(repo, "City", in.Text("cityId"))
 			if e != nil {
 				return nil, e
 			}
