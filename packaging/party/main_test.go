@@ -84,3 +84,37 @@ func TestPrivateProfile(t *testing.T) {
 		t.Fatal("idempotence")
 	}
 }
+
+func TestPrimaryContactTransitions(t *testing.T) {
+	const a = "11111111-1111-4111-8111-111111111111"
+	const b = "22222222-2222-4222-8222-222222222222"
+	const first = `{"id":"` + a + `","number":"02112345678"}`
+	const second = `{"id":"` + b + `","number":"02187654321"}`
+	const initial = `{"phones":[` + first + `,` + second + `],"primaryPhoneId":"` + a + `","addresses":[{"id":"` + b + `","address":"تهران"}],"primaryAddressId":"` + b + `"}`
+	apply := func(old *profile, patch string, owner bool) (*profile, bool) {
+		return mergeProfile(old, json.RawMessage(patch), "person", owner)
+	}
+	p, ok := apply(nil, initial, true)
+	if !ok {
+		t.Fatal("valid contacts rejected")
+	}
+	selectSecond := `{"primaryPhoneId":"` + b + `"}`
+	if _, ok = apply(p, selectSecond, false); ok {
+		t.Fatal("unauthorized change")
+	}
+	q, ok := apply(p, selectSecond, true)
+	if !ok || q.PrimaryPhone != b || p.PrimaryPhone != a {
+		t.Fatal("replacement")
+	}
+	if _, ok = apply(q, `{"phones":[`+first+`]}`, true); ok {
+		t.Fatal("dangling primary")
+	}
+	r, ok := apply(q, `{"phones":[`+first+`],"primaryPhoneId":"`+a+`"}`, true)
+	if !ok || r.PrimaryPhone != a || r.PrimaryAddress != b {
+		t.Fatal("independent selection")
+	}
+	empty, ok := apply(r, `{"phones":[],"primaryPhoneId":null}`, true)
+	if !ok || empty.PrimaryPhone != "" || len(empty.Phones) != 0 || empty.PrimaryAddress != b {
+		t.Fatal("clear final phone")
+	}
+}

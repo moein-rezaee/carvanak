@@ -15,7 +15,7 @@ done
 go test ./cmd/dev/carvanak -run ^TestReferenceAudit
 "$cli" docs audit customer
 if "$cli" docs audit missing-module; then exit 1; fi
-(cd web/admin && node --test ui/design-check.test.mjs)
+(cd web/admin && node --test ui/design-check.test.mjs ui/contactList.test.js)
 node --input-type=module -e 'import {checkManifests} from "./web/admin/manifest.mjs"; checkManifests()'
 if "$cli" plugin create "$work/users"; then exit 1; fi
 test ! -e "$work/users"
@@ -85,6 +85,7 @@ echo "CLI acceptance passed"
 if [ "${CARVANAK_UI_CHECK:-0}" = 1 ]; then
   (cd web/admin && npm run lab)
   node web/admin/party-control-check.cjs
+  node web/admin/contact-control-check.cjs
   go build -o "$work/server" ./cmd/carvanak
   CARVANAK_TEST_PACKAGES="$work" CARVANAK_TEST_PUBLIC_KEY="$work/users.pub" \
     node web/admin/plugins-check.cjs "$work/server" --access --multi

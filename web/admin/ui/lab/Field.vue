@@ -1,9 +1,10 @@
 <script setup>
 import { Label } from "reka-ui";
 import SelectBox from "../SelectBox.vue";
-import { useId } from "vue";
+import { useId, ref, watchEffect, computed } from "vue";
 defineOptions({ inheritAttrs: false });
-defineProps({
+const props=defineProps({
+  validationError:String,
   label: String,
   error: String,
   help: String,
@@ -13,6 +14,10 @@ defineProps({
 });
 const value = defineModel();
 const id = useId();
+const input = ref(null);
+const touched = ref(false);
+const error = computed(()=>props.error || (touched.value && props.validationError) || "");
+watchEffect(()=>input.value?.setCustomValidity(props.validationError || ""));
 </script>
 <template>
   <div class="ck-field">
@@ -39,6 +44,7 @@ const id = useId();
       :aria-invalid="!!error"
     />
     <input
+      ref="input" @invalid="touched=true" @blur="touched=true"
       v-else
       v-bind="$attrs"
       :aria-required="!!$attrs.required || $attrs.required === ''"

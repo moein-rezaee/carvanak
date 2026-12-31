@@ -1,7 +1,7 @@
+import {contactDigits as digits} from "./contactList.js";
 // Only project editable fields. Keep protected or unknown fields intact on the server.
 export function profilePatch(source, person) {
   const keys=person?["firstName","lastName","nationalId","birthDate"]:["companyName","organizationId","incorporationDate","registrationNumber"];
-  const digits=s=>s.replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15));
   const result={};
   for(const key of [...keys,"contactEmail","economicCode","primaryPhoneId","primaryAddressId"]){
     if(!(key in source))continue;

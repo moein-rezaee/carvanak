@@ -300,6 +300,7 @@ const definitions = [
     "محلی",
     '<MediaDesk id="manager" />',
   ],
+  ["contacts","تلفن و نشانی","ContactList","plus","برای هر فهرست یک مورد اصلی انتخاب کنید. داده‌های نمونه فقط در حافظه می‌مانند.","v-model, kind, readonly","update:modelValue","<ContactList v-model='profile' kind='phones' />"],
   ["party","اشخاص","PartyControl","search","نام رسمی را جست‌وجو کنید یا شخص جدید بسازید. تغییرات نمونه فقط در حافظه می‌مانند.","provider, current, kind, readonly, size","changed, failure","<PartyControl :provider='directory' kind='person' />"],
   [
     "ticket",
@@ -400,7 +401,7 @@ export const catalog = [
   ["جدول و گزارش", ["table", "pages", "chart", "stats"]],
   ["وضعیت و بازخورد", ["badge", "notice", "loading", "progress", "empty"]],
   ["فایل و رسانه", ["upload", "media", "manager"]],
-  ["ارتباط و پشتیبانی", ["party", "composer", "ticket", "comments", "notifications"]],
+  ["ارتباط و پشتیبانی", ["party", "contacts", "composer", "ticket", "comments", "notifications"]],
   ["احراز هویت", ["login", "signup", "otp"], true],
   ["خطا و وضعیت سایت", ["403", "404", "500", "503", "development"], true],
 ];

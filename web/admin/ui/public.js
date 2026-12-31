@@ -55,3 +55,4 @@ export {
 export { default as PartyControl } from "./lab/PartyControl.vue";
 
 export { default as PartyProfile } from "./lab/PartyProfile.vue";
+export { default as ContactList } from "./ContactList.vue";
