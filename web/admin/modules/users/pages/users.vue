@@ -1,4 +1,6 @@
 <script setup>
+import PartyField from "../../../ui/PartyField.vue";
+import { loadReferences } from "../../../ui/partyReference.js";
 import ui from "catalog:users";
 import { operations as intents } from "../../../ui/lab/semantics.js";
 import { computed, ref, watch } from "vue";
@@ -123,7 +125,7 @@ async function show(row, op = "details") {
     try {
       const res = await fetch(api + "/" + encodeURIComponent(row.id));
       await checkResponse(res);
-      row = await res.json();
+      row = { ...await res.json(), reference: row.reference };
     } catch (reason) {
       notifyError(
         reason instanceof PanelProblem
@@ -361,6 +363,7 @@ async function load({ page, size, search, sort, filters }, signal) {
   });
   await checkResponse(response);
   const data = await response.json();
+  if (!delegated) await loadReferences("users", data.rows, signal);
   if (!signal.aborted) {
     roles.value = data.roles;
     assignable.value = data.assignable || [];
@@ -437,7 +440,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           @click.stop="show(row, 'details')"
           ><bdi>{{ row.name || "—" }}</bdi></Button
         ></span
-      >
+      ><small v-if="row.partyLabel"> · {{ row.partyLabel }}</small>
     </template>
     <template #cell-email="{ value }"
       ><bdi dir="ltr">{{ value }}</bdi></template
@@ -522,6 +525,8 @@ async function load({ page, size, search, sort, filters }, signal) {
           >
         </div>
 
+        <small v-if="action === 'create' && !delegated">اگر Party فعال باشد، پس از ایجاد کاربر می‌توانید در ویرایش او را به شخص موجود وصل کنید.</small>
+        <PartyField v-if="['details','profile'].includes(action) && (profile.reference?.available || profile.reference?.partyId)" :key="profile.id" module="users" :record="profile.id" :current="profile.reference" kind="person" :readonly="action === 'details'" @changed="loader = (...args) => load(...args)" />
         <dl v-if="action === 'details'" class="profile-facts">
           <dt>{{ t("ایمیل ورود", "Sign-in email") }}</dt>
           <dd>

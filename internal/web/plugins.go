@@ -160,7 +160,7 @@ func LocalPlugins(store plugins.Store) (*plugins.Engine, error) {
 	return e, err
 }
 func pluginRequest(path string) bool {
-	return strings.HasPrefix(path, "/api/v1/extensions/") || strings.HasPrefix(path, "/api/v1/plugins/assets/")
+	return strings.HasPrefix(path, referenceRoot) || strings.HasPrefix(path, "/api/v1/extensions/") || strings.HasPrefix(path, "/api/v1/plugins/assets/")
 }
 func RolePermissions(r *http.Request) []string {
 	keys := slices.Sorted(maps.Keys(activePermissions(r)))
@@ -366,6 +366,7 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 	})
 	guard := http.NewCrossOriginProtection()
 	guard.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { pluginProblem(w, r, 403) }))
+	mountReferences(mux, e, store, guard)
 	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
 		for _, suffix := range []string{"", "/{rest...}"} {
 			mux.Handle(method+" /api/v1/extensions/{extension}"+suffix, guard.Handler(handler))

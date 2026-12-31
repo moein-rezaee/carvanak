@@ -308,6 +308,9 @@ func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigrat
 			}
 		}
 	}
+	if err = referenceSchema(tx); err != nil {
+		return err
+	}
 	if err = shopperSchema(tx); err != nil {
 		return err
 	}

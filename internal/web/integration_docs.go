@@ -214,6 +214,14 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 				http.Redirect(w, r, "/admin/modules", 302)
 			}
 		case part == "openapi.json":
+			if view := r.URL.Query().Get("view"); (view == "" || view == "panel") && !staffAuthorized(r) && (id == "users" || id == "customer") && PluginRelease(r.Context(), id) != nil {
+				var err error
+				spec, err = withReferenceAPI(spec, id)
+				if err != nil {
+					w.WriteHeader(500)
+					return
+				}
+			}
 			guide := r.URL.Query().Get("guide") == "auth"
 			if id == "identity" && (external || guide) {
 				var err error

@@ -1,0 +1,93 @@
+package web
+
+import (
+	"carvanak/internal/identity"
+	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/shared/plugins"
+	"encoding/json"
+	"github.com/google/uuid"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestSignedPartyReferences(t *testing.T) {
+	dir := os.Getenv("CARVANAK_TEST_ZIPS")
+	if dir == "" {
+		t.Skip("run packaging/check-cli.sh")
+	}
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	file := func(f string) []byte { raw, err := os.ReadFile(filepath.Join(dir, f)); check(err); return raw }
+	old := registered
+	t.Cleanup(func() { registered = old })
+	_, _, err := ConfigureInstallation("identity", "", false)
+	check(err)
+	const path = referenceRoot + "customer"
+	var otherOwner, otherID string
+	party := uuid.NewString()
+	for _, shop := range []string{"الف", "ب"} {
+		db, err := sqlite.OpenEnabled(filepath.Join(t.TempDir(), "site.db"), Enabled)
+		check(err)
+		defer db.Close()
+		owner, err := (identity.Service{Store: db}).SetupAndLogin(ctx, identity.Shop{Name: shop, Lang: "fa", Unit: "IRT"}, "owner@example.org", "owner-password")
+		check(err)
+		_, err = db.ManagePlugins(ctx, true)
+		check(err)
+		e, err := LocalPlugins(db)
+		check(err)
+		defer e.Close()
+		check(TrustPublisher(e, file("party.pub")))
+		state, err := e.InstallZIP(ctx, true, 0, file("customer.zip"))
+		check(err)
+		mux := http.NewServeMux()
+		MountPlugins(mux, e, db)
+		api := WithPlugins(WithCustomerAPI(mux, ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, LocalCustomer(db)), e)
+		call := func(actor, verb, url, body string, status int) string {
+			t.Helper()
+			r := httptest.NewRequest(verb, url, strings.NewReader(body))
+			r.AddCookie(&http.Cookie{Name: "carvanak", Value: actor})
+			r.Header.Set("X-Carvanak", "1")
+			r.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			api.ServeHTTP(w, r)
+			if w.Code != status {
+				t.Fatalf("%s %s got %d want %d %s", verb, url, w.Code, status, w.Body.String())
+			}
+			return w.Body.String()
+		}
+		var record struct{ ID string }
+		check(json.Unmarshal([]byte(call(owner, "POST", "/v1/api/RealCustomer", `{"firstName":"سارا","phoneNumber":"09121234567"}`, 201)), &record))
+		change := `{"id":"` + record.ID + `","partyId":"` + party + `","requestId":"` + uuid.NewString() + `","expectedVersion":0}`
+		lookup := `{"ids":["` + record.ID + `"]}`
+		call(owner, "PUT", path, change, 503)
+		state, err = e.InstallZIP(ctx, true, state.Revision, file("party.zip"))
+		check(err)
+		call(owner, "PUT", path, change, 404)
+		call(owner, "POST", "/api/v1/extensions/party/create", `{"id":"`+party+`","kind":"person","officialName":"`+shop+`"}`, 200)
+		if otherOwner != "" {
+			call(otherOwner, "POST", path, lookup, 401)
+			call(owner, "PUT", path, strings.Replace(change, record.ID, otherID, 1), 409)
+			if strings.Contains(call(owner, "POST", path, strings.Replace(lookup, record.ID, otherID, 1), 200), party) {
+				t.Fatal("cross-shop reference")
+			}
+		}
+		call(owner, "PUT", path, change, 200)
+		state, err = e.Change(ctx, true, plugins.Command{ID: "party", Version: "1.0.0", Action: "disable", Revision: state.Revision})
+		check(err)
+		got := call(owner, "POST", path, lookup, 200)
+		if !strings.Contains(got, party) || !strings.Contains(got, `"available":false`) {
+			t.Fatal(got)
+		}
+		call(owner, "PUT", path, `{"id":"`+record.ID+`","partyId":"","requestId":"`+uuid.NewString()+`","expectedVersion":1}`, 200)
+		otherOwner, otherID = owner, record.ID
+	}
+}

@@ -27,7 +27,7 @@ done
 cp -R packaging/party "$work/party-next"
 sed 's/next.Name = name(b.OfficialName)/next.Name = name(b.OfficialName); if b.ExpectedVersion >= 2 { next.Name = "v2 " + next.Name }/' packaging/party/main.go > "$work/party-next/main.go"
 "$cli" plugin pack "$work/party-next" "$work/test.seed" "$work/party-next.zip"
-CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSignedPartyLifecycle$'
+CARVANAK_TEST_ZIPS="$work" go test -count=1 ./internal/web -run '^TestSignedParty(Lifecycle|References)$'
 # Exercise the same signed API with and without its production panel.
 fixture=$(mktemp -d "$PWD/packaging/.guest-XXXXXXXX")
 trap 'rm -r "$work" "$fixture"' EXIT

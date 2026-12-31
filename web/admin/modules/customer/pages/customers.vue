@@ -1,4 +1,6 @@
 <script setup>
+import PartyField from "../../../ui/PartyField.vue";
+import { loadReferences } from "../../../ui/partyReference.js";
 import { ref, computed, nextTick, watch } from "vue";
 import ui from "catalog:customer";
 import Button from "../../../ui/Button.vue";
@@ -51,6 +53,7 @@ async function load({ page, size, search, sort, filters }, signal) {
     email: item.email || "-",
     category: item.category?.title || "-",
   }));
+  if (grants.has("owner")) await loadReferences("customer", rows, signal);
   return { rows, total: data.totalCount };
 }
 
@@ -77,7 +80,7 @@ async function show(row) {
   const type = row?.customerType || available[0]?.value;
   if (!can(type, row ? "update" : "create")) return;
   const item = row?.source || {};
-  draft.value = { type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
+  draft.value = { reference: row?.reference, type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
     companyName: item.companyName || "", economicCode: item.economicCode || "",
     nationalId: item.nationalId || "", phoneNumber: "", email: item.email || "",
     birthDate: item.birthDate?.slice(0,10) || "", originalBirth: item.birthDate,
@@ -163,6 +166,7 @@ async function save() {
     <template #cell-customerType="{ value }">
       <Badge :tone="value === '2' ? 'info' : 'primary'">{{ types.find(t => t.value === value)?.label || "-" }}</Badge>
     </template>
+    <template #cell-name="{ row }">{{ row.name }} <small v-if="row.partyLabel">· {{ row.partyLabel }}</small></template>
     <template #cell-phone="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
     <template #cell-email="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
   </DataTable>
@@ -185,6 +189,8 @@ async function save() {
       <Field v-model="draft.email" :label="ui.email" dir="ltr" type="email" maxlength="254" :error="errors.email" />
       <div v-if="categories.length || loading"><ComboBox v-model="draft.categoryId" :options="categories"
         :label="ui.category" show-label :grouped="false" :loading="loading" clearable /></div>
+      <small v-if="!draft.id && grants.has('owner')">اگر Party فعال باشد، پس از ایجاد مشتری می‌توانید در ویرایش او را به شخص موجود وصل کنید.</small>
+      <PartyField v-if="draft.id && (draft.reference?.available || draft.reference?.partyId)" :key="draft.id" module="customer" :record="draft.id" :current="draft.reference" :kind="real ? 'person' : 'organization'" @changed="loader = (...args) => load(...args)" />
     </form>
     <template #footer><PopupAction intent="save" type="submit" form="customer-editor" :busy="saving" /></template>
   </Overlay>

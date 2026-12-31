@@ -10,11 +10,11 @@ module.exports = async ({browser,base,credentials,dir}) => {
  }
  try{
  await post("/login",credentials,204)
- for(const id of ["users","accessmanager","customer"]){
+ for(const id of ["users","accessmanager","customer","party"]){
  await p.goto("/admin#plugins")
  await p.locator('input[type=file]').setInputFiles(process.env.CARVANAK_TEST_PACKAGES+"/"+id+".zip")
  await Promise.all([p.waitForEvent("load",{timeout:30000}),p.getByRole("button",{name:"تأیید",exact:true}).click()])
- await p.locator('aside a[href="#'+id+'"]').waitFor()
+ if(id!=='party') await p.locator('aside a[href="#'+id+'"]').waitFor()
  }
  await p.locator('aside a[href="#customer"]').click()
  await p.getByText("فهرست مشتریان",{exact:true}).first().waitFor()
@@ -109,6 +109,48 @@ module.exports = async ({browser,base,credentials,dir}) => {
  await docs.getByText("Individuals",{exact:true}).first().waitFor({state:"attached",timeout:15000})
  await p.waitForTimeout(600)
  await p.screenshot({path:dir+"/customer-docs-"+theme+".png"})
+ }
+ const uuid=require("node:crypto").randomUUID
+ const partyId=uuid()
+ await post("/api/v1/extensions/party/create",{id:partyId,kind:"person",officialName:"آرزو حقیقی"},200)
+ const member=(await (await p.request.get("/admin/api/modules/users/members")).json()).rows.find(x=>x.email===email)
+ const refs="/api/v1/plugins/references/"
+ for(const [module,id] of [["users",member.id],["customer",individual.id]]){
+   for(const query of ["","?reference=dark","?reference=light"]){
+     const spec=await (await p.request.get("/admin/docs/"+module+"/openapi.json"+query)).json()
+     const links=spec.paths[refs+module]
+     assert.equal(links.post.summary,"ReadLinks")
+     assert.equal(links.put.summary,"ChangeLink")
+     for(const op of [links.post,links.put]){
+       assert(op.responses[200].content["application/json"].example)
+       for(const status of [400,401,403,404,409,503])assert(op.responses[status].content["application/problem+json"].example.messageFa)
+     }
+   }
+   const data={id,partyId,requestId:uuid(),expectedVersion:0}
+   const send=async (page,body)=>page.request.put(refs+module,{headers,data:body})
+   assert([401,403].includes((await send(staff,data)).status()))
+   const result=await send(p,data)
+   assert.equal(result.status(),200,await result.text())
+   assert.equal((await send(p,data)).status(),200)
+   assert.equal((await send(p,{...data,requestId:uuid()})).status(),409)
+   if(module==="customer")assert.equal((await send(p,{...data,id:company.id,requestId:uuid()})).status(),409)
+   for(const theme of ["light","dark"]){
+     await p.evaluate(m=>localStorage.setItem("admin-theme",m),theme)
+     await p.goto("/admin#"+module)
+     await p.reload()
+     if(module==="customer") await p.getByLabel("جست‌وجو در فهرست مشتریان").first().fill("آرزو")
+     await p.getByText(/· متصل/).first().waitFor()
+     await p.getByRole("button",{name:module==="users"?/^ویرایش(?!.*مالک)/:/ویرایش.*آرزو/}).first().click()
+     await p.locator(".party-reference").getByText("آرزو حقیقی").waitFor()
+     await p.waitForTimeout(300)
+     await p.screenshot({path:dir+"/party-"+module+"-"+theme+".png"})
+   }
+   await p.getByRole("button",{name:"قطع پیوند"}).click()
+   await p.getByLabel("شناسه شخص در Party").fill(partyId)
+   await p.getByLabel("شناسه شخص در Party").press("Enter")
+   await click("اتصال به شخص")
+   await p.locator(".party-reference").getByText(/· متصل/).waitFor()
+   await p.keyboard.press("Escape")
  }
  assert.deepEqual(errors,[])
  console.log("Customer panel acceptance passed")
