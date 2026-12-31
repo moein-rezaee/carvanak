@@ -112,4 +112,11 @@ func TestReconciliationPagingAndRollback(t *testing.T) {
 	if err != nil || len(page.Items) != 1 || page.Items[0] != item {
 		t.Fatal("outbox escaped rolled-back transaction", err)
 	}
+	if _, err = db.Exec("UPDATE customer_customers SET data=json_set(data,'$.customerType',2,'$.companyName','شرکت نمونه') WHERE id=?", item.ID); err != nil {
+		t.Fatal(err)
+	}
+	filtered, err := r.Query(ctx, partyref.Filter{Kind: "organization", Compare: true}, 0)
+	if err != nil || len(filtered.Items) != 1 || filtered.Next != "" || filtered.Items[0].ID != item.ID || filtered.Items[0].Comparison == nil || filtered.Items[0].Comparison.Local != "شرکت نمونه" {
+		t.Fatal("filter must precede pagination", err)
+	}
 }

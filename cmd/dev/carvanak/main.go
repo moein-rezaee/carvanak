@@ -27,7 +27,7 @@ carvanak plugin update DIR KEY.seed SITE_DIRECTORY
 carvanak plugin upgrade DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
 carvanak refs audit
-carvanak refs preview PORT MODULE [AFTER_UUID]
+carvanak refs preview PORT MODULE [--status STATUS] [--kind KIND] [--party UUID] [--id UUID] [--compare] [AFTER_UUID]
 carvanak refs apply PORT MODULE
 carvanak docs audit MODULE
 carvanak docs validate DIR

@@ -64,6 +64,13 @@ func (d partyLinkStore) review(ctx context.Context, tx *sql.Tx, id string) (revi
 }
 
 func (d partyLinkStore) Preview(ctx context.Context, after string, revision int64) (partyref.Page, error) {
+	return d.Query(ctx, partyref.Filter{After: after}, revision)
+}
+
+func (d partyLinkStore) Query(ctx context.Context, filter partyref.Filter, revision int64) (partyref.Page, error) {
+	if !filter.Valid() {
+		return partyref.Page{}, partyref.Conflict
+	}
 	page := partyref.Page{Revision: revision, Items: []partyref.Review{}}
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
@@ -77,34 +84,60 @@ func (d partyLinkStore) Preview(ctx context.Context, after string, revision int6
 	if current != revision {
 		return page, partyref.Conflict
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT record FROM party_outbox WHERE module=? AND record>? ORDER BY record LIMIT 51", d.module, after)
+
+	// Only trusted, registered adapters supply the projection. No client input
+	// is interpolated. Scan in key order and stop after the first extra match.
+	stmt := `WITH profiles(id,kind,name) AS (` + d.bind(tx).profileQuery() + `)
+ SELECT q.record,q.generation,q.party,q.link,q.shared,q.local<>q.base_local,
+ q.base_shared,q.reviewed,p.kind,p.name,remote.document
+ FROM party_outbox q JOIN profiles p ON p.id=q.record
+ LEFT JOIN core_plugin_data remote ON q.party<>'' AND remote.package_id='party:'||q.party AND remote.version>=0
+ WHERE q.module=? AND q.record>?`
+	args := []any{d.module, filter.After}
+	if filter.ID != "" {
+		stmt += " AND q.record=?"
+		args = append(args, filter.ID)
+	}
+	if filter.Party != "" {
+		stmt += " AND q.party=?"
+		args = append(args, filter.Party)
+	}
+	if filter.Kind != "" {
+		stmt += " AND p.kind=?"
+		args = append(args, filter.Kind)
+	}
+	rows, err := tx.QueryContext(ctx, stmt+" ORDER BY q.record", args...)
 	if err != nil {
 		return page, err
 	}
 	defer rows.Close()
-	var ids []string
 	for rows.Next() {
-		var id string
-		if err = rows.Scan(&id); err != nil {
+		var item partyref.Review
+		var local, remote partyref.Profile
+		var changed, reviewed bool
+		var base int64
+		var raw []byte
+		if err = rows.Scan(&item.ID, &item.Generation, &item.Party, &item.Link, &item.Shared, &changed, &base, &reviewed, &item.Kind, &local.Name, &raw); err != nil {
 			return page, err
 		}
-		ids = append(ids, id)
-	}
-	if err = rows.Err(); err != nil {
-		return page, err
-	}
-	if len(ids) > 50 {
-		page.Next = ids[49]
-		ids = ids[:50]
-	}
-	for _, id := range ids {
-		s, err := d.review(ctx, tx, id)
-		if err != nil {
-			return page, err
+		local.Kind = item.Kind
+		if raw != nil && (json.Unmarshal(raw, &remote) != nil || remote.ID != item.Party || remote.Version < 1) {
+			return page, partyref.Conflict
 		}
-		page.Items = append(page.Items, s.item)
+		item.Status = partyref.Classify(local, remote, item.Party, changed, remote.Version != base, reviewed)
+		if filter.Status != "" && item.Status != filter.Status {
+			continue
+		}
+		if len(page.Items) == 50 {
+			page.Next = page.Items[49].ID
+			break
+		}
+		if filter.Compare {
+			item.Comparison = &partyref.Comparison{Local: local.Name, Official: remote.Name, SharedKind: remote.Kind, LocalChanged: changed, SharedChanged: remote.Version != base}
+		}
+		page.Items = append(page.Items, item)
 	}
-	return page, nil
+	return page, rows.Err()
 }
 
 func (d partyLinkStore) Decide(ctx context.Context, owner [32]byte, c partyref.Decision, creator partyref.Creator) (partyref.Review, error) {

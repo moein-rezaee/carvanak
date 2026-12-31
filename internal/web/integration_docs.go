@@ -2,6 +2,7 @@ package web
 
 import (
 	"carvanak/internal/identity"
+	"carvanak/internal/shared/partyref"
 	_ "embed"
 	"encoding/json"
 	"html/template"
@@ -220,6 +221,20 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 				if err != nil {
 					w.WriteHeader(500)
 					return
+				}
+			}
+			if id == partyref.Shared && !staffAuthorized(r) && PluginRelease(r.Context(), id) != nil {
+				loaded, _ := r.Context().Value(packageKey{}).(releases)
+				for module, release := range loaded {
+					if release.ReferencePolicy == nil || !supportsReferences(sessions, module) {
+						continue
+					}
+					var err error
+					spec, err = referenceContract(spec, module, true)
+					if err != nil {
+						w.WriteHeader(500)
+						return
+					}
 				}
 			}
 			guide := r.URL.Query().Get("guide") == "auth"

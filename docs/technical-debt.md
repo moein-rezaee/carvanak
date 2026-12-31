@@ -11,6 +11,7 @@
 | PARTY-ROUTE-01 بالا · بسته در کد و آزمون | میزبان و CLI، شرط نام مصرف‌کنندگان در مسیر و Scalar و فراخوانی مستقیم Party | همین مرحله · ثبت مشترک، رد ثبت نامعتبر و آزمون دو فروشگاه |
 | PARTY-PROVIDER-01 بالا · بسته در کد | انتخاب خودکار مرجع در بک‌اند | TestShopAndModuleSelection، TestSignedPartyReferences و آزمون دو فروشگاه |
 | PARTY-WRITE-01 بالا · بسته | ایجاد محلی کاربر و مشتری با پیوند اختیاری | یک تراکنش و رسید نشست مالک، آزمون شکست پیوند و تکرار در TestSignedPartyReferences، آزمون دو فروشگاه در party-create-check.cjs |
+| PARTY-QUERY-01 بالا · بسته (TestReconcileCLI و TestReconciliationPagingAndRollback) | قرارداد تطبیق و ابزار توسعه · فهرست بدون فیلتر و نبود مقایسهٔ مجاز | پیش از رابط اشخاص · پیوندها به تفکیک مصرف‌کننده، فیلتر پیش از صفحه‌بندی، حداقل داده و آزمون Scalar و CLI |
 | PARTY-RECONCILE-01 بالا · بسته در کد و آزمون | آداپترهای Users و Customer و [موتور تطبیق](party.md#reconcile) | TestReconcileCLI روی دو فروشگاه و TestReconciliationMigrationAndRestart و TestReconciliationPagingAndRollback، بدون ادغام با تلفن و با حفظ اختلاف و بازگشت نسخه‌دار |
 | PARTY-CLIENT-01 بالا · بسته در کنترل مشترک و آزمون دو تم | پنل و Party · PartyField نام رسمی را از مسیر محلی می‌خواند | پیش از انتشار فرم مشترک · دسترسی از طریق آداپتور پنل، آزمون جایگزینی و قطع بدون تغییر فرم |
 | PARTY-API-01 بالا · بسته در کد و آزمون TestSignedPartyLifecycle و TestGuardedRecordRemoval | قرارداد رکوردی و Party · نبود جست‌وجو، مشاهدهٔ ارجاع و حذف محافظت‌شده | پیش از فرم · آزمون صفحه‌بندی، مجوز، دامنه، ارجاع فعال و رقابت حذف و اتصال |

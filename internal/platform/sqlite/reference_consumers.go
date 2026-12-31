@@ -11,6 +11,7 @@ import (
 type sourceRecords interface {
 	partyref.Records
 	installOutbox() error
+	profileQuery() string
 }
 type bindRecords func(*sql.Tx) sourceRecords
 

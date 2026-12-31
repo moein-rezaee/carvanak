@@ -178,8 +178,13 @@ bin/dev/carvanak refs audit
 bin/dev/carvanak refs preview 8614 users
 bin/dev/carvanak refs preview 8614 customer
 bin/dev/carvanak refs preview 8614 customer "$NEXT"
+bin/dev/carvanak refs preview 8614 users --party "$PARTY_ID"
+bin/dev/carvanak refs preview 8614 customer --kind organization --status conflict
+bin/dev/carvanak refs preview 8614 customer --id "$RECORD_ID" --compare
 bin/dev/carvanak refs apply 8614 customer < decision.json
 ```
+
+شناسه‌ها UUIDv4 هستند. نوع person یا organization و وضعیت linked، conflict، broken، unlinked یا local است. فیلترها را پیش از نشانگر صفحه بیاورید و برای صفحه‌های بعد ثابت نگه دارید. خروجی پیش‌فرض بدون نام است. گزینهٔ --compare نام‌ها را نمایش می‌دهد. خروجی آن را در گزارش عمومی یا لاگ خودکار ذخیره نکنید.
 
 برای صفحهٔ بعد فقط در صورت وجود next، مقدار آن را در NEXT بگذارید. در نمونهٔ زیر id و generation از همان سطر و revision از همان صفحه می‌آیند. برای هر تصمیم شناسهٔ UUIDv4 تازه تولید کنید. تکرار دقیق درخواست در همان بازبینی با همان requestId رسید قبلی را می‌دهد.
 

@@ -1,17 +1,42 @@
 package partyref
 
-import "context"
+import (
+	"context"
+	"slices"
+)
 
 // Reconciliation is scoped to one store and one registered consumer.
 // A generation fences changes to either profile, link or previous decision.
+type Filter struct {
+	After   string `json:"after,omitempty"`
+	ID      string `json:"id,omitempty"`
+	Party   string `json:"partyId,omitempty"`
+	Status  string `json:"status,omitempty"`
+	Kind    string `json:"kind,omitempty"`
+	Compare bool   `json:"compare,omitempty"`
+}
+
+func Statuses() []string { return []string{"linked", "conflict", "broken", "unlinked", "local"} }
+func (q Filter) Valid() bool {
+	return (q.Status == "" || slices.Contains(Statuses(), q.Status)) && (q.Kind == "" || q.Kind == "person" || q.Kind == "organization")
+}
+
+type Comparison struct {
+	Local         string `json:"localName"`
+	Official      string `json:"officialName"`
+	SharedKind    string `json:"partyKind"`
+	LocalChanged  bool   `json:"localChanged"`
+	SharedChanged bool   `json:"partyChanged"`
+}
 type Review struct {
-	ID         string `json:"id"`
-	Kind       string `json:"kind"`
-	Party      string `json:"partyId"`
-	Generation int64  `json:"generation"`
-	Link       int64  `json:"linkVersion"`
-	Shared     int64  `json:"partyVersion"`
-	Status     string `json:"status"`
+	Comparison *Comparison `json:"comparison,omitempty"`
+	ID         string      `json:"id"`
+	Kind       string      `json:"kind"`
+	Party      string      `json:"partyId"`
+	Generation int64       `json:"generation"`
+	Link       int64       `json:"linkVersion"`
+	Shared     int64       `json:"partyVersion"`
+	Status     string      `json:"status"`
 }
 type Page struct {
 	Revision int64    `json:"revision"`
@@ -29,6 +54,7 @@ type Decision struct {
 	Undo       string `json:"undoOf,omitempty"`
 }
 type Reconciler interface {
+	Query(context.Context, Filter, int64) (Page, error)
 	Preview(context.Context, string, int64) (Page, error)
 	Decide(context.Context, [32]byte, Decision, Creator) (Review, error)
 }

@@ -185,8 +185,12 @@ func (r customerRecords) Kinds(ctx context.Context, ids []string) (map[string]st
 	return recordKinds(r.tx.QueryContext(ctx, `SELECT id,CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '1' THEN 'person' WHEN '2' THEN 'organization' ELSE '' END FROM customer_customers WHERE id IN (`+params+")", args...))
 }
 
+func (r customerRecords) profileQuery() string {
+	return `SELECT id, CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '1' THEN 'person' WHEN '2' THEN 'organization' ELSE '' END, CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '2' THEN coalesce(json_extract(data,'$.companyName'),'') ELSE trim(coalesce(json_extract(data,'$.firstName'),'')||' '||coalesce(json_extract(data,'$.lastName'),'')) END FROM customer_customers`
+}
+
 func (r customerRecords) Profile(ctx context.Context, id string) (partyref.Profile, error) {
-	return recordProfile(r.tx.QueryRowContext(ctx, `SELECT id, CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '1' THEN 'person' WHEN '2' THEN 'organization' ELSE '' END, CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '2' THEN coalesce(json_extract(data,'$.companyName'),'') ELSE trim(coalesce(json_extract(data,'$.firstName'),'')||' '||coalesce(json_extract(data,'$.lastName'),'')) END FROM customer_customers WHERE id=?`, id))
+	return recordProfile(r.tx.QueryRowContext(ctx, r.profileQuery()+` WHERE id=?`, id))
 }
 
 func (r customerRecords) installOutbox() error {

@@ -53,11 +53,11 @@ func TestReconcileCLI(t *testing.T) {
 		}
 		mux := http.NewServeMux()
 		web.MountPlugins(mux, e, db)
-		api := web.WithPlugins(web.WithCustomerAPI(mux, web.ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, web.LocalCustomer(db)), e)
+		api := web.WithPlugins(web.WithCustomerAPI(web.WithIntegrationDocs(mux, db, web.Scalar{}), web.ManagedCustomers{Store: db}, db, db, identity.LocalPolicy{}, web.LocalCustomer(db)), e)
 		server := httptest.NewServer(api)
 		defer server.Close()
 		port := strings.TrimPrefix(server.URL, "http://127.0.0.1:")
-		cli := func(module string, cmd any, want string) []byte {
+		cli := func(module string, cmd any, want string, options ...string) []byte {
 			t.Helper()
 			var output bytes.Buffer
 			action := "preview"
@@ -66,7 +66,7 @@ func TestReconcileCLI(t *testing.T) {
 			}
 			raw, err := json.Marshal(cmd)
 			must(err)
-			err = reconcile(ctx, []string{"refs", action, port, module}, bytes.NewReader(raw), &output)
+			err = reconcile(ctx, append([]string{"refs", action, port, module}, options...), bytes.NewReader(raw), &output)
 			if want == "" {
 				must(err)
 			} else if err == nil || !strings.Contains(err.Error(), want) {
@@ -80,6 +80,32 @@ func TestReconcileCLI(t *testing.T) {
 		}
 		t.Setenv("CARVANAK_OWNER_SESSION", owner)
 		foreign = owner
+		for _, mode := range []string{"", "?reference=dark", "?reference=light"} {
+			req := httptest.NewRequest("GET", "/admin/docs/party/openapi.json"+mode, nil)
+			req.AddCookie(&http.Cookie{Name: "carvanak", Value: owner})
+			rec := httptest.NewRecorder()
+			api.ServeHTTP(rec, req)
+			if rec.Code != 200 {
+				t.Fatal(mode, rec.Code)
+			}
+			var doc struct {
+				Paths map[string]map[string]struct {
+					Security    []map[string][]string
+					Responses   map[string]json.RawMessage
+					RequestBody json.RawMessage
+				}
+			}
+			must(json.Unmarshal(rec.Body.Bytes(), &doc))
+			for _, consumer := range []string{"users", "customer"} {
+				op := doc.Paths["/api/v1/plugins/references/"+consumer+"/reconcile"]["post"]
+				if (mode == "" && (len(op.Security) != 1 || op.Security[0]["Session"] == nil)) || !bytes.Contains(op.RequestBody, []byte(`"compare"`)) || !bytes.Contains(op.Responses["200"], []byte("localName")) || !bytes.Contains(op.Responses["409"], []byte("example")) {
+					t.Fatal(mode, consumer, "incomplete Scalar contract")
+				}
+			}
+		}
+		cli("users", nil, "invalid preview", "--status", "wrong")
+		cli("users", nil, "400", "--party", "bad")
+
 		toggle := func(action string) {
 			t.Helper()
 			state, err = e.Change(ctx, true, plugins.Command{ID: "party", Version: "1.0.0", Revision: state.Revision, Action: action})
@@ -142,6 +168,15 @@ func TestReconcileCLI(t *testing.T) {
 		if customer.Party != user.Party {
 			t.Fatal("wrong link")
 		}
+		var result partyref.Page
+		must(json.Unmarshal(cli("customer", nil, "", "--party", user.Party, "--kind", "person", "--status", "linked", "--compare"), &result))
+		if len(result.Items) != 1 || result.Items[0].ID != customer.ID || result.Items[0].Comparison == nil || result.Items[0].Comparison.Local != "سارا" || customer.Comparison != nil {
+			t.Fatal("incorrect reverse lookup or leaked comparison")
+		}
+		must(json.Unmarshal(cli("customer", nil, "", "--party", uuid.NewString()), &result))
+		if len(result.Items) != 0 {
+			t.Fatal("wrong party filter")
+		}
 		undo := decision(customer, "undo")
 		undo.Undo = link.Request
 		cli("customer", undo, "")
@@ -160,6 +195,14 @@ func TestReconcileCLI(t *testing.T) {
 		cli("users", create, "409")
 		cli("accessmanager", nil, "404")
 		conflict := preview("users", "conflict")
+		must(json.Unmarshal(cli("users", nil, "", "--status", "conflict", "--id", user.ID, "--compare"), &result))
+		if len(result.Items) != 1 || result.Items[0].Comparison == nil {
+			t.Fatal("missing comparison")
+		}
+		diff := result.Items[0].Comparison
+		if diff.Official != "نام رسمی تازه" || diff.Local != "نام کاری تازه" || !diff.LocalChanged || !diff.SharedChanged {
+			t.Fatal("wrong comparison")
+		}
 		keep := decision(conflict, "keep")
 		cli("users", keep, "")
 		undo = decision(preview("users", "linked"), "undo")

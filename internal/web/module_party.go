@@ -86,14 +86,12 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 			}
 			var result any
 			if r.Method == "POST" {
-				var q struct {
-					After string `json:"after"`
-				}
-				if dec.Decode(&q) != nil || dec.Decode(new(any)) != io.EOF || q.After != "" && !partyUUID(q.After) {
+				var q partyref.Filter
+				if dec.Decode(&q) != nil || dec.Decode(new(any)) != io.EOF || !q.Valid() || q.After != "" && !partyUUID(q.After) || q.ID != "" && !partyUUID(q.ID) || q.Party != "" && !partyUUID(q.Party) {
 					fail(400)
 					return
 				}
-				result, err = reconciliation.Preview(ctx, q.After, state.Revision)
+				result, err = reconciliation.Query(ctx, q, state.Revision)
 			} else {
 				var c partyref.Decision
 				if dec.Decode(&c) != nil || dec.Decode(new(any)) != io.EOF || !validDecision(c) {

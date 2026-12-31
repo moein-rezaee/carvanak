@@ -1,8 +1,15 @@
 package web
 
-import "encoding/json"
+import (
+	"carvanak/internal/shared/partyref"
+	"encoding/json"
+	"strings"
+)
 
 func withReferenceAPI(raw []byte, module string) ([]byte, error) {
+	return referenceContract(raw, module, false)
+}
+func referenceContract(raw []byte, module string, directory bool) ([]byte, error) {
 	type obj = map[string]any
 	var doc obj
 	if err := json.Unmarshal(raw, &doc); err != nil {
@@ -32,7 +39,9 @@ func withReferenceAPI(raw []byte, module string) ([]byte, error) {
 		if name == "PreviewReconciliation" || name == "ResolveReconciliation" {
 			example = obj{"id": uuid["example"], "generation": 1, "kind": "person", "partyId": "", "partyVersion": 0, "linkVersion": 0, "status": "unlinked"}
 			if name == "PreviewReconciliation" {
-				example = obj{"revision": 3, "items": []any{example}}
+				row := obj{"id": uuid["example"], "generation": 4, "kind": "person", "partyId": party["example"], "partyVersion": 2, "linkVersion": 1, "status": "conflict",
+					"comparison": obj{"localName": "مینا", "officialName": "مینا رضایی", "partyKind": "person", "localChanged": true, "partyChanged": true}}
+				example = obj{"revision": 3, "items": []any{row}}
 			}
 		}
 		success["application/json"].(obj)["example"] = example
@@ -41,17 +50,45 @@ func withReferenceAPI(raw []byte, module string) ([]byte, error) {
 			title, detail := localizedProblem(nil, "fa", "error.", code)
 			responses[status] = obj{"description": title, "content": obj{"application/problem+json": obj{"schema": obj{"type": "object"}, "example": obj{"status": json.Number(status), "title": title, "errorCode": code, "detail": detail, "messageFa": detail}}}}
 		}
-		return obj{"operationId": module + name, "summary": name, "tags": []string{"Party"}, "description": "فقط مالک فروشگاه. پیوند اختیاری است و مجوز ورود ایجاد نمی‌کند.", "security": []obj{{"session": []string{}}}, "parameters": []obj{{"name": "X-Carvanak", "in": "header", "required": true, "schema": obj{"type": "string", "enum": []string{"1"}}}}, "requestBody": obj{"required": true, "content": content(in)}, "responses": responses}
+		scheme := "session"
+		summary := name
+		if directory {
+			scheme = "Session"
+			summary = strings.ToUpper(module[:1]) + module[1:] + name
+		}
+		return obj{"operationId": module + name, "summary": summary, "tags": []string{"Party"}, "description": "فقط مالک فروشگاه. پیوند اختیاری است و مجوز ورود ایجاد نمی‌کند.", "security": []obj{{scheme: []string{}}}, "parameters": []obj{{"name": "X-Carvanak", "in": "header", "required": true, "schema": obj{"type": "string", "enum": []string{"1"}}}}, "requestBody": obj{"required": true, "content": content(in)}, "responses": responses}
 	}
-	doc["paths"].(obj)[referenceRoot+module] = obj{
-		"post": op("ReadLinks", schema(obj{"profile": obj{"type": "boolean", "description": "برای دریافت مشخصات مؤثر فقط یک شناسه بفرستید. در قطعی، مشخصات محلی با degraded برمی‌گردد."}, "ids": obj{"type": "array", "maxItems": 200, "items": uuid}}, "ids"), schema(obj{"profile": profile, "provider": source, "available": obj{"type": "boolean"}, "references": obj{"type": "array", "items": ref}}, "provider", "available", "references")),
-		"put":  op("ChangeLink", schema(obj{"id": uuid, "partyId": party, "requestId": obj{"type": "string", "format": "uuid", "description": "برای هر تغییر شناسهٔ تازه بسازید و در تکرار همان درخواست آن را حفظ کنید."}, "expectedVersion": version}, "id", "partyId", "requestId", "expectedVersion"), ref)}
-	review := schema(obj{"id": uuid, "kind": obj{"type": "string"}, "generation": version, "partyId": obj{"type": "string"}, "linkVersion": version, "partyVersion": version, "status": obj{"type": "string", "enum": []string{"linked", "conflict", "broken", "unlinked", "local"}}}, "id", "kind", "generation", "partyId", "linkVersion", "partyVersion", "status")
+	if !directory {
+		doc["paths"].(obj)[referenceRoot+module] = obj{
+			"post": op("ReadLinks", schema(obj{"profile": obj{"type": "boolean", "description": "برای دریافت مشخصات مؤثر فقط یک شناسه بفرستید. در قطعی، مشخصات محلی با degraded برمی‌گردد."}, "ids": obj{"type": "array", "maxItems": 200, "items": uuid}}, "ids"), schema(obj{"profile": profile, "provider": source, "available": obj{"type": "boolean"}, "references": obj{"type": "array", "items": ref}}, "provider", "available", "references")),
+			"put":  op("ChangeLink", schema(obj{"id": uuid, "partyId": party, "requestId": obj{"type": "string", "format": "uuid", "description": "برای هر تغییر شناسهٔ تازه بسازید و در تکرار همان درخواست آن را حفظ کنید."}, "expectedVersion": version}, "id", "partyId", "requestId", "expectedVersion"), ref)}
+	}
+	status := obj{"type": "string", "enum": partyref.Statuses()}
+	kind := obj{"type": "string", "enum": []string{"person", "organization"}}
+	review := schema(obj{"id": uuid, "kind": obj{"type": "string"}, "generation": version, "partyId": obj{"type": "string"}, "linkVersion": version, "partyVersion": version, "status": status}, "id", "kind", "generation", "partyId", "linkVersion", "partyVersion", "status")
 	positive := obj{"type": "integer", "minimum": 1, "example": 1}
 	decision := schema(obj{"id": uuid, "requestId": uuid, "action": obj{"type": "string", "enum": []string{"keep", "link", "create", "detach", "undo"}, "description": "حفظ مستقل داده‌ها، اتصال با partyId و partyVersion، ساخت شخص، قطع پیوند یا بازگشت با undoOf"}, "partyId": uuid, "partyVersion": positive, "undoOf": uuid, "generation": positive, "revision": positive}, "id", "requestId", "action", "generation", "revision")
-	doc["paths"].(obj)[referenceRoot+module+"/reconcile"] = obj{
-		"post": op("PreviewReconciliation", schema(obj{"after": uuid}), schema(obj{"revision": version, "items": obj{"type": "array", "items": review, "maxItems": 50}, "next": uuid}, "revision", "items")),
+	preview := obj{}
+	for k, v := range review {
+		preview[k] = v
+	}
+	fields := obj{}
+	for k, v := range review["properties"].(obj) {
+		fields[k] = v
+	}
+	fields["comparison"] = schema(obj{"localName": obj{"type": "string"}, "officialName": obj{"type": "string"}, "partyKind": obj{"type": "string"}, "localChanged": obj{"type": "boolean"}, "partyChanged": obj{"type": "boolean"}}, "localName", "officialName", "partyKind", "localChanged", "partyChanged")
+	preview["properties"] = fields
+	filters := schema(obj{"after": uuid, "partyId": uuid, "id": uuid, "kind": kind, "status": status, "compare": obj{"type": "boolean", "default": false, "description": "فقط با درخواست مالک، نام محلی و رسمی و تغییرات هر طرف را برگردان."}})
+	path := referenceRoot + module + "/reconcile"
+	doc["paths"].(obj)[path] = obj{
+		"post": op("PreviewReconciliation", filters, schema(obj{"revision": version, "items": obj{"type": "array", "items": preview, "maxItems": 50}, "next": uuid}, "revision", "items")),
 		"put":  op("ResolveReconciliation", decision, review)}
+	read := doc["paths"].(obj)[path].(obj)["post"].(obj)
+	read["requestBody"].(obj)["content"].(obj)["application/json"].(obj)["example"] = obj{"status": "conflict", "compare": true}
+	read["description"] = "فقط مالک. برای ارتباطات یک شخص partyId، برای تعارض‌ها status برابر conflict و برای مقایسه compare برابر true بفرستید. فیلترها هم‌زمان اعمال می‌شوند. برای صفحهٔ بعد next را با همان فیلترها در after بفرستید."
+	if directory {
+		return json.Marshal(doc)
+	}
 	for _, entry := range doc["paths"].(obj) {
 		methods, _ := entry.(obj)
 		create, _ := methods["post"].(obj)

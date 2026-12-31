@@ -1,10 +1,11 @@
 package main
 
 import (
+	"carvanak/internal/shared/partyref"
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
-	"github.com/google/uuid"
 	"io"
 	"net/http"
 	"os"
@@ -16,7 +17,7 @@ import (
 
 // Only the local shop may receive the operator's cookie. Never follow a redirect.
 func reconcile(ctx context.Context, args []string, input io.Reader, output io.Writer) error {
-	if (len(args) != 4 && !(len(args) == 5 && args[1] == "preview")) || !regexp.MustCompile("^[a-z][a-z0-9-]*$").MatchString(args[3]) {
+	if len(args) < 4 || args[1] == "apply" && len(args) != 4 || !regexp.MustCompile("^[a-z][a-z0-9-]*$").MatchString(args[3]) {
 		return fmt.Errorf("%s", usage)
 	}
 	port, err := strconv.ParseUint(args[2], 10, 16)
@@ -32,12 +33,24 @@ func reconcile(ctx context.Context, args []string, input io.Reader, output io.Wr
 			return fmt.Errorf("expected a single decision JSON on stdin")
 		}
 		body = strings.NewReader(string(raw))
-	} else if len(args) == 5 {
-		id, err := uuid.Parse(args[4])
-		if err != nil {
-			return fmt.Errorf("invalid cursor")
+	} else {
+		var q partyref.Filter
+		flags := flag.NewFlagSet("refs preview", flag.ContinueOnError)
+		flags.SetOutput(io.Discard)
+		flags.StringVar(&q.Status, "status", "", "")
+		flags.StringVar(&q.Kind, "kind", "", "")
+		flags.StringVar(&q.Party, "party", "", "")
+		flags.StringVar(&q.ID, "id", "", "")
+		flags.BoolVar(&q.Compare, "compare", false, "")
+		if err := flags.Parse(args[4:]); err != nil || flags.NArg() > 1 || !q.Valid() {
+			return fmt.Errorf("invalid preview filters")
 		}
-		body = strings.NewReader(`{"after":"` + id.String() + `"}`)
+		q.After = flags.Arg(0)
+		b, err := json.Marshal(q)
+		if err != nil {
+			return err
+		}
+		body = strings.NewReader(string(b))
 	}
 	token := os.Getenv("CARVANAK_OWNER_SESSION")
 	cookie := &http.Cookie{Name: "carvanak", Value: token}
