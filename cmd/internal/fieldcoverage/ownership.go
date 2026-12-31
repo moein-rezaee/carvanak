@@ -59,6 +59,11 @@ func (r Registry) index() (map[string]map[string]ownership, error) {
 		}
 		domains[rule.Domain] = true
 		switch rule.Mode {
+		case "projection", "reference":
+			if rule.Read == "none" || len(rule.Bindings) == 0 || len(rule.Planned) > 0 ||
+				(rule.Mode == "projection") != (rule.Write == "none") {
+				return nil, fmt.Errorf("invalid %s access for %s", rule.Mode, rule.Domain)
+			}
 		case "shared", "local", "authority", "protocol":
 		default:
 			return nil, fmt.Errorf("unknown mode for %s", rule.Domain)
@@ -85,6 +90,12 @@ func (r Registry) index() (map[string]map[string]ownership, error) {
 		for _, b := range rule.Bindings {
 			if !seen[b.Package] || !known[b.Current] || len(b.Fields) == 0 {
 				return nil, fmt.Errorf("invalid binding for %s in %s", rule.Domain, b.Package)
+			}
+			if rule.Mode == "reference" && (b.Current == rule.Owner || b.Current != b.Package) {
+				return nil, fmt.Errorf("expected current local authority distinct from target for %s", rule.Domain)
+			}
+			if rule.Mode == "projection" && b.Current == rule.Owner {
+				return nil, fmt.Errorf("projection must have a separate authority for %s", rule.Domain)
 			}
 			for _, field := range b.Fields {
 				if !tokenName.MatchString(field) || !strings.Contains(field, ".") || result[b.Package][field].current != "" {
@@ -141,6 +152,10 @@ func (o ownership) columns() string {
 	switch rule.Mode {
 	case "shared":
 		fallback, conflict = "local-or-queue", "three-way-review"
+	case "projection":
+		fallback, conflict = "unavailable", "source-only"
+	case "reference":
+		fallback, conflict = "local-text", "preserve-id"
 	case "authority":
 		fallback, conflict = "fail-closed", "owner-only"
 	case "protocol":

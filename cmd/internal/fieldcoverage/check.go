@@ -170,11 +170,22 @@ func check(path string, uses []Use, w io.Writer, mode string, owners map[string]
 			contexts = append(contexts, strings.Fields(u.Location)[0])
 		}
 		sort.Strings(contexts)
-		fmt.Fprintf(&buf, "%s\t%s\t%s\t%s\t%s\t%s\t%s", k, r.Owner, r.UI, r.Reason, r.Test, strings.Join(slices.Compact(contexts), ","), Fingerprint(fields[k]))
+		contexts = slices.Compact(contexts)
+		fmt.Fprintf(&buf, "%s\t%s\t%s\t%s\t%s\t%s\t%s", k, r.Owner, r.UI, r.Reason, r.Test, strings.Join(contexts, ","), Fingerprint(fields[k]))
 		if owners != nil {
 			o, ok := owners[k]
 			if !ok || o.current != r.Owner {
 				return fmt.Errorf("missing or inconsistent current ownership for %s", k)
+			}
+			if o.rule.Mode == "projection" {
+				if r.UI[:2] != "--" {
+					return fmt.Errorf("projection %s cannot be created or edited", k)
+				}
+				for _, context := range contexts {
+					if context != "response" && context != "model" {
+						return fmt.Errorf("projection %s cannot accept %s input", k, context)
+					}
+				}
 			}
 			fmt.Fprint(&buf, "\t", o.columns())
 		}
