@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"slices"
+	"strings"
 )
 
 const referenceRoot = "/api/v1/plugins/references/"
@@ -73,6 +74,53 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 		available := provider == partyref.Shared
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
 		dec.DisallowUnknownFields()
+		if strings.HasSuffix(r.Pattern, "/reconcile") {
+			reconciliation, ok := links.(partyref.Reconciler)
+			creator, bound := directory.(interface {
+				partyref.Creator
+				BoundTo(plugins.Store) bool
+			})
+			if !ok || !available || !bound || !creator.BoundTo(db) {
+				fail(503)
+				return
+			}
+			var result any
+			if r.Method == "POST" {
+				var q struct {
+					After string `json:"after"`
+				}
+				if dec.Decode(&q) != nil || dec.Decode(new(any)) != io.EOF || q.After != "" && !partyUUID(q.After) {
+					fail(400)
+					return
+				}
+				result, err = reconciliation.Preview(ctx, q.After, state.Revision)
+			} else {
+				var c partyref.Decision
+				if dec.Decode(&c) != nil || dec.Decode(new(any)) != io.EOF || !validDecision(c) {
+					fail(400)
+					return
+				}
+				if c.Revision != state.Revision {
+					fail(409)
+					return
+				}
+				cookie, _ := r.Cookie("carvanak")
+				result, err = reconciliation.Decide(ctx, sha256.Sum256([]byte(cookie.Value)), c, creator)
+			}
+			switch {
+			case errors.Is(err, partyref.Conflict):
+				fail(409)
+			case errors.Is(err, partyref.InvalidCreation):
+				fail(400)
+			case errors.Is(err, partyref.Missing):
+				fail(404)
+			case err != nil:
+				fail(503)
+			default:
+				send(result)
+			}
+			return
+		}
 		if r.Method == "POST" {
 			var q struct {
 				Profile bool     `json:"profile"`
@@ -159,6 +207,22 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 		send(ref)
 	}
 	for _, verb := range []string{"POST", "PUT"} {
+		mux.Handle(verb+" "+referenceRoot+"{module}/reconcile", guard.Handler(http.HandlerFunc(handler)))
 		mux.Handle(verb+" "+referenceRoot+"{module}", guard.Handler(http.HandlerFunc(handler)))
 	}
+}
+
+func validDecision(c partyref.Decision) bool {
+	if !partyUUID(c.ID) || !partyUUID(c.Request) || c.Generation < 1 || c.Revision < 1 {
+		return false
+	}
+	switch c.Action {
+	case "link":
+		return partyUUID(c.Party) && c.Version > 0 && c.Undo == ""
+	case "undo":
+		return partyUUID(c.Undo) && c.Undo != c.Request && c.Party == "" && c.Version == 0
+	case "create", "keep", "detach":
+		return c.Party == "" && c.Version == 0 && c.Undo == ""
+	}
+	return false
 }

@@ -27,6 +27,8 @@ carvanak plugin update DIR KEY.seed SITE_DIRECTORY
 carvanak plugin upgrade DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
 carvanak refs audit
+carvanak refs preview PORT MODULE [AFTER_UUID]
+carvanak refs apply PORT MODULE
 carvanak docs audit MODULE
 carvanak docs validate DIR
 carvanak docs generate DIR > api.json
@@ -40,6 +42,9 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
+	if len(args) >= 2 && args[0] == "refs" && (args[1] == "preview" || args[1] == "apply") {
+		return reconcile(ctx, args, os.Stdin, os.Stdout)
+	}
 	if len(args) == 2 && args[0] == "refs" && args[1] == "audit" {
 		if err := auditHost(); err != nil {
 			return err

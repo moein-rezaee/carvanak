@@ -62,6 +62,18 @@ func (d DB) SaveArchive(ctx context.Context, s plugins.Snapshot, id, action stri
 			}
 		}
 	}
+	// Collections can appear after startup when a signed consumer is installed.
+	if bind := referenceOwners[id]; bind != nil && plan != nil {
+		var ready bool
+		if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='party_outbox')").Scan(&ready); err != nil {
+			return err
+		}
+		if ready {
+			if err = bind(tx).installOutbox(); err != nil {
+				return err
+			}
+		}
+	}
 	if _, err = tx.ExecContext(ctx, "INSERT INTO core_plugin_archives VALUES(?,?) ON CONFLICT(digest) DO NOTHING", plugins.Digest(raw), raw); err != nil {
 		return err
 	}

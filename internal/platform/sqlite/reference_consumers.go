@@ -8,11 +8,15 @@ import (
 )
 
 // Bind each owner adapter to the transaction used for the link operation.
-type bindRecords func(*sql.Tx) partyref.Records
+type sourceRecords interface {
+	partyref.Records
+	installOutbox() error
+}
+type bindRecords func(*sql.Tx) sourceRecords
 
 var referenceOwners = map[string]bindRecords{
-	"users":    func(tx *sql.Tx) partyref.Records { return memberRecords{tx} },
-	"customer": func(tx *sql.Tx) partyref.Records { return customerRecords{tx} },
+	"users":    func(tx *sql.Tx) sourceRecords { return memberRecords{tx} },
+	"customer": func(tx *sql.Tx) sourceRecords { return customerRecords{tx} },
 }
 
 func ReferenceConsumers() []string {

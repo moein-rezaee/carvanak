@@ -7,7 +7,7 @@ import (
 
 func TestReferenceAudit(t *testing.T) {
 	files := fstest.MapFS{}
-	for _, name := range []string{"internal/web/module_party.go", "internal/platform/sqlite/module_party.go", "internal/shared/partyref/ref.go"} {
+	for _, name := range []string{"internal/web/module_party.go", "internal/platform/sqlite/module_party.go", "internal/shared/partyref/ref.go", "internal/shared/partyref/reconcile.go"} {
 		files[name] = &fstest.MapFile{Data: []byte("package example // customer_customers")}
 	}
 	catalog := &fstest.MapFile{Data: []byte(`[{"id":"example","modules":["example"],"capabilities":{"party":{"optional":true,"kinds":["person"],"fallback":"local"}}}]`)}

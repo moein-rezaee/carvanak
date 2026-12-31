@@ -188,3 +188,24 @@ func (r customerRecords) Kinds(ctx context.Context, ids []string) (map[string]st
 func (r customerRecords) Profile(ctx context.Context, id string) (partyref.Profile, error) {
 	return recordProfile(r.tx.QueryRowContext(ctx, `SELECT id, CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '1' THEN 'person' WHEN '2' THEN 'organization' ELSE '' END, CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '2' THEN coalesce(json_extract(data,'$.companyName'),'') ELSE trim(coalesce(json_extract(data,'$.firstName'),'')||' '||coalesce(json_extract(data,'$.lastName'),'')) END FROM customer_customers WHERE id=?`, id))
 }
+
+func (r customerRecords) installOutbox() error {
+	var present bool
+	if err := r.tx.QueryRow("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='customer_customers' AND type='table')").Scan(&present); err != nil || !present {
+		return err
+	}
+	_, err := r.tx.Exec(`
+INSERT OR IGNORE INTO party_outbox(module,record) SELECT 'customer',id FROM customer_customers;
+CREATE TRIGGER IF NOT EXISTS customer_queue AFTER INSERT ON customer_customers BEGIN
+ INSERT INTO party_outbox(module,record) VALUES('customer',NEW.id) ON CONFLICT(module,record) DO UPDATE SET generation=generation+1,local=local+1;
+END;
+CREATE TRIGGER IF NOT EXISTS customer_name_queue AFTER UPDATE OF data ON customer_customers
+ WHEN json_extract(NEW.data,'$.firstName','$.lastName','$.companyName','$.customerType')
+ IS NOT json_extract(OLD.data,'$.firstName','$.lastName','$.companyName','$.customerType') BEGIN
+ UPDATE party_outbox SET generation=generation+1,local=local+1 WHERE module='customer' AND record=NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS customer_dequeue AFTER DELETE ON customer_customers BEGIN
+ DELETE FROM party_outbox WHERE module='customer' AND record=OLD.id;
+END;`)
+	return err
+}

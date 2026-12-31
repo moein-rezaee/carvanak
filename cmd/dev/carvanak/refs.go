@@ -47,7 +47,7 @@ func auditRefs(root fs.FS, ids []string) error {
 			return fmt.Errorf("unknown or duplicate reference owner %q", id)
 		}
 	}
-	for _, name := range []string{"internal/web/module_party.go", "internal/platform/sqlite/module_party.go", "internal/shared/partyref/ref.go"} {
+	for _, name := range []string{"internal/web/module_party.go", "internal/platform/sqlite/module_party.go", "internal/shared/partyref/ref.go", "internal/shared/partyref/reconcile.go"} {
 		raw, err := fs.ReadFile(root, name)
 		if err != nil {
 			return err

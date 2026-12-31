@@ -168,3 +168,21 @@ func (r memberRecords) Kinds(ctx context.Context, ids []string) (map[string]stri
 func (r memberRecords) Profile(ctx context.Context, id string) (partyref.Profile, error) {
 	return recordProfile(r.tx.QueryRowContext(ctx, `SELECT m.id,'person',coalesce(c.name,'') FROM identity_members m LEFT JOIN identity_staff_cards c ON c.actor=m.id WHERE m.id=?`, id))
 }
+
+func (r memberRecords) installOutbox() error {
+	_, err := r.tx.Exec(`
+INSERT OR IGNORE INTO party_outbox(module,record) SELECT 'users',id FROM identity_members;
+CREATE TRIGGER IF NOT EXISTS member_queue AFTER INSERT ON identity_members BEGIN
+ INSERT INTO party_outbox(module,record) VALUES('users',NEW.id) ON CONFLICT(module,record) DO UPDATE SET generation=generation+1,local=local+1;
+END;
+CREATE TRIGGER IF NOT EXISTS member_name_queue AFTER UPDATE OF name ON identity_staff_cards WHEN NEW.name IS NOT OLD.name BEGIN
+ UPDATE party_outbox SET generation=generation+1,local=local+1 WHERE module='users' AND record=NEW.actor;
+END;
+CREATE TRIGGER IF NOT EXISTS member_card_queue AFTER INSERT ON identity_staff_cards BEGIN
+ UPDATE party_outbox SET generation=generation+1,local=local+1 WHERE module='users' AND record=NEW.actor;
+END;
+CREATE TRIGGER IF NOT EXISTS member_dequeue AFTER DELETE ON identity_members BEGIN
+ DELETE FROM party_outbox WHERE module='users' AND record=OLD.id;
+END;`)
+	return err
+}
