@@ -165,8 +165,8 @@ func TestSignedCustomerLifecycle(t *testing.T) {
 	}
 	noProfile("02166600000")
 	noProfile("02166600001")
-	filtered := call("GET", "Customer/Paged?phone=02166600000&exact=true", "", 200, 38)
-	if !strings.Contains(filtered, "سارا") || strings.Count(filtered, `"isPrimary":true`) != 1 || strings.Count(filtered, `"isPrimary":false`) != 1 {
+	filtered := call("GET", "Customer/Paged?phone=02166600000&exact=true&includePhone=true", "", 200, 38)
+	if !strings.Contains(filtered, `"phoneNumber":"02166600001"`) || !strings.Contains(filtered, "سارا") || strings.Count(filtered, `"isPrimary":true`) != 1 || strings.Count(filtered, `"isPrimary":false`) != 1 {
 		t.Fatalf("guest contact filter: %.600s", filtered)
 	}
 	if !strings.Contains(call("GET", "Customer/Paged?search=02166600000&customerType=1", "", 200, 38), "سارا") || strings.Contains(call("GET", "Customer/Paged?search=02166600000&customerType=2", "", 200, 38), "سارا") {

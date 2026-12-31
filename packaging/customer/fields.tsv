@@ -1,15 +1,16 @@
-# source	web/admin/modules/customer/pages/customers.vue	43630173b61c0cbe03700c1bc3a5bf65824d3a0a9b9eb866b3ac81ee42e0d782
+# source	web/admin/modules/customer/pages/customers.vue	0f5ccb45ac59c85ebd1fa525d4d451016e017da90ee125c360ab49eb4a16100a
 # source	web/admin/ui/PartyField.vue	c52492092104a713a331eccb1e7a365a3c0bc9c25cc569d95dfe110ccc60966b
 # source	web/admin/ui/PartyHint.vue	ae8889654bbaf8c842460a1e62c1b90d9378590fb2223f4d7f54526e8b689c38
 # source	internal/customer/profile.go	2f24fc56f85f16f3fe886755b2367dd58c6a6cdccbcf36676df4ded2194b54f8
-# source	internal/customer/contacts.go	46f2ad43a137c1231cd029d7636c8ddbd984593bc07a09d83910e5a760e697e3
+# source	internal/customer/contacts.go	8584fdf06711b5da8345db54065b719c5a10dcefed755726f78b1cd02c1a46fa
 # source	internal/customer/validation.go	41d72ee7609144fc51499aa65540bdce31234e6e226072bb9743ab7441e093e5
 # source	internal/customer/model.go	f3f5b959cfa0c736cdd8d895210d8abfa27d96d641fc3db5d978cb9e5832e962
-# source	web/admin/ui/PartyContactPicker.vue	bffe48b688c28ac9ec099d13f660c9c8683da18e2a373cea3e731eafc46f235d
-# source	web/admin/ui/contactList.js	ba0492e07d7c726b9442fd049c7c3f73c391d03936994dc9071b26c527caeaef
+# source	web/admin/ui/PartyContactPicker.vue	e446635334f971c01a01e3bdab1fd10fb50d83ac07f52c492019ec7ad8ef53ec
+# source	web/admin/ui/contactList.js	f42fc13ba95c4945241b93c23eec2e9bda1c68d26508d1391fb37bdc084c04d5
 # source	web/admin/ui/ContactList.vue	6fd1e9e00f0768c90d150a85f60a3e7b0067d625bf46de9ccc27a3dce76c4340
 # source	web/admin/modules/customer/contacts.js	25217f32fd1173349ae5fa73553450a6d58ac0603faf5133d222818d64098767
-# source	internal/customer/contact_set.go	bcfaab47947e94ed93ccb0276adb965914bf6a70e933c795075ff9876a9e4458
+# source	internal/customer/page.go	492cc942bf9715b185d4aadeab2388d3c89e160f42619fc31402c871945c723a
+# source	internal/customer/contact_set.go	b3c58def48e0f852468a75c26f8526b7250fb9e6ae82dcdc804ca267294124ac
 entity.field	owner	create/edit/detail/list/filter/sort/search	reason	evidence	contexts	contract	domain	target	consumers	mode	read-policy	write-policy	outage	conflict
 Address.address	customer	+++----	Embedded contact editor and customer details, not a standalone grid	contacts	model,request,response	db55e205ee805925eac6c98b46d781022468105dadfdb98bf94b452642071ca5	customer.delivery	customer	customer	local	customer.delivery.read	customer.delivery.write	local	local-version
 Address.city	customer	--+----	Embedded contact editor and customer details, not a standalone grid	contacts	response	877e3216fa1e42f0f4a1a5f92257ee75db750889634c64d08eb378ee849eb7fa	customer.delivery	customer	customer	local	customer.delivery.read	customer.delivery.write	local	local-version

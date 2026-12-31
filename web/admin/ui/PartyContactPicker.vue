@@ -1,4 +1,5 @@
 <script setup>
+import {contactDigits,validMobile,validPhone} from "./contactList.js";
 import {computed,ref,watch} from "vue";
 import {partyAdapter} from "./partyReference.js";
 import ComboBox from "./lab/ComboBox.vue";
@@ -19,10 +20,12 @@ async function load(){
     const result=await partyAdapter(props.module).lookup({id:props.partyId});
     if(ticket!==request||result.id!==props.partyId)return;
     const rows=result.profile?.[props.kind]??[];
-    items.value=rows.filter(row=>props.mobile?/^09[0-9]{9}$/.test(row.number.replace(/^\+98/,"0")):!row.number||/^[+]?[0-9]{6,15}$/.test(row.number)).map(row=>({
-      value:row.id,label:row.number||row.address,
-      data:props.kind==="phones"?{number:props.mobile?row.number.replace(/^\+98/,"0"):row.number}:{address:row.address,postalCode:row.postalCode||""}
-    }));
+    items.value=rows.flatMap(row=>{
+      const number=props.mobile?contactDigits(row.number).replace(/^\+98/,"0"):row.number;
+      if(props.kind==="phones" && !(props.mobile?validMobile(number):validPhone(number,15)))return [];
+      return [{value:row.id,label:row.number||row.address,
+        data:props.kind==="phones"?{number}:{address:row.address,postalCode:row.postalCode||""}}];
+    });
     if(!items.value.length)notify("مورد قابل استفاده‌ای برای این شخص ثبت نشده است.");
   }catch{if(ticket===request)notify("دریافت اطلاعات شخص ممکن نیست. اطلاعات محلی حفظ شد.")}
   finally{if(ticket===request)busy.value=false}

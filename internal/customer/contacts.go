@@ -66,6 +66,21 @@ func saveChild(repo Repository, q Request, old Row) (Row, error) {
 		if parent == nil {
 			return nil, missing("Customer", owner)
 		}
+		if k == "Phone" && !q.LegacyOrphanContact {
+			rows, e := repo.Find("Phone", "customerId", owner)
+			if e != nil {
+				return nil, e
+			}
+			seen := make(map[string]bool, len(rows))
+			for _, other := range rows {
+				if other.Text("id") != id {
+					seen[Phone(other.Text("number"))] = true
+				}
+			}
+			if _, e = claimNumber(seen, r.Text("number")); e != nil {
+				return nil, e
+			}
+		}
 		if err = repo.Save(k, r); err != nil {
 			return nil, err
 		}

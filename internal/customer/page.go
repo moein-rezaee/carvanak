@@ -42,7 +42,16 @@ func projectPage(repo Repository, q Request, rows []Row) ([]Row, error) {
 	items, err := project(repo, q.Kind, rows)
 	if err == nil && q.IncludePhone && q.Kind == "Customer" {
 		for i, r := range rows {
-			if phone := r.Text("phoneNumber"); phone != "" {
+			// Retain the original number only as a fallback for older records.
+			phone := r.Text("phoneNumber")
+			phones, _ := items[i]["phones"].([]Row)
+			for _, entry := range phones {
+				if entry["isPrimary"] == true && entry.Text("number") != "" {
+					phone = entry.Text("number")
+					break
+				}
+			}
+			if phone != "" {
 				items[i]["phoneNumber"] = phone
 			}
 		}

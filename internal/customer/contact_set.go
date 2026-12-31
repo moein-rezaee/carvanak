@@ -102,11 +102,11 @@ func (c contactChange) apply(repo Repository, owner, kind string) error {
 			selected++
 		}
 		if kind == "Phone" {
-			key := Phone(item.Number)
-			if item.City != "" || item.Province != "" || item.Billing || item.Address != "" || item.Postal != "" || numbers[key] {
+			key, err := claimNumber(numbers, item.Number)
+			if item.City != "" || item.Province != "" || item.Billing || item.Address != "" || item.Postal != "" || err != nil {
 				return contactInvalid()
 			}
-			numbers[key] = true
+
 			r["number"], r["normalized"] = item.Number, key
 		} else {
 			if utf8.RuneCountInString(item.City) > 128 || utf8.RuneCountInString(item.Province) > 128 {
@@ -148,4 +148,13 @@ func (c contactChange) apply(repo Repository, owner, kind string) error {
 		}
 	}
 	return nil
+}
+
+func claimNumber(seen map[string]bool, value string) (string, error) {
+	key := Phone(value)
+	if key == "" || seen[key] {
+		return "", contactInvalid()
+	}
+	seen[key] = true
+	return key, nil
 }

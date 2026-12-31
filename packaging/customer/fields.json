@@ -1149,6 +1149,7 @@
     "web/admin/ui/contactList.js",
     "web/admin/ui/ContactList.vue",
     "web/admin/modules/customer/contacts.js",
+    "internal/customer/page.go",
     "internal/customer/contact_set.go"
   ]
 }

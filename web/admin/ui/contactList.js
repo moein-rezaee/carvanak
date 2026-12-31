@@ -1,6 +1,14 @@
 export const contactDigits = value =>
   String(value ?? "").trim().replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) & 15));
 
+export const validMobile = value => /^09[0-9]{9}$/.test(contactDigits(value));
+export function validPhone(value, max=16) {
+  const digits = contactDigits(value);
+  return /^[+]?[0-9]{6,16}$/.test(digits) && digits.replace(/^\+/,"").length <= max;
+}
+export const customerPhoneKey = value =>
+  contactDigits(value).replace(/^\+/,"").replace(/^98(?=\d{10}$)/,"0");
+
 export const contactGroups = Object.freeze({
   phones: { primary: "primaryPhoneId", label: "تلفن", field: "number" },
   addresses: { primary: "primaryAddressId", label: "نشانی", field: "address" },
@@ -42,9 +50,9 @@ export function contactError(field, value, rows, id, {phoneMax=16,postalMin=10,a
   if (field === "postalCode")
     return !digits || (/^[0-9]{1,10}$/.test(digits) && digits.length>=postalMin) ? "" : postalMin===10?"کد پستی باید ۱۰ رقم باشد.":"کد پستی باید بین ۵ تا ۱۰ رقم باشد.";
   if (field === "number") {
-    if (!/^[+]?[0-9]{6,16}$/.test(digits)||digits.replace(/^\+/,"").length>phoneMax) return "شماره تلفن باید بین ۶ تا "+phoneMax.toLocaleString("fa")+" رقم باشد.";
-    const key=s=>phoneMax===15?s.replace(/^\+/,"").replace(/^98(?=\d{10}$)/,"0"):s;
-    if (rows.some(item => item.id !== id && key(contactDigits(item.number)) === key(digits)))
+    if (!validPhone(digits,phoneMax)) return "شماره تلفن باید بین ۶ تا "+phoneMax.toLocaleString("fa")+" رقم باشد.";
+    const key = phoneMax===15 ? customerPhoneKey : contactDigits;
+    if (rows.some(item => item.id !== id && key(item.number) === key(digits)))
       return "این شماره قبلاً وارد شده است.";
     return "";
   }

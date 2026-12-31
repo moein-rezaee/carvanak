@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { changeContact, contactError, contactLimit, contactGroups } from "./contactList.js";
+import { validMobile, validPhone, changeContact, contactError, contactLimit, contactGroups } from "./contactList.js";
 import { profilePatch } from "./partyProfile.js";
 
 for (const [key, {primary}] of Object.entries(contactGroups)) {
@@ -35,4 +35,14 @@ test("independent collections, localized digits, validation and serialization",(
   assert.ok(contactError("postalCode","١٢٣"));
   assert.equal(profilePatch(m,true).phones[0].number,"09123456789");
   assert.equal(profilePatch(changeContact(m,"phones","remove","p"),true).primaryPhoneId,null);
+});
+
+test("contact rules preserve provider limits and customer number equivalence",()=>{
+  assert.ok(validMobile("۰۹۱۲۲۲۲۲۲۲۲"));
+  assert.ok(!validMobile("02166600000"));
+  assert.ok(validPhone("+1234567890123456"));
+  assert.ok(!validPhone("+1234567890123456",15));
+  const rows=[{id:"a",number:"۰۹۱۲۲۲۲۲۲۲۲"}];
+  assert.ok(contactError("number","+989122222222",rows,"b",{phoneMax:15}));
+  assert.equal(contactError("number","+989122222222",rows,"a",{phoneMax:15}),"");
 });

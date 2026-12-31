@@ -12,7 +12,12 @@ import (
 )
 
 // The registry is development metadata only. It never grants runtime access.
+type DistinctUse struct {
+	Reason string
+	Fields map[string][]string
+}
 type Registry struct {
+	DistinctUses     []DistinctUse
 	Version          int
 	Packages, Owners []string
 	Rules            []Rule
@@ -110,7 +115,50 @@ func (r Registry) index() (map[string]map[string]ownership, error) {
 			return nil, fmt.Errorf("no ownership bindings for %s", id)
 		}
 	}
-	return result, nil
+	return result, r.checkDistinctUses(result)
+}
+
+// Compare contract field names, never values. A new interpretation must be
+// reviewed even if all the individual package inventories still look valid.
+func (r Registry) checkDistinctUses(index map[string]map[string]ownership) error {
+	type usage struct{ packages, domains map[string]bool }
+	names := map[string]usage{}
+	for pkg, entries := range index {
+		for field, o := range entries {
+			name := field[strings.LastIndexByte(field, '.')+1:]
+			u := names[name]
+			if u.packages == nil {
+				u = usage{map[string]bool{}, map[string]bool{}}
+			}
+			u.packages[pkg] = true
+			u.domains[o.rule.Domain] = true
+			names[name] = u
+		}
+	}
+	for _, group := range r.DistinctUses {
+		if strings.TrimSpace(group.Reason) == "" || len(group.Fields) == 0 {
+			return fmt.Errorf("distinct field uses need a reason and fields")
+		}
+		for name, domains := range group.Fields {
+			u := names[name]
+			if len(u.packages) < 2 || len(u.domains) < 2 || len(domains) != len(u.domains) {
+				return fmt.Errorf("stale or duplicate distinct use: %s", name)
+			}
+			for _, domain := range domains {
+				if !u.domains[domain] {
+					return fmt.Errorf("unexpected domain for %s: %s", name, domain)
+				}
+				delete(u.domains, domain)
+			}
+			delete(names, name)
+		}
+	}
+	for name, u := range names {
+		if len(u.packages) > 1 && len(u.domains) > 1 {
+			return fmt.Errorf("unreviewed cross-package field: %s", name)
+		}
+	}
+	return nil
 }
 
 func LoadRegistry(path string) (Registry, error) {

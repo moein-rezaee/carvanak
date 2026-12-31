@@ -1047,5 +1047,269 @@
     "geography",
     "finance",
     "discount"
+  ],
+  "DistinctUses": [
+    {
+      "Reason": "Local resource attributes or protocol metadata. Compare within the owning entity only.",
+      "Fields": {
+        "status": [
+          "customer.review",
+          "iam.access",
+          "transport",
+          "users.review"
+        ],
+        "title": [
+          "customer.category",
+          "customer.delivery",
+          "customer.directory",
+          "customer.self",
+          "transport"
+        ],
+        "type": [
+          "customer.phones",
+          "iam.claims",
+          "transport"
+        ],
+        "id": [
+          "customer.category",
+          "customer.delivery",
+          "customer.directory",
+          "customer.phones",
+          "customer.reference",
+          "customer.review",
+          "customer.self",
+          "geography.directory",
+          "iam.access",
+          "party.record",
+          "users.reference",
+          "users.review"
+        ],
+        "value": [
+          "iam.access",
+          "iam.claims"
+        ],
+        "name": [
+          "customer.delivery",
+          "customer.self",
+          "geography.directory",
+          "geography.labels",
+          "panel.profile"
+        ]
+      }
+    },
+    {
+      "Reason": "Independent query and collection envelopes. No shared persisted state.",
+      "Fields": {
+        "items": [
+          "customer.category",
+          "customer.delivery",
+          "customer.directory",
+          "customer.phones",
+          "customer.review",
+          "geography.directory",
+          "party.record",
+          "users.review"
+        ],
+        "page": [
+          "iam.access",
+          "party.record"
+        ],
+        "search": [
+          "customer.directory",
+          "iam.access",
+          "party.record"
+        ],
+        "size": [
+          "iam.access",
+          "party.record"
+        ],
+        "sort": [
+          "iam.access",
+          "party.record"
+        ],
+        "total": [
+          "iam.access",
+          "party.record"
+        ]
+      }
+    },
+    {
+      "Reason": "Concurrency tokens are scoped to one resource and store.",
+      "Fields": {
+        "version": [
+          "customer.directory",
+          "customer.reference",
+          "customer.self",
+          "party.record",
+          "users.reference"
+        ],
+        "expectedVersion": [
+          "customer.reference",
+          "party.record",
+          "users.reference"
+        ]
+      }
+    },
+    {
+      "Reason": "Login email belongs to IAM. Contact email must never update credentials.",
+      "Fields": {
+        "email": [
+          "iam.credentials",
+          "party.contacts"
+        ]
+      }
+    },
+    {
+      "Reason": "Party owns general addresses. Delivery and billing are explicit customer copies.",
+      "Fields": {
+        "address": [
+          "customer.delivery",
+          "party.contacts"
+        ],
+        "addresses": [
+          "customer.delivery",
+          "party.contacts"
+        ],
+        "postalCode": [
+          "customer.delivery",
+          "party.contacts"
+        ]
+      }
+    },
+    {
+      "Reason": "Public contact, work mobile and operational numbers have independent uses. Never match identity by number.",
+      "Fields": {
+        "number": [
+          "customer.phones",
+          "party.contacts"
+        ],
+        "phones": [
+          "customer.phones",
+          "party.contacts"
+        ],
+        "phone": [
+          "customer.phones",
+          "panel.profile"
+        ]
+      }
+    },
+    {
+      "Reason": "Private profile and media references have independent authorization and visibility.",
+      "Fields": {
+        "portrait": [
+          "panel.profile",
+          "party.image"
+        ],
+        "profile": [
+          "customer.reference",
+          "party.contacts",
+          "users.reference"
+        ]
+      }
+    },
+    {
+      "Reason": "A contact snapshot and a reconciliation cursor have different lifecycles.",
+      "Fields": {
+        "after": [
+          "customer.delivery",
+          "customer.review",
+          "users.review"
+        ]
+      }
+    },
+    {
+      "Reason": "Optional reference protocol scoped to each consumer, record and shop.",
+      "Fields": {
+        "available": [
+          "customer.reference",
+          "users.reference"
+        ],
+        "degraded": [
+          "customer.reference",
+          "users.reference"
+        ],
+        "ids": [
+          "customer.reference",
+          "users.reference"
+        ],
+        "partyId": [
+          "customer.reference",
+          "customer.review",
+          "users.reference",
+          "users.review"
+        ],
+        "provider": [
+          "customer.reference",
+          "users.reference"
+        ],
+        "references": [
+          "customer.reference",
+          "users.reference"
+        ],
+        "requestId": [
+          "customer.reference",
+          "customer.review",
+          "users.reference",
+          "users.review"
+        ],
+        "source": [
+          "customer.reference",
+          "users.reference"
+        ]
+      }
+    },
+    {
+      "Reason": "Reconciliation decisions and revisions belong to each consumer link independently.",
+      "Fields": {
+        "action": [
+          "customer.review",
+          "users.review"
+        ],
+        "compare": [
+          "customer.review",
+          "users.review"
+        ],
+        "comparison": [
+          "customer.review",
+          "users.review"
+        ],
+        "generation": [
+          "customer.review",
+          "users.review"
+        ],
+        "linkVersion": [
+          "customer.review",
+          "users.review"
+        ],
+        "localChanged": [
+          "customer.review",
+          "users.review"
+        ],
+        "localName": [
+          "customer.review",
+          "users.review"
+        ],
+        "next": [
+          "customer.review",
+          "users.review"
+        ],
+        "partyChanged": [
+          "customer.review",
+          "users.review"
+        ],
+        "partyVersion": [
+          "customer.review",
+          "users.review"
+        ],
+        "revision": [
+          "customer.review",
+          "users.review"
+        ],
+        "undoOf": [
+          "customer.review",
+          "users.review"
+        ]
+      }
+    }
   ]
 }

@@ -76,7 +76,7 @@ const canEdit = types.some(t => can(t.value, "update"));
 const opened = ref(false), saving = ref(false), loading = ref(false);
 const draft = ref({}), errors = ref({}), categories = ref([]), form = ref();
 const real = computed(() => draft.value.type === "1");
-const digits = s => s.replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) & 15));
+import {contactDigits as digits,validPhone} from "../../../ui/contactList.js";
 watch(() => ({ ...draft.value }), (next, previous) => {
   for (const key of Object.keys(errors.value))
     if (next[key] !== previous[key]) delete errors.value[key];
@@ -132,7 +132,7 @@ async function save() {
         Object.assign(data,{address:d.address.trim(),province:d.province.trim()||null,city:d.city.trim()||null,postalCode:digits(d.postalCode.trim())||null});
       }else if(d.province || d.city || d.postalCode) issues.address=ui.required;
       data.phoneNumber = digits(d.phoneNumber.trim()) || null;
-      if (data.phoneNumber && !/^\+?\d{6,15}$/.test(data.phoneNumber)) issues.phoneNumber = ui.phoneError;
+      if (data.phoneNumber && !validPhone(data.phoneNumber,15)) issues.phoneNumber = ui.phoneError;
     }
   } else {
     for(const key of ["organizationId","registrationNumber","incorporationDate"]) data[key]=digits(d[key].trim()) || null;

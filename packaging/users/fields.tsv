@@ -1,8 +1,8 @@
-# source	web/admin/modules/users/pages/users.vue	2469516fe70c175f6f14aefd436db51abcf39981570430498966ca86f595aded
+# source	web/admin/modules/users/pages/users.vue	873bfe5848a02f81d7c6f3de704fab1f953badbc6df0babbfe01c7296612ff4a
 # source	web/admin/ui/PartyField.vue	c52492092104a713a331eccb1e7a365a3c0bc9c25cc569d95dfe110ccc60966b
 # source	web/admin/ui/PartyHint.vue	ae8889654bbaf8c842460a1e62c1b90d9378590fb2223f4d7f54526e8b689c38
-# source	web/admin/ui/PartyContactPicker.vue	bffe48b688c28ac9ec099d13f660c9c8683da18e2a373cea3e731eafc46f235d
-# source	web/admin/ui/contactList.js	ba0492e07d7c726b9442fd049c7c3f73c391d03936994dc9071b26c527caeaef
+# source	web/admin/ui/PartyContactPicker.vue	e446635334f971c01a01e3bdab1fd10fb50d83ac07f52c492019ec7ad8ef53ec
+# source	web/admin/ui/contactList.js	f42fc13ba95c4945241b93c23eec2e9bda1c68d26508d1391fb37bdc084c04d5
 entity.field	owner	create/edit/detail/list/filter/sort/search	reason	evidence	contexts	contract	domain	target	consumers	mode	read-policy	write-policy	outage	conflict
 Link.available	partyref	-------	Provider metadata and version controls	links	response	d8afa8cf9f0e0ea7549c6a2b018daaf098f8cfa54e2175c155cc45aefc4666ed	users.reference	users	users	authority	link.owner.read	link.owner.write	fail-closed	owner-only
 Link.companyName	partyref	--+----	Owner linked profile summary. Never copied to credentials	panel	model,response	9af7897f6f3df8704c85c32b31bdcfbc90ad2c334f85db822d3feaa4ec5248ae	party.identity	party	party,users,customer	shared	party.identity.read	party.identity.write	local-or-queue	three-way-review

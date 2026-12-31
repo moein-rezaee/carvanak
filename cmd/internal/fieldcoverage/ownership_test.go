@@ -150,3 +150,24 @@ func TestApprovedBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestDistinctUses(t *testing.T) {
+	r := sampleRegistry()
+	r.Packages = append(r.Packages, "directory")
+	r.Rules = append(r.Rules, Rule{Domain: "staff", Owner: "directory", Mode: "local", Read: "staff.read", Write: "staff.write", Consumers: []string{"directory"}, Bindings: []Binding{{Package: "directory", Current: "directory", Fields: []string{"Staff.name"}}}})
+	if _, err := r.index(); err == nil {
+		t.Fatal("unreviewed name collision")
+	}
+	r.DistinctUses = []DistinctUse{{Reason: "Display name and official name", Fields: map[string][]string{"name": {"staff", "contact"}}}}
+	if _, err := r.index(); err != nil {
+		t.Fatal(err)
+	}
+	r.DistinctUses[0].Fields["name"][0] = "contact"
+	if _, err := r.index(); err == nil {
+		t.Fatal("duplicate domain")
+	}
+	r.DistinctUses[0].Reason = ""
+	if _, err := r.index(); err == nil {
+		t.Fatal("missing rationale")
+	}
+}

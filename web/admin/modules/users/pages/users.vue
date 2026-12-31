@@ -1,6 +1,6 @@
 <script setup>
 import PartyContactPicker from "../../../ui/PartyContactPicker.vue";
-import {contactDigits} from "../../../ui/contactList.js";
+import {contactDigits,validMobile} from "../../../ui/contactList.js";
 import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
 import { prefill, creationHeaders, loadReferences } from "../../../ui/partyReference.js";
@@ -267,7 +267,7 @@ async function save() {
       return fail(ui.longName, "Full name exceeds 90 characters or 150 bytes.");
     if (!create && [...name].length > 90)
       return fail(ui.nameError, "Enter a valid name.");
-    if ((create || phone) && !/^09[0-9]{9}$/.test(phone))
+    if ((create || phone) && !validMobile(phone))
       return fail(ui.phoneError, "Enter 11 digits starting with 09.");
     if (
       create &&

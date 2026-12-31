@@ -144,3 +144,51 @@ func TestCustomerContactSnapshot(t *testing.T) {
 		t.Fatal("lost phone")
 	}
 }
+
+func TestOperationalPhoneAuthority(t *testing.T) {
+	db, err := Open(filepath.Join(t.TempDir(), "phones.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	svc := customer.Service{Store: db}
+	run := func(q customer.Request) customer.Row {
+		t.Helper()
+		q.SinglePrimary = true
+		out, e := svc.Execute(t.Context(), q)
+		if e != nil {
+			t.Fatal(q.Kind, q.Action, e)
+		}
+		if out == nil {
+			return nil
+		}
+		return out.(customer.Row)
+	}
+	create := customer.Request{Kind: "RealCustomer", Action: "Create", Input: customer.Row{"firstName": "سارا", "phoneNumber": "09121111111"}}
+	owner := run(create).Text("id")
+	check := func(want string) {
+		t.Helper()
+		rows := run(customer.Request{Kind: "Customer", Action: "Paged", Page: 1, Size: 10, IncludePhone: true})["items"].([]customer.Row)
+		if got := rows[0].Text("phoneNumber"); got != want {
+			t.Fatalf("got %q want %q", got, want)
+		}
+	}
+	check("09121111111")
+	q := customer.Request{Kind: "Phone", Action: "Create", SinglePrimary: true, Input: customer.Row{"customerId": owner, "number": "09122222222", "isPrimary": true}}
+	id := run(q).Text("id")
+	check("09122222222")
+	q.Input["number"] = "+989122222222"
+	if _, e := svc.Execute(t.Context(), q); e == nil {
+		t.Fatal("duplicate accepted")
+	}
+	q.ID = id
+	q.Action = "Update"
+	run(q)
+	run(customer.Request{Kind: "Phone", Action: "Delete", ID: id})
+	check("09121111111")
+	q.Action, q.ID = "Create", ""
+	run(q)
+	second := run(customer.Request{Kind: "RealCustomer", Action: "Create", Input: customer.Row{"firstName": "آرش"}})
+	q.Input["customerId"] = second.Text("id")
+	run(q) // A shared contact number must not identify or merge customers.
+}
