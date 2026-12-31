@@ -1,4 +1,6 @@
 <script setup>
+import Tabs from "../../../ui/lab/Tabs.vue";
+import CustomerCategories from "../components/CustomerCategories.vue";
 import ContactList from "../../../ui/ContactList.vue";
 import PartyContactPicker from "../../../ui/PartyContactPicker.vue";
 import {localContacts,copyContact,contactPatch} from "../contacts.js";
@@ -167,7 +169,9 @@ async function save() {
 }
 </script>
 <template>
-  <DataTable class="customer-directory" title="فهرست مشتریان" locale="fa" storage-key="customer-directory"
+  <Tabs class="customer-directory" direction="rtl" :label="ui.directory" :items="[ui.directoryTab,ui.categoryTab]" v-slot="{index}">
+  <CustomerCategories v-if="index===1" :grants="grants"/>
+  <DataTable v-else class="customer-directory" title="فهرست مشتریان" locale="fa" storage-key="customer-directory"
     :columns="columns" :load-page="loader" :action-width="76" :error="error"
     :features="{ actions: canEdit, filters: true, hide: true, pin: true, reorder: true, density: true, persist: true, multiSort: false }"
     @loaded="error = ''" @load-error="failed">
@@ -187,6 +191,7 @@ async function save() {
     <template #cell-phone="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
     <template #cell-email="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
   </DataTable>
+  </Tabs>
   <Overlay :model-value="!!details" @update:model-value="!$event && (details=null)" title="مشخصات مشتری" drawer>
     <div v-if="details" class="customer-fields">
       <strong>{{details.companyName || [details.firstName,details.lastName].filter(Boolean).join(" ")}}</strong>

@@ -558,9 +558,9 @@
         "title"
       ],
       "Owner": "customer",
-      "UI": "??-?---",
-      "Reason": "No dedicated management view yet",
-      "Test": "api"
+      "UI": "++-+-++",
+      "Reason": "Directory, create and edit. Search and sort both columns. No detail view or separate filter.",
+      "Test": "panel"
     },
     {
       "Entity": "RealCustomer",
@@ -1139,6 +1139,9 @@
   ],
   "Sources": [
     "web/admin/modules/customer/pages/customers.vue",
+    "web/admin/modules/customer/components/CustomerCategories.vue",
+    "web/admin/modules/customer/categories-check.cjs",
+    "internal/customer/service.go",
     "web/admin/ui/PartyField.vue",
     "web/admin/ui/PartyHint.vue",
     "internal/customer/profile.go",

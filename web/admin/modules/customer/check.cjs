@@ -48,7 +48,7 @@ module.exports = async ({browser,base,credentials,dir}) => {
  await p.getByText("رضا رضایی",{exact:true}).first().waitFor({state:"hidden"})
  await p.getByLabel("جست‌وجو در فهرست مشتریان").first().fill("شرکت")
  await p.getByText("شرکت نمونه",{exact:true}).first().waitFor()
- await post("/v1/api/CustomerCategory",{title:"همکاران",code:10},201)
+ await require("./categories-check.cjs")(p,dir)
  await require("./forms-check.cjs")(p,dir)
  const roles="/admin/api/modules/accessmanager/roles", path="/v1/api/Customer/Paged"
  const email="staff@example.org", password=require("node:crypto").randomUUID()
@@ -71,6 +71,20 @@ module.exports = async ({browser,base,credentials,dir}) => {
   await login()
   await staff.reload()
   await staff.getByText("آرزو رضایی").first().waitFor()
+ }
+ const directory="/v1/api/CustomerCategory"
+ const category=(await (await p.request.get(directory)).json()).find(x=>x.title==="همکاران")
+ const linked=await p.request.delete(directory+"/"+category.id,{headers})
+ assert.equal(linked.status(),409)
+ assert.equal((await linked.json()).errorCode,"category_in_use")
+ for(const action of ["create","update","delete"]){
+  await grant(["plugin.customer.category-"+action])
+  await staff.getByRole("tab",{name:"دسته‌بندی‌ها"}).click()
+  await staff.getByText("همکاران",{exact:true}).first().waitFor()
+  for(const [key,label] of [["create","افزودن دسته"],["update","ویرایش دسته همکاران"],["delete","حذف دسته همکاران"]]){
+   assert.equal(await staff.getByRole("button",{name:label,exact:true}).count(),Number(key===action))
+  }
+  assert.equal((await staff.request.delete(directory+"/"+category.id,{headers})).status(),action==="delete"?409:403)
  }
  const sample=async term=>(await (await staff.request.get(path+"?search="+encodeURIComponent(term))).json()).items[0]
  const individual=await sample("آرزو")

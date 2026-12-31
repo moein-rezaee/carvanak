@@ -111,13 +111,20 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": ["title"],
                 "properties": {
                   "code": {
                     "type": "integer",
+                    "format": "int64",
+                    "minimum": 0,
+                    "default": 0,
                     "nullable": false
                   },
                   "title": {
                     "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "A non-blank category title.",
                     "nullable": false
                   }
                 }
@@ -274,13 +281,20 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": ["title"],
                 "properties": {
                   "code": {
                     "type": "integer",
+                    "format": "int64",
+                    "minimum": 0,
+                    "default": 0,
                     "nullable": false
                   },
                   "title": {
                     "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "A non-blank category title.",
                     "nullable": false
                   }
                 }
@@ -305,6 +319,21 @@
           }
         ],
         "responses": {
+          "409": {
+            "description": "Reassign customers before deleting their category.",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" },
+                "example": {
+                  "title": "Conflict",
+                  "status": 409,
+                  "errorCode": "category_in_use",
+                  "detail": "Reassign customers before deleting their category.",
+                  "messageFa": "این دسته مشتری دارد. ابتدا دستهٔ مشتریان آن را تغییر دهید."
+                }
+              }
+            }
+          },
           "204": {
             "description": "Change applied. HTTP 204 has no response body."
           },

@@ -63,6 +63,15 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 			return nil, bad("duplicate_legal_customer_economic_code", fmt.Sprintf("A legal customer with EconomicCode '%s' already exists.", in.Text("economicCode")))
 		}
 	}
+	if id := in.Text("categoryId"); id != "" && id != old.Text("categoryId") {
+		category, err := one(repo, "CustomerCategory", "id", id)
+		if err != nil {
+			return nil, err
+		}
+		if category == nil {
+			return nil, bad("category_missing", "Select an existing customer category.")
+		}
+	}
 	keys := "firstName email categoryId "
 	if real {
 		keys += "lastName nationalId birthDate"

@@ -224,7 +224,11 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 			if f.Code == "validation_error" {
 				title = "Validation failed."
 			}
-			writeProblem(w, r, f.Status, f.Code, title, f.Detail, customerMessage(w, r, f.Status))
+			message := customerMessage(w, r, f.Status)
+			if f.Code == "category_in_use" || f.Code == "category_missing" {
+				_, message = localizedProblem(registered.messagesFor("customer"), r.Header.Get("Accept-Language"), "error.", f.Code)
+			}
+			writeProblem(w, r, f.Status, f.Code, title, f.Detail, message)
 			return
 		}
 		switch method {

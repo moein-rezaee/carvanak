@@ -77,6 +77,15 @@ func execute(repo Repository, q Request) (any, error) {
 	case "Get":
 		return dto(repo, q.Kind, r)
 	case "Delete":
+		if k == "CustomerCategory" {
+			linked, err := one(repo, "Customer", "categoryId", q.ID)
+			if err != nil {
+				return nil, err
+			}
+			if linked != nil {
+				return nil, Fault{409, "category_in_use", "Reassign customers before deleting their category."}
+			}
+		}
 		if k == "Customer" {
 			for _, child := range []string{"Phone", "Address"} {
 				rows, e := repo.Find(child, "customerId", q.ID)

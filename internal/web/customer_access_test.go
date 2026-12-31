@@ -126,6 +126,39 @@ func TestCustomerHeadlessIsolation(t *testing.T) {
 	call(a, a.staff, "", "POST", create, body, 201)
 	call(b, b.staff, "", "GET", page, "", 403)
 	call(a, a.staff, "", "POST", "/v1/api/LegalCustomer", `{}`, 403)
+	const categories = "/v1/api/CustomerCategory"
+	const categoryBody = `{"title":"همکاران","code":10}`
+	call(a, a.staff, "", "POST", categories, categoryBody, 403)
+	assign(a.db, "plugin.customer.category-create")
+	call(a, a.staff, "", "POST", categories, `{"title":"  ","code":10}`, 400)
+	call(a, a.staff, "", "POST", categories, `{"title":"تست","code":-1}`, 400)
+	var cat, client struct{ ID string }
+	decodeID := func(body string, target *struct{ ID string }) {
+		t.Helper()
+		if json.Unmarshal([]byte(body), target) != nil || target.ID == "" {
+			t.Fatal("missing id", body)
+		}
+	}
+	decodeID(call(a, a.staff, "", "POST", categories, categoryBody, 201), &cat)
+	endpoint := categories + "/" + cat.ID
+	call(a, a.staff, "", "PUT", endpoint, categoryBody, 403)
+	call(b, b.owner, "", "GET", endpoint, "", 404)
+	linked := `{"firstName":"سارا","categoryId":"` + cat.ID + `"}`
+	call(b, b.owner, "", "POST", create, linked, 400)
+	decodeID(call(a, a.owner, "", "POST", create, linked, 201), &client)
+	assign(a.db, "plugin.customer.category-update")
+	call(a, a.staff, "", "PUT", endpoint, `{"title":"همکاران ویژه","code":11}`, 204)
+	call(a, a.staff, "", "DELETE", endpoint, "", 403)
+	assign(a.db, "plugin.customer.category-delete")
+	if out := call(a, a.staff, "", "DELETE", endpoint, "", 409); !strings.Contains(out, "category_in_use") {
+		t.Fatal(out)
+	}
+	if out := call(a, a.owner, "", "GET", create+"/"+client.ID, "", 200); !strings.Contains(out, "همکاران ویژه") {
+		t.Fatal(out)
+	}
+	call(a, a.owner, "", "PUT", create+"/"+client.ID, `{"firstName":"سارا","categoryId":null}`, 204)
+	call(a, a.staff, "", "DELETE", endpoint, "", 204)
+	call(a, a.owner, "", "GET", endpoint, "", 404)
 	const missingCategory = "/v1/api/CustomerCategory/11111111-2222-3333-4444-555555555555"
 	assign(a.db, "plugin.customer.category-update")
 	call(a, a.staff, "", "PUT", missingCategory, `{"title":"آزمایشی","code":10}`, 404)
