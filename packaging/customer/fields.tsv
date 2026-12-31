@@ -1,0 +1,284 @@
+# source	web/admin/modules/customer/pages/customers.vue	c07ea65ea5ad66b80211cc9115f217979414eaaadf2c336dcb112b7f99330a66
+# source	web/admin/ui/PartyField.vue	c52492092104a713a331eccb1e7a365a3c0bc9c25cc569d95dfe110ccc60966b
+# source	web/admin/ui/PartyHint.vue	9d7a38c470806dabd7b1d82ca94dad555514de35b699de5bfe5f0f08eaacbf61
+# source	internal/customer/profile.go	3bc779d1f361c68c571bc40f6a08e7495267723afc9e9b4e6af8bd86867960e9
+# source	internal/customer/contacts.go	d10088d57fee7c69b6a37c874a46e86643d24be324b957b3eaba6ba1707aa668
+# source	internal/customer/validation.go	8cfef70acd3d5123194c43277977d6fd45dfea90739e522e6225d6d16d66c5c0
+# source	internal/customer/model.go	18f8e327c6101330c135c62fa3d27c88e89304f090c2e82ab55db64f184f0be1
+entity.field	owner	create/edit/detail/list/filter/sort/search	reason	evidence	contexts	contract
+Address.address	customer	??-?---	No dedicated management view yet	api	model,request,response	db55e205ee805925eac6c98b46d781022468105dadfdb98bf94b452642071ca5
+Address.city	customer	??-?---	No dedicated management view yet	api	response	877e3216fa1e42f0f4a1a5f92257ee75db750889634c64d08eb378ee849eb7fa
+Address.cityId	customer	??-?---	No dedicated management view yet	api	request	bbacd81e1eeb6a9194b395b0c24be061765a2c3709488519f7db691ad122622c
+Address.customerId	customer	??-?---	No dedicated management view yet	api	model,request,response	f5ca2457fd83154419062a26eb35994affacdd468d817aa8dcbb56e1f3a42d52
+Address.description	customer	??-?---	No dedicated management view yet	api	model,request,response	937e7efe62bea5f01241e4dfd9dc193626831fe6cb322ee81e3e1972e2f30e95
+Address.exact	customer	-------	Lookup, revision or paging	api	query	e4ea87c5f7996fb7c839ee54189197dee301a97b2f2385f6eb9b903cce3bc76b
+Address.fresh	customer	-------	Lookup, revision or paging	api	query	c1dc8fb350aec313ec9081650ada7e1733f2ccd0c7ddaf30b18e587ab0ec1eaf
+Address.id	customer	-------	Lookup, revision or paging	api	model,path,response	c42b928f91a2503d5aea7398d92d45e509df12a132f2ec2aeec1dd82c56e8300
+Address.isMain	customer	??-?---	No dedicated management view yet	api	model,request,response	8d68360e2b2e13c0407e40cadeb679eeec898b75af0012a9c3c5e359cfd446fb
+Address.items	customer	-------	Lookup, revision or paging	api	response	470cec966969f3a4e490524417119b6794f39de79fdb06d1773165326f5ca827
+Address.latitude	customer	??-?---	No dedicated management view yet	api	model,request,response	394af797f1c251c8c4205394c5a6de56d19e27c6ba91bff72d23debda8be62f8
+Address.longitude	customer	??-?---	No dedicated management view yet	api	model,request,response	db0275269553deafd4f9e7aca1b2cce1983042749d63f4bd1c1ca37766a447ca
+Address.name	customer	??-?---	No dedicated management view yet	api	response	1aed81487c1b07485b2986c92231f08dc1ff4314c7ff2002d10d393dfbff714a
+Address.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	41732dcd1a1bc69c968eb2ea6770ca12b9fef2605cf025e4f75cecbd47b7f99e
+Address.pageSize	customer	-------	Lookup, revision or paging	api	query,response	17c0e66cf32afba36297a45cdc4fd242481d6f7cbcb85e26831b95fd22ee169c
+Address.postalCode	customer	??-?---	No dedicated management view yet	api	model,request,response	15e8015a5a11a5df584150781378c650ae500cef315f179ddd85d33469166df4
+Address.province	customer	??-?---	No dedicated management view yet	api	response	16cae692a60616e1b324753df7d61a0a03e78b041230ef9b78750c3f334f0279
+Address.sortBy	customer	-------	Lookup, revision or paging	api	query	bf59c570e27fc685a30cf3111acaed186b032c7a793a2d5da16ec0164905ee17
+Address.sortDirection	customer	-------	Lookup, revision or paging	api	query	b1e8cb2e988bff8fa27c4853cb854bc4f7c5c164ee9751fcbf4849b10be9370e
+Address.title	customer	??-?---	No dedicated management view yet	api	model,request,response	7c4a893a8c63a3e5a23243dc477eb86d9ef5b1401cdf1d8446f9de336e28f559
+Address.totalCount	customer	-------	Lookup, revision or paging	api	response	f74d34a6d69db79e84b586ba8215e9ee1e43cdea12c2dd80cb159f753a8952d2
+City.code	customer	??-?---	No dedicated management view yet	api	response	4927652d8a2dfabf1d2f6cd8f9c4da5e9c844ce9d86611796f453dec28869c02
+City.country	customer	??-?---	No dedicated management view yet	api	response	8d196c4fdb5dd40eb1c66415a573e45b9f98f85bc8e1dca6166a0b69e63011c0
+City.countryId	customer	??-?---	No dedicated management view yet	api	request	ca1615142e0b9cecee723d1f315d61bdbc8dacaa7f0e356902ebef652381b28b
+City.exact	customer	-------	Lookup, revision or paging	api	query	2a737bc4a1b0caa1542142c75e7ee025be3b5d71cb6ea031dbd3bb3dbd20ecf3
+City.fresh	customer	-------	Lookup, revision or paging	api	query	6a8fe2570dd381a44f18e62eefab5793dd6e4b8e58388f53fb486ebba6fb9622
+City.id	customer	-------	Lookup, revision or paging	api	model,path,response	c3750bdde76b8940891094f4fc4b3761e18730c39d81dfeb75f0d5f21bd02ec7
+City.isoCode	customer	??-?---	No dedicated management view yet	api	response	9392e30ca677faa4d8cde52abb43a39f6aaa5b3c5ee4f25aac9f0b826d42dd5d
+City.items	customer	-------	Lookup, revision or paging	api	response	b149a68cda624300233440ceecd39d526af9e0aa3dedf10a4ad3be8253c96912
+City.name	customer	??-?---	No dedicated management view yet	api	model,request,response	ac1cf8870f0adf563ed1ea12d46e0ccced5e06b1a3048f10853a5e08e3d198d1
+City.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	8fffd8224a07c50a39255216560bb2e737946babf30e0ef928c2bdf83c4a3f6b
+City.pageSize	customer	-------	Lookup, revision or paging	api	query,response	c1875c33bf8e06e7c42780b2753a6d5bc1729f8f5a10babb416d076ae5287983
+City.province	customer	??-?---	No dedicated management view yet	api	response	c7e6a064014959dcb5dc3ec3d8b818f5690524aefb32ae34e8517276db54ef2d
+City.provinceId	customer	??-?---	No dedicated management view yet	api	path,request	4aec252304d08b99a1dbf80847de6306c0c5db1b82c9c073bdb13aa748d2df9c
+City.sortBy	customer	-------	Lookup, revision or paging	api	query	42ce405148cd6055d0f4f5f87702275c0bd26d83469b3cf5b4abaddbcf16c6de
+City.sortDirection	customer	-------	Lookup, revision or paging	api	query	90b1222dc316cd94643127218577685bd10bd080b8b22e40f9fb5c5019698b9e
+City.totalCount	customer	-------	Lookup, revision or paging	api	response	dd5f575586aacb8ae82454233eb8e068bde65702cd8f0fe54ff21633561485a9
+Claims.claims	IAM	-------	Diagnostic projection only	api	response	f24c17dec8c4e99a497e724353fbea1e616346c4659447c7d46e41d640033f1b
+Claims.fresh	IAM	-------	Diagnostic projection only	api	query	0fa073279ccc0c05b6baac1dd5123dfcd80cd0a5cfd6225814e1448fa51413c7
+Claims.hasRoleClaim	IAM	-------	Diagnostic projection only	api	response	f721494f8aa20ac8f1d053ca5f5e45574537f8069a7abccda8d44c89f73cff9a
+Claims.hasScopeClaim	IAM	-------	Diagnostic projection only	api	response	60968fd1f71ddbf6aef07659769ca7481b12f9aa41ce207f73b4bca14eba9760
+Claims.isAuthenticated	IAM	-------	Diagnostic projection only	api	response	5066d9d731ed63d8c21304166205ef5b9135a4f7125850cfd1312d66144ce150
+Claims.type	IAM	-------	Diagnostic projection only	api	response	4f30dfa45ba726ef2ddbb8b1b4c6735d87c04e8d6450a1cddfbb0e573802bac1
+Claims.value	IAM	-------	Diagnostic projection only	api	response	e50ca57e0822707c4fd24ecfcac148af5c15906e6711bc82e3941c98602cb270
+Country.exact	customer	-------	Lookup, revision or paging	api	query	556a209180579c918593fbb590e857e6d5b1ab7ef240a8a72608104410decf36
+Country.fresh	customer	-------	Lookup, revision or paging	api	query	14f61a0d2756ae2ea0fb104e128b26ec97786bc64bbef1ac7817696775dc5e43
+Country.id	customer	-------	Lookup, revision or paging	api	model,path,response	71c92156bc5d9dd03282e4767a3561284a7b011f7e85c809956c81cc2937063b
+Country.isoCode	customer	??-?---	No dedicated management view yet	api	model,request,response	c70f5af7673f1374f95f5e816fe1f0adc1a4cfaec477fc6e6530a8b3b7c0f16b
+Country.items	customer	-------	Lookup, revision or paging	api	response	93c0083cea119b012e5323c6efa10e6d7b724b82a0233b9a64c76f363c7e2b7a
+Country.name	customer	??-?---	No dedicated management view yet	api	model,request,response	aa6d1520ffc7fc9d8570336c54776cd3436ab7966724ca427f77eee5f9763716
+Country.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	e0b41f44068cdf6fd0869196d677d505efe292a1d5a25ad6c3435f70b66f0564
+Country.pageSize	customer	-------	Lookup, revision or paging	api	query,response	08f325fa436c62a292d1e048e1b64aca6ee133dec9e0a2d03c8a891aeda1c861
+Country.sortBy	customer	-------	Lookup, revision or paging	api	query	33c4a7f2c3164c0b89728f238af4ffdb43d5b6fdf8ac58afa684c5def4cfa2c5
+Country.sortDirection	customer	-------	Lookup, revision or paging	api	query	4156700acbdb7b4709af0723bc7b4099144f0dcf3a039085252ed635a5c7ef68
+Country.totalCount	customer	-------	Lookup, revision or paging	api	response	d2c68e13e80d71597b01ddcd29ab830e9e348d828903f1460c4bcbfbf92fd841
+Customer.accountingRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	9005ca684e1e4302ff5b497c83d8ab19c1882049219f2f8ae98086e08d44641b
+Customer.addresses	customer	--?----	Missing detail view	api	response	2f00098d7db27f72f055ecdbcd41d5327ca3bbc3e6ff50e3861f06f11dff4eb0
+Customer.birthDate	customer	--?----	Missing detail view	api	model,response	2f4b560f3711abe83cae626c800f1d573dc05c2a1035c73237efbd2fdc6d5879
+Customer.category	customer	---+---	Unified directory projection	panel	response	674e9b005eeafd74473bfccbf984fb748710a2b5f19f7d00c77ea0f98bd66d15
+Customer.code	customer	---+-++	Unified directory projection	panel	model,query,response	7d71d7b3d4bcd7651e7f65e9089ae294558711d6bfc69ed89bd6e84bf5e810a1
+Customer.companyName	customer	---+--+	Unified directory projection	panel	model,query,response	1df19a8ce1a296f76f3fd9e908ffe04d5dfb64ff4ddc4d052e6baf9cc90f02d2
+Customer.creditRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	e308d636ca67723dd066f9ac351813547b9cf7f0b2802d1c52f04f2a03e5f609
+Customer.customerType	customer	---++--	Unified directory projection	panel	model,query,response	6068e723a39304c4270cfb99d01446515379b4d8e86fef84458b7b1849931049
+Customer.discountRate	customer	--?----	Commercial data visibility requires permission review	api	response	7d3516b793c1d0682f374bdd7409c7d0b64e735c64343abf144a76fbbd964f7d
+Customer.economicCode	customer	------+	Unified directory projection	panel	model,query,response	228bf2bc3ff4b9cbeffaf47607f68e90630a0e592e31b8e01695b5807076d15f
+Customer.email	customer	---+--+	Unified directory projection	panel	model,query,response	45f662b2cdab8cca0b00e9d2e7815ff9097bd75ebeaceed22b69a4104dd99119
+Customer.exact	customer	-------	Lookup, revision or paging	api	query	f24502cb6d6bc8b0dcf8549e3bc24e5ac749ffc1a1aa1ae208589e37f5530c1b
+Customer.firstName	customer	---+--+	Unified directory projection	panel	model,query,response	f08a091206d0a1df55853fee46b4cda686feb553f49f9d8473033d6d8ff15060
+Customer.fresh	customer	-------	Lookup, revision or paging	api	query	86016e166d200f434ad8e1ada2715336a5d5444db29fa261a37b08ff6e652a85
+Customer.id	customer	-------	Lookup, revision or paging	api	model,path,response	98a3c8634904c66403f79cba63b791c935cb61db51c44f0a76706516827870b2
+Customer.includePhone	customer	-------	Request options	api	query	9c205b008e819cdb0e759100a9aef7f5fac476841cc6d2d2779ac58355a54ae9
+Customer.items	customer	-------	Lookup, revision or paging	api	response	38f740573c50c51d0791e8008e664fb3ff9f69bd0b67ffa01b1f2be97efaf9ce
+Customer.lastName	customer	---+--+	Unified directory projection	panel	model,query,response	e8aa3739fe39b93c7d1a646492d14ed3c2a01211d6da6e007321caff3c7d4df8
+Customer.nationalId	customer	------+	Unified directory projection	panel	model,query,response	6f12ca0d98e239857845ebf94ad3389059faeb4e724c8c6b16c8fd510078d0ae
+Customer.normalized	customer	-------	Private lookup and provenance, never editable	api	model	8779f5395dc083df8c28cf280752477fae0e74b2e1517892561007b30204eda7
+Customer.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	39eedc33c6cbac6a81213163b5b6add6293ea6b9a2726a670c65c80fabe44653
+Customer.pageSize	customer	-------	Lookup, revision or paging	api	query,response	56553ade266df1778d1c8ee03b09922d9099a7bf41b7e35f74945eba615294fd
+Customer.phone	customer	-------	Lookup argument	panel	query	cf0fc964c295a8fe7feaf1363b74801e54adfc3ebb25a7343c97312c4820fa64
+Customer.phoneNumber	customer	---+--+	Fallback directory phone	panel	path,response	d54c4c3380b2a8504b1e5f77ce98b9c074eb443035072b157ef66198dfab2503
+Customer.phones	customer	--?+---	Primary number only, missing detail	panel	response	74f544ebe8cdc6431b7c678fbc49147665ea2ba1ce99f0eaaa79b61af8badec6
+Customer.profileOrigin	customer	-------	Private lookup and provenance, never editable	api	model	a31d59680e6ed5e2c0cd22dc36d915e27ce70b6706618c53d5bc645c336c4e67
+Customer.quantityCreditRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	5bb57292afa69deb746f97f61142557ad076e882d48a29c3bf00d434885543c2
+Customer.remainderWithoutCheque	customer	--?----	Commercial data visibility requires permission review	api	response	5ea5db4e17a61fae0be2255a8157e12c8c65e9fdb8681f6c6d5603524201eeb5
+Customer.search	customer	-------	Request options	api	query	17ee6c465297f36854b6ece6d2ab7325303e7eae75b73cbbbca7904792acc246
+Customer.sortBy	customer	-------	Lookup, revision or paging	api	query	0e5a95a1af54077a264b3d6a1afa87387c0f103deef21ee456841fea722f2b81
+Customer.sortDirection	customer	-------	Lookup, revision or paging	api	query	560895f9e6469a235a577fabaf37ae56d1cb6d6b6c62a5ace6e16c240638ca66
+Customer.subjectId	customer	-------	Private lookup and provenance, never editable	api	model	b0cab7a619ef8c8357c70b06d69a0f46c385291a8197d8c361f4faf0d33dc17c
+Customer.title	customer	---+---	Unified directory projection	panel	model,response	cffff40c399aacda416cb34ddbe15ca963ba1a6fa04047f63e0e6adc0e23b066
+Customer.totalCount	customer	-------	Lookup, revision or paging	api	response	d6ecfad3497e02951fcccd30654fd7892978c36643787ada69cbc443276e07be
+Customer.version	customer	-------	Lookup, revision or paging	api	response	58c2922a8bd455f72636dcc976dcd64d239bb2cf0d042df60a0089589990a29e
+CustomerCategory.code	customer	??-?---	No dedicated management view yet	api	model,request,response	769d221a1d0245c55fddeaeb97e4fbdea7e02e861d22b3596625e9f3e95a01b6
+CustomerCategory.exact	customer	-------	Lookup, revision or paging	api	query	4a4d21f10619fa11c0ae022a04038cac5541e09b3fcb7f2ed63406ea6542c856
+CustomerCategory.fresh	customer	-------	Lookup, revision or paging	api	query	c461fffc9170a623976c0746421a24cb0e9c190596e4f3c22adcbdd6d0f08dd6
+CustomerCategory.id	customer	-------	Lookup, revision or paging	api	model,path,response	b849b08339ff52d90d676322944a0fbf4f71b4b4fce191be0632ed12bdfb0d3e
+CustomerCategory.items	customer	-------	Lookup, revision or paging	api	response	c270d70f9ed30011938eb2e1b53564f11d428bc0e1334fcd6027f3de010d7f4c
+CustomerCategory.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	349cdbca63b094925cbc3d59001c9afecdb25c8449199d44604fb15724584abd
+CustomerCategory.pageSize	customer	-------	Lookup, revision or paging	api	query,response	3700cef47a3c102d77b87b627b479626251c318c64cb1a1c82715973fe35244c
+CustomerCategory.sortBy	customer	-------	Lookup, revision or paging	api	query	1395e95ccee87ddfb4dc84f5b70c89d253ab7cf03bd3dc442423b08e7319cfb5
+CustomerCategory.sortDirection	customer	-------	Lookup, revision or paging	api	query	ca441279eceb6497f25b9709babbe89a4e5a2024fc0030260c2a6dff3bc28268
+CustomerCategory.title	customer	??-?---	No dedicated management view yet	api	model,request,response	5ae18a34970652da0aca674cb11fe9129ec03421c2c7c6135ab7cbe77e4224f3
+CustomerCategory.totalCount	customer	-------	Lookup, revision or paging	api	response	bfe7c894524413fb1980f037a48b5a9b0edd41300822bed7eb657525779d7e63
+LegalCustomer.accountingRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	93b22eb35c0737932b0e85943097fa0f2c734316c029f4f02f7005492a8084ed
+LegalCustomer.addresses	customer	-??----	Contact collection editing pending	api	response	d8e46cf7e17481a591fb4919527d56d12c2fdb9191e443b92bd41da45ec89494
+LegalCustomer.category	customer	-------	Projection in unified directory	api	response	2d42c664b9525fad43040f4bd24d4b5d252328e89e4feddb5eee85197036505c
+LegalCustomer.categoryId	customer	++-----	Subtype editor	panel	request	ad01fbd744372ef3b4a9700612bfdc8b46dde583f7cde4e52b16464868b58398
+LegalCustomer.code	customer	-------	Projection in unified directory	api	model,query,response	dd7be8479c060539b51f0b9c95fc260f061a87f84ead16188ae061dded210ce7
+LegalCustomer.companyName	customer	++-----	Subtype editor	panel	model,query,request,response	5445047641478ab895af1a2d27e57f0050af94f41c917ca44920a44534031927
+LegalCustomer.creditRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	127e924c64ee283500eb76200f2b61bbb6bcfea5fd5b9fa1489ac1daf8fcbccd
+LegalCustomer.discountRate	customer	--?----	Commercial data visibility requires permission review	api	response	bfd983f48d4b87df218a240257cd3212f6ddb8be8717340b6e296c049cd37cd6
+LegalCustomer.economicCode	customer	++-----	Subtype editor	panel	model,query,request,response	30972effc2595b75b221a9e9c2839f6c72b62a8cdf24997810bdb35c001e0629
+LegalCustomer.email	customer	++-----	Subtype editor	panel	model,request,response	c3bac51ab7c751c9680c6d54e47a2f4823b4507bf3cff428f7723e5db4d42e71
+LegalCustomer.exact	customer	-------	Lookup, revision or paging	api	query	076e3b0ed09257d90444455b0559f788c0c3b311ad9dbd5cd243815a7d12c05e
+LegalCustomer.fresh	customer	-------	Lookup, revision or paging	api	query	86ffc39a16169c13439498897aaa190bcbec601758fdf5c54c07be3e062da36b
+LegalCustomer.id	customer	-------	Lookup, revision or paging	api	model,path,response	f1d0834d1ec982366ce0f5ad7e478033ed11adf7c5f7757cbd1569b68a5eb720
+LegalCustomer.items	customer	-------	Lookup, revision or paging	api	response	f8175ad35c3e677fb01f542baf9c2a3ee54fd94b87dbfaa6c8ede3e171d5d4d7
+LegalCustomer.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	cbb6debad6cc10bc187382943e06b32813fa4793da069dda5f95c8662c19afbc
+LegalCustomer.pageSize	customer	-------	Lookup, revision or paging	api	query,response	112bec12c8b9bcb3d2a27410d35ececb99ad1a5e0dcc0d9cbf713e3063831a9c
+LegalCustomer.phone	customer	-??----	Contact collection editing pending	api	query	c4ec451c8fa55c73e1635d691d1d60e005abdb72cf9c45ac5832b4d8b5103586
+LegalCustomer.phones	customer	-??----	Contact collection editing pending	api	response	576728c80b1f9cb13e7d6138cfe107b2e7d2a5d74b48369fbff294f84c6c9c16
+LegalCustomer.quantityCreditRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	73c31b2fcc4dd983e232d08deea94c41903f176587ac6e5913f930571c149786
+LegalCustomer.remainderWithoutCheque	customer	--?----	Commercial data visibility requires permission review	api	response	63e2a8c58004762b1d7ae1e73f83aba8c45e37523ef6dada6efc6a56b8a20756
+LegalCustomer.sortBy	customer	-------	Lookup, revision or paging	api	query	8c30e010d506f3073ed218ffc94e045f6c6b5223f86495c5315a01f74138fbc5
+LegalCustomer.sortDirection	customer	-------	Lookup, revision or paging	api	query	b60589acb60e0e1000d97056668c1846786014fa95fef41931ec39000b8cb026
+LegalCustomer.title	customer	-------	Projection in unified directory	api	model,query,response	5a57ede3d65a035535d49a0fd90bb254c491c59c03f556c2f8108e2e77dae942
+LegalCustomer.totalCount	customer	-------	Lookup, revision or paging	api	response	78d2b9b3d8d79087db0f92d6fde452f39ff722076f9e35244e88c9bffab83891
+LegalCustomer.version	customer	-------	Lookup, revision or paging	api	response	2490d582c97a1cf1b93ca65036b0d2cb5c9df289a1fef53eaa6ebf25da7c63b4
+Link.available	partyref	-------	Provider metadata and version controls	links	response	6569f62181d4d9e5987eb369440cb19c10588105c29c5c787e935b843c8a1468
+Link.degraded	partyref	-------	Provider metadata and version controls	links	response	5c8789dfacb73d3b56226415bbde8c08ad385865f7e02efb60a06f3b3c6bd533
+Link.expectedVersion	partyref	-------	Provider metadata and version controls	links	model,request	5409a0fe256b5e8caa4ad58781d9e635a00f63a9801862fa45143013cac915b6
+Link.id	partyref	-------	Provider metadata and version controls	links	model,request,response	79ea9fcb8db1937c8420ce66f7f59fc10170ee04883a8bc920822160de031a95
+Link.ids	partyref	-------	Provider metadata and version controls	links	request	3aa48934124843c59d60541eb14a5c3c5e3acbda43c8031f935e69f18ac51474
+Link.kind	partyref	-------	Provider metadata and version controls	links	response	a491039be202cd079d195849128df62eec40ef99354cee847b8fa1528f506570
+Link.officialName	partyref	-------	Provider metadata and version controls	links	response	f32ed027a0751d92fc22b5778e0c2874236cb6baa735cf75a3aa187006e2c3ab
+Link.partyId	partyref	++-----	Optional shared reference	links	model,request,response	f79f0810f705944132b72b17383c3ea18846cd0828b2cf1ec58b285ed063b27b
+Link.profile	partyref	-------	Provider metadata and version controls	links	request,response	3b6fec5b9ae2e9eaaac2a1db86a0f6ab833129119e3887dd367e6eae1c968d6f
+Link.provider	partyref	-------	Provider metadata and version controls	links	response	9bbc80ef516e1eaa230bb8ad90227433b2d0131bcc200b18ed578ef5ac474419
+Link.references	partyref	-------	Provider metadata and version controls	links	response	f4b05a9a286f2a357fc0e62546c960c1fad7f3c24ba29ec54c681ee51e423cd8
+Link.requestId	partyref	-------	Provider metadata and version controls	links	model,request	7e449c9288837cebc826049e4d9e7bde27d6bc725e16ec9470d89f0db85339bf
+Link.source	partyref	-------	Provider metadata and version controls	links	response	5d084e2f3fc3946146f3a02e96a1d997c440464c070d7355f71c0a0a3cdfe701
+Link.version	partyref	-------	Provider metadata and version controls	links	model,response	c3f593cd8516f99d4ba0408b4c15b216cff26457dfaecb08295fec9e06939a0b
+Me.accountingRemainder	customer	-------	Self-service API outside admin screens	api	response	a54ca10fb7f0ec73680b32bf8a3590dfff0b32ba4a8f1798b6a1cf59498eba42
+Me.address	customer	-------	Self-service API outside admin screens	api	request,response	956537d56ddfb2a242004673dec37e85a342eb0d1e6333ea6f0668b94e7a18d5
+Me.addressTitle	customer	-------	Self-service API outside admin screens	api	request	8dfc11fb532a17043fb1c149ca318147007738486a2bc861ae715a5e9a8c3fa9
+Me.addresses	customer	-------	Self-service API outside admin screens	api	response	73f311b49cbca963aa351505b151c1959d6cec9a7d3a8eb2bd2d350afba31e84
+Me.birthDate	customer	-------	Self-service API outside admin screens	api	request,response	913ef7cb0d06636e55f67df306f277b417d5dc6ed6dc86369284f93915089886
+Me.category	customer	-------	Self-service API outside admin screens	api	response	561011f6f726699096e50d0134b67013b0451e2e03fcabdf7b3de3e0d555731a
+Me.categoryId	customer	-------	Self-service API outside admin screens	api	request	0ae655ea379ccc0fdb0de26d429cddc1933445e0fae5bc35a8e1d672a4587c21
+Me.city	customer	-------	Self-service API outside admin screens	api	response	9db67df6b71d045b5b65d78e04b011b82fd311fdb4819350221d224da0e8697b
+Me.cityId	customer	-------	Self-service API outside admin screens	api	request	9de1ca882717db4a4b013642bbcbe13483de056c8c896fd3c027f75bf95a689b
+Me.code	customer	-------	Self-service API outside admin screens	api	response	39b60d41f22b83ceef7539ae06671f842f5d006e0d4d1e2c65b49100dfa98d0e
+Me.companyName	customer	-------	Self-service API outside admin screens	api	request,response	5aca893ea3bc3a47f9d5ad76c2d55bdfdefa685965c18117c0b0d8057aba3bb2
+Me.creditRemainder	customer	-------	Self-service API outside admin screens	api	response	c35efa8693b056b9678c9d24afb75e20d19d247908834997b12749fd5aa5638b
+Me.customer	customer	-------	Self-service API outside admin screens	api	response	7fe1b5464497336390c10894efb652b2e06f42ae446cf566e6c23560af72cfcd
+Me.customerId	customer	-------	Self-service API outside admin screens	api	response	d8085d591576ce061aa1b77e3869b06896eede9f23f7bb7869d976340fdf0338
+Me.customerType	customer	-------	Self-service API outside admin screens	api	request,response	d5b9ec1a24c2b0ddea6cdad3a9904050a27d374d6e438fdf6829e0878d30919f
+Me.description	customer	-------	Self-service API outside admin screens	api	request,response	84051b483cf3b0a97dee7457431d4206f74b15a909c8d9d0e0a2d80175c6eea5
+Me.discountRate	customer	-------	Self-service API outside admin screens	api	response	2b5cbe0ad469308869f11accdc9c462c339481183b6f184cea295cee58a5ac27
+Me.economicCode	customer	-------	Self-service API outside admin screens	api	request,response	e5f169775c84816d9e390472563a381b78fbf1930d24d5bb4dd6c8f823333647
+Me.email	customer	-------	Self-service API outside admin screens	api	request,response	222a9eae906df1aaefb16b6f916eb7680d850a34aa287a1174f561ef29bf19c2
+Me.firstName	customer	-------	Self-service API outside admin screens	api	request,response	fd23a94ee56279a500eeefb6502b9a2037d75fef8e675f83e279043dfef0f0f8
+Me.fresh	customer	-------	Self-service API outside admin screens	api	query	9eff0980669ea26386640a1306c40e1dbbb752a6f59cbe724d52dc8c6073d244
+Me.hasCustomer	customer	-------	Self-service API outside admin screens	api	response	0995cae023495a874896cec193757d6033335991670577a16c436934ff2fb97c
+Me.id	customer	-------	Self-service API outside admin screens	api	path,response	68c3883e34cf3b4cdebff6ea11c2657cc53015f2fbc148b35f7f26b629187082
+Me.isCustomerTypeEditable	customer	-------	Self-service API outside admin screens	api	response	df81771a4ab8d6ad56c0b4342f26d562c1828b1f8526cb77c33a58b3f4932281
+Me.isMain	customer	-------	Self-service API outside admin screens	api	request,response	7f112313b1cfb32e7f8bf5dae979ed3496be277b1c3dc20cb6bd1d34b9965b11
+Me.isProfileComplete	customer	-------	Self-service API outside admin screens	api	response	0f517141334e1e4475f14e821ee83b2257b3444087580baa97d06440ec7948e6
+Me.lastName	customer	-------	Self-service API outside admin screens	api	request,response	1792bbe7efa96dcb3088077ee22dc5470e573ac87329e0267cd9e67dd7258129
+Me.latitude	customer	-------	Self-service API outside admin screens	api	request,response	5cc3c5e480fbe0405ba731f02f1d3983b42147a86c2e51e028e18c098002f07c
+Me.longitude	customer	-------	Self-service API outside admin screens	api	request,response	5a66302734407d664548aa94eadf68a003195d5be9797cadc4c8f96740d88030
+Me.name	customer	-------	Self-service API outside admin screens	api	response	d97f088b679f94f002a5c8df9758c46ea4bc97bad622b8645bf64878b5220518
+Me.nationalId	customer	-------	Self-service API outside admin screens	api	request,response	44f63fb46b20dfec9d4c5bf6b9f4512761f3f1b7512eeb37dba79df254ec420a
+Me.phoneVerified	customer	-------	Self-service API outside admin screens	api	response	79c40548d5c6cdfd35ed4af499b8ab2e3b6f2f51a4d371643208e983f106d55b
+Me.phones	customer	-------	Self-service API outside admin screens	api	response	8bbe1a5825d44f9550d35219d7fcdb9ed79ae8aef332f968a31ea543269adc78
+Me.postalCode	customer	-------	Self-service API outside admin screens	api	request,response	c934c3bcfa92515958b4bb8962a997f91fbbb27441219b78390a0f596824b59b
+Me.province	customer	-------	Self-service API outside admin screens	api	response	39b27c16a4819c3b94abbfa25665472154fc4e208b59b7eb25cf472584e9b69e
+Me.provinceId	customer	-------	Self-service API outside admin screens	api	request	9267454ac2caaa50341dcdb7ee1c2825c2e1f8e7c408b2b0293550916d9baa1f
+Me.quantityCreditRemainder	customer	-------	Self-service API outside admin screens	api	response	364f270572a027820c9c63c6d443115e14c1b22b59f87b1e07de485c691edfff
+Me.remainderWithoutCheque	customer	-------	Self-service API outside admin screens	api	response	1214228fb6da998bf5c164ded8be5e0680188f205b12c7a36249424cd933fbd2
+Me.requiredAction	customer	-------	Self-service API outside admin screens	api	response	5fffc1a2e3b8a4724f295efdfca7dd54b0186c1ad34179f88c0308662e90d4be
+Me.title	customer	-------	Self-service API outside admin screens	api	request,response	34aab0798b2892da7f605ade25cfce00c05a3cbaac51ea41bff1718224fd25a6
+Me.version	customer	-------	Self-service API outside admin screens	api	response	0eb103c647bf3b5be5849a804b2bd3a128b34af0c60f0b13e05d1cb655cde924
+Phone.customerId	customer	??-?---	No dedicated management view yet	api	model,request,response	c5b0328a4b26a40f6f0be53a7d224e606821b86198150feb45019636befc17c9
+Phone.description	customer	??-?---	No dedicated management view yet	api	model,request,response	470eabb6e294ae0f78f608a1935529117e6a8aa3134fb8bfbd4c7633f28d2df3
+Phone.exact	customer	-------	Lookup, revision or paging	api	query	a31a8188cde687a056f4da3670a75655a8e2b2f336dce5e2d7d224f037f2ce87
+Phone.fresh	customer	-------	Lookup, revision or paging	api	query	bf8797b61d0107d19103cf2623fdcd0cb5d24bc85e378094fd278af1398e1f83
+Phone.id	customer	-------	Lookup, revision or paging	api	model,path,response	ba39172d4523365f79f7beda2dc995cabf20030c345afaf3621837a31c18ad40
+Phone.isPrimary	customer	??-?---	No dedicated management view yet	api	model,request,response	076fcf3e5ae1b12d4e22add23ecf7b18b2d70ad810ac8659ad875c84cc2c0374
+Phone.items	customer	-------	Lookup, revision or paging	api	response	b15039ffa626301e32fddd5c0fa7600c527ba9177ed068731a9b7faf684e02cf
+Phone.normalized	customer	-------	Private lookup and provenance, never editable	api	model	0c0a3f06669a42c07b9d57b764b549f3d62bb513ae4787dd7584aac4826639b0
+Phone.number	customer	??-?---	No dedicated management view yet	api	model,request,response	cb81bdac63dd20cbe87ae9d8154195da6aacf4fee47f489139102eb2d84905be
+Phone.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	a872950c3d9414ff198e850fe5c26698ff0d4994488488a56e41f9b15b8a7df3
+Phone.pageSize	customer	-------	Lookup, revision or paging	api	query,response	8e7a1991be103ce2cc59be9f365294454dceb8c88b92722ea23043d1cab01f67
+Phone.sortBy	customer	-------	Lookup, revision or paging	api	query	51278137d6f22f89264ae935983be143e1b4b356285fd7590bc6b1cc56cd8c82
+Phone.sortDirection	customer	-------	Lookup, revision or paging	api	query	86d29e4ec50f97fc9f05d8ffd6bd36de50bbe43ad2341ceb2471f7f553aadba2
+Phone.totalCount	customer	-------	Lookup, revision or paging	api	response	1284f5f84f88bc993ee2f0abcf9f4602c665b6dab74600613716830a25657111
+Phone.type	customer	??-?---	No dedicated management view yet	api	model,request,response	2db24236b37751ee42847e8af8c793e56de30103cea2a3f88d70726d50fe5126
+Problem.detail	Platform	-------	Error envelope outside record views	api	response	de3f8e231fbdd280ab895b12b8f14dfd808186a6617303424f558ca2b36d179f
+Problem.errorCode	Platform	-------	Error envelope outside record views	api	response	cf7b7a7a6bf8bbd0e0c8a7eb4c15ce2c55ce0193cff3fea87520e95efd73a84e
+Problem.errors	Platform	-------	Error envelope outside record views	api	response	917f39a54f15c67c566d3af3a5cfb88a8401a48366960d8c4aecfd96321cb8a1
+Problem.instance	Platform	-------	Error envelope outside record views	api	response	4ab073f92a809ebb900248799ba45b8966adba500f22f03e0143ecdb5f0f0a44
+Problem.message	Platform	-------	Error envelope outside record views	api	response	d550bfbe28fb9f2f9325e577beb4c4b11080e724b89860d681b71bc264e95cf1
+Problem.messageFa	Platform	-------	Error envelope outside record views	api	response	3d7a86a24461f6ecf1870481b4c2cd487a7913c97da47dfd78ed1bbc8a3fbb01
+Problem.status	Platform	-------	Error envelope outside record views	api	response	b9bcff52d562e654aaa0e1ddbaf21e328162b84e1a8182a4088e5eeb8bc7a67d
+Problem.title	Platform	-------	Error envelope outside record views	api	response	116dfcf1db52aaf2dbc2e8e93ca8357bd7702e49f2b9594edb2d4eff569b4a62
+Problem.traceId	Platform	-------	Error envelope outside record views	api	response	f15bf5ec95309ffce2f753f51df475fae7a97712e2e92e998f7a784c1d06d73f
+Problem.type	Platform	-------	Error envelope outside record views	api	response	a4b4c357373317245139651c000ab56e64da622569a6b2f7249212b1ae09df8e
+Province.code	customer	??-?---	No dedicated management view yet	api	model,request,response	0e1f40d5f5f8c7f5b326633c69f1647fb1afb567b396641e618f19e8e3a0e67a
+Province.country	customer	??-?---	No dedicated management view yet	api	response	470b26b7b633bff2fc359bbab36cd40988ee5d2e840bb68d094f5ade2419c4dc
+Province.countryId	customer	??-?---	No dedicated management view yet	api	path,request,response	c03323153165df51578cfb7be47333b19af0933407cd46793cff7d225bdb43d3
+Province.exact	customer	-------	Lookup, revision or paging	api	query	bf5115b14db394dc6b4ba769345d94d608ec278d0b8752c301f40540c3aea29f
+Province.fresh	customer	-------	Lookup, revision or paging	api	query	da8af5c1788314051a1631dd6efb52387e472bb7f20e8726f58454852b1ae756
+Province.id	customer	-------	Lookup, revision or paging	api	model,path,response	9362f8af16c6623a6b83305dc09858d83252f8341e420978837e1e54d98ab970
+Province.isoCode	customer	??-?---	No dedicated management view yet	api	response	961616fe4922e17d0a38fb24d25475552f0b5514ab556bbb99bbf0e708d228e8
+Province.items	customer	-------	Lookup, revision or paging	api	response	40b6cc8919a7f0a011c69c416bdc2d0c0beafc2de2a39308c282a2310c2a2e33
+Province.name	customer	??-?---	No dedicated management view yet	api	model,request,response	94d4be0492c3392a19e7d4a150e329d0eb597c6a79478d2053ac45cf9dc3ba85
+Province.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	840d6c2f1de9c9b990fa8a4d93da1e616309e310b288a8f597283a0489a5b32a
+Province.pageSize	customer	-------	Lookup, revision or paging	api	query,response	5f4989cc58f6f9b279cf7fde00452923f58653b29d2fe40da6d19acd869eab89
+Province.sortBy	customer	-------	Lookup, revision or paging	api	query	11f27551bd087898fdd167173e2a114ab5731cbdc08cf57b1b79ae0eab970307
+Province.sortDirection	customer	-------	Lookup, revision or paging	api	query	e6b3b9a424518641768099cefee45373387b3f68c49d29f4fc3d9cd90f3fea23
+Province.totalCount	customer	-------	Lookup, revision or paging	api	response	cff0462f451d2117ff60ade8c97e50b899b3d65b9a2c6ea0c04a2da84902905b
+RealCustomer.accountingRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	5c1b41f881a68de4b91b820f90097c6f2b7c94636b281b6403e6c2b974b2e69d
+RealCustomer.address	customer	?------	Initial address absent from form	api	request	fae07dc5c6712b94e39dec3fbf599f4c1a9779ee74be54acda370d78fc3ad01e
+RealCustomer.addresses	customer	-??----	Contact collection editing pending	api	response	b4678ba051f5521484e05d8fd38b1963acbaf2985bf061a30758b26d7bb3ccca
+RealCustomer.birthDate	customer	++-----	Subtype editor	panel	model,request,response	464fe9549967089b59db45169cbdb230c9e588ad601d563198c04886fab3fb00
+RealCustomer.category	customer	-------	Projection in unified directory	api	response	48c8b68367fb7718bc839911b4bc28a386d97f42f59fdfe2f3368eba685e3eb7
+RealCustomer.categoryId	customer	++-----	Subtype editor	panel	request	8567a348c1f9a076937107dd3fe313c6e6a4cb558be4bf6edf51630c8994e2f5
+RealCustomer.city	customer	?------	Initial address absent from form	api	request	f9f8d8731783438cf9a511978d66f7c4d01afce042c1802b320b62f843192d31
+RealCustomer.code	customer	-------	Projection in unified directory	api	model,query,response	58690f84978527a88e664efc53c3195bee39a9d415f9a4c8bfa89da53703f96c
+RealCustomer.creditRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	364dd49e3798c16c7cc587a410e8693d00c6b179252e2c592fa47b9e98ae6bc0
+RealCustomer.discountRate	customer	--?----	Commercial data visibility requires permission review	api	response	f719bea1bb30e18af8fa240129c077f00c563ae3c1733098307a9230ae67e858
+RealCustomer.email	customer	++-----	Subtype editor	panel	model,request,response	d86c1dc8eab9213a7ee057809df573809de3f2098c7f93cfe50798aad6f14184
+RealCustomer.exact	customer	-------	Lookup, revision or paging	api	query	9f1887bd5b1553c8161973a3639224d40f9f5131f4d6796ec62ca4e0d45391b0
+RealCustomer.firstName	customer	++-----	Subtype editor	panel	model,query,request,response	44267db69f86c6a6546f2d1820052749b096c93a2b39e12a42ba84fa1f412aea
+RealCustomer.fresh	customer	-------	Lookup, revision or paging	api	query	a1663cda9e3786292d7d84ffdd5b6d446d4628a6a0656f380dc4aeb93baa2958
+RealCustomer.id	customer	-------	Lookup, revision or paging	api	model,path,response	41813cc35ae1a651dd34b0b16c5ddc5b651a283124a8a8a604fee74074fbbb6c
+RealCustomer.items	customer	-------	Lookup, revision or paging	api	response	1dffe69328f6ad2831d994601a9ba542a0c2f75ea5b304a5e4567581d7a139a9
+RealCustomer.lastName	customer	++-----	Subtype editor	panel	model,query,request,response	5ceddc58df8784c4f6b5a34bf3e3976c351088a22ae256229da7fbbdd258271f
+RealCustomer.nationalId	customer	++-----	Subtype editor	panel	model,query,request,response	d4229cc5403946f5bd6da2963d7ebdaa856a1398f2a291d791f78c5df7681d1c
+RealCustomer.pageNumber	customer	-------	Lookup, revision or paging	api	query,response	aece0b0648a742936208f7550b59da49a61ebf91caa73736d32e83dff7f335c2
+RealCustomer.pageSize	customer	-------	Lookup, revision or paging	api	query,response	4289bae6b6247a58460c115236d6090a2e7fe4537c32f861d9d355d1fa6abd1d
+RealCustomer.phone	customer	-??----	Contact collection editing pending	api	query	4d92c4e286677ae48addd284881df4567037655071788dcd549003226b80d85e
+RealCustomer.phoneNumber	customer	+?-----	Primary phone on creation only	api	request	37690bb503b4989289bbd4ddfdb395041a271287f4362a2f7607202e2ac91ce3
+RealCustomer.phones	customer	-??----	Contact collection editing pending	api	response	0aef7c6403328b64f321f493a9278b8798bf464dc679afb9f63c159c4125425c
+RealCustomer.postalCode	customer	?------	Initial address absent from form	api	request	d01e662ec5785b37bcfec7467d106af8cbc19377c82891078ee07b6d54bb6b64
+RealCustomer.province	customer	?------	Initial address absent from form	api	request	00151c0a8d7d781fb6dd24f0c0cfdf664ea8cf0ab78ef9c9411f2ae12dd58c1d
+RealCustomer.quantityCreditRemainder	customer	--?----	Commercial data visibility requires permission review	api	response	675fb13b055c36a3ccb9e8d6f1a68ac8eca2cb536b9b9e5903c626c83ef91522
+RealCustomer.remainderWithoutCheque	customer	--?----	Commercial data visibility requires permission review	api	response	2375bfa13970814e256568f687a30deaaef529009698eacc1652c0b58537d990
+RealCustomer.sortBy	customer	-------	Lookup, revision or paging	api	query	071b5347b182609f661489d4e9cf2ea2c815307811933cd14add75494133c97b
+RealCustomer.sortDirection	customer	-------	Lookup, revision or paging	api	query	2af8b80368a22e04509da69fe1a3d96fda08a4cd18107b61fbf240435474f743
+RealCustomer.title	customer	-------	Projection in unified directory	api	model,response	55ae35a93f51a6dfea5baf4745e1f6bf8f76b2d7024519784deeb251add4b632
+RealCustomer.totalCount	customer	-------	Lookup, revision or paging	api	response	af007d89d720c7d3af30ec7d0fdbf6bb12f21b2b4cb419634f95d8a3239ccac9
+RealCustomer.version	customer	-------	Lookup, revision or paging	api	response	408c912066e5270618bd2e0836b54d3910110a4b2c770ff93312a465ed7f74eb
+Reconciliation.action	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	ec87e25acc75dd647f3d5b7e3a1bc5d748476534b8de0f523264a57a19beb684
+Reconciliation.after	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	266c2288f03e724a93ba6704ffe92102b034c3687cfff410d2757c059b9f2728
+Reconciliation.compare	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	c8bf186266f294c68f04ca34cef9ee807dcb4481c3296bfb439f9d97d685a76a
+Reconciliation.comparison	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	30d728c752051799ba24e9bbed5bc653fd4a52b9895231fa965531f0f31c1141
+Reconciliation.generation	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	8bdacf59a3581e6bdf07ec04714f447e5b8c19321008fbaa636832ad02ff82c5
+Reconciliation.id	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	dba72bdd93a9adcb0333ad41585f8650194c2fbeb873620a3c37db7db04524b6
+Reconciliation.items	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	3585e71694b4fd0b3362696dca6268f1810b035c001fbf1508f1ae68d18fd145
+Reconciliation.kind	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	86c92c52f2b8ae5d21f9c5783d1e4ad558a9ce8946f3ae002355bffe910d3d2e
+Reconciliation.linkVersion	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	b2d71717c64797defe462937c50e9cbb1888388d4fb0d558ab17cc95b906bea5
+Reconciliation.localChanged	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	81ddc0b51e10c570f9a9f6fdddbbd0299ccf56e9cea6bf22415304a44271511d
+Reconciliation.localName	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	a875d116619c66c99c4b92ab4b33446cb34526386c56dc2eaa5fc3915190b583
+Reconciliation.next	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	438ba6974274d4659fa3cf69c510736e4f5f30c3154da9cd976b5066335a8954
+Reconciliation.officialName	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	0ce6d68ed42ec5fc10105071e0e72be4ecf54cf57895b7e3d002a847dfc608b1
+Reconciliation.partyChanged	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	c8f516531ea0b02710eb7461c9fd7ff7269116b9040cdeeabb5bd383eaa284dd
+Reconciliation.partyId	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	7947dffc6030ebdef26246bf891f7873c7d1126b6f4c435e660ac694698d6803
+Reconciliation.partyKind	partyref	-------	Separate review workflow outside consumer CRUD	links	model,response	fb1a2f16245574a6a0934d42563861e993dc38e5ec428562630cc491e00111da
+Reconciliation.partyVersion	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	fbf44f1a62139ecb2577884b84e9219758b1a4dcd668dfcd058558f52de27a2b
+Reconciliation.requestId	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	b401d846e0761a1f301f7d43304a7aa37df3969027e085f320fe90867f668ef5
+Reconciliation.revision	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	70cc6cc3ea5d490d2fa296446392c42d2a856597ea472317abd249d3130d27b5
+Reconciliation.status	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request,response	dc87feb8d364cd8d8887858e59285e35d69d98cd0f43d507af426b4787709a93
+Reconciliation.undoOf	partyref	-------	Separate review workflow outside consumer CRUD	links	model,request	4b4363b510f965527e7b375176e73ae377d1dff418d59dcb806522250d02c77c
+Transport.Idempotency-Key	Platform	-------	Protocol headers only	api	header	115ea885f45b3f68bc201044c84bb128696383a88886f5b5a16f3ab40e7fe238
+Transport.X-Carvanak	Platform	-------	Protocol headers only	api	header	f04f181d30e720f8c6bec9d83e31ce5ae0afc32e27ff42710b3e1d39c730efed
+Transport.X-Carvanak-Party	Platform	-------	Protocol headers only	api	header	c292bf9030e96c027594c0ae8f42806f3379d4c7a4e813493b36f150ddd1f863

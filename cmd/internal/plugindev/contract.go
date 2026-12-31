@@ -27,18 +27,19 @@ type ExecutionCheck struct {
 	Expect  json.RawMessage `json:"expect"`
 }
 type Project struct {
-	Menu         *plugins.PanelMenu `json:"menu,omitempty"`
-	PanelExport  string             `json:"panelExport,omitempty"`
-	Execution    *ExecutionCheck    `json:"execution,omitempty"`
-	DesignSystem string             `json:"designSystem"`
-	Checks       []Check            `json:"checks,omitempty"`
-	Host         string             `json:"host,omitempty"`
-	Vue          string             `json:"vue,omitempty"`
-	Initial      map[string]any     `json:"initial"`
-	Labels       map[string]string  `json:"labels,omitempty"`
-	Dir          string             `json:"-"`
-	Package      plugins.Package    `json:"-"`
-	API          []byte             `json:"-"`
+	FieldCoverage bool               `json:"fieldCoverage,omitempty"`
+	Menu          *plugins.PanelMenu `json:"menu,omitempty"`
+	PanelExport   string             `json:"panelExport,omitempty"`
+	Execution     *ExecutionCheck    `json:"execution,omitempty"`
+	DesignSystem  string             `json:"designSystem"`
+	Checks        []Check            `json:"checks,omitempty"`
+	Host          string             `json:"host,omitempty"`
+	Vue           string             `json:"vue,omitempty"`
+	Initial       map[string]any     `json:"initial"`
+	Labels        map[string]string  `json:"labels,omitempty"`
+	Dir           string             `json:"-"`
+	Package       plugins.Package    `json:"-"`
+	API           []byte             `json:"-"`
 }
 
 func readJSON(path string, v any) error {

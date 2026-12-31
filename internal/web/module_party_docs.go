@@ -6,7 +6,8 @@ import (
 	"strings"
 )
 
-func withReferenceAPI(raw []byte, module string) ([]byte, error) {
+// WithReferenceAPI adds the owner panel contract used by Scalar and the development CLI.
+func WithReferenceAPI(raw []byte, module string) ([]byte, error) {
 	return referenceContract(raw, module, false)
 }
 func referenceContract(raw []byte, module string, directory bool) ([]byte, error) {

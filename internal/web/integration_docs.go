@@ -217,7 +217,7 @@ func integrationDocs(next http.Handler, sessions identity.Store, renderer Docume
 		case part == "openapi.json":
 			if view := r.URL.Query().Get("view"); (view == "" || view == "panel") && !staffAuthorized(r) && supportsReferences(sessions, id) && PluginRelease(r.Context(), id) != nil && PluginRelease(r.Context(), id).ReferencePolicy != nil {
 				var err error
-				spec, err = withReferenceAPI(spec, id)
+				spec, err = WithReferenceAPI(spec, id)
 				if err != nil {
 					w.WriteHeader(500)
 					return

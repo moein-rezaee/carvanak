@@ -1,0 +1,846 @@
+{
+  "Groups": {
+    "Link": [
+      "customerChangeLink",
+      "customerReadLinks"
+    ],
+    "Reconciliation": [
+      "customerPreviewReconciliation",
+      "customerResolveReconciliation"
+    ],
+    "Address": [
+      "customer_delete_v1_api_Address_id",
+      "customer_get_v1_api_Address_Paged",
+      "customer_get_v1_api_Address_id",
+      "customer_post_v1_api_Address",
+      "customer_put_v1_api_Address_id"
+    ],
+    "City": [
+      "customer_delete_v1_api_City_id",
+      "customer_get_v1_api_City_ByProvince_provinceId",
+      "customer_get_v1_api_City_Paged",
+      "customer_get_v1_api_City_id",
+      "customer_post_v1_api_City",
+      "customer_put_v1_api_City_id"
+    ],
+    "Country": [
+      "customer_delete_v1_api_Country_id",
+      "customer_get_v1_api_Country",
+      "customer_get_v1_api_Country_Paged",
+      "customer_get_v1_api_Country_id",
+      "customer_post_v1_api_Country",
+      "customer_put_v1_api_Country_id"
+    ],
+    "CustomerCategory": [
+      "customer_delete_v1_api_CustomerCategory_id",
+      "customer_get_v1_api_CustomerCategory",
+      "customer_get_v1_api_CustomerCategory_Paged",
+      "customer_get_v1_api_CustomerCategory_id",
+      "customer_post_v1_api_CustomerCategory",
+      "customer_put_v1_api_CustomerCategory_id"
+    ],
+    "LegalCustomer": [
+      "customer_delete_v1_api_LegalCustomer_id",
+      "customer_get_v1_api_LegalCustomer_Paged",
+      "customer_get_v1_api_LegalCustomer_id",
+      "customer_post_v1_api_LegalCustomer",
+      "customer_put_v1_api_LegalCustomer_id"
+    ],
+    "Me": [
+      "customer_delete_v1_api_Me_Addresses_id",
+      "customer_get_v1_api_Me_Addresses",
+      "customer_get_v1_api_Me_Customer",
+      "customer_get_v1_api_Me_ProfileStatus",
+      "customer_post_v1_api_Me_Addresses",
+      "customer_post_v1_api_Me_Customer",
+      "customer_put_v1_api_Me_Addresses_id",
+      "customer_put_v1_api_Me_Customer"
+    ],
+    "Phone": [
+      "customer_delete_v1_api_Phone_id",
+      "customer_get_v1_api_Phone_Paged",
+      "customer_get_v1_api_Phone_id",
+      "customer_post_v1_api_Phone",
+      "customer_put_v1_api_Phone_id"
+    ],
+    "Province": [
+      "customer_delete_v1_api_Province_id",
+      "customer_get_v1_api_Province_ByCountry_countryId",
+      "customer_get_v1_api_Province_Paged",
+      "customer_get_v1_api_Province_id",
+      "customer_post_v1_api_Province",
+      "customer_put_v1_api_Province_id"
+    ],
+    "RealCustomer": [
+      "customer_delete_v1_api_RealCustomer_id",
+      "customer_get_v1_api_RealCustomer_Paged",
+      "customer_get_v1_api_RealCustomer_id",
+      "customer_post_v1_api_RealCustomer",
+      "customer_put_v1_api_RealCustomer_id"
+    ],
+    "Customer": [
+      "customer_get_v1_api_Customer_ByPhone_phoneNumber",
+      "customer_get_v1_api_Customer_Paged",
+      "customer_get_v1_api_Customer_id"
+    ],
+    "Claims": [
+      "customer_get_v1_api_Customer_Debug_Claims"
+    ]
+  },
+  "Models": [
+    {
+      "Path": "internal/customer/model.go",
+      "Name": "fields"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Filter",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Comparison",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Review",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Page",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Decision",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/ref.go",
+      "Name": "Ref",
+      "Entity": "Link"
+    },
+    {
+      "Path": "internal/shared/partyref/ref.go",
+      "Name": "Change",
+      "Entity": "Link"
+    },
+    {
+      "Path": "internal/customer/profile.go",
+      "Name": "r",
+      "Entity": "Customer",
+      "Keys": [
+        "profileOrigin",
+        "subjectId",
+        "normalized"
+      ]
+    },
+    {
+      "Path": "internal/customer/contacts.go",
+      "Name": "r",
+      "Entity": "Phone",
+      "Keys": [
+        "normalized"
+      ]
+    }
+  ],
+  "Evidence": {
+    "panel": "web/admin/modules/customer/check.cjs",
+    "api": "internal/web/customer_test.go",
+    "links": "cmd/dev/carvanak/reconcile_test.go"
+  },
+  "Reviews": [
+    {
+      "Entity": "Transport",
+      "Fields": [
+        "Idempotency-Key",
+        "X-Carvanak",
+        "X-Carvanak-Party"
+      ],
+      "Owner": "Platform",
+      "UI": "-------",
+      "Reason": "Protocol headers only",
+      "Test": "api"
+    },
+    {
+      "Entity": "Problem",
+      "Fields": [
+        "detail",
+        "errorCode",
+        "errors",
+        "instance",
+        "message",
+        "messageFa",
+        "status",
+        "title",
+        "traceId",
+        "type"
+      ],
+      "Owner": "Platform",
+      "UI": "-------",
+      "Reason": "Error envelope outside record views",
+      "Test": "api"
+    },
+    {
+      "Entity": "Link",
+      "Fields": [
+        "partyId"
+      ],
+      "Owner": "partyref",
+      "UI": "++-----",
+      "Reason": "Optional shared reference",
+      "Test": "links"
+    },
+    {
+      "Entity": "Link",
+      "Fields": [
+        "available",
+        "degraded",
+        "expectedVersion",
+        "id",
+        "ids",
+        "kind",
+        "officialName",
+        "profile",
+        "provider",
+        "references",
+        "requestId",
+        "source",
+        "version"
+      ],
+      "Owner": "partyref",
+      "UI": "-------",
+      "Reason": "Provider metadata and version controls",
+      "Test": "links"
+    },
+    {
+      "Entity": "Reconciliation",
+      "Fields": [
+        "action",
+        "after",
+        "compare",
+        "comparison",
+        "generation",
+        "id",
+        "items",
+        "kind",
+        "linkVersion",
+        "localChanged",
+        "localName",
+        "next",
+        "officialName",
+        "partyChanged",
+        "partyId",
+        "partyKind",
+        "partyVersion",
+        "requestId",
+        "revision",
+        "status",
+        "undoOf"
+      ],
+      "Owner": "partyref",
+      "UI": "-------",
+      "Reason": "Separate review workflow outside consumer CRUD",
+      "Test": "links"
+    },
+    {
+      "Entity": "Claims",
+      "Fields": [
+        "claims",
+        "fresh",
+        "hasRoleClaim",
+        "hasScopeClaim",
+        "isAuthenticated",
+        "type",
+        "value"
+      ],
+      "Owner": "IAM",
+      "UI": "-------",
+      "Reason": "Diagnostic projection only",
+      "Test": "api"
+    },
+    {
+      "Entity": "Me",
+      "Fields": [
+        "accountingRemainder",
+        "address",
+        "addressTitle",
+        "addresses",
+        "birthDate",
+        "category",
+        "categoryId",
+        "city",
+        "cityId",
+        "code",
+        "companyName",
+        "creditRemainder",
+        "customer",
+        "customerId",
+        "customerType",
+        "description",
+        "discountRate",
+        "economicCode",
+        "email",
+        "firstName",
+        "fresh",
+        "hasCustomer",
+        "id",
+        "isCustomerTypeEditable",
+        "isMain",
+        "isProfileComplete",
+        "lastName",
+        "latitude",
+        "longitude",
+        "name",
+        "nationalId",
+        "phoneVerified",
+        "phones",
+        "postalCode",
+        "province",
+        "provinceId",
+        "quantityCreditRemainder",
+        "remainderWithoutCheque",
+        "requiredAction",
+        "title",
+        "version"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Self-service API outside admin screens",
+      "Test": "api"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "City",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "Country",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "CustomerCategory",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount",
+        "version"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "Phone",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "Province",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount",
+        "version"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "exact",
+        "fresh",
+        "id",
+        "items",
+        "pageNumber",
+        "pageSize",
+        "sortBy",
+        "sortDirection",
+        "totalCount",
+        "version"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup, revision or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "City",
+      "Fields": [
+        "code",
+        "country",
+        "countryId",
+        "isoCode",
+        "name",
+        "province",
+        "provinceId"
+      ],
+      "Owner": "customer",
+      "UI": "??-?---",
+      "Reason": "No dedicated management view yet",
+      "Test": "api"
+    },
+    {
+      "Entity": "Country",
+      "Fields": [
+        "isoCode",
+        "name"
+      ],
+      "Owner": "customer",
+      "UI": "??-?---",
+      "Reason": "No dedicated management view yet",
+      "Test": "api"
+    },
+    {
+      "Entity": "Province",
+      "Fields": [
+        "code",
+        "country",
+        "countryId",
+        "isoCode",
+        "name"
+      ],
+      "Owner": "customer",
+      "UI": "??-?---",
+      "Reason": "No dedicated management view yet",
+      "Test": "api"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "address",
+        "city",
+        "cityId",
+        "customerId",
+        "description",
+        "isMain",
+        "latitude",
+        "longitude",
+        "name",
+        "postalCode",
+        "province",
+        "title"
+      ],
+      "Owner": "customer",
+      "UI": "??-?---",
+      "Reason": "No dedicated management view yet",
+      "Test": "api"
+    },
+    {
+      "Entity": "Phone",
+      "Fields": [
+        "customerId",
+        "description",
+        "isPrimary",
+        "number",
+        "type"
+      ],
+      "Owner": "customer",
+      "UI": "??-?---",
+      "Reason": "No dedicated management view yet",
+      "Test": "api"
+    },
+    {
+      "Entity": "CustomerCategory",
+      "Fields": [
+        "code",
+        "title"
+      ],
+      "Owner": "customer",
+      "UI": "??-?---",
+      "Reason": "No dedicated management view yet",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "birthDate",
+        "categoryId",
+        "email",
+        "firstName",
+        "lastName",
+        "nationalId"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Subtype editor",
+      "Test": "panel"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "phoneNumber"
+      ],
+      "Owner": "customer",
+      "UI": "+?-----",
+      "Reason": "Primary phone on creation only",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "address",
+        "city",
+        "postalCode",
+        "province"
+      ],
+      "Owner": "customer",
+      "UI": "?------",
+      "Reason": "Initial address absent from form",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "addresses",
+        "phone",
+        "phones"
+      ],
+      "Owner": "customer",
+      "UI": "-??----",
+      "Reason": "Contact collection editing pending",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "category",
+        "code",
+        "title"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Projection in unified directory",
+      "Test": "api"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "categoryId",
+        "companyName",
+        "economicCode",
+        "email"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Subtype editor",
+      "Test": "panel"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "addresses",
+        "phone",
+        "phones"
+      ],
+      "Owner": "customer",
+      "UI": "-??----",
+      "Reason": "Contact collection editing pending",
+      "Test": "api"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "category",
+        "code",
+        "title"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Projection in unified directory",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "companyName",
+        "email",
+        "firstName",
+        "lastName"
+      ],
+      "Owner": "customer",
+      "UI": "---+--+",
+      "Reason": "Unified directory projection",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "category",
+        "title"
+      ],
+      "Owner": "customer",
+      "UI": "---+---",
+      "Reason": "Unified directory projection",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "code"
+      ],
+      "Owner": "customer",
+      "UI": "---+-++",
+      "Reason": "Unified directory projection",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "customerType"
+      ],
+      "Owner": "customer",
+      "UI": "---++--",
+      "Reason": "Unified directory projection",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "economicCode",
+        "nationalId"
+      ],
+      "Owner": "customer",
+      "UI": "------+",
+      "Reason": "Unified directory projection",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "includePhone",
+        "search"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Request options",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "addresses",
+        "birthDate"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Missing detail view",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "accountingRemainder",
+        "creditRemainder",
+        "discountRate",
+        "quantityCreditRemainder",
+        "remainderWithoutCheque"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Commercial data visibility requires permission review",
+      "Test": "api"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "accountingRemainder",
+        "creditRemainder",
+        "discountRate",
+        "quantityCreditRemainder",
+        "remainderWithoutCheque"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Commercial data visibility requires permission review",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "accountingRemainder",
+        "creditRemainder",
+        "discountRate",
+        "quantityCreditRemainder",
+        "remainderWithoutCheque"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Commercial data visibility requires permission review",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Owner": "customer",
+      "Fields": [
+        "profileOrigin",
+        "subjectId",
+        "normalized"
+      ],
+      "UI": "-------",
+      "Reason": "Private lookup and provenance, never editable",
+      "Test": "api"
+    },
+    {
+      "Entity": "Phone",
+      "Owner": "customer",
+      "Fields": [
+        "normalized"
+      ],
+      "UI": "-------",
+      "Reason": "Private lookup and provenance, never editable",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "phone"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Lookup argument",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "phones"
+      ],
+      "Owner": "customer",
+      "UI": "--?+---",
+      "Reason": "Primary number only, missing detail",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "phoneNumber"
+      ],
+      "Owner": "customer",
+      "UI": "---+--+",
+      "Reason": "Fallback directory phone",
+      "Test": "panel"
+    }
+  ],
+  "Sources": [
+    "web/admin/modules/customer/pages/customers.vue",
+    "web/admin/ui/PartyField.vue",
+    "web/admin/ui/PartyHint.vue",
+    "internal/customer/profile.go",
+    "internal/customer/contacts.go",
+    "internal/customer/validation.go",
+    "internal/customer/model.go"
+  ]
+}

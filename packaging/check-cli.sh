@@ -7,6 +7,9 @@ cli="$work/carvanak"
 go build -o "$cli" ./cmd/dev/carvanak
 "$cli" doctor
 "$cli" refs audit
+for policy in packaging/*/fields.json; do
+  "$cli" fields audit "$(dirname "$policy")"
+done
 go test ./cmd/dev/carvanak -run ^TestReferenceAudit
 "$cli" docs audit customer
 if "$cli" docs audit missing-module; then exit 1; fi
@@ -30,6 +33,8 @@ done
 cp -R packaging/party "$work/party-service"
 node -e 'const fs=require("fs");for(const name of ["manifest","plugin"]){const path=process.argv[1]+"/"+name+".json",m=JSON.parse(fs.readFileSync(path));delete m.export;delete m.menu;delete m.vue;delete m.designSystem;fs.writeFileSync(path,JSON.stringify(m))}' "$work/party-service"
 "$cli" plugin pack "$work/party-service" "$work/test.seed" "$work/party-service.zip"
+echo drift >> "$work/party-service/fields.tsv"
+if "$cli" plugin validate "$work/party-service"; then exit 1; fi
 cp -R packaging/party "$work/party-next"
 sed 's/next.Name = name(b.OfficialName)/next.Name = name(b.OfficialName); if b.ExpectedVersion >= 2 { next.Name = "v2 " + next.Name }/' packaging/party/main.go > "$work/party-next/main.go"
 "$cli" plugin pack "$work/party-next" "$work/test.seed" "$work/party-next.zip"
@@ -39,7 +44,7 @@ fixture=$(mktemp -d "$PWD/packaging/.guest-XXXXXXXX")
 trap 'rm -r "$work" "$fixture"' EXIT
 node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("packaging/customer/plugin.json"));delete p.menu;delete p.panelExport;delete p.vue;delete p.designSystem;fs.writeFileSync(process.argv[1],JSON.stringify(p))' "$fixture/plugin.json"
 if "$cli" plugin validate "$fixture"; then exit 1; fi
-cp packaging/customer/main.go "$fixture/"
+cp packaging/customer/fields.json packaging/customer/fields.tsv packaging/customer/main.go "$fixture/"
 "$cli" plugin pack "$fixture" "$work/test.seed" "$work/customer-api.zip"
 sed '/var fault \*customer.Fault/i\
  if page,ok:=data.(customer.Row); ok \&\& in.Request.Action=="Paged" { page["guestRevision"]=2 }
@@ -49,6 +54,7 @@ node -e 'const fs=require("fs"),f=process.argv[1],p=JSON.parse(fs.readFileSync(f
 "$cli" plugin pack "$fixture" "$work/test.seed" "$work/customer-schema.zip"
 for id in users accessmanager; do
   mkdir "$fixture/$id"
+  if test -f "packaging/$id/fields.json"; then cp "packaging/$id/fields.json" "packaging/$id/fields.tsv" "$fixture/$id/"; fi
   cp "packaging/$id/plugin.json" "$fixture/$id/"
   sed -E 's/json.NewEncoder\(os.Stdout\).Encode\((.*Plan\(.*\))\)/plan := \1; if plan.Name!="" { plan.Name="v2 "+plan.Name }; json.NewEncoder(os.Stdout).Encode(plan)/' "packaging/$id/main.go" > "$fixture/$id/main.go"
   "$cli" plugin pack "$fixture/$id" "$work/test.seed" "$work/$id-next.zip"

@@ -1,4 +1,5 @@
 {
+  "fieldCoverage": true,
   "designSystem": "1",
   "vue": "modules/party/pages/party.vue",
   "initial": {},

@@ -1,0 +1,106 @@
+{
+  "Groups": {
+    "Party": [
+      "CountLinks",
+      "CreateParty",
+      "DeleteParty",
+      "ListParties",
+      "ReadParty",
+      "UpdateParty"
+    ]
+  },
+  "Models": [
+    {
+      "Path": "packaging/party/main.go",
+      "Name": "party",
+      "Entity": "Party"
+    }
+  ],
+  "Evidence": {
+    "panel": "web/admin/modules/party/check.cjs",
+    "api": "packaging/party/main_test.go",
+    "links": "cmd/dev/carvanak/reconcile_test.go"
+  },
+  "Reviews": [
+    {
+      "Entity": "Transport",
+      "Fields": [
+        "X-Carvanak"
+      ],
+      "Owner": "Platform",
+      "UI": "-------",
+      "Reason": "Protocol headers only",
+      "Test": "api"
+    },
+    {
+      "Entity": "Problem",
+      "Fields": [
+        "detail",
+        "errorCode",
+        "instance",
+        "messageFa",
+        "status",
+        "title",
+        "traceId",
+        "type"
+      ],
+      "Owner": "Platform",
+      "UI": "-------",
+      "Reason": "Error envelope outside record views",
+      "Test": "api"
+    },
+    {
+      "Entity": "Party",
+      "Fields": [
+        "kind"
+      ],
+      "Owner": "party",
+      "UI": "+--++--",
+      "Reason": "Immutable after creation",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Party",
+      "Fields": [
+        "officialName"
+      ],
+      "Owner": "party",
+      "UI": "++-+-++",
+      "Reason": "Canonical label",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Party",
+      "Fields": [
+        "version"
+      ],
+      "Owner": "party",
+      "UI": "---+---",
+      "Reason": "Optimistic concurrency",
+      "Test": "api"
+    },
+    {
+      "Entity": "Party",
+      "Fields": [
+        "count",
+        "deleted",
+        "direction",
+        "expectedVersion",
+        "id",
+        "items",
+        "page",
+        "search",
+        "size",
+        "sort",
+        "total"
+      ],
+      "Owner": "party",
+      "UI": "-------",
+      "Reason": "Lookup, mutation receipt or paging",
+      "Test": "api"
+    }
+  ],
+  "Sources": [
+    "web/admin/modules/party/pages/party.vue"
+  ]
+}

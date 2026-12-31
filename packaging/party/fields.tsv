@@ -1,0 +1,25 @@
+# source	web/admin/modules/party/pages/party.vue	7802179001e87eee224077d74a64779ce3abeedadbd473bc41b6ea03b66fdd21
+entity.field	owner	create/edit/detail/list/filter/sort/search	reason	evidence	contexts	contract
+Party.count	party	-------	Lookup, mutation receipt or paging	api	response	6861cb0af325aad640270b5107793691f9dd38e7befa0650107f15a2e904509d
+Party.deleted	party	-------	Lookup, mutation receipt or paging	api	response	f23234224f0557dc387d4de7f7a3fbc6b59df7d85f90e69adfacc80510b3f5aa
+Party.direction	party	-------	Lookup, mutation receipt or paging	api	request	7a6e2270b84ca145ce7973b7f872b390e658ee83bdd643859e76740c6a4bdc7f
+Party.expectedVersion	party	-------	Lookup, mutation receipt or paging	api	request	d06ab8db380d7059e2d79df01b9f33fcf23abc5a4445d408092bca14c2a5a0c9
+Party.id	party	-------	Lookup, mutation receipt or paging	api	model,request,response	278c4642646c623b09b91a9c8affea0dea7edc4fe89876fcf6eb07ad026bdf13
+Party.items	party	-------	Lookup, mutation receipt or paging	api	response	cf12b72c03bb7d5c3448bd0d57b5756332d95ab608f101311fe07d6de2fc3390
+Party.kind	party	+--++--	Immutable after creation	panel	model,request,response	d256c32c14291dd06367d4197ef881893302eb806f6c8b6388edc395edc89243
+Party.officialName	party	++-+-++	Canonical label	panel	model,request,response	d13a2bdc8c4696e2d1dfc1514ab05030740f13c6d9dec096c2f04f93bec9b2cd
+Party.page	party	-------	Lookup, mutation receipt or paging	api	request,response	ffc37388bc604711c73e0c2f44b6329374789c063de2f474a0b91bb0b84e29b2
+Party.search	party	-------	Lookup, mutation receipt or paging	api	request	f8f5b82dfac6e732a29e39d1c3b70151536e79948427c59ff1a4973eea061668
+Party.size	party	-------	Lookup, mutation receipt or paging	api	request,response	9857f42f2bbe5b5f714139675594dfb2621084e12ecbde4651db72a2b429b2e8
+Party.sort	party	-------	Lookup, mutation receipt or paging	api	request	b079c86c1a2a189411763757abd21040c6d24c2d24be41f01b7e23aafe1fb84d
+Party.total	party	-------	Lookup, mutation receipt or paging	api	response	b404f2b98f231c9927abcbb61d8217f9f6fe3431a2b7ec679c27a81d8894ccad
+Party.version	party	---+---	Optimistic concurrency	api	model,response	be3ca26bc24d69c4db621df75116024a266a1531972ccc6cda02962fb641e610
+Problem.detail	Platform	-------	Error envelope outside record views	api	response	c1a5462f4eed5e2900a682dd92051dd193d4d5b5f24c9669bc5b684a7780f0eb
+Problem.errorCode	Platform	-------	Error envelope outside record views	api	response	f8120900fe33a95d6c08d606eae6bc5c0b195d1000808dbadd3a381994fb84cf
+Problem.instance	Platform	-------	Error envelope outside record views	api	response	205620454449e71e94ccaa2da783b9d1480f9c6300decca826f9dd57038ffdd3
+Problem.messageFa	Platform	-------	Error envelope outside record views	api	response	97f2b73f102cd73c6f901376c9209408bc42ef6cbdacbab502038e59d8c519c2
+Problem.status	Platform	-------	Error envelope outside record views	api	response	640f96d94988eb22364a0810d0064907062babb389168e6cd811f0816fa46f64
+Problem.title	Platform	-------	Error envelope outside record views	api	response	173c717f03744e20ef5aafb5e06ea0a77f8f6c193f0467dcdd77b1f6a48b6f7b
+Problem.traceId	Platform	-------	Error envelope outside record views	api	response	c9f1c3a90755e7ca46fd8c84afb8652146356f38d927bc860df4f0eaf6076a25
+Problem.type	Platform	-------	Error envelope outside record views	api	response	32658de3c5aa9d184454c2bc32ce70f136319bcf8a58ffe6ede8aa02f0ea5d9e
+Transport.X-Carvanak	Platform	-------	Protocol headers only	api	header	35d31af927c54d7905abc7e75cffb975905d3304866322895c7f3bfa50ede060

@@ -1,0 +1,355 @@
+{
+  "Groups": {
+    "Member": [
+      "activate-panel-member",
+      "approve-panel-member",
+      "create-panel-member",
+      "list-members",
+      "panel-member-details",
+      "password-panel-member",
+      "profile-panel-member",
+      "role-panel-member",
+      "suspend-panel-member"
+    ],
+    "RoleOption": [
+      "assignable-roles"
+    ],
+    "Link": [
+      "usersChangeLink",
+      "usersReadLinks"
+    ],
+    "Reconciliation": [
+      "usersPreviewReconciliation",
+      "usersResolveReconciliation"
+    ]
+  },
+  "Models": [
+    {
+      "Path": "internal/users/directory.go",
+      "Name": "Member",
+      "Entity": "Member"
+    },
+    {
+      "Path": "internal/users/directory.go",
+      "Name": "RoleOption",
+      "Entity": "RoleOption"
+    },
+    {
+      "Path": "internal/users/directory.go",
+      "Name": "Page",
+      "Entity": "Member"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Filter",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Comparison",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Review",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Page",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/reconcile.go",
+      "Name": "Decision",
+      "Entity": "Reconciliation"
+    },
+    {
+      "Path": "internal/shared/partyref/ref.go",
+      "Name": "Ref",
+      "Entity": "Link"
+    },
+    {
+      "Path": "internal/shared/partyref/ref.go",
+      "Name": "Change",
+      "Entity": "Link"
+    },
+    {
+      "Path": "internal/identity/team.go",
+      "Name": "StaffCard",
+      "Entity": "Member"
+    },
+    {
+      "Path": "internal/identity/team.go",
+      "Name": "Member",
+      "Entity": "Member"
+    }
+  ],
+  "Evidence": {
+    "panel": "web/admin/users-check.cjs",
+    "api": "internal/users/directory_test.go",
+    "links": "cmd/dev/carvanak/reconcile_test.go"
+  },
+  "Reviews": [
+    {
+      "Entity": "Transport",
+      "Fields": [
+        "Idempotency-Key",
+        "X-Carvanak",
+        "X-Carvanak-Party"
+      ],
+      "Owner": "Platform",
+      "UI": "-------",
+      "Reason": "Protocol headers only",
+      "Test": "api"
+    },
+    {
+      "Entity": "Problem",
+      "Fields": [
+        "detail",
+        "errorCode",
+        "instance",
+        "messageFa",
+        "status",
+        "title",
+        "traceId",
+        "type"
+      ],
+      "Owner": "Platform",
+      "UI": "-------",
+      "Reason": "Error envelope outside record views",
+      "Test": "api"
+    },
+    {
+      "Entity": "Link",
+      "Fields": [
+        "partyId"
+      ],
+      "Owner": "partyref",
+      "UI": "++-----",
+      "Reason": "Optional shared reference",
+      "Test": "links"
+    },
+    {
+      "Entity": "Link",
+      "Fields": [
+        "available",
+        "degraded",
+        "expectedVersion",
+        "id",
+        "ids",
+        "kind",
+        "officialName",
+        "profile",
+        "provider",
+        "references",
+        "requestId",
+        "source",
+        "version"
+      ],
+      "Owner": "partyref",
+      "UI": "-------",
+      "Reason": "Provider metadata and version controls",
+      "Test": "links"
+    },
+    {
+      "Entity": "Reconciliation",
+      "Fields": [
+        "action",
+        "after",
+        "compare",
+        "comparison",
+        "generation",
+        "id",
+        "items",
+        "kind",
+        "linkVersion",
+        "localChanged",
+        "localName",
+        "next",
+        "officialName",
+        "partyChanged",
+        "partyId",
+        "partyKind",
+        "partyVersion",
+        "requestId",
+        "revision",
+        "status",
+        "undoOf"
+      ],
+      "Owner": "partyref",
+      "UI": "-------",
+      "Reason": "Separate review workflow outside consumer CRUD",
+      "Test": "links"
+    },
+    {
+      "Entity": "RoleOption",
+      "Fields": [
+        "label",
+        "value"
+      ],
+      "Owner": "IAM",
+      "UI": "-------",
+      "Reason": "Role selector data",
+      "Test": "api"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "name"
+      ],
+      "Owner": "IAM",
+      "UI": "-+++-++",
+      "Reason": "Combined display name",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "firstName",
+        "lastName"
+      ],
+      "Owner": "IAM",
+      "UI": "+------",
+      "Reason": "Creation components",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "phone"
+      ],
+      "Owner": "IAM",
+      "UI": "++++-++",
+      "Reason": "Account contacts",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "role"
+      ],
+      "Owner": "IAM",
+      "UI": "--+?++-",
+      "Reason": "Owner badge inconsistent with other roles",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "status"
+      ],
+      "Owner": "IAM",
+      "UI": "-+++++-",
+      "Reason": "Account state",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "confirmation",
+        "password"
+      ],
+      "Owner": "IAM",
+      "UI": "++-----",
+      "Reason": "Write only including separate reset",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "portrait"
+      ],
+      "Owner": "IAM",
+      "UI": "-++----",
+      "Reason": "Profile image",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "thumbnail"
+      ],
+      "Owner": "IAM",
+      "UI": "---+---",
+      "Reason": "List avatar",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "roleId"
+      ],
+      "Owner": "IAM",
+      "UI": "-------",
+      "Reason": "Current role guard",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "assignable",
+        "id",
+        "label",
+        "page",
+        "restricted",
+        "roles",
+        "rows",
+        "search",
+        "size",
+        "sort",
+        "total",
+        "value"
+      ],
+      "Owner": "IAM",
+      "UI": "-------",
+      "Reason": "Action, option or list metadata",
+      "Test": "api"
+    },
+    {
+      "Entity": "Member",
+      "Owner": "IAM",
+      "Fields": [
+        "active"
+      ],
+      "UI": "-------",
+      "Reason": "Internal flag projected as status",
+      "Test": "api"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "nextRole"
+      ],
+      "Owner": "IAM",
+      "UI": "++-----",
+      "Reason": "Role assignment",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "nextStatus"
+      ],
+      "Owner": "IAM",
+      "UI": "-+-----",
+      "Reason": "State transition",
+      "Test": "panel"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "email"
+      ],
+      "Owner": "IAM",
+      "UI": "++++-++",
+      "Reason": "Read only during edit",
+      "Test": "panel"
+    }
+  ],
+  "Sources": [
+    "web/admin/modules/users/pages/users.vue",
+    "web/admin/ui/PartyField.vue",
+    "web/admin/ui/PartyHint.vue"
+  ]
+}

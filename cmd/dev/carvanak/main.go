@@ -26,6 +26,7 @@ carvanak plugin pack DIR KEY.seed OUT.zip
 carvanak plugin update DIR KEY.seed SITE_DIRECTORY
 carvanak plugin upgrade DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
+carvanak fields scan|inventory|report|audit|strict DIR
 carvanak refs audit
 carvanak refs preview PORT MODULE [--status STATUS] [--kind KIND] [--party UUID] [--id UUID] [--compare] [AFTER_UUID]
 carvanak refs apply PORT MODULE
@@ -81,6 +82,13 @@ func run(ctx context.Context, args []string) error {
 		return errors.New(usage)
 	}
 	action := args[0] + " " + args[1]
+	if len(args) == 3 && (action == "fields scan" || action == "fields report" || action == "fields inventory" || action == "fields audit" || action == "fields strict") {
+		p, err := plugindev.Load(args[2])
+		if err != nil {
+			return err
+		}
+		return fields(p, args[1], os.Stdout)
+	}
 	if action == "docs audit" && len(args) == 3 {
 		count, err := web.AuditModule(os.DirFS("internal/web"), args[2])
 		if err == nil {
@@ -103,6 +111,11 @@ func run(ctx context.Context, args []string) error {
 	p, err := plugindev.Load(dir)
 	if err != nil {
 		return err
+	}
+	if action != "docs generate" {
+		if err := fields(p, "gate", os.Stderr); err != nil {
+			return err
+		}
 	}
 	if action == "plugin validate" || action == "plugin build" || action == "plugin pack" || publishing {
 		if err := auditHost(); err != nil {
