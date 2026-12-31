@@ -6,6 +6,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
+	"fmt"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
 	"io"
@@ -320,6 +321,17 @@ func ValidExtensionSpec(id string, raw []byte) bool {
 // UpdateZIP publishes a compatible rebuild in one revision. Initial installation,
 // version changes and migrations use separate workflows.
 func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision int64, raw []byte) (Listing, error) {
+	return e.updateZIP(ctx, owner, id, revision, raw, nil)
+}
+
+// UpgradeZIP only accepts reviewed, additive external API transitions.
+func (e *Engine) UpgradeZIP(ctx context.Context, owner bool, id string, revision int64, raw []byte, approved map[string]string) (Listing, error) {
+	if approved == nil {
+		return Listing{}, ErrConflict
+	}
+	return e.updateZIP(ctx, owner, id, revision, raw, approved)
+}
+func (e *Engine) updateZIP(ctx context.Context, owner bool, id string, revision int64, raw []byte, approved map[string]string) (Listing, error) {
 	if !owner || e.runtime == nil {
 		return Listing{}, ErrForbidden
 	}
@@ -363,8 +375,46 @@ func (e *Engine) UpdateZIP(ctx context.Context, owner bool, id string, revision 
 	if previous.Headless && next.Manifest.Headless {
 		previous.Export = next.Manifest.Export
 	}
-	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(previous, next.Manifest.Package) || !e.runtime.compatibleSpec(id, old.Asset(Spec), next.Asset(Spec)) || !compatiblePlan(old, next) {
+	from, to := old.Asset(Spec), next.Asset(Spec)
+	if approved != nil {
+		if !old.External || !next.External || !bytes.Equal(old.Asset(Plan), next.Asset(Plan)) || approved[Digest(from)] != Digest(to) || !additiveContract(from, to) {
+			return Listing{}, fmt.Errorf("%w: %s contract %s -> %s is not an approved additive upgrade", ErrConflict, id, Digest(from), Digest(to))
+		}
+	} else if !e.runtime.compatibleSpec(id, from, to) {
+		return Listing{}, fmt.Errorf("%w: %s contract %s -> %s changed, use plugin upgrade after review", ErrConflict, id, Digest(from), Digest(to))
+	}
+	if old.Manifest.ABI != ABI || next.Manifest.ABI != ABI || next.Manifest.ID != id || !reflect.DeepEqual(previous, next.Manifest.Package) || !compatiblePlan(old, next) {
 		return Listing{}, ErrConflict
 	}
 	return e.change(ctx, true, Command{ID: id, Version: item.Version, Revision: revision, Action: "update"}, raw, &next.Manifest.Package)
+}
+
+// Permit new paths only. Existing operations, schemas and global security must
+// stay identical. Only the informational description may change alongside them.
+func additiveContract(from, to []byte) bool {
+	parse := func(b []byte) (map[string]any, map[string]any) {
+		var doc map[string]any
+		dec := json.NewDecoder(bytes.NewReader(b))
+		dec.UseNumber()
+		if dec.Decode(&doc) != nil {
+			return nil, nil
+		}
+		paths, _ := doc["paths"].(map[string]any)
+		delete(doc, "paths")
+		if info, ok := doc["info"].(map[string]any); ok {
+			delete(info, "description")
+		}
+		return doc, paths
+	}
+	a, old := parse(from)
+	b, next := parse(to)
+	if len(old) == 0 || len(next) <= len(old) || !reflect.DeepEqual(a, b) {
+		return false
+	}
+	for path, op := range old {
+		if !reflect.DeepEqual(op, next[path]) {
+			return false
+		}
+	}
+	return true
 }

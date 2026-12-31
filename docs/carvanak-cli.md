@@ -134,7 +134,7 @@ CARVANAK_TEST_BACKUP="$BACKUP_PATH" CARVANAK_TEST_ZIPS="$CANDIDATES" \
   go test -count=1 -v ./cmd/dev/carvanak -run '^TestRehearseUpdates$'
 ```
 
-مسیرها مطلق باشند. آزمون روی کپی مصرفی، یک مشتری شاهد اضافه می‌کند و پیش از ارتقا مبنای مقایسه می‌سازد. اگر Party فعال نباشد آن را روی کپی نصب می‌کند. سپس هر بسته را با مسیر واقعی updateSite به‌روز می‌کند، پیش از تغییر بعدی rollback را اجرا می‌کند، اثرانگشت قبلی و فعال بودن بسته را می‌سنجد و دوباره ارتقا می‌دهد. بعد از هر عملیات، سلامت SQLite و داده‌های هویت، مشتریان، پیوندها، تنظیمات و اسناد پلاگین بررسی می‌شوند. داده‌ها در گزارش چاپ نمی‌شوند. کپی‌های تست با پایان آزمون جمع می‌شوند.
+مسیرها مطلق باشند. آزمون روی کپی مصرفی، یک مشتری شاهد اضافه می‌کند و پیش از ارتقا مبنای مقایسه می‌سازد. اگر Party فعال نباشد آن را روی کپی نصب می‌کند. اگر Party نسخهٔ فعال قدیمی دارد ابتدا آن را با سیاست ارتقا بررسی می‌کند. سپس هر بسته را با مسیر مشترک انتشار CLI به‌روز می‌کند، پیش از تغییر بعدی rollback را اجرا می‌کند، اثرانگشت قبلی و فعال بودن بسته را می‌سنجد و دوباره ارتقا می‌دهد. بعد از هر عملیات، سلامت SQLite و داده‌های هویت، مشتریان، پیوندها، تنظیمات و اسناد پلاگین بررسی می‌شوند. داده‌ها در گزارش چاپ نمی‌شوند. کپی‌های تست با پایان آزمون جمع می‌شوند.
 
 روی پایلوت، انتشار موتور پیش از نصب از پنل و دو فرمان plugin update انجام می‌شود. بازگشت درجا فقط برای آخرین تغییر سازگار قابل اتکا است. برای بازگرداندن کل مجموعه به نقطهٔ اولیه، میزبان قبلی و پشتیبان هماهنگ لازم‌اند. پیش از هر بازیابی، تغییرات پس از پشتیبان را جداگانه حفظ و بررسی کنید.
 
@@ -151,3 +151,19 @@ Each x-record-mode operation must have a matching method and route in the runtim
 Run `carvanak refs audit` before signing. Every registered record adapter must match a capability in internal/web/packages.json and vice versa. A mandatory Party dependency, unsupported fallback, duplicate or unknown kinds fail validation. Run TestShopAndModuleSelection, TestSignedPartyReferences and the two-shop browser suite with CARVANAK_UI_CHECK=1. The signed integration tests require the ZIP fixtures produced by packaging/check-cli.sh.
 
 The --party browser suite also runs party-create-check.cjs. It checks owner creation with a single submit, an existing person, legal entities, local fallback, replay and conflicting changes. TestSignedPartyReferences injects a link failure and checks rollback before retry.
+
+### ارتقای قرارداد بازبینی‌شدهٔ پلاگین مستقل
+
+قبل از انتشار روی مقصد، پشتیبان مستقل بگیرید و آزمون بالا را روی کپی انجام دهید. فرمان‌های زیر ترتیب اجرای نمونه برای قرارداد قبلی Party هستند. اگر قرارداد فعلی یکسان است از update استفاده کنید.
+
+```sh
+bin/dev/carvanak plugin upgrade packaging/party "$SIGNING_SEED_PATH" "$SITE_DIRECTORY"
+bin/dev/carvanak plugin update packaging/users "$SIGNING_SEED_PATH" "$SITE_DIRECTORY"
+bin/dev/carvanak plugin update packaging/customer "$SIGNING_SEED_PATH" "$SITE_DIRECTORY"
+```
+
+- CLI پس از ساخت، امضا و اجرای آزمایشی، پیش از نوشتن روی مقصد، نیازهای قابلیت اختیاریِ بسته را با عملیات ارائه‌دهندهٔ فعال همان فروشگاه تطبیق می‌دهد. خطای نبود عملیات مانند `post /api/v1/extensions/party/list` انتشار را متوقف می‌کند. در نبود ارائه‌دهنده یا هنگام غیرفعال بودن آن، مصرف‌کننده می‌تواند مستقل کار کند. این کنترل وجود مسیر و متد را می‌سنجد. آزمون رفتاری بسته و پنل همچنان لازم است.
+- برای هر قابلیت، عملیات لازم و نگاشت اثرانگشت SHA-256 قرارداد قبلی به جدید در [سیاست همراه CLI](../cmd/dev/carvanak/contracts.json) بازبینی می‌شوند. اثرانگشت روی بایت‌های دقیق openapi/api.json است. تغییر تأییدشدهٔ سیاست به ساخت مجدد CLI نیاز دارد. بسته خودش اجازهٔ ارتقا صادر نمی‌کند. برای قرارداد ناشناخته ابتدا تفاوت‌ها، مجوزهای تازه و رفتار را بازبینی و آزمون پذیرش اضافه کنید.
+- update تغییر قرارداد مستقل را رد می‌کند. upgrade فقط گذار مصوب با مسیرهای جدید را می‌پذیرد. شرح info می‌تواند عوض شود. مسیرهای قبلی، ساختارهای مشترک، سیاست امنیتی قبلی، ناشر، نسخه، ABI و طرح داده حفظ می‌شوند. تغییر ناسازگار یا مهاجرت داده به برنامهٔ جدا نیاز دارد. انتشار یک تراکنش با کنترل بازبینی است. تکرار همان ZIP بازبینی جدید نمی‌سازد.
+- بعد از هر انتشار اثرانگشت و داده‌ها را پیش از انتشار مصرف‌کنندهٔ بعدی بررسی کنید. در صورت شکست، تا وقتی همان انتشار آخرین تغییر است از rollback موتور با شناسهٔ بسته و بازبینی جاری استفاده کنید. بازگشت نسخه، نوشته‌های جدید داده را پاک نمی‌کند. بازگردانی چند تغییر نیازمند برنامهٔ بازیابی از پشتیبان است.
+- پذیرش با `sh packaging/check-cli.sh` شامل TestUpgradeSite با قرارداد تاریخی 6e6aaae و کلید موقت است. آزمون TestRehearseUpdates روی کپی پشتیبان پایلوت با بازبینی ۵۰، ارتقا، بازگشت و انتشار دوبارهٔ Party و سپس Users و Customer را با کنترل ۲۷ جدول و سلامت SQLite بعد از هر عملیات گذراند.

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"carvanak/internal/platform/sqlite"
 	"carvanak/internal/shared/plugins"
 	"carvanak/internal/web"
@@ -62,7 +63,7 @@ func TestRehearseUpdates(t *testing.T) {
 	must(err)
 	_, err = db.Exec("ATTACH DATABASE ? AS baseline", baseline)
 	must(err)
-	rows, err := db.Query("SELECT name FROM baseline.sqlite_schema WHERE type='table' AND (name GLOB 'customer_*' OR name GLOB 'identity_*' OR name IN ('module_party_events','core_plugin_data','options_shop'))")
+	rows, err := db.Query("SELECT name FROM baseline.sqlite_schema WHERE type='table' AND (name GLOB 'customer_*' OR name GLOB 'identity_*' OR name IN ('module_party_events','module_create_receipts','core_plugin_data','options_shop'))")
 	must(err)
 	var tables []string
 	for rows.Next() {
@@ -102,14 +103,22 @@ func TestRehearseUpdates(t *testing.T) {
 		must(err)
 		verify()
 	}
-	for _, id := range []string{"users", "customer"} {
+	for _, id := range []string{"party", "users", "customer"} {
 		raw := read(filepath.Join(dir, id+".zip"))
 		previous := state.Installed[id]
+		if id == "party" && previous.Digest == plugins.Digest(raw) {
+			continue
+		}
+		prior, err := e.Release(ctx, previous)
+		must(err)
+		_, assets, err := plugins.Verify(raw, pub)
+		must(err)
+		upgrade := id == "party" && prior != nil && !bytes.Equal(prior.Asset(plugins.Spec), assets[plugins.Spec])
 		if !previous.Active || previous.Digest == plugins.Digest(raw) {
 			t.Fatal(id, "requires a different, active predecessor")
 		}
 		for attempt := 0; attempt < 2; attempt++ {
-			must(updateSite(ctx, site, id, raw, pub))
+			must(publishSite(ctx, site, id, raw, pub, upgrade))
 			state, err = e.List(ctx, true)
 			must(err)
 			verify()

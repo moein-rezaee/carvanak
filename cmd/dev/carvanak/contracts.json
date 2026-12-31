@@ -1,0 +1,13 @@
+{
+  "party": {
+    "upgrades": {
+      "ca2661ad700f78946f5f4381bbe1714efd18b5164200c79e91d19eb96b76685c": "a99495d516b2296f6bf9d62adf0cab587640714cd34148acd0a1440b9b75fe97"
+    },
+    "operations": {
+      "/api/v1/extensions/party/create": "post",
+      "/api/v1/extensions/party/read": "post",
+      "/api/v1/extensions/party/update": "put",
+      "/api/v1/extensions/party/list": "post"
+    }
+  }
+}

@@ -24,6 +24,7 @@ carvanak plugin build DIR NEW_DIRECTORY
 carvanak plugin test DIR
 carvanak plugin pack DIR KEY.seed OUT.zip
 carvanak plugin update DIR KEY.seed SITE_DIRECTORY
+carvanak plugin upgrade DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
 carvanak refs audit
 carvanak docs audit MODULE
@@ -82,10 +83,11 @@ func run(ctx context.Context, args []string) error {
 		}
 		return err
 	}
-	arity := map[string]int{"plugin create": 3, "plugin validate": 3, "plugin test": 3, "plugin build": 4, "plugin pack": 5, "plugin update": 5, "docs validate": 3, "docs generate": 3}
+	arity := map[string]int{"plugin create": 3, "plugin validate": 3, "plugin test": 3, "plugin build": 4, "plugin pack": 5, "plugin update": 5, "plugin upgrade": 5, "docs validate": 3, "docs generate": 3}
 	if len(args) != arity[action] {
 		return errors.New(usage)
 	}
+	publishing := action == "plugin update" || action == "plugin upgrade"
 	dir := args[2]
 	if action == "plugin create" {
 		return plugindev.Create(dir)
@@ -97,7 +99,7 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	if action == "plugin validate" || action == "plugin build" || action == "plugin pack" || action == "plugin update" {
+	if action == "plugin validate" || action == "plugin build" || action == "plugin pack" || publishing {
 		if err := auditHost(); err != nil {
 			return err
 		}
@@ -142,7 +144,7 @@ func run(ctx context.Context, args []string) error {
 		return err
 	}
 	var key ed25519.PrivateKey
-	if action == "plugin pack" || action == "plugin update" {
+	if action == "plugin pack" || publishing {
 		key, err = plugindev.Seed(args[3], false)
 	} else {
 		_, key, err = ed25519.GenerateKey(nil)
@@ -157,8 +159,8 @@ func run(ctx context.Context, args []string) error {
 	if err = exercise(ctx, tmp, p, raw, key.Public().(ed25519.PublicKey)); err != nil {
 		return fmt.Errorf("runtime check: %w", err)
 	}
-	if action == "plugin update" {
-		return updateSite(ctx, args[4], p.Package.ID, raw, key.Public().(ed25519.PublicKey))
+	if publishing {
+		return publishSite(ctx, args[4], p.Package.ID, raw, key.Public().(ed25519.PublicKey), action == "plugin upgrade")
 	}
 	if action == "plugin pack" {
 		if err = plugindev.Publish(args[4], raw, key); err != nil {
@@ -286,6 +288,9 @@ func exercise(ctx context.Context, tmp string, project plugindev.Project, raw []
 // Local deployment uses the same filesystem authority as the server CLI.
 // The installed archive must verify under the same publisher before any write.
 func updateSite(ctx context.Context, dir, id string, raw []byte, pub ed25519.PublicKey) error {
+	return publishSite(ctx, dir, id, raw, pub, false)
+}
+func publishSite(ctx context.Context, dir, id string, raw []byte, pub ed25519.PublicKey, upgrade bool) error {
 	db, err := sqlite.OpenPluginStore(filepath.Join(dir, "shop.db"))
 	if err != nil {
 		return err
@@ -303,7 +308,26 @@ func updateSite(ctx context.Context, dir, id string, raw []byte, pub ed25519.Pub
 	if err != nil {
 		return err
 	}
-	current, err := engine.UpdateZIP(ctx, true, id, state.Revision, raw)
+	manifest, files, err := plugins.Verify(raw, pub)
+	if err != nil {
+		return err
+	}
+	if manifest.ID != id {
+		return plugins.ErrConflict
+	}
+	var rules map[string]contractPolicy
+	if err = json.Unmarshal(policyJSON, &rules); err != nil {
+		return err
+	}
+	if err = checkProviders(ctx, engine, state, manifest.Package, files[plugins.Spec], rules); err != nil {
+		return err
+	}
+	var current plugins.Listing
+	if upgrade {
+		current, err = engine.UpgradeZIP(ctx, true, id, state.Revision, raw, rules[id].Upgrades)
+	} else {
+		current, err = engine.UpdateZIP(ctx, true, id, state.Revision, raw)
+	}
 	if err != nil {
 		return err
 	}
