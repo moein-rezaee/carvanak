@@ -78,6 +78,11 @@ func (c pageReader) ReadPage(q customer.Request) (p customer.PageData, err error
 		if v == "" {
 			continue
 		}
+		if k == "name" && (kind == "City" || kind == "Country" || kind == "Province") {
+			from += " AND instr(cv_fold(json_extract(c.data,'$.name')),?)>0"
+			args = append(args, v)
+			continue
+		}
 		switch k {
 		case "search", "customerType", "phone", "code", "nationalId", "economicCode", "firstName", "lastName", "companyName", "email", "title":
 		default:
@@ -112,6 +117,14 @@ func (c pageReader) ReadPage(q customer.Request) (p customer.PageData, err error
 	order := " ORDER BY "
 	if q.Sort != "" {
 		switch q.Sort {
+		case "name":
+			if kind != "City" && kind != "Country" && kind != "Province" {
+				return p, errors.New("invalid geography sort")
+			}
+		case "isoCode":
+			if kind != "Country" {
+				return p, errors.New("invalid geography sort")
+			}
 		case "firstName", "lastName", "companyName", "code", "nationalId", "economicCode", "title":
 		default:
 			return p, errors.New("invalid customer sort")

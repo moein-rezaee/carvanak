@@ -96,6 +96,12 @@ func TestGeographyExtraction(t *testing.T) {
 	if _, e = g.Change("City", "Create", "", row{"name": "Bad", "provinceId": province, "countryId": owner}); e == nil {
 		t.Fatal("mismatched parent accepted")
 	}
+	if _, e = tx.Exec("DELETE FROM customer_countries WHERE id=?", country); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = g.Change("City", "Create", "", row{"name": "Orphan", "provinceId": province, "countryId": country}); e == nil {
+		t.Fatal("orphan province accepted")
+	}
 	if e = tx.Rollback(); e != nil {
 		t.Fatal(e)
 	}

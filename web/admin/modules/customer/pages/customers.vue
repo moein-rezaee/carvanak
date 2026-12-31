@@ -1,5 +1,6 @@
 <script setup>
 import Tabs from "../../../ui/lab/Tabs.vue";
+import GeographyDirectory from "../components/GeographyDirectory.vue";
 import CustomerCategories from "../components/CustomerCategories.vue";
 import ContactList from "../../../ui/ContactList.vue";
 import PartyContactPicker from "../../../ui/PartyContactPicker.vue";
@@ -169,8 +170,9 @@ async function save() {
 }
 </script>
 <template>
-  <Tabs class="customer-directory" direction="rtl" :label="ui.directory" :items="[ui.directoryTab,ui.categoryTab]" v-slot="{index}">
+  <Tabs class="customer-directory" direction="rtl" :label="ui.directory" :items="[ui.directoryTab,ui.categoryTab,ui.geoTab]" v-slot="{index}">
   <CustomerCategories v-if="index===1" :grants="grants"/>
+  <GeographyDirectory v-else-if="index===2" :grants="grants"/>
   <DataTable v-else class="customer-directory" title="فهرست مشتریان" locale="fa" storage-key="customer-directory"
     :columns="columns" :load-page="loader" :action-width="76" :error="error"
     :features="{ actions: canEdit, filters: true, hide: true, pin: true, reorder: true, density: true, persist: true, multiSort: false }"

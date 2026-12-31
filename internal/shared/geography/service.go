@@ -29,6 +29,8 @@ func (f Fault) Error() string                { return f.Detail }
 func invalid(s string) error                 { return Fault{400, s} }
 func text(r map[string]any, k string) string { s, _ := r[k].(string); return s }
 
+var ErrInUse = Fault{400, "Location is in use."}
+
 var parent = map[string]string{"City": "Province", "Province": "Country", "Country": ""}
 var iso = regexp.MustCompile("^[A-Za-z]{2,3}$")
 
@@ -151,6 +153,16 @@ func (s Service[R]) Change(kind, action, id string, in R) (R, error) {
 			if x == nil || kind == "City" && x["countryId"] != r["countryId"] {
 				return nil, invalid("Invalid parent.")
 			}
+			if kind == "City" {
+				// Historical provinces may outlive their country.
+				country, err := s.one("Country", text(r, "countryId"))
+				if err != nil {
+					return nil, err
+				}
+				if country == nil {
+					return nil, invalid("Invalid parent.")
+				}
+			}
 		}
 	}
 	switch kind {
@@ -187,7 +199,7 @@ func (s Service[R]) remove(kind, id string) error {
 		used = len(rows) > 0
 	}
 	if used {
-		return invalid("Location is in use.")
+		return ErrInUse
 	}
 	return s.Store.Delete(kind, id)
 }

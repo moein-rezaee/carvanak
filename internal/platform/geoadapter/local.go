@@ -23,6 +23,9 @@ func translate[T any](v T, e error) (T, error) {
 	var f geography.Fault
 	if errors.As(e, &f) {
 		code := "validation_error"
+		if errors.Is(e, geography.ErrInUse) {
+			code = "location_in_use"
+		}
 		if f.Status == 404 {
 			code = "not_found"
 		}

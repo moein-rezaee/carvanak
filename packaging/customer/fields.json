@@ -152,6 +152,7 @@
     }
   ],
   "Evidence": {
+    "geography": "web/admin/modules/customer/geography-check.cjs",
     "panel": "web/admin/modules/customer/check.cjs",
     "api": "internal/web/customer_test.go",
     "links": "cmd/dev/carvanak/reconcile_test.go",
@@ -485,43 +486,97 @@
     {
       "Entity": "City",
       "Fields": [
-        "code",
-        "country",
+        "name"
+      ],
+      "Owner": "geography",
+      "UI": "++-+-++",
+      "Reason": "Directory name search, sorting and forms",
+      "Test": "geography"
+    },
+    {
+      "Entity": "City",
+      "Fields": [
         "countryId",
-        "isoCode",
-        "name",
-        "province",
         "provinceId"
       ],
       "Owner": "geography",
-      "UI": "??-?---",
-      "Reason": "No dedicated management view yet",
-      "Test": "api"
+      "UI": "++-----",
+      "Reason": "Selected on creation and retained on edit. No raw UUID display.",
+      "Test": "geography"
+    },
+    {
+      "Entity": "City",
+      "Fields": [
+        "country",
+        "isoCode",
+        "province",
+        "code"
+      ],
+      "Owner": "geography",
+      "UI": "---+---",
+      "Reason": "Read-only parent projection. Edit references at their source.",
+      "Test": "geography"
     },
     {
       "Entity": "Country",
       "Fields": [
-        "isoCode",
         "name"
       ],
       "Owner": "geography",
-      "UI": "??-?---",
-      "Reason": "No dedicated management view yet",
-      "Test": "api"
+      "UI": "++-+-++",
+      "Reason": "Directory name search, sorting and forms",
+      "Test": "geography"
+    },
+    {
+      "Entity": "Country",
+      "Fields": [
+        "isoCode"
+      ],
+      "Owner": "geography",
+      "UI": "++-+-+-",
+      "Reason": "Optional local code",
+      "Test": "geography"
     },
     {
       "Entity": "Province",
       "Fields": [
-        "code",
-        "country",
-        "countryId",
-        "isoCode",
         "name"
       ],
       "Owner": "geography",
-      "UI": "??-?---",
-      "Reason": "No dedicated management view yet",
-      "Test": "api"
+      "UI": "++-+-++",
+      "Reason": "Directory name search, sorting and forms",
+      "Test": "geography"
+    },
+    {
+      "Entity": "Province",
+      "Fields": [
+        "code"
+      ],
+      "Owner": "geography",
+      "UI": "++-+-+-",
+      "Reason": "Optional local code",
+      "Test": "geography"
+    },
+    {
+      "Entity": "Province",
+      "Fields": [
+        "countryId"
+      ],
+      "Owner": "geography",
+      "UI": "++-----",
+      "Reason": "Selected on creation and retained on edit. No raw UUID display.",
+      "Test": "geography"
+    },
+    {
+      "Entity": "Province",
+      "Fields": [
+        "country",
+        "isoCode"
+      ],
+      "Owner": "geography",
+      "UI": "---+---",
+      "Reason": "Read-only parent projection. Edit references at their source.",
+      "Test": "geography"
     },
     {
       "Entity": "Address",
@@ -1138,6 +1193,9 @@
     }
   ],
   "Sources": [
+    "web/admin/modules/customer/components/GeographyDirectory.vue",
+    "web/admin/modules/customer/components/LocationTable.vue",
+    "internal/shared/geography/service.go",
     "web/admin/modules/customer/pages/customers.vue",
     "web/admin/modules/customer/components/CustomerCategories.vue",
     "web/admin/modules/customer/categories-check.cjs",

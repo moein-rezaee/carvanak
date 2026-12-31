@@ -159,6 +159,68 @@ func TestCustomerHeadlessIsolation(t *testing.T) {
 	call(a, a.owner, "", "PUT", create+"/"+client.ID, `{"firstName":"سارا","categoryId":null}`, 204)
 	call(a, a.staff, "", "DELETE", endpoint, "", 204)
 	call(a, a.owner, "", "GET", endpoint, "", 404)
+	t.Run("Geography", func(t *testing.T) {
+		const base = "/v1/api/"
+		const countryBody = `{"name":"ایران","isoCode":"IR"}`
+		assign(a.db, list)
+		call(a, a.staff, "", "GET", base+"Country/Paged", "", 403)
+		call(a, a.staff, "", "POST", base+"Country", countryBody, 403)
+		call(a, a.owner, "", "POST", base+"Country", `{"name":"ایران","isoCode":"12"}`, 400)
+		ids := map[string]string{}
+		data := map[string]string{"Country": countryBody}
+		kinds := []string{"Country", "Province", "City"}
+		for _, kind := range kinds {
+			scope := "plugin.customer." + strings.ToLower(kind) + "-"
+			endpoint := base + kind
+			switch kind {
+			case "Province":
+				data[kind] = `{"name":"تهران","code":"01","countryId":"` + ids["Country"] + `"}`
+			case "City":
+				data[kind] = `{"name":"ری","countryId":"` + ids["Country"] + `","provinceId":"` + ids["Province"] + `"}`
+			}
+			assign(a.db, scope+"create")
+			var saved struct{ ID string }
+			decodeID(call(a, a.staff, "", "POST", endpoint, data[kind], 201), &saved)
+			ids[kind] = saved.ID
+			if kind != "Country" {
+				call(b, b.owner, "", "POST", endpoint, data[kind], 400)
+			}
+			path := endpoint + "/" + saved.ID
+			call(b, b.owner, "", "GET", path, "", 404)
+			call(a, a.staff, "", "PUT", path, data[kind], 403)
+			assign(a.db, scope+"update")
+			call(a, a.staff, "", "POST", endpoint, data[kind], 403)
+			call(a, a.staff, "", "PUT", path, data[kind], 204)
+			call(a, a.staff, "", "DELETE", path, "", 403)
+			doc := call(a, a.staff, "", "GET", spec, "", 200)
+			if !strings.Contains(doc, scope+"update") || strings.Contains(doc, scope+"delete") {
+				t.Fatal("unexpected Scalar location access", kind)
+			}
+		}
+		assign(a.db, "plugin.customer.country-getpaged")
+		call(a, a.staff, "", "GET", base+"Country", "", 403)
+		call(a, a.owner, "", "POST", base+"Country", `{"name":"Canada","isoCode":"CA"}`, 201)
+		result := call(a, a.staff, "", "GET", base+"Country/Paged?pageSize=1&sortBy=isoCode&sortDirection=desc", "", 200)
+		if !strings.Contains(result, ids["Country"]) || strings.Contains(result, "Canada") {
+			t.Fatal(result)
+		}
+		result = call(a, a.staff, "", "GET", base+"Country/Paged?name=can", "", 200)
+		if !strings.Contains(result, "Canada") || strings.Contains(result, ids["Country"]) {
+			t.Fatal(result)
+		}
+		call(a, a.staff, "", "GET", base+"Country/Paged?sortBy=unknown", "", 400)
+		for _, kind := range kinds[:2] {
+			assign(a.db, "plugin.customer."+strings.ToLower(kind)+"-delete")
+			if out := call(a, a.staff, "", "DELETE", base+kind+"/"+ids[kind], "", 400); !strings.Contains(out, "location_in_use") {
+				t.Fatal(out)
+			}
+		}
+		for i := len(kinds) - 1; i >= 0; i-- {
+			kind := kinds[i]
+			assign(a.db, "plugin.customer."+strings.ToLower(kind)+"-delete")
+			call(a, a.staff, "", "DELETE", base+kind+"/"+ids[kind], "", 204)
+		}
+	})
 	const missingCategory = "/v1/api/CustomerCategory/11111111-2222-3333-4444-555555555555"
 	assign(a.db, "plugin.customer.category-update")
 	call(a, a.staff, "", "PUT", missingCategory, `{"title":"آزمایشی","code":10}`, 404)

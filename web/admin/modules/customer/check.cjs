@@ -48,6 +48,7 @@ module.exports = async ({browser,base,credentials,dir}) => {
  await p.getByText("رضا رضایی",{exact:true}).first().waitFor({state:"hidden"})
  await p.getByLabel("جست‌وجو در فهرست مشتریان").first().fill("شرکت")
  await p.getByText("شرکت نمونه",{exact:true}).first().waitFor()
+ await require("./geography-check.cjs")(p,dir)
  await require("./categories-check.cjs")(p,dir)
  await require("./forms-check.cjs")(p,dir)
  const roles="/admin/api/modules/accessmanager/roles", path="/v1/api/Customer/Paged"
@@ -72,6 +73,20 @@ module.exports = async ({browser,base,credentials,dir}) => {
   await staff.reload()
   await staff.getByText("آرزو رضایی").first().waitFor()
  }
+ const geo=async()=>staff.getByRole("tab",{name:"جغرافیا",exact:true}).click()
+ await geo()
+ assert.equal(await staff.getByRole("tab",{name:"کشورها"}).count(),0)
+ assert.equal(await staff.getByRole("button",{name:"افزودن استان"}).count(),0)
+ await grant(["plugin.customer.country-getpaged","plugin.customer.province-create"])
+ await geo()
+ await staff.getByRole("tab",{name:"کشورها"}).waitFor()
+ assert.equal(await staff.getByRole("button",{name:"افزودن کشور"}).count(),0)
+ await staff.getByRole("tab",{name:"استان‌ها"}).click()
+ await staff.getByRole("button",{name:"افزودن استان"}).click()
+ await staff.getByText("ابتدا یک کشور ثبت کنید.").waitFor()
+ await staff.getByRole("button",{name:"بستن",exact:true}).click()
+ await staff.getByRole("tab",{name:"شهرها"}).click()
+ assert.equal(await staff.getByRole("button",{name:"افزودن شهر"}).count(),0)
  const directory="/v1/api/CustomerCategory"
  const category=(await (await p.request.get(directory)).json()).find(x=>x.title==="همکاران")
  const linked=await p.request.delete(directory+"/"+category.id,{headers})

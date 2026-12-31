@@ -225,7 +225,7 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 				title = "Validation failed."
 			}
 			message := customerMessage(w, r, f.Status)
-			if f.Code == "category_in_use" || f.Code == "category_missing" {
+			if f.Code == "location_in_use" || f.Code == "category_in_use" || f.Code == "category_missing" {
 				_, message = localizedProblem(registered.messagesFor("customer"), r.Header.Get("Accept-Language"), "error.", f.Code)
 			}
 			writeProblem(w, r, f.Status, f.Code, title, f.Detail, message)
@@ -251,8 +251,8 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 	})
 }
 
-var customerSorts = map[string]string{"Customer": "firstName lastName companyName code nationalId economicCode title", "RealCustomer": "firstName lastName code nationalId title", "LegalCustomer": "companyName title code economicCode"}
-var customerFilters = map[string]string{"Customer": "search customerType phone code nationalId economicCode firstName lastName companyName email", "RealCustomer": "phone code nationalId firstName lastName", "LegalCustomer": "phone code economicCode companyName title"}
+var customerSorts = map[string]string{"Country": "name isoCode", "Province": "name code", "City": "name", "Customer": "firstName lastName companyName code nationalId economicCode title", "RealCustomer": "firstName lastName code nationalId title", "LegalCustomer": "companyName title code economicCode"}
+var customerFilters = map[string]string{"Country": "name", "Province": "name", "City": "name", "Customer": "search customerType phone code nationalId economicCode firstName lastName companyName email", "RealCustomer": "phone code nationalId firstName lastName", "LegalCustomer": "phone code economicCode companyName title"}
 
 func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) bool {
 	var v violations
@@ -334,6 +334,10 @@ func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) 
 			if dir == "" {
 				return invalid("sortDirection", get("sortDirection"))
 			}
+			// Keep the historical insertion order for clients omitting both sort options.
+			if (q.Kind == "City" || q.Kind == "Province" || q.Kind == "Country") && get("sortBy") == "" && get("sortDirection") == "" {
+				q.Sort = ""
+			}
 			q.Desc = dir == "desc"
 			q.Filters = map[string]string{}
 			for _, k := range strings.Fields(customerFilters[q.Kind]) {
@@ -346,7 +350,7 @@ func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) 
 				}
 				q.Filters[k] = x
 				n := 64
-				if strings.HasSuffix(k, "Name") || k == "title" || k == "search" {
+				if k == "name" || strings.HasSuffix(k, "Name") || k == "title" || k == "search" {
 					n = 200
 				}
 				if k != "email" {
