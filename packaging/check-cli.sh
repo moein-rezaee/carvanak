@@ -26,6 +26,10 @@ for src in packaging/customer packaging/users packaging/accessmanager packaging/
   unzip -p "$work/$name.zip" openapi/api.json | cmp - "$work/$name.json"
 done
 # Exercise an independent record-backed package and a compatible behavior update.
+# Previous presentation-free release, same service contract and publisher.
+cp -R packaging/party "$work/party-service"
+node -e 'const fs=require("fs");for(const name of ["manifest","plugin"]){const path=process.argv[1]+"/"+name+".json",m=JSON.parse(fs.readFileSync(path));delete m.export;delete m.menu;delete m.vue;delete m.designSystem;fs.writeFileSync(path,JSON.stringify(m))}' "$work/party-service"
+"$cli" plugin pack "$work/party-service" "$work/test.seed" "$work/party-service.zip"
 cp -R packaging/party "$work/party-next"
 sed 's/next.Name = name(b.OfficialName)/next.Name = name(b.OfficialName); if b.ExpectedVersion >= 2 { next.Name = "v2 " + next.Name }/' packaging/party/main.go > "$work/party-next/main.go"
 "$cli" plugin pack "$work/party-next" "$work/test.seed" "$work/party-next.zip"

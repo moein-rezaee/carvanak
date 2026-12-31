@@ -86,7 +86,13 @@ export function checkManifests(
       if (fs.existsSync(contract)) {
         const plugin = JSON.parse(fs.readFileSync(contract, "utf8"));
         if (plugin.vue && !pages.has(plugin.vue)) {
-          assert.ok(plugin.panelExport && plugin.vue.startsWith(dir) && !plugin.vue.includes(".."), plugin.vue);
+          let symbol = plugin.panelExport;
+          if (!plugin.host) {
+            const manifest = JSON.parse(fs.readFileSync(root + "packaging/" + id + "/manifest.json", "utf8"));
+            assert.equal(manifest.id, id);
+            symbol = manifest.export;
+          }
+          assert.ok(symbol && plugin.vue.startsWith(dir) && !plugin.vue.includes(".."), plugin.vue);
           assert.ok(fs.existsSync(admin + plugin.vue), plugin.vue);
           pages.add(plugin.vue);
         }

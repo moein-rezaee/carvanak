@@ -53,7 +53,10 @@ func TestUpgradeSite(t *testing.T) {
 		must(os.MkdirAll(filepath.Dir(path), 0700))
 		must(os.WriteFile(path, b, 0600))
 	}
-	pkg, err := json.Marshal(manifest.Package)
+	// The release before ListParties had no panel or list grant.
+	previous := manifest.Package
+	previous.Export, previous.Menu = "", nil
+	pkg, err := json.Marshal(previous)
 	must(err)
 	write("manifest.json", pkg)
 	for _, k := range []string{plugins.Backend, plugins.Plan, plugins.Locale} {

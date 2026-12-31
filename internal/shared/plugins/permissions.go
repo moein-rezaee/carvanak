@@ -86,6 +86,20 @@ func indexOperations(p Package, raw []byte, bundled bool) (operations, error) {
 	if p.Access == "delegated" && !delegated {
 		return nil, ErrInvalid
 	}
+	// An optional menu constraint can only narrow existing API grants.
+	if p.Menu != nil && p.Menu.Permission != "" {
+		if !ValidGrant(p.ID, p.Menu.Permission) {
+			return nil, ErrInvalid
+		}
+		for _, methods := range doc.Paths {
+			for _, op := range methods {
+				if op.Permission == p.Menu.Permission {
+					return doc.Paths, nil
+				}
+			}
+		}
+		return nil, ErrInvalid
+	}
 	return doc.Paths, nil
 }
 
@@ -112,6 +126,9 @@ func (v *Release) Permissions() []string {
 
 // Panel access can be narrower than the set of documented operations.
 func (v *Release) PanelVisibleTo(grants []string) bool {
+	if menu := v.Manifest.Menu; menu != nil && menu.Permission != "" && !slices.Contains(grants, menu.Permission) {
+		return false
+	}
 	restricted := false
 	for _, methods := range v.operations {
 		for _, op := range methods {

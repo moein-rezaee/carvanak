@@ -18,6 +18,7 @@ import (
 var builtins embed.FS
 
 type adminPage struct {
+	ReferenceConsumer                                         bool   `json:"-"`
 	Actor, Export, Bundle, Grants                             string `json:"-"`
 	ModuleFa, ModuleEn                                        string `json:"-"`
 	Anchor, Fa, En, GroupFa, GroupEn, Icon, Permission, Needs string

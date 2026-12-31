@@ -241,6 +241,15 @@ func (r registry) pages(req *http.Request) []adminPage {
 		}
 		return result[i].Order < result[j].Order
 	})
+	if !staffAuthorized(req) {
+		seen := map[string]bool{}
+		for i, page := range result {
+			if v := PluginRelease(req.Context(), page.Module); v != nil && v.ReferencePolicy != nil && !seen[page.Module] {
+				result[i].ReferenceConsumer = true
+				seen[page.Module] = true
+			}
+		}
+	}
 	return result
 }
 

@@ -69,17 +69,17 @@ func TestSignedArchive(t *testing.T) {
 }
 
 func TestPanelMenuMetadata(t *testing.T) {
-	p := Package{Headless: true, Access: "delegated", Title: "نمونه", English: "Example", License: "free", Export: "ExamplePanel", Menu: &PanelMenu{"مدیریت مشتریان", "Customer management", "user-round"}}
+	p := Package{Headless: true, Access: "delegated", Title: "نمونه", English: "Example", License: "free", Export: "ExamplePanel", Menu: &PanelMenu{"", "مدیریت مشتریان", "Customer management", "user-round"}}
 	if !ValidMetadata(p) {
 		t.Fatal("valid panel menu rejected")
 	}
-	for _, menu := range []PanelMenu{{"", "Group", "users"}, {"گروه", "Group", "../bad"}, {"گروه", "<bad>", "users"}} {
+	for _, menu := range []PanelMenu{{"", "", "Group", "users"}, {"", "گروه", "Group", "../bad"}, {"", "گروه", "<bad>", "users"}} {
 		p.Menu = &menu
 		if ValidMetadata(p) {
 			t.Fatal("invalid panel menu accepted")
 		}
 	}
-	p.Menu = &PanelMenu{"گروه", "Group", "users"}
+	p.Menu = &PanelMenu{"", "گروه", "Group", "users"}
 	p.Export = ""
 	if ValidMetadata(p) {
 		t.Fatal("menu without panel accepted")

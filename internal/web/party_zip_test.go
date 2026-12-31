@@ -55,7 +55,7 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		if _, err = e.InstallZIP(ctx, true, 0, bad[:len(bad)/2]); err == nil {
 			t.Fatal("accepted invalid archive")
 		}
-		state, err := e.InstallZIP(ctx, true, 0, raw)
+		state, err := e.InstallZIP(ctx, true, 0, file("party-service.zip"))
 		check(err)
 		mux := http.NewServeMux()
 		MountPlugins(mux, e, db)
@@ -87,6 +87,11 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		call("read", `{"id":"users"}`, 400, true)
 		create := `{"id":"` + id + `","kind":"person","officialName":"` + name + `"}`
 		call("create", create, 200, true)
+		state, err = e.UpdateZIP(ctx, true, "party", state.Revision, raw)
+		check(err)
+		if got := call("read", `{"id":"`+id+`"}`, 200, true); !strings.Contains(got, name) {
+			t.Fatal("lost party on panel update")
+		}
 		call("create", create, 200, true)
 		call("create", strings.Replace(create, name, "دیگر", 1), 409, true)
 		call("list", `{}`, 401, false)

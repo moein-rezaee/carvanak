@@ -91,7 +91,8 @@ func TestReuseExistingSources(t *testing.T) {
 }
 
 func TestRecordOperationNeedsRuntimeCheck(t *testing.T) {
-	p, err := Load("../../../packaging/party")
+	t.Chdir("../../..")
+	p, err := Load("packaging/party")
 	if err != nil {
 		t.Fatal(err)
 	}

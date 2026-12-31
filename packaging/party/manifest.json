@@ -11,5 +11,7 @@
   "english": "Party",
   "access": "delegated",
   "license": "free",
-  "headless": true
+  "headless": true,
+  "export": "CarvanakParty",
+  "menu": { "groupFa": "مدیریت مشتریان", "groupEn": "Customer management", "icon": "user-round", "permission": "plugin.party.list" }
 }

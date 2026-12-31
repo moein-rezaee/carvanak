@@ -13,9 +13,10 @@ import (
 )
 
 type PanelMenu struct {
-	GroupFa string `json:"groupFa"`
-	GroupEn string `json:"groupEn"`
-	Icon    string `json:"icon"`
+	Permission string `json:"permission,omitempty"`
+	GroupFa    string `json:"groupFa"`
+	GroupEn    string `json:"groupEn"`
+	Icon       string `json:"icon"`
 }
 type Capabilities struct {
 	Party *PartyCapability `json:"party,omitempty"`

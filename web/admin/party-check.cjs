@@ -105,6 +105,7 @@ module.exports = async ({browser,launch,credentials,dir}) => {
         await call(owner,party+"delete","DELETE",{id:shared,expectedVersion:1},409);
       }
       if(online) assert.equal((await post(party+"read",{id:shared})).officialName,officialName);
+      if(phase==="restored")await require("./modules/party/check.cjs")({owner,staff,call,shared,officialName,role,roles,dir,shop});
       const name=({absent:"مینا",active:"پگاه",disabled:"رها",restored:"نسترن"})[phase];
       await call(owner,users+"/"+member.id,"PATCH",{roleId:role.id,status:"active",name:name+" کریمی",phone},204);
       await call(owner,"/v1/api/RealCustomer/"+customer.id,"PUT",{firstName:name,lastName:"رضایی"},204);
@@ -123,7 +124,7 @@ module.exports = async ({browser,launch,credentials,dir}) => {
         await call(owner,url,"POST",{ids:[],profile:true},400);
         await call(staff,url,"POST",{ids:[id],profile:true},403);
         assert.equal(data.available,online);
-        assert.deepEqual(data.references,phase==="absent"?[]:[{id,partyId:shared,version:1}]);
+        assert.deepEqual(data.references,phase==="absent"?[]:[{id,partyId:shared,version:phase==="restored"&&module==="users"?3:1}]);
         if(!online) await call(owner,url,"PUT",{...change(id),expectedVersion:data.references.length},503);
         for(const method of ["POST","PUT"]) await call(staff,url,method,method==="POST"?{ids:[id]}:change(id),403);
         const spec="/admin/docs/"+module+"/openapi.json";

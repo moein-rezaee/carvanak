@@ -34,6 +34,16 @@ func TestOperationGrants(t *testing.T) {
 	if err != nil || json.Unmarshal(b, &doc) != nil || len(doc.Paths[path]) != 1 || doc.Paths[path]["post"].ID != "Approve" {
 		t.Fatal(string(b), err)
 	}
+	p.Menu = &PanelMenu{Permission: "plugin.sample.missing"}
+	if ValidOperations(p, []byte(spec)) {
+		t.Fatal("undeclared menu permission")
+	}
+	p.Menu.Permission = "plugin.sample.read"
+	v.Manifest.Menu = p.Menu
+	if !ValidOperations(p, []byte(spec)) || v.PanelVisibleTo([]string{"plugin.sample.approve"}) || !v.PanelVisibleTo([]string{"plugin.sample.read"}) {
+		t.Fatal("menu grant")
+	}
+	p.Menu = nil
 	p.Access = "owner"
 	v.operations, err = operationIndex(p, []byte(spec))
 	if err != nil || v.VisibleTo([]string{"plugin.sample.approve"}) || v.Permission(path, "post") != "owner" {
