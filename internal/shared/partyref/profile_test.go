@@ -17,9 +17,9 @@ func (d fakeDirectory) Kind(context.Context, string) (string, error)     { retur
 
 func TestShopAndModuleSelection(t *testing.T) {
 	ctx := t.Context()
-	local := fakeDirectory{Profile{"record", "person", "local", 0}, nil}
+	local := fakeDirectory{Profile{ID: "record", Kind: "person", Name: "local", Version: 0}, nil}
 	for _, shop := range []string{"a", "b"} {
-		shared := fakeDirectory{Profile{"shared", "person", shop, 1}, nil}
+		shared := fakeDirectory{Profile{ID: "shared", Kind: "person", Name: shop, Version: 1}, nil}
 		providers := Providers{Default: shared, Overrides: map[string]Directory{shop: nil}}
 		for _, module := range []string{"a", "b"} {
 			r := Resolver{providers.For(module), []string{"person"}}
@@ -38,7 +38,7 @@ func TestShopAndModuleSelection(t *testing.T) {
 	if err != nil || !got.Degraded || got.Source != Local {
 		t.Fatal(got, err)
 	}
-	r.Directory = fakeDirectory{Profile{"wrong", "person", "other", 1}, nil}
+	r.Directory = fakeDirectory{Profile{ID: "wrong", Kind: "person", Name: "other", Version: 1}, nil}
 	if _, err = r.Resolve(ctx, local, "record", "shared"); !errors.Is(err, Conflict) {
 		t.Fatal(err)
 	}

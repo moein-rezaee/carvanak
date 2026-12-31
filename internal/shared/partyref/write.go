@@ -6,7 +6,21 @@ import (
 	"errors"
 )
 
+// Seed carries only explicitly shared creation data. Never forward a consumer request.
+type Seed struct {
+	FirstName      string `json:"firstName,omitempty"`
+	LastName       string `json:"lastName,omitempty"`
+	BirthDate      string `json:"birthDate,omitempty"`
+	NationalID     string `json:"nationalId,omitempty"`
+	CompanyName    string `json:"companyName,omitempty"`
+	EconomicCode   string `json:"economicCode,omitempty"`
+	OrganizationID string `json:"organizationId,omitempty"`
+	Registration   string `json:"registrationNumber,omitempty"`
+	Incorporated   string `json:"incorporationDate,omitempty"`
+	Email          string `json:"contactEmail,omitempty"`
+}
 type Write struct {
+	Seed                                      Seed
 	Module, Request, Fingerprint, Party, Kind string
 	Owner                                     [32]byte
 	Revision                                  int64

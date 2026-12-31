@@ -14,6 +14,9 @@ type RoleOption struct {
 	Label string `json:"label"`
 }
 type Member struct {
+	FirstName  string `json:"firstName,omitempty"`
+	LastName   string `json:"lastName,omitempty"`
+	JobTitle   string `json:"jobTitle,omitempty"`
 	Restricted bool   `json:"restricted,omitempty"`
 	Thumbnail  []byte `json:"thumbnail,omitempty"`
 	RoleID     string `json:"roleId,omitempty"`

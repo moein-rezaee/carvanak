@@ -1,13 +1,19 @@
 {
   "party": {
     "upgrades": {
-      "ca2661ad700f78946f5f4381bbe1714efd18b5164200c79e91d19eb96b76685c": "a99495d516b2296f6bf9d62adf0cab587640714cd34148acd0a1440b9b75fe97"
+      "ca2661ad700f78946f5f4381bbe1714efd18b5164200c79e91d19eb96b76685c": "1e4e50ae5171ce80209777920d5b99e03962da752ea0391368e19c6f27ef1919",
+      "a99495d516b2296f6bf9d62adf0cab587640714cd34148acd0a1440b9b75fe97": "1e4e50ae5171ce80209777920d5b99e03962da752ea0391368e19c6f27ef1919"
     },
     "operations": {
       "/api/v1/extensions/party/create": "post",
       "/api/v1/extensions/party/read": "post",
       "/api/v1/extensions/party/update": "put",
       "/api/v1/extensions/party/list": "post"
+    },
+    "requiredInputs": {
+      "/api/v1/extensions/party/create": [
+        "profile"
+      ]
     }
   }
 }

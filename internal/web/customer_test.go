@@ -235,3 +235,38 @@ func TestCustomerPolicies(t *testing.T) {
 		}
 	}
 }
+
+func TestCompanyProfileAPI(t *testing.T) {
+	db := customerDB(t)
+	admin := customerHandler(db, CustomerIdentity{Permissions: customerFixturePermissions()})
+	company := `{"companyName":"Acme","organizationId":"12345678901","registrationNumber":"B-42","incorporationDate":"2024-02-29"}`
+	for _, bad := range []string{strings.Replace(company, "2024", "2023", 1), strings.Replace(company, "12345678901", "oops", 1), strings.Replace(company, "B-42", "!", 1)} {
+		if code, _ := requestCustomer(admin, "POST", "LegalCustomer", bad); code != 400 {
+			t.Fatalf("invalid company accepted %d", code)
+		}
+	}
+	code, created := requestCustomer(admin, "POST", "LegalCustomer", company)
+	if code != 201 {
+		t.Fatal(code, created)
+	}
+	id := created.(map[string]any)["id"].(string)
+	if code, _ = requestCustomer(admin, "POST", "LegalCustomer", company); code != 400 {
+		t.Fatal("duplicate", code)
+	}
+	path := "LegalCustomer/" + id
+	code, answer := requestCustomer(admin, "PUT", path, `{"companyName":"Acme Inc"}`)
+	if code != 204 && code != 200 {
+		t.Fatal(code, answer)
+	}
+	code, answer = requestCustomer(admin, "GET", path, "")
+	if code != 200 || answer.(map[string]any)["registrationNumber"] != "B-42" {
+		t.Fatal("legacy update lost company info", code, answer)
+	}
+	other := customerHandler(customerDB(t), CustomerIdentity{Permissions: customerFixturePermissions()})
+	if code, x := requestCustomer(other, "GET", path, ""); code == 200 && x != nil {
+		t.Fatal("cross-shop read")
+	}
+	if code, _ := requestCustomer(other, "POST", "LegalCustomer", company); code != 201 {
+		t.Fatal("tenant uniqueness", code)
+	}
+}

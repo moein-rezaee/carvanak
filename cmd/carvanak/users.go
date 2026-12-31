@@ -3,6 +3,7 @@ package main
 import (
 	"carvanak/internal/identity"
 	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/shared/partyref"
 	"carvanak/internal/users"
 	"carvanak/internal/web"
 	"context"
@@ -167,6 +168,19 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 			web.ModuleProblem(w, r, 400)
 			return
 		}
+		if raw, ok := body["jobTitle"]; ok && (action == "profile" || action == "create") {
+			var title string
+			if len(raw) == 0 || raw[0] != '"' || json.Unmarshal(raw, &title) != nil || !identity.ValidJobTitle(&title) {
+				web.ModuleProblem(w, r, 400)
+				return
+			}
+			if action == "create" {
+				newUser.JobTitle = &title
+			} else {
+				a.JobTitle = &title
+			}
+			delete(body, "jobTitle")
+		}
 		if action == "profile" && body["portrait"] != nil {
 			var photo []byte
 			if body["portrait"][0] != '"' || json.Unmarshal(body["portrait"], &photo) != nil {
@@ -177,6 +191,10 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 			delete(body, "portrait")
 		}
 		removeOnly := a.Portrait != nil && len(*a.Portrait) == 0 && body["name"] == nil && body["phone"] == nil
+		if removeOnly && a.JobTitle != nil {
+			web.ModuleProblem(w, r, 400)
+			return
+		}
 		if removeOnly {
 			delete(fields, "name")
 			delete(fields, "phone")
@@ -223,7 +241,7 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 			err = store.RemovePanelPortrait(r.Context(), a)
 		case plan.Port == "register" && action == "create":
 			newUser.FirstName, newUser.LastName, newUser.Phone, newUser.Email = plan.FirstName, plan.LastName, plan.Phone, plan.Email
-			ctx, proceed := web.PrepareCreation(w, r, store, "users", "person", newUser.FirstName+" "+newUser.LastName, newUser)
+			ctx, proceed := web.PrepareCreation(w, r, store, "users", "person", newUser.FirstName+" "+newUser.LastName, newUser, partyref.Seed{FirstName: newUser.FirstName, LastName: newUser.LastName})
 			if !proceed {
 				return
 			}
@@ -234,7 +252,7 @@ func parseAction(store panelWriter, action string, remote http.HandlerFunc) http
 				web.ModuleProblem(w, r, 400)
 				return
 			}
-			err = store.SaveStaffCard(r.Context(), "owner", identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait})
+			err = store.SaveStaffCard(r.Context(), "owner", identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait, JobTitle: a.JobTitle})
 		case plan.Port == "member."+action && action != "create" && !removeOnly && a.ID != "owner":
 			if action == "profile" {
 				a.Name, a.Phone = plan.Name, plan.Phone

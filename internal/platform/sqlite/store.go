@@ -251,6 +251,9 @@ func migrateModules(db *sql.DB, enabled func(string) bool, steps ...ModuleMigrat
 	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_staff_cards(actor TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL)"); e != nil {
 		return e
 	}
+	if _, e = tx.Exec("CREATE TABLE IF NOT EXISTS identity_staff_profile(actor TEXT PRIMARY KEY REFERENCES identity_staff_cards(actor) ON DELETE CASCADE,first_name TEXT NOT NULL DEFAULT '',last_name TEXT NOT NULL DEFAULT '',job_title TEXT NOT NULL DEFAULT '')"); e != nil {
+		return e
+	}
 	if enabled("reviews") {
 		var present bool
 		if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_info('reviews_entries') WHERE name='staff_reply')").Scan(&present); e != nil {

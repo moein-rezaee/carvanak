@@ -16,6 +16,7 @@ type Use struct {
 	Rules                                                     string
 }
 type scanner struct {
+	typed  bool
 	doc    object
 	uses   []Use
 	active map[string]bool
@@ -76,6 +77,14 @@ func (s *scanner) walk(m object, u Use, depth int) error {
 		}
 		if len(m) == 1 {
 			return nil
+		}
+	}
+	if s.typed && m["$ref"] == nil {
+		if m["type"] == "array" && obj(m["items"]) == nil {
+			return fmt.Errorf("%s %s array has no item schema", u.Operation, u.Path)
+		}
+		if m["type"] == nil && len(obj(m["properties"])) == 0 && len(array(m["oneOf"]))+len(array(m["anyOf"]))+len(array(m["allOf"])) == 0 {
+			return fmt.Errorf("%s %s untyped schema", u.Operation, u.Path)
 		}
 	}
 	if u.Field == "" && depth == 0 && m["type"] != nil && m["type"] != "object" && m["type"] != "array" {
@@ -159,7 +168,13 @@ func (s *scanner) content(v any, u Use) error {
 	return nil
 }
 func Scan(raw []byte) ([]Use, error) {
-	s := scanner{active: map[string]bool{}}
+	return scan(raw, false)
+}
+
+// ScanTyped guards reviewed packages against empty array items and nullable-only schemas.
+func ScanTyped(raw []byte) ([]Use, error) { return scan(raw, true) }
+func scan(raw []byte, typed bool) ([]Use, error) {
+	s := scanner{typed: typed, active: map[string]bool{}}
 	if err := json.Unmarshal(raw, &s.doc); err != nil {
 		return nil, err
 	}

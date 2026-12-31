@@ -9,7 +9,15 @@ import (
 const Shared = "party"
 const Local = "local"
 
+// Basics is the owner-only projection. Credentials, identifiers and private addresses are never joined.
+type Basics struct {
+	FirstName    string `json:"firstName,omitempty"`
+	LastName     string `json:"lastName,omitempty"`
+	CompanyName  string `json:"companyName,omitempty"`
+	ContactEmail string `json:"contactEmail,omitempty"`
+}
 type Profile struct {
+	Basics
 	ID      string `json:"id"`
 	Kind    string `json:"kind"`
 	Name    string `json:"officialName"`

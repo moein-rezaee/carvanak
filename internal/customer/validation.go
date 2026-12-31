@@ -5,6 +5,7 @@ import (
 	"github.com/google/uuid"
 	"regexp"
 	"strings"
+	"time"
 	"unicode/utf16"
 )
 
@@ -63,6 +64,13 @@ func validate(k string, in Row, create bool) error {
 		check("NationalId", "^[0-9]{10}$", "National ID must contain exactly 10 digits.", true)
 	case "LegalCustomer":
 		required("CompanyName", "Company Name")
+		check("OrganizationId", "^[0-9]{11}$", "Organization ID must contain 11 digits.", true)
+		check("RegistrationNumber", "^[0-9A-Za-z-]{1,32}$", "Invalid registration number.", true)
+		if s := value("IncorporationDate"); s != "" {
+			if d, err := time.Parse("2006-01-02", s); err != nil || d.Year() == 0 {
+				v.add("IncorporationDate", "Invalid incorporation date.")
+			}
+		}
 		if strings.TrimSpace(value("CompanyName")) == "" {
 			v.add("CompanyName", "Company name cannot be blank.")
 		}

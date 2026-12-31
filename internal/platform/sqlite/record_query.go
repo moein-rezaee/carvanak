@@ -36,6 +36,36 @@ func (d DB) QueryRecords(ctx context.Context, id string, q plugins.RecordQuery) 
 		if err = rows.Scan(&b); err != nil {
 			return nil, err
 		}
+		// Even releases predating projection cannot list protected record data.
+		if len(q.Projection) == 0 {
+			var doc map[string]json.RawMessage
+			if err = json.Unmarshal(b, &doc); err != nil {
+				return nil, err
+			}
+			if _, ok := doc["_private"]; ok {
+				delete(doc, "_private")
+				b, err = json.Marshal(doc)
+				if err != nil {
+					return nil, err
+				}
+			}
+		}
+		if len(q.Projection) > 0 {
+			var doc map[string]json.RawMessage
+			if err = json.Unmarshal(b, &doc); err != nil {
+				return nil, err
+			}
+			view := map[string]json.RawMessage{}
+			for _, k := range q.Projection {
+				if v, ok := doc[k]; ok {
+					view[k] = v
+				}
+			}
+			b, err = json.Marshal(view)
+			if err != nil {
+				return nil, err
+			}
+		}
 		items = append(items, b)
 	}
 	if err = rows.Err(); err != nil {

@@ -100,7 +100,7 @@ func TestSignedPartyReferences(t *testing.T) {
 		// Fail after the domain row, receipt and Party document have all been staged.
 		key := uuid.NewString()
 		createCompany := func() int {
-			req := httptest.NewRequest("POST", "/v1/api/LegalCustomer", strings.NewReader(`{"companyName":"شرکت آزمایش"}`))
+			req := httptest.NewRequest("POST", "/v1/api/LegalCustomer", strings.NewReader(`{"companyName":"شرکت آزمایش","organizationId":"12345678901","registrationNumber":"2020","incorporationDate":"2020-03-01","email":"office@example.org"}`))
 			req.Header.Set("X-Carvanak", "1")
 			req.Header.Set("Idempotency-Key", key)
 			req.Header.Set("X-Carvanak-Party", "auto")
@@ -124,6 +124,13 @@ func TestSignedPartyReferences(t *testing.T) {
 		check(err)
 		if code := createCompany(); code != 201 {
 			t.Fatal("retry failed", code)
+		}
+		var companyID string
+		check(db.QueryRow("SELECT substr(package_id,7) FROM core_plugin_data WHERE package_id LIKE 'party:%' AND json_extract(CAST(document AS TEXT),'$.kind')='organization'").Scan(&companyID))
+		result, err := e.Invoke(ctx, true, "party", "/api/v1/extensions/party/read", "post", json.RawMessage(`{"id":"`+companyID+`"}`))
+		check(err)
+		if !strings.Contains(string(result), "12345678901") || !strings.Contains(string(result), "office@example.org") {
+			t.Fatal("company fields missing", string(result))
 		}
 		after := counts()
 		for i, n := range before {

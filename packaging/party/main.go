@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"reflect"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -16,11 +17,13 @@ type receipt struct {
 	Version uint64 `json:"version"`
 }
 type party struct {
+	Details *profile `json:"_private,omitempty"`
 	receipt
 	Kind string `json:"kind"`
 	Name string `json:"officialName"`
 }
 type request struct {
+	Owner                  bool
 	Path, Method, RecordID string
 	State                  *party
 	Body                   json.RawMessage
@@ -79,7 +82,7 @@ func execute(q request) response {
 		if !decode(q.Body, &b) || b.Page < 1 || b.Page > 1000000 || b.Size < 1 || b.Size > 50 || utf8.RuneCountInString(b.Search) > 160 || b.Kind != "" && b.Kind != "person" && b.Kind != "organization" || b.Sort != "officialName" && b.Sort != "id" || b.Direction != "asc" && b.Direction != "desc" {
 			return invalid
 		}
-		return response{Query: map[string]any{"searchField": "officialName", "search": strings.TrimSpace(b.Search), "filterField": "kind", "filter": b.Kind, "order": b.Sort, "desc": b.Direction == "desc", "page": b.Page, "size": b.Size}}
+		return response{Query: map[string]any{"searchField": "officialName", "search": strings.TrimSpace(b.Search), "filterField": "kind", "filter": b.Kind, "projection": []string{"id", "version", "officialName", "kind"}, "order": b.Sort, "desc": b.Direction == "desc", "page": b.Page, "size": b.Size}}
 	}
 	old := q.State
 	if q.RecordID == "" || old != nil && (old.ID != q.RecordID || old.Version == 0 || old.Kind != "person" && old.Kind != "organization") {
@@ -113,24 +116,36 @@ func execute(q request) response {
 		if q.Path == "/api/v1/extensions/party/links" {
 			return response{Links: true}
 		}
-		return response{Result: *old}
+		visible := map[string]any{"id": old.ID, "version": old.Version, "kind": old.Kind, "officialName": old.Name}
+		if q.Owner && old.Details != nil {
+			visible["profile"] = old.Details
+		}
+		return response{Result: visible}
 	case "post /api/v1/extensions/party/create":
-		var b struct{ ID, Kind, OfficialName string }
+		var b struct {
+			ID, Kind, OfficialName string
+			Profile                json.RawMessage
+		}
 		if !decode(q.Body, &b) || b.ID != q.RecordID || b.Kind != "person" && b.Kind != "organization" {
 			return invalid
 		}
-		next = party{receipt{b.ID, 1}, b.Kind, name(b.OfficialName)}
+		details, ok := mergeProfile(nil, b.Profile, b.Kind, q.Owner)
+		if !ok {
+			return invalid
+		}
+		next = party{receipt: receipt{b.ID, 1}, Kind: b.Kind, Name: name(b.OfficialName), Details: details}
 		if next.Name == "" {
 			return invalid
 		}
 		if old != nil {
-			if next == *old {
+			if reflect.DeepEqual(next, *old) {
 				return response{Result: old.receipt}
 			}
 			return response{Conflict: true}
 		}
 	case "put /api/v1/extensions/party/update":
 		var b struct {
+			Profile          json.RawMessage
 			ID, OfficialName string
 			ExpectedVersion  uint64
 		}
@@ -141,14 +156,19 @@ func execute(q request) response {
 			return response{Missing: true}
 		}
 		next = *old
+		details, ok := mergeProfile(old.Details, b.Profile, old.Kind, q.Owner)
+		if !ok {
+			return invalid
+		}
+		next.Details = details
 		next.Name = name(b.OfficialName)
 		if b.ExpectedVersion != old.Version {
-			if old.Version-1 == b.ExpectedVersion && old.Name == next.Name {
+			if old.Version-1 == b.ExpectedVersion && old.Name == next.Name && reflect.DeepEqual(old.Details, next.Details) {
 				return response{Result: old.receipt}
 			}
 			return response{Conflict: true}
 		}
-		if next.Name == old.Name {
+		if next.Name == old.Name && reflect.DeepEqual(old.Details, next.Details) {
 			return response{Result: old.receipt}
 		}
 		next.Version++

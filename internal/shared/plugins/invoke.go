@@ -75,6 +75,7 @@ func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, ro
 	request := map[string]any{"path": route, "method": method, "state": data, "body": body}
 	if mode != "" && mode != "query" {
 		request["recordId"] = ref.ID
+		request["owner"] = owner
 	}
 	input, err := json.Marshal(request)
 	if err != nil {
@@ -129,6 +130,16 @@ func (e *Engine) invoke(ctx context.Context, owner bool, grants []string, id, ro
 	if response.State != nil {
 		if method == "get" || mode == "read" {
 			return nil, ErrForbidden
+		}
+		// A release that does not understand protected state must not erase it on rollback.
+		if mode == "write" && revision >= 0 {
+			var prev, next map[string]json.RawMessage
+			if json.Unmarshal(data, &prev) != nil || json.Unmarshal(response.State, &next) != nil {
+				return nil, ErrInvalid
+			}
+			if prev["_private"] != nil && next["_private"] == nil {
+				return nil, ErrConflict
+			}
 		}
 		if err = db.ReplacePluginDocument(ctx, document, l.Revision, revision, response.State); err != nil {
 			return nil, err

@@ -18,6 +18,9 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 		r["customerType"] = 1
 		if !create {
 			delete(r, "companyName")
+			for _, k := range []string{"organizationId", "registrationNumber", "incorporationDate", "economicCode"} {
+				delete(r, k)
+			}
 			delete(r, "title")
 		}
 	} else {
@@ -34,7 +37,12 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 			r["normalized"] = in["normalized"]
 		}
 	} else {
-		in.trim("companyName economicCode")
+		in.trim("companyName economicCode organizationId registrationNumber incorporationDate")
+		for _, key := range []string{"organizationId", "registrationNumber", "incorporationDate"} {
+			if v, ok := in[key]; ok {
+				r[key] = v
+			}
+		}
 		in["firstName"] = in["companyName"]
 	}
 	all, e := repo.Find("Customer", "", "")
@@ -47,6 +55,9 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 		}
 		if real && in.Text("nationalId") != "" && in.Text("nationalId") == x.Text("nationalId") {
 			return nil, bad("duplicate_real_customer_national_id", fmt.Sprintf("A real customer with NationalId '%s' already exists.", in.Text("nationalId")))
+		}
+		if !real && in.Text("organizationId") != "" && in.Text("organizationId") == x.Text("organizationId") {
+			return nil, bad("validation_error", "Organization identifier is already registered.")
 		}
 		if !real && in.Text("economicCode") != "" && strings.EqualFold(x.Text("economicCode"), in.Text("economicCode")) {
 			return nil, bad("duplicate_legal_customer_economic_code", fmt.Sprintf("A legal customer with EconomicCode '%s' already exists.", in.Text("economicCode")))

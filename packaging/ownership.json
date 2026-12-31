@@ -98,7 +98,8 @@
             "Party.size",
             "Party.sort",
             "Party.total",
-            "Party.version"
+            "Party.version",
+            "Party._private"
           ]
         }
       ]
@@ -114,19 +115,18 @@
         "users",
         "customer"
       ],
-      "Planned": [
-        "Party.firstName",
-        "Party.lastName",
-        "Party.birthDate",
-        "Party.companyName"
-      ],
+      "Planned": [],
       "Bindings": [
         {
           "Package": "party",
           "Current": "party",
           "Fields": [
             "Party.kind",
-            "Party.officialName"
+            "Party.officialName",
+            "Party.birthDate",
+            "Party.companyName",
+            "Party.firstName",
+            "Party.lastName"
           ]
         },
         {
@@ -137,7 +137,10 @@
             "Link.officialName",
             "Reconciliation.kind",
             "Reconciliation.officialName",
-            "Reconciliation.partyKind"
+            "Reconciliation.partyKind",
+            "Link.companyName",
+            "Link.firstName",
+            "Link.lastName"
           ]
         },
         {
@@ -174,7 +177,10 @@
             "Link.officialName",
             "Reconciliation.kind",
             "Reconciliation.officialName",
-            "Reconciliation.partyKind"
+            "Reconciliation.partyKind",
+            "Link.companyName",
+            "Link.firstName",
+            "Link.lastName"
           ]
         }
       ]
@@ -189,13 +195,7 @@
         "party",
         "customer"
       ],
-      "Planned": [
-        "Party.nationalId",
-        "Party.organizationId",
-        "Party.registrationNumber",
-        "Party.incorporationDate",
-        "Party.economicCode"
-      ],
+      "Planned": [],
       "Bindings": [
         {
           "Package": "customer",
@@ -206,7 +206,27 @@
             "LegalCustomer.economicCode",
             "Me.economicCode",
             "Me.nationalId",
-            "RealCustomer.nationalId"
+            "RealCustomer.nationalId",
+            "Customer.incorporationDate",
+            "Customer.organizationId",
+            "Customer.registrationNumber",
+            "LegalCustomer.incorporationDate",
+            "LegalCustomer.organizationId",
+            "LegalCustomer.registrationNumber",
+            "Me.incorporationDate",
+            "Me.organizationId",
+            "Me.registrationNumber"
+          ]
+        },
+        {
+          "Package": "party",
+          "Current": "party",
+          "Fields": [
+            "Party.economicCode",
+            "Party.incorporationDate",
+            "Party.nationalId",
+            "Party.organizationId",
+            "Party.registrationNumber"
           ]
         }
       ]
@@ -222,13 +242,7 @@
         "users",
         "customer"
       ],
-      "Planned": [
-        "Party.contactEmail",
-        "Party.phones",
-        "Party.primaryPhoneId",
-        "Party.addresses",
-        "Party.primaryAddressId"
-      ],
+      "Planned": [],
       "Bindings": [
         {
           "Package": "customer",
@@ -246,6 +260,35 @@
           "Fields": [
             "Member.phone"
           ]
+        },
+        {
+          "Package": "customer",
+          "Current": "partyref",
+          "Fields": [
+            "Link.contactEmail"
+          ]
+        },
+        {
+          "Package": "users",
+          "Current": "partyref",
+          "Fields": [
+            "Link.contactEmail"
+          ]
+        },
+        {
+          "Package": "party",
+          "Current": "party",
+          "Fields": [
+            "Party.address",
+            "Party.addresses",
+            "Party.contactEmail",
+            "Party.number",
+            "Party.phones",
+            "Party.postalCode",
+            "Party.primaryAddressId",
+            "Party.primaryPhoneId",
+            "Party.profile"
+          ]
         }
       ]
     },
@@ -260,10 +303,16 @@
         "users",
         "customer"
       ],
-      "Planned": [
-        "Party.portrait"
-      ],
-      "Bindings": []
+      "Planned": [],
+      "Bindings": [
+        {
+          "Package": "party",
+          "Current": "party",
+          "Fields": [
+            "Party.portrait"
+          ]
+        }
+      ]
     },
     {
       "Domain": "panel.profile",
@@ -274,9 +323,7 @@
       "Consumers": [
         "users"
       ],
-      "Planned": [
-        "Users.jobTitle"
-      ],
+      "Planned": [],
       "Bindings": [
         {
           "Package": "users",
@@ -284,7 +331,8 @@
           "Fields": [
             "Member.name",
             "Member.portrait",
-            "Member.thumbnail"
+            "Member.thumbnail",
+            "Member.jobTitle"
           ]
         }
       ]
@@ -580,7 +628,38 @@
             "RealCustomer.phoneNumber",
             "RealCustomer.phones",
             "RealCustomer.postalCode",
-            "RealCustomer.province"
+            "RealCustomer.province",
+            "Customer.address",
+            "Customer.customerId",
+            "Customer.description",
+            "Customer.isMain",
+            "Customer.isPrimary",
+            "Customer.latitude",
+            "Customer.longitude",
+            "Customer.number",
+            "Customer.postalCode",
+            "Customer.type",
+            "LegalCustomer.address",
+            "LegalCustomer.customerId",
+            "LegalCustomer.description",
+            "LegalCustomer.isMain",
+            "LegalCustomer.isPrimary",
+            "LegalCustomer.latitude",
+            "LegalCustomer.longitude",
+            "LegalCustomer.number",
+            "LegalCustomer.postalCode",
+            "LegalCustomer.type",
+            "Me.isPrimary",
+            "Me.number",
+            "Me.type",
+            "RealCustomer.customerId",
+            "RealCustomer.description",
+            "RealCustomer.isMain",
+            "RealCustomer.isPrimary",
+            "RealCustomer.latitude",
+            "RealCustomer.longitude",
+            "RealCustomer.number",
+            "RealCustomer.type"
           ]
         }
       ]
@@ -640,7 +719,25 @@
             "Province.pageSize",
             "Province.sortBy",
             "Province.sortDirection",
-            "Province.totalCount"
+            "Province.totalCount",
+            "Address.code",
+            "Address.country",
+            "Address.isoCode",
+            "Customer.city",
+            "Customer.country",
+            "Customer.isoCode",
+            "Customer.name",
+            "Customer.province",
+            "LegalCustomer.city",
+            "LegalCustomer.country",
+            "LegalCustomer.isoCode",
+            "LegalCustomer.name",
+            "LegalCustomer.province",
+            "Me.country",
+            "Me.isoCode",
+            "RealCustomer.country",
+            "RealCustomer.isoCode",
+            "RealCustomer.name"
           ]
         }
       ]

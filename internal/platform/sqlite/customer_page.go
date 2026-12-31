@@ -190,7 +190,25 @@ func (r customerRecords) profileQuery() string {
 }
 
 func (r customerRecords) Profile(ctx context.Context, id string) (partyref.Profile, error) {
-	return recordProfile(r.tx.QueryRowContext(ctx, r.profileQuery()+` WHERE id=?`, id))
+	p, err := recordProfile(r.tx.QueryRowContext(ctx, r.profileQuery()+` WHERE id=?`, id))
+	if err != nil {
+		return p, err
+	}
+	var raw []byte
+	if err = r.tx.QueryRowContext(ctx, "SELECT data FROM customer_customers WHERE id=?", id).Scan(&raw); err != nil {
+		return p, err
+	}
+	var data struct{ FirstName, LastName, Email, CompanyName string }
+	if err = json.Unmarshal(raw, &data); err != nil {
+		return p, err
+	}
+	if p.Kind == "person" {
+		p.FirstName, p.LastName = data.FirstName, data.LastName
+	} else {
+		p.CompanyName = data.CompanyName
+	}
+	p.ContactEmail = data.Email
+	return p, nil
 }
 
 func (r customerRecords) installOutbox() error {

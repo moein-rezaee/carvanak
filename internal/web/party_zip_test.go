@@ -161,7 +161,21 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		if _, err = e.InvokeStaff(ctx, []string{"plugin.party.read"}, "party", root+"update", "put", json.RawMessage(edit)); !errors.Is(err, plugins.ErrForbidden) {
 			t.Fatal(err)
 		}
+		edit = strings.TrimSuffix(edit, "}") + `,"profile":{"firstName":"Test","contactEmail":"private@example.org","nationalId":"1234567890"}}`
+		if _, err = e.InvokeStaff(ctx, []string{"plugin.party.update"}, "party", root+"update", "put", json.RawMessage(edit)); !errors.Is(err, plugins.ErrInvalid) {
+			t.Fatal("staff changed owner profile", err)
+		}
 		call("update", edit, 200, true)
+		for action, body := range map[string]string{"list": "{}", "read": read} {
+			view, err := e.InvokeStaff(ctx, []string{"plugin.party." + action}, "party", root+action, "post", json.RawMessage(body))
+			check(err)
+			if strings.Contains(string(view), "private") || strings.Contains(string(view), "1234567890") {
+				t.Fatal("private fields leaked", action)
+			}
+		}
+		if !strings.Contains(call("read", read, 200, true), "private@example.org") {
+			t.Fatal("missing owner fields")
+		}
 		call("update", strings.Replace(edit, "جدید", "قدیمی", 1), 409, true)
 		before := call("read", read, 200, true)
 		if !strings.Contains(before, name+" جدید") {
@@ -172,10 +186,10 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		if call("read", read, 200, true) != before {
 			t.Fatal("update lost record")
 		}
-		changed := strings.Replace(strings.Replace(edit, ":1}", ":2}", 1), "جدید", "تازه", 1)
+		changed := `{"id":"` + id + `","officialName":"` + name + ` تازه","expectedVersion":2}`
 		call("update", changed, 200, true)
 		after := call("read", read, 200, true)
-		if !strings.Contains(after, "v2 "+name) {
+		if !strings.Contains(after, "private@example.org") || !strings.Contains(after, "v2 "+name) {
 			t.Fatal(after)
 		}
 		for _, a := range []string{"disable", "uninstall"} {
@@ -200,7 +214,7 @@ func TestSignedPartyLifecycle(t *testing.T) {
 		}
 		got, err := e.InvokeStaff(ctx, []string{"plugin.party.read"}, "party", root+"read", "post", json.RawMessage(read))
 		check(err)
-		if strings.TrimSpace(after) != string(got) {
+		if call("read", read, 200, true) != after || strings.Contains(string(got), "private@example.org") || !strings.Contains(string(got), "v2 "+name) {
 			t.Fatalf("reinstall %s %s", after, got)
 		}
 	}

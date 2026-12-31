@@ -53,7 +53,7 @@ func TestOperationGrants(t *testing.T) {
 
 func TestOnlyPinnedForwardContractUpdate(t *testing.T) {
 	old, current, other := []byte("previous"), []byte("current"), []byte("other")
-	r := Runtime{previous: map[string]string{"sample": Digest(old)}, contracts: map[string][]byte{"sample": current}}
+	r := Runtime{previous: map[string][]string{"sample": {Digest(old)}}, contracts: map[string][]byte{"sample": current}}
 	if !r.compatibleSpec("sample", old, current) || r.compatibleSpec("sample", current, old) || r.compatibleSpec("sample", other, current) || r.compatibleSpec("sample", old, other) || r.compatibleSpec("different", old, current) {
 		t.Fatal("unexpected contract transition")
 	}

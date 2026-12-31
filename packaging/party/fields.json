@@ -14,6 +14,21 @@
       "Path": "packaging/party/main.go",
       "Name": "party",
       "Entity": "Party"
+    },
+    {
+      "Path": "packaging/party/profile.go",
+      "Name": "profile",
+      "Entity": "Party"
+    },
+    {
+      "Path": "packaging/party/profile.go",
+      "Name": "phone",
+      "Entity": "Party"
+    },
+    {
+      "Path": "packaging/party/profile.go",
+      "Name": "address",
+      "Entity": "Party"
     }
   ],
   "Evidence": {
@@ -97,6 +112,44 @@
       "Owner": "party",
       "UI": "-------",
       "Reason": "Lookup, mutation receipt or paging",
+      "Test": "api"
+    },
+    {
+      "Entity": "Party",
+      "Fields": [
+        "_private"
+      ],
+      "Owner": "party",
+      "UI": "-------",
+      "Reason": "Protected storage envelope",
+      "Test": "api"
+    },
+    {
+      "Entity": "Party",
+      "Fields": [
+        "address",
+        "addresses",
+        "birthDate",
+        "companyName",
+        "contactEmail",
+        "economicCode",
+        "firstName",
+        "incorporationDate",
+        "lastName",
+        "nationalId",
+        "number",
+        "organizationId",
+        "phones",
+        "portrait",
+        "postalCode",
+        "primaryAddressId",
+        "primaryPhoneId",
+        "profile",
+        "registrationNumber"
+      ],
+      "Owner": "party",
+      "UI": "???----",
+      "Reason": "Backend available, panel review scheduled",
       "Test": "api"
     }
   ],

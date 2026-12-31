@@ -107,11 +107,11 @@ func (d DB) SaveRole(c context.Context, v identity.Role, remove bool, prior *ide
 }
 
 func (d DB) UpdateMembership(c context.Context, m identity.Member) error {
-	return d.saveMember(c, m, nil, "", "")
+	return d.saveMember(c, m, nil, identity.StaffCard{})
 }
 
 func (d DB) SaveMemberWithCredential(c context.Context, m identity.Member, o identity.Owner) error {
-	return d.saveMember(c, m, &o, "", "")
+	return d.saveMember(c, m, &o, identity.StaffCard{})
 }
 
 func replaceCredential(c context.Context, tx *sql.Tx, id string, o identity.Owner) error {
@@ -133,11 +133,12 @@ func (d DB) ReplaceStaffCredential(c context.Context, id string, o identity.Owne
 	return commitMemberChange(c, tx, id)
 }
 
-func (d DB) CreateColleague(c context.Context, m identity.Member, o identity.Owner, name, phone string) error {
-	return d.saveMember(c, m, &o, name, phone)
+func (d DB) CreateColleague(c context.Context, m identity.Member, o identity.Owner, card identity.StaffCard) error {
+	return d.saveMember(c, m, &o, card)
 }
 
-func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, name, phone string) error {
+func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, card identity.StaffCard) error {
+	name := card.Name
 	tx, e := d.BeginTx(c, nil)
 	if e != nil {
 		return e
@@ -169,7 +170,7 @@ func (d DB) saveMember(c context.Context, m identity.Member, o *identity.Owner, 
 		} else if m.Role == identity.UnassignedRole {
 			return identity.Invalid
 		}
-		if _, e = tx.ExecContext(c, "INSERT INTO identity_staff_cards(actor,name,phone) VALUES(?,?,?)", m.ID, name, phone); e != nil {
+		if e = writeCard(c, tx, m.ID, card); e != nil {
 			return e
 		}
 	}
@@ -270,7 +271,7 @@ func (d DB) RecordAccess(c context.Context, v identity.Event) error {
 }
 
 func (d DB) StaffCard(ctx context.Context, id string) (v identity.StaffCard, e error) {
-	e = d.QueryRowContext(ctx, "SELECT name,phone,(SELECT jpeg FROM identity_portraits WHERE actor=?1) FROM identity_staff_cards WHERE actor=?1", id).Scan(&v.Name, &v.Phone, &v.Portrait)
+	e = d.QueryRowContext(ctx, "SELECT name,phone,(SELECT jpeg FROM identity_portraits WHERE actor=?1),coalesce(first_name,''),coalesce(last_name,''),job_title FROM identity_staff_cards LEFT JOIN identity_staff_profile USING(actor) WHERE actor=?1", id).Scan(&v.Name, &v.Phone, &v.Portrait, &v.FirstName, &v.LastName, &v.JobTitle)
 	if errors.Is(e, sql.ErrNoRows) {
 		e = nil
 	}
@@ -373,7 +374,7 @@ func (d DB) ApplyStaffAction(ctx context.Context, a identity.StaffAction, secret
 	}
 	switch a.Action {
 	case "profile":
-		e = writeCard(ctx, tx, a.ID, identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait})
+		e = writeCard(ctx, tx, a.ID, identity.StaffCard{Name: a.Name, Phone: a.Phone, Portrait: a.Portrait, JobTitle: a.JobTitle})
 		if e == nil && a.NextStatus != "" {
 			_, e = tx.ExecContext(ctx, "UPDATE identity_members SET active=? WHERE id=?", a.NextStatus == "active", a.ID)
 			if e == nil {
@@ -428,7 +429,15 @@ func writeCard(ctx context.Context, tx *sql.Tx, id string, v identity.StaffCard)
 	if e != nil {
 		return e
 	}
-	return nil
+	if !identity.ValidJobTitle(v.JobTitle) {
+		return identity.Invalid
+	}
+	if v.FirstName != "" || v.LastName != "" {
+		_, e = tx.ExecContext(ctx, "INSERT INTO identity_staff_profile(actor,first_name,last_name,job_title) VALUES(?,?,?,coalesce(?,''))", id, v.FirstName, v.LastName, v.JobTitle)
+	} else if v.JobTitle != nil {
+		_, e = tx.ExecContext(ctx, "INSERT INTO identity_staff_profile(actor,job_title) VALUES(?,?) ON CONFLICT(actor) DO UPDATE SET job_title=excluded.job_title", id, *v.JobTitle)
+	}
+	return e
 }
 
 // RemovePanelPortrait leaves profile fields and sessions untouched.

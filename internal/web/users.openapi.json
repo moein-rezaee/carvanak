@@ -61,6 +61,21 @@
           "roleId": {
             "type": "string",
             "format": "uuid"
+          },
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Panel job title only. Does not assign a role or grant any permissions."
+          },
+          "firstName": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Local registration value if available. Not inferred from the current display name."
+          },
+          "lastName": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Local registration value if available. Not inferred from the current display name."
           }
         },
         "required": [
@@ -116,6 +131,11 @@
             "minLength": 12,
             "maxLength": 256,
             "description": "At least 12 characters, at most 256 UTF-8 bytes. Enter the same value twice."
+          },
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Panel job title only. Does not assign a role or grant any permissions."
           }
         },
         "required": [
@@ -169,6 +189,11 @@
                   "disabled"
                 ],
                 "description": "Optional opposite status for approved staff only. Reactivation retains the assigned role. Status changes revoke sessions atomically with the profile update."
+              },
+              "jobTitle": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "Panel job title only. Does not assign a role or grant any permissions."
               }
             },
             "required": [
@@ -196,6 +221,11 @@
                 "type": "string",
                 "format": "byte",
                 "description": "Square JPEG up to 320px and 128 KiB. Omit to keep, empty string to remove."
+              },
+              "jobTitle": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "Panel job title only. Does not assign a role or grant any permissions."
               }
             },
             "required": [
@@ -630,22 +660,22 @@
                   "rows": [
                     {
                       "id": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
-                      "name": "سارا پارسایی",
+                      "name": "Sara Parsaei",
                       "email": "sara@example.org",
                       "phone": "09123456789",
-                      "role": "اپراتور",
+                      "role": "Operator",
                       "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
                       "status": "active"
                     }
                   ],
                   "roles": [
-                    "اپراتور"
+                    "Operator"
                   ],
                   "total": 1,
                   "assignable": [
                     {
                       "value": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
-                      "label": "اپراتور"
+                      "label": "Operator"
                     }
                   ]
                 }
@@ -794,8 +824,8 @@
                 "$ref": "#/components/schemas/CreateMember"
               },
               "example": {
-                "firstName": "سارا",
-                "lastName": "پارسایی",
+                "firstName": "Sara",
+                "lastName": "Parsaei",
                 "email": "sara@example.org",
                 "phone": "09123456789",
                 "nextRole": "b73351ea-3a4b-44fa-9f48-ba00312110ad",
@@ -862,10 +892,10 @@
                 },
                 "example": {
                   "id": "4c48cfa7-87a9-4be7-9c73-4e16bd8a9b12",
-                  "name": "سارا پارسایی",
+                  "name": "Sara Parsaei",
                   "email": "sara@example.org",
                   "phone": "09123456789",
-                  "role": "اپراتور",
+                  "role": "Operator",
                   "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
                   "status": "active"
                 }
@@ -939,7 +969,7 @@
               "example": {
                 "roleId": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3",
                 "status": "active",
-                "name": "سارا پارسایی",
+                "name": "Sara Parsaei",
                 "phone": "09123456789"
               }
             }
@@ -994,7 +1024,7 @@
                 },
                 "example": [
                   {
-                    "label": "اپراتور",
+                    "label": "Operator",
                     "value": "28090394-5aa8-4894-b4b0-72c8fdb1b5b3"
                   }
                 ]

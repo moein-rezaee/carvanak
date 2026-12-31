@@ -111,7 +111,7 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 		}
 		order += ", "
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT id,name,email,phone,role,status,roleID,(SELECT jpeg FROM identity_portraits WHERE actor=id)"+from+order+"email,id LIMIT ? OFFSET ?", append(args, q.Size, (q.Page-1)*q.Size)...)
+	rows, err := tx.QueryContext(ctx, "SELECT id,name,email,phone,role,status,roleID,coalesce((SELECT first_name FROM identity_staff_profile WHERE actor=id),''),coalesce((SELECT last_name FROM identity_staff_profile WHERE actor=id),''),coalesce((SELECT job_title FROM identity_staff_profile WHERE actor=id),''),(SELECT jpeg FROM identity_portraits WHERE actor=id)"+from+order+"email,id LIMIT ? OFFSET ?", append(args, q.Size, (q.Page-1)*q.Size)...)
 	if err != nil {
 		return out, err
 	}
@@ -119,7 +119,7 @@ func (d DB) ListMembers(ctx context.Context, q users.Query) (users.Page, error) 
 	for rows.Next() {
 		var m users.Member
 		var raw []byte
-		if err = rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Role, &m.Status, &m.RoleID, &raw); err != nil {
+		if err = rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Role, &m.Status, &m.RoleID, &m.FirstName, &m.LastName, &m.JobTitle, &raw); err != nil {
 			return out, err
 		}
 		m.Thumbnail = directoryThumbnail(raw)
@@ -170,7 +170,15 @@ func (r memberRecords) profileQuery() string {
 }
 
 func (r memberRecords) Profile(ctx context.Context, id string) (partyref.Profile, error) {
-	return recordProfile(r.tx.QueryRowContext(ctx, r.profileQuery()+` WHERE m.id=?`, id))
+	p, err := recordProfile(r.tx.QueryRowContext(ctx, r.profileQuery()+` WHERE m.id=?`, id))
+	if err != nil {
+		return p, err
+	}
+	err = r.tx.QueryRowContext(ctx, "SELECT first_name,last_name FROM identity_staff_profile WHERE actor=?", id).Scan(&p.FirstName, &p.LastName)
+	if err == sql.ErrNoRows {
+		err = nil
+	}
+	return p, err
 }
 
 func (r memberRecords) installOutbox() error {

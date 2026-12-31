@@ -40,3 +40,47 @@ func TestOwnership(t *testing.T) {
 		t.Fatal("wrong record")
 	}
 }
+
+func TestPrivateProfile(t *testing.T) {
+	const id = "12345678-1234-4234-8234-0123456789ab"
+	const num = `{"id":"` + id + `","number":"+989111111111"}`
+	const addr = `{"id":"` + id + `","address":"Example","postalCode":"1234567890"}`
+	const contact = `{"firstName":"Sara","birthDate":"2000-02-29","contactEmail":"s@example.org","phones":[` + num + `],"addresses":[` + addr + `],"primaryPhoneId":"` + id + `","primaryAddressId":"` + id + `"}`
+	req := request{Owner: true, Method: "post", Path: "/api/v1/extensions/party/create", RecordID: id}
+	create := func(kind, profile string) response {
+		req.Body = json.RawMessage(`{"id":"` + id + `","kind":"` + kind + `","officialName":"Example","profile":` + profile + `}`)
+		return execute(req)
+	}
+	for _, raw := range []string{`{"organizationId":"12345678901"}`, `{"postalCode":"123"}`, `{"contactEmail":"not-an-email"}`, `{"nationalId":"1"}`, `{"birthDate":"2025-02-29"}`, `{"phones":[` + num + `]}`, `{"addresses":[` + addr + `]}`, `{"phones":[` + num + `,` + num + `],"primaryPhoneId":"` + id + `"}`, `{"addresses":[],"primaryAddressId":"` + id + `"}`, `{"role":"owner"}`} {
+		if !create("person", raw).Invalid {
+			t.Fatal(raw)
+		}
+	}
+	if !create("organization", contact).Invalid {
+		t.Fatal("mixed types")
+	}
+	req.Owner = false
+	if !create("person", contact).Invalid {
+		t.Fatal("grant escalation")
+	}
+	req.Owner = true
+	old := create("person", contact).State
+	if old == nil || old.Details.PrimaryPhone != id {
+		t.Fatal(old)
+	}
+	req.State = old
+	if create("person", contact).Result != old.receipt {
+		t.Fatal("retry")
+	}
+	req.Method = "put"
+	req.Path = "/api/v1/extensions/party/update"
+	req.Body = json.RawMessage(`{"id":"` + id + `","officialName":"Example","expectedVersion":1,"profile":{"contactEmail":null}}`)
+	next := execute(req).State
+	if next == nil || next.Version != 2 || next.Details.Email != "" || next.Details.PrimaryPhone != id || old.Details.Email == "" {
+		t.Fatal("partial update")
+	}
+	req.State = next
+	if execute(req).Result != next.receipt {
+		t.Fatal("idempotence")
+	}
+}

@@ -22,7 +22,7 @@ type createConfig struct {
 type createConfigKey struct{}
 
 // PrepareCreation binds the original authorized request to a retry-safe local transaction.
-func PrepareCreation(w http.ResponseWriter, r *http.Request, store any, module, kind, name string, payload any) (context.Context, bool) {
+func PrepareCreation(w http.ResponseWriter, r *http.Request, store any, module, kind, name string, payload any, seed partyref.Seed) (context.Context, bool) {
 	ctx := r.Context()
 	request := r.Header.Get("Idempotency-Key")
 	choice := r.Header.Get("X-Carvanak-Party")
@@ -53,7 +53,7 @@ func PrepareCreation(w http.ResponseWriter, r *http.Request, store any, module, 
 	if json.NewEncoder(mac).Encode([]any{module, kind, choice, request, payload}) != nil {
 		return fail(400)
 	}
-	plan := partyref.Write{Module: module, Kind: kind, Owner: sha256.Sum256([]byte(cookie.Value)), Revision: cfg.revision, Request: request, Fingerprint: hex.EncodeToString(mac.Sum(nil))}
+	plan := partyref.Write{Seed: seed, Module: module, Kind: kind, Owner: sha256.Sum256([]byte(cookie.Value)), Revision: cfg.revision, Request: request, Fingerprint: hex.EncodeToString(mac.Sum(nil))}
 	id, err := db.CreationReceipt(ctx, plan)
 	if errors.Is(err, partyref.Conflict) {
 		return fail(409)

@@ -14,8 +14,9 @@ import (
 var policyJSON []byte
 
 type contractPolicy struct {
-	Upgrades   map[string]string
-	Operations map[string]string
+	RequiredInputs map[string][]string
+	Upgrades       map[string]string
+	Operations     map[string]string
 }
 
 func checkProviders(ctx context.Context, e *plugins.Engine, state plugins.Listing, target plugins.Package, spec []byte, rules map[string]contractPolicy) error {
@@ -62,6 +63,23 @@ func checkOperations(id string, spec []byte, rule contractPolicy) error {
 	for path, method := range rule.Operations {
 		if len(doc.Paths[path][method]) == 0 {
 			return fmt.Errorf("%w: %s lacks %s %s, upgrade provider first", plugins.ErrConflict, id, method, path)
+		}
+	}
+	for path, names := range rule.RequiredInputs {
+		var op struct {
+			RequestBody struct {
+				Content map[string]struct {
+					Schema struct{ Properties map[string]json.RawMessage }
+				}
+			}
+		}
+		if json.Unmarshal(doc.Paths[path][rule.Operations[path]], &op) != nil {
+			return fmt.Errorf("%w: missing input on %s", plugins.ErrConflict, path)
+		}
+		for _, name := range names {
+			if len(op.RequestBody.Content["application/json"].Schema.Properties[name]) == 0 {
+				return fmt.Errorf("%w: %s lacks %s input on %s, upgrade provider first", plugins.ErrConflict, id, name, path)
+			}
 		}
 	}
 	return nil

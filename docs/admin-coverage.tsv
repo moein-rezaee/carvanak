@@ -1,4 +1,8 @@
 module	operation	surface	permission
+accessmanager	GET /admin/api/modules/accessmanager/roles	dedicated	owner
+accessmanager	POST /admin/api/modules/accessmanager/roles	dedicated	owner
+accessmanager	PUT /admin/api/modules/accessmanager/roles/{id}	dedicated	owner
+accessmanager	DELETE /admin/api/modules/accessmanager/roles/{id}	dedicated	owner
 basket	GET /v1/api/Basket/Paged	operations	basket.read
 basket	GET /v1/api/Basket/{id}	operations	basket.read
 basket	GET /v1/api/Me/Basket	shopper	-
@@ -335,16 +339,16 @@ ticketing	POST /v1/api/tickets/upload	operations	ticketing.write
 ticketing	GET /v1/api/tickets/download	operations	ticketing.read
 ticketing	POST /v1/api/my-tickets/upload	shopper	-
 ticketing	GET /v1/api/my-tickets/download	shopper	-
-users	GET /admin/api/modules/users/members	dedicated	owner
-users	POST /admin/api/modules/users/members	dedicated	owner
-users	GET /admin/api/modules/users/members/{id}	dedicated	owner
-users	PATCH /admin/api/modules/users/members/{id}	dedicated	owner
+users	GET /admin/api/modules/users/members	dedicated	plugin.users.read
+users	POST /admin/api/modules/users/members	dedicated	plugin.users.create
+users	GET /admin/api/modules/users/members/{id}	dedicated	plugin.users.read
+users	PATCH /admin/api/modules/users/members/{id}	dedicated	plugin.users.profile
 users	GET /admin/api/modules/users/assignable-roles	dedicated	owner
-users	POST /admin/api/modules/users/members/{id}/approve	dedicated	owner
-users	POST /admin/api/modules/users/members/{id}/suspend	dedicated	owner
-users	POST /admin/api/modules/users/members/{id}/activate	dedicated	owner
-users	POST /admin/api/modules/users/members/{id}/role	dedicated	owner
-users	POST /admin/api/modules/users/members/{id}/password	dedicated	owner
+users	POST /admin/api/modules/users/members/{id}/approve	dedicated	plugin.users.approve
+users	POST /admin/api/modules/users/members/{id}/suspend	dedicated	plugin.users.suspend
+users	POST /admin/api/modules/users/members/{id}/activate	dedicated	plugin.users.activate
+users	POST /admin/api/modules/users/members/{id}/role	dedicated	plugin.users.assign-role
+users	POST /admin/api/modules/users/members/{id}/password	dedicated	plugin.users.reset-password
 wishlist	GET /checkout/api/wishlist	shopper	-
 wishlist	PUT /checkout/api/wishlist/{id}	shopper	-
 wishlist	DELETE /checkout/api/wishlist/{id}	shopper	-

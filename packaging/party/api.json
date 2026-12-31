@@ -3,7 +3,7 @@
   "info": {
     "title": "Party",
     "version": "1.0.0",
-    "description": "شناسهٔ UUIDv4 را یک بار در فراخواننده تولید کنید. برای تکرار ایجاد همان شناسه را بفرستید. تغییر نام به آخرین نسخه نیاز دارد. نوع شخص ثابت است. فهرست مجوز مستقل دارد. بررسی ارجاع و حذف فقط برای مالک فروشگاه است. پیوند به شخص مجوز ورود ایجاد نمی‌کند."
+    "description": "Shop-scoped people and organizations. Only the owner can read or change private profile fields. List results never include profile data. Linking a record grants no sign-in rights."
   },
   "security": [
     {
@@ -94,6 +94,136 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 160
+                  },
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "firstName": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "nullable": true
+                      },
+                      "nationalId": {
+                        "type": "string",
+                        "pattern": "^[0-9]{10}$",
+                        "nullable": true
+                      },
+                      "birthDate": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                      },
+                      "companyName": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "type": "string",
+                        "pattern": "^[0-9]{11}$",
+                        "nullable": true
+                      },
+                      "registrationNumber": {
+                        "type": "string",
+                        "pattern": "^[0-9A-Za-z-]{1,32}$",
+                        "nullable": true
+                      },
+                      "incorporationDate": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                      },
+                      "economicCode": {
+                        "type": "string",
+                        "pattern": "^[0-9A-Za-z-]{5,20}$",
+                        "nullable": true
+                      },
+                      "contactEmail": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254,
+                        "nullable": true
+                      },
+                      "portrait": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                        "description": "Shop-local media reference, not a URL.",
+                        "nullable": true
+                      },
+                      "phones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                            },
+                            "number": {
+                              "type": "string",
+                              "pattern": "^[+]?[0-9]{6,16}$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "number"
+                          ]
+                        },
+                        "maxItems": 20,
+                        "nullable": true
+                      },
+                      "primaryPhoneId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                        "nullable": true
+                      },
+                      "addresses": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                            },
+                            "address": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "postalCode": {
+                              "type": "string",
+                              "pattern": "^[0-9]{10}$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "address"
+                          ]
+                        },
+                        "maxItems": 20,
+                        "nullable": true
+                      },
+                      "primaryAddressId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                        "nullable": true
+                      }
+                    },
+                    "description": "Owner only. Individual fields apply to person, registered company fields to organization. Use one primary ID per nonempty collection. Arrays replace whole collections. Null clears an optional property."
                   }
                 },
                 "required": [
@@ -105,7 +235,7 @@
               "example": {
                 "id": "12345678-1234-4234-8234-0123456789ab",
                 "kind": "person",
-                "officialName": "مینا رضایی"
+                "officialName": "Mina Rezaei"
               }
             }
           }
@@ -124,7 +254,7 @@
             "in": "header"
           }
         ],
-        "description": "ایجاد شخص حقیقی یا حقوقی. شناسهٔ تکراری با اطلاعات متفاوت موجب تعارض می‌شود. مجوز لازم plugin.party.create"
+        "description": "Create a person or organization. Reuse the UUID for retries. Different data conflicts."
       }
     },
     "/api/v1/extensions/party/read": {
@@ -163,6 +293,121 @@
                     "version": {
                       "type": "integer",
                       "minimum": 1
+                    },
+                    "profile": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "firstName": {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        "nationalId": {
+                          "type": "string",
+                          "pattern": "^[0-9]{10}$"
+                        },
+                        "birthDate": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "companyName": {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        "organizationId": {
+                          "type": "string",
+                          "pattern": "^[0-9]{11}$"
+                        },
+                        "registrationNumber": {
+                          "type": "string",
+                          "pattern": "^[0-9A-Za-z-]{1,32}$"
+                        },
+                        "incorporationDate": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "economicCode": {
+                          "type": "string",
+                          "pattern": "^[0-9A-Za-z-]{5,20}$"
+                        },
+                        "contactEmail": {
+                          "type": "string",
+                          "format": "email",
+                          "maxLength": 254
+                        },
+                        "portrait": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                          "description": "Shop-local media reference, not a URL."
+                        },
+                        "phones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                              },
+                              "number": {
+                                "type": "string",
+                                "pattern": "^[+]?[0-9]{6,16}$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number"
+                            ]
+                          },
+                          "maxItems": 20
+                        },
+                        "primaryPhoneId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                        },
+                        "addresses": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                              },
+                              "address": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "postalCode": {
+                                "type": "string",
+                                "pattern": "^[0-9]{10}$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "address"
+                            ]
+                          },
+                          "maxItems": 20
+                        },
+                        "primaryAddressId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                        }
+                      },
+                      "description": "Owner only. Individual fields apply to person, registered company fields to organization. Use one primary ID per nonempty collection. Arrays replace whole collections. Null clears an optional property."
                     }
                   },
                   "required": [
@@ -175,8 +420,13 @@
                 "example": {
                   "id": "12345678-1234-4234-8234-0123456789ab",
                   "kind": "person",
-                  "officialName": "مینا رضایی",
-                  "version": 1
+                  "officialName": "Mina Rezaei",
+                  "version": 1,
+                  "profile": {
+                    "firstName": "Mina",
+                    "lastName": "Rezaei",
+                    "contactEmail": "mina@example.org"
+                  }
                 }
               }
             }
@@ -240,7 +490,7 @@
             "in": "header"
           }
         ],
-        "description": "مشخصات رسمی یک شخص در فروشگاه جاری. در صورت نبود پرونده پاسخ 404 است. مجوز لازم plugin.party.read"
+        "description": "Read one record. Only the owner receives profile data."
       }
     },
     "/api/v1/extensions/party/update": {
@@ -323,6 +573,136 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 160
+                  },
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "firstName": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "nullable": true
+                      },
+                      "nationalId": {
+                        "type": "string",
+                        "pattern": "^[0-9]{10}$",
+                        "nullable": true
+                      },
+                      "birthDate": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                      },
+                      "companyName": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "type": "string",
+                        "pattern": "^[0-9]{11}$",
+                        "nullable": true
+                      },
+                      "registrationNumber": {
+                        "type": "string",
+                        "pattern": "^[0-9A-Za-z-]{1,32}$",
+                        "nullable": true
+                      },
+                      "incorporationDate": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                      },
+                      "economicCode": {
+                        "type": "string",
+                        "pattern": "^[0-9A-Za-z-]{5,20}$",
+                        "nullable": true
+                      },
+                      "contactEmail": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254,
+                        "nullable": true
+                      },
+                      "portrait": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                        "description": "Shop-local media reference, not a URL.",
+                        "nullable": true
+                      },
+                      "phones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                            },
+                            "number": {
+                              "type": "string",
+                              "pattern": "^[+]?[0-9]{6,16}$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "number"
+                          ]
+                        },
+                        "maxItems": 20,
+                        "nullable": true
+                      },
+                      "primaryPhoneId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                        "nullable": true
+                      },
+                      "addresses": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                            },
+                            "address": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "postalCode": {
+                              "type": "string",
+                              "pattern": "^[0-9]{10}$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "address"
+                          ]
+                        },
+                        "maxItems": 20,
+                        "nullable": true
+                      },
+                      "primaryAddressId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                        "nullable": true
+                      }
+                    },
+                    "description": "Owner only. Individual fields apply to person, registered company fields to organization. Use one primary ID per nonempty collection. Arrays replace whole collections. Null clears an optional property."
                   }
                 },
                 "required": [
@@ -334,7 +714,7 @@
               "example": {
                 "id": "12345678-1234-4234-8234-0123456789ab",
                 "expectedVersion": 1,
-                "officialName": "مینا احمدی"
+                "officialName": "Mina Ahmadi"
               }
             }
           }
@@ -353,7 +733,7 @@
             "in": "header"
           }
         ],
-        "description": "اصلاح نام رسمی. در تعارض نسخه با پاسخ 409 پرونده را دوباره بخوانید. مجوز لازم plugin.party.update"
+        "description": "Update the official name and optional profile using the current version. Omitted values are preserved."
       }
     },
     "/api/v1/extensions/party/list": {
@@ -433,7 +813,7 @@
                     {
                       "id": "12345678-1234-4234-8234-0123456789ab",
                       "kind": "person",
-                      "officialName": "مینا رضایی",
+                      "officialName": "Mina Rezaei",
                       "version": 1
                     }
                   ],
@@ -515,7 +895,7 @@
                 }
               },
               "example": {
-                "search": "مینا",
+                "search": "Mina",
                 "kind": "person",
                 "page": 1,
                 "size": 20
@@ -537,7 +917,7 @@
             "in": "header"
           }
         ],
-        "description": "جست‌وجوی بخشی از نام رسمی در فروشگاه جاری. ترتیب پایدار با شناسه برای نام‌های یکسان. صفحه از یک شروع می‌شود."
+        "description": "Search official names and filter by kind. Pages start at one."
       }
     },
     "/api/v1/extensions/party/links": {
@@ -637,7 +1017,7 @@
             "in": "header"
           }
         ],
-        "description": "فقط مالک. تعداد پیوندهای جاری از جمله پیوندهای ماژول غیرفعال، بدون افشای جزئیات حساب‌ها."
+        "description": "Owner only. Count active references including disabled consumers."
       }
     },
     "/api/v1/extensions/party/delete": {
@@ -742,7 +1122,7 @@
             "in": "header"
           }
         ],
-        "description": "فقط مالک. نسخهٔ قدیمی یا پیوند موجود خطای ۴۰۹ دارد. مشخصات حذف می‌شوند و شناسه برای جلوگیری از انتساب مجدد رزرو می‌ماند. تکرار حذف خطای ۴۰۴ دارد."
+        "description": "Owner only. Linked records and stale versions conflict. Deleted IDs cannot be reused."
       }
     }
   },

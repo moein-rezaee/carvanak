@@ -4,6 +4,7 @@
 
 |ماژول|صفحات مدیریت|نیاز مستقیم|عملیات مستند|
 |---|---|---|---|
+|[مدیریت دسترسی](../docs/modules/accessmanager.md) (accessmanager)|[نقش‌ها و دسترسی‌ها](../web/admin/modules/accessmanager/pages/accessmanager.vue)|identity|4|
 |[سبد خرید](../docs/modules/basket.md) (basket)|[سبدهای خرید](../web/admin/pages/baskets.ts)|order|15|
 |[کاتالوگ](../docs/modules/catalog.md) (catalog)|[طبقه‌بندی](../web/admin/pages/taxonomy.ts)، [کالاها](../web/admin/pages/products.ts)، [موجودی و قیمت‌گذاری](../web/admin/pages/inventory.ts)|identity|57|
 |[محتوا و مجله](../docs/modules/content.md) (content)|[محتوا و مجله](../web/admin/pages/content.ts)|catalog، media|4|

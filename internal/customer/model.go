@@ -112,15 +112,21 @@ func Phone(s string) string {
 var fields = map[string]string{
 	"Country": "id name isoCode", "Province": "id name code", "City": "id name", "CustomerCategory": "id title code",
 	"Phone": "id customerId number isPrimary description type", "Address": "id customerId title isMain address postalCode description latitude longitude",
-	"Customer":      "id firstName lastName companyName customerType title code birthDate nationalId economicCode email",
+	"Customer":      "id firstName lastName companyName organizationId registrationNumber incorporationDate customerType title code birthDate nationalId economicCode email",
 	"RealCustomer":  "id firstName lastName title code birthDate nationalId email",
-	"LegalCustomer": "id title companyName code economicCode email"}
+	"LegalCustomer": "id title companyName organizationId registrationNumber incorporationDate code economicCode email"}
 
 func dto(repo Repository, k string, r Row) (Row, error) {
 	if r == nil {
 		return nil, nil
 	}
 	d := r.pick(fields[k])
+	// Keep legacy JSON unchanged for rows predating company identifiers.
+	for _, key := range []string{"organizationId", "registrationNumber", "incorporationDate"} {
+		if _, ok := r[key]; !ok {
+			delete(d, key)
+		}
+	}
 	var e error
 	switch k {
 	case "Address", "City", "Province":

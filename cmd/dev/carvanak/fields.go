@@ -22,6 +22,9 @@ func inventory(p plugindev.Project) ([]fieldcoverage.Use, error) {
 			return nil, err
 		}
 	}
+	if p.FieldCoverage {
+		return fieldcoverage.ScanTyped(raw)
+	}
 	return fieldcoverage.Scan(raw)
 }
 func fields(p plugindev.Project, mode string, out io.Writer) error {

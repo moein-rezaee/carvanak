@@ -24,7 +24,7 @@ type Runtime struct {
 	store     ArchiveStore
 	public    ed25519.PublicKey
 	legacy    map[string]string
-	previous  map[string]string
+	previous  map[string][]string
 	contracts map[string][]byte
 	ports     map[string][]string
 	mu        sync.Mutex
@@ -52,16 +52,16 @@ func (e *Engine) Trust(key []byte, spec map[string][]byte) error {
 	return nil
 }
 
-// AllowPreviousContract permits only the explicitly reviewed predecessor of
+// AllowPreviousContract permits only explicitly reviewed predecessors of
 // a bundled contract. Its own signed operations still bound all permissions.
 func (e *Engine) AllowPreviousContract(id, digest string) {
 	if e.runtime.previous == nil {
-		e.runtime.previous = map[string]string{}
+		e.runtime.previous = map[string][]string{}
 	}
-	e.runtime.previous[id] = digest
+	e.runtime.previous[id] = append(e.runtime.previous[id], digest)
 }
 func (r *Runtime) compatibleSpec(id string, old, next []byte) bool {
-	return bytes.Equal(old, next) || (r.previous[id] == Digest(old) && bytes.Equal(next, r.contracts[id]))
+	return bytes.Equal(old, next) || (slices.Contains(r.previous[id], Digest(old)) && bytes.Equal(next, r.contracts[id]))
 }
 
 // AllowLegacyOwner pins the exact previous owner-only document during migration.
@@ -389,8 +389,8 @@ func (e *Engine) updateZIP(ctx context.Context, owner bool, id string, revision 
 	return e.change(ctx, true, Command{ID: id, Version: item.Version, Revision: revision, Action: "update"}, raw, &next.Manifest.Package)
 }
 
-// Permit new paths only. Existing operations, schemas and global security must
-// stay identical. Only the informational description may change alongside them.
+// Exact digest approval is also required. Only new routes and optional root
+// JSON properties are additive. Compare all existing constraints and grants.
 func additiveContract(from, to []byte) bool {
 	parse := func(b []byte) (map[string]any, map[string]any) {
 		var doc map[string]any
@@ -408,13 +408,62 @@ func additiveContract(from, to []byte) bool {
 	}
 	a, old := parse(from)
 	b, next := parse(to)
-	if len(old) == 0 || len(next) <= len(old) || !reflect.DeepEqual(a, b) {
+	if len(old) == 0 || len(next) < len(old) || !reflect.DeepEqual(a, b) {
 		return false
 	}
+	added := len(next) > len(old)
 	for path, op := range old {
+		methods := objectMap(op)
+		for method, entry := range methods {
+			if !slices.Contains([]string{"post", "get", "put", "patch", "delete"}, method) {
+				continue
+			}
+			before, after := objectMap(entry), objectMap(objectMap(next[path])[method])
+			delete(before, "description")
+			delete(after, "description")
+			if optionalFields(before["requestBody"], after["requestBody"]) {
+				added = true
+			}
+			for status, res := range objectMap(before["responses"]) {
+				if strings.HasPrefix(status, "2") && optionalFields(res, objectMap(after["responses"])[status]) {
+					added = true
+				}
+			}
+		}
 		if !reflect.DeepEqual(op, next[path]) {
 			return false
 		}
 	}
-	return true
+	return added
+}
+
+func objectMap(v any) map[string]any { m, _ := v.(map[string]any); return m }
+
+func optionalFields(old, next any) bool {
+	root := func(v any) map[string]any {
+		media := objectMap(objectMap(objectMap(v)["content"])["application/json"])
+		delete(media, "example")
+		return objectMap(media["schema"])
+	}
+	a, b := root(old), root(next)
+	if a["type"] != "object" || b["type"] != "object" {
+		return false
+	}
+	before, after := objectMap(a["properties"]), objectMap(b["properties"])
+	if before == nil || after == nil {
+		return false
+	}
+	required, _ := b["required"].([]any)
+	added := false
+	for name, value := range after {
+		if _, exists := before[name]; exists {
+			continue
+		}
+		if len(objectMap(value)) == 0 || slices.Contains(required, any(name)) {
+			continue
+		}
+		delete(after, name)
+		added = true
+	}
+	return added
 }

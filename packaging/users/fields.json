@@ -83,6 +83,11 @@
       "Path": "internal/identity/team.go",
       "Name": "Member",
       "Entity": "Member"
+    },
+    {
+      "Path": "internal/shared/partyref/profile.go",
+      "Name": "Basics",
+      "Entity": "Link"
     }
   ],
   "Evidence": {
@@ -345,6 +350,29 @@
       "UI": "++++-++",
       "Reason": "Read only during edit",
       "Test": "panel"
+    },
+    {
+      "Entity": "Link",
+      "Fields": [
+        "companyName",
+        "contactEmail",
+        "firstName",
+        "lastName"
+      ],
+      "Owner": "partyref",
+      "UI": "--?----",
+      "Reason": "Owner-only projection of the effective profile",
+      "Test": "links"
+    },
+    {
+      "Entity": "Member",
+      "Fields": [
+        "jobTitle"
+      ],
+      "Owner": "IAM",
+      "UI": "???----",
+      "Reason": "Backend available, panel review scheduled",
+      "Test": "api"
     }
   ],
   "Sources": [

@@ -90,7 +90,15 @@ func TestLiveIAMPackages(t *testing.T) {
 				check(err)
 			}
 			if id == "users" {
-				call("PATCH", path+"/owner", `{"name":"Moein Test","phone":"09121234567"}`, 204)
+				if prefix == "" {
+					call("PATCH", path+"/owner", `{"name":"Moein Test","phone":"09121234567","jobTitle":"Operations"}`, 204)
+					call("PATCH", path+"/owner", `{"name":"Bad","phone":"09121234567","jobTitle":"bad\nvalue"}`, 400)
+				} else {
+					call("PATCH", path+"/owner", `{"name":"Moein Test","phone":"09121234567"}`, 204)
+				}
+				if got := call("GET", path+"/owner", "", 200); !strings.Contains(got, `"jobTitle":"Operations"`) {
+					t.Fatal("missing job title", got)
+				}
 			} else {
 				call("POST", path, `{"name":"Operator","scopes":["plugin.users.read"]}`, 204)
 			}

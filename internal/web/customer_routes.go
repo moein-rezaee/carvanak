@@ -166,12 +166,14 @@ var customerBodies = map[string]map[string]string{
 		"code":  "long",
 	},
 	"CreateLegalCustomer": {
+		"organizationId": "string?", "registrationNumber": "string?", "incorporationDate": "string?",
 		"companyName":  "string",
 		"economicCode": "string?",
 		"email":        "string?",
 		"categoryId":   "Guid?",
 	},
 	"UpdateLegalCustomer": {
+		"organizationId": "string?", "registrationNumber": "string?", "incorporationDate": "string?",
 		"companyName":  "string",
 		"economicCode": "string?",
 		"email":        "string?",

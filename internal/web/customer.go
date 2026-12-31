@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"carvanak/internal/customer"
+	"carvanak/internal/shared/partyref"
 	"context"
 	"encoding/json"
 	"github.com/google/uuid"
@@ -174,7 +175,20 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 			if q.Kind == "LegalCustomer" {
 				kind, name = "organization", q.Input.Text("companyName")
 			}
-			ctx, proceed := PrepareCreation(w, r, managed.Store, "customer", kind, name, q.Input)
+			seed := partyref.Seed{Email: strings.TrimSpace(q.Input.Text("email"))}
+			if kind == "organization" {
+				seed.CompanyName = name
+				seed.OrganizationID = q.Input.Text("organizationId")
+				seed.Registration = q.Input.Text("registrationNumber")
+				seed.Incorporated = q.Input.Text("incorporationDate")
+				seed.EconomicCode = strings.TrimSpace(q.Input.Text("economicCode"))
+			} else {
+				seed.FirstName = strings.TrimSpace(q.Input.Text("firstName"))
+				seed.LastName = strings.TrimSpace(q.Input.Text("lastName"))
+				seed.NationalID = q.Input.Text("nationalId")
+				seed.BirthDate, _, _ = strings.Cut(q.Input.Text("birthDate"), "T")
+			}
+			ctx, proceed := PrepareCreation(w, r, managed.Store, "customer", kind, name, q.Input, seed)
 			if !proceed {
 				return
 			}

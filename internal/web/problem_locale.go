@@ -73,7 +73,6 @@ func localizeExamples(raw []byte, c *i18n.Catalog) ([]byte, error) {
 			return nil, fmt.Errorf("missing problem translation %q", code)
 		}
 		example["title"], example["detail"], example["messageFa"] = title, detail, detail
-		response["description"] = detail
 	}
 	return json.Marshal(doc)
 }

@@ -43,7 +43,11 @@ func (l Local) Prepare(ctx context.Context, plan partyref.Write, choice, name st
 	if directory.Permission(path, "post") == "" {
 		return plan, partyref.Unavailable
 	}
-	input, _ := json.Marshal(map[string]any{"method": "post", "path": path, "recordId": plan.Party, "state": nil, "body": map[string]string{"id": plan.Party, "kind": plan.Kind, "officialName": name}})
+	body := map[string]any{"id": plan.Party, "kind": plan.Kind, "officialName": name}
+	if plan.Seed != (partyref.Seed{}) {
+		body["profile"] = plan.Seed
+	}
+	input, _ := json.Marshal(map[string]any{"owner": true, "method": "post", "path": path, "recordId": plan.Party, "state": nil, "body": body})
 	raw, err := directory.Run(ctx, input)
 	var response struct {
 		State   json.RawMessage

@@ -29,6 +29,13 @@ func (l Local) Profile(ctx context.Context, id string) (partyref.Profile, error)
 	if err != nil || json.Unmarshal(raw, &ref) != nil || ref.ID != id || ref.Version < 1 || (ref.Kind != "person" && ref.Kind != "organization") {
 		return partyref.Profile{}, partyref.Unavailable
 	}
+	var ext struct {
+		Profile partyref.Basics `json:"profile"`
+	}
+	if json.Unmarshal(raw, &ext) != nil {
+		return partyref.Profile{}, partyref.Unavailable
+	}
+	ref.Basics = ext.Profile
 	return ref, nil
 }
 

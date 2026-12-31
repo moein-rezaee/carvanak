@@ -95,3 +95,15 @@ func TestNoBodyAndPrivateFields(t *testing.T) {
 		t.Fatal("missing write accepted")
 	}
 }
+
+func TestTypedInventory(t *testing.T) {
+	for _, schema := range []string{`{"type":"array","items":{}}`, `{"nullable":true}`, `{"type":"array"}`} {
+		raw := []byte(`{"paths":{"/":{"get":{"operationId":"list","responses":{"200":{"content":{"application/json":{"schema":` + schema + `}}}}}}}}`)
+		if _, err := Scan(raw); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ScanTyped(raw); err == nil {
+			t.Fatal(schema)
+		}
+	}
+}

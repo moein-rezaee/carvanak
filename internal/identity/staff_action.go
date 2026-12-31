@@ -11,8 +11,18 @@ import (
 	"github.com/google/uuid"
 )
 
+func ValidJobTitle(title *string) bool {
+	if title == nil {
+		return true
+	}
+	return strings.TrimSpace(*title) == *title && utf8.RuneCountInString(*title) <= 100 && strings.IndexFunc(*title, func(r rune) bool {
+		return unicode.IsControl(r) || r == utf8.RuneError || unicode.Is(unicode.Cf, r) && r != 0x200c
+	}) < 0
+}
+
 type StaffAction struct {
-	Actor                          string `json:"-"` // Authenticated principal, never a request field.
+	JobTitle                       *string `json:"jobTitle,omitempty"`
+	Actor                          string  `json:"-"` // Authenticated principal, never a request field.
 	Portrait                       *[]byte
 	ID, Action, Status, NextStatus string
 	RoleID, NextRole               string

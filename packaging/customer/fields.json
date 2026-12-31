@@ -144,6 +144,11 @@
       "Keys": [
         "normalized"
       ]
+    },
+    {
+      "Path": "internal/shared/partyref/profile.go",
+      "Name": "Basics",
+      "Entity": "Link"
     }
   ],
   "Evidence": {
@@ -832,6 +837,149 @@
       "UI": "---+--+",
       "Reason": "Fallback directory phone",
       "Test": "panel"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "code",
+        "country",
+        "isoCode"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Nested contact details pending panel review",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "address",
+        "city",
+        "country",
+        "customerId",
+        "description",
+        "isMain",
+        "isPrimary",
+        "isoCode",
+        "latitude",
+        "longitude",
+        "name",
+        "number",
+        "postalCode",
+        "province",
+        "type"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Nested contact details pending panel review",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "incorporationDate",
+        "organizationId",
+        "registrationNumber"
+      ],
+      "Owner": "customer",
+      "UI": "???----",
+      "Reason": "Backend available, panel review scheduled",
+      "Test": "api"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "address",
+        "city",
+        "country",
+        "customerId",
+        "description",
+        "isMain",
+        "isPrimary",
+        "isoCode",
+        "latitude",
+        "longitude",
+        "name",
+        "number",
+        "postalCode",
+        "province",
+        "type"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Nested contact details pending panel review",
+      "Test": "api"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "incorporationDate",
+        "organizationId",
+        "registrationNumber"
+      ],
+      "Owner": "customer",
+      "UI": "???----",
+      "Reason": "Backend available, panel review scheduled",
+      "Test": "api"
+    },
+    {
+      "Entity": "Link",
+      "Fields": [
+        "companyName",
+        "contactEmail",
+        "firstName",
+        "lastName"
+      ],
+      "Owner": "partyref",
+      "UI": "--?----",
+      "Reason": "Owner-only projection of the effective profile",
+      "Test": "links"
+    },
+    {
+      "Entity": "Me",
+      "Fields": [
+        "country",
+        "isPrimary",
+        "isoCode",
+        "number",
+        "type"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Nested contact details pending panel review",
+      "Test": "api"
+    },
+    {
+      "Entity": "Me",
+      "Fields": [
+        "incorporationDate",
+        "organizationId",
+        "registrationNumber"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Shopper projection outside admin screens",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "country",
+        "customerId",
+        "description",
+        "isMain",
+        "isPrimary",
+        "isoCode",
+        "latitude",
+        "longitude",
+        "name",
+        "number",
+        "type"
+      ],
+      "Owner": "customer",
+      "UI": "--?----",
+      "Reason": "Nested contact details pending panel review",
+      "Test": "api"
     }
   ],
   "Sources": [
