@@ -15,6 +15,13 @@ func saveChild(repo Repository, q Request, old Row) (Row, error) {
 	r["id"] = id
 	switch k {
 	case "Address":
+		if old != nil {
+			for _, key := range []string{"isBilling", "city", "province"} {
+				if value, ok := old[key]; ok {
+					r[key] = value
+				}
+			}
+		}
 		r["cityId"] = in["cityId"]
 		if _, provided := in["cityId"]; !provided && old != nil {
 			r["cityId"] = old["cityId"]

@@ -60,6 +60,7 @@ var customerBodies = map[string]map[string]string{
 		"type":        "CustomerPhoneType?",
 	},
 	"CreateRealCustomer": {
+		"contacts":    "ContactSet",
 		"firstName":   "string",
 		"lastName":    "string?",
 		"phoneNumber": "string?",
@@ -73,6 +74,7 @@ var customerBodies = map[string]map[string]string{
 		"postalCode":  "string?",
 	},
 	"UpdateRealCustomer": {
+		"contacts":   "ContactSet",
 		"firstName":  "string",
 		"lastName":   "string?",
 		"birthDate":  "DateTimeOffset?",
@@ -166,6 +168,7 @@ var customerBodies = map[string]map[string]string{
 		"code":  "long",
 	},
 	"CreateLegalCustomer": {
+		"contacts":       "ContactSet",
 		"organizationId": "string?", "registrationNumber": "string?", "incorporationDate": "string?",
 		"companyName":  "string",
 		"economicCode": "string?",
@@ -173,6 +176,7 @@ var customerBodies = map[string]map[string]string{
 		"categoryId":   "Guid?",
 	},
 	"UpdateLegalCustomer": {
+		"contacts":       "ContactSet",
 		"organizationId": "string?", "registrationNumber": "string?", "incorporationDate": "string?",
 		"companyName":  "string",
 		"economicCode": "string?",

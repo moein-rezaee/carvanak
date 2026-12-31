@@ -86,15 +86,19 @@ func runCustomer(ctx context.Context, store customer.Store, v *plugins.Release, 
 			return err
 		}
 		var answer struct {
-			Binding string
-			Data    json.RawMessage
-			Fault   *customer.Fault
+			ContactSet bool
+			Binding    string
+			Data       json.RawMessage
+			Fault      *customer.Fault
 		}
 		if json.Unmarshal(raw, &answer) != nil || answer.Data == nil {
 			return plugins.ErrInvalid
 		}
 		if (q.Kind == "Me" || q.Kind == "$port" && (q.Action == "basket" || q.Action == "names" || q.Action == "ticket" || q.Action == "order")) && answer.Binding != "subject-v1" {
 			return plugins.ErrForbidden
+		}
+		if _, ok := q.Input["contacts"]; ok && !answer.ContactSet {
+			return plugins.ErrInvalid
 		}
 		if answer.Fault != nil {
 			if answer.Fault.Status < 400 || answer.Fault.Status > 499 {

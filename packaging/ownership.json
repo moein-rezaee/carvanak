@@ -614,7 +614,26 @@
             "RealCustomer.description",
             "RealCustomer.isMain",
             "RealCustomer.latitude",
-            "RealCustomer.longitude"
+            "RealCustomer.longitude",
+            "Address.isBilling",
+            "Customer.isBilling",
+            "Me.isBilling",
+            "RealCustomer.isBilling",
+            "RealCustomer.after",
+            "RealCustomer.before",
+            "RealCustomer.billing",
+            "RealCustomer.contacts",
+            "RealCustomer.primary",
+            "LegalCustomer.isBilling",
+            "LegalCustomer.after",
+            "LegalCustomer.before",
+            "LegalCustomer.billing",
+            "LegalCustomer.contacts",
+            "LegalCustomer.primary",
+            "RealCustomer.cityText",
+            "RealCustomer.provinceText",
+            "LegalCustomer.cityText",
+            "LegalCustomer.provinceText"
           ]
         }
       ]

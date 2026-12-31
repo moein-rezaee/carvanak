@@ -88,6 +88,14 @@ func saveCustomer(repo Repository, q Request, old Row, signup bool) (Row, error)
 	if e = repo.Save("Customer", r); e != nil {
 		return nil, e
 	}
+	if contacts, ok := in["contacts"]; ok {
+		if signup || in.Text("phoneNumber") != "" || in.Text("address") != "" {
+			return nil, contactInvalid()
+		}
+		if err := replaceContacts(repo, r.Text("id"), contacts); err != nil {
+			return nil, err
+		}
+	}
 	if real && create && !signup && in.Text("address") != "" {
 		a := in.pick("address postalCode city province")
 		a["id"] = uuid.NewString()

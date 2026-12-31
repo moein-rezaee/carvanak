@@ -87,3 +87,60 @@ func TestCustomerContactDefaults(t *testing.T) {
 		})
 	}
 }
+
+func TestCustomerContactSnapshot(t *testing.T) {
+	type row = customer.Row
+	ctx := t.Context()
+	open := func() customer.Service {
+		db, e := Open(filepath.Join(t.TempDir(), "shop.db"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		t.Cleanup(func() { db.Close() })
+		return customer.Service{Store: db}
+	}
+	a, b := open(), open()
+	draft := uuid.NewString()
+	phone := func(id, n string) row { return row{"id": id, "number": n, "primary": true} }
+	change := func(before, after []row) row { return row{"before": before, "after": after} }
+	req := customer.Request{Kind: "RealCustomer", Action: "Create", Input: row{"firstName": "سارا", "contacts": row{"phones": change([]row{}, []row{phone(draft, "09121111111")})}}}
+	res, e := a.Execute(ctx, req)
+	if e != nil {
+		t.Fatal(e)
+	}
+	id := res.(row).Text("id")
+	read := customer.Request{Kind: "RealCustomer", Action: "Get", ID: id}
+	if foreign, e := b.Execute(ctx, read); e != nil || foreign != nil {
+		t.Fatal("cross-shop read", e)
+	}
+	get := func() row {
+		v, e := a.Execute(ctx, read)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return v.(row)
+	}
+	original := get()["phones"].([]row)[0].Text("id")
+	if original == draft {
+		t.Fatal("external ID became storage key")
+	}
+	before := []row{phone(original, "09121111111")}
+	changes := row{"phones": change(before, []row{phone(original, "09122222222")}), "addresses": change([]row{}, []row{{"id": uuid.NewString(), "address": "تهران", "primary": true, "billing": false}})}
+	update := customer.Request{Kind: "RealCustomer", Action: "Update", ID: id, Input: row{"firstName": "مینا", "contacts": changes}}
+	if _, e = a.Execute(ctx, update); e == nil {
+		t.Fatal("missing billing primary accepted")
+	}
+	if current := get(); current.Text("firstName") != "سارا" || current["phones"].([]row)[0].Text("number") != "09121111111" || len(current["addresses"].([]row)) != 0 {
+		t.Fatal("partial save")
+	}
+	delete(changes, "addresses")
+	if _, e = a.Execute(ctx, update); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = a.Execute(ctx, update); e == nil || e.(customer.Fault).Status != 409 {
+		t.Fatal("stale edit", e)
+	}
+	if v := get()["phones"].([]row)[0]; v.Text("id") != original || v.Text("number") != "09122222222" {
+		t.Fatal("lost phone")
+	}
+}

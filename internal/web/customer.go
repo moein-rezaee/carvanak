@@ -157,6 +157,12 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 					}
 				}
 			}
+			if _, present := in["contacts"]; present {
+				if !singlePrimary || !p.localOwner {
+					customerProblem(w, r, 403)
+					return
+				}
+			}
 			q.Input = in
 		}
 		if _, managed := r.Context().Value(packageKey{}).(releases); managed {
@@ -212,6 +218,9 @@ func customerRoutesHandler(s customerOperations, verify CustomerVerifier, owner 
 				return
 			}
 			title := f.Detail
+			if f.Code == "conflict" {
+				title = "Conflict"
+			}
 			if f.Code == "validation_error" {
 				title = "Validation failed."
 			}
@@ -350,6 +359,9 @@ func customerQuery(w http.ResponseWriter, r *http.Request, q *customer.Request) 
 }
 func customerMessage(w http.ResponseWriter, r *http.Request, status int) string {
 	code := "validation_error"
+	if status == 409 {
+		code = "conflict"
+	}
 	if status == 404 {
 		code = "not_found"
 	}
@@ -431,6 +443,8 @@ func customerInput(w http.ResponseWriter, r *http.Request, name string) (custome
 			s, ok := x.(string)
 			typ := strings.TrimSuffix(t, "?")
 			switch typ {
+			case "ContactSet":
+				_, ok = x.(map[string]any)
 			case "Guid":
 				id, err := uuid.Parse(s)
 				ok = err == nil && len(s) == 36

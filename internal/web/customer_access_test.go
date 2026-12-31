@@ -99,6 +99,13 @@ func TestCustomerHeadlessIsolation(t *testing.T) {
 				Tags  []struct{ Name string }
 			}
 			check(json.Unmarshal([]byte(doc), &view))
+			if strings.Contains(doc, `"contacts":`) {
+				t.Fatal("owner-only contact set in staff documentation")
+			}
+			ownerSpec := call(s, s.owner, "", "GET", spec+"?reference="+mode, "", 200)
+			if !strings.Contains(ownerSpec, `"contacts":`) || !strings.Contains(ownerSpec, `"status":409`) {
+				t.Fatal("missing owner contact or conflict schema")
+			}
 			if len(view.Paths) != 1 || (view.Paths[page] != nil) != (s.staff == a.staff) || (view.Paths[create] != nil) != (s.staff == b.staff) {
 				t.Fatal("Scalar leaked another grant")
 			}

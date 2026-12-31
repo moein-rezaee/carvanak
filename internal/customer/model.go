@@ -134,9 +134,15 @@ func dto(repo Repository, k string, r Row) (Row, error) {
 	var e error
 	switch k {
 	case "Address":
+		if _, ok := r["isBilling"]; ok {
+			d["isBilling"] = r["isBilling"]
+		}
 		id := r.Text("cityId")
-		if id != "" || r.Text("city") != "" {
+		if id != "" || r.Text("city") != "" || r.Text("province") != "" {
 			d["city"] = Row{"id": r["cityId"], "name": r.Text("city"), "province": nil}
+			if id == "" && r.Text("province") != "" {
+				d["city"].(Row)["province"] = Row{"name": r.Text("province")}
+			}
 		} else {
 			d["city"] = nil
 		}
@@ -169,6 +175,14 @@ func dto(repo Repository, k string, r Row) (Row, error) {
 				return nil, err
 			}
 			chooseContact(rows, "", primaryFlag(kind))
+			if kind == "Address" {
+				for _, x := range rows {
+					if _, ok := x["isBilling"]; ok {
+						chooseContact(rows, "", "isBilling")
+						break
+					}
+				}
+			}
 			d[key], err = project(repo, kind, rows)
 			if err != nil {
 				return nil, err

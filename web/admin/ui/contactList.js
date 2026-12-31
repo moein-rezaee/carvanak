@@ -37,17 +37,18 @@ export function changeContact(model, key, action, id, patch = {}) {
     [primary]: next.some(item => item.id === selected) ? selected : next[0]?.id ?? null };
 }
 
-export function contactError(field, value, rows, id) {
+export function contactError(field, value, rows, id, {phoneMax=16,postalMin=10,addressMax=500}={}) {
   const digits = contactDigits(value);
   if (field === "postalCode")
-    return !digits || /^[0-9]{10}$/.test(digits) ? "" : "کد پستی باید ۱۰ رقم باشد.";
+    return !digits || (/^[0-9]{1,10}$/.test(digits) && digits.length>=postalMin) ? "" : postalMin===10?"کد پستی باید ۱۰ رقم باشد.":"کد پستی باید بین ۵ تا ۱۰ رقم باشد.";
   if (field === "number") {
-    if (!/^[+]?[0-9]{6,16}$/.test(digits)) return "شماره تلفن باید بین ۶ تا ۱۶ رقم باشد.";
-    if (rows.some(item => item.id !== id && contactDigits(item.number) === digits))
+    if (!/^[+]?[0-9]{6,16}$/.test(digits)||digits.replace(/^\+/,"").length>phoneMax) return "شماره تلفن باید بین ۶ تا "+phoneMax.toLocaleString("fa")+" رقم باشد.";
+    const key=s=>phoneMax===15?s.replace(/^\+/,"").replace(/^98(?=\d{10}$)/,"0"):s;
+    if (rows.some(item => item.id !== id && key(contactDigits(item.number)) === key(digits)))
       return "این شماره قبلاً وارد شده است.";
     return "";
   }
   const text = String(value ?? "").trim();
-  return text && [...text].length <= 500 &&
+  return text && [...text].length <= addressMax &&
     !/[\p{Cc}\p{Cf}\uFFFD]/u.test(text.replaceAll("‌", "")) ? "" : "نشانی معتبر وارد کنید.";
 }

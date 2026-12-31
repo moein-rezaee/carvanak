@@ -2599,6 +2599,10 @@
                     "longitude": {
                       "nullable": true,
                       "type": "number"
+                    },
+                    "isBilling": {
+                      "type": "boolean",
+                      "description": "Preferred billing address. Independent of delivery."
                     }
                   }
                 }
@@ -2918,6 +2922,10 @@
                           "longitude": {
                             "nullable": true,
                             "type": "number"
+                          },
+                          "isBilling": {
+                            "type": "boolean",
+                            "description": "Preferred billing address. Independent of delivery."
                           }
                         }
                       }
@@ -3280,6 +3288,10 @@
                           "longitude": {
                             "nullable": true,
                             "type": "number"
+                          },
+                          "isBilling": {
+                            "type": "boolean",
+                            "description": "Preferred billing address. Independent of delivery."
                           }
                         }
                       }
@@ -3406,6 +3418,9 @@
           },
           "415": {
             "$ref": "#/components/responses/Problem415"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
           }
         },
         "description": "Grant: plugin.customer.legalcustomer-update. Owner allowed by default.",
@@ -3470,6 +3485,166 @@
                     "type": "string",
                     "format": "date",
                     "nullable": true
+                  },
+                  "contacts": {
+                    "type": "object",
+                    "properties": {
+                      "phones": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      },
+                      "addresses": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "description": "Owner session only. Replace changed collections atomically. Supply the previous editable values in before (empty on creation). One primary per nonempty collection and one billing address per nonempty address list. New IDs are draft keys. Do not mix with initial phoneNumber or address."
                   }
                 }
               }
@@ -3702,6 +3877,10 @@
                                 "longitude": {
                                   "nullable": true,
                                   "type": "number"
+                                },
+                                "isBilling": {
+                                  "type": "boolean",
+                                  "description": "Preferred billing address. Independent of delivery."
                                 }
                               }
                             }
@@ -3920,6 +4099,9 @@
           },
           "415": {
             "$ref": "#/components/responses/Problem415"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
           }
         },
         "description": "Grant: plugin.customer.legalcustomer-create. Owner allowed by default.",
@@ -3961,6 +4143,166 @@
                     "type": "string",
                     "format": "date",
                     "nullable": true
+                  },
+                  "contacts": {
+                    "type": "object",
+                    "properties": {
+                      "phones": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      },
+                      "addresses": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "description": "Owner session only. Replace changed collections atomically. Supply the previous editable values in before (empty on creation). One primary per nonempty collection and one billing address per nonempty address list. New IDs are draft keys. Do not mix with initial phoneNumber or address."
                   }
                 }
               }
@@ -4151,6 +4493,10 @@
                           "longitude": {
                             "nullable": true,
                             "type": "number"
+                          },
+                          "isBilling": {
+                            "type": "boolean",
+                            "description": "Preferred billing address. Independent of delivery."
                           }
                         }
                       }
@@ -4262,6 +4608,9 @@
           },
           "415": {
             "$ref": "#/components/responses/Problem415"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
           }
         },
         "description": "Grant: plugin.customer.realcustomer-update. Owner allowed by default.",
@@ -4320,6 +4669,166 @@
                   "nationalId": {
                     "type": "string",
                     "nullable": true
+                  },
+                  "contacts": {
+                    "type": "object",
+                    "properties": {
+                      "phones": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      },
+                      "addresses": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "description": "Owner session only. Replace changed collections atomically. Supply the previous editable values in before (empty on creation). One primary per nonempty collection and one billing address per nonempty address list. New IDs are draft keys. Do not mix with initial phoneNumber or address."
                   }
                 }
               }
@@ -4560,6 +5069,10 @@
                                 "longitude": {
                                   "nullable": true,
                                   "type": "number"
+                                },
+                                "isBilling": {
+                                  "type": "boolean",
+                                  "description": "Preferred billing address. Independent of delivery."
                                 }
                               }
                             }
@@ -4763,6 +5276,9 @@
           },
           "415": {
             "$ref": "#/components/responses/Problem415"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
           }
         },
         "description": "Grant: plugin.customer.realcustomer-create. Owner allowed by default.",
@@ -4818,6 +5334,166 @@
                   "province": {
                     "type": "string",
                     "nullable": true
+                  },
+                  "contacts": {
+                    "type": "object",
+                    "properties": {
+                      "phones": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+?[0-9]{6,15}$"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "number"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      },
+                      "addresses": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            }
+                          },
+                          "after": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "cityText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "provinceText": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "pattern": "^([0-9]{5,10})?$"
+                                },
+                                "billing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "primary",
+                                "address"
+                              ]
+                            },
+                            "maxItems": 20
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "before",
+                          "after"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "description": "Owner session only. Replace changed collections atomically. Supply the previous editable values in before (empty on creation). One primary per nonempty collection and one billing address per nonempty address list. New IDs are draft keys. Do not mix with initial phoneNumber or address."
                   }
                 }
               }
@@ -5095,6 +5771,10 @@
                           "longitude": {
                             "nullable": true,
                             "type": "number"
+                          },
+                          "isBilling": {
+                            "type": "boolean",
+                            "description": "Preferred billing address. Independent of delivery."
                           }
                         }
                       }
@@ -5371,6 +6051,10 @@
                                 "longitude": {
                                   "nullable": true,
                                   "type": "number"
+                                },
+                                "isBilling": {
+                                  "type": "boolean",
+                                  "description": "Preferred billing address. Independent of delivery."
                                 }
                               }
                             }
@@ -5771,6 +6455,10 @@
                           "longitude": {
                             "nullable": true,
                             "type": "number"
+                          },
+                          "isBilling": {
+                            "type": "boolean",
+                            "description": "Preferred billing address. Independent of delivery."
                           }
                         }
                       }
@@ -6034,6 +6722,10 @@
                           "longitude": {
                             "nullable": true,
                             "type": "number"
+                          },
+                          "isBilling": {
+                            "type": "boolean",
+                            "description": "Preferred billing address. Independent of delivery."
                           }
                         }
                       }
@@ -6287,6 +6979,10 @@
                               "longitude": {
                                 "nullable": true,
                                 "type": "number"
+                              },
+                              "isBilling": {
+                                "type": "boolean",
+                                "description": "Preferred billing address. Independent of delivery."
                               }
                             }
                           }
@@ -6394,6 +7090,10 @@
                         "longitude": {
                           "nullable": true,
                           "type": "number"
+                        },
+                        "isBilling": {
+                          "type": "boolean",
+                          "description": "Preferred billing address. Independent of delivery."
                         }
                       }
                     }
@@ -6777,6 +7477,10 @@
                       "longitude": {
                         "nullable": true,
                         "type": "number"
+                      },
+                      "isBilling": {
+                        "type": "boolean",
+                        "description": "Preferred billing address. Independent of delivery."
                       }
                     }
                   }
@@ -7243,6 +7947,25 @@
               "detail": "Internal error",
               "instance": "/v1/api/RealCustomer",
               "errorCode": "internal_error",
+              "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
+            }
+          }
+        }
+      },
+      "Problem409": {
+        "description": "Contacts changed. Reload the customer before retrying.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://httpstatuses.io/409",
+              "title": "Conflict",
+              "status": 409,
+              "detail": "Contacts changed. Reload the customer before retrying.",
+              "instance": "/v1/api/RealCustomer",
+              "errorCode": "conflict",
               "traceId": "f2a7654b-121c-4f3a-ad3c-6e91f700e072"
             }
           }

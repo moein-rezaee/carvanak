@@ -10,16 +10,24 @@ const data = defineModel({required:true});
 const props = defineProps({
   kind: {type:String, required:true, validator:key=>Object.hasOwn(contactGroups,key)},
   readonly:Boolean,
+  billing:Boolean,
+  phoneMax:{type:Number,default:16},
+  postalMin:{type:Number,default:10},
+  addressMax:{type:Number,default:500},
 });
 const group = computed(()=>contactGroups[props.kind]);
 const rows = computed(()=>data.value[props.kind] ?? []);
 const name = useId();
 function change(action,id,patch) {
-  if (!props.readonly) data.value=changeContact(data.value,props.kind,action,id,patch);
+  if (props.readonly) return;
+  const next=changeContact(data.value,props.kind,action,id,patch);
+  if(props.billing && !next.addresses.some(row=>row.id===next.billingId))
+    next.billingId=next.addresses[0]?.id??null;
+  data.value=next;
 }
 function add() { change("add",crypto.randomUUID()); }
 function error(item,key) {
-  return props.readonly ? "" : contactError(key,item[key],rows.value,item.id);
+  return props.readonly ? "" : contactError(key,item[key],rows.value,item.id,props);
 }
 </script>
 <template>
@@ -33,7 +41,7 @@ function error(item,key) {
     <div v-for="(item,index) in rows" :key="item.id" class="contact-item">
       <Field :model-value="item[group.field]" :label="group.label+' '+(index+1).toLocaleString('fa')"
         :type="kind==='phones'?'tel':'text'" :dir="kind==='phones'?'ltr':'auto'"
-        :maxlength="kind==='phones'?17:500" :readonly="readonly" required
+        :maxlength="kind==='phones'?phoneMax+1:addressMax" :readonly="readonly" required
         :validation-error="error(item,group.field)"
         @update:model-value="change('edit',item.id,{[group.field]:$event})"/>
       <Field v-if="kind==='addresses'" :model-value="item.postalCode" label="کد پستی"
@@ -43,8 +51,10 @@ function error(item,key) {
       <div class="contact-bar">
         <Choice kind="radio" :name="name" :option="item.id" :model-value="data[group.primary]"
           :disabled="readonly" @update:model-value="change('select',$event)">
-          {{group.label}} اصلی
+          {{billing?"تحویل اصلی":group.label+" اصلی"}}
         </Choice>
+        <Choice v-if="billing" kind="radio" :name="name+'-billing'" :option="item.id" :model-value="data.billingId||rows[0]?.id"
+          :disabled="readonly" @update:model-value="data={...data,billingId:$event}">صورتحساب اصلی</Choice>
         <PopupAction v-if="!readonly" intent="delete" :aria-label="'حذف '+group.label+' '+(index+1).toLocaleString('fa')" @click="change('remove',item.id)">
           حذف<Glyph name="trash" :size="16"/>
         </PopupAction>

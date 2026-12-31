@@ -1,4 +1,6 @@
 <script setup>
+import PartyContactPicker from "../../../ui/PartyContactPicker.vue";
+import {contactDigits} from "../../../ui/contactList.js";
 import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
 import { prefill, creationHeaders, loadReferences } from "../../../ui/partyReference.js";
@@ -249,9 +251,7 @@ async function save() {
     firstName = profile.value.firstName.trim(),
     lastName = profile.value.lastName.trim();
   const email = profile.value.email.trim().toLowerCase();
-  const phone = profile.value.phone
-    .trim()
-    .replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16));
+  const phone = contactDigits(profile.value.phone);
   const fail = (fa, en) => {
     notifyError(t(fa, en));
   };
@@ -530,7 +530,7 @@ async function load({ page, size, search, sort, filters }, signal) {
         </div>
 
 
-        <PartyField v-if="['details','profile'].includes(action) && (profile.reference?.available || profile.reference?.partyId)" :key="profile.id" module="users" :record="profile.id" :current="profile.reference" kind="person" :readonly="action === 'details'" @changed="loader = (...args) => load(...args)" />
+        <PartyField v-if="['details','profile'].includes(action) && (profile.reference?.available || profile.reference?.partyId)" :key="profile.id" module="users" :record="profile.id" :current="profile.reference" kind="person" :readonly="action === 'details'" @changed="profile.pickedParty=$event?.id || ''; loader = (...args) => load(...args)" />
         <dl v-if="action === 'details'" class="profile-facts">
           <dt>{{ t("ایمیل ورود", "Sign-in email") }}</dt>
           <dd>
@@ -572,6 +572,9 @@ async function load({ page, size, search, sort, filters }, signal) {
           dir="ltr"
           autocomplete="email"
         />
+        <PartyContactPicker v-if="!delegated && profile.id!=='owner'" module="users" kind="phones" mobile
+          :party-id="action==='create'?profile.partyId:(profile.pickedParty ?? (profile.reference?.available?profile.reference.partyId:''))"
+          @pick="profile.phone=$event.number"/>
         <Field
           v-model="profile.phone"
           :label="t('شماره همراه', 'Mobile')"
@@ -635,6 +638,9 @@ async function load({ page, size, search, sort, filters }, signal) {
           maxlength="90"
           autocomplete="name"
         />
+        <PartyContactPicker v-if="!delegated && profile.id!=='owner'" module="users" kind="phones" mobile
+          :party-id="action==='create'?profile.partyId:(profile.pickedParty ?? (profile.reference?.available?profile.reference.partyId:''))"
+          @pick="profile.phone=$event.number"/>
         <Field
           v-model="profile.phone"
           :label="t('شمارهٔ تماس', 'Phone')"

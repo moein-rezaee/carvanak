@@ -64,7 +64,7 @@ func main() {
 		}
 		fault = &f
 	}
-	if r.out.Encode(map[string]any{"result": map[string]any{"data": data, "fault": fault, "binding": "subject-v1"}}) != nil {
+	if r.out.Encode(map[string]any{"result": map[string]any{"data": data, "fault": fault, "binding": "subject-v1", "contactSet": true}}) != nil {
 		os.Exit(1)
 	}
 }

@@ -86,6 +86,7 @@ module.exports = async ({browser,base,credentials,dir}) => {
   const form=person?{firstName:"شبنم"}:{companyName:"شرکت تست مجوز"}
   const other=person?{companyName:"ممنوع"}:{firstName:"ممنوع"}
   const write=(method,kind,suffix,data)=>staff.request.fetch("/v1/api/"+kind+suffix,{method,headers,data})
+  assert.equal((await write("POST",allow,"",{...form,contacts:{phones:{before:[],after:[]}}})).status(),403)
   assert.equal((await write("POST",allow,"",form)).status(),201)
   assert.equal((await write("POST",deny,"",other)).status(),403)
   assert.equal((await write("PUT",allow,"/"+record.id,person?{firstName:"آرزو",lastName:"رضایی"}:{companyName:"شرکت نمونه"})).status(),204)
@@ -111,8 +112,8 @@ module.exports = async ({browser,base,credentials,dir}) => {
  await p.screenshot({path:dir+"/customer-docs-"+theme+".png"})
  }
  const uuid=require("node:crypto").randomUUID
- const partyId=uuid()
- await post("/api/v1/extensions/party/create",{id:partyId,kind:"person",officialName:"آرزو حقیقی"},200)
+ const partyId=uuid(),ph=uuid(),ad=uuid()
+ await post("/api/v1/extensions/party/create",{id:partyId,kind:"person",officialName:"آرزو حقیقی",profile:{phones:[{id:ph,number:"09124445566"}],primaryPhoneId:ph,addresses:[{id:ad,address:"مقصد نمونه",postalCode:"1234567890"}],primaryAddressId:ad}},200)
  const member=(await (await p.request.get("/admin/api/modules/users/members")).json()).rows.find(x=>x.email===email)
  const refs="/api/v1/plugins/references/"
  for(const [module,id] of [["users",member.id],["customer",individual.id]]){
@@ -142,6 +143,20 @@ module.exports = async ({browser,base,credentials,dir}) => {
      await p.getByText(/· متصل/).first().waitFor()
      await p.getByRole("button",{name:module==="users"?/^ویرایش(?!.*مالک)/:/ویرایش.*آرزو/}).first().click()
      await p.locator(".party-reference").getByText("آرزو حقیقی").waitFor()
+     const picker=async (label,option)=>{
+       await click("انتخاب "+label+" از اشخاص")
+       await p.getByRole("combobox",{name:"انتخاب "+label+" از اشخاص"}).click()
+       await p.getByRole("option",{name:option}).first().click()
+     }
+     const phone=p.locator(".lab-dialog input[type=tel]").first()
+     if(module==="users")assert.equal(await phone.inputValue(),"09122223344")
+     else assert.equal(await phone.count(),0)
+     await picker("تلفن","09124445566")
+     assert.equal(await phone.inputValue(),"09124445566")
+     if(module==="customer"){
+       await picker("نشانی","مقصد نمونه")
+       assert.equal(await p.getByLabel("نشانی ۱",{exact:true}).inputValue(),"مقصد نمونه")
+     }
      await p.waitForTimeout(300)
      await p.screenshot({path:dir+"/party-"+module+"-"+theme+".png"})
    }
@@ -150,8 +165,37 @@ module.exports = async ({browser,base,credentials,dir}) => {
    await p.getByRole("option",{name:/آرزو حقیقی/}).first().click()
    await click("اتصال به شخص")
    await p.locator(".party-reference").getByText("آرزو حقیقی",{exact:true}).waitFor()
-   await p.keyboard.press("Escape")
+   const saved=p.waitForResponse(r=>r.request().method()===(module==="customer"?"PUT":"PATCH")&&r.url().endsWith("/"+id))
+   await click("ذخیره")
+   assert.equal((await saved).status(),204)
+   await p.locator(".lab-dialog").waitFor({state:"hidden"})
  }
+ const toggle=async action=>{
+   const api="/api/v1/plugins"
+   const state=await (await p.request.get(api)).json()
+   await post(api,{action,id:"party",version:state.packages.find(r=>r.id==="party").version,revision:state.revision},200)
+ }
+ await toggle("disable")
+ for(const module of ["customer","users"]){
+   await p.goto("/admin#"+module)
+   await p.reload()
+   if(module==="customer")await p.getByLabel("جست‌وجو در فهرست مشتریان").first().fill("آرزو")
+   await p.getByRole("button",{name:module==="users"?/^ویرایش(?!.*مالک)/:/ویرایش.*آرزو/}).first().click()
+   const phone=p.locator(".lab-dialog input[type=tel]").first()
+   await phone.waitFor()
+   assert.equal(await phone.inputValue(),"09124445566")
+   assert.equal(await p.getByText("انتخاب تلفن از اشخاص").count(),0)
+   if(module==="customer")assert.equal(await p.getByLabel("نشانی ۱",{exact:true}).inputValue(),"مقصد نمونه")
+   await phone.fill("09124445567")
+   await click("ذخیره")
+   await p.locator(".lab-dialog").waitFor({state:"hidden"})
+ }
+ await toggle("enable")
+ const remote=await (await p.request.post("/api/v1/extensions/party/read",{headers,data:{id:partyId}})).json()
+ assert.equal(remote.profile.phones[0].number,"09124445566")
+ assert.equal((await (await p.request.get("/admin/api/modules/users/members")).json()).rows.find(x=>x.email===email).phone,"09124445567")
+ const updated=await (await p.request.get(path+"?search="+encodeURIComponent("آرزو"))).json()
+ assert.equal(updated.items[0].phones[0].number,"09124445567")
  assert.deepEqual(errors,[])
  console.log("Customer panel acceptance passed")
  }catch(e){console.error((await p.locator("body").innerText()).slice(0,800));throw e}

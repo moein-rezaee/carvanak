@@ -378,6 +378,8 @@
   "Sources": [
     "web/admin/modules/users/pages/users.vue",
     "web/admin/ui/PartyField.vue",
-    "web/admin/ui/PartyHint.vue"
+    "web/admin/ui/PartyHint.vue",
+    "web/admin/ui/PartyContactPicker.vue",
+    "web/admin/ui/contactList.js"
   ]
 }

@@ -9,6 +9,7 @@ go build -o "$cli" ./cmd/dev/carvanak
 "$cli" refs audit
 "$cli" fields ownership
 go test ./cmd/internal/fieldcoverage
+go test ./internal/platform/sqlite -run "^TestCustomerContact" -count=1
 for policy in packaging/*/fields.json; do
   "$cli" fields audit "$(dirname "$policy")"
 done

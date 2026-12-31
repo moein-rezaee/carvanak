@@ -91,18 +91,18 @@ module.exports = async ({
     await panel.getByLabel("شناسه ملی").fill("۱۲۳۴۵۶۷۸۹۰۱");
     for(const n of ["09123456781","09123456782"]){
       await btn(panel,"افزودن تلفن").click();
-      await panel.getByLabel("تلفن",{exact:true}).last().fill(n);
+      await panel.locator('[data-kind="phones"] input[type="tel"]').last().fill(n);
     }
-    await btn(panel,"انتخاب به‌عنوان اصلی").click();
+    await panel.getByRole("radio",{name:"تلفن اصلی"}).last().check();
     await btn(panel,"افزودن نشانی").click();
-    await panel.getByLabel("نشانی",{exact:true}).fill("تهران");
+    await panel.getByLabel("نشانی ۱",{exact:true}).fill("تهران");
     await panel.getByLabel("نام رسمی",{exact:true}).fill("آزمون شخص");
     await shot("organization");
     await btn(panel, "ذخیره").click();
     await btn(p, "ویرایش آزمون شخص").click();
     assert.equal(await panel.getByLabel("شناسه ملی").inputValue(),"12345678901");
-    assert.equal(await panel.getByLabel("نشانی",{exact:true}).inputValue(),"تهران");
-    assert.equal(await panel.locator(".party-contact").nth(1).getByText("تلفن اصلی").count(),1);
+    assert.equal(await panel.getByLabel("نشانی ۱",{exact:true}).inputValue(),"تهران");
+    assert.ok(await panel.getByRole("radio",{name:"تلفن اصلی"}).nth(1).isChecked());
     await panel.getByLabel("نام رسمی",{exact:true}).fill("آزمون تغییر");
     await btn(panel, "ذخیره").click();
     await btn(p, "حذف آزمون تغییر").click();

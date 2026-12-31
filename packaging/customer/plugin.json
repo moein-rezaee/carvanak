@@ -31,7 +31,7 @@
       "Size": 10
     },
     "expect": {
-      "binding": "subject-v1",
+      "binding": "subject-v1", "contactSet": true,
       "data": null,
       "fault": {
         "Status": 400,

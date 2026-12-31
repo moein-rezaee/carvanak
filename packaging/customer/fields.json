@@ -154,7 +154,8 @@
   "Evidence": {
     "panel": "web/admin/modules/customer/check.cjs",
     "api": "internal/web/customer_test.go",
-    "links": "cmd/dev/carvanak/reconcile_test.go"
+    "links": "cmd/dev/carvanak/reconcile_test.go",
+    "contacts": "web/admin/modules/customer/forms-check.cjs"
   },
   "Reviews": [
     {
@@ -525,17 +526,12 @@
     {
       "Entity": "Address",
       "Fields": [
-        "address",
-        "city",
         "cityId",
         "customerId",
         "description",
-        "isMain",
         "latitude",
         "longitude",
         "name",
-        "postalCode",
-        "province",
         "title"
       ],
       "Owner": "customer",
@@ -548,8 +544,6 @@
       "Fields": [
         "customerId",
         "description",
-        "isPrimary",
-        "number",
         "type"
       ],
       "Owner": "customer",
@@ -609,13 +603,11 @@
     {
       "Entity": "RealCustomer",
       "Fields": [
-        "addresses",
-        "phone",
-        "phones"
+        "phone"
       ],
       "Owner": "customer",
-      "UI": "-??----",
-      "Reason": "Contact collection editing pending",
+      "UI": "-------",
+      "Reason": "Phone query only on typed endpoints. The combined panel uses Customer.search",
       "Test": "api"
     },
     {
@@ -646,13 +638,11 @@
     {
       "Entity": "LegalCustomer",
       "Fields": [
-        "addresses",
-        "phone",
-        "phones"
+        "phone"
       ],
       "Owner": "customer",
-      "UI": "-??----",
-      "Reason": "Contact collection editing pending",
+      "UI": "-------",
+      "Reason": "Phone query only on typed endpoints. The combined panel uses Customer.search",
       "Test": "api"
     },
     {
@@ -853,20 +843,13 @@
     {
       "Entity": "Customer",
       "Fields": [
-        "address",
-        "city",
         "country",
         "customerId",
         "description",
-        "isMain",
-        "isPrimary",
         "isoCode",
         "latitude",
         "longitude",
         "name",
-        "number",
-        "postalCode",
-        "province",
         "type"
       ],
       "Owner": "customer",
@@ -889,20 +872,13 @@
     {
       "Entity": "LegalCustomer",
       "Fields": [
-        "address",
-        "city",
         "country",
         "customerId",
         "description",
-        "isMain",
-        "isPrimary",
         "isoCode",
         "latitude",
         "longitude",
         "name",
-        "number",
-        "postalCode",
-        "province",
         "type"
       ],
       "Owner": "customer",
@@ -967,19 +943,198 @@
         "country",
         "customerId",
         "description",
-        "isMain",
-        "isPrimary",
         "isoCode",
         "latitude",
         "longitude",
         "name",
-        "number",
         "type"
       ],
       "Owner": "customer",
       "UI": "--?----",
       "Reason": "Nested contact details pending panel review",
       "Test": "api"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "isBilling"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Operational contact snapshots and independent billing selection in customer editor",
+      "Test": "api"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "isBilling"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Operational contact snapshots and independent billing selection in customer editor",
+      "Test": "api"
+    },
+    {
+      "Entity": "Me",
+      "Fields": [
+        "isBilling"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Operational contact snapshots and independent billing selection in customer editor",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "isBilling",
+        "after",
+        "before",
+        "billing",
+        "contacts",
+        "primary"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Operational contact snapshots and independent billing selection in customer editor",
+      "Test": "api"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "isBilling",
+        "after",
+        "before",
+        "billing",
+        "contacts",
+        "primary"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Operational contact snapshots and independent billing selection in customer editor",
+      "Test": "api"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "cityText",
+        "provinceText"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Local text only for addresses without a directory ID",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "cityText",
+        "provinceText"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Local text only for addresses without a directory ID",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "address",
+        "isMain",
+        "isPrimary",
+        "number",
+        "postalCode"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "addresses",
+        "phones",
+        "isMain",
+        "isPrimary",
+        "number"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "addresses",
+        "phones",
+        "address",
+        "isMain",
+        "isPrimary",
+        "number",
+        "postalCode"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "address",
+        "isMain",
+        "postalCode"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Phone",
+      "Fields": [
+        "isPrimary",
+        "number"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "city",
+        "province"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "city",
+        "province"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "city",
+        "province"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, not a standalone grid",
+      "Test": "contacts"
     }
   ],
   "Sources": [
@@ -989,6 +1144,11 @@
     "internal/customer/profile.go",
     "internal/customer/contacts.go",
     "internal/customer/validation.go",
-    "internal/customer/model.go"
+    "internal/customer/model.go",
+    "web/admin/ui/PartyContactPicker.vue",
+    "web/admin/ui/contactList.js",
+    "web/admin/ui/ContactList.vue",
+    "web/admin/modules/customer/contacts.js",
+    "internal/customer/contact_set.go"
   ]
 }

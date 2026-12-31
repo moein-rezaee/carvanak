@@ -100,6 +100,22 @@ func customerStaffSpec(raw []byte, scopes []string) ([]byte, error) {
 			rt, ok := customerPatterns[strings.ToUpper(method)+" "+path]
 			if !ok || !rt.staffAllowed(scopes) {
 				delete(methods, method)
+				continue
+			}
+			if (rt.Kind == "RealCustomer" || rt.Kind == "LegalCustomer") && (rt.Action == "Create" || rt.Action == "Update") {
+				// A staff grant on the parent never grants bulk contact replacement.
+				var op map[string]any
+				if err := json.Unmarshal(methods[method], &op); err != nil {
+					return nil, err
+				}
+				node := op
+				for _, key := range []string{"requestBody", "content", "application/json", "schema", "properties"} {
+					node, _ = node[key].(map[string]any)
+				}
+				delete(node, "contacts")
+				responses, _ := op["responses"].(map[string]any)
+				delete(responses, "409")
+				methods[method], _ = json.Marshal(op)
 			}
 		}
 		if len(methods) == 0 {

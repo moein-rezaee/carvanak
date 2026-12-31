@@ -1,4 +1,9 @@
 <script setup>
+import ContactList from "../../../ui/ContactList.vue";
+import PartyContactPicker from "../../../ui/PartyContactPicker.vue";
+import {localContacts,copyContact,contactPatch} from "../contacts.js";
+const contacts=ref({}),original=ref({});
+
 import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
 import { prefill, creationHeaders, loadReferences } from "../../../ui/partyReference.js";
@@ -82,6 +87,8 @@ async function show(row) {
   const type = row?.customerType || available[0]?.value;
   if (!can(type, row ? "update" : "create")) return;
   const item = row?.source || {};
+  original.value=localContacts(item);
+  contacts.value=localContacts(item);
   draft.value = { requestId:crypto.randomUUID(), reference: row?.reference, type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
     organizationId:item.organizationId || "", registrationNumber:item.registrationNumber || "", incorporationDate:item.incorporationDate?.slice(0,10) || "",
     companyName: item.companyName || "", economicCode: item.economicCode || "",
@@ -120,7 +127,7 @@ async function save() {
     if (data.nationalId && !/^\d{10}$/.test(data.nationalId)) issues.nationalId = ui.nationalError;
     data.birthDate = !d.birthDate ? null : d.birthDate === d.originalBirth?.slice(0,10)
       ? d.originalBirth : d.birthDate + "T00:00:00Z";
-    if (!d.id) {
+    if (!d.id && !grants.has("owner")) {
       if(d.address.trim()){
         Object.assign(data,{address:d.address.trim(),province:d.province.trim()||null,city:d.city.trim()||null,postalCode:digits(d.postalCode.trim())||null});
       }else if(d.province || d.city || d.postalCode) issues.address=ui.required;
@@ -136,6 +143,7 @@ async function save() {
     if (data.economicCode && !/^[0-9A-Za-z-]{5,20}$/.test(data.economicCode)) issues.economicCode = ui.economicError;
   }
   if(!d.id && d.partyId==="pending") return notify("ابتدا شخص را انتخاب کنید.");
+  if(grants.has("owner")) data.contacts=contactPatch(original.value,contacts.value);
   errors.value = issues;
   await nextTick();
   if (Object.keys(issues).length || !form.value?.checkValidity()) {
@@ -197,8 +205,8 @@ async function save() {
         <bdi dir="ltr">{{phone.number}}</bdi> <Badge v-if="phone.isPrimary" tone="info">اصلی</Badge>
       </div>
       <div v-for="address in details.addresses" :key="address.id">
-        {{[address.province,address.city,address.address,address.postalCode].filter(Boolean).join(" · ")}}
-        <Badge v-if="address.isMain" tone="info">اصلی</Badge>
+        {{[address.city?.province?.name || address.province,address.city?.name,address.address,address.postalCode].filter(Boolean).join(" · ")}}
+        <Badge v-if="address.isMain" tone="info">تحویل اصلی</Badge> <Badge v-if="address.isBilling" tone="info">صورتحساب اصلی</Badge>
       </div>
     </div>
   </Overlay>
@@ -213,8 +221,8 @@ async function save() {
         <Field v-model="draft.lastName" :label="ui.last" maxlength="200" :error="errors.lastName" />
         <Field v-model="draft.nationalId" :label="ui.national" inputmode="numeric" dir="ltr" maxlength="10" :error="errors.nationalId" />
         <DatePicker v-model="draft.birthDate" :label="ui.birth" :max="iso(today())" />
-        <Field v-if="!draft.id" v-model="draft.phoneNumber" :label="ui.phone" type="tel" dir="ltr" maxlength="16" :error="errors.phoneNumber" />
-        <template v-if="!draft.id">
+        <Field v-if="!draft.id && !grants.has('owner')" v-model="draft.phoneNumber" :label="ui.phone" type="tel" dir="ltr" maxlength="16" :error="errors.phoneNumber" />
+        <template v-if="!draft.id && !grants.has('owner')">
           <Field v-model="draft.address" label="نشانی اولیه" :error="errors.address" maxlength="500"/>
           <template v-if="draft.address || draft.province || draft.city || draft.postalCode">
             <Field v-model="draft.province" label="استان"/>
@@ -234,7 +242,22 @@ async function save() {
       <div v-if="categories.length || loading"><ComboBox v-model="draft.categoryId" :options="categories"
         :label="ui.category" show-label :grouped="false" :loading="loading" clearable /></div>
 
-      <PartyField v-if="draft.id && (draft.reference?.available || draft.reference?.partyId)" :key="draft.id" module="customer" :record="draft.id" :current="draft.reference" :kind="real ? 'person' : 'organization'" @changed="loader = (...args) => load(...args)" />
+      <template v-if="grants.has('owner')">
+        <template v-for="group in ['phones','addresses']" :key="group">
+          <ContactList v-model="contacts" :kind="group" :billing="group==='addresses'" :readonly="saving" :phone-max="15" :postal-min="5" :address-max="512">
+            <template #details="{item}">
+              <template v-if="group==='addresses'">
+                <Field v-model="item.province" label="استان" maxlength="128" :readonly="saving||!!item.cityId"/>
+                <Field v-model="item.city" label="شهر" maxlength="128" :readonly="saving||!!item.cityId"/>
+              </template>
+            </template>
+          </ContactList>
+          <PartyContactPicker v-if="!saving && contacts[group].length<20" module="customer" :kind="group"
+            :party-id="draft.id ? (draft.pickedParty ?? (draft.reference?.available ? draft.reference.partyId : '')) : draft.partyId"
+            @pick="contacts=copyContact(contacts,group,$event)"/>
+        </template>
+      </template>
+      <PartyField v-if="draft.id && (draft.reference?.available || draft.reference?.partyId)" :key="draft.id" module="customer" :record="draft.id" :current="draft.reference" :kind="real ? 'person' : 'organization'" @changed="draft.pickedParty=$event?.id || ''; loader = (...args) => load(...args)" />
     </form>
     <template #footer><PopupAction intent="save" type="submit" form="customer-editor" :busy="saving" /></template>
   </Overlay>
