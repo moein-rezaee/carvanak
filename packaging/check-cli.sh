@@ -74,4 +74,6 @@ if [ "${CARVANAK_UI_CHECK:-0}" = 1 ]; then
     node web/admin/plugins-check.cjs "$work/server" --access --multi
   CARVANAK_TEST_PACKAGES="$work" CARVANAK_TEST_PUBLIC_KEY="$work/customer.pub" \
     node web/admin/plugins-check.cjs "$work/server" --customer
+  CARVANAK_TEST_PACKAGES="$work" CARVANAK_TEST_PUBLIC_KEY="$work/party.pub" \
+    node web/admin/plugins-check.cjs "$work/server" --party
 fi

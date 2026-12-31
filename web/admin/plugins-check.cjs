@@ -73,6 +73,24 @@ async function run() {
   }
   try {
     console.log(dir);
+    if (process.argv.includes("--party")) {
+      const second = require("./test-shop.cjs")();
+      try {
+        browser = await require("playwright-core").chromium.launch({executablePath:process.env.CARVANAK_TEST_CHROME});
+        const launch = async index => {
+          site = index ? second.dir : dir;
+          cookie = "";
+          await start("-plugins","-panel","v1","-modules","identity,users,accessmanager,customer");
+          await request("/setup",204,{...credentials,Name:index?"دوم":"اول",Kind:"physical",Lang:"fa",Unit:"IRT",Code:fs.readFileSync(site+"/setup.key","utf8").trim()});
+          return base;
+        };
+        await require("./party-check.cjs")({browser,launch,credentials,dir});
+      } finally {
+        await stop();
+        await second.dispose();
+      }
+      return;
+    }
     if(process.argv.includes("--access") || process.argv.includes("--customer")){
       await start("-plugins","-panel","v1","-modules","identity,users,accessmanager,customer")
       await request("/setup",204,{...credentials,Name:"نمونه",Kind:"physical",Lang:"fa",Unit:"IRT",Code:fs.readFileSync(dir+"/setup.key","utf8").trim()})
