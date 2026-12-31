@@ -146,10 +146,10 @@ module.exports = async ({browser,base,credentials,dir}) => {
      await p.screenshot({path:dir+"/party-"+module+"-"+theme+".png"})
    }
    await p.getByRole("button",{name:"قطع پیوند"}).click()
-   await p.getByLabel("شناسه شخص در Party").fill(partyId)
-   await p.getByLabel("شناسه شخص در Party").press("Enter")
+   await p.getByLabel("جست‌وجوی نام رسمی").fill("آرزو حقیقی")
+   await p.getByRole("option",{name:/آرزو حقیقی/}).first().click()
    await click("اتصال به شخص")
-   await p.locator(".party-reference").getByText(/· متصل/).waitFor()
+   await p.locator(".party-reference").getByText("آرزو حقیقی",{exact:true}).waitFor()
    await p.keyboard.press("Escape")
  }
  assert.deepEqual(errors,[])

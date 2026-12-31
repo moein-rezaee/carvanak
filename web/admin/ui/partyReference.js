@@ -45,6 +45,7 @@ export function partyAdapter(module, record, version) {
   let pending;
   return {
     list: operation("list"),
+    lookup: operation("read"),
     async read({ id }) {
       const { profile } = await partyRequest(references(module), {
         ids: [record], profile: true,
@@ -72,8 +73,23 @@ export function partyAdapter(module, record, version) {
 }
 
 export function creationHeaders(draft) {
+  if (draft.partyId === "local") return {};
+  if (draft.partyId === "pending") throw new Error("ابتدا شخص را انتخاب کنید.");
   return {
     "Idempotency-Key": draft.requestId,
     "X-Carvanak-Party": draft.partyId || "auto",
   };
+}
+
+// Populate blanks only. Never copy contact addresses into login credentials.
+const filled = new WeakMap();
+export function prefill(target, basics, fields) {
+  for(const [key,value] of Object.entries(filled.get(target) || {})){
+    if(target[key]===value) target[key]="";
+  }
+  const supplied={};
+  filled.set(target,supplied);
+  for(const [key,source] of Object.entries(fields)){
+    if(!target[key] && basics?.[source]) target[key]=supplied[key]=basics[source];
+  }
 }

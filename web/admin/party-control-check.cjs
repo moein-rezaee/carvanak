@@ -23,18 +23,18 @@ const { pathToFileURL } = require("node:url");
           .locator("header button:visible:not(.frame-toggle)")
           .first()
           .click();
-      await box.getByText("سارا کریمی").waitFor();
+      await box.getByLabel("جست‌وجوی نام رسمی").waitFor();
       await box.screenshot({
         path: __dirname + "/../../bin/party-" + dark + ".png",
       });
       await box.getByLabel("بستن پیام").click();
       assert.equal(await box.locator(".ck-notice").count(), 0);
-      await box.getByLabel("بعدی").click();
-      await box.getByText("رضا حسینی").waitFor();
-      await box.locator("input").first().fill("سارا");
-      await box.getByText("سارا کریمی").waitFor();
-      await box.getByText("رضا حسینی").waitFor({ state: "hidden" });
-      await click("انتخاب");
+      await box.locator(".party-control").getByLabel("بعدی").click();
+      const combo=box.getByLabel("جست‌وجوی نام رسمی");
+      await combo.click();
+      await p.getByRole("option",{name:/رضا حسینی/}).waitFor();
+      await combo.fill("سارا");
+      await p.getByRole("option",{name:/سارا کریمی/}).click();
       await click("اتصال به شخص");
       await click("مرجع فعال");
       await box.getByText(/پیوند حفظ/).waitFor();
@@ -44,7 +44,7 @@ const { pathToFileURL } = require("node:url");
       await click("فقط مشاهده");
       await click("قطع پیوند");
       await click("حقوقی");
-      await box.getByText("شرکت آفتاب").waitFor();
+      await combo.click(); await p.getByRole("option",{name:/شرکت آفتاب/}).waitFor(); await p.keyboard.press("Escape");
       await click("ایجاد شخص");
       await box.getByLabel("نام رسمی", { exact: true }).fill("شرکت نمونه");
       await click("ذخیره");

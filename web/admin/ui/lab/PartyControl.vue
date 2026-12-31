@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, computed, onUnmounted } from "vue";
-import SearchBox from "../SearchBox.vue";
+import ComboBox from "./ComboBox.vue";
 import Field from "./Field.vue";
 import Pagination from "./Pagination.vue";
 import PopupAction from "../PopupAction.vue";
@@ -61,7 +61,7 @@ function list() {
   rows.value = [];
   total.value = 0;
   if (
-    !ready.value ||
+    candidate.value || !ready.value ||
     selected.value ||
     props.readonly ||
     !props.provider.list ||
@@ -89,11 +89,9 @@ function list() {
 }
 watch(search, () => {
   page.value = 1;
-  candidate.value = null;
   list();
 });
 watch(page, () => {
-  candidate.value = null;
   list();
 });
 watch(
@@ -148,6 +146,13 @@ function save() {
       emit("changed", item);
     },
   );
+}
+function choose(id) {
+  const item = rows.value.find(r=>r.id===id);
+  if (!item) return;
+  stop();
+  candidate.value=item;
+  if (props.draft) emit("changed",item);
 }
 function link(item) {
   if (busy.value) return;
@@ -226,6 +231,7 @@ function link(item) {
     </template>
     <div v-else-if="selected || candidate" class="party-line">
       <bdi>{{ (selected || candidate).officialName || "شخص متصل" }}</bdi>
+      <small v-if="selected">{{[selected.firstName,selected.lastName,selected.companyName,selected.contactEmail].filter(Boolean).join(" · ")}}</small>
       <template v-if="ready && !readonly">
         <PopupAction
           v-if="selected?.version && provider.update"
@@ -243,37 +249,23 @@ function link(item) {
           >{{ selected ? "قطع پیوند" : "اتصال به شخص" }}</PopupAction
         >
         <PopupAction
-          v-if="candidate && !draft"
+          v-if="candidate"
           type="button"
           intent="cancel"
           :disabled="busy"
           @click="
             candidate = null;
+            if(draft) emit('changed',null);
             list();
           "
         />
       </template>
     </div>
     <template v-else-if="ready && !readonly && provider.list">
-      <SearchBox
-        v-model="search"
-        :delay="0"
-        clear-label="پاک کردن جست‌وجو"
-        placeholder="جست‌وجوی نام رسمی"
-        label="جست‌وجوی نام رسمی"
-        maxlength="160"
-        @keydown.enter.prevent.stop
-      />
-      <span v-if="busy" role="status">در حال جست‌وجو…</span>
-      <span v-else-if="!rows.length && !error" role="status"
-        >شخصی پیدا نشد.</span
-      >
-      <div v-for="item in rows" :key="item.id" class="party-line">
-        <bdi>{{ item.officialName }}</bdi
-        ><PopupAction type="button" intent="view" @click="candidate = item; if (draft) emit('changed', item)"
-          >انتخاب</PopupAction
-        >
-      </div>
+      <ComboBox label="جست‌وجوی نام رسمی" placeholder="جست‌وجو و انتخاب شخص"
+        :options="rows.map(item=>({label:item.officialName+' · '+item.id.slice(-6),value:item.id}))"
+        :model-value="null" :loading="busy" searchable :grouped="false" :multiple="false"
+        @search="search=$event" @update:model-value="choose" />
       <Pagination v-if="count > 1" v-model="page" :total="count" />
     </template>
   </section>

@@ -53,3 +53,5 @@ export {
   TooltipPortal,
 } from "reka-ui";
 export { default as PartyControl } from "./lab/PartyControl.vue";
+
+export { default as PartyProfile } from "./lab/PartyProfile.vue";

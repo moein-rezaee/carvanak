@@ -52,7 +52,9 @@ async function run() {
     p.setDefaultTimeout(4000);
     p.on("pageerror", (err) => console.error(err));
     await p.goto(server.resolvedUrls.local[0]);
-    await p.getByText("مرجع جایگزین").nth(1).waitFor();
+    await p.getByLabel("جست‌وجوی نام رسمی").first().click();
+    await p.getByRole("option",{name:/مرجع جایگزین/}).first().waitFor();
+    await p.keyboard.press("Escape");
     assert.notEqual(
       await p.locator("#outside").evaluate((e) => getComputedStyle(e).display),
       "inline-flex",

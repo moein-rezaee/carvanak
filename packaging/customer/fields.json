@@ -589,9 +589,9 @@
         "phoneNumber"
       ],
       "Owner": "customer",
-      "UI": "+?-----",
-      "Reason": "Primary phone on creation only",
-      "Test": "api"
+      "UI": "+------",
+      "Reason": "Initial number only. Subsequent contacts managed separately",
+      "Test": "panel"
     },
     {
       "Entity": "RealCustomer",
@@ -602,9 +602,9 @@
         "province"
       ],
       "Owner": "customer",
-      "UI": "?------",
-      "Reason": "Initial address absent from form",
-      "Test": "api"
+      "UI": "+------",
+      "Reason": "Initial delivery address on creation",
+      "Test": "panel"
     },
     {
       "Entity": "RealCustomer",
@@ -740,9 +740,9 @@
         "birthDate"
       ],
       "Owner": "customer",
-      "UI": "--?----",
-      "Reason": "Missing detail view",
-      "Test": "api"
+      "UI": "--+----",
+      "Reason": "Details of the selected list record",
+      "Test": "panel"
     },
     {
       "Entity": "RealCustomer",
@@ -824,8 +824,8 @@
         "phones"
       ],
       "Owner": "customer",
-      "UI": "--?+---",
-      "Reason": "Primary number only, missing detail",
+      "UI": "--++---",
+      "Reason": "Main phone in table and available phones in details",
       "Test": "panel"
     },
     {
@@ -882,9 +882,9 @@
         "registrationNumber"
       ],
       "Owner": "customer",
-      "UI": "???----",
-      "Reason": "Backend available, panel review scheduled",
-      "Test": "api"
+      "UI": "+++----",
+      "Reason": "Legal customer editor and read-only details",
+      "Test": "panel"
     },
     {
       "Entity": "LegalCustomer",
@@ -918,9 +918,9 @@
         "registrationNumber"
       ],
       "Owner": "customer",
-      "UI": "???----",
-      "Reason": "Backend available, panel review scheduled",
-      "Test": "api"
+      "UI": "+++----",
+      "Reason": "Legal customer editor and read-only details",
+      "Test": "panel"
     },
     {
       "Entity": "Link",
@@ -931,9 +931,9 @@
         "lastName"
       ],
       "Owner": "partyref",
-      "UI": "--?----",
-      "Reason": "Owner-only projection of the effective profile",
-      "Test": "links"
+      "UI": "--+----",
+      "Reason": "Owner linked profile summary. Never copied to credentials",
+      "Test": "panel"
     },
     {
       "Entity": "Me",

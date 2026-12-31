@@ -1,7 +1,7 @@
 <script setup>
 import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
-import { creationHeaders, loadReferences } from "../../../ui/partyReference.js";
+import { prefill, creationHeaders, loadReferences } from "../../../ui/partyReference.js";
 import { ref, computed, nextTick, watch } from "vue";
 import ui from "catalog:customer";
 import Button from "../../../ui/Button.vue";
@@ -58,6 +58,7 @@ async function load({ page, size, search, sort, filters }, signal) {
   return { rows, total: data.totalCount };
 }
 
+const details=ref(null);
 const loader = ref(load);
 const grants = new Set(document.querySelector('template[data-module="customer"]')?.dataset.permissions?.split(" ") || []);
 const resource = { "1": "RealCustomer", "2": "LegalCustomer" };
@@ -82,8 +83,9 @@ async function show(row) {
   if (!can(type, row ? "update" : "create")) return;
   const item = row?.source || {};
   draft.value = { requestId:crypto.randomUUID(), reference: row?.reference, type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
+    organizationId:item.organizationId || "", registrationNumber:item.registrationNumber || "", incorporationDate:item.incorporationDate?.slice(0,10) || "",
     companyName: item.companyName || "", economicCode: item.economicCode || "",
-    nationalId: item.nationalId || "", phoneNumber: "", email: item.email || "",
+    nationalId: item.nationalId || "", address:"",city:"",province:"",postalCode:"",phoneNumber: "", email: item.email || "",
     birthDate: item.birthDate?.slice(0,10) || "", originalBirth: item.birthDate,
     categoryId: item.category?.id || "" };
   errors.value = {};
@@ -119,15 +121,21 @@ async function save() {
     data.birthDate = !d.birthDate ? null : d.birthDate === d.originalBirth?.slice(0,10)
       ? d.originalBirth : d.birthDate + "T00:00:00Z";
     if (!d.id) {
+      if(d.address.trim()){
+        Object.assign(data,{address:d.address.trim(),province:d.province.trim()||null,city:d.city.trim()||null,postalCode:digits(d.postalCode.trim())||null});
+      }else if(d.province || d.city || d.postalCode) issues.address=ui.required;
       data.phoneNumber = digits(d.phoneNumber.trim()) || null;
       if (data.phoneNumber && !/^\+?\d{6,15}$/.test(data.phoneNumber)) issues.phoneNumber = ui.phoneError;
     }
   } else {
+    for(const key of ["organizationId","registrationNumber","incorporationDate"]) data[key]=digits(d[key].trim()) || null;
+    if(data.organizationId && !/^\d{11}$/.test(data.organizationId)) issues.organizationId="شناسه ملی باید ۱۱ رقم باشد.";
     data.companyName = d.companyName.trim();
     if (!data.companyName) issues.companyName = ui.required;
     data.economicCode = digits(d.economicCode.trim()) || null;
     if (data.economicCode && !/^[0-9A-Za-z-]{5,20}$/.test(data.economicCode)) issues.economicCode = ui.economicError;
   }
+  if(!d.id && d.partyId==="pending") return notify("ابتدا شخص را انتخاب کنید.");
   errors.value = issues;
   await nextTick();
   if (Object.keys(issues).length || !form.value?.checkValidity()) {
@@ -167,30 +175,65 @@ async function save() {
     <template #cell-customerType="{ value }">
       <Badge :tone="value === '2' ? 'info' : 'primary'">{{ types.find(t => t.value === value)?.label || "-" }}</Badge>
     </template>
-    <template #cell-name="{ row }">{{ row.name }} <small v-if="row.partyLabel">· {{ row.partyLabel }}</small></template>
+    <template #cell-name="{ row }"><Button variant="ghost" tone="info" @click="details=row.source">{{row.name}}</Button> <small v-if="row.partyLabel">· {{ row.partyLabel }}</small></template>
     <template #cell-phone="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
     <template #cell-email="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
   </DataTable>
+  <Overlay :model-value="!!details" @update:model-value="!$event && (details=null)" title="مشخصات مشتری" drawer>
+    <div v-if="details" class="customer-fields">
+      <strong>{{details.companyName || [details.firstName,details.lastName].filter(Boolean).join(" ")}}</strong>
+      <span>{{details.email || "—"}}</span>
+      <template v-if="details.customerType==2">
+        <span>شناسه ملی · {{details.organizationId || "—"}}</span>
+        <span>شماره ثبت · {{details.registrationNumber || "—"}}</span>
+        <span>تاریخ تأسیس · {{details.incorporationDate?.slice(0,10) || "—"}}</span>
+        <span>کد اقتصادی · {{details.economicCode || "—"}}</span>
+      </template>
+      <template v-else>
+        <span>کد ملی · {{details.nationalId || "—"}}</span>
+        <span>تاریخ تولد · {{details.birthDate?.slice(0,10) || "—"}}</span>
+      </template>
+      <div v-for="phone in details.phones" :key="phone.id">
+        <bdi dir="ltr">{{phone.number}}</bdi> <Badge v-if="phone.isPrimary" tone="info">اصلی</Badge>
+      </div>
+      <div v-for="address in details.addresses" :key="address.id">
+        {{[address.province,address.city,address.address,address.postalCode].filter(Boolean).join(" · ")}}
+        <Badge v-if="address.isMain" tone="info">اصلی</Badge>
+      </div>
+    </div>
+  </Overlay>
   <Overlay :model-value="opened" @update:model-value="v => { if (!saving) opened = v }"
     :title="draft.id ? ui.edit + ' ' + (real ? 'حقیقی' : 'حقوقی') : ui.add" drawer>
     <form id="customer-editor" ref="form" novalidate class="customer-fields" @submit.prevent="save">
       <div v-if="!draft.id && available.length > 1"><ComboBox v-model="draft.type" :options="available"
         :label="ui.type" show-label :clearable="false" :searchable="false" :grouped="false" @update:model-value="errors = {}" /></div>
+      <PartyHint @selected="prefill(draft,$event,real ? {firstName:'firstName',lastName:'lastName',email:'contactEmail'} : {companyName:'companyName',email:'contactEmail'})" module="customer" :kind="real?'person':'organization'" v-model="draft.partyId" v-if="!draft.id && grants.has('owner')" />
       <template v-if="real">
         <Field v-model="draft.firstName" :label="ui.first" required maxlength="200" :error="errors.firstName" />
         <Field v-model="draft.lastName" :label="ui.last" maxlength="200" :error="errors.lastName" />
         <Field v-model="draft.nationalId" :label="ui.national" inputmode="numeric" dir="ltr" maxlength="10" :error="errors.nationalId" />
         <DatePicker v-model="draft.birthDate" :label="ui.birth" :max="iso(today())" />
         <Field v-if="!draft.id" v-model="draft.phoneNumber" :label="ui.phone" type="tel" dir="ltr" maxlength="16" :error="errors.phoneNumber" />
+        <template v-if="!draft.id">
+          <Field v-model="draft.address" label="نشانی اولیه" :error="errors.address" maxlength="500"/>
+          <template v-if="draft.address || draft.province || draft.city || draft.postalCode">
+            <Field v-model="draft.province" label="استان"/>
+            <Field v-model="draft.city" label="شهر"/>
+            <Field v-model="draft.postalCode" label="کد پستی" maxlength="10" inputmode="numeric"/>
+          </template>
+        </template>
       </template>
       <template v-else>
         <Field v-model="draft.companyName" :label="ui.company" required maxlength="200" :error="errors.companyName" />
+        <Field v-model="draft.organizationId" label="شناسه ملی" dir="ltr" maxlength="11" :error="errors.organizationId"/>
+        <Field v-model="draft.registrationNumber" label="شماره ثبت" maxlength="32"/>
+        <DatePicker v-model="draft.incorporationDate" label="تاریخ تأسیس" :max="iso(today())"/>
         <Field v-model="draft.economicCode" :label="ui.economic" dir="ltr" maxlength="20" :error="errors.economicCode" />
       </template>
       <Field v-model="draft.email" :label="ui.email" dir="ltr" type="email" maxlength="254" :error="errors.email" />
       <div v-if="categories.length || loading"><ComboBox v-model="draft.categoryId" :options="categories"
         :label="ui.category" show-label :grouped="false" :loading="loading" clearable /></div>
-      <PartyHint module="customer" :kind="real?'person':'organization'" v-model="draft.partyId" v-if="!draft.id && grants.has('owner')" />
+
       <PartyField v-if="draft.id && (draft.reference?.available || draft.reference?.partyId)" :key="draft.id" module="customer" :record="draft.id" :current="draft.reference" :kind="real ? 'person' : 'organization'" @changed="loader = (...args) => load(...args)" />
     </form>
     <template #footer><PopupAction intent="save" type="submit" form="customer-editor" :busy="saving" /></template>

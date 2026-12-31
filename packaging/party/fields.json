@@ -127,6 +127,16 @@
     {
       "Entity": "Party",
       "Fields": [
+        "portrait"
+      ],
+      "Owner": "party",
+      "UI": "-------",
+      "Reason": "Protected media reference pending tenant asset checks FIELD-05",
+      "Test": "api"
+    },
+    {
+      "Entity": "Party",
+      "Fields": [
         "address",
         "addresses",
         "birthDate",
@@ -140,7 +150,6 @@
         "number",
         "organizationId",
         "phones",
-        "portrait",
         "postalCode",
         "primaryAddressId",
         "primaryPhoneId",
@@ -148,9 +157,9 @@
         "registrationNumber"
       ],
       "Owner": "party",
-      "UI": "???----",
-      "Reason": "Backend available, panel review scheduled",
-      "Test": "api"
+      "UI": "+++----",
+      "Reason": "Owner profile only. The public list contains no protected fields",
+      "Test": "panel"
     }
   ],
   "Sources": [

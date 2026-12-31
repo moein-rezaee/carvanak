@@ -1,5 +1,7 @@
 <script setup>
 import { ref, computed } from "vue";
+import PartyProfile from "../../../ui/lab/PartyProfile.vue";
+import {profilePatch} from "../../../ui/partyProfile.js";
 import DataTable from "../../../ui/DataTable.vue";
 import Button from "../../../ui/Button.vue";
 import Glyph from "../../../ui/Glyph.vue";
@@ -93,6 +95,7 @@ async function show(key, row) {
     draft.value = data
       ? { ...data }
       : { id: crypto.randomUUID(), officialName: "" };
+    draft.value.profile ??= {};
     type.value = label(data?.kind) || kinds[0].label;
     help.value = true;
     mode.value = key;
@@ -108,6 +111,7 @@ function refresh() {
 async function save() {
   if (busy.value) return;
   const { id, version, officialName } = draft.value;
+  const details=owner ? {profile:profilePatch(draft.value.profile,type.value===kinds[0].label)} : {};
   busy.value = true;
   try {
     if (mode.value === "delete" && count.value === 0)
@@ -115,13 +119,13 @@ async function save() {
     else if (mode.value === "add")
       await access("create", {
         id,
-        officialName: officialName.trim(),
+        ...details, officialName: officialName.trim(),
         kind: kinds.find((k) => k.label === type.value).value,
       });
     else if (mode.value === "edit")
       await access(
         "update",
-        { id, expectedVersion: version, officialName: officialName.trim() },
+        { ...details, id, expectedVersion: version, officialName: officialName.trim() },
         "PUT",
       );
     else return;
@@ -217,6 +221,7 @@ async function save() {
           <span v-if="!count">این شخص حذف شود؟</span>
         </template>
       </template>
+      <PartyProfile v-if="owner && mode==='view'" readonly v-model="draft.profile" :person="draft.kind==='person'"/>
       <Review
         v-if="sources.length && (mode === 'review' || mode === 'view')"
         :sources="sources"
@@ -249,6 +254,7 @@ async function save() {
           maxlength="160"
           v-model="draft.officialName"
         />
+        <PartyProfile v-if="owner" v-model="draft.profile" :person="type===kinds[0].label"/>
       </form>
     </div>
     <template

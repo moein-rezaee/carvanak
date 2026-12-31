@@ -86,10 +86,24 @@ module.exports = async ({
     await btn(p, "افزودن شخص").click();
     await panel.getByRole("combobox").click();
     await p.getByRole("option", { name: "حقوقی" }).click();
-    await panel.getByRole("textbox").fill("آزمون شخص");
+    assert.equal(await panel.getByLabel("نام خانوادگی").count(),0);
+    await panel.getByLabel("نام شرکت").fill("شرکت نمونه");
+    await panel.getByLabel("شناسه ملی").fill("۱۲۳۴۵۶۷۸۹۰۱");
+    for(const n of ["09123456781","09123456782"]){
+      await btn(panel,"افزودن تلفن").click();
+      await panel.getByLabel("تلفن",{exact:true}).last().fill(n);
+    }
+    await btn(panel,"انتخاب به‌عنوان اصلی").click();
+    await btn(panel,"افزودن نشانی").click();
+    await panel.getByLabel("نشانی",{exact:true}).fill("تهران");
+    await panel.getByLabel("نام رسمی",{exact:true}).fill("آزمون شخص");
+    await shot("organization");
     await btn(panel, "ذخیره").click();
     await btn(p, "ویرایش آزمون شخص").click();
-    await panel.getByRole("textbox").fill("آزمون تغییر");
+    assert.equal(await panel.getByLabel("شناسه ملی").inputValue(),"12345678901");
+    assert.equal(await panel.getByLabel("نشانی",{exact:true}).inputValue(),"تهران");
+    assert.equal(await panel.locator(".party-contact").nth(1).getByText("تلفن اصلی").count(),1);
+    await panel.getByLabel("نام رسمی",{exact:true}).fill("آزمون تغییر");
     await btn(panel, "ذخیره").click();
     await btn(p, "حذف آزمون تغییر").click();
     await btn(panel, "حذف").click();

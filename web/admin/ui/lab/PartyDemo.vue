@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from "vue";
+import PartyProfile from "./PartyProfile.vue";
+const personProfile=ref({}),companyProfile=ref({});
 import Choice from "./Choice.vue";
 import PartyControl from "./PartyControl.vue";
 const online = ref(true),
@@ -57,6 +59,8 @@ const provider = {
       ><Choice v-model="company">حقوقی</Choice
       ><Choice v-model="readonly">فقط مشاهده</Choice>
     </div>
+    <PartyProfile v-if="company" v-model="companyProfile" :person="false" :readonly="readonly"/>
+    <PartyProfile v-else v-model="personProfile" person :readonly="readonly"/>
     <PartyControl
       :provider="online ? provider : null"
       :current="links[company]"

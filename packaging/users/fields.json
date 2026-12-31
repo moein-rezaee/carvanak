@@ -235,8 +235,8 @@
         "role"
       ],
       "Owner": "IAM",
-      "UI": "--+?++-",
-      "Reason": "Owner badge inconsistent with other roles",
+      "UI": "--++++-",
+      "Reason": "Uniform role badges for every member",
       "Test": "panel"
     },
     {
@@ -360,9 +360,9 @@
         "lastName"
       ],
       "Owner": "partyref",
-      "UI": "--?----",
-      "Reason": "Owner-only projection of the effective profile",
-      "Test": "links"
+      "UI": "--+----",
+      "Reason": "Owner linked profile summary. Never copied to credentials",
+      "Test": "panel"
     },
     {
       "Entity": "Member",
@@ -370,9 +370,9 @@
         "jobTitle"
       ],
       "Owner": "IAM",
-      "UI": "???----",
-      "Reason": "Backend available, panel review scheduled",
-      "Test": "api"
+      "UI": "++++---",
+      "Reason": "Local job title separate from permission role",
+      "Test": "panel"
     }
   ],
   "Sources": [

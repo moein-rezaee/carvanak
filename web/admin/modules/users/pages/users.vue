@@ -1,7 +1,7 @@
 <script setup>
 import PartyHint from "../../../ui/PartyHint.vue";
 import PartyField from "../../../ui/PartyField.vue";
-import { creationHeaders, loadReferences } from "../../../ui/partyReference.js";
+import { prefill, creationHeaders, loadReferences } from "../../../ui/partyReference.js";
 import ui from "catalog:users";
 import { operations as intents } from "../../../ui/lab/semantics.js";
 import { computed, ref, watch } from "vue";
@@ -244,6 +244,7 @@ async function save() {
   const { id, roleId, status, nextRole, password, confirmation, portrait } =
     profile.value;
   const create = action.value === "create";
+  if(create && profile.value.partyId==="pending") return notifyError("ابتدا شخص را انتخاب کنید.");
   const name = profile.value.name.trim(),
     firstName = profile.value.firstName.trim(),
     lastName = profile.value.lastName.trim();
@@ -290,12 +291,13 @@ async function save() {
   if (needsRole.value && !nextRole) return;
   const edit = action.value === "profile";
   const data = create
-    ? { firstName, lastName, email, phone, password, confirmation, nextRole }
+    ? { firstName, lastName, jobTitle:profile.value.jobTitle?.trim() || "", email, phone, password, confirmation, nextRole }
     : {
         ...(owner.value ? {} : { roleId, status }),
         ...(edit
           ? {
               name,
+              jobTitle:profile.value.jobTitle?.trim() || "",
               phone,
               portrait,
               ...(canToggle.value &&
@@ -442,7 +444,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           @click.stop="show(row, 'details')"
           ><bdi>{{ row.name || "—" }}</bdi></Button
         ></span
-      ><small v-if="row.partyLabel"> · {{ row.partyLabel }}</small>
+      ><small v-if="row.jobTitle"> · {{row.jobTitle}}</small><small v-if="row.partyLabel"> · {{ row.partyLabel }}</small>
     </template>
     <template #cell-email="{ value }"
       ><bdi dir="ltr">{{ value }}</bdi></template
@@ -454,7 +456,7 @@ async function load({ page, size, search, sort, filters }, signal) {
       ><Badge v-if="row.id === 'owner'" tone="info">{{
         t("مالک", "Owner")
       }}</Badge
-      ><bdi v-else>{{ row.role || "—" }}</bdi></template
+      ><Badge v-else tone="info">{{ row.role || "—" }}</Badge></template
     >
     <template #cell-status="{ value }"
       ><Badge :tone="states[value].tone">{{
@@ -502,7 +504,7 @@ async function load({ page, size, search, sort, filters }, signal) {
             <strong
               ><bdi>{{ profile.name || "—" }}</bdi></strong
             >
-            <small>{{ profile.role || "—" }}</small>
+            <small>{{ profile.role || "—" }} {{ profile.jobTitle || "" }}</small>
           </div>
           <Choice
             v-if="action === 'profile'"
@@ -545,6 +547,8 @@ async function load({ page, size, search, sort, filters }, signal) {
         </dl>
       </template>
       <template v-else-if="action === 'create'">
+        <PartyHint v-if="!delegated" module="users" @selected="prefill(profile,$event,{firstName:'firstName',lastName:'lastName'})" kind="person" v-model="profile.partyId" />
+        <Field v-model="profile.jobTitle" label="سمت شغلی" maxlength="100" />
         <Field
           v-model="profile.firstName"
           :label="t('نام', 'First name')"
@@ -577,7 +581,7 @@ async function load({ page, size, search, sort, filters }, signal) {
           dir="ltr"
           autocomplete="tel"
         />
-        <PartyHint v-if="!delegated" module="users" kind="person" v-model="profile.partyId" />
+
       </template>
       <template v-else
         ><bdi>{{ profile.name || profile.email }}</bdi
@@ -623,6 +627,7 @@ async function load({ page, size, search, sort, filters }, signal) {
         />
       </template>
       <template v-if="action === 'profile'">
+        <Field v-model="profile.jobTitle" label="سمت شغلی" maxlength="100" />
         <Field
           v-model="profile.name"
           :label="t('نام و نام خانوادگی', 'Full name')"
