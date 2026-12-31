@@ -3,7 +3,9 @@ package web
 import (
 	"carvanak/internal/identity"
 	"carvanak/internal/platform/sqlite"
+	"carvanak/internal/shared/partyref"
 	"carvanak/internal/shared/plugins"
+	"context"
 	"encoding/json"
 	"github.com/google/uuid"
 	"net/http"
@@ -13,6 +15,16 @@ import (
 	"strings"
 	"testing"
 )
+
+type testDirectory struct{ id string }
+
+func (testDirectory) Available(context.Context) bool { return true }
+func (d testDirectory) Kind(_ context.Context, id string) (string, error) {
+	if id != d.id {
+		return "", partyref.Missing
+	}
+	return "person", nil
+}
 
 func TestSignedPartyReferences(t *testing.T) {
 	dir := os.Getenv("CARVANAK_TEST_ZIPS")
@@ -88,6 +100,18 @@ func TestSignedPartyReferences(t *testing.T) {
 			t.Fatal(got)
 		}
 		call(owner, "PUT", path, `{"id":"`+record.ID+`","partyId":"","requestId":"`+uuid.NewString()+`","expectedVersion":1}`, 200)
+		// Switch only the directory while the local package remains disabled.
+		alternate := http.NewServeMux()
+		MountPluginsWithDirectory(alternate, e, db, testDirectory{party})
+		api = WithPlugins(alternate, e)
+		next := strings.Replace(strings.Replace(change, `"expectedVersion":0`, `"expectedVersion":2`, 1), party, uuid.NewString(), 1)
+		call(owner, "PUT", path, next, 404)
+		next = `{"id":"` + record.ID + `","partyId":"` + party + `","requestId":"` + uuid.NewString() + `","expectedVersion":2}`
+		call(owner, "PUT", path, next, 200)
+		if !strings.Contains(call(owner, "POST", path, lookup, 200), `"version":3`) {
+			t.Fatal("replacement directory did not persist")
+		}
+		call(owner, "POST", referenceRoot+"accessmanager", lookup, 404)
 		otherOwner, otherID = owner, record.ID
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"carvanak/internal/identity"
 	"carvanak/internal/users"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"image"
 	"image/jpeg"
@@ -154,4 +155,11 @@ func directoryThumbnail(raw []byte) []byte {
 		return nil
 	}
 	return b.Bytes()
+}
+
+type memberRecords struct{ tx *sql.Tx }
+
+func (r memberRecords) Kinds(ctx context.Context, ids []string) (map[string]string, error) {
+	params, args := recordParams(ids)
+	return recordKinds(r.tx.QueryContext(ctx, "SELECT id,'person' FROM identity_members WHERE id IN ("+params+")", args...))
 }

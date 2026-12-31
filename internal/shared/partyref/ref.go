@@ -20,6 +20,23 @@ type Change struct {
 var Conflict = errors.New("party reference conflict")
 
 type Store interface {
-	References(context.Context, string, []string) ([]Ref, error)
-	ChangeReference(context.Context, [32]byte, string, Change, string, int64) (Ref, error)
+	References(context.Context, []string) ([]Ref, error)
+	ChangeReference(context.Context, [32]byte, Change, string, int64) (Ref, error)
+}
+
+// Directory is scoped to the authenticated shop by the composition root.
+type Directory interface {
+	Available(context.Context) bool
+	Kind(context.Context, string) (string, error)
+}
+
+var Missing = errors.New("party missing")
+var Unavailable = errors.New("party unavailable")
+
+// Consumers return an adapter bound to one namespace. Unknown consumers fail closed.
+type Consumers interface {
+	ReferenceStore(string) (Store, bool)
+}
+type Records interface {
+	Kinds(context.Context, []string) (map[string]string, error)
 }

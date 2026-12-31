@@ -18,9 +18,20 @@ func partyUUID(s string) bool {
 	u, err := uuid.Parse(s)
 	return err == nil && u.String() == s && u.Version() == 4 && u.Variant() == uuid.RFC4122
 }
-func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store, guard *http.CrossOriginProtection) {
+func referenceConsumer(store identity.Store, module string) (partyref.Store, bool) {
+	consumers, ok := store.(partyref.Consumers)
+	if !ok {
+		return nil, false
+	}
+	return consumers.ReferenceStore(module)
+}
+func supportsReferences(store identity.Store, module string) bool {
+	_, ok := referenceConsumer(store, module)
+	return ok
+}
+func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store, guard *http.CrossOriginProtection, directory partyref.Directory) {
 	db, ok := store.(interface {
-		partyref.Store
+		partyref.Consumers
 		plugins.Store
 	})
 	if !ok || !e.UsesStore(db) {
@@ -44,12 +55,13 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 			fail(503)
 			return
 		}
-		if (module != "users" && module != "customer") || !state.Installed[module].Active || PluginRelease(ctx, module) == nil {
+		links, ok := referenceConsumer(store, module)
+		if !ok || !state.Installed[module].Active || PluginRelease(ctx, module) == nil {
 			fail(404)
 			return
 		}
 		send := func(x any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(x) }
-		available := state.Installed["party"].Active
+		available := directory != nil && directory.Available(ctx)
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
 		dec.DisallowUnknownFields()
 		if r.Method == "POST" {
@@ -66,7 +78,7 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 					return
 				}
 			}
-			refs, err := db.References(ctx, module, q.IDs)
+			refs, err := links.References(ctx, q.IDs)
 			if err != nil {
 				fail(503)
 				return
@@ -79,25 +91,24 @@ func mountReferences(mux *http.ServeMux, e *plugins.Engine, store identity.Store
 			fail(400)
 			return
 		}
-		var p struct{ ID, Kind string }
+		var kind string
 		if *c.Party != "" {
 			if !available {
 				fail(503)
 				return
 			}
-			body, _ := json.Marshal(map[string]string{"id": *c.Party})
-			raw, err := e.Invoke(ctx, true, "party", "/api/v1/extensions/party/read", "post", body)
-			if errors.Is(err, plugins.ErrUnknown) {
+			kind, err = directory.Kind(ctx, *c.Party)
+			if errors.Is(err, partyref.Missing) {
 				fail(404)
 				return
 			}
-			if err != nil || json.Unmarshal(raw, &p) != nil || p.ID != *c.Party {
+			if err != nil || (kind != "person" && kind != "organization") {
 				fail(503)
 				return
 			}
 		}
 		cookie, _ := r.Cookie("carvanak")
-		ref, err := db.ChangeReference(ctx, sha256.Sum256([]byte(cookie.Value)), module, c, p.Kind, state.Revision)
+		ref, err := links.ChangeReference(ctx, sha256.Sum256([]byte(cookie.Value)), c, kind, state.Revision)
 		if errors.Is(err, partyref.Conflict) {
 			fail(409)
 			return

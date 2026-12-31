@@ -2,9 +2,11 @@ package bridge
 
 import (
 	"carvanak/internal/identity"
+	"carvanak/internal/platform/partyprovider"
+	"carvanak/internal/shared/partyref"
 	"carvanak/internal/shared/plugins"
 	"context"
-	"encoding/json"
+	"errors"
 )
 
 type linkStore interface {
@@ -26,16 +28,14 @@ func (p partyReader) VerifyPerson(ctx context.Context, id string) (int64, error)
 	if err != nil || !state.Installed["party"].Active {
 		return 0, identity.ErrPartyUnavailable
 	}
-	body, _ := json.Marshal(map[string]string{"id": id})
-	data, err := p.engine.Invoke(ctx, true, "party", "/api/v1/extensions/party/read", "post", body)
+	kind, err := (partyprovider.Local{Engine: p.engine}).Kind(ctx, id)
+	if errors.Is(err, partyref.Missing) {
+		return 0, plugins.ErrUnknown
+	}
 	if err != nil {
-		return 0, err
+		return 0, identity.ErrPartyUnavailable
 	}
-	var ref struct {
-		ID, Kind string
-		Version  int64
-	}
-	if json.Unmarshal(data, &ref) != nil || ref.ID != id || ref.Kind != "person" || ref.Version < 1 {
+	if kind != "person" {
 		return 0, identity.Invalid
 	}
 	return state.Revision, nil

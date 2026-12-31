@@ -233,4 +233,7 @@
 - [x] اصلاح Users و Customer و مجوزها در محیط موقت با تطبیق هم‌زمان Scalar، فرم و فهرست در هر آپدیت
 - [x] انتشار موتور، نصب Party از پنل و ارتقای Users و Customer با CLI روی پایلوت · [حفظ داده و تمرین بازگشت](party.md#pilot-r50)
 - [x] [استقلال کاربران و مشتریان](party.md#independence) در دو فروشگاه و هر دو تم، قطع و وصل Party و مجوزها
+- [x] PARTY-PORT-01 و PARTY-ROUTE-01 · جداسازی خواندن داده، ثبت مشترک مسیر و Scalar، آزمون ارائه‌دهندهٔ جایگزین TestSignedPartyReferences، آزمون مرورگر دو فروشگاه با --party
+- [x] Tools First · refs audit و TestReferenceAudit در check-cli.sh، کنترل هنگام اعتبارسنجی و ساخت و انتشار بسته
+- [ ] جست‌وجو و قرارداد اشخاص، سپس فرم مشترک و رفع PARTY-LOOKUP-01، PARTY-CLIENT-01 و PARTY-TIP-01 با تأیید جدا
 - [ ] ادامهٔ مشتریان

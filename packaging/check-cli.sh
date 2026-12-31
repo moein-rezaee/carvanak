@@ -6,6 +6,8 @@ trap 'rm -r "$work"' EXIT
 cli="$work/carvanak"
 go build -o "$cli" ./cmd/dev/carvanak
 "$cli" doctor
+"$cli" refs audit
+go test ./cmd/dev/carvanak -run ^TestReferenceAudit
 "$cli" docs audit customer
 if "$cli" docs audit missing-module; then exit 1; fi
 (cd web/admin && node --test ui/design-check.test.mjs)

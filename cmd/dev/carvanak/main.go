@@ -25,6 +25,7 @@ carvanak plugin test DIR
 carvanak plugin pack DIR KEY.seed OUT.zip
 carvanak plugin update DIR KEY.seed SITE_DIRECTORY
 carvanak keygen NEW_KEY.seed
+carvanak refs audit
 carvanak docs audit MODULE
 carvanak docs validate DIR
 carvanak docs generate DIR > api.json
@@ -38,6 +39,13 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
+	if len(args) == 2 && args[0] == "refs" && args[1] == "audit" {
+		if err := auditHost(); err != nil {
+			return err
+		}
+		fmt.Println("Optional reference ports verified:", sqlite.ReferenceConsumers())
+		return nil
+	}
 	if len(args) == 1 {
 		switch args[0] {
 		case "--help", "help":
@@ -88,6 +96,11 @@ func run(ctx context.Context, args []string) error {
 	p, err := plugindev.Load(dir)
 	if err != nil {
 		return err
+	}
+	if action == "plugin validate" || action == "plugin build" || action == "plugin pack" || action == "plugin update" {
+		if err := auditHost(); err != nil {
+			return err
+		}
 	}
 	if p.Package.Headless && p.Host != "" {
 		if _, err = web.AuditModule(os.DirFS("internal/web"), p.Host); err != nil {

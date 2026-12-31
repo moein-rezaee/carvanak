@@ -3,6 +3,8 @@ package web
 import (
 	"carvanak/internal/customer/contract"
 	"carvanak/internal/identity"
+	"carvanak/internal/platform/partyprovider"
+	"carvanak/internal/shared/partyref"
 	"carvanak/internal/shared/plugins"
 	"context"
 	_ "embed"
@@ -252,6 +254,9 @@ func pluginProblem(w http.ResponseWriter, r *http.Request, status int) {
 	writeProblem(w, r, status, code, title, detail, detail)
 }
 func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
+	MountPluginsWithDirectory(mux, e, store, partyprovider.Local{Engine: e})
+}
+func MountPluginsWithDirectory(mux *http.ServeMux, e *plugins.Engine, store identity.Store, directory partyref.Directory) {
 	if e == nil {
 		return
 	}
@@ -366,7 +371,7 @@ func MountPlugins(mux *http.ServeMux, e *plugins.Engine, store identity.Store) {
 	})
 	guard := http.NewCrossOriginProtection()
 	guard.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { pluginProblem(w, r, 403) }))
-	mountReferences(mux, e, store, guard)
+	mountReferences(mux, e, store, guard, directory)
 	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
 		for _, suffix := range []string{"", "/{rest...}"} {
 			mux.Handle(method+" /api/v1/extensions/{extension}"+suffix, guard.Handler(handler))

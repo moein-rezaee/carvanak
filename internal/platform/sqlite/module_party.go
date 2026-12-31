@@ -5,7 +5,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"strings"
 )
 
 func referenceSchema(tx *sql.Tx) error {
@@ -13,21 +12,27 @@ func referenceSchema(tx *sql.Tx) error {
 	return err
 }
 
-func (d DB) References(ctx context.Context, module string, ids []string) ([]partyref.Ref, error) {
-	var source string
-	switch module {
-	case "users":
-		source = "identity_members"
-	case "customer":
-		source = "customer_customers"
-	default:
-		return nil, partyref.Conflict
+type partyLinkStore struct {
+	DB
+	module string
+	bind   bindRecords
+}
+
+func (d partyLinkStore) References(ctx context.Context, ids []string) ([]partyref.Ref, error) {
+	if len(ids) == 0 {
+		return []partyref.Ref{}, nil
 	}
-	args := []any{module}
-	for _, id := range ids {
-		args = append(args, id)
+	tx, err := d.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
 	}
-	rows, err := d.QueryContext(ctx, `SELECT record,party,max(version) FROM module_party_events WHERE module=? AND EXISTS (SELECT 1 FROM `+source+` WHERE id=record) AND record IN (`+strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")+`) GROUP BY record`, args...)
+	defer tx.Rollback()
+	kinds, err := d.bind(tx).Kinds(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	params, args := recordParams(ids)
+	rows, err := tx.QueryContext(ctx, `SELECT record,party,max(version) FROM module_party_events WHERE module=? AND record IN (`+params+`) GROUP BY record`, append([]any{d.module}, args...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -38,11 +43,14 @@ func (d DB) References(ctx context.Context, module string, ids []string) ([]part
 		if err = rows.Scan(&r.ID, &r.Party, &r.Version); err != nil {
 			return nil, err
 		}
-		refs = append(refs, r)
+		if kinds[r.ID] != "" {
+			refs = append(refs, r)
+		}
 	}
 	return refs, rows.Err()
 }
-func (d DB) ChangeReference(ctx context.Context, owner [32]byte, module string, c partyref.Change, kind string, fence int64) (partyref.Ref, error) {
+func (d partyLinkStore) ChangeReference(ctx context.Context, owner [32]byte, c partyref.Change, kind string, fence int64) (partyref.Ref, error) {
+	module := d.module
 	var zero partyref.Ref
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
@@ -56,21 +64,11 @@ func (d DB) ChangeReference(ctx context.Context, owner [32]byte, module string, 
 	if !valid {
 		return zero, partyref.Conflict
 	}
-	var actual string
-	switch module {
-	case "users":
-		err = tx.QueryRowContext(ctx, "SELECT 'person' FROM identity_members WHERE id=?", c.ID).Scan(&actual)
-	case "customer":
-		err = tx.QueryRowContext(ctx, `SELECT CASE CAST(json_extract(data,'$.customerType') AS TEXT) WHEN '1' THEN 'person' WHEN '2' THEN 'organization' ELSE '' END FROM customer_customers WHERE id=?`, c.ID).Scan(&actual)
-	default:
-		return zero, partyref.Conflict
-	}
-	if errors.Is(err, sql.ErrNoRows) {
-		return zero, partyref.Conflict
-	}
+	kinds, err := d.bind(tx).Kinds(ctx, []string{c.ID})
 	if err != nil {
 		return zero, err
 	}
+	actual := kinds[c.ID]
 	if actual == "" || (*c.Party != "" && kind != actual) {
 		return zero, partyref.Conflict
 	}
