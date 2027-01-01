@@ -26,7 +26,13 @@ func saveChild(repo Repository, q Request, old Row) (Row, error) {
 		if _, provided := in["cityId"]; !provided && old != nil {
 			r["cityId"] = old["cityId"]
 		}
-		if r.Text("cityId") != "" {
+		if !q.LegacyOrphanContact {
+			id := r.Text("cityId")
+			r["cityId"] = old["cityId"]
+			if e := bindCity(repo, r, id); e != nil {
+				return nil, e
+			}
+		} else if r.Text("cityId") != "" {
 			if r.Text("cityId") == old.Text("cityId") {
 				r["city"] = old["city"]
 			}
@@ -52,6 +58,11 @@ func saveChild(repo Repository, q Request, old Row) (Row, error) {
 
 	}
 	if k == "Address" || k == "Phone" {
+		if !q.LegacyOrphanContact {
+			if e := validateContactDetails(k, r); e != nil {
+				return nil, e
+			}
+		}
 		owner := r.Text("customerId")
 		if owner == "" || old.Text("customerId") != "" && old.Text("customerId") != owner {
 			return nil, bad("validation_error", "Invalid contact owner.")

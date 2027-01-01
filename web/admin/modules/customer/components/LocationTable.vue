@@ -30,11 +30,7 @@ const columns=[
 const notify=usePanelError(), error=ref("");
 const canReadCountries=can("Country","getall")||can("Country","getpaged");
 const showGrantHint=ref(!country && can(kind,"create") && !canReadCountries);
-async function read(path,signal){
-  const response=await fetch(path,{signal,cache:"no-store"});
-  await checkResponse(response);
-  return response.json();
-}
+import {readDirectory as read} from "../directory.js";
 function row(item){
   const parent=city?item.province:item;
   const nation=country?item:parent?.country;

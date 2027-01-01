@@ -633,7 +633,11 @@
             "RealCustomer.cityText",
             "RealCustomer.provinceText",
             "LegalCustomer.cityText",
-            "LegalCustomer.provinceText"
+            "LegalCustomer.provinceText",
+            "RealCustomer.addressDetails",
+            "RealCustomer.cityId",
+            "LegalCustomer.addressDetails",
+            "LegalCustomer.cityId"
           ]
         }
       ]
@@ -1031,7 +1035,9 @@
             "Me.type",
             "RealCustomer.isPrimary",
             "RealCustomer.number",
-            "RealCustomer.type"
+            "RealCustomer.type",
+            "RealCustomer.phoneDetails",
+            "LegalCustomer.phoneDetails"
           ]
         }
       ]

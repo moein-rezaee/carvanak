@@ -140,7 +140,7 @@ func dto(repo Repository, k string, r Row) (Row, error) {
 		id := r.Text("cityId")
 		if id != "" || r.Text("city") != "" || r.Text("province") != "" {
 			d["city"] = Row{"id": r["cityId"], "name": r.Text("city"), "province": nil}
-			if id == "" && r.Text("province") != "" {
+			if r.Text("province") != "" {
 				d["city"].(Row)["province"] = Row{"name": r.Text("province")}
 			}
 		} else {

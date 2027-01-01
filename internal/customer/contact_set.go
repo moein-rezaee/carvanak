@@ -11,14 +11,16 @@ import (
 // Only consumer-owned values are writable. Omitted groups are never replaced.
 // Compare the editable snapshot in the same transaction as the parent write.
 type contactItem struct {
-	ID       string `json:"id"`
-	Number   string `json:"number,omitempty"`
-	City     string `json:"cityText,omitempty"`
-	Province string `json:"provinceText,omitempty"`
-	Address  string `json:"address,omitempty"`
-	Postal   string `json:"postalCode,omitempty"`
-	Primary  bool   `json:"primary"`
-	Billing  bool   `json:"billing,omitempty"`
+	PhoneDetails   *phoneDetails   `json:"phoneDetails,omitempty"`
+	AddressDetails *addressDetails `json:"addressDetails,omitempty"`
+	ID             string          `json:"id"`
+	Number         string          `json:"number,omitempty"`
+	City           string          `json:"cityText,omitempty"`
+	Province       string          `json:"provinceText,omitempty"`
+	Address        string          `json:"address,omitempty"`
+	Postal         string          `json:"postalCode,omitempty"`
+	Primary        bool            `json:"primary"`
+	Billing        bool            `json:"billing,omitempty"`
 }
 type contactChange struct {
 	Before []contactItem `json:"before"`
@@ -73,8 +75,13 @@ func (c contactChange) apply(repo Repository, owner, kind string) error {
 		return stale
 	}
 	seen := map[string]bool{}
+	previous := map[string]contactItem{}
 	for _, item := range c.Before {
 		r := prior[item.ID]
+		if !matchesDetails(r, item, kind) {
+			return stale
+		}
+		previous[item.ID] = item
 		if r.Text("cityId") == "" && (r.Text("city") != item.City || r.Text("province") != item.Province) {
 			return stale
 		}
@@ -96,6 +103,12 @@ func (c contactChange) apply(repo Repository, owner, kind string) error {
 		if r == nil {
 			// Draft IDs are correlation keys only. Never upsert a supplied foreign ID.
 			r = Row{"id": uuid.NewString(), "customerId": owner}
+		}
+		if old, ok := previous[item.ID]; ok && ((item.PhoneDetails != nil && old.PhoneDetails == nil) || (item.AddressDetails != nil && old.AddressDetails == nil)) {
+			return stale
+		}
+		if e := applyDetails(repo, kind, r, item, previous[item.ID]); e != nil {
+			return e
 		}
 		r[flag] = item.Primary
 		if item.Primary {

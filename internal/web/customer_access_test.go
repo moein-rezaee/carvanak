@@ -159,6 +159,27 @@ func TestCustomerHeadlessIsolation(t *testing.T) {
 	call(a, a.owner, "", "PUT", create+"/"+client.ID, `{"firstName":"سارا","categoryId":null}`, 204)
 	call(a, a.staff, "", "DELETE", endpoint, "", 204)
 	call(a, a.owner, "", "GET", endpoint, "", 404)
+	t.Run("ContactGrants", func(t *testing.T) {
+		for kind, fields := range map[string]string{
+			"Phone":   `"number":"09121234567","type":1`,
+			"Address": `"address":"خیابان","title":"خانه"`,
+		} {
+			scope := "plugin.customer." + strings.ToLower(kind) + "-"
+			endpoint := "/v1/api/" + kind
+			body := `{"customerId":"` + client.ID + `",` + fields + `}`
+			assign(a.db, scope+"create")
+			var saved struct{ ID string }
+			decodeID(call(a, a.staff, "", "POST", endpoint, body, 201), &saved)
+			path := endpoint + "/" + saved.ID
+			call(b, b.owner, "", "GET", path, "", 404)
+			call(a, a.staff, "", "PUT", path, body, 403)
+			assign(a.db, scope+"update")
+			call(a, a.staff, "", "PUT", path, body, 204)
+			call(a, a.staff, "", "DELETE", path, "", 403)
+			assign(a.db, scope+"delete")
+			call(a, a.staff, "", "DELETE", path, "", 204)
+		}
+	})
 	t.Run("Geography", func(t *testing.T) {
 		const base = "/v1/api/"
 		const countryBody = `{"name":"ایران","isoCode":"IR"}`

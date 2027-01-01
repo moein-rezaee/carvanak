@@ -4,7 +4,9 @@ import GeographyDirectory from "../components/GeographyDirectory.vue";
 import CustomerCategories from "../components/CustomerCategories.vue";
 import ContactList from "../../../ui/ContactList.vue";
 import PartyContactPicker from "../../../ui/PartyContactPicker.vue";
-import {localContacts,copyContact,contactPatch} from "../contacts.js";
+import AddressLocation from "../components/AddressLocation.vue";
+import {addressDirectory} from "../directory.js";
+import {localContacts,copyContact,contactPatch,locationError} from "../contacts.js";
 const contacts=ref({}),original=ref({});
 
 import PartyHint from "../../../ui/PartyHint.vue";
@@ -26,6 +28,8 @@ import { Badge } from "../../../ui/parts.js";
 import { checkResponse, PanelProblem, usePanelError } from "../../../ui/panelErrors.js";
 import "../../../ui/table.css";
 
+const directory=ref(null);
+const phoneTypes=["Mobile","Home","Work","Fax","Voip","Emergency","Other"].map((key,i)=>({label:ui["phone"+key],value:String(i)}));
 const error = ref("");
 const notify = usePanelError();
 const types = [{ value: "1", label: "حقیقی" }, { value: "2", label: "حقوقی" }];
@@ -90,6 +94,7 @@ async function show(row) {
   const type = row?.customerType || available[0]?.value;
   if (!can(type, row ? "update" : "create")) return;
   const item = row?.source || {};
+  directory.value=addressDirectory();
   original.value=localContacts(item);
   contacts.value=localContacts(item);
   draft.value = { requestId:crypto.randomUUID(), reference: row?.reference, type, id: item.id, firstName: item.firstName || "", lastName: item.lastName || "",
@@ -146,7 +151,13 @@ async function save() {
     if (data.economicCode && !/^[0-9A-Za-z-]{5,20}$/.test(data.economicCode)) issues.economicCode = ui.economicError;
   }
   if(!d.id && d.partyId==="pending") return notify("ابتدا شخص را انتخاب کنید.");
-  if(grants.has("owner")) data.contacts=contactPatch(original.value,contacts.value);
+  if(grants.has("owner")){
+    for(const address of contacts.value.addresses){
+      const issue=locationError(address);
+      if(issue)return notify(ui[issue]);
+    }
+    data.contacts=contactPatch(original.value,contacts.value);
+  }
   errors.value = issues;
   await nextTick();
   if (Object.keys(issues).length || !form.value?.checkValidity()) {
@@ -209,10 +220,15 @@ async function save() {
         <span>تاریخ تولد · {{details.birthDate?.slice(0,10) || "—"}}</span>
       </template>
       <div v-for="phone in details.phones" :key="phone.id">
+        <strong v-if="phone.type!=null">{{phoneTypes[phone.type]?.label || phone.type}} · </strong>
         <bdi dir="ltr">{{phone.number}}</bdi> <Badge v-if="phone.isPrimary" tone="info">اصلی</Badge>
+        <div v-if="phone.description">{{phone.description}}</div>
       </div>
       <div v-for="address in details.addresses" :key="address.id">
-        {{[address.city?.province?.name || address.province,address.city?.name,address.address,address.postalCode].filter(Boolean).join(" · ")}}
+        <strong>{{address.title}}</strong>
+        <div>{{[address.city?.province?.country?.name,address.city?.province?.country?.isoCode,address.city?.province?.name || address.province,address.city?.province?.code,address.city?.name,address.address,address.postalCode].filter(Boolean).join(" · ")}}</div>
+        <div v-if="address.description">{{address.description}}</div>
+        <bdi v-if="address.latitude!=null && address.longitude!=null" dir="ltr">{{address.latitude}}, {{address.longitude}}</bdi>
         <Badge v-if="address.isMain" tone="info">تحویل اصلی</Badge> <Badge v-if="address.isBilling" tone="info">صورتحساب اصلی</Badge>
       </div>
     </div>
@@ -254,8 +270,15 @@ async function save() {
           <ContactList v-model="contacts" :kind="group" :billing="group==='addresses'" :readonly="saving" :phone-max="15" :postal-min="5" :address-max="512">
             <template #details="{item}">
               <template v-if="group==='addresses'">
-                <Field v-model="item.province" label="استان" maxlength="128" :readonly="saving||!!item.cityId"/>
-                <Field v-model="item.city" label="شهر" maxlength="128" :readonly="saving||!!item.cityId"/>
+                <Field v-model="item.title" :label="ui.addressTitle" maxlength="128" :readonly="saving"/>
+                <AddressLocation :item="item" :directory="directory" :readonly="saving" @patch="Object.assign(item,$event)"/>
+                <Field v-model="item.latitude" :label="ui.latitude" dir="ltr" inputmode="decimal" :readonly="saving"/>
+                <Field v-model="item.longitude" :label="ui.longitude" dir="ltr" inputmode="decimal" :readonly="saving"/>
+                <Field v-model="item.description" :label="ui.addressDescription" maxlength="512" :readonly="saving"/>
+              </template>
+              <template v-else>
+                <div><ComboBox v-model="item.type" :options="phoneTypes" :label="ui.phoneType" show-label :grouped="false" :disabled="saving"/></div>
+                <Field v-model="item.description" :label="ui.phoneDescription" maxlength="256" :readonly="saving"/>
               </template>
             </template>
           </ContactList>

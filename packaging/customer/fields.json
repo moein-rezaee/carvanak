@@ -581,30 +581,102 @@
     {
       "Entity": "Address",
       "Fields": [
-        "cityId",
-        "customerId",
-        "description",
-        "latitude",
-        "longitude",
-        "name",
+        "customerId"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Parent from the authorized customer context. Never editable or displayed as an ID.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "cityId"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "description"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "latitude"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "longitude"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "name"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
         "title"
       ],
       "Owner": "customer",
-      "UI": "??-?---",
-      "Reason": "No dedicated management view yet",
-      "Test": "api"
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
     },
     {
       "Entity": "Phone",
       "Fields": [
-        "customerId",
-        "description",
+        "customerId"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Parent from the authorized customer context. Never editable or displayed as an ID.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Phone",
+      "Fields": [
+        "description"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Phone",
+      "Fields": [
         "type"
       ],
       "Owner": "customer",
-      "UI": "??-?---",
-      "Reason": "No dedicated management view yet",
-      "Test": "api"
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
     },
     {
       "Entity": "CustomerCategory",
@@ -669,8 +741,7 @@
       "Entity": "RealCustomer",
       "Fields": [
         "category",
-        "code",
-        "title"
+        "code"
       ],
       "Owner": "customer",
       "UI": "-------",
@@ -704,8 +775,7 @@
       "Entity": "LegalCustomer",
       "Fields": [
         "category",
-        "code",
-        "title"
+        "code"
       ],
       "Owner": "customer",
       "UI": "-------",
@@ -886,31 +956,112 @@
     {
       "Entity": "Address",
       "Fields": [
-        "code",
-        "country",
+        "code"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
+        "country"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Address",
+      "Fields": [
         "isoCode"
       ],
       "Owner": "customer",
-      "UI": "--?----",
-      "Reason": "Nested contact details pending panel review",
-      "Test": "api"
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
     },
     {
       "Entity": "Customer",
       "Fields": [
-        "country",
-        "customerId",
-        "description",
-        "isoCode",
-        "latitude",
-        "longitude",
-        "name",
+        "customerId"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Parent from the authorized customer context. Never editable or displayed as an ID.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "country"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "description"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "isoCode"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "latitude"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "longitude"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
+        "name"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "Customer",
+      "Fields": [
         "type"
       ],
       "Owner": "customer",
-      "UI": "--?----",
-      "Reason": "Nested contact details pending panel review",
-      "Test": "api"
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
     },
     {
       "Entity": "Customer",
@@ -927,19 +1078,82 @@
     {
       "Entity": "LegalCustomer",
       "Fields": [
-        "country",
-        "customerId",
-        "description",
-        "isoCode",
-        "latitude",
-        "longitude",
-        "name",
+        "customerId"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Parent from the authorized customer context. Never editable or displayed as an ID.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "country"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "description"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "isoCode"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "latitude"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "longitude"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "name"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
         "type"
       ],
       "Owner": "customer",
-      "UI": "--?----",
-      "Reason": "Nested contact details pending panel review",
-      "Test": "api"
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
     },
     {
       "Entity": "LegalCustomer",
@@ -995,19 +1209,82 @@
     {
       "Entity": "RealCustomer",
       "Fields": [
-        "country",
-        "customerId",
-        "description",
-        "isoCode",
-        "latitude",
-        "longitude",
-        "name",
+        "customerId"
+      ],
+      "Owner": "customer",
+      "UI": "-------",
+      "Reason": "Parent from the authorized customer context. Never editable or displayed as an ID.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "country"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "description"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "isoCode"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "latitude"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "longitude"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "name"
+      ],
+      "Owner": "customer",
+      "UI": "--+----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
         "type"
       ],
       "Owner": "customer",
-      "UI": "--?----",
-      "Reason": "Nested contact details pending panel review",
-      "Test": "api"
+      "UI": "+++----",
+      "Reason": "Embedded contact editor and customer details, references displayed by name.",
+      "Test": "contacts"
     },
     {
       "Entity": "Address",
@@ -1190,6 +1467,50 @@
       "UI": "--+----",
       "Reason": "Embedded contact editor and customer details, not a standalone grid",
       "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "addressDetails",
+        "phoneDetails",
+        "cityId"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Contact snapshot and address label, never a customer account title.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "RealCustomer",
+      "Fields": [
+        "title"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Contact snapshot and address label, never a customer account title.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "addressDetails",
+        "phoneDetails",
+        "cityId"
+      ],
+      "Owner": "customer",
+      "UI": "++-----",
+      "Reason": "Contact snapshot and address label, never a customer account title.",
+      "Test": "contacts"
+    },
+    {
+      "Entity": "LegalCustomer",
+      "Fields": [
+        "title"
+      ],
+      "Owner": "customer",
+      "UI": "+++----",
+      "Reason": "Contact snapshot and address label, never a customer account title.",
+      "Test": "contacts"
     }
   ],
   "Sources": [
@@ -1211,6 +1532,9 @@
     "web/admin/ui/ContactList.vue",
     "web/admin/modules/customer/contacts.js",
     "internal/customer/page.go",
-    "internal/customer/contact_set.go"
+    "internal/customer/contact_set.go",
+    "internal/customer/contact_details.go",
+    "web/admin/modules/customer/directory.js",
+    "web/admin/modules/customer/components/AddressLocation.vue"
   ]
 }
